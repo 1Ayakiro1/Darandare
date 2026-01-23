@@ -2748,91 +2748,6 @@ function AppearanceSettings() {
     setThemeDescriptionDialog({ open: true, theme })
   }
 
-  // Optimized 3D hover effect with requestAnimationFrame
-  const cardRefs = useRef<Map<string, { element: HTMLElement; rafId: number | null; isHovering: boolean }>>(new Map())
-
-  const handleCardMouseEnter = (themeId: string, e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget
-    const target = e.target as HTMLElement
-    
-    // Don't apply effect if hovering over any button (same as Apply button logic)
-    if (target.tagName === 'BUTTON' || target.closest('button')) {
-      return
-    }
-    
-    const ref = cardRefs.current.get(themeId)
-    
-    // If not already hovering, add smooth transition for initial hover
-    if (!ref?.isHovering) {
-      card.style.transition = 'transform 0.1s ease-out, z-index 0.1s ease-out'
-      cardRefs.current.set(themeId, { element: card, rafId: null, isHovering: true })
-      
-      // After transition, remove it for instant response
-      setTimeout(() => {
-        card.style.transition = 'none'
-      }, 100)
-    }
-    
-    // Lift card above others on hover
-    card.style.zIndex = '10'
-  }
-
-  const handleCardMouseMove = (themeId: string, e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget
-    const target = e.target as HTMLElement
-    
-    // Don't apply 3D effect if hovering over any button (same as Apply button logic)
-    if (target.tagName === 'BUTTON' || target.closest('button')) {
-      return
-    }
-    
-    const rect = card.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    
-    // More responsive: divide by 4 for faster response (like reduced motion)
-    const rotateX = Math.max(-15, Math.min(15, (y - centerY) / 4))
-    const rotateY = Math.max(-15, Math.min(15, (centerX - x) / 4))
-    
-    // Cancel previous animation frame if exists
-    const ref = cardRefs.current.get(themeId)
-    if (ref?.rafId) {
-      cancelAnimationFrame(ref.rafId)
-    }
-    
-    // Use requestAnimationFrame for smooth performance
-    const rafId = requestAnimationFrame(() => {
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`
-    })
-    
-    cardRefs.current.set(themeId, { element: card, rafId, isHovering: true })
-  }
-
-  const handleCardMouseLeave = (themeId: string, e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget
-    
-    // Cancel animation frame
-    const ref = cardRefs.current.get(themeId)
-    if (ref?.rafId) {
-      cancelAnimationFrame(ref.rafId)
-    }
-    
-    // Mark as not hovering
-    cardRefs.current.set(themeId, { element: card, rafId: null, isHovering: false })
-    
-    // Add smooth transition for fade-out effect
-    card.style.transition = 'transform 0.3s ease-out, z-index 0.3s ease-out'
-    // Reset z-index
-    card.style.zIndex = ''
-    
-    // Smooth reset with transition
-    requestAnimationFrame(() => {
-      card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)'
-    })
-  }
-
   // Official themes grouped
   const officialThemesGroups = useMemo(
     () => ({
@@ -6560,266 +6475,116 @@ function AppearanceSettings() {
       <Card
         key={theme.id}
         className={cn(
-          'relative border transition-all hover:border-primary/60 flex flex-col h-full group',
-          isActive && 'border-primary bg-primary/5 ring-1 ring-primary/40'
+          'relative flex flex-col overflow-hidden transition-all duration-200',
+          'hover:border-primary/40 hover:shadow-md',
+          isActive && 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/40'
         )}
-        style={{
-          transformStyle: 'preserve-3d',
-          perspective: '1000px',
-          willChange: 'transform',
-          position: 'relative',
-        }}
-        onMouseEnter={(e) => handleCardMouseEnter(theme.id, e)}
-        onMouseMove={(e) => handleCardMouseMove(theme.id, e)}
-        onMouseLeave={(e) => handleCardMouseLeave(theme.id, e)}
       >
-        <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-4 min-h-[3rem] sm:min-h-[3.5rem] shrink-0">
-          <div className="flex items-start justify-between gap-2 h-full">
-            <div className="flex-1 min-w-0 flex flex-col justify-center">
-              <CardTitle className="text-xs sm:text-sm font-semibold">
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <span className="break-words min-w-0" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
-                    {theme.name}
-                  </span>
-                  {theme.official && (
-                    <Badge variant="secondary" className="text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0 shrink-0 whitespace-nowrap">
-                      {t('settings.appearance.official')}
-                    </Badge>
-                  )}
-                </div>
-              </CardTitle>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {isActive && <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0 mt-0.5" />}
-            </div>
+        <CardHeader className="p-3 pb-2 sm:p-3.5 sm:pb-2.5 shrink-0 border-b border-border/40">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-xs font-semibold truncate flex items-center gap-2 min-w-0">
+              <span className="truncate">{theme.name}</span>
+              {theme.official && (
+                <Badge variant="outline" className="text-[9px] px-1.5 py-0 shrink-0 font-medium text-muted-foreground border-border/60">
+                  {t('settings.appearance.official')}
+                </Badge>
+              )}
+            </CardTitle>
+            {isActive && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
           </div>
         </CardHeader>
-        <CardContent className="flex-1 flex flex-col p-3 sm:p-4 pt-0">
-          <div className="flex flex-col space-y-2 sm:space-y-3 mt-auto">
-            <div
-              className="border border-border/60 p-2.5 sm:p-4 aspect-video relative overflow-hidden transition-transform duration-300 cursor-pointer"
-              onClick={onShowDescription}
-              style={{
-                borderRadius: `min(${theme.radius * 16}px, 24px)`,
-                backgroundColor: themeSurface ? `hsl(${themeSurface.tone.background})` : 'hsl(var(--background))',
-                transform: 'translateZ(20px)',
-              }}
-            >
+        <CardContent className="p-3 pt-2.5 sm:p-3.5 sm:pt-3 flex flex-col gap-2.5">
+          {/* Превью: полоска surface, левый акцент-бар, градиент и кружки */}
+          <div
+            className="relative h-10 rounded-[var(--radius-sm)] border border-border/50 cursor-pointer overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border hover:shadow-inner"
+            onClick={onShowDescription}
+            style={{
+              borderRadius: `min(${Math.max(6, theme.radius * 12)}px, 10px)`,
+              backgroundColor: themeSurface ? `hsl(${themeSurface.tone.background})` : 'hsl(var(--background))',
+            }}
+          >
+            {/* Левый акцент-бар */}
+            {allAccents.length > 0 && (
               <div
-                className="absolute inset-0 opacity-5"
+                className="absolute left-0 top-0 bottom-0 w-1"
                 style={{
-                  background:
-                    allAccents.length > 0
-                      ? allAccents.length > 1
-                        ? `linear-gradient(135deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')}, transparent 100%)`
-                        : `linear-gradient(135deg, hsl(${allAccents[0].tone}) 0%, transparent 100%)`
-                      : 'transparent',
+                  backgroundColor: `hsl(${allAccents[0].tone})`,
+                  borderTopLeftRadius: `min(${Math.max(6, theme.radius * 12)}px, 10px)`,
+                  borderBottomLeftRadius: `min(${Math.max(6, theme.radius * 12)}px, 10px)`,
                 }}
               />
-              <div className="relative z-10 h-full flex flex-col gap-2.5">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    {allAccents.map((acc, index) => (
-                      <div
-                        key={index}
-                        className={`rounded-full shrink-0 border-2 border-background ${index === 0 ? 'size-6' : index === 1 ? 'size-4' : 'size-3'}`}
-                        style={{
-                          backgroundColor: `hsl(${acc.tone})`,
-                          marginLeft: index > 0 ? '-8px' : '0',
-                          zIndex: allAccents.length - index,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className="text-xs font-semibold truncate"
-                        style={{
-                          color: themeSurface ? `hsl(${themeSurface.tone.foreground || '220 13% 18%'})` : 'hsl(var(--foreground))',
-                        }}
-                      >
-                        Theme Preview
-                      </div>
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        {allAccents.map((acc, index) => (
-                          <div
-                            key={index}
-                            className="size-1.5 rounded-full shrink-0"
-                            style={{
-                              backgroundColor: `hsl(${acc.tone})`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div
-                      className="text-[10px] truncate opacity-70"
-                      style={{
-                        color: themeSurface ? `hsl(${themeSurface.tone.muted || '220 9% 46%'})` : 'hsl(var(--muted-foreground))',
-                      }}
-                    >
-                      {allAccents.map((acc) => acc.label).join(' + ') || theme.accent}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className="flex-1 p-2.5 border"
-                  style={{
-                    backgroundColor: themeSurface ? `hsl(${themeSurface.tone.card})` : 'hsl(var(--card))',
-                    borderColor: themeSurface ? `hsl(${themeSurface.tone.border || '220 13% 91%'})` : 'hsl(var(--border))',
-                    borderRadius: `min(${theme.radius * 8}px, 8px)`,
-                  }}
-                >
-                  <div className="flex flex-col gap-1.5 h-full">
-                    <div className="flex items-center gap-1.5">
-                      <div
-                        className="h-1.5 rounded-sm flex-1"
-                        style={{
-                          background:
-                            allAccents.length > 1
-                              ? `linear-gradient(90deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')})`
-                              : `hsl(${allAccents[0]?.tone})`,
-                          opacity: 0.3,
-                        }}
-                      />
-                      <div
-                        className="h-1.5 w-4 rounded-sm"
-                        style={{
-                          background:
-                            allAccents.length > 1
-                              ? `linear-gradient(90deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')})`
-                              : `hsl(${allAccents[0]?.tone})`,
-                          opacity: 0.5,
-                        }}
-                      />
-                    </div>
-                    <div className="flex gap-1.5 flex-1">
-                      <div
-                        className="flex-1 rounded-sm"
-                        style={{
-                          backgroundColor: themeSurface ? `hsl(${themeSurface.tone.muted})` : 'hsl(var(--muted))',
-                          opacity: 0.4,
-                        }}
-                      />
-                      <div className="flex flex-col gap-0.5 w-3">
-                        {allAccents.map((acc, index) => (
-                          <div
-                            key={index}
-                            className="h-1.5 rounded-sm flex-1"
-                            style={{
-                              backgroundColor: `hsl(${acc.tone})`,
-                              opacity: 0.2,
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-0.5">
-                      {allAccents.map((acc, index) => (
-                        <div
-                          key={index}
-                          className="h-1.5 flex-1 rounded-full"
-                          style={{
-                            backgroundColor: `hsl(${acc.tone})`,
-                            opacity: 0.6,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 justify-between">
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3].map((i) => (
-                      <div
-                        key={i}
-                        className="size-1.5 rounded-full"
-                        style={{
-                          backgroundColor: themeSurface
-                            ? `hsl(${themeSurface.tone.secondary || themeSurface.tone.muted})`
-                            : 'hsl(var(--secondary))',
-                          opacity: 0.5,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    {allAccents.map((acc, index) => (
-                      <div
-                        key={index}
-                        className="size-1 rounded-full"
-                        style={{
-                          backgroundColor: `hsl(${acc.tone})`,
-                          opacity: 0.4,
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {Math.round(theme.radius * 16)}px
-              </Badge>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {TYPOGRAPHY_SCALES[theme.typography]?.label ?? theme.typography}
-              </Badge>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {contrastOptions.find((o) => o.value === theme.contrast)?.label ?? theme.contrast}
-              </Badge>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {depthOptions.find((o) => o.value === theme.depth)?.label ?? theme.depth}
-              </Badge>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {motionOptions.find((o) => o.value === theme.motion)?.label ?? theme.motion}
-              </Badge>
-            </div>
-            <div className="flex items-center gap-2 pt-2 border-t border-border/60">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 shrink-0"
-                onClick={onShowDescription}
-                title={t('settings.appearance.themeDescription')}
-              >
-                <Info className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn(
-                  "h-8 w-8 shrink-0",
-                  isFavorite && "text-primary hover:text-primary/80"
-                )}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleFavoriteTheme(theme.id)
+            )}
+            {/* Мягкий градиент акцентов */}
+            {allAccents.length > 0 && (
+              <div
+                className="absolute inset-0 pointer-events-none opacity-20"
+                style={{
+                  background:
+                    allAccents.length > 1
+                      ? `linear-gradient(105deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${15 + (i / (allAccents.length - 1)) * 55}%`).join(', ')}, transparent 85%)`
+                      : `linear-gradient(105deg, hsl(${allAccents[0].tone}) 0%, transparent 60%)`,
                 }}
-                title={isFavorite ? t('settings.appearance.removeFromFavorites') : t('settings.appearance.addToFavorites')}
-              >
-                <Star className={cn("h-4 w-4", isFavorite && "fill-current")} />
-              </Button>
-              <Button
-                variant={isActive ? 'default' : 'outline'}
-                size="sm"
-                className="flex-1"
-                onClick={onApply}
-              >
-                {isActive ? (
-                  <>
-                    <Check className="mr-2 h-3 w-3" />
-                    <span className="truncate">{t('settings.appearance.active')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="mr-2 h-3 w-3" />
-                    <span className="truncate">{t('settings.appearance.apply')}</span>
-                  </>
-                )}
-              </Button>
+              />
+            )}
+            <div className="relative z-10 h-full flex items-center gap-2 pl-3 pr-2.5">
+              {allAccents.map((acc, i) => (
+                <div
+                  key={i}
+                  className="rounded-full shrink-0 shadow-sm ring-1 ring-black/[0.04]"
+                  style={{
+                    width: i === 0 ? 12 : i === 1 ? 8 : 5,
+                    height: i === 0 ? 12 : i === 1 ? 8 : 5,
+                    backgroundColor: `hsl(${acc.tone})`,
+                  }}
+                />
+              ))}
             </div>
+          </div>
+          {/* Мета */}
+          <p className="text-[10px] text-muted-foreground/90 truncate font-medium">
+            R{Math.round(theme.radius * 16)} · {TYPOGRAPHY_SCALES[theme.typography]?.label ?? theme.typography} · {contrastOptions.find((o) => o.value === theme.contrast)?.label ?? theme.contrast}
+          </p>
+          {/* Действия */}
+          <div className="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-muted/25 p-1.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 shrink-0 rounded-md"
+              onClick={onShowDescription}
+              title={t('settings.appearance.themeDescription')}
+            >
+              <Info className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn('h-7 w-7 shrink-0 rounded-md', isFavorite && 'text-primary')}
+              onClick={(e) => {
+                e.stopPropagation()
+                toggleFavoriteTheme(theme.id)
+              }}
+              title={isFavorite ? t('settings.appearance.removeFromFavorites') : t('settings.appearance.addToFavorites')}
+            >
+              <Star className={cn('h-3.5 w-3.5', isFavorite && 'fill-current')} />
+            </Button>
+            <Button
+              variant={isActive ? 'default' : 'outline'}
+              size="sm"
+              className="h-7 flex-1 min-w-0 text-xs rounded-md"
+              onClick={onApply}
+            >
+              {isActive ? (
+                <>
+                  <Check className="mr-1.5 h-3 w-3 shrink-0" />
+                  <span className="truncate">{t('settings.appearance.active')}</span>
+                </>
+              ) : (
+                <>
+                  <Download className="mr-1.5 h-3 w-3 shrink-0" />
+                  <span className="truncate">{t('settings.appearance.apply')}</span>
+                </>
+              )}
+            </Button>
           </div>
         </CardContent>
       </Card>

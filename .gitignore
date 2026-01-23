@@ -40,6 +40,9 @@ Thumbs.db
 .project
 .classpath
 .settings/
+.cursor
+.idea
+.github
 
 # Database
 *.db
