@@ -2880,7 +2880,9 @@
       "metrics": "Minimum metrics",
       "minReadMinutes": "Min. read time (min)",
       "minReactions": "Min. reactions",
-      "minViews": "Min. views"
+      "minViews": "Min. views",
+      "noActiveFilters": "No active filters",
+      "activeFiltersCount": "{{count}} filter(s) active"
     },
     "viewModes": {
       "standardCards": "Standard cards",

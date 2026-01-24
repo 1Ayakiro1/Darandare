@@ -2862,7 +2862,9 @@
       "metrics": "Минимальные метрики",
       "minReadMinutes": "Мин. время чтения (мин)",
       "minReactions": "Мин. реакций",
-      "minViews": "Мин. просмотров"
+      "minViews": "Мин. просмотров",
+      "noActiveFilters": "Нет активных фильтров",
+      "activeFiltersCount": "{{count}} фильтр(ов) активно"
     },
     "viewModes": {
       "standardCards": "Стандартные карточки",

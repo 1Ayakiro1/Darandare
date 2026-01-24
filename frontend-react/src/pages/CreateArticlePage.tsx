@@ -3923,58 +3923,52 @@ export default function CreateArticlePage() {
       </header>
 
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
-        {/* Navigation Strip - Modern Design */}
-        <div className="mb-6 sm:mb-12">
-          {/* Step Name - Above the navigation */}
-          <div className="mb-3 text-center">
-            <h2 className="text-base sm:text-lg font-semibold text-foreground">
-              {steps[currentStep]?.label || ''}
-            </h2>
-            {steps[currentStep]?.description && (
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                {steps[currentStep].description}
-              </p>
-            )}
-          </div>
-
-          {/* Navigation Strip with Arrows and Progress Bar */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4">
-            {/* Previous Button */}
-            <button
-              type="button"
+        {/* Прогресс: стрелки + название + счётчик + сегментированная полоса */}
+        <div className="mb-5 sm:mb-6 space-y-2 max-w-md mx-auto">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handlePrevious}
-              className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-primary/40 bg-background text-primary hover:bg-primary/10 hover:border-primary cursor-pointer transition-all duration-200"
+              className="h-7 w-7 p-0 shrink-0"
               aria-label={t('common.previous')}
             >
-              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
-            </button>
-
-            {/* Progress Bar Container */}
-            <div className="flex-1 max-w-md h-2 sm:h-3 bg-muted rounded-full overflow-hidden relative">
-              <div
-                className="h-full bg-primary transition-all duration-300 rounded-full"
-                style={{
-                  width: `${((currentStep + 1) / steps.length) * 100}%`,
-                }}
-              />
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-foreground truncate">
+                {steps[currentStep]?.label || ''}
+              </span>
+              <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                {currentStep + 1}/{steps.length}
+              </span>
             </div>
-
-            {/* Next Button */}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleNext}
-              className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-primary/40 bg-background text-primary hover:bg-primary/10 hover:border-primary cursor-pointer transition-all duration-200"
+              className="h-7 w-7 p-0 shrink-0"
               aria-label={t('common.next')}
             >
-              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
-            </button>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
           </div>
-
-          {/* Current Step Indicator - Below the navigation */}
-          <div className="mt-3 text-center">
-            <span className="text-sm sm:text-base text-muted-foreground font-medium">
-              {currentStep + 1} / {steps.length}
-            </span>
+          <div className="flex gap-1">
+            {steps.map((step, i) => (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setCurrentStep(i)}
+                className={cn(
+                  'h-1.5 flex-1 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  i <= currentStep
+                    ? 'bg-primary hover:bg-primary/80'
+                    : 'bg-muted hover:bg-muted-foreground/30'
+                )}
+                title={step.label}
+                aria-label={step.label}
+              />
+            ))}
           </div>
         </div>
 
