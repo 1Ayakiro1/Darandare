@@ -30,6 +30,8 @@
     "first": "First",
     "categories": "Categories",
     "retry": "Retry",
+    "all": "All",
+    "clearSearch": "Clear search",
     "optional": "optional",
     "and": "and",
     "clear": "Clear",
@@ -1500,6 +1502,18 @@
       "filters": "Filters",
       "all": "All",
       "clearFilters": "Clear filters",
+      "themesGallery": "Themes Gallery",
+      "favorites": "Favorites",
+      "recommended": "Recommended",
+      "allThemes": "All Themes",
+      "noThemesFound": "No themes found",
+      "themesFound": "themes found",
+      "tryDifferentSearch": "Try a different search term",
+      "noDescription": "No description available",
+      "clearSearch": "Clear search",
+      "currentTheme": "Current theme",
+      "noThemeSelected": "None selected",
+      "random": "Random",
       "accentColor": "Accent color",
       "typography": "Typography",
       "contrastLabel": "Contrast",
@@ -2840,7 +2854,7 @@
     },
     "collectionsPanel": {
       "title": "Collections",
-      "description": "Article compilations. Save and create your own.",
+      "description": "Article compilations.",
       "viewMore": "View more",
       "create": "Create",
       "empty": "No collections yet",
@@ -4588,7 +4602,14 @@
       "pricing": "Pricing",
       "noCard": "No credit card required",
       "privacy": "100% confidential",
-      "freeForever": "Free forever"
+      "freeForever": "Free forever",
+      "openPlatform": "Open platform",
+      "activeCommunity": "Active community"
+    },
+    "articles": {
+      "latestTitle": "Fresh from the feed",
+      "latestSubtitle": "What the community is discussing right now",
+      "viewAll": "Browse all"
     },
     "stats": {
       "title": "In numbers",
@@ -4609,7 +4630,7 @@
       "achievementsLabel": "Achievements",
       "levelsCount": "50",
       "levelsLabel": "Levels",
-      "clansCount": "∞",
+      "clansCount": "50+",
       "clansLabel": "Clans",
       "seasons": "4",
       "seasonsLabel": "Seasons/year"

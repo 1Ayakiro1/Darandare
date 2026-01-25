@@ -27,9 +27,6 @@ import {
   Clock,
   Flame,
   ArrowUpDown,
-  Eye,
-  Heart,
-  BookOpen,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
@@ -187,162 +184,6 @@ function FilterSection({
         )}
       </div>
       {children}
-    </div>
-  )
-}
-
-// Компонент карточки метрики с preset-кнопками
-function MetricCard({
-  icon: Icon,
-  label,
-  description,
-  value,
-  onChange,
-  presets,
-  unit,
-}: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  description: string
-  value: number | ''
-  onChange: (val: number | '') => void
-  presets: number[]
-  unit?: string
-}) {
-  const [isCustomMode, setIsCustomMode] = useState(false)
-  const [customInput, setCustomInput] = useState('')
-  const isActive = value !== ''
-  const isCustomValue = value !== '' && !presets.includes(value as number)
-
-  const handleCustomSubmit = () => {
-    const parsed = Number(customInput)
-    if (!Number.isNaN(parsed) && parsed >= 0) {
-      onChange(parsed)
-    }
-    setIsCustomMode(false)
-    setCustomInput('')
-  }
-
-  const handleCustomCancel = () => {
-    setIsCustomMode(false)
-    setCustomInput('')
-  }
-
-  return (
-    <div
-      className={cn(
-        'rounded-xl border p-4 transition-all duration-200',
-        isActive 
-          ? 'bg-primary/5 border-primary/30' 
-          : 'bg-transparent border-border/50 hover:border-border'
-      )}
-    >
-      <div className="flex items-start gap-3 mb-3">
-        <div
-          className={cn(
-            'flex items-center justify-center w-9 h-9 rounded-lg shrink-0',
-            isActive ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-          )}
-        >
-          <Icon className="w-4 h-4" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className={cn('text-sm font-medium', isActive && 'text-primary')}>{label}</p>
-          <p className="text-xs text-muted-foreground">{description}</p>
-        </div>
-        {isActive && (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="p-1 rounded-md hover:bg-muted transition-colors"
-          >
-            <X className="w-4 h-4 text-muted-foreground" />
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {presets.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => {
-              onChange(value === preset ? '' : preset)
-              setIsCustomMode(false)
-            }}
-            className={cn(
-              'inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all',
-              'border focus:outline-none focus:ring-2 focus:ring-primary/20',
-              value === preset
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
-            )}
-          >
-            {preset}{unit && <span className="opacity-70">{unit}</span>}
-            {value === preset && <Check className="w-3 h-3 ml-0.5" />}
-          </button>
-        ))}
-        
-        {isCustomMode ? (
-          <div className="flex items-center gap-1.5">
-            <input
-              type="number"
-              min={0}
-              value={customInput}
-              onChange={(e) => setCustomInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  handleCustomSubmit()
-                } else if (e.key === 'Escape') {
-                  handleCustomCancel()
-                }
-              }}
-              placeholder="0"
-              autoFocus
-              className="w-20 h-8 px-2.5 text-xs rounded-lg border border-primary bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            />
-            <button
-              type="button"
-              onClick={handleCustomSubmit}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <Check className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleCustomCancel}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setIsCustomMode(true)
-              setCustomInput(isCustomValue ? String(value) : '')
-            }}
-            className={cn(
-              'inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all',
-              'border border-dashed focus:outline-none focus:ring-2 focus:ring-primary/20',
-              isCustomValue
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-transparent text-muted-foreground border-muted-foreground/30 hover:border-muted-foreground/50 hover:text-foreground'
-            )}
-          >
-            {isCustomValue ? (
-              <>
-                {value}{unit && <span className="opacity-70">{unit}</span>}
-                <Check className="w-3 h-3 ml-0.5" />
-              </>
-            ) : (
-              'Другое...'
-            )}
-          </button>
-        )}
-      </div>
     </div>
   )
 }
@@ -564,7 +405,7 @@ export function FiltersDrawer({
           <Accordion type="multiple" className="space-y-2">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border rounded-xl px-4">
+            <AccordionItem value="category-language" className="border rounded-xl px-4 overflow-visible">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -576,42 +417,44 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pb-4 space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.category')}</Label>
-                  <Select value={localCategory} onValueChange={setLocalCategory}>
-                    <SelectTrigger className="h-10">
-                      <SelectValue placeholder={t('home.filtersDrawer.category')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categoryOptions.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option === 'all' ? t('home.filtersDrawer.allCategories') : option}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.language')}</Label>
-                  <Select value={localLanguage} onValueChange={setLocalLanguage}>
-                    <SelectTrigger className="h-10">
-                      <SelectValue placeholder={t('home.filtersDrawer.language')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {languageOptions.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option === 'all' ? t('home.filtersDrawer.allLanguages') : option.toUpperCase()}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+              <AccordionContent className="pt-3 pb-4 overflow-visible">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.category')}</Label>
+                    <Select value={localCategory} onValueChange={setLocalCategory}>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder={t('home.filtersDrawer.category')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categoryOptions.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {option === 'all' ? t('home.filtersDrawer.allCategories') : option}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.language')}</Label>
+                    <Select value={localLanguage} onValueChange={setLocalLanguage}>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder={t('home.filtersDrawer.language')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {languageOptions.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {option === 'all' ? t('home.filtersDrawer.allLanguages') : option.toUpperCase()}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border rounded-xl px-4">
+            <AccordionItem value="author" className="border rounded-xl px-4 overflow-visible">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -621,7 +464,7 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pb-4">
+              <AccordionContent className="pt-3 pb-4 overflow-visible">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -635,7 +478,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border rounded-xl px-4">
+            <AccordionItem value="date" className="border rounded-xl px-4 overflow-visible">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -645,7 +488,7 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pb-4">
+              <AccordionContent className="pt-3 pb-4 overflow-visible">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.from')}</Label>
@@ -670,7 +513,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border rounded-xl px-4">
+            <AccordionItem value="metrics" className="border rounded-xl px-4 overflow-visible">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -682,37 +525,71 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pb-4 space-y-3">
-                <MetricCard
-                  icon={BookOpen}
-                  label={t('home.filtersDrawer.minReadMinutes')}
-                  description="Показывать статьи с указанным временем чтения"
-                  value={localMinReadMinutes}
-                  onChange={setLocalMinReadMinutes}
-                  presets={[3, 5, 10, 15, 20]}
-                  unit=" мин"
-                />
-                <MetricCard
-                  icon={Heart}
-                  label={t('home.filtersDrawer.minReactions')}
-                  description="Минимальное количество реакций на статью"
-                  value={localMinReactions}
-                  onChange={setLocalMinReactions}
-                  presets={[5, 10, 25, 50, 100]}
-                />
-                <MetricCard
-                  icon={Eye}
-                  label={t('home.filtersDrawer.minViews')}
-                  description="Минимальное количество просмотров"
-                  value={localMinViews}
-                  onChange={setLocalMinViews}
-                  presets={[50, 100, 250, 500, 1000]}
-                />
+              <AccordionContent className="pt-3 pb-4 overflow-visible">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.minReadMinutes')}</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={localMinReadMinutes === '' ? '' : localMinReadMinutes}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        if (val === '') {
+                          setLocalMinReadMinutes('')
+                        } else {
+                          const parsed = Number(val)
+                          setLocalMinReadMinutes(Number.isNaN(parsed) ? '' : parsed)
+                        }
+                      }}
+                      placeholder="5"
+                      className="h-10 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.minReactions')}</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={localMinReactions === '' ? '' : localMinReactions}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        if (val === '') {
+                          setLocalMinReactions('')
+                        } else {
+                          const parsed = Number(val)
+                          setLocalMinReactions(Number.isNaN(parsed) ? '' : parsed)
+                        }
+                      }}
+                      placeholder="10"
+                      className="h-10 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.minViews')}</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={localMinViews === '' ? '' : localMinViews}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        if (val === '') {
+                          setLocalMinViews('')
+                        } else {
+                          const parsed = Number(val)
+                          setLocalMinViews(Number.isNaN(parsed) ? '' : parsed)
+                        }
+                      }}
+                      placeholder="100"
+                      className="h-10 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+                </div>
               </AccordionContent>
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border rounded-xl px-4">
+            <AccordionItem value="tags" className="border rounded-xl px-4 overflow-visible">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />
@@ -722,30 +599,29 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pb-4 space-y-4">
-                {/* Ввод тега */}
-                <div className="flex gap-2">
-                  <Input
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        handleAddTag()
-                      }
-                    }}
-                    placeholder={t('home.filtersDrawer.addCustomTag')}
-                    className="h-10 flex-1"
-                  />
-                  <Button variant="outline" onClick={handleAddTag} className="h-10 px-4">
-                    {t('home.filtersDrawer.add')}
-                  </Button>
-                </div>
+              <AccordionContent className="pt-3 pb-4 overflow-visible">
+                <div className="space-y-4">
+                  {/* Ввод тега */}
+                  <div className="flex gap-2">
+                    <Input
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleAddTag()
+                        }
+                      }}
+                      placeholder={t('home.filtersDrawer.addCustomTag')}
+                      className="h-10 flex-1"
+                    />
+                    <Button variant="outline" onClick={handleAddTag} className="h-10 px-4">
+                      {t('home.filtersDrawer.add')}
+                    </Button>
+                  </div>
 
-                {/* Выбранные теги */}
-                {localTags.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Выбранные теги</Label>
+                  {/* Выбранные теги */}
+                  {localTags.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {localTags.map((tag) => (
                         <Badge
@@ -759,31 +635,31 @@ export function FiltersDrawer({
                         </Badge>
                       ))}
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Быстрый выбор */}
-                {allTags.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.quickPick')}</Label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {allTags.slice(0, 12).map((tag) => (
-                        <Badge
-                          key={tag}
-                          variant={localTags.includes(tag) ? 'default' : 'outline'}
-                          className="cursor-pointer text-xs"
-                          onClick={() =>
-                            setLocalTags((prev) =>
-                              prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-                            )
-                          }
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
+                  {/* Быстрый выбор */}
+                  {allTags.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.quickPick')}</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {allTags.slice(0, 12).map((tag) => (
+                          <Badge
+                            key={tag}
+                            variant={localTags.includes(tag) ? 'default' : 'outline'}
+                            className="cursor-pointer text-xs"
+                            onClick={() =>
+                              setLocalTags((prev) =>
+                                prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                              )
+                            }
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </AccordionContent>
             </AccordionItem>
           </Accordion>

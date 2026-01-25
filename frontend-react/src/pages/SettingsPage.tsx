@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
+import { SetupWizard, shouldShowSetupWizard } from '@/components/SetupWizard'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { settingsNavItems } from '@/pages/settings/settingsConstants'
@@ -68,6 +69,9 @@ export default function SettingsPage() {
 
   // For mobile: null = show menu, string = show that section
   const [mobileActiveSection, setMobileActiveSection] = useState<string | null>(null)
+  
+  // Setup wizard state
+  const [isWizardOpen, setIsWizardOpen] = useState(() => shouldShowSetupWizard())
 
   // Parse current section from URL (for desktop)
   const currentSection = location.pathname.split('/').pop() || 'profile'
@@ -142,7 +146,16 @@ export default function SettingsPage() {
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsWizardOpen(true)}
+              className="gap-1.5 h-8 hidden sm:flex"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="text-xs">{t('settings.runWizard') || 'Setup Wizard'}</span>
+            </Button>
             <ThemeToggle />
             <AccountSheet />
           </div>
@@ -219,6 +232,12 @@ export default function SettingsPage() {
           </div>
         )}
       </div>
+      
+      {/* Setup Wizard */}
+      <SetupWizard
+        open={isWizardOpen}
+        onOpenChange={setIsWizardOpen}
+      />
     </div>
   )
 }

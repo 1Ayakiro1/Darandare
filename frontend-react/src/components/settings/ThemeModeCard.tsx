@@ -29,8 +29,9 @@ export function ThemeModeCard({
       type="button"
       onClick={onSelect}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-lg border transition-all',
-        'hover:border-primary/40 hover:shadow-sm',
+        'group relative flex flex-col overflow-hidden rounded-lg border',
+        'transition-all duration-200 ease-out',
+        'hover:border-primary/40 hover:shadow-sm hover:scale-[1.02] active:scale-[0.98]',
         active
           ? 'border-primary ring-1 ring-primary/30 shadow-sm'
           : 'border-border/60'

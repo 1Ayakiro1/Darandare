@@ -36,6 +36,8 @@
     "first": "Первые",
     "categories": "Категории",
     "retry": "Повторить",
+    "all": "Все",
+    "clearSearch": "Очистить поиск",
     "optional": "необязательно",
     "and": "и",
     "clear": "Очистить",
@@ -1486,6 +1488,18 @@
       "filters": "Фильтры",
       "all": "Все",
       "clearFilters": "Очистить фильтры",
+      "themesGallery": "Галерея тем",
+      "favorites": "Избранное",
+      "recommended": "Рекомендуемые",
+      "allThemes": "Все темы",
+      "noThemesFound": "Темы не найдены",
+      "themesFound": "тем найдено",
+      "tryDifferentSearch": "Попробуйте другой поисковый запрос",
+      "noDescription": "Описание отсутствует",
+      "clearSearch": "Очистить поиск",
+      "currentTheme": "Текущая тема",
+      "noThemeSelected": "Не выбрана",
+      "random": "Случайная",
       "contrastLabel": "Контраст",
       "group": "Группа",
       "radiusSmall": "Маленький",
@@ -2822,7 +2836,7 @@
     },
     "collectionsPanel": {
       "title": "Коллекции",
-      "description": "Подборки статей. Сохраняйте и создавайте свои.",
+      "description": "Подборки статей.",
       "viewMore": "Просмотреть ещё",
       "create": "Создать",
       "empty": "Пока нет коллекций",
@@ -4570,7 +4584,14 @@
       "pricing": "Тарифы",
       "noCard": "Без кредитной карты",
       "privacy": "100% конфиденциально",
-      "freeForever": "Бесплатно навсегда"
+      "freeForever": "Бесплатно навсегда",
+      "openPlatform": "Открытая платформа",
+      "activeCommunity": "Живое сообщество"
+    },
+    "articles": {
+      "latestTitle": "Свежее из ленты",
+      "latestSubtitle": "Что сейчас обсуждает сообщество",
+      "viewAll": "Смотреть все"
     },
     "stats": {
       "title": "В цифрах",
@@ -4591,7 +4612,7 @@
       "achievementsLabel": "Достижений",
       "levelsCount": "50",
       "levelsLabel": "Уровней",
-      "clansCount": "∞",
+      "clansCount": "50+",
       "clansLabel": "Кланов",
       "seasons": "4",
       "seasonsLabel": "Сезона/год"
