@@ -35,7 +35,13 @@ import {
   MessageCircle,
   Mail,
   Link2,
-  TrendingUp,
+  Eye,
+  ZoomIn,
+  Settings,
+  Maximize2,
+  ScanLine,
+  Crop,
+  Layers,
 } from 'lucide-react'
 import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
@@ -224,7 +230,64 @@ export default function ArticlePage() {
   const articleContentRef = useRef<HTMLDivElement | null>(null)
   const [readingProgress, setReadingProgress] = useState(0)
   const [smoothedProgress, setSmoothedProgress] = useState(0)
+  const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
+  const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
+  // 'overlay' = info on top of image, 'classic' = info below image
+  const [headerStyle, setHeaderStyle] = useState<'overlay' | 'classic'>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('articleHeaderStyle') as 'overlay' | 'classic') || 'overlay'
+    }
+    return 'overlay'
+  })
+  // 'underline' = dotted underline on date, 'icon' = pencil icon next to date
+  const [editedStyle, setEditedStyle] = useState<'underline' | 'icon'>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('articleEditedStyle') as 'underline' | 'icon') || 'underline'
+    }
+    return 'underline'
+  })
+  // Content width: 'narrow' | 'standard' | 'wide'
+  const [contentWidth, setContentWidth] = useState<'narrow' | 'standard' | 'wide'>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('articleContentWidth') as 'narrow' | 'standard' | 'wide') || 'wide'
+    }
+    return 'wide'
+  })
+  // Preview display style: 'original' | 'contain' | 'cover' | 'fade'
+  const [previewStyle, setPreviewStyle] = useState<'original' | 'contain' | 'cover' | 'fade'>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('articlePreviewStyle') as 'original' | 'contain' | 'cover' | 'fade') || 'original'
+    }
+    return 'original'
+  })
+  // Show reading progress bar
+  const [showProgress, setShowProgress] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('articleShowProgress') !== 'false'
+    }
+    return true
+  })
 
+  // Save preferences
+  useEffect(() => {
+    localStorage.setItem('articleHeaderStyle', headerStyle)
+  }, [headerStyle])
+
+  useEffect(() => {
+    localStorage.setItem('articleEditedStyle', editedStyle)
+  }, [editedStyle])
+
+  useEffect(() => {
+    localStorage.setItem('articleContentWidth', contentWidth)
+  }, [contentWidth])
+
+  useEffect(() => {
+    localStorage.setItem('articlePreviewStyle', previewStyle)
+  }, [previewStyle])
+
+  useEffect(() => {
+    localStorage.setItem('articleShowProgress', String(showProgress))
+  }, [showProgress])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -493,38 +556,28 @@ export default function ArticlePage() {
     }
   }, [article])
 
-  // Smooth progress animation
+  // Smooth progress animation with lerp
   useEffect(() => {
     const targetProgress = readingProgress
-    const currentProgress = smoothedProgress
-    const difference = targetProgress - currentProgress
     
-    // If difference is small, update immediately
-    if (Math.abs(difference) < 0.1) {
-      setSmoothedProgress(targetProgress)
-      return
-    }
-    
-    // Smooth interpolation using requestAnimationFrame
+    // Simple lerp for smooth following
     let animationFrameId: number
-    const startTime = performance.now()
-    const duration = 150 // 150ms for smooth transition
+    let currentValue = smoothedProgress
     
-    const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime
-      const progress = Math.min(elapsed / duration, 1)
+    const animate = () => {
+      const difference = targetProgress - currentValue
       
-      // Ease-out function for smooth deceleration
-      const easeOut = 1 - Math.pow(1 - progress, 3)
-      const newProgress = currentProgress + difference * easeOut
-      
-      setSmoothedProgress(newProgress)
-      
-      if (progress < 1) {
-        animationFrameId = requestAnimationFrame(animate)
-      } else {
+      // If close enough, snap to target
+      if (Math.abs(difference) < 0.5) {
         setSmoothedProgress(targetProgress)
+        return
       }
+      
+      // Lerp with 8% interpolation per frame for smooth movement
+      currentValue += difference * 0.08
+      setSmoothedProgress(currentValue)
+      
+      animationFrameId = requestAnimationFrame(animate)
     }
     
     animationFrameId = requestAnimationFrame(animate)
@@ -534,7 +587,7 @@ export default function ArticlePage() {
         cancelAnimationFrame(animationFrameId)
       }
     }
-  }, [readingProgress, smoothedProgress])
+  }, [readingProgress])
 
   const {
     data: commentsResponse,
@@ -1677,7 +1730,7 @@ export default function ArticlePage() {
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                   <Tooltip>
                     <TooltipTrigger>
-                      <div className="flex items-center gap-0 rounded-[calc(var(--radius)*1.2)] bg-background/35 shadow-sm ring-1 ring-border/60 backdrop-blur-sm overflow-hidden">
+                      <div className="flex items-center gap-0 rounded-md border border-border/50 bg-background/60 overflow-hidden">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -2137,17 +2190,19 @@ export default function ArticlePage() {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         {/* Reading Progress Bar */}
-        <div 
-          className={cn(
-            "absolute bottom-0 left-0 right-0 h-[1px] transition-opacity duration-300 ease-in-out",
-            smoothedProgress > 0 && smoothedProgress < 100 ? "opacity-30" : "opacity-0"
-          )}
-        >
-          <Progress 
-            value={smoothedProgress} 
-            className="h-[1px] rounded-none transition-all duration-150 ease-out" 
-          />
-        </div>
+        {showProgress && (
+          <div 
+            className={cn(
+              "absolute bottom-0 left-0 right-0 h-[1px] transition-opacity duration-300 ease-in-out",
+              smoothedProgress > 0 && smoothedProgress < 100 ? "opacity-30" : "opacity-0"
+            )}
+          >
+            <Progress 
+              value={smoothedProgress} 
+              className="h-[1px] rounded-none transition-all duration-150 ease-out" 
+            />
+          </div>
+        )}
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <Button
             variant="ghost"
@@ -2167,113 +2222,491 @@ export default function ArticlePage() {
 
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
         <article className="w-full">
-          {(previewSrc || true) && (
-            <div className="mb-4 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/40 bg-muted/10">
-              {previewSrc ? (
+          {/* Cover Image with Zoom button */}
+          {previewSrc && (
+            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/40 bg-muted/10">
+              <div className={cn(
+                "relative",
+                previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
+              )}>
+                {/* Blur background for contain mode - creates seamless extension effect */}
+                {previewStyle === 'contain' && (
+                  <div className="absolute inset-0 overflow-hidden">
+                    <img
+                      src={previewSrc}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover blur-md scale-[2.5] brightness-110 saturate-[1.5] contrast-105"
+                    />
+                  </div>
+                )}
                 <img
                   src={previewSrc}
                   alt={article.title}
                   onError={(e) => {
-                    // Показываем заглушку при ошибке загрузки
                     const target = e.target as HTMLImageElement
                     target.style.display = 'none'
-                    const placeholder = target.nextElementSibling as HTMLDivElement | null
-                    if (placeholder) {
-                      placeholder.style.display = 'flex'
-                    }
                   }}
-                  className="w-full h-auto object-contain"
+                  className={cn(
+                    "w-full relative",
+                    previewStyle === 'original' && "h-auto object-contain",
+                    previewStyle === 'contain' && "h-auto max-h-[65vh] object-contain mx-auto",
+                    previewStyle === 'cover' && "h-[65vh] object-cover",
+                    previewStyle === 'fade' && "h-auto object-contain"
+                  )}
                 />
-              ) : null}
-              <div
-                className={`${previewSrc ? 'hidden' : 'flex'} min-h-[200px] sm:min-h-[260px] items-center justify-center bg-muted text-muted-foreground text-sm`}
-              >
-                {t('article.previewNotAvailable') || 'Preview image is not available'}
+                {/* Fade gradient overlay */}
+                {previewStyle === 'fade' && (
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-muted/95 via-muted/60 to-transparent pointer-events-none" />
+                )}
               </div>
+              
+              {/* Zoom button - appears on hover */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setPreviewZoomOpen(true)
+                }}
+                className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                aria-label={t('article.viewPreview')}
+              >
+                <ZoomIn className="h-4 w-4" />
+              </button>
+
+              {/* Overlay mode: info on image */}
+              {headerStyle === 'overlay' && (
+                <div className="absolute inset-x-0 bottom-0">
+                  {/* Gradient background */}
+                  <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-background/95 via-background/70 to-transparent pointer-events-none" />
+                  
+                  {/* Content */}
+                  <div className="relative pb-3 sm:pb-4 px-4 sm:px-6 pt-6 sm:pt-8">
+                    {/* Title */}
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight text-foreground mb-3 sm:mb-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                      {article.title}
+                    </h1>
+
+                    {/* Meta Info */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
+                      {/* Author */}
+                      <button
+                        onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                        className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
+                      >
+                        <Avatar className="h-5 w-5 sm:h-6 sm:w-6 ring-2 ring-background">
+                          {article.author.avatar ? (
+                            <AvatarImage src={article.author.avatar} alt={authorName} />
+                          ) : null}
+                          <AvatarFallback className="text-[10px] sm:text-xs">
+                            {authorName
+                              .split(' ')
+                              .map((word: string) => (word ? word[0] : ''))
+                              .join('')
+                              .slice(0, 2)
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
+                      </button>
+
+                      <span className="text-muted-foreground/60">•</span>
+
+                      {/* Date */}
+                      {(() => {
+                        const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
+                        const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
+                        const isEdited = updated - created > 60_000
+                        
+                        if (!isEdited) {
+                          return (
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                              <span>{formatDate(article.createdAt)}</span>
+                            </div>
+                          )
+                        }
+                        
+                        // Edited article - show based on editedStyle
+                        return editedStyle === 'underline' ? (
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <div className="flex items-center gap-1.5 cursor-default">
+                                <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
+                                  {formatDate(article.createdAt)}
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <span>{formatDate(article.createdAt)}</span>
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <Pencil className="h-3 w-3 text-muted-foreground/60 cursor-default" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                        )
+                      })()}
+
+                      <span className="text-muted-foreground/60">•</span>
+
+                      {/* Read time */}
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+                      </div>
+
+                      <span className="text-muted-foreground/60">•</span>
+
+                      {/* Views */}
+                      {(() => {
+                        const viewsCount =
+                          article.views ??
+                          (article as any).views_count ??
+                          (article as any).view_count ??
+                          (article as any).viewsCount ??
+                          (article as any).stats?.views ??
+                          0
+                        return (
+                          <div className="flex items-center gap-1.5">
+                            <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <span>{viewsCount}</span>
+                          </div>
+                        )
+                      })()}
+
+                      {/* Difficulty badge */}
+                      {article.difficulty && (
+                        <>
+                          <span className="text-muted-foreground/60 hidden sm:inline">•</span>
+                          <Badge variant="outline" className="rounded-md font-normal capitalize text-xs px-2.5 py-0.5 border-foreground/20">
+                            {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+                          </Badge>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Tags */}
+                    {article.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3">
+                        {article.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary" className="bg-primary/15 text-primary text-[10px] sm:text-xs px-2 py-0.5 backdrop-blur-sm break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}>
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Article Header */}
-          <div className="space-y-4 sm:space-y-6">
-            {/* Title */}
-            <h1 className="flex items-center gap-2 text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-              <span className="break-words overflow-wrap-anywhere">{article.title}</span>
-              {(() => {
-                const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
-                const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
-                const isEdited = updated - created > 60_000 // показываем "edited" только если прошло больше минуты
-                return isEdited ? (
-                  <span className="inline-flex items-center justify-center rounded-full bg-muted p-2.5 text-muted-foreground">
-                    <Pencil className="h-5 w-5" />
-                  </span>
-                ) : null
-              })()}
-            </h1>
+          {/* Preview Zoom Dialog */}
+          {previewSrc && (
+            <Dialog open={previewZoomOpen} onOpenChange={setPreviewZoomOpen}>
+              <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none">
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoomOpen(false)}
+                  className="block w-full focus:outline-none focus:ring-0"
+                >
+                  <img
+                    src={previewSrc}
+                    alt={article.title}
+                    className="w-full h-auto max-h-[90vh] object-contain rounded-lg"
+                  />
+                </button>
+              </DialogContent>
+            </Dialog>
+          )}
 
-            {/* Meta Info */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:gap-4 text-xs sm:text-sm text-muted-foreground">
-              <button
-                onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
-                className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
-              >
-                <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
-                  {article.author.avatar ? (
-                    <AvatarImage src={article.author.avatar} alt={authorName} />
-                  ) : null}
-                  <AvatarFallback className="text-[10px] sm:text-xs">
-                    {authorName
-                      .split(' ')
-                      .map((word: string) => (word ? word[0] : ''))
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="font-medium hover:underline text-xs sm:text-sm">{authorName}</span>
-              </button>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>{formatDate(article.createdAt)}</span>
-              </div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>
-                  {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
-                </span>
-              </div>
-              {(() => {
-                const viewsCount =
-                  article.views ??
-                  (article as any).views_count ??
-                  (article as any).view_count ??
-                  (article as any).viewsCount ??
-                  (article as any).stats?.views ??
-                  0
-                return (
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground">
-                    <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="font-medium text-xs sm:text-sm">{viewsCount}</span>
+          {/* Article Settings Dialog */}
+          <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
+            <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-4 sm:p-6 gap-0">
+              <DialogHeader className="pb-4">
+                <DialogTitle className="text-base">{t('article.displaySettings')}</DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                {/* Header Style - Visual toggle */}
+                <div className="space-y-2">
+                  <span className="text-xs text-muted-foreground">{t('article.headerStyle')}</span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setHeaderStyle('overlay')}
+                      className={cn(
+                        "flex-1 rounded-lg border p-2.5 transition-all",
+                        headerStyle === 'overlay' 
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                          : "border-border hover:border-muted-foreground/30"
+                      )}
+                    >
+                      <div className="aspect-[16/10] rounded bg-muted/60 relative overflow-hidden mb-1.5">
+                        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-background/90 to-transparent" />
+                        <div className="absolute bottom-1 left-1">
+                          <div className="h-1 w-6 rounded-full bg-foreground/50" />
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-medium">{t('article.headerOverlay')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeaderStyle('classic')}
+                      className={cn(
+                        "flex-1 rounded-lg border p-2.5 transition-all",
+                        headerStyle === 'classic' 
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                          : "border-border hover:border-muted-foreground/30"
+                      )}
+                    >
+                      <div className="space-y-1 mb-1.5">
+                        <div className="aspect-[16/10] rounded bg-muted/60" />
+                        <div className="h-1 w-6 rounded-full bg-foreground/50" />
+                      </div>
+                      <span className="text-[11px] font-medium">{t('article.headerClassic')}</span>
+                    </button>
                   </div>
-                )
-              })()}
-              {article.difficulty && (
-                <Badge variant="outline" className="rounded-md font-normal capitalize text-[10px] sm:text-xs px-1.5 py-0.5">
-                  {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
-                </Badge>
+                </div>
+
+                {/* Content Width - Segmented control */}
+                <div className="space-y-2">
+                  <span className="text-xs text-muted-foreground">{t('article.contentWidth')}</span>
+                  <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
+                    {(['narrow', 'standard', 'wide'] as const).map((width) => (
+                      <button
+                        key={width}
+                        type="button"
+                        onClick={() => setContentWidth(width)}
+                        className={cn(
+                          "flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all",
+                          contentWidth === width 
+                            ? "bg-background shadow-sm text-foreground" 
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {t(`article.width${width.charAt(0).toUpperCase() + width.slice(1)}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Toggle options */}
+                <div className="space-y-2 pt-1">
+                  {/* Edited indicator toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setEditedStyle(editedStyle === 'underline' ? 'icon' : 'underline')}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs font-medium">{t('article.editedIndicator')}</span>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">
+                      {editedStyle === 'underline' ? t('article.editedUnderline') : t('article.editedIcon')}
+                    </span>
+                  </button>
+
+                  {/* Progress bar toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setShowProgress(!showProgress)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="h-3.5 w-3.5 flex items-center">
+                        <div className="h-0.5 w-full rounded-full bg-primary/60" />
+                      </div>
+                      <span className="text-xs font-medium">{t('article.showProgress')}</span>
+                    </div>
+                    <div className={cn(
+                      "w-8 h-4.5 rounded-full p-0.5 transition-colors",
+                      showProgress ? "bg-primary" : "bg-muted"
+                    )}>
+                      <div className={cn(
+                        "h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform",
+                        showProgress ? "translate-x-3.5" : "translate-x-0"
+                      )} />
+                    </div>
+                  </button>
+
+                </div>
+
+                {/* Preview display style */}
+                <div className="space-y-2">
+                  <span className="text-xs text-muted-foreground">{t('article.previewStyle')}</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {([
+                      { id: 'original', icon: Maximize2 },
+                      { id: 'contain', icon: ScanLine },
+                      { id: 'cover', icon: Crop },
+                      { id: 'fade', icon: Layers },
+                    ] as const).map(({ id, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setPreviewStyle(id)}
+                        className={cn(
+                          "py-2 px-2.5 rounded-md text-[11px] font-medium transition-all border flex items-center gap-2",
+                          previewStyle === id 
+                            ? "bg-primary/5 border-primary text-foreground" 
+                            : "bg-muted/30 border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        {t(`article.previewStyle${id.charAt(0).toUpperCase() + id.slice(1)}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Classic mode OR no cover image: header below image */}
+          {(headerStyle === 'classic' || !previewSrc) && (
+            <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
+              {/* Title */}
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                {article.title}
+              </h1>
+
+              {/* Meta Info */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
+                {/* Author */}
+                <button
+                  onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                  className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
+                >
+                  <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
+                    {article.author.avatar ? (
+                      <AvatarImage src={article.author.avatar} alt={authorName} />
+                    ) : null}
+                    <AvatarFallback className="text-[10px] sm:text-xs">
+                      {authorName
+                        .split(' ')
+                        .map((word: string) => (word ? word[0] : ''))
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
+                </button>
+
+                <span className="text-border">•</span>
+
+                {/* Date */}
+                {(() => {
+                  const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
+                  const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
+                  const isEdited = updated - created > 60_000
+                  
+                  if (!isEdited) {
+                    return (
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span>{formatDate(article.createdAt)}</span>
+                      </div>
+                    )
+                  }
+                  
+                  // Edited article - show based on editedStyle
+                  return editedStyle === 'underline' ? (
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <div className="flex items-center gap-1.5 cursor-default">
+                          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
+                            {formatDate(article.createdAt)}
+                          </span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <span>{formatDate(article.createdAt)}</span>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Pencil className="h-3 w-3 text-muted-foreground/60 cursor-default" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                  )
+                })()}
+
+                <span className="text-border">•</span>
+
+                {/* Read time */}
+                <div className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+                </div>
+
+                <span className="text-border">•</span>
+
+                {/* Views */}
+                {(() => {
+                  const viewsCount =
+                    article.views ??
+                    (article as any).views_count ??
+                    (article as any).view_count ??
+                    (article as any).viewsCount ??
+                    (article as any).stats?.views ??
+                    0
+                  return (
+                    <div className="flex items-center gap-1.5">
+                      <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <span>{viewsCount}</span>
+                    </div>
+                  )
+                })()}
+
+                {/* Difficulty badge */}
+                {article.difficulty && (
+                  <>
+                    <span className="text-border hidden sm:inline">•</span>
+                    <Badge variant="outline" className="rounded-md font-normal capitalize text-[10px] sm:text-xs px-1.5 py-0.5">
+                      {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+                    </Badge>
+                  </>
+                )}
+              </div>
+
+              {/* Tags */}
+              {article.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  {article.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2 py-0.5 break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}>
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
               )}
             </div>
+          )}
 
-            {/* Tags */}
-            {article.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {article.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2 py-0.5 break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}>
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
+          {/* Article Header - Actions */}
+          <div className="space-y-4 sm:space-y-6">
             {/* Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <Button
@@ -2336,6 +2769,22 @@ export default function ArticlePage() {
                 <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">{t('article.share')}</span>
               </Button>
+              
+              {/* Display settings button */}
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setArticleSettingsOpen(true)}
+                    className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
+                  >
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t('article.displaySettings')}</TooltipContent>
+              </Tooltip>
+
               {/* Кнопки редактирования/удаления для автора статьи */}
               {(() => {
                 if (!user || !article) {
@@ -2382,7 +2831,16 @@ export default function ArticlePage() {
           <Separator className="my-8" />
 
           {/* Article Content */}
-          <div ref={articleContentRef}>
+          <div 
+            ref={articleContentRef}
+            className={cn(
+              "mx-auto",
+              // Content width
+              contentWidth === 'narrow' && "max-w-2xl",
+              contentWidth === 'standard' && "max-w-4xl",
+              contentWidth === 'wide' && "max-w-none"
+            )}
+          >
             {(() => {
               return article.contentJSON ? (
                 // Используем TipTap для отображения (сохраняет все атрибуты узлов)
@@ -2495,72 +2953,61 @@ export default function ArticlePage() {
               )}
             </div>
 
-            <div className="rounded-lg border border-border/30 bg-muted/20 p-4 sm:p-6 space-y-4 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-6">
                 {/* Comment Input Form */}
                 <div className="space-y-3">
-                <div className="space-y-1.5">
-                  <textarea
-                    placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
-                    className={cn(
-                      "w-full min-h-[100px] sm:min-h-[120px] rounded-lg border bg-background p-2.5 sm:p-3 text-sm leading-relaxed break-words break-all whitespace-pre-wrap resize-none focus:outline-none focus:ring-2 focus:ring-ring",
-                      commentText.length > MAX_COMMENT_LENGTH && "border-destructive focus:ring-destructive"
-                    )}
-                    value={commentText}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      if (value.length <= MAX_COMMENT_LENGTH) {
-                        setCommentText(value)
-                      }
-                    }}
-                    disabled={!user}
-                    ref={commentInputRef}
-                    maxLength={MAX_COMMENT_LENGTH}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' && !event.shiftKey) {
-                        event.preventDefault()
-                        handleSubmitComment()
-                      }
-                    }}
-                  />
-                  <div className="flex items-center justify-between px-1">
-                    <div className="text-[10px] sm:text-xs text-muted-foreground">
-                      {commentText.length > MAX_COMMENT_LENGTH * 0.9 && (
-                        <span className={cn(
-                          "transition-colors",
-                          commentText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
-                        )}>
-                          {commentText.length > MAX_COMMENT_LENGTH 
-                            ? t('article.commentExceedsLimit') || `Превышен лимит на ${commentText.length - MAX_COMMENT_LENGTH} символов`
-                            : t('article.commentApproachingLimit') || `Осталось ${MAX_COMMENT_LENGTH - commentText.length} символов`}
-                        </span>
+                  <div className="relative">
+                    <textarea
+                      placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
+                      className={cn(
+                        "w-full min-h-[80px] sm:min-h-[100px] rounded-lg border border-border/50 bg-muted/30 p-3 text-sm leading-relaxed resize-none transition-colors focus:outline-none focus:border-primary/50 focus:bg-background",
+                        commentText.length > MAX_COMMENT_LENGTH && "border-destructive focus:border-destructive"
                       )}
-                    </div>
+                      value={commentText}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        if (value.length <= MAX_COMMENT_LENGTH) {
+                          setCommentText(value)
+                        }
+                      }}
+                      disabled={!user}
+                      ref={commentInputRef}
+                      maxLength={MAX_COMMENT_LENGTH}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.shiftKey) {
+                          event.preventDefault()
+                          handleSubmitComment()
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
                     <div className={cn(
-                      "text-[10px] sm:text-xs transition-colors",
+                      "text-xs transition-colors",
                       commentText.length > MAX_COMMENT_LENGTH 
-                        ? "text-destructive font-medium" 
+                        ? "text-destructive" 
                         : commentText.length > MAX_COMMENT_LENGTH * 0.9
-                        ? "text-orange-500"
-                        : "text-muted-foreground"
+                        ? "text-muted-foreground"
+                        : "text-transparent"
                     )}>
                       {commentText.length} / {MAX_COMMENT_LENGTH}
                     </div>
+                    <div className="flex items-center gap-2">
+                      {!user && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate('/auth')} className="text-xs text-muted-foreground hover:text-foreground">
+                          {t('auth.signIn')}
+                        </Button>
+                      )}
+                      <Button
+                        onClick={handleSubmitComment}
+                        disabled={!user || !commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
+                        size="sm"
+                        className="px-4"
+                      >
+                        {t('article.sendComment')}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <div className="flex justify-end gap-1.5 sm:gap-2">
-                  {!user && (
-                    <Button variant="outline" onClick={() => navigate('/auth')} className="h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm">
-                      {t('auth.signIn')}
-                    </Button>
-                  )}
-                  <Button
-                    onClick={handleSubmitComment}
-                    disabled={!user || !commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
-                    className="h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                  >
-                    {t('article.sendComment')}
-                  </Button>
-                </div>
                 </div>
 
                 {/* Separator */}

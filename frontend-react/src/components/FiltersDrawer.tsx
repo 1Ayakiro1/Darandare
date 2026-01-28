@@ -58,6 +58,7 @@ export interface FiltersDrawerProps {
   minViews: number | ''
   categoryOptions: string[]
   languageOptions: string[]
+  isMobile?: boolean
   onApply: (filters: {
     tags: string[]
     difficulty: ArticleDifficulty | 'all'
@@ -77,94 +78,64 @@ export interface FiltersDrawerProps {
 // Компонент чипа для выбора сложности
 function DifficultyChip({
   label,
-  value: _value,
   selected,
   onClick,
-  icon: Icon,
-  color: _color,
 }: {
   label: string
-  value: string
   selected: boolean
   onClick: () => void
-  icon?: React.ComponentType<{ className?: string }>
-  color?: string
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200',
+        'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200',
         'border focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
           ? 'bg-primary text-primary-foreground border-primary shadow-sm'
           : 'bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
       )}
     >
-      {Icon && <Icon className="w-3.5 h-3.5" />}
       {label}
-      {selected && <Check className="w-3.5 h-3.5 ml-0.5" />}
     </button>
   )
 }
 
-// Компонент карточки сортировки
-function SortCard({
+// Компонент чипа для сортировки
+function SortChip({
   label,
-  description,
   selected,
   onClick,
-  icon: Icon,
 }: {
   label: string
-  description: string
   selected: boolean
   onClick: () => void
-  icon: React.ComponentType<{ className?: string }>
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-200',
+        'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200',
         'border focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
-          ? 'bg-primary/5 border-primary/50 shadow-sm'
-          : 'bg-transparent border-border/50 hover:bg-muted/50 hover:border-border'
+          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+          : 'bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
       )}
     >
-      <div
-        className={cn(
-          'flex items-center justify-center w-9 h-9 rounded-lg transition-colors',
-          selected ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-        )}
-      >
-        <Icon className="w-4 h-4" />
-      </div>
-      <div className="flex-1 text-left">
-        <p className={cn('text-sm font-medium', selected && 'text-primary')}>{label}</p>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      {selected && (
-        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary">
-          <Check className="w-3 h-3 text-primary-foreground" />
-        </div>
-      )}
+      {label}
     </button>
   )
 }
 
 // Секция с заголовком
 function FilterSection({
-  icon: Icon,
   title,
   badge,
   children,
   className,
 }: {
-  icon: React.ComponentType<{ className?: string }>
   title: string
   badge?: number
   children: React.ReactNode
@@ -173,7 +144,6 @@ function FilterSection({
   return (
     <div className={cn('space-y-3', className)}>
       <div className="flex items-center gap-2">
-        <Icon className="w-4 h-4 text-muted-foreground" />
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
         </span>
@@ -205,6 +175,7 @@ export function FiltersDrawer({
   minViews,
   categoryOptions,
   languageOptions,
+  isMobile = false,
   onApply,
   onClear,
 }: FiltersDrawerProps) {
@@ -313,89 +284,48 @@ export function FiltersDrawer({
   }
 
   const difficultyOptions = [
-    { label: t('home.filtersDrawer.all'), value: 'all' as const, icon: Layers },
-    { label: t('home.filtersDrawer.beginner'), value: 'beginner' as const, icon: Sparkles },
-    { label: t('home.filtersDrawer.intermediate'), value: 'intermediate' as const, icon: TrendingUp },
-    { label: t('home.filtersDrawer.advanced'), value: 'advanced' as const, icon: Flame },
+    { label: t('home.filtersDrawer.beginner'), value: 'beginner' as const },
+    { label: t('home.filtersDrawer.intermediate'), value: 'intermediate' as const },
+    { label: t('home.filtersDrawer.advanced'), value: 'advanced' as const },
   ]
 
   const sortOptions = [
-    { 
-      label: t('home.filtersDrawer.newestFirst'), 
-      value: 'newest' as const, 
-      description: t('home.filtersDrawer.newestFirstDescription'),
-      icon: Clock,
-    },
-    { 
-      label: t('home.filtersDrawer.oldestFirst'), 
-      value: 'oldest' as const, 
-      description: t('home.filtersDrawer.oldestFirstDescription'),
-      icon: Calendar,
-    },
-    { 
-      label: t('home.filtersDrawer.mostPopular'), 
-      value: 'popular' as const, 
-      description: t('home.filtersDrawer.mostPopularDescription'),
-      icon: Flame,
-    },
+    { label: t('home.filtersDrawer.newestFirst'), value: 'newest' as const },
+    { label: t('home.filtersDrawer.oldestFirst'), value: 'oldest' as const },
+    { label: t('home.filtersDrawer.mostPopular'), value: 'popular' as const },
   ]
 
-  return (
-    <Sheet open={open} onOpenChange={handleClose}>
-      <SheetContent 
-        side="right" 
-        className="w-full sm:max-w-md flex flex-col p-0 gap-0"
-      >
-        {/* Header */}
-        <SheetHeader className="px-6 py-5 border-b bg-muted/30">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10">
-              <SlidersHorizontal className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <SheetTitle className="text-lg font-semibold">
-                {t('home.filtersDrawer.title')}
-              </SheetTitle>
-              <SheetDescription className="text-sm text-muted-foreground mt-0.5">
-                {activeFiltersCount === 0 
-                  ? 'Нет активных фильтров'
-                  : `${activeFiltersCount} ${activeFiltersCount === 1 ? 'фильтр активен' : 'фильтров активно'}`
-                }
-              </SheetDescription>
-            </div>
-          </div>
-        </SheetHeader>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+  const content = (
+    <div className="flex flex-col h-full">
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto space-y-6 pb-4">
           
           {/* Сложность - всегда видна */}
-          <FilterSection icon={Layers} title={t('home.filtersDrawer.difficulty')}>
+          <FilterSection title={t('home.filtersDrawer.difficulty')}>
             <div className="flex flex-wrap gap-2">
               {difficultyOptions.map((option) => (
                 <DifficultyChip
                   key={option.value}
                   label={option.label}
-                  value={option.value}
                   selected={localDifficulty === option.value}
-                  onClick={() => setLocalDifficulty(option.value)}
-                  icon={option.icon}
+                  onClick={() => {
+                    // Toggle: если кликнули на выбранную - сбрасываем в 'all'
+                    setLocalDifficulty(localDifficulty === option.value ? 'all' : option.value)
+                  }}
                 />
               ))}
             </div>
           </FilterSection>
 
           {/* Сортировка - всегда видна */}
-          <FilterSection icon={ArrowUpDown} title={t('home.filtersDrawer.sortBy')}>
-            <div className="space-y-2">
+          <FilterSection title={t('home.filtersDrawer.sortBy')}>
+            <div className="flex flex-wrap gap-2">
               {sortOptions.map((option) => (
-                <SortCard
+                <SortChip
                   key={option.value}
                   label={option.label}
-                  description={option.description}
                   selected={localSort === option.value}
                   onClick={() => setLocalSort(option.value)}
-                  icon={option.icon}
                 />
               ))}
             </div>
@@ -405,7 +335,7 @@ export function FiltersDrawer({
           <Accordion type="multiple" className="space-y-2">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border rounded-xl px-4 overflow-visible">
+            <AccordionItem value="category-language" className="border rounded-xl px-4 overflow-visible isolate">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -454,7 +384,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border rounded-xl px-4 overflow-visible">
+            <AccordionItem value="author" className="border rounded-xl px-4 overflow-visible isolate">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -478,7 +408,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border rounded-xl px-4 overflow-visible">
+            <AccordionItem value="date" className="border rounded-xl px-4 overflow-visible isolate">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -513,7 +443,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border rounded-xl px-4 overflow-visible">
+            <AccordionItem value="metrics" className="border rounded-xl px-4 overflow-visible isolate">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -589,7 +519,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border rounded-xl px-4 overflow-visible">
+            <AccordionItem value="tags" className="border rounded-xl px-4 overflow-visible isolate">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />
@@ -663,34 +593,90 @@ export function FiltersDrawer({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        </div>
+      </div>
 
-        {/* Footer */}
-        <SheetFooter className="px-6 py-4 border-t bg-muted/30">
-          <div className="flex w-full gap-3">
-            <Button 
-              variant="ghost" 
-              className="flex-1 h-11" 
-              onClick={handleClearAll}
-              disabled={activeFiltersCount === 0}
+      {/* Footer */}
+      <div className="flex items-center gap-3 pt-4 border-t mt-auto shrink-0">
+        <Button 
+          variant="outline" 
+          className="flex-1 h-11 gap-2" 
+          onClick={handleClearAll}
+          disabled={activeFiltersCount === 0}
+        >
+          <RotateCcw className="w-4 h-4" />
+          {t('home.filtersDrawer.resetFilters')}
+        </Button>
+        <Button 
+          className="flex-1 h-11 gap-2" 
+          onClick={handleApply}
+        >
+          <Check className="w-4 h-4" />
+          {t('home.filtersDrawer.applyFilters')}
+          {activeFiltersCount > 0 && (
+            <Badge variant="secondary" className="ml-1 h-5 px-1.5 bg-primary-foreground/20 text-primary-foreground">
+              {activeFiltersCount}
+            </Badge>
+          )}
+        </Button>
+      </div>
+    </div>
+  )
+
+  // Render as Sheet with appropriate side based on device
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={handleClose}>
+        <SheetContent side="bottom" className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton>
+          <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
+              <h2 className="text-lg font-semibold truncate">
+                {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleClose(false)}
+              className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+              style={{ minWidth: 32, minHeight: 32 }}
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              {t('home.filtersDrawer.resetFilters')}
-            </Button>
-            <Button 
-              className="flex-1 h-11" 
-              onClick={handleApply}
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              {t('home.filtersDrawer.applyFilters')}
-              {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="ml-2 h-5 px-1.5 bg-primary-foreground/20 text-primary-foreground">
-                  {activeFiltersCount}
-                </Badge>
-              )}
-            </Button>
+              <X className="h-4 w-4" />
+            </button>
           </div>
-        </SheetFooter>
+          <div className="flex-1 overflow-hidden px-5 pt-4 pb-4">
+            {content}
+          </div>
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={handleClose}>
+      <SheetContent 
+        side="right" 
+        className="w-full sm:max-w-md flex flex-col p-0 gap-0"
+        hideCloseButton
+      >
+        <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
+            <h2 className="text-lg font-semibold truncate">
+              {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleClose(false)}
+            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+            style={{ minWidth: 32, minHeight: 32 }}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-hidden px-5 pt-4 pb-4">
+          {content}
+        </div>
       </SheetContent>
     </Sheet>
   )

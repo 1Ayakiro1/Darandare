@@ -1,15 +1,15 @@
-import { Info, Star, Download, Check } from 'lucide-react'
+import { memo } from 'react'
+import { Info, Star, Download, Check, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { AccentColor, SurfaceStyle, TypographyScale, ContrastMode } from '@/types/theme'
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
 import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { Button } from '@/components/ui/button'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 
 export interface ThemeData {
   id: string
@@ -32,6 +32,7 @@ export interface CompactThemeCardProps {
   onApply?: () => void
   isFavorite?: boolean
   onToggleFavorite?: () => void
+  onDelete?: () => void
   resolvedTheme: 'light' | 'dark'
   t?: (key: string) => string
 }
@@ -64,13 +65,14 @@ function getSurfaceColors(surfaceId: SurfaceStyle | undefined, resolvedTheme: 'l
 /**
  * Compact theme card with full functionality.
  */
-export function CompactThemeCard({
+export const CompactThemeCard = memo(function CompactThemeCard({
   theme,
   active,
   onSelect,
   onApply,
   isFavorite,
   onToggleFavorite,
+  onDelete,
   resolvedTheme,
   t = (key) => key,
 }: CompactThemeCardProps) {
@@ -86,17 +88,16 @@ export function CompactThemeCard({
     : '10px'
 
   return (
-    <TooltipProvider delayDuration={300}>
       <div
         className={cn(
-          'relative flex flex-col overflow-hidden border',
-          'transition-all duration-200',
-          'hover:shadow-lg hover:scale-[1.02]',
-          active && 'ring-2 ring-primary shadow-md'
+          'relative flex flex-col overflow-hidden',
+          active && 'shadow-md'
         )}
         style={{ 
           borderRadius,
-          borderColor: active ? undefined : `hsl(${surfaceColors.muted})`,
+          border: active 
+            ? `2px solid hsl(${accents[0]})` 
+            : `1px solid hsl(${surfaceColors.muted})`,
         }}
       >
         {/* Header - same color as footer */}
@@ -150,36 +151,49 @@ export function CompactThemeCard({
           />
 
           {/* Corner accent dots */}
-          <div className="absolute bottom-2 right-2 flex gap-1">
-            {accents.slice(0, 3).map((hsl, i) => (
-              <div
-                key={i}
-                className="rounded-full shadow-sm"
-                style={{
-                  width: 8 - i * 2,
-                  height: 8 - i * 2,
-                  backgroundColor: `hsl(${hsl})`,
-                  border: '1px solid rgba(255,255,255,0.3)',
-                }}
-              />
-            ))}
+          <div className="absolute bottom-2 right-2 flex items-center gap-1">
+            {accents.slice(0, 3).map((hsl, i) => {
+              const dotRadius = theme.radius != null 
+                ? `${Math.max(2, theme.radius * 4)}px` 
+                : '4px'
+              return (
+                <div
+                  key={i}
+                  className="shadow-sm"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    backgroundColor: `hsl(${hsl})`,
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    borderRadius: dotRadius,
+                  }}
+                />
+              )
+            })}
           </div>
 
           {/* Card preview element */}
           <div 
-            className="absolute bottom-2 left-2 w-10 h-6 rounded shadow-sm flex flex-col gap-0.5 p-1"
+            className="absolute bottom-2 left-2 w-10 h-6 shadow-sm flex flex-col gap-0.5 p-1"
             style={{ 
               backgroundColor: `hsl(${surfaceColors.card})`,
               border: `1px solid hsl(${surfaceColors.muted} / 0.5)`,
+              borderRadius: '3px', // Subtle rounding for better appearance
             }}
           >
             <div 
-              className="h-1 w-3/4 rounded-full"
-              style={{ backgroundColor: `hsl(${accents[0]})` }}
+              className="h-1 w-3/4"
+              style={{ 
+                backgroundColor: `hsl(${accents[0]})`,
+                borderRadius: '2px', // Subtle rounding
+              }}
             />
             <div 
-              className="h-0.5 w-1/2 rounded-full opacity-50"
-              style={{ backgroundColor: `hsl(${surfaceColors.foreground})` }}
+              className="h-0.5 w-1/2 opacity-50"
+              style={{ 
+                backgroundColor: `hsl(${surfaceColors.foreground})`,
+                borderRadius: '2px', // Subtle rounding
+              }}
             />
           </div>
         </button>
@@ -189,25 +203,46 @@ export function CompactThemeCard({
           className="flex items-center gap-0.5 px-1.5 py-1.5"
           style={{ backgroundColor: `hsl(${surfaceColors.card})` }}
         >
-          {/* Info button with tooltip */}
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0"
-                style={{ color: `hsl(${surfaceColors.foreground} / 0.6)` }}
-                onClick={(e) => e.stopPropagation()}
+          {/* Info button with popover (click to show) */}
+          {/* Info/Delete button */}
+          {onDelete ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 shrink-0"
+              style={{ color: `hsl(${surfaceColors.foreground} / 0.6)` }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onDelete()
+              }}
+            >
+              <Trash2 className="h-3 w-3" />
+            </Button>
+          ) : (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 shrink-0"
+                  style={{ color: `hsl(${surfaceColors.foreground} / 0.6)` }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Info className="h-3 w-3" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent 
+                side="top" 
+                align="start"
+                collisionPadding={8}
+                className="max-w-[200px] p-2"
               >
-                <Info className="h-3 w-3" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-[200px]">
-              <p className="text-xs">
-                {theme.description || t('settings.appearance.noDescription') || 'No description available'}
-              </p>
-            </TooltipContent>
-          </Tooltip>
+                <p className="text-xs">
+                  {theme.description || t('settings.appearance.noDescription') || 'No description available'}
+                </p>
+              </PopoverContent>
+            </Popover>
+          )}
 
           {/* Favorite button */}
           {onToggleFavorite && (
@@ -233,27 +268,11 @@ export function CompactThemeCard({
             className={cn(
               "h-6 flex-1 min-w-0 text-[10px] sm:text-xs px-2 rounded-md",
               "flex items-center justify-center gap-1",
-              "transition-all duration-150",
-              active 
-                ? "font-medium" 
-                : "hover:opacity-100 opacity-70"
+              active && "font-medium"
             )}
             style={{ 
               color: active ? `hsl(${accents[0]})` : `hsl(${surfaceColors.foreground})`,
               backgroundColor: active ? `hsl(${accents[0]} / 0.15)` : `hsl(${surfaceColors.muted} / 0.3)`,
-              ['--hover-bg' as string]: `hsl(${accents[0]} / 0.2)`,
-            }}
-            onMouseEnter={(e) => {
-              if (!active) {
-                e.currentTarget.style.backgroundColor = `hsl(${accents[0]} / 0.15)`
-                e.currentTarget.style.color = `hsl(${accents[0]})`
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!active) {
-                e.currentTarget.style.backgroundColor = `hsl(${surfaceColors.muted} / 0.3)`
-                e.currentTarget.style.color = `hsl(${surfaceColors.foreground})`
-              }
             }}
             onClick={(e) => {
               e.stopPropagation()
@@ -274,6 +293,13 @@ export function CompactThemeCard({
           </button>
         </div>
       </div>
-    </TooltipProvider>
   )
-}
+}, (prevProps, nextProps) => {
+  // Custom comparison - only re-render if these specific props change
+  return (
+    prevProps.theme.id === nextProps.theme.id &&
+    prevProps.active === nextProps.active &&
+    prevProps.isFavorite === nextProps.isFavorite &&
+    prevProps.resolvedTheme === nextProps.resolvedTheme
+  )
+})

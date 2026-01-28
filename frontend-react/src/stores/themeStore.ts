@@ -193,6 +193,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
         contrast: params.contrast,
         depth: params.depth,
         motion: params.motion,
+        activeThemeId: params.id,
       }
       if (!SURFACE_PRESETS[nextState.surface]) {
         return state
@@ -209,6 +210,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
         contrast: params.contrast,
         depth: params.depth,
         motion: params.motion,
+        activeThemeId: params.id,
       }
     })
   },

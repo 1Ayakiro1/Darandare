@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { SiteFooter } from '@/components/SiteFooter'
+import { BottomBar } from '@/components/BottomBar'
 import HomePage from '@/pages/HomePage'
 import NetworkingPage from '@/pages/NetworkingPage'
 import CoursesPage from '@/pages/CoursesPage'
@@ -178,6 +179,7 @@ function App() {
         <DraftRecoveryProvider />
         <GamificationActivityTracker />
         <SiteFooter />
+        <BottomBar />
         <Toaster />
       </BrowserRouter>
     </QueryClientProvider>

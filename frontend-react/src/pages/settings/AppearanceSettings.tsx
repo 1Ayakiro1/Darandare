@@ -32,6 +32,7 @@ import {
   Star,
   Trash2,
   X,
+  Navigation,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -41,6 +42,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Slider } from '@/components/ui/slider'
 import { Badge } from '@/components/ui/badge'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Accordion,
   AccordionContent,
@@ -58,6 +60,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AppearanceOptionCard } from '@/components/settings/AppearanceOptionCard'
 import { ThemesGallery } from '@/components/settings/ThemesGallery'
+import { ThemeBuilderModal } from '@/components/settings/ThemeBuilderModal'
 import type { ThemeData } from '@/components/settings/CompactThemeCard'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -77,6 +80,8 @@ import {
   type AccentColor,
 } from '@/stores/themeStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
+import { useBottomBarStore } from '@/stores/bottomBarStore'
+import { BottomBarSettings } from '@/components/settings/BottomBarSettings'
 import { themeModeOptions } from './settingsConstants'
 
 const viewModeOptions = (t: (key: string) => string): Array<{
@@ -195,6 +200,49 @@ const getSurfaceGroups = (t: (key: string) => string): Array<{ id: string; label
   },
 ]
 
+function BottomBarToggle() {
+  const { t } = useTranslation()
+  const enabled = useBottomBarStore((state) => state.enabled)
+  const setEnabled = useBottomBarStore((state) => state.setEnabled)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [isMobileView, setIsMobileView] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobileView(window.innerWidth < 1024)
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  return (
+    <>
+      <div className="flex items-center gap-2 shrink-0">
+        <Button
+          variant={enabled ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setEnabled(!enabled)}
+          className="min-w-[60px]"
+        >
+          {enabled ? t('common.on') : t('common.off')}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setSettingsOpen(true)}
+          className="h-9 w-9"
+        >
+          <Settings className="h-4 w-4" />
+        </Button>
+      </div>
+      <BottomBarSettings
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        isMobile={isMobileView}
+      />
+    </>
+  )
+}
+
 export function AppearanceSettings() {
   const { toast } = useToast()
   const { t } = useTranslation()
@@ -225,6 +273,7 @@ export function AppearanceSettings() {
     motion,
     setMotion,
     applyTheme,
+    activeThemeId,
   } = useThemeStore((state) => ({
     theme: state.theme,
     resolvedTheme: state.resolvedTheme,
@@ -252,11 +301,13 @@ export function AppearanceSettings() {
     motion: state.motion,
     setMotion: state.setMotion,
     applyTheme: state.applyTheme,
+    activeThemeId: state.activeThemeId,
   }))
   const { mode: viewMode, setMode: setViewMode } = useViewModeStore()
   
   // Themes Gallery state
   const [isThemesGalleryOpen, setIsThemesGalleryOpen] = useState(false)
+  const [isThemeBuilderOpen, setIsThemeBuilderOpen] = useState(false)
   const [isMobileView, setIsMobileView] = useState(
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
@@ -4067,20 +4118,10 @@ export function AppearanceSettings() {
       : densityPercent > 0
         ? `${t('settings.appearance.expandedBy')} ${densityPercent}%`
         : `${t('settings.appearance.condensedBy')} ${Math.abs(densityPercent)}%`
-  const previewScale = TYPOGRAPHY_SCALES[typography]?.scale ?? 1
-  const previewShadowMap: Record<DepthStyle, string> = {
-    flat: '0 1px 2px rgba(15, 23, 42, 0.05)',
-    soft: '0 18px 40px rgba(15, 23, 42, 0.12)',
-    elevated: '0 30px 70px rgba(15, 23, 42, 0.22)',
-    hard: '0 0 0 2px rgba(15, 23, 42, 0.5)',
-  }
-  const previewShadow = previewShadowMap[depth]
-  const previewBackground = 'hsl(var(--background))'
-  const previewGap = 18 * density
-  const previewPadding = 24 * density
-  const previewMotionNote = motion === 'reduced' ? 'Motion minimized' : 'Animations enabled'
 
-  const handleCreateTheme = () => {
+  // Note: handleCreateTheme, handleDeleteTheme, handleImportTheme moved to ThemeBuilderModal
+  // Keeping handleApplyTheme for ThemesGallery callback
+  const _handleCreateTheme = () => {
     if (!themeName.trim()) {
       toast({
         title: t('settings.appearance.themeNameRequired'),
@@ -4122,6 +4163,7 @@ export function AppearanceSettings() {
     
     // Всегда используем applyTheme для атомарного обновления всех параметров
     applyTheme({
+      id: theme.id,
       accent: theme.accent,
       secondaryAccent: themeWithAccents.secondaryAccent,
       tertiaryAccent: themeWithAccents.tertiaryAccent,
@@ -4133,14 +4175,9 @@ export function AppearanceSettings() {
       motion: theme.motion,
     })
     // Don't change density - keep user's current setting
-    
-    toast({
-      title: t('settings.appearance.themeApplied'),
-      description: t('settings.appearance.themeAppliedDescription', { name: theme.name }),
-    })
   }
 
-  const handleDeleteTheme = (themeId: string) => {
+  const _handleDeleteTheme = (themeId: string) => {
     const updated = customThemes.filter((t) => t.id !== themeId)
     setCustomThemes(updated)
     localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
@@ -4150,7 +4187,7 @@ export function AppearanceSettings() {
     })
   }
 
-  const handleImportTheme = () => {
+  const _handleImportTheme = () => {
     try {
       const parsed = JSON.parse(importValue)
       if (
@@ -4189,8 +4226,8 @@ export function AppearanceSettings() {
     }
   }
 
-  // Render theme card component
-  const renderThemeCard = (
+  // Legacy render functions - kept for reference but no longer used (moved to ThemesGallery)
+  const _renderThemeCard = (
     theme: typeof allThemes[number],
     isActive: boolean,
     onApply: () => void,
@@ -4326,7 +4363,7 @@ export function AppearanceSettings() {
   }
 
   // Render theme group with limit
-  const renderThemeGroup = (
+  const _renderThemeGroup = (
     groupKey: string,
     groupName: string,
     themes: typeof officialThemesGroups.basic,
@@ -4363,7 +4400,7 @@ export function AppearanceSettings() {
               depth === theme.depth &&
               motion === theme.motion
 
-            return renderThemeCard(
+            return _renderThemeCard(
               theme,
               isActive,
               () => handleApplyTheme(theme),
@@ -4385,7 +4422,7 @@ export function AppearanceSettings() {
     )
   }
 
-  const handleResetToDefault = () => {
+  const _handleResetToDefault = () => {
     setAccent('pure')
     setSurface('obsidian')
     setTypography('comfortable')
@@ -4400,7 +4437,8 @@ export function AppearanceSettings() {
     })
   }
 
-  const feedPreviewItems = [
+  // Legacy preview items - kept for reference
+  const _feedPreviewItems = [
     {
       title: 'Collaborative editing spaces',
       meta: 'Mentor thread · 24 replies',
@@ -4417,7 +4455,7 @@ export function AppearanceSettings() {
       status: 'Pinned',
     },
   ]
-  const trendingPreviewItems = [
+  const _trendingPreviewItems = [
     {
       title: 'Staging calm product launches',
       subtitle: 'Nova Rivera · 4.8k reads',
@@ -4432,1661 +4470,289 @@ export function AppearanceSettings() {
     },
   ]
 
-  const customAccentOption = accentOptionsByValue['custom']
+  const _customAccentOption = accentOptionsByValue['custom']
+
+  // Get active theme info for current theme card
+  const activeThemeData = useMemo(() => {
+    return allThemes.find((theme) => theme.id === activeThemeId)
+  }, [allThemes, activeThemeId])
+
+  // Check if current settings match the active theme (detect unsaved changes)
+  const hasUnsavedChanges = useMemo(() => {
+    if (!activeThemeData) return true // No theme selected = custom
+    
+    // Compare current settings with active theme
+    const themeWithAccents = activeThemeData as typeof activeThemeData & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
+    
+    return (
+      accent !== activeThemeData.accent ||
+      secondaryAccent !== themeWithAccents.secondaryAccent ||
+      tertiaryAccent !== themeWithAccents.tertiaryAccent ||
+      surface !== activeThemeData.surface ||
+      Math.abs(radius - activeThemeData.radius) > 0.01 ||
+      typography !== activeThemeData.typography ||
+      contrast !== activeThemeData.contrast ||
+      Math.abs(density - activeThemeData.density) > 0.01 ||
+      depth !== activeThemeData.depth ||
+      motion !== activeThemeData.motion
+    )
+  }, [activeThemeData, accent, secondaryAccent, tertiaryAccent, surface, radius, typography, contrast, density, depth, motion])
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="space-y-1">
-        <h2 className="text-sm font-semibold">{t('settings.appearance.title')}</h2>
-        <p className="text-xs text-muted-foreground">{t('settings.appearance.description')}</p>
-      </div>
+      <h2 className="text-lg font-semibold">{t('settings.appearance.title')}</h2>
 
-      <Tabs defaultValue="colors" className="w-full">
-        <TabsList className="inline-flex h-auto items-center justify-start rounded-lg bg-muted/50 p-1 gap-1 flex-wrap">
-          <TabsTrigger 
-            value="colors" 
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all data-[state=active]:bg-background data-[state=active]:shadow-sm data-[state=inactive]:text-muted-foreground"
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            <span>{t('settings.appearance.general')}</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="themes" 
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all data-[state=active]:bg-background data-[state=active]:shadow-sm data-[state=inactive]:text-muted-foreground"
-          >
-            <Palette className="h-3.5 w-3.5" />
-            <span>{t('settings.appearance.themesTab')}</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="style" 
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all data-[state=active]:bg-background data-[state=active]:shadow-sm data-[state=inactive]:text-muted-foreground"
-          >
-            <Settings className="h-3.5 w-3.5" />
-            <span>{t('settings.appearance.style')}</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="layout" 
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all data-[state=active]:bg-background data-[state=active]:shadow-sm data-[state=inactive]:text-muted-foreground"
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            <span>{t('settings.appearance.layout')}</span>
-          </TabsTrigger>
-        </TabsList>
-
-          <TabsContent value="colors" className="space-y-3 sm:space-y-4 mt-3 sm:mt-6">
-        <section className="space-y-3 sm:space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-                  <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                    {t('settings.appearance.themeModeDescription')}
-              </p>
-            </div>
-            <Badge variant="outline" className="self-start text-[10px] sm:text-xs">
-                  {theme === 'system' ? `${t('settings.appearance.system')} (${resolvedTheme})` : `${t(`settings.appearance.${theme}`)} ${t('settings.appearance.theme')}`}
-            </Badge>
-          </div>
-              <div className="grid gap-2 sm:gap-3 sm:grid-cols-3">
-                {themeModeOptions.map((option) => (
-                  <AppearanceOptionCard
-                  key={option.value}
-                    active={theme === option.value}
-                    leading={<option.icon className="h-5 w-5" />}
-                    label={t(`settings.appearance.${option.value}`)}
-                    description={t(`settings.appearance.${option.value}Description`)}
-                    onSelect={() => setTheme(option.value)}
-                  />
-                ))}
-              </div>
-            </section>
-
-            <Separator />
-
-            <section className="space-y-3 sm:space-y-4">
-              <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="live-preview" className="overflow-hidden rounded-lg border border-border/60 bg-muted/10 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1 focus-within:outline-none">
-              <AccordionTrigger className="px-3 sm:px-4 py-2.5 sm:py-3 text-left hover:no-underline focus-visible:outline-none">
-                <div className="flex w-full flex-col gap-0.5 pr-4 sm:pr-6">
-                  <span className="text-xs sm:text-sm font-semibold">{t('settings.appearance.livePreviewTitle')}</span>
-                  <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">
-                    {t('settings.appearance.livePreviewSubtitle')}
-                  </span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2">
-                <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div
-              className="rounded-xl border border-border/70 bg-background/95 text-foreground shadow-lg ring-1 ring-border/30 backdrop-blur-sm"
-              style={{
-                background: previewBackground,
-                padding: `${previewPadding}px`,
-                boxShadow: previewShadow,
-                fontSize: `${previewScale}rem`,
-              }}
+      {/* Section 1: Theme Mode - Simplified */}
+      <section className="space-y-3">
+        <Label className="text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>
+        <div className="flex gap-2">
+          {themeModeOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setTheme(option.value)}
+              className={cn(
+                'flex-1 py-2 px-3 rounded-md border text-center transition-all text-xs font-medium flex items-center justify-center gap-1.5',
+                theme === option.value
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border/60 hover:bg-muted/40 hover:border-border'
+              )}
             >
-              <div className="flex flex-col" style={{ gap: `${previewGap}px` }}>
-                <div className="flex flex-col gap-4 rounded-lg border border-border/70 bg-card/90 p-4 shadow-sm">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                        AE
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold leading-none">{t('settings.appearance.aetherisCommunity')}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {t('settings.appearance.headerChromeAdapts', { accent: activeAccent?.label ?? t('settings.appearance.accent') })}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="hidden items-center gap-2 sm:flex">
-                      <Button size="sm" className="gap-2">
-                        <Sparkles className="h-4 w-4" />
-                        {t('settings.appearance.newPost')}
-                      </Button>
-                      <Button variant="outline" size="icon">
-                        <Bell className="h-4 w-4" />
-                      </Button>
-                  </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <Badge variant="outline" className="px-2 py-0.5 text-[11px] uppercase tracking-wide">
-                      {activeSurface?.label ?? t('settings.appearance.surface')} {t('settings.appearance.surface')}
-                    </Badge>
-                    <span className="inline-flex items-center gap-1">
-                      <Rows className="h-3 w-3" />
-                      {typographyLabel}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <LayoutGrid className="h-3 w-3" />
-                      {densityLabel}
-                    </span>
-                  </div>
-                </div>
+              <option.icon className="h-3.5 w-3.5" />
+              {t(`settings.appearance.${option.value}`)}
+            </button>
+          ))}
+        </div>
+      </section>
 
-                <div className="relative overflow-hidden rounded-xl border border-border/70 bg-card/95 p-5 shadow-sm">
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-[0.9]"
-                    style={{
-                      background:
-                        'linear-gradient(135deg, hsl(var(--primary) / 0.18), hsl(var(--accent) / 0.08))',
-                    }}
-                  />
-                  <div className="relative z-10 space-y-4">
-                    <Badge className="w-fit rounded-full bg-primary/20 px-3 py-1 text-xs font-medium uppercase tracking-wide text-primary">
-                      {t('settings.appearance.heroSpotlight')}
-                    </Badge>
-                    <div className="flex flex-col gap-2">
-                      <h4 className="text-lg font-semibold leading-snug">
-                        {t('settings.appearance.calmerSurfaces')}
-                      </h4>
-                      <p className="text-sm text-muted-foreground">
-                        {t('settings.appearance.heroMirrors')}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className="border-primary/40 bg-primary/10 text-xs font-medium text-primary">
-                          #product-design
-                        </Badge>
-                        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-xs font-medium text-primary">
-                          #community
-                        </Badge>
-                        <Badge variant="outline" className="border-primary/20 bg-primary/5 text-xs font-medium text-primary">
-                          #developer-tools
-                        </Badge>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 text-[11px] font-semibold">NR</span>
-                        Nova Rivera
-                      </div>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" />
-                        {t('article.minRead', { minutes: 6 })}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-primary">
-                        <Flame className="h-3.5 w-3.5" />
-                        {t('trending.title')}
-            </span>
-                    </div>
-                    <Button variant="outline" size="sm" className="w-full justify-between">
-                      {t('settings.appearance.continueReading')}
-                      <CornerDownRight className="h-4 w-4" />
-                    </Button>
-                    </div>
-                  </div>
+      <Separator />
 
-                <div className="rounded-lg border border-border/70 bg-card/90 p-4 shadow-sm">
-                  <div className="flex items-center justify-between text-sm font-semibold">
-                    <span>{t('settings.appearance.articleFeed')}</span>
-                    <Badge variant="secondary" className="bg-primary/10 text-primary">
-                      {t('settings.appearance.live')}
-                    </Badge>
-                  </div>
-                  <ul className="mt-4 flex flex-col" style={{ gap: `${previewGap * 0.6}px` }}>
-                    {feedPreviewItems.map((item, index) => (
-                      <li key={item.title}>
-                        <button
-                          type="button"
-                          className="group flex w-full items-start gap-3 rounded-lg border border-transparent bg-muted/20 p-3 text-left transition hover:border-primary/40 hover:bg-muted/30"
-                        >
-                          <span className="mt-1 inline-flex h-2 w-2 rounded-full bg-primary transition group-hover:scale-110" />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium transition group-hover:text-primary">{item.title}</p>
-                            <p className="text-xs text-muted-foreground">{item.meta}</p>
-                          </div>
-                          <Badge variant="outline" className="border-primary/30 px-2 py-0.5 text-[11px] uppercase tracking-wide text-primary">
-                            {index === 0 ? t('settings.appearance.new') : item.status}
-                          </Badge>
-                </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <Card className="border-border/70 bg-card/90 shadow-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold">{t('settings.appearance.trendingPreview')}</CardTitle>
-                  <CardDescription>{t('settings.appearance.leaderboardWidgets')}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {trendingPreviewItems.map((item, index) => (
-                    <button
-                      key={item.title}
-                      type="button"
-                      className="group flex w-full items-center justify-between rounded-lg border border-transparent bg-muted/20 px-3 py-2 text-left transition hover:border-primary/40 hover:bg-muted/30"
-                    >
-                      <div>
-                        <p className="text-sm font-medium transition group-hover:text-primary">{item.title}</p>
-                        <p className="text-xs text-muted-foreground">{item.subtitle}</p>
-                      </div>
-                      <Badge variant="secondary" className="bg-primary/12 px-3 py-0.5 text-xs font-semibold text-primary">
-                        #{index + 1}
-                      </Badge>
-                    </button>
-                  ))}
-      </CardContent>
-    </Card>
-
-              <Card className="border-border/70 bg-card/90 shadow-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold">{t('settings.appearance.yourAdjustments')}</CardTitle>
-                  <CardDescription className="text-xs">
-                    {t('settings.appearance.snapshotOfSettings')}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <Palette className="h-4 w-4 text-primary" />
-                    {activeAccent?.label ?? t('settings.appearance.accent')} {t('settings.appearance.accent')}
-                  </div>
-                  <p>{t('settings.appearance.surfacePaletteLabel')} {activeSurface?.label ?? '—'}</p>
-                  <p>{t('settings.appearance.typographyScaleLabel')} {typographyLabel}</p>
-                  <p>{t('settings.appearance.densityLabel')} {densityLabel}</p>
-                  <p>{t('settings.appearance.motionLabel')} {previewMotionNote}</p>
-                </CardContent>
-              </Card>
-            </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-            </section>
-          </TabsContent>
-
-          <TabsContent value="layout" className="space-y-4 sm:space-y-6 mt-3 sm:mt-6">
-            <section className="space-y-3 sm:space-y-4">
-              <div className="space-y-1">
-                <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.articleLayout')}</Label>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  {t('settings.appearance.articleLayoutDescription')}
-                </p>
-              </div>
-              <div className="grid gap-2 sm:gap-3 md:grid-cols-3">
-                {viewModeOptions(t).map((option: { value: 'default' | 'line' | 'square'; label: string; description: string; icon: LucideIcon }) => {
-                  const Icon = option.icon
-                  const isActive = viewMode === option.value
-
-                  return (
-                    <AppearanceOptionCard
-                      key={option.value}
-                      active={isActive}
-                      leading={<Icon className="h-5 w-5" />}
-                      label={option.label}
-                      description={option.description}
-                      onSelect={() => setViewMode(option.value)}
-                      preview={
-                        <div className="rounded-md border border-dashed bg-muted/10 p-2 text-muted-foreground" aria-hidden>
-                          {option.value === 'default' ? (
-                            <div className="space-y-1.5">
-                              <div className="h-10 rounded-md bg-muted/40" />
-                              <div className="space-y-0.5">
-                                <span className="block h-1.5 w-10/12 rounded-full bg-muted/70" />
-                                <span className="block h-1.5 w-8/12 rounded-full bg-muted/50" />
-                              </div>
-                            </div>
-                          ) : option.value === 'line' ? (
-                            <div className="space-y-1.5">
-                              {[0, 1].map((row) => (
-                                <div key={row} className="space-y-0.5">
-                                  <span className="block h-1.5 w-full rounded-full bg-muted/70" />
-                                  <span className="block h-1.5 w-11/12 rounded-full bg-muted/60" />
-                                  <span className="block h-1.5 w-8/12 rounded-full bg-muted/50" />
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {[0, 1, 2, 3].map((index) => (
-                                <div key={index} className="h-7 rounded-sm bg-muted/50" />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      }
-                    />
-              )
-            })}
-          </div>
-        </section>
-
-        <Separator />
-
-            <section className="space-y-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="space-y-1">
-                  <Label className="text-sm font-semibold">{t('settings.appearance.contentDensity.title')}</Label>
-                  <p className="text-sm text-muted-foreground">
-                    {t('settings.appearance.contentDensity.description')}
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setDensity(1)}
-                  disabled={densityIsDefault}
-                  aria-label={t('settings.appearance.contentDensity.resetLabel')}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="space-y-3 rounded-lg border border-dashed p-4">
-                <Slider
-                  value={[density]}
-                  min={0.85}
-                  max={1.15}
-                  step={0.05}
-                  onValueChange={(value) => setDensity(value[0] ?? density)}
-                  aria-label={t('settings.appearance.contentDensity.adjustLabel')}
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>-15%</span>
-                  <span>{t('settings.appearance.contentDensity.baseline')}</span>
-                  <span>+15%</span>
-                </div>
-                <p className="text-xs text-muted-foreground">{densityLabel}</p>
-              </div>
-            </section>
-          </TabsContent>
-
-          <TabsContent value="style" className="space-y-4 sm:space-y-6 mt-3 sm:mt-6">
-            <Card className="border-2 border-dashed border-primary/20 bg-muted/5">
-              <CardHeader className="pb-3 sm:pb-4 p-4 sm:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <CardTitle className="text-sm sm:text-base font-semibold">{t('settings.appearance.themeBuilder')}</CardTitle>
-                    <CardDescription className="text-[10px] sm:text-xs">
-                      {t('settings.appearance.themeBuilderDescription')}
-                    </CardDescription>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleResetToDefault}
-                    className="gap-1.5 sm:gap-2 shrink-0 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm self-start sm:self-auto"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    {t('settings.appearance.resetToDefault')}
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6 pt-0">
-        <section className="space-y-3 sm:space-y-4">
-          <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.accentColor')}</Label>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.accentColorDescription')}
-            </p>
-          </div>
-              <div ref={accentDropdownRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsAccentDropdownOpen(!isAccentDropdownOpen)}
-                  className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border border-border/60 bg-muted/10 hover:bg-muted/20 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  style={{
-                    borderRadius: 'var(--radius-md)',
-                  }}
-                >
-                    <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                        <span
-                      className="block size-5 sm:size-6 rounded-full shadow-sm ring-1 ring-border/40 shrink-0"
-                      style={{ background: `hsl(${activeAccent?.tone ?? '221.2 83.2% 53.3%'})` }}
-                    />
-                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                          <span className="text-xs sm:text-sm font-semibold truncate">{activeAccent?.label ?? t('settings.appearance.custom')}</span>
-                          <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{t('settings.appearance.clickToChangeAccent')}</span>
-                      </div>
-                    </div>
-                  {isAccentDropdownOpen ? (
-                    <ChevronUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0 transition-transform" />
-                  ) : (
-                    <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0 transition-transform" />
-                  )}
-                </button>
-                {isAccentDropdownOpen && (
-                  <div 
-                    className="absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 border border-border/60 bg-background shadow-lg z-50 max-h-[70vh] sm:max-h-[600px] overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200"
-                    style={{
-                      borderRadius: 'var(--radius-md)',
-                    }}
-                  >
-                    <div className="space-y-4 sm:space-y-6">
-                          {getAccentGroups(t).map((group) => {
-                        const groupAccents = group.accents
-                          .map((value) => accentOptionsByValue[value])
-                          .filter((option): option is (typeof accentOptions)[number] => Boolean(option))
-
-                        if (groupAccents.length === 0) return null
-
-                        return (
-                          <div key={group.id} className="space-y-2 sm:space-y-3">
-                            <div className="space-y-1">
-                              <p className="text-xs sm:text-sm font-semibold">{group.label}</p>
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">{group.description}</p>
-                            </div>
-                            <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                              {groupAccents.map((option) => (
-                                <AppearanceOptionCard
-                                  key={option.value}
-                                  active={accent === option.value}
-                                  leading={
-                                    <span
-                                      className="block size-7 rounded-full shadow-sm ring-1 ring-border/40"
-                                      style={{ background: `hsl(${option.tone})` }}
-                                    />
-                                  }
-                                  label={option.label}
-                                  description={option.description}
-                                  onSelect={() => {
-                                    setAccent(option.value)
-                                    setIsAccentDropdownOpen(false)
-                                  }}
-                                  preview={<div className="h-2 w-full rounded-full" style={{ background: option.gradient }} />}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                      {customAccentOption && (
-                        <div className="space-y-2 sm:space-y-3 pt-2 border-t border-border/60">
-                          <div className="space-y-1">
-                                <p className="text-xs sm:text-sm font-semibold">{t('settings.appearance.custom')}</p>
-                                <p className="text-[10px] sm:text-xs text-muted-foreground">{t('settings.appearance.createYourOwnAccent')}</p>
-                          </div>
-                          <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <AppearanceOptionCard
-                              key={customAccentOption.value}
-                              active={accent === customAccentOption.value}
-                              leading={
-                                <span
-                                  className="block size-7 rounded-full shadow-sm ring-1 ring-border/40"
-                                  style={{ background: `hsl(${customAccentOption.tone})` }}
-                                />
-                              }
-                              label={customAccentOption.label}
-                              description={customAccentOption.description}
-                              onSelect={() => {
-                                setAccent('custom')
-                                setIsAccentDropdownOpen(false)
-                              }}
-                              preview={<div className="h-2 w-full rounded-full" style={{ background: customAccentOption.gradient }} />}
-                              footer={
-                                <div className="space-y-2 sm:space-y-3" onClick={(event) => event.stopPropagation()}>
-                                  <div className="flex items-center justify-between gap-2 sm:gap-3">
-                                    <label className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-muted-foreground">
-                                          <span className="uppercase tracking-wide">{t('settings.appearance.light')}</span>
-                                      <input
-                                        type="color"
-                                        value={customAccent.light}
-                                        onChange={(event) => {
-                                          setAccent('custom')
-                                          setCustomAccentColor('light', event.target.value)
-                                        }}
-                                        className="h-7 w-7 sm:h-8 sm:w-8 cursor-pointer rounded border border-border bg-transparent"
-                                            aria-label={t('settings.appearance.pickAccentColorLight')}
-                                      />
-                                    </label>
-                                    <label className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-muted-foreground">
-                                          <span className="uppercase tracking-wide">{t('settings.appearance.dark')}</span>
-                                      <input
-                                        type="color"
-                                        value={customAccent.dark}
-                                        onChange={(event) => {
-                                          setAccent('custom')
-                                          setCustomAccentColor('dark', event.target.value)
-                                        }}
-                                        className="h-7 w-7 sm:h-8 sm:w-8 cursor-pointer rounded border border-border bg-transparent"
-                                            aria-label={t('settings.appearance.pickAccentColorDark')}
-                                      />
-                                    </label>
-                                  </div>
-                                </div>
-                              }
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-          </div>
-        </section>
-
-        <Separator />
-
-        <section className="space-y-3 sm:space-y-4">
-              <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.surfacePalette')}</Label>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.surfacePaletteDescription')}
-                </p>
-              </div>
-              <div ref={surfaceDropdownRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsSurfaceDropdownOpen(!isSurfaceDropdownOpen)}
-                  className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border border-border/60 bg-muted/10 hover:bg-muted/20 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  style={{
-                    borderRadius: 'var(--radius-md)',
-                  }}
-                >
-                  <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                    <span
-                      className="block size-5 sm:size-6 rounded-md shadow-sm ring-1 ring-border/40 shrink-0"
-                      style={{ backgroundColor: activeSurface ? `hsl(${activeSurface.tone.background})` : 'hsl(var(--background))' }}
-                    />
-                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                          <span className="text-xs sm:text-sm font-semibold truncate">{activeSurface?.label ?? t('settings.appearance.custom')}</span>
-                          <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{t('settings.appearance.clickToChangeSurface')}</span>
-                    </div>
-                  </div>
-                  {isSurfaceDropdownOpen ? (
-                    <ChevronUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0 transition-transform" />
-                  ) : (
-                    <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0 transition-transform" />
-                  )}
-                </button>
-                {isSurfaceDropdownOpen && (
-                  <div 
-                    className="absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 border border-border/60 bg-background shadow-lg z-50 max-h-[70vh] sm:max-h-[600px] overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200"
-                    style={{
-                      borderRadius: 'var(--radius-md)',
-                    }}
-                  >
-                    <div className="space-y-4 sm:space-y-6">
-                          {getSurfaceGroups(t).map((group) => {
-                        const palettes = group.palettes
-                          .map((value) => surfaceOptionsByValue[value])
-                          .filter((option): option is (typeof surfaceOptions)[number] => Boolean(option))
-
-                        if (palettes.length === 0) return null
-
-                        return (
-                          <div key={group.id} className="space-y-2 sm:space-y-3">
-                            <div className="space-y-1">
-                              <p className="text-xs sm:text-sm font-semibold">{group.label}</p>
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">{group.description}</p>
-                            </div>
-                            <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                              {palettes.map((option) => (
-                                <AppearanceOptionCard
-                                  key={option.value}
-                                  active={surface === option.value}
-                                  leading={
-                                    <span
-                                      className="block size-7 rounded-md shadow-sm ring-1 ring-border/40"
-                                      style={{ backgroundColor: `hsl(${option.tone.background})` }}
-                                    />
-                                  }
-                                  label={option.label}
-                                  description={option.description}
-                                  onSelect={() => {
-                                    setSurface(option.value)
-                                    setIsSurfaceDropdownOpen(false)
-                                  }}
-                                  preview={
-                                    <div className="grid grid-cols-4 gap-1">
-                                      <span className="h-3 rounded-sm" style={{ backgroundColor: `hsl(${option.tone.background})` }} />
-                                      <span className="h-3 rounded-sm" style={{ backgroundColor: `hsl(${option.tone.card})` }} />
-                                      <span className="h-3 rounded-sm" style={{ backgroundColor: `hsl(${option.tone.muted})` }} />
-                                      <span className="h-3 rounded-sm" style={{ backgroundColor: `hsl(${option.tone.secondary})` }} />
-                                    </div>
-                                  }
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            <section className="space-y-3 sm:space-y-4">
-              <div className="flex items-start justify-between gap-2">
-          <div className="space-y-1 min-w-0 flex-1">
-                      <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.interfaceShape')}</Label>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-                        {t('settings.appearance.interfaceShapeDescription')}
-            </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 sm:h-9 sm:w-9 shrink-0"
-                  onClick={() => setRadius(DEFAULT_RADIUS)}
-                  disabled={radiusIsDefault}
-                      aria-label={t('settings.appearance.resetRadiusToDefault')}
-                >
-                  <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </Button>
-          </div>
-          <div className="space-y-2 sm:space-y-3 rounded-lg border border-dashed p-3 sm:p-4">
-                <div className="flex flex-1 items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
-                      <span className="truncate">{t('settings.appearance.sharper')}</span>
-                      <span className="shrink-0 px-2">{Math.round(radius * 16)}px {t('settings.appearance.radius')}</span>
-                      <span className="truncate">{t('settings.appearance.softer')}</span>
-            </div>
-            <Slider
-              value={[radius]}
-                  min={0}
-                  max={2}
-              step={0.05}
-              onValueChange={(value) => setRadius(value[0] ?? radius)}
-                      aria-label={t('settings.appearance.adjustGlobalBorderRadius')}
-            />
-          </div>
-        </section>
-
-        <section className="space-y-3 sm:space-y-4">
-          <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.typographyScale')}</Label>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.typographyScaleDescription')}
-            </p>
-          </div>
-          <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3">
-                {typographyOptions.map((option) => (
-                  <AppearanceOptionCard
-                  key={option.value}
-                    active={typography === option.value}
-                    leading={<option.icon className="h-5 w-5" />}
-                    label={option.label}
-                    description={option.description}
-                    onSelect={() => setTypography(option.value)}
-                    preview={
-                      <div className="space-y-2">
-                            <div className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{t('settings.appearance.sample')}</div>
-                            <p className="text-sm font-medium">{t('settings.appearance.typographyAdaptsResponsively')}</p>
-                      </div>
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-
-                <Separator />
-
-            <section className="space-y-3 sm:space-y-4">
-              <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.contrastTitle')}</Label>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.contrastDescription')}
-                    </p>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2">
-                    {contrastOptions.map((option) => (
-                      <AppearanceOptionCard
-                        key={option.value}
-                        active={contrast === option.value}
-                        leading={<option.icon className="h-5 w-5" />}
-                        label={option.label}
-                        description={option.description}
-                        onSelect={() => setContrast(option.value)}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <Separator />
-
-                <section className="space-y-3 sm:space-y-4">
-                  <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.depthShadows')}</Label>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.depthShadowsDescription')}
-                    </p>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3">
-                    {depthOptions.map((option) => (
-                      <AppearanceOptionCard
-                        key={option.value}
-                        active={depth === option.value}
-                        leading={<option.icon className="h-5 w-5" />}
-                        label={option.label}
-                        description={option.description}
-                        onSelect={() => setDepth(option.value)}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <Separator />
-
-                <section className="space-y-3 sm:space-y-4">
-                  <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.motionTitle')}</Label>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('settings.appearance.motionDescription')}
-                    </p>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2">
-                    {motionOptions.map((option) => (
-                      <AppearanceOptionCard
-                        key={option.value}
-                        active={motion === option.value}
-                        leading={<option.icon className="h-5 w-5" />}
-                        label={option.label}
-                        description={option.description}
-                        onSelect={() => setMotion(option.value)}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <Separator />
-
-                <section className="space-y-3 sm:space-y-4">
-                  <div className="space-y-1">
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.themeBuilder')}</Label>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      {t('settings.appearance.themeBuilderDescription')}
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-                <Card className="border-dashed">
-                  <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-4">
-                        <CardTitle className="text-sm sm:text-base font-semibold">{t('settings.appearance.createTheme')}</CardTitle>
-                    <CardDescription className="text-[10px] sm:text-xs">
-                          {t('settings.appearance.createThemeDescription')}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3 sm:space-y-4 p-3 sm:p-4 pt-0">
-                    <div className="space-y-2">
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <div className="flex-1 relative">
-                          <Input
-                            value={themeName}
-                            onChange={(event) => setThemeName(event.target.value)}
-                                placeholder={t('settings.appearance.myCustomTheme')}
-                            maxLength={40}
-                            className="h-9 sm:h-10 text-sm sm:flex-1 pr-10 sm:pr-12"
-                          />
-                          <div className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 text-[10px] sm:text-xs text-muted-foreground pointer-events-none">
-                            {themeName.length}/40
-                          </div>
-                        </div>
-                        <Button onClick={handleCreateTheme} className="h-9 sm:h-10 text-xs sm:text-sm sm:w-auto">
-                          <CheckCircle2 className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                              {t('settings.appearance.create')}
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-border/60 bg-muted/10 p-2.5 sm:p-3 text-[10px] sm:text-xs">
-                          <p className="font-medium text-foreground mb-1">{t('settings.appearance.currentSettings')}:</p>
-                      <div className="space-y-0.5 sm:space-y-1 text-muted-foreground">
-                            <p className="break-words">{t('settings.appearance.accent')}: {activeAccent?.label ?? t('settings.appearance.custom')}</p>
-                            <p className="break-words">{t('settings.appearance.surface')}: {activeSurface?.label ?? t('settings.appearance.custom')}</p>
-                            <p>{t('settings.appearance.radius')}: {Math.round(radius * 16)}px</p>
-                            <p className="break-words">{t('settings.appearance.typography')}: {typographyLabel}</p>
-                            <p className="break-words">{t('settings.appearance.contrastTitle')}: {contrastOptions.find(o => o.value === contrast)?.label ?? contrast}</p>
-                            <p className="break-words">{t('settings.appearance.density')}: {densityLabel}</p>
-                            <p className="break-words">{t('settings.appearance.depth')}: {depthOptions.find(o => o.value === depth)?.label ?? depth}</p>
-                            <p className="break-words">{t('settings.appearance.motionTitle')}: {motionOptions.find(o => o.value === motion)?.label ?? motion}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-dashed">
-                  <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-4">
-                        <CardTitle className="text-sm sm:text-base font-semibold">{t('settings.appearance.importExport')}</CardTitle>
-                    <CardDescription className="text-[10px] sm:text-xs">
-                          {t('settings.appearance.importExportDescription')}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-2 sm:space-y-3 p-3 sm:p-4 pt-0">
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <Button
-                        variant="outline"
-                        className="flex-1 h-9 sm:h-10 text-xs sm:text-sm"
-                        onClick={() => setShowImportDialog(true)}
-                      >
-                        <Download className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                            {t('settings.appearance.importJson')}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="flex-1 h-9 sm:h-10 text-xs sm:text-sm"
-                        onClick={() => {
-                          const themeConfig = {
-                            accent,
-                            surface,
-                            radius,
-                            typography,
-                            contrast,
-                            density,
-                            depth,
-                            motion,
-                          }
-                          const json = JSON.stringify(themeConfig, null, 2)
-                          navigator.clipboard.writeText(json)
-                          toast({
-                                title: t('settings.appearance.themeExported'),
-                                description: t('settings.appearance.themeExportedDescription'),
-                          })
-                        }}
-                      >
-                        <Copy className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                            {t('settings.appearance.exportJson')}
-                      </Button>
-                      </div>
-                    <Button
-                      variant="outline"
-                      className="w-full h-9 sm:h-10 text-xs sm:text-sm"
-                      onClick={() => {
-                        const cssVars = `--radius: ${radius * 16}px;
---accent: ${activeAccent?.tone ?? 'hsl(221.2 83.2% 53.3%)'};
---surface: ${activeSurface?.tone.background ?? 'hsl(0 0% 100%)'};`
-                        navigator.clipboard.writeText(cssVars)
-                        toast({
-                              title: t('settings.appearance.cssCopied'),
-                              description: t('settings.appearance.cssCopiedDescription'),
-                        })
-                      }}
-                    >
-                      <Copy className="mr-2 h-4 w-4" />
-                          {t('settings.appearance.copyCssVariables')}
-                    </Button>
-                  </CardContent>
-                </Card>
-                    </div>
-            </section>
-              </CardContent>
-            </Card>
-
-            {customThemes.length > 0 && (
-              <>
-            <Separator />
-            <section className="space-y-3 sm:space-y-4">
-                <div>
-                    <Label className="text-xs sm:text-sm font-semibold">{t('settings.appearance.themeGroups.yourThemes')}</Label>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      {customThemes.length} {customThemes.length === 1 ? t('settings.appearance.themeGroups.theme') : t('settings.appearance.themeGroups.themes')}
-                  </p>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {customThemes.map((theme) => {
-                      const themeAccent = accentOptionsByValue[theme.accent]
-                      const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-                      const themeSecondaryAccent = themeWithAccents.secondaryAccent ? accentOptionsByValue[themeWithAccents.secondaryAccent] : null
-                      const themeTertiaryAccent = themeWithAccents.tertiaryAccent ? accentOptionsByValue[themeWithAccents.tertiaryAccent] : null
-                      const themeSurface = surfaceOptionsByValue[theme.surface]
-                      // Собираем все акцентные цвета для отображения
-                      const allAccents = [themeAccent, themeSecondaryAccent, themeTertiaryAccent].filter(Boolean) as NonNullable<typeof themeAccent>[]
-                      const isActive =
-                        accent === theme.accent &&
-                        (secondaryAccent ?? undefined) === (themeWithAccents.secondaryAccent ?? undefined) &&
-                        (tertiaryAccent ?? undefined) === (themeWithAccents.tertiaryAccent ?? undefined) &&
-                        surface === theme.surface &&
-                        Math.abs(radius - theme.radius) < 0.01 &&
-                        typography === theme.typography &&
-                        contrast === theme.contrast &&
-                        depth === theme.depth &&
-                        motion === theme.motion
-
-                      return (
-                        <Card
-                          key={theme.id}
-                          className={cn(
-                            'relative border transition-all hover:border-primary/60 flex flex-col h-full',
-                            isActive && 'border-primary bg-primary/5 ring-1 ring-primary/40'
-                          )}
-                        >
-                          <CardHeader className="pb-3 min-h-[3.5rem] shrink-0">
-                            <div className="flex items-start justify-between gap-2 h-full">
-                              <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                <CardTitle className="text-sm font-semibold">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="break-words min-w-0" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>{theme.name}</span>
-              </div>
-                                </CardTitle>
-                              </div>
-                              {isActive && <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />}
-                            </div>
-                          </CardHeader>
-                          <CardContent className="flex-1 flex flex-col">
-                            <div className="flex flex-col space-y-3 mt-auto">
-                              <div 
-                                className="border border-border/60 p-4 aspect-video relative overflow-hidden"
-                                style={{ 
-                                  borderRadius: `min(${theme.radius * 16}px, 24px)`,
-                                  backgroundColor: themeSurface ? `hsl(${themeSurface.tone.background})` : 'hsl(var(--background))'
-                                }}
-                              >
-                                <div 
-                                  className="absolute inset-0 opacity-5"
-                                  style={{
-                                    background: allAccents.length > 0
-                                      ? allAccents.length > 1
-                                        ? `linear-gradient(135deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')}, transparent 100%)`
-                                        : `linear-gradient(135deg, hsl(${allAccents[0].tone}) 0%, transparent 100%)`
-                                      : 'transparent'
-                                  }}
-                                />
-                                
-                                <div className="relative z-10 h-full flex flex-col gap-2.5">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      {/* Показываем все акцентные цвета */}
-                                      <div className="flex items-center gap-0.5">
-                                        {allAccents.map((acc, index) => (
-                                          <div
-                                            key={index}
-                                            className={`rounded-full shrink-0 border-2 border-background ${index === 0 ? 'size-6' : index === 1 ? 'size-4' : 'size-3'}`}
-                                            style={{
-                                              backgroundColor: `hsl(${acc.tone})`,
-                                              marginLeft: index > 0 ? '-8px' : '0',
-                                              zIndex: allAccents.length - index,
-                                            }}
-                                          />
-                                        ))}
-                                      </div>
-                                      <div className="flex flex-col gap-0.5 min-w-0">
-                                        <div 
-                                          className="text-xs font-semibold truncate"
-                                          style={{
-                                            color: themeSurface 
-                                              ? `hsl(${themeSurface.tone.foreground || '220 13% 18%'})`
-                                              : 'hsl(var(--foreground))'
-                                          }}
-                                        >
-                                          Theme Preview
-                                        </div>
-                                        <div 
-                                          className="text-[10px] truncate opacity-70"
-                                          style={{
-                                            color: themeSurface 
-                                              ? `hsl(${themeSurface.tone.muted || '220 9% 46%'})`
-                                              : 'hsl(var(--muted-foreground))'
-                                          }}
-                                        >
-                                          {allAccents.map((acc) => acc.label).join(' + ') || theme.accent}
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      {allAccents.map((acc, index) => (
-                                        <div
-                                          key={index}
-                                          className="size-1.5 rounded-full shrink-0"
-                                          style={{
-                                            backgroundColor: `hsl(${acc.tone})`,
-                                          }}
-                                        />
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  <div 
-                                    className="flex-1 p-2.5 border"
-                                    style={{
-                                      backgroundColor: themeSurface 
-                                        ? `hsl(${themeSurface.tone.card})`
-                                        : 'hsl(var(--card))',
-                                      borderColor: themeSurface 
-                                        ? `hsl(${themeSurface.tone.border || '220 13% 91%'})`
-                                        : 'hsl(var(--border))',
-                                      borderRadius: `min(${theme.radius * 8}px, 8px)`,
-                                    }}
-                                  >
-                                    <div className="flex flex-col gap-1.5 h-full">
-                                      <div className="flex items-center gap-1.5">
-                                        <div 
-                                          className="h-1.5 rounded-sm flex-1"
-                                          style={{
-                                            background: allAccents.length > 1
-                                              ? `linear-gradient(90deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')})`
-                                              : `hsl(${allAccents[0]?.tone})`,
-                                            opacity: 0.3,
-                                          }}
-                                        />
-                                        <div 
-                                          className="h-1.5 w-4 rounded-sm"
-                                          style={{
-                                            background: allAccents.length > 1
-                                              ? `linear-gradient(90deg, ${allAccents.map((acc, i) => `hsl(${acc.tone}) ${(i / (allAccents.length - 1)) * 100}%`).join(', ')})`
-                                              : `hsl(${allAccents[0]?.tone})`,
-                                            opacity: 0.5,
-                                          }}
-                                        />
-                                      </div>
-                                      <div className="flex gap-1.5 flex-1">
-                                        <div 
-                                          className="flex-1 rounded-sm"
-                                          style={{
-                                            backgroundColor: themeSurface
-                                              ? `hsl(${themeSurface.tone.muted})`
-                                              : 'hsl(var(--muted))',
-                                            opacity: 0.4,
-                                          }}
-                                        />
-                                        <div className="flex flex-col gap-0.5 w-3">
-                                          {allAccents.map((acc, index) => (
-                                            <div
-                                              key={index}
-                                              className="h-1.5 rounded-sm flex-1"
-                                              style={{
-                                                backgroundColor: `hsl(${acc.tone})`,
-                                                opacity: 0.2,
-                                              }}
-                                            />
-                                          ))}
-                                        </div>
-                                      </div>
-                                      <div className="flex items-center gap-0.5">
-                                        {allAccents.map((acc, index) => (
-                                          <div
-                                            key={index}
-                                            className="h-1.5 flex-1 rounded-full"
-                                            style={{
-                                              backgroundColor: `hsl(${acc.tone})`,
-                                              opacity: 0.6,
-                                            }}
-                                          />
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5 justify-between">
-                                    <div className="flex items-center gap-1">
-                                      {[1, 2, 3].map((i) => (
-                                        <div
-                                          key={i}
-                                          className="size-1.5 rounded-full"
-                                          style={{
-                                            backgroundColor: themeSurface
-                                              ? `hsl(${themeSurface.tone.secondary || themeSurface.tone.muted})`
-                                              : 'hsl(var(--secondary))',
-                                            opacity: 0.3 + (i * 0.1),
-                                          }}
-                                        />
-                                      ))}
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      {allAccents.map((acc, index) => (
-                                        <div
-                                          key={index}
-                                          className="h-2 flex-1 rounded-sm"
-                                          style={{
-                                            backgroundColor: `hsl(${acc.tone})`,
-                                            opacity: 0.4,
-                                          }}
-                                        />
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                   {Math.round(theme.radius * 16)}px
-                                 </Badge>
-                                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                   {TYPOGRAPHY_SCALES[theme.typography]?.label ?? theme.typography}
-                                 </Badge>
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                    {contrastOptions.find(o => o.value === theme.contrast)?.label ?? theme.contrast}
-                                  </Badge>
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                    {depthOptions.find(o => o.value === theme.depth)?.label ?? theme.depth}
-                                  </Badge>
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                    {motionOptions.find(o => o.value === theme.motion)?.label ?? theme.motion}
-                                  </Badge>
-                               </div>
-                               <div className="flex items-center gap-1.5 sm:gap-2 pt-2 border-t border-border/60">
-                                 <Button
-                                   variant={isActive ? 'default' : 'outline'}
-                                   size="sm"
-                                   className="flex-1 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm min-w-0"
-                                   onClick={() => handleApplyTheme(theme)}
-                                 >
-                                   {isActive ? (
-                                     <>
-                                       <Check className="mr-1.5 sm:mr-2 h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                       <span className="truncate">{t('settings.appearance.active')}</span>
-                                     </>
-                                   ) : (
-                                     <>
-                                       <Download className="mr-1.5 sm:mr-2 h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                       <span className="truncate">{t('settings.appearance.apply')}</span>
-                                     </>
-                                   )}
-                                 </Button>
-                                 {!theme.official && (
-                                   <Button
-                                     variant="ghost"
-                                     size="icon"
-                                     className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
-                                     onClick={() => handleDeleteTheme(theme.id)}
-                                   >
-                                     <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                   </Button>
-                                 )}
-                               </div>
-                             </div>
-                           </CardContent>
-                         </Card>
-                       )
-                     })}
-                   </div>
-                 </section>
-                </>
-              )}
-          </TabsContent>
-
-          <TabsContent value="themes" className="space-y-4 sm:space-y-6 mt-3 sm:mt-6">
-            <section className="space-y-4 sm:space-y-6">
-              {/* Search and Filters Button */}
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="text"
-                    placeholder={t('settings.appearance.searchThemes')}
-                    value={themeSearchQuery}
-                    onChange={(e) => setThemeSearchQuery(e.target.value)}
-                    className="pl-9 pr-9"
-                  />
-                  {themeSearchQuery && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
-                      onClick={() => setThemeSearchQuery('')}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  )}
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-10 shrink-0 gap-2"
-                  onClick={() => setIsThemesGalleryOpen(true)}
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                  <span className="hidden sm:inline">{t('settings.appearance.galleryView') || 'Gallery'}</span>
-                </Button>
-                <Button
-                  variant={filtersOpen ? 'default' : 'outline'}
-                  size="icon"
-                  className="h-10 w-10 shrink-0 relative"
-                  onClick={() => setFiltersOpen(!filtersOpen)}
-                >
-                  <Sliders className="h-4 w-4" />
-                  {(themeFilters.typography || themeFilters.contrast || themeFilters.depth || themeFilters.motion || themeFilters.radius || themeFilters.group) && (
-                    <Badge variant={filtersOpen ? 'secondary' : 'default'} className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[9px] pointer-events-none">
-                      {[
-                        themeFilters.typography ? 1 : 0,
-                        themeFilters.contrast ? 1 : 0,
-                        themeFilters.depth ? 1 : 0,
-                        themeFilters.motion ? 1 : 0,
-                        themeFilters.radius ? 1 : 0,
-                        themeFilters.group ? 1 : 0,
-                      ].reduce((a, b) => a + b, 0)}
-                    </Badge>
-                  )}
-                </Button>
-              </div>
-
-              {/* Filters Panel */}
-              {filtersOpen && (
-                <div className="space-y-4 pt-2 border-t border-border/40">
-                  {(themeFilters.typography || themeFilters.contrast || themeFilters.depth || themeFilters.motion || themeFilters.radius || themeFilters.group) && (
-                    <div className="flex justify-end pb-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs"
-                        onClick={() => {
-                          setRadiusInput('')
-                          setThemeFilters({ typography: null, contrast: null, depth: null, motion: null, radius: null, group: null })
-                        }}
-                      >
-                        {t('settings.appearance.clearFilters')}
-                      </Button>
-                    </div>
-                  )}
-
-                    {/* Typography */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">{t('settings.appearance.typography')}</Label>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {typographyOptions.map((option) => (
-                          <Button
-                            key={option.value}
-                            variant={themeFilters.typography === option.value ? 'default' : 'outline'}
-                            size="sm"
-                            className="h-8 text-xs px-3"
-                            onClick={() => setThemeFilters((prev) => ({ ...prev, typography: prev.typography === option.value ? null : option.value }))}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Contrast */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">{t('settings.appearance.contrastLabel')}</Label>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {contrastOptions.map((option) => (
-                          <Button
-                            key={option.value}
-                            variant={themeFilters.contrast === option.value ? 'default' : 'outline'}
-                            size="sm"
-                            className="h-8 text-xs px-3"
-                            onClick={() => setThemeFilters((prev) => ({ ...prev, contrast: prev.contrast === option.value ? null : option.value }))}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Depth */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">{t('settings.appearance.depth')}</Label>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {depthOptions.map((option) => (
-                          <Button
-                            key={option.value}
-                            variant={themeFilters.depth === option.value ? 'default' : 'outline'}
-                            size="sm"
-                            className="h-8 text-xs px-3"
-                            onClick={() => setThemeFilters((prev) => ({ ...prev, depth: prev.depth === option.value ? null : option.value }))}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Motion */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">{t('settings.appearance.motionLabel')}</Label>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {motionOptions.map((option) => (
-                          <Button
-                            key={option.value}
-                            variant={themeFilters.motion === option.value ? 'default' : 'outline'}
-                            size="sm"
-                            className="h-8 text-xs px-3"
-                            onClick={() => setThemeFilters((prev) => ({ ...prev, motion: prev.motion === option.value ? null : option.value }))}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Radius */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">{t('settings.appearance.radius')}</Label>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Input
-                          type="number"
-                          placeholder={t('settings.appearance.radius') + ' (px)'}
-                          value={radiusInput}
-                          onChange={(e) => {
-                            const value = e.target.value.trim()
-                            setRadiusInput(value)
-                            if (value === '') {
-                              setThemeFilters((prev) => ({ ...prev, radius: null }))
-                            } else {
-                              const numValue = parseInt(value, 10)
-                              if (!isNaN(numValue) && numValue >= 0 && numValue <= 32) {
-                                setThemeFilters((prev) => ({ ...prev, radius: numValue }))
-                              } else {
-                                setThemeFilters((prev) => ({ ...prev, radius: null }))
-                              }
-                            }
-                          }}
-                          onBlur={(e) => {
-                            const value = e.target.value.trim()
-                            if (value !== '') {
-                              const numValue = parseInt(value, 10)
-                              if (isNaN(numValue) || numValue < 0 || numValue > 32) {
-                                setRadiusInput('')
-                                setThemeFilters((prev) => ({ ...prev, radius: null }))
-                              }
-                            }
-                          }}
-                          className="h-8 w-32 text-sm"
-                          min={0}
-                          max={32}
-                        />
-                        {themeFilters.radius !== null && (
-                          <Badge variant="secondary" className="h-8 px-3 text-xs">
-                            {themeFilters.radius}px
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Group filter */}
-                    {themeFilters.group && (
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('settings.appearance.group')}</Label>
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="gap-1.5 h-8 px-3 text-xs">
-                            <span>
-                              {themeFilters.group === 'custom'
-                                ? t('settings.appearance.themeGroups.yourThemes')
-                                : t(`settings.appearance.themeGroups.${themeFilters.group}`)}
-                            </span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-5 w-5 p-0 hover:bg-transparent -mr-1"
-                              onClick={() => setThemeFilters((prev) => ({ ...prev, group: null }))}
-                            >
-                              <X className="h-3 w-3" />
-                            </Button>
-                          </Badge>
-                        </div>
-                      </div>
-                    )}
-                </div>
-              )}
-
-              {/* Favorite Themes */}
-              {!themeSearchQuery && !themeFilters.typography && !themeFilters.contrast && !themeFilters.depth && !themeFilters.motion && !themeFilters.radius && !themeFilters.group && favoriteThemeIds.size > 0 && (
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Star className="h-4 w-4 text-primary fill-primary" />
-                    <Label className="text-sm font-semibold">{t('settings.appearance.favoriteThemes')}</Label>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {allThemes
-                      .filter((theme) => favoriteThemeIds.has(theme.id))
-                      .map((theme) => {
-                        const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-                        const isActive =
-                          accent === theme.accent &&
-                          secondaryAccent === themeWithAccents.secondaryAccent &&
-                          tertiaryAccent === themeWithAccents.tertiaryAccent &&
-                          surface === theme.surface &&
-                          Math.abs(radius - theme.radius) < 0.01 &&
-                          typography === theme.typography &&
-                          contrast === theme.contrast &&
-                          depth === theme.depth &&
-                          motion === theme.motion
-
-                        return renderThemeCard(
-                          theme,
-                          isActive,
-                          () => handleApplyTheme(theme),
-                          (e) => handleShowDescription(e, { name: theme.name, description: theme.description || '' })
-                        )
-                      })}
-                  </div>
-                </div>
-              )}
-
-              {/* Featured Themes */}
-              {!themeSearchQuery && !themeFilters.typography && !themeFilters.contrast && !themeFilters.depth && !themeFilters.motion && !themeFilters.radius && !themeFilters.group && featuredThemes.length > 0 && (
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary fill-primary" />
-                    <Label className="text-sm font-semibold">{t('settings.appearance.featuredThemes')}</Label>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredThemes.map((theme) => {
-                      const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-                      const isActive =
-                        accent === theme.accent &&
-                        (secondaryAccent ?? undefined) === (themeWithAccents.secondaryAccent ?? undefined) &&
-                        (tertiaryAccent ?? undefined) === (themeWithAccents.tertiaryAccent ?? undefined) &&
-                        surface === theme.surface &&
-                        Math.abs(radius - theme.radius) < 0.01 &&
-                        typography === theme.typography &&
-                        contrast === theme.contrast &&
-                        depth === theme.depth &&
-                        motion === theme.motion
-
-                      return renderThemeCard(
-                        theme,
-                        isActive,
-                        () => handleApplyTheme(theme),
-                        (e) => handleShowDescription(e, { name: theme.name, description: theme.description || '' })
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Main Groups */}
-              {!themeSearchQuery && !themeFilters.group && (
-                <>
-                  {officialThemesGroups.basic.length > 0 && renderThemeGroup('basic', t('settings.appearance.themeGroups.basic'), officialThemesGroups.basic)}
-                  {officialThemesGroups.games.length > 0 && renderThemeGroup('games', t('settings.appearance.themeGroups.games'), officialThemesGroups.games)}
-                  {officialThemesGroups.anime && officialThemesGroups.anime.length > 0 && renderThemeGroup('anime', t('settings.appearance.themeGroups.anime'), officialThemesGroups.anime)}
-                  {officialThemesGroups.horror && officialThemesGroups.horror.length > 0 && renderThemeGroup('horror', t('settings.appearance.themeGroups.horror'), officialThemesGroups.horror)}
-                  {officialThemesGroups.cyberpunk && officialThemesGroups.cyberpunk.length > 0 && renderThemeGroup('cyberpunk', t('settings.appearance.themeGroups.cyberpunk'), officialThemesGroups.cyberpunk)}
-                  {officialThemesGroups.programming && officialThemesGroups.programming.length > 0 && renderThemeGroup('programming', t('settings.appearance.themeGroups.programming'), officialThemesGroups.programming)}
-                  {officialThemesGroups.extraordinary.length > 0 && renderThemeGroup('extraordinary', t('settings.appearance.themeGroups.extraordinary'), officialThemesGroups.extraordinary)}
-                  {officialThemesGroups.nature && officialThemesGroups.nature.length > 0 && renderThemeGroup('nature', t('settings.appearance.themeGroups.nature'), officialThemesGroups.nature)}
-                  {officialThemesGroups.corporate && officialThemesGroups.corporate.length > 0 && renderThemeGroup('corporate', t('settings.appearance.themeGroups.corporate'), officialThemesGroups.corporate)}
-                  {officialThemesGroups.retro && officialThemesGroups.retro.length > 0 && renderThemeGroup('retro', t('settings.appearance.themeGroups.retro'), officialThemesGroups.retro)}
-                  {officialThemesGroups.creative && officialThemesGroups.creative.length > 0 && renderThemeGroup('creative', t('settings.appearance.themeGroups.creative'), officialThemesGroups.creative)}
-                  {officialThemesGroups.professional && officialThemesGroups.professional.length > 0 && renderThemeGroup('professional', t('settings.appearance.themeGroups.professional'), officialThemesGroups.professional)}
-                  {officialThemesGroups.minimalist && officialThemesGroups.minimalist.length > 0 && renderThemeGroup('minimalist', t('settings.appearance.themeGroups.minimalist'), officialThemesGroups.minimalist)}
-                  {officialThemesGroups.vibrant && officialThemesGroups.vibrant.length > 0 && renderThemeGroup('vibrant', t('settings.appearance.themeGroups.vibrant'), officialThemesGroups.vibrant)}
-                  {officialThemesGroups.aesthetic && officialThemesGroups.aesthetic.length > 0 && renderThemeGroup('aesthetic', t('settings.appearance.themeGroups.aesthetic'), officialThemesGroups.aesthetic)}
-                </>
-              )}
-
-              {/* Search Results */}
-              {(themeSearchQuery || themeFilters.typography || themeFilters.contrast || themeFilters.depth || themeFilters.motion || themeFilters.radius || themeFilters.group) && (
-                <div className="space-y-4">
-                  <div>
-                    <Label className="text-sm font-semibold">
-                      {t('settings.appearance.searchResults')} ({(() => {
-                        let filtered = allThemes
-                        if (themeSearchQuery) {
-                          const query = themeSearchQuery.toLowerCase()
-                          filtered = filtered.filter(
-                            (t) =>
-                              t.name.toLowerCase().includes(query) ||
-                              (t.description && t.description.toLowerCase().includes(query))
-                          )
-                        }
-                        filtered = applyThemeFilters(filtered)
-                        return filtered.length
-                      })()})
-                    </Label>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {(() => {
-                      let filtered = allThemes
-                      if (themeSearchQuery) {
-                        const query = themeSearchQuery.toLowerCase()
-                        filtered = filtered.filter(
-                          (theme) =>
-                            theme.name.toLowerCase().includes(query) ||
-                            (theme.description && theme.description.toLowerCase().includes(query))
-                        )
-                      }
-                      filtered = applyThemeFilters(filtered)
-                      return filtered
-                    })().map((theme) => {
-                        const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-                        const isActive =
-                          accent === theme.accent &&
-                          secondaryAccent === themeWithAccents.secondaryAccent &&
-                          tertiaryAccent === themeWithAccents.tertiaryAccent &&
-                          surface === theme.surface &&
-                          Math.abs(radius - theme.radius) < 0.01 &&
-                          typography === theme.typography &&
-                          contrast === theme.contrast &&
-                          depth === theme.depth &&
-                          motion === theme.motion
-
-                        return renderThemeCard(
-                          theme,
-                          isActive,
-                          () => handleApplyTheme(theme),
-                          (e) => handleShowDescription(e, { name: theme.name, description: theme.description || '' })
-                        )
-                      })}
-                  </div>
-                </div>
-              )}
-
-              {/* Your Themes */}
-              {customThemes.length > 0 && (
-                <div className="space-y-4 pt-4 border-t">
-                  <div>
-                    <Label className="text-sm font-semibold">{t('settings.appearance.themeGroups.yourThemes')}</Label>
-                    <p className="text-xs text-muted-foreground">
-                      {customThemes.length} {customThemes.length === 1 ? t('settings.appearance.themeGroups.theme') : t('settings.appearance.themeGroups.themes')}
-                    </p>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {customThemes.map((theme) => {
-                      // const _themeAccent = accentOptionsByValue[theme.accent] // Unused, but may be needed in future
-                      const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-                      // const _themeSecondaryAccent = themeWithAccents.secondaryAccent ? accentOptionsByValue[themeWithAccents.secondaryAccent] : null // Unused, but may be needed in future
-                      // const _themeTertiaryAccent = themeWithAccents.tertiaryAccent ? accentOptionsByValue[themeWithAccents.tertiaryAccent] : null // Unused, but may be needed in future
-                      const isActive =
-                        accent === theme.accent &&
-                        (secondaryAccent ?? undefined) === (themeWithAccents.secondaryAccent ?? undefined) &&
-                        (tertiaryAccent ?? undefined) === (themeWithAccents.tertiaryAccent ?? undefined) &&
-                        surface === theme.surface &&
-                        Math.abs(radius - theme.radius) < 0.01 &&
-                        typography === theme.typography &&
-                        contrast === theme.contrast &&
-                        depth === theme.depth &&
-                        motion === theme.motion
-
-                      return renderThemeCard(
-                        theme,
-                        isActive,
-                        () => handleApplyTheme(theme),
-                        (e) => handleShowDescription(e, { name: theme.name, description: theme.description || '' })
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-          </TabsContent>
-        </Tabs>
-
-        <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{t('settings.appearance.importTheme')}</DialogTitle>
-              <DialogDescription>
-                {t('settings.appearance.importThemeDescription')}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <textarea
-                value={importValue}
-                onChange={(event) => setImportValue(event.target.value)}
-                placeholder='{\n  "accent": "indigo",\n  "surface": "daylight",\n  "radius": 0.5,\n  "typography": "default",\n  "contrast": "standard",\n  "density": 1,\n  "depth": "soft",\n  "motion": "default"\n}'
-                className="min-h-[200px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => {
-                setImportValue('')
-                setShowImportDialog(false)
-              }}>
-                Cancel
-              </Button>
-              <Button onClick={handleImportTheme}>
-                <Download className="mr-2 h-4 w-4" />
-                Import
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={themeDescriptionDialog.open} onOpenChange={(open) => setThemeDescriptionDialog({ open, theme: open ? themeDescriptionDialog.theme : null })}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>{themeDescriptionDialog.theme?.name || t('settings.appearance.themeDescription')}</DialogTitle>
-              <DialogDescription>
-                {themeDescriptionDialog.theme?.description || t('settings.appearance.noDescriptionAvailable')}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button onClick={() => setThemeDescriptionDialog({ open: false, theme: null })}>
-                {t('common.close')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+      {/* Section 2: Current Theme - Compact */}
+      <section className="space-y-3">
+        <Label className="text-sm font-semibold">{t('settings.appearance.currentTheme') || 'Current Theme'}</Label>
         
-        {/* Themes Gallery Modal */}
-        <ThemesGallery
-          open={isThemesGalleryOpen}
-          onOpenChange={setIsThemesGalleryOpen}
-          themes={allThemes.map((theme): ThemeData => ({
-            id: theme.id,
-            name: theme.name,
-            description: theme.description,
-            accent: theme.accent,
-            secondaryAccent: (theme as { secondaryAccent?: AccentColor }).secondaryAccent,
-            tertiaryAccent: (theme as { tertiaryAccent?: AccentColor }).tertiaryAccent,
-            surface: theme.surface,
-            radius: theme.radius,
-            typography: theme.typography,
-            contrast: theme.contrast,
-            official: theme.official,
-          }))}
-          themeGroups={{
-            basic: officialThemesGroups.basic.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            games: officialThemesGroups.games.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            anime: (officialThemesGroups.anime || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            horror: (officialThemesGroups.horror || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            cyberpunk: (officialThemesGroups.cyberpunk || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            programming: (officialThemesGroups.programming || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            extraordinary: officialThemesGroups.extraordinary.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            nature: (officialThemesGroups.nature || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            corporate: (officialThemesGroups.corporate || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            retro: (officialThemesGroups.retro || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            creative: (officialThemesGroups.creative || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            professional: (officialThemesGroups.professional || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            minimalist: (officialThemesGroups.minimalist || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            vibrant: (officialThemesGroups.vibrant || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            aesthetic: (officialThemesGroups.aesthetic || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, official: t.official })),
-            custom: customThemes.map((ct): ThemeData => ({ id: ct.id, name: ct.name, description: ct.description, accent: ct.accent, secondaryAccent: (ct as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (ct as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: ct.surface, official: false })),
-          }}
-          activeThemeId={allThemes.find(th => 
-            th.accent === accent && 
-            (th as { secondaryAccent?: AccentColor }).secondaryAccent === secondaryAccent && 
-            (th as { tertiaryAccent?: AccentColor }).tertiaryAccent === tertiaryAccent &&
-            th.surface === surface
-          )?.id || null}
-          onApplyTheme={(themeData) => {
-            const fullTheme = allThemes.find(t => t.id === themeData.id)
-            if (fullTheme) {
-              applyTheme(fullTheme)
-              toast({
-                title: t('settings.appearance.themeApplied'),
-                description: fullTheme.name,
-              })
-            }
-          }}
-          resolvedTheme={resolvedTheme}
-          isMobile={isMobileView}
-          favoriteThemeIds={favoriteThemeIds}
-          onToggleFavorite={toggleFavoriteTheme}
+        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/10">
+          {/* Mini theme preview */}
+          <div 
+            className="relative w-12 h-12 overflow-hidden shadow-sm shrink-0"
+            style={{ 
+              backgroundColor: activeSurface ? `hsl(${activeSurface.tone.background})` : 'hsl(var(--background))',
+              borderRadius: `${Math.max(4, radius * 8)}px`,
+              border: `1px solid ${activeSurface ? `hsl(${activeSurface.tone.muted})` : 'hsl(var(--border))'}`,
+            }}
+          >
+            {/* Diagonal gradient bands */}
+            <div className="absolute inset-0">
+              {(() => {
+                const accents = [activeAccent?.tone, secondaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.values?.[resolvedTheme]?.primary : null, tertiaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.values?.[resolvedTheme]?.primary : null].filter(Boolean) as string[]
+                if (accents.length === 0) accents.push('221.2 83.2% 53.3%')
+                return accents.map((hsl, i) => (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{
+                      background: `hsl(${hsl})`,
+                      width: '150%',
+                      height: `${100 / accents.length}%`,
+                      top: `${(i * 100) / accents.length}%`,
+                      left: '-25%',
+                      transform: 'skewY(-12deg)',
+                      transformOrigin: 'top left',
+                      opacity: 0.85 - i * 0.15,
+                    }}
+                  />
+                ))
+              })()}
+            </div>
+            {/* Corner dots */}
+            <div className="absolute bottom-1 right-1 flex gap-0.5">
+              {(() => {
+                const accents = [activeAccent?.tone, secondaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.values?.[resolvedTheme]?.primary : null, tertiaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.values?.[resolvedTheme]?.primary : null].filter(Boolean) as string[]
+                if (accents.length === 0) accents.push('221.2 83.2% 53.3%')
+                return accents.slice(0, 3).map((hsl, i) => (
+                  <div key={i} className="rounded-full" style={{ width: 4, height: 4, backgroundColor: `hsl(${hsl})`, border: '1px solid rgba(255,255,255,0.3)' }} />
+                ))
+              })()}
+            </div>
+          </div>
+          
+          {/* Theme name */}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium truncate">
+              {hasUnsavedChanges 
+                ? (t('settings.appearance.unsavedTheme') || 'Несохраненная тема')
+                : (activeThemeData?.name || t('settings.appearance.customTheme') || 'Custom Theme')}
+            </p>
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <p className="text-xs text-muted-foreground truncate cursor-help">
+                  <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
+                    {activeAccent?.label ?? t('settings.appearance.custom')} · {activeSurface?.label ?? t('settings.appearance.custom')}
+                  </span>
+                </p>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="start" className="max-w-xs">
+                <div className="space-y-1 text-xs">
+                  <div><strong>{t('settings.appearance.accent')}:</strong> {activeAccent?.label ?? accent}</div>
+                  {secondaryAccent && (
+                    <div><strong>{t('settings.appearance.secondaryAccent')}:</strong> {ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.label ?? secondaryAccent}</div>
+                  )}
+                  {tertiaryAccent && (
+                    <div><strong>{t('settings.appearance.tertiaryAccent')}:</strong> {ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.label ?? tertiaryAccent}</div>
+                  )}
+                  <div><strong>{t('settings.appearance.surface')}:</strong> {activeSurface?.label ?? surface}</div>
+                  <div><strong>{t('settings.appearance.radius')}:</strong> {Math.round(radius * 16)}px</div>
+                  <div><strong>{t('settings.appearance.typography')}:</strong> {TYPOGRAPHY_SCALES[typography]?.label ?? typography}</div>
+                  <div><strong>{t('settings.appearance.contrastLabel')}:</strong> {t(`settings.appearance.contrast.${contrast}`) || contrast}</div>
+                  <div><strong>{t('settings.appearance.density')}:</strong> {density === 1 ? t('settings.appearance.default') : `${density > 1 ? '+' : ''}${Math.round((density - 1) * 100)}%`}</div>
+                  <div><strong>{t('settings.appearance.depthShadows')}:</strong> {t(`settings.appearance.depthOptions.${depth}`) || depth}</div>
+                  <div><strong>{t('settings.appearance.motionTitle')}:</strong> {motion === 'default' ? t('settings.appearance.default') : (t(`settings.appearance.motion.${motion}`) || motion)}</div>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          
+          {/* Buttons */}
+          <div className="flex gap-2 shrink-0">
+            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={() => setIsThemesGalleryOpen(true)}>
+              <Palette className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t('settings.appearance.browseThemes') || 'Browse'}</span>
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={() => setIsThemeBuilderOpen(true)}>
+              <Sliders className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t('settings.appearance.customize') || 'Edit'}</span>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Separator />
+
+      {/* Section 3: Content Density - Simplified */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-semibold">
+            {t('settings.appearance.contentDensity.title')} <span className="font-normal text-muted-foreground">({densityLabel})</span>
+          </Label>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setDensity(1)}
+            disabled={densityIsDefault}
+            aria-label={t('settings.appearance.contentDensity.resetLabel')}
+            className="h-8 w-8"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+        <Slider
+          value={[density]}
+          min={0.85}
+          max={1.15}
+          step={0.05}
+          onValueChange={(value) => setDensity(value[0] ?? density)}
+          aria-label={t('settings.appearance.contentDensity.adjustLabel')}
         />
+      </section>
+
+      <Separator />
+
+      {/* Mobile Navigation Bar */}
+      <section className="lg:hidden space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <Label className="text-sm font-semibold flex items-center gap-2">
+              <Navigation className="h-4 w-4 text-muted-foreground" />
+              {t('settings.appearance.bottomBar')}
+            </Label>
+          </div>
+          <BottomBarToggle />
+        </div>
+      </section>
+
+      {/* Theme Description Dialog - kept for compatibility */}
+      <Dialog open={themeDescriptionDialog.open} onOpenChange={(open) => setThemeDescriptionDialog({ open, theme: open ? themeDescriptionDialog.theme : null })}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{themeDescriptionDialog.theme?.name || t('settings.appearance.themeDescription')}</DialogTitle>
+            <DialogDescription>
+              {themeDescriptionDialog.theme?.description || t('settings.appearance.noDescriptionAvailable')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setThemeDescriptionDialog({ open: false, theme: null })}>
+              {t('common.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Themes Gallery Modal */}
+      <ThemesGallery
+        open={isThemesGalleryOpen}
+        onOpenChange={setIsThemesGalleryOpen}
+        themes={allThemes.map((theme): ThemeData => ({
+          id: theme.id,
+          name: theme.name,
+          description: theme.description,
+          accent: theme.accent,
+          secondaryAccent: (theme as { secondaryAccent?: AccentColor }).secondaryAccent,
+          tertiaryAccent: (theme as { tertiaryAccent?: AccentColor }).tertiaryAccent,
+          surface: theme.surface,
+          radius: theme.radius,
+          typography: theme.typography,
+          contrast: theme.contrast,
+          depth: theme.depth,
+          motion: theme.motion,
+          official: theme.official,
+        }))}
+        themeGroups={{
+          basic: officialThemesGroups.basic.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          games: officialThemesGroups.games.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          anime: (officialThemesGroups.anime || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          horror: (officialThemesGroups.horror || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          cyberpunk: (officialThemesGroups.cyberpunk || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          programming: (officialThemesGroups.programming || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          extraordinary: officialThemesGroups.extraordinary.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          nature: (officialThemesGroups.nature || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          corporate: (officialThemesGroups.corporate || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          retro: (officialThemesGroups.retro || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          creative: (officialThemesGroups.creative || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          professional: (officialThemesGroups.professional || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          minimalist: (officialThemesGroups.minimalist || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          vibrant: (officialThemesGroups.vibrant || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          aesthetic: (officialThemesGroups.aesthetic || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
+          custom: customThemes.map((ct): ThemeData => ({ id: ct.id, name: ct.name, description: ct.description, accent: ct.accent, secondaryAccent: (ct as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (ct as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: ct.surface, radius: ct.radius, typography: ct.typography, contrast: ct.contrast, depth: ct.depth, motion: ct.motion, official: false })),
+        }}
+        activeThemeId={activeThemeId || null}
+        onApplyTheme={(themeData) => {
+          const fullTheme = allThemes.find(t => t.id === themeData.id)
+          if (fullTheme) {
+            applyTheme({ ...fullTheme, id: fullTheme.id })
+          }
+        }}
+        resolvedTheme={resolvedTheme}
+        isMobile={isMobileView}
+        favoriteThemeIds={favoriteThemeIds}
+        onToggleFavorite={toggleFavoriteTheme}
+        customThemes={customThemes.map((ct): ThemeData => ({ id: ct.id, name: ct.name, description: ct.description, accent: ct.accent, secondaryAccent: (ct as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (ct as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: ct.surface, radius: ct.radius, typography: ct.typography, contrast: ct.contrast, depth: ct.depth, motion: ct.motion, official: false }))}
+        onDeleteCustomTheme={_handleDeleteTheme}
+      />
+
+      {/* Theme Builder Modal */}
+      <ThemeBuilderModal
+        open={isThemeBuilderOpen}
+        onOpenChange={setIsThemeBuilderOpen}
+        isMobile={isMobileView}
+        customThemes={customThemes}
+        onSaveTheme={(theme) => {
+          const updated = [...customThemes, theme]
+          setCustomThemes(updated)
+          localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
+        }}
+        onDeleteTheme={_handleDeleteTheme}
+      />
     </div>
   )
 }

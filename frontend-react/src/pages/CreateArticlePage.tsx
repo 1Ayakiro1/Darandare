@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings } from 'lucide-react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -110,6 +110,104 @@ export default function CreateArticlePage() {
   const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
   const [currentStep, setCurrentStep] = useState(0)
+  const [createArticleSettingsOpen, setCreateArticleSettingsOpen] = useState(false)
+  
+  type NavDisplayStyle = 'progress' | 'dots' | 'breadcrumbs' | 'tabs' | 'stepper' | 'minimal' | 'pills' | 'bar' | 'numbers' | 'compact' | 'slider' | 'dots-simple'
+  
+  // Конфигурация доступных опций для каждого варианта
+  type NavStyleConfig = {
+    allowedWidths: ('full' | 'limited')[]
+    supportsStepLabel: boolean
+    supportsArrows: boolean
+    supportsStepIcons: boolean
+    supportsProgress: boolean
+    supportsCompactSpacing: boolean
+    supportsAnimations: boolean
+    supportsWrapping: boolean
+  }
+  
+  const NAV_STYLE_CONFIGS: Record<NavDisplayStyle, NavStyleConfig> = {
+    progress: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
+    dots: { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: false },
+    breadcrumbs: { allowedWidths: ['full'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
+    tabs: { allowedWidths: ['full'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
+    stepper: { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
+    minimal: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: false },
+    pills: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
+    bar: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
+    numbers: { allowedWidths: ['limited'], supportsStepLabel: false, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: true },
+    compact: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: false },
+    slider: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: true, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
+    'dots-simple': { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: false },
+  }
+
+  // Настройки для каждого варианта отображения отдельно
+  type NavSettings = {
+    navWidth: 'full' | 'limited'
+    showStepLabel: boolean
+    showArrows: boolean
+    compactSpacing: boolean
+    animateTransitions: boolean
+    showStepIcons: boolean
+    showProgress: boolean
+    stepClickable: boolean
+    allowWrapping: boolean
+  }
+  
+  const defaultSettings: NavSettings = {
+    navWidth: 'limited',
+    showStepLabel: true,
+    showArrows: true,
+    compactSpacing: false,
+    animateTransitions: true,
+    showStepIcons: true,
+    showProgress: true,
+    stepClickable: true,
+    allowWrapping: false,
+  }
+  
+  const [navDisplayStyle, setNavDisplayStyle] = useState<NavDisplayStyle>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('createArticleNavDisplayStyle') as NavDisplayStyle) || 'progress'
+    }
+    return 'progress'
+  })
+  
+  // Получаем настройки для текущего варианта
+  const getSettingsKey = (style: NavDisplayStyle) => `createArticleNavSettings_${style}`
+  
+  const [navSettings, setNavSettings] = useState<Record<NavDisplayStyle, NavSettings>>(() => {
+    if (typeof window !== 'undefined') {
+      const settings: Record<string, NavSettings> = {}
+      Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
+        const stored = localStorage.getItem(getSettingsKey(style as NavDisplayStyle))
+        settings[style] = stored ? JSON.parse(stored) : { ...defaultSettings }
+      })
+      return settings as Record<NavDisplayStyle, NavSettings>
+    }
+    return Object.fromEntries(
+      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultSettings }])
+    ) as Record<NavDisplayStyle, NavSettings>
+  })
+  
+  const currentSettings = navSettings[navDisplayStyle]
+  
+  const updateSetting = <K extends keyof NavSettings>(key: K, value: NavSettings[K]) => {
+    setNavSettings(prev => {
+      const updated = {
+        ...prev,
+        [navDisplayStyle]: {
+          ...prev[navDisplayStyle],
+          [key]: value,
+        },
+      }
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(getSettingsKey(navDisplayStyle), JSON.stringify(updated[navDisplayStyle]))
+      }
+      return updated
+    })
+  }
+  
   const [isTitleFocused, setIsTitleFocused] = useState(false)
   const [isExcerptFocused, setIsExcerptFocused] = useState(false)
   const [isContentExpanded, setIsContentExpanded] = useState(false)
@@ -3874,6 +3972,16 @@ export default function CreateArticlePage() {
     },
   ]
 
+  // When variant changes, ensure navWidth is allowed for it
+  useEffect(() => {
+    localStorage.setItem('createArticleNavDisplayStyle', navDisplayStyle)
+    // Автоматически корректируем navWidth если текущая ширина недоступна для нового варианта
+    const allowedWidths = NAV_STYLE_CONFIGS[navDisplayStyle].allowedWidths
+    if (!allowedWidths.includes(currentSettings.navWidth)) {
+      updateSetting('navWidth', allowedWidths[0])
+    }
+  }, [navDisplayStyle])
+
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1)
@@ -3916,6 +4024,14 @@ export default function CreateArticlePage() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCreateArticleSettingsOpen(true)}
+              className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
             <ThemeToggle />
             <AccountSheet />
           </div>
@@ -3923,52 +4039,389 @@ export default function CreateArticlePage() {
       </header>
 
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
-        {/* Прогресс: стрелки + название + счётчик + сегментированная полоса */}
-        <div className="mb-5 sm:mb-6 space-y-2 max-w-md mx-auto">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handlePrevious}
-              className="h-7 w-7 p-0 shrink-0"
-              aria-label={t('common.previous')}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground truncate">
-                {steps[currentStep]?.label || ''}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                {currentStep + 1}/{steps.length}
-              </span>
+        {/* Навигация по шагам — с настройками */}
+        <div className={cn(
+          'mb-5 sm:mb-6',
+          currentSettings.navWidth === 'limited' ? 'max-w-md mx-auto' : 'w-full'
+        )}>
+          <div className="w-full">
+          {navDisplayStyle === 'progress' ? (
+            // Вариант 1: Progress bar (сегментированная полоса)
+            <div className={cn('space-y-2', currentSettings.compactSpacing && 'space-y-1')}>
+              {(currentSettings.showStepLabel || currentSettings.showArrows) && (
+                <div className="flex items-center gap-2">
+                  {currentSettings.showArrows && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handlePrevious}
+                      className="h-7 w-7 p-0 shrink-0"
+                      aria-label={t('common.previous')}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {currentSettings.showStepLabel && (
+                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-foreground truncate">
+                        {steps[currentStep]?.label || ''}
+                      </span>
+                      {currentSettings.showProgress && (
+                        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                          {currentStep + 1}/{steps.length}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {currentSettings.showArrows && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleNext}
+                      className="h-7 w-7 p-0 shrink-0"
+                      aria-label={t('common.next')}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+              <div className={cn('flex gap-1', currentSettings.animateTransitions && 'transition-all duration-200')}>
+                {steps.map((step, i) => (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                    className={cn(
+                      'h-1.5 flex-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      currentSettings.animateTransitions && 'transition-all duration-200',
+                      i <= currentStep
+                        ? 'bg-primary hover:bg-primary/80'
+                        : 'bg-muted hover:bg-muted-foreground/30',
+                      currentSettings.stepClickable && 'cursor-pointer'
+                    )}
+                    title={step.label}
+                    aria-label={step.label}
+                  />
+                ))}
+              </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleNext}
-              className="h-7 w-7 p-0 shrink-0"
-              aria-label={t('common.next')}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-          <div className="flex gap-1">
-            {steps.map((step, i) => (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => setCurrentStep(i)}
-                className={cn(
-                  'h-1.5 flex-1 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  i <= currentStep
-                    ? 'bg-primary hover:bg-primary/80'
-                    : 'bg-muted hover:bg-muted-foreground/30'
-                )}
-                title={step.label}
-                aria-label={step.label}
-              />
-            ))}
+          ) : navDisplayStyle === 'dots' ? (
+            // Вариант 2: Dots (точки с линиями)
+            <div className="flex items-center justify-center">
+              <div className="flex items-center">
+                {steps.map((step, i) => (
+                  <div key={step.id} className="flex items-center">
+                    {i > 0 && (
+                      <div
+                        className={cn(
+                          'h-0.5 w-6 sm:w-8 transition-colors duration-300',
+                          i <= currentStep ? 'bg-primary' : 'bg-border'
+                        )}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                      className={cn(
+                        'relative flex items-center justify-center rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                        i === currentStep
+                          ? 'h-4 w-4 sm:h-5 sm:w-5 bg-primary shadow-sm'
+                          : i < currentStep
+                            ? 'h-2.5 w-2.5 sm:h-3 sm:w-3 bg-primary hover:scale-125'
+                            : 'h-2.5 w-2.5 sm:h-3 sm:w-3 border-2 border-muted-foreground/40 bg-background hover:border-primary hover:scale-125'
+                      )}
+                      title={step.label}
+                      aria-label={`${step.label} (${i + 1}/${steps.length})`}
+                      aria-current={i === currentStep ? 'step' : undefined}
+                    >
+                      {i === currentStep && (
+                        <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap hidden sm:block">
+                          {step.label}
+                        </span>
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : navDisplayStyle === 'breadcrumbs' ? (
+            // Вариант 3: Breadcrumbs (хлебные крошки)
+            <div className="flex items-center justify-center gap-1 flex-wrap">
+              {steps.map((step, i) => (
+                <div key={step.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                    className={cn(
+                      'px-2 py-1 rounded-md text-xs font-medium transition-all',
+                      i === currentStep
+                        ? 'bg-primary text-primary-foreground'
+                        : i < currentStep
+                          ? 'text-primary hover:bg-primary/10'
+                          : 'text-muted-foreground hover:text-foreground'
+                    )}
+                    title={step.label}
+                  >
+                    {i + 1}. {step.label}
+                  </button>
+                  {i < steps.length - 1 && (
+                    <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : navDisplayStyle === 'tabs' ? (
+            // Вариант 4: Tabs (вкладки)
+            <div className="flex items-center gap-1 overflow-x-auto pb-1">
+              {steps.map((step, i) => (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                  className={cn(
+                    'px-3 py-1.5 rounded-t-md text-xs font-medium whitespace-nowrap transition-all border-b-2',
+                    i === currentStep
+                      ? 'border-primary text-primary bg-primary/5'
+                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30'
+                  )}
+                  title={step.label}
+                >
+                  {step.label}
+                </button>
+              ))}
+            </div>
+          ) : navDisplayStyle === 'stepper' ? (
+            // Вариант 5: Stepper (с номерами)
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              {steps.map((step, i) => (
+                <div key={step.id} className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                    className={cn(
+                      'flex items-center justify-center w-8 h-8 rounded-full text-xs font-semibold transition-all',
+                      i === currentStep
+                        ? 'bg-primary text-primary-foreground shadow-sm scale-110'
+                        : i < currentStep
+                          ? 'bg-primary/20 text-primary border-2 border-primary'
+                          : 'bg-muted text-muted-foreground border-2 border-border hover:border-primary/50'
+                    )}
+                    title={step.label}
+                  >
+                    {i + 1}
+                  </button>
+                  {i < steps.length - 1 && (
+                    <div
+                      className={cn(
+                        'h-0.5 w-4 transition-colors',
+                        i < currentStep ? 'bg-primary' : 'bg-border'
+                      )}
+                    />
+                  )}
+                </div>
+              ))}
+              <div className="w-full text-center mt-2">
+                <span className="text-xs font-medium text-foreground">
+                  {steps[currentStep]?.label}
+                </span>
+              </div>
+            </div>
+          ) : navDisplayStyle === 'minimal' ? (
+            // Вариант 6: Minimal (минималистичный)
+            <div className={cn('flex items-center justify-center gap-3', currentSettings.compactSpacing && 'gap-2')}>
+              {currentSettings.showArrows && (
+                <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0" aria-label={t('common.previous')}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+              )}
+              {currentSettings.showStepLabel && (
+                <span className="text-sm font-medium text-foreground truncate max-w-[8rem] sm:max-w-none">
+                  {steps[currentStep]?.label}
+                </span>
+              )}
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {currentStep + 1} / {steps.length}
+              </span>
+              {currentSettings.showArrows && (
+                <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0" aria-label={t('common.next')}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ) : navDisplayStyle === 'pills' ? (
+            // Вариант 7: Pills (пилюли)
+            <div className={cn(
+              'flex items-center gap-1.5',
+              currentSettings.allowWrapping ? 'flex-wrap justify-center' : 'overflow-x-auto justify-start'
+            )}>
+              {steps.map((step, i) => {
+                const StepIcon = step.icon
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                    className={cn(
+                      'px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1',
+                      i === currentStep
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : i < currentStep
+                          ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                          : 'bg-muted text-muted-foreground hover:bg-muted-foreground/20 hover:text-foreground',
+                      currentSettings.stepClickable && 'cursor-pointer'
+                    )}
+                    title={step.label}
+                  >
+                    {currentSettings.showStepIcons && StepIcon && <StepIcon className="h-3 w-3" />}
+                    {currentSettings.showStepLabel && <span>{i + 1}. {step.label}</span>}
+                  </button>
+                )
+              })}
+            </div>
+          ) : navDisplayStyle === 'bar' ? (
+            // Вариант 8: Bar (одна непрерывная полоса)
+            <div className={cn('space-y-2', currentSettings.compactSpacing && 'space-y-1')}>
+              {(currentSettings.showStepLabel || currentSettings.showArrows) && (
+                <div className="flex items-center gap-2">
+                  {currentSettings.showArrows && (
+                    <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {currentSettings.showStepLabel && (
+                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-foreground truncate">{steps[currentStep]?.label || ''}</span>
+                      {currentSettings.showProgress && (
+                        <span className="text-xs text-muted-foreground tabular-nums shrink-0">{currentStep + 1}/{steps.length}</span>
+                      )}
+                    </div>
+                  )}
+                  {currentSettings.showArrows && (
+                    <Button variant="ghost" size="sm" onClick={handleNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+              <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                <div
+                  className={cn('h-full bg-primary rounded-full', currentSettings.animateTransitions && 'transition-all duration-300 ease-out')}
+                  style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : navDisplayStyle === 'numbers' ? (
+            // Вариант 9: Numbers (только номера в ряд)
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+              {steps.map((step, i) => (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable}
+                  className={cn(
+                    'w-8 h-8 rounded-full text-xs font-semibold transition-all',
+                    i === currentStep
+                      ? 'bg-primary text-primary-foreground'
+                      : i < currentStep
+                        ? 'bg-primary/20 text-primary'
+                        : 'bg-muted text-muted-foreground'
+                  )}
+                  title={step.label}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              {currentSettings.showStepLabel && (
+                <div className="w-full text-center mt-2">
+                  <span className="text-xs font-medium text-foreground">{steps[currentStep]?.label}</span>
+                </div>
+              )}
+            </div>
+          ) : navDisplayStyle === 'compact' ? (
+            // Вариант 10: Compact (иконка + название + счётчик в одну строку)
+            <div className={cn(
+              'flex items-center gap-2',
+              currentSettings.compactSpacing ? 'py-0' : 'py-1',
+              currentSettings.navWidth === 'limited' && 'justify-center max-w-fit mx-auto'
+            )}>
+              {currentSettings.showArrows && (
+                <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+              )}
+              {currentSettings.showStepIcons && (() => {
+                const StepIcon = steps[currentStep]?.icon
+                return StepIcon ? <StepIcon className="h-4 w-4 text-muted-foreground shrink-0" /> : null
+              })()}
+              {currentSettings.showStepLabel && (
+                <span className="text-sm font-medium text-foreground truncate min-w-0 flex-1">
+                  {steps[currentStep]?.label || ''}
+                </span>
+              )}
+              {currentSettings.showProgress && (
+                <span className="text-xs text-muted-foreground tabular-nums shrink-0">{currentStep + 1}/{steps.length}</span>
+              )}
+              {currentSettings.showArrows && (
+                <Button variant="ghost" size="sm" onClick={handleNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ) : navDisplayStyle === 'slider' ? (
+            // Вариант 13: Slider (слайдер с анимацией)
+            <div className="relative">
+              <div className={cn('flex items-center justify-between gap-2 mb-2', currentSettings.compactSpacing && 'mb-1')}>
+                {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0 shrink-0"><ChevronLeft className="h-4 w-4" /></Button>}
+                <div className="flex-1 min-w-0 overflow-hidden">
+                  <div className={cn('flex', currentSettings.animateTransitions && 'transition-transform duration-300')} style={{ transform: `translateX(-${currentStep * 100}%)` }}>
+                    {steps.map((s, i) => (
+                      <div key={s.id} className="w-full flex-shrink-0 flex items-center justify-center gap-2">
+                        {currentSettings.showStepIcons && (() => { const I = s.icon; return I ? <I className="h-4 w-4 text-primary" /> : null; })()}
+                        {currentSettings.showStepLabel && <span className="text-sm font-medium whitespace-nowrap">{s.label}</span>}
+                        {currentSettings.showProgress && <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">{i + 1}/{steps.length}</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0 shrink-0"><ChevronRight className="h-4 w-4" /></Button>}
+              </div>
+              <div className="flex gap-1 justify-center">
+                {steps.map((s, i) => (
+                  <button key={s.id} type="button" onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                    disabled={!currentSettings.stepClickable} className={cn('h-1.5 w-1.5 rounded-full transition-all', i === currentStep ? 'bg-primary w-6' : 'bg-muted')} />
+                ))}
+              </div>
+            </div>
+          ) : navDisplayStyle === 'dots-simple' ? (
+            // Вариант 16: Dots Simple (простые точки без линий)
+            <div className="flex items-center justify-center gap-2">
+              {steps.map((s, i) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
+                  disabled={!currentSettings.stepClickable}
+                  className={cn(
+                    'rounded-full transition-all',
+                    i === currentStep ? 'h-3 w-3 bg-primary' : i < currentStep ? 'h-2 w-2 bg-primary/60' : 'h-2 w-2 bg-muted-foreground/40',
+                    currentSettings.stepClickable && 'cursor-pointer hover:scale-110'
+                  )}
+                  title={s.label}
+                />
+              ))}
+              {currentSettings.showStepLabel && (
+                <span className="ml-2 text-sm font-medium text-foreground truncate max-w-[10rem]">{steps[currentStep]?.label}</span>
+              )}
+            </div>
+          ) : null}
           </div>
         </div>
 
@@ -4778,6 +5231,403 @@ export default function CreateArticlePage() {
               )}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Article Settings Dialog */}
+      <Dialog open={createArticleSettingsOpen} onOpenChange={setCreateArticleSettingsOpen}>
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-0 gap-0 flex flex-col max-h-[min(90vh,32rem)]">
+          <DialogHeader className="p-4 sm:p-6 pb-2 shrink-0">
+            <DialogTitle className="text-base">{t('createArticle.displaySettings')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 overflow-y-auto px-4 sm:px-6 pb-4 sm:pb-6 flex-1 min-h-0">
+            {/* Display Style - Grid with all variants */}
+            <div className="space-y-2">
+              <span className="text-xs text-muted-foreground">{t('createArticle.navDisplayStyle')}</span>
+              <div className="grid grid-cols-2 sm:grid-cols-2 gap-2">
+                {/* Progress Bar */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('progress')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'progress' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="space-y-1.5 mb-1.5">
+                    <div className="h-1 rounded-full bg-muted/60">
+                      <div className="h-full w-3/6 rounded-full bg-primary" />
+                    </div>
+                    <div className="flex gap-0.5">
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <div
+                          key={i}
+                          className={cn(
+                            "h-0.5 flex-1 rounded-full",
+                            i <= 2 ? "bg-primary" : "bg-muted/40"
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.progressBar')}</span>
+                </button>
+                
+                {/* Dots */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('dots')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'dots' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center justify-center gap-1 mb-1.5">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="flex items-center">
+                        {i > 0 && (
+                          <div className={cn(
+                            "h-0.5 w-2",
+                            i <= 2 ? "bg-primary" : "bg-border"
+                          )} />
+                        )}
+                        <div
+                          className={cn(
+                            "rounded-full",
+                            i === 2 ? "h-2 w-2 bg-primary" : i < 2 ? "h-1.5 w-1.5 bg-primary" : "h-1.5 w-1.5 border border-muted-foreground/40"
+                          )}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.dots')}</span>
+                </button>
+
+                {/* Breadcrumbs */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('breadcrumbs')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'breadcrumbs' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center gap-1 mb-1.5 text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-primary text-primary-foreground">1</span>
+                    <ChevronRight className="h-2.5 w-2.5" />
+                    <span className="px-1.5 py-0.5 rounded text-muted-foreground">2</span>
+                    <ChevronRight className="h-2.5 w-2.5" />
+                    <span className="px-1.5 py-0.5 rounded text-muted-foreground">3</span>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.breadcrumbs')}</span>
+                </button>
+
+                {/* Tabs */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('tabs')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'tabs' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex gap-0.5 mb-1.5 border-b">
+                    <div className="px-1.5 py-0.5 text-[10px] border-b-2 border-primary text-primary">1</div>
+                    <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground">2</div>
+                    <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground">3</div>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.tabs')}</span>
+                </button>
+
+                {/* Stepper */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('stepper')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'stepper' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center justify-center gap-1 mb-1.5">
+                    <div className="w-4 h-4 rounded-full bg-primary text-[8px] flex items-center justify-center text-primary-foreground">1</div>
+                    <div className="h-0.5 w-2 bg-primary" />
+                    <div className="w-4 h-4 rounded-full bg-primary/20 text-[8px] flex items-center justify-center text-primary border-2 border-primary">2</div>
+                    <div className="h-0.5 w-2 bg-border" />
+                    <div className="w-4 h-4 rounded-full bg-muted text-[8px] flex items-center justify-center text-muted-foreground border-2 border-border">3</div>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.stepper')}</span>
+                </button>
+
+                {/* Minimal */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('minimal')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'minimal' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center justify-center gap-2 mb-1.5">
+                    <div className="h-3 w-3 rounded border border-border" />
+                    <span className="text-[10px] text-muted-foreground">1 / 6</span>
+                    <div className="h-3 w-3 rounded border border-border" />
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.minimal')}</span>
+                </button>
+
+                {/* Pills */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('pills')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'pills' 
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
+                      : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center gap-1 mb-1.5 flex-wrap justify-center">
+                    <div className="px-2 py-0.5 rounded-full bg-primary text-[8px] font-medium text-primary-foreground whitespace-nowrap">1. Step</div>
+                    <div className="px-2 py-0.5 rounded-full bg-primary/20 text-[8px] font-medium text-primary whitespace-nowrap">2. Step</div>
+                    <div className="px-2 py-0.5 rounded-full bg-muted text-[8px] font-medium text-muted-foreground whitespace-nowrap">3. Step</div>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.pills')}</span>
+                </button>
+
+                {/* Bar */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('bar')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'bar' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="h-1 rounded-full bg-muted/60 mb-1.5">
+                    <div className="h-full w-2/6 rounded-full bg-primary" />
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.bar')}</span>
+                </button>
+
+                {/* Numbers */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('numbers')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'numbers' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center gap-1 mb-1.5">
+                    {[1, 2, 3, 4, 5, 6].map((n, i) => (
+                      <div key={n} className={cn(
+                        "w-4 h-4 rounded-full text-[8px] flex items-center justify-center font-semibold",
+                        i === 2 ? "bg-primary text-primary-foreground" : i < 2 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                      )}>{n}</div>
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.numbers')}</span>
+                </button>
+
+                {/* Compact */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('compact')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'compact' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center gap-1.5 mb-1.5 text-[10px]">
+                    <div className="h-2.5 w-2.5 rounded border border-border" />
+                    <span className="truncate text-muted-foreground">Label</span>
+                    <span className="text-muted-foreground tabular-nums">2/6</span>
+                    <div className="h-2.5 w-2.5 rounded border border-border" />
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.compact')}</span>
+                </button>
+
+                {/* Slider */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('slider')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'slider' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="space-y-1 mb-1.5">
+                    <div className="flex justify-center gap-0.5">
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <div key={i} className={cn('h-1 rounded-full transition-all', i === 2 ? 'w-3 bg-primary' : 'w-1 bg-muted')} />
+                      ))}
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.slider')}</span>
+                </button>
+
+                {/* Dots Simple */}
+                <button
+                  type="button"
+                  onClick={() => setNavDisplayStyle('dots-simple')}
+                  className={cn(
+                    "rounded-lg border p-2.5 transition-all text-left",
+                    navDisplayStyle === 'dots-simple' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-center justify-center gap-1 mb-1.5">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className={cn('rounded-full', i === 2 ? 'h-2 w-2 bg-primary' : i < 2 ? 'h-1.5 w-1.5 bg-primary/60' : 'h-1.5 w-1.5 bg-muted-foreground/40')} />
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-medium">{t('createArticle.dotsSimple')}</span>
+                </button>
+
+              </div>
+            </div>
+
+            {/* Navigation Width - per variant: disable unavailable */}
+            <div className="space-y-2">
+              <span className="text-xs text-muted-foreground">{t('createArticle.navWidth')}</span>
+              <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
+                {(['full', 'limited'] as const).map((width) => {
+                  const allowed = NAV_STYLE_CONFIGS[navDisplayStyle].allowedWidths
+                  const isDisabled = !allowed.includes(width)
+                  return (
+                    <button
+                      key={width}
+                      type="button"
+                      onClick={() => !isDisabled && updateSetting('navWidth', width)}
+                      disabled={isDisabled}
+                      title={isDisabled ? t('createArticle.widthNotAvailableForVariant') : undefined}
+                      className={cn(
+                        "flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all",
+                        isDisabled && "opacity-50 cursor-not-allowed",
+                        !isDisabled && currentSettings.navWidth === width && "bg-background shadow-sm text-foreground",
+                        !isDisabled && currentSettings.navWidth !== width && "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {width === 'full' ? t('createArticle.widthFull') : t('createArticle.widthLimited')}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Extra options - только поддерживаемые для текущего варианта */}
+            <div className="space-y-2 pt-2 border-t">
+              <span className="text-xs text-muted-foreground">{t('createArticle.extraOptions')}</span>
+              <div className="space-y-1.5">
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsStepLabel && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('showStepLabel', !currentSettings.showStepLabel)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.showStepLabel')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showStepLabel ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showStepLabel ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsArrows && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('showArrows', !currentSettings.showArrows)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.showArrows')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showArrows ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showArrows ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsCompactSpacing && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('compactSpacing', !currentSettings.compactSpacing)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.compactSpacing')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.compactSpacing ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.compactSpacing ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsAnimations && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('animateTransitions', !currentSettings.animateTransitions)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.animateTransitions')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.animateTransitions ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.animateTransitions ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsStepIcons && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('showStepIcons', !currentSettings.showStepIcons)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.showStepIcons')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showStepIcons ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showStepIcons ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsProgress && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('showProgress', !currentSettings.showProgress)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.showProgressPercent')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showProgress ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showProgress ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsWrapping && (
+                  <button
+                    type="button"
+                    onClick={() => updateSetting('allowWrapping', !currentSettings.allowWrapping)}
+                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                  >
+                    <span className="text-xs font-medium">{t('createArticle.allowWrapping')}</span>
+                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.allowWrapping ? "bg-primary" : "bg-muted")}>
+                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.allowWrapping ? "translate-x-3.5" : "translate-x-0")} />
+                    </div>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => updateSetting('stepClickable', !currentSettings.stepClickable)}
+                  className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
+                >
+                  <span className="text-xs font-medium">{t('createArticle.stepClickable')}</span>
+                  <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.stepClickable ? "bg-primary" : "bg-muted")}>
+                    <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.stepClickable ? "translate-x-3.5" : "translate-x-0")} />
+                  </div>
+                </button>
+              </div>
+            </div>
+
+          </div>
         </DialogContent>
       </Dialog>
     </div>

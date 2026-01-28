@@ -46,37 +46,40 @@ export function SiteFooter() {
   ]
 
   return (
-    <footer ref={footerRef} className="w-full border-t border-border bg-background">
+    <footer ref={footerRef} className="w-full border-t border-border/30 bg-background">
       {/* Свернутое состояние — панель с явной подсказкой «развернуть» */}
       <div
         className={cn(
-          'container transition-all duration-300 ease-in-out overflow-hidden',
-          isExpanded ? 'max-h-0 opacity-0 py-0' : 'max-h-28 opacity-100 py-3'
+          'transition-all duration-300 ease-in-out overflow-hidden',
+          isExpanded ? 'max-h-0 opacity-0 py-0' : 'max-h-20 opacity-100 py-2.5'
         )}
       >
-        <button
-          onClick={() => setIsExpanded(true)}
-          className={cn(
-            'w-full flex items-center justify-between gap-4 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-3',
-            'transition-colors hover:bg-muted/60 hover:border-muted-foreground/30',
-            'group cursor-pointer'
-          )}
-          aria-label={t('footer.expand')}
-        >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-4 flex-1 min-w-0">
-            <p className="text-xs text-muted-foreground">
-              {t('footer.copyright', { year: currentYear })}
-            </p>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <span>{t('footer.poweredBy')}</span>
-              <span className="font-medium text-foreground">{t('footer.passion')}</span>
+        <div className="container px-4 sm:px-6">
+          <button
+            onClick={() => setIsExpanded(true)}
+            className={cn(
+              'w-full flex items-center justify-between gap-3 sm:gap-4 py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg',
+              'border border-dashed border-border/40 bg-muted/10',
+              'transition-all hover:bg-muted/25 hover:border-border/60',
+              'group cursor-pointer'
+            )}
+            aria-label={t('footer.expand')}
+          >
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
+              <p className="text-[10px] sm:text-xs text-muted-foreground/70">
+                {t('footer.copyright', { year: currentYear })}
+              </p>
+              <div className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground/70">
+                <span>{t('footer.poweredBy')}</span>
+                <span className="text-muted-foreground/80">{t('footer.passion')}</span>
+              </div>
             </div>
-          </div>
-          <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors shrink-0">
-            <span>{t('footer.expandHint')}</span>
-            <ChevronDown className="h-4 w-4" />
-          </span>
-        </button>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground/70 group-hover:text-foreground/80 transition-colors shrink-0">
+              <span className="hidden sm:inline">{t('footer.expandHint')}</span>
+              <ChevronDown className="h-4 w-4 group-hover:translate-y-0.5 transition-transform" />
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Развернутое состояние */}

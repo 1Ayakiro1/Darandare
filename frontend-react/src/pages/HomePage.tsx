@@ -23,7 +23,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardLine } from '@/components/ArticleCardLine'
@@ -97,6 +97,9 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
+  const [isMobileView, setIsMobileView] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  )
   // Убрали isViewModeExpanded - теперь переключаем форматы по клику
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<ArticleDifficulty | 'all'>('all')
@@ -121,6 +124,13 @@ export default function HomePage() {
   useEffect(() => {
     pageRef.current = page
   }, [page])
+  
+  useEffect(() => {
+    const handleResize = () => setIsMobileView(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+  
   const pageSize = 20
   const categoryOptions = ['all', 'Frontend', 'Backend', 'DevOps', 'AI', 'Product', 'Design']
   const languageOptions = ['all', 'en', 'ru', 'es', 'de', 'fr']
@@ -1076,25 +1086,23 @@ export default function HomePage() {
             <div className="hidden lg:block space-y-5">
               {/* Trending Section */}
               <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-border/40">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                        <Flame className="h-4.5 w-4.5 text-primary" />
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                        <Flame className="h-4 w-4 text-primary" />
                       </div>
-                      <h3 className="text-sm font-semibold">{t('home.trending.title')}</h3>
+                      <span className="text-sm font-semibold">{t('home.trending.title')}</span>
                     </div>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 w-8 p-0 text-muted-foreground hover:text-primary"
+                      className="h-7 text-xs px-2 text-primary hover:text-primary"
                       onClick={() => navigate('/trending')}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
-                <div className="p-3">
                   {loadingTrending ? (
                     <div className="space-y-2">
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -1143,25 +1151,23 @@ export default function HomePage() {
 
               {/* Collections Section */}
               <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-border/40">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                        <FolderOpen className="h-4.5 w-4.5 text-primary" />
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                        <FolderOpen className="h-4 w-4 text-primary" />
                       </div>
-                      <h3 className="text-sm font-semibold">{t('home.collectionsPanel.title')}</h3>
+                      <span className="text-sm font-semibold">{t('home.collectionsPanel.title')}</span>
                     </div>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 w-8 p-0 text-muted-foreground hover:text-primary"
+                      className="h-7 text-xs px-2 text-primary hover:text-primary"
                       onClick={() => navigate('/collections')}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
-                <div className="p-3">
                   {!collectionsData?.data?.length ? (
                     <div className="rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center">
                       <FolderOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
@@ -1199,15 +1205,13 @@ export default function HomePage() {
 
               {/* Popular Tags Section */}
               <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-border/40">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                      <Hash className="h-4.5 w-4.5 text-primary" />
-                    </div>
-                    <h3 className="text-sm font-semibold">{t('home.tags.title')}</h3>
-                  </div>
-                </div>
                 <div className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                      <Hash className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="text-sm font-semibold">{t('home.tags.title')}</span>
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {computedPopularTags.map((tag) => {
                       const isActive = selectedTags.includes(tag)
@@ -1254,6 +1258,7 @@ export default function HomePage() {
         minViews={minViews}
         categoryOptions={categoryOptions}
         languageOptions={languageOptions}
+        isMobile={isMobileView}
         onApply={({ tags, difficulty, sort, category, author, language, publishedFrom: from, publishedTo: to, minReadMinutes: readMinutes, minReactions: reactions, minViews: views }) => {
           setSelectedTags(tags)
           setDifficultyFilter(difficulty)
@@ -1276,7 +1281,7 @@ export default function HomePage() {
         <Button
           variant="outline"
           size="icon"
-          className="fixed bottom-6 left-6 z-50 h-12 w-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-2"
+          className="fixed bottom-6 left-6 z-[60] h-12 w-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-2 lg:bottom-6 bottom-20"
           onClick={() => {
             window.scrollTo({ top: 0, behavior: 'smooth' })
           }}

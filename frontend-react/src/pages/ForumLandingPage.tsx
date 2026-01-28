@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SiteHeader } from '@/components/SiteHeader'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -6,22 +7,33 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
   Trophy,
-  GraduationCap,
   Code,
   MessageSquare,
-  Gamepad2,
   ArrowRight,
-  Network,
-  Flame,
-  Crown,
-  Star,
   Clock,
+  TrendingUp,
   ThumbsUp,
+  Play,
 } from 'lucide-react'
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const [videoLoaded, setVideoLoaded] = useState(false)
+  const [videoError, setVideoError] = useState(false)
+
+  // Timeout fallback if video doesn't load
+  useEffect(() => {
+    if (videoLoaded) return
+
+    const timeout = setTimeout(() => {
+      if (!videoLoaded) {
+        setVideoError(true)
+      }
+    }, 15000) // 15 seconds timeout
+
+    return () => clearTimeout(timeout)
+  }, [videoLoaded])
 
   const handleMainCTA = () => {
     navigate('/forum')
@@ -39,8 +51,8 @@ export default function ForumLandingPage() {
   const previewArticles = [
     {
       id: '1',
-      title: 'Почему я перешёл с Redux на Zustand и не жалею',
-      author: '@frontend_ninja',
+      titleKey: 'forumLanding.articles.article1.title',
+      authorKey: 'forumLanding.articles.article1.author',
       tags: ['React', 'State'],
       readTime: 7,
       views: 847,
@@ -48,8 +60,8 @@ export default function ForumLandingPage() {
     },
     {
       id: '2',
-      title: 'Docker Compose для локальной разработки: мой сетап',
-      author: '@devops_guy',
+      titleKey: 'forumLanding.articles.article2.title',
+      authorKey: 'forumLanding.articles.article2.author',
       tags: ['Docker', 'DevOps'],
       readTime: 11,
       views: 1203,
@@ -57,8 +69,8 @@ export default function ForumLandingPage() {
     },
     {
       id: '3',
-      title: 'Как я сломал прод в пятницу вечером',
-      author: '@honest_dev',
+      titleKey: 'forumLanding.articles.article3.title',
+      authorKey: 'forumLanding.articles.article3.author',
       tags: ['Stories', 'Backend'],
       readTime: 4,
       views: 3891,
@@ -66,28 +78,6 @@ export default function ForumLandingPage() {
     },
   ]
 
-  const features = [
-    {
-      icon: MessageSquare,
-      title: t('forumLanding.features.blog.title'),
-      description: t('forumLanding.features.blog.description'),
-    },
-    {
-      icon: GraduationCap,
-      title: t('forumLanding.features.learning.title'),
-      description: t('forumLanding.features.learning.description'),
-    },
-    {
-      icon: Network,
-      title: t('forumLanding.features.network.title'),
-      description: t('forumLanding.features.network.description'),
-    },
-    {
-      icon: Code,
-      title: t('forumLanding.features.code.title'),
-      description: t('forumLanding.features.code.description'),
-    },
-  ]
 
 
   return (
@@ -96,9 +86,8 @@ export default function ForumLandingPage() {
 
       {/* Hero Section - Asymmetric */}
       <section className="relative overflow-hidden">
-        {/* Subtle background decoration - smaller on mobile */}
-        <div className="absolute top-10 sm:top-20 right-0 w-[250px] sm:w-[400px] lg:w-[500px] h-[250px] sm:h-[400px] lg:h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[150px] sm:w-[250px] lg:w-[300px] h-[150px] sm:h-[250px] lg:h-[300px] bg-primary/3 rounded-full blur-3xl pointer-events-none" />
+        {/* Subtle background decoration - bottom left */}
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary/3 rounded-full blur-3xl pointer-events-none hidden lg:block" />
         
         <div className="container px-6 pt-12 pb-16 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 items-center">
@@ -132,45 +121,60 @@ export default function ForumLandingPage() {
               </div>
             </div>
 
-            {/* Right: Demo preview - hidden on very small screens, compact on mobile */}
-            <div className="relative lg:ml-auto hidden sm:block">
-              <Card className="p-0 overflow-hidden border-border/60 shadow-xl bg-card">
-                {/* Mock editor header */}
-                <div className="flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border/40 bg-muted/30">
-                  <div className="flex gap-1.5">
-                    <div className="w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-red-400/80" />
-                    <div className="w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-yellow-400/80" />
-                    <div className="w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-green-400/80" />
+            {/* Right: Article card preview - compact, centered in column */}
+            <div className="hidden lg:flex lg:justify-center lg:w-full relative">
+              <div className="relative w-fit max-w-[320px]">
+                {/* Background glow behind card */}
+                <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" aria-hidden="true" />
+                <Card className="relative overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg">
+                {/* Preview image placeholder - smaller */}
+                <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
+                  <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
+                    <Code className="w-8 h-8 text-primary/30" />
                   </div>
-                  <div className="flex-1 flex justify-center">
-                    <span className="text-[10px] sm:text-xs text-muted-foreground font-medium">Новая статья</span>
-                  </div>
-                  <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
                 </div>
-                
-                {/* Mock markdown content */}
-                <div className="p-3 sm:p-4 text-xs sm:text-sm leading-relaxed space-y-2">
-                  <div className="text-foreground font-semibold text-sm sm:text-base">
-                    # Почему Rust быстрее Go
+
+                <div className="p-4 space-y-2.5">
+                  <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug line-clamp-2">
+                    {t('forumLanding.demoCard.title')}&nbsp;&nbsp;
+                    <span className="inline-block w-[2px] h-[1em] bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
+                  </h2>
+
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <div className="w-4 h-4 rounded-full bg-gradient-to-br from-primary/50 to-primary/20 flex items-center justify-center text-[8px] font-medium text-primary-foreground">
+                        D
+                      </div>
+                      <span className="font-medium">{t('forumLanding.demoCard.author')}</span>
+                    </div>
+                    <span className="text-muted-foreground/50">·</span>
+                    <span>{t('forumLanding.demoCard.timeAgo')}</span>
                   </div>
-                  <div className="text-muted-foreground text-[11px] sm:text-xs">
-                    Разбираем на примере веб-сервера
+
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
+                      Rust
+                    </Badge>
+                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
+                      Performance
+                    </Badge>
                   </div>
-                  <div className="flex gap-1.5 pt-1">
-                    <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] bg-primary/10 text-primary">Rust</span>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] bg-muted text-muted-foreground">Performance</span>
-                  </div>
-                  <div className="pt-2 border-t border-border/30 text-muted-foreground/60 text-[10px] sm:text-xs">
-                    <span className="text-primary/70">@rust_enjoyer</span>
-                    <span className="mx-2">·</span>
-                    <span>12 мин</span>
-                    <span className="mx-2">·</span>
-                    <span>2.1k просмотров</span>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      <span>{t('forumLanding.demoCard.readTime')}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <TrendingUp className="h-3 w-3" />
+                      <span>{t('forumLanding.demoCard.views')}</span>
+                    </div>
                   </div>
                 </div>
               </Card>
-              
+              </div>
             </div>
+
           </div>
         </div>
       </section>
@@ -191,100 +195,70 @@ export default function ForumLandingPage() {
       </section>
 
 
-      {/* Features - asymmetric grid */}
-      <section className="container px-6 py-14 sm:py-14 lg:py-16">
-        <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 sm:gap-8 lg:gap-12">
-          {/* Main content - features */}
-          <div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-1.5 sm:mb-2">
-              {t('forumLanding.features.title')}
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground mb-5 sm:mb-8 max-w-lg">
-              {t('forumLanding.features.subtitle')}
-            </p>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {features.map((feature, i) => (
-                <Card
-                  key={i}
-                  className="p-4 sm:p-5 border-border/50 bg-card hover:border-primary/30 hover:shadow-md sm:hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  <feature.icon className="w-6 sm:w-8 h-6 sm:h-8 text-primary mb-2 sm:mb-3" />
-                  <h3 className="text-sm sm:text-base font-semibold text-foreground mb-1">
-                    {feature.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {feature.description}
-                  </p>
-                </Card>
-              ))}
+      {/* Features - Video demo section */}
+      <section className="relative bg-muted/30 border-y border-border/40 overflow-hidden">
+        {/* Glow effect behind video section */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" />
+        
+        <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
+          <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
+            {/* Left - YouTube Video */}
+            <div className="relative w-full md:max-w-[600px] lg:max-w-none mx-auto order-2 lg:order-1">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/40 shadow-lg bg-muted">
+                {/* Placeholder while loading or error */}
+                {(!videoLoaded || videoError) && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted gap-4">
+                    <div className="relative">
+                      <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+                        <Play className="w-6 h-6 text-primary ml-0.5" />
+                      </div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-14 h-14 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-foreground">Loading video...</p>
+                      {videoError && (
+                        <p className="text-xs text-muted-foreground mt-1">Failed to load. Please refresh.</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <iframe
+                  src="https://www.youtube.com/embed/HD9I4L5klGo"
+                  title="Aetheris Demo"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${videoLoaded && !videoError ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                  onLoad={() => {
+                    setVideoLoaded(true)
+                    setVideoError(false)
+                  }}
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Side - gamification highlight */}
-          <div className="lg:pt-12 mt-2 sm:mt-0">
-            <Card className="p-4 sm:p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-              <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                <Gamepad2 className="w-4 sm:w-5 h-4 sm:h-5 text-primary" />
-                <span className="text-xs sm:text-sm font-medium text-primary">
-                  {t('forumLanding.gamification.badge')}
-                </span>
-              </div>
-              
-              <h3 className="text-lg sm:text-xl font-bold text-foreground mb-1.5 sm:mb-2">
-                {t('forumLanding.gamification.title')}
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-5">
-                {t('forumLanding.gamification.description')}
+            {/* Right - Text */}
+            <div className="space-y-4 order-1 lg:order-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+                {t('forumLanding.features.title')}
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                {t('forumLanding.features.subtitle')}
               </p>
-
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                <div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg bg-background/60">
-                  <Trophy className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-base sm:text-lg font-bold text-foreground">
-                      {t('forumLanding.gamification.achievementsCount')}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] text-muted-foreground truncate">
-                      {t('forumLanding.gamification.achievementsLabel')}
-                    </div>
-                  </div>
+              
+              {/* Feature list - minimal */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-sm text-foreground">{t('forumLanding.features.card1.title')}</span>
                 </div>
-                <div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg bg-background/60">
-                  <Crown className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-base sm:text-lg font-bold text-foreground">
-                      {t('forumLanding.gamification.levelsCount')}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] text-muted-foreground truncate">
-                      {t('forumLanding.gamification.levelsLabel')}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg bg-background/60">
-                  <Flame className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-base sm:text-lg font-bold text-foreground">
-                      {t('forumLanding.gamification.clansCount')}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] text-muted-foreground truncate">
-                      {t('forumLanding.gamification.clansLabel')}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg bg-background/60">
-                  <Star className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-base sm:text-lg font-bold text-foreground">
-                      {t('forumLanding.gamification.seasons')}
-                    </div>
-                    <div className="text-[9px] sm:text-[10px] text-muted-foreground truncate">
-                      {t('forumLanding.gamification.seasonsLabel')}
-                    </div>
-                  </div>
+                <div className="flex items-center gap-3">
+                  <Trophy className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-sm text-foreground">{t('forumLanding.features.card2.title')}</span>
                 </div>
               </div>
-            </Card>
+            </div>
           </div>
         </div>
       </section>
@@ -329,15 +303,15 @@ export default function ForumLandingPage() {
               </div>
               
               <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                {article.title}
+                {t(article.titleKey)}
               </h3>
               
               <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground mt-auto pt-2 sm:pt-3 border-t border-border/40">
-                <span className="text-primary/80">{article.author}</span>
+                <span className="text-primary/80">{t(article.authorKey)}</span>
                 <div className="flex items-center gap-2 sm:gap-3">
                   <span className="flex items-center gap-0.5 sm:gap-1">
                     <Clock className="w-2.5 sm:w-3 h-2.5 sm:h-3" />
-                    {article.readTime} мин
+                    {article.readTime} {t('forumLanding.articles.minRead')}
                   </span>
                   {idx !== 0 && (
                     <span className="flex items-center gap-0.5 sm:gap-1">
@@ -369,12 +343,6 @@ export default function ForumLandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="container px-6 pb-10 sm:pb-10">
-        <p className="text-xs sm:text-sm text-muted-foreground">
-          {t('forumLanding.footer.text')}
-        </p>
-      </footer>
     </div>
   )
 }

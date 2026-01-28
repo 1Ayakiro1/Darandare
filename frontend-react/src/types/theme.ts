@@ -358,6 +358,7 @@ export interface StoredPreferences {
   depth: DepthStyle
   motion: MotionPreference
   presets: AppearancePreset[]
+  activeThemeId?: string
 }
 
 export interface ThemeState extends StoredPreferences {
@@ -376,6 +377,7 @@ export interface ThemeState extends StoredPreferences {
   setDepth: (value: DepthStyle) => void
   setMotion: (value: MotionPreference) => void
   applyTheme: (params: {
+    id?: string
     accent: AccentColor
     secondaryAccent?: AccentColor
     tertiaryAccent?: AccentColor

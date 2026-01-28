@@ -132,6 +132,7 @@ export function loadPreferences(): StoredPreferences {
               }
             })
           : DEFAULT_PREFERENCES.presets,
+        activeThemeId: typeof parsed.activeThemeId === 'string' ? parsed.activeThemeId : undefined,
       }
     } catch {
       // ignore corrupted storage
@@ -170,6 +171,7 @@ export function extractPreferences(state: ThemeState): StoredPreferences {
     depth: state.depth,
     motion: state.motion,
     presets: state.presets,
+    activeThemeId: state.activeThemeId,
   }
 }
 
@@ -233,6 +235,14 @@ function applyBoldContrast(
 
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
+  
+  // Use requestAnimationFrame to batch DOM updates and prevent blocking
+  requestAnimationFrame(() => {
+    applyThemePreferencesSync(state)
+  })
+}
+
+function applyThemePreferencesSync(state: ThemeState) {
   const root = document.documentElement
   let actualResolved: ResolvedTheme = state.resolvedTheme
   if (!actualResolved || (actualResolved !== 'light' && actualResolved !== 'dark')) {

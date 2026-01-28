@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Compass, MessageSquare, UsersRound, GraduationCap, Code2, PenSquare, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -46,6 +46,21 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  // Track scroll position for transparent header
+  useEffect(() => {
+    if (!transparent) return
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll() // Check initial position
+
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [transparent])
 
   // На лендинге (/) не показываем навигацию
   const isLandingPage = location.pathname === '/'
@@ -69,7 +84,11 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const showCreateButton = location.pathname === '/forum' && user
 
   const headerClasses = transparent
-    ? 'sticky top-0 z-50 w-full'
+    ? `sticky top-0 z-50 w-full transition-all duration-300 ${
+        isScrolled 
+          ? 'border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60' 
+          : ''
+      }`
     : 'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
 
   return (
