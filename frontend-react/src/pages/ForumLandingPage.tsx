@@ -12,7 +12,6 @@ import {
   ArrowRight,
   Clock,
   TrendingUp,
-  ThumbsUp,
   Play,
 } from 'lucide-react'
 
@@ -46,39 +45,6 @@ export default function ForumLandingPage() {
     'PostgreSQL', 'Redis', 'GraphQL', 'REST API', 'WebSocket',
     'AI/ML', 'DevOps', 'Cloud', 'Microservices', 'System Design',
   ]
-
-  // Превью статей - реалистичные данные
-  const previewArticles = [
-    {
-      id: '1',
-      titleKey: 'forumLanding.articles.article1.title',
-      authorKey: 'forumLanding.articles.article1.author',
-      tags: ['React', 'State'],
-      readTime: 7,
-      views: 847,
-      likes: 43,
-    },
-    {
-      id: '2',
-      titleKey: 'forumLanding.articles.article2.title',
-      authorKey: 'forumLanding.articles.article2.author',
-      tags: ['Docker', 'DevOps'],
-      readTime: 11,
-      views: 1203,
-      likes: 89,
-    },
-    {
-      id: '3',
-      titleKey: 'forumLanding.articles.article3.title',
-      authorKey: 'forumLanding.articles.article3.author',
-      tags: ['Stories', 'Backend'],
-      readTime: 4,
-      views: 3891,
-      likes: 267,
-    },
-  ]
-
-
 
   return (
     <div className="min-h-screen bg-background">
@@ -260,69 +226,6 @@ export default function ForumLandingPage() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Articles Preview */}
-      <section className="container px-6 py-16 sm:py-16 lg:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
-          <div>
-            <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">
-              {t('forumLanding.articles.latestTitle')}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
-              {t('forumLanding.articles.latestSubtitle')}
-            </p>
-          </div>
-          <Button variant="ghost" size="sm" className="self-start sm:self-auto text-xs sm:text-sm h-8 sm:h-9" onClick={() => navigate('/forum')}>
-            {t('forumLanding.articles.viewAll')}
-            <ArrowRight className="ml-1 w-3.5 sm:w-4 h-3.5 sm:h-4" />
-          </Button>
-        </div>
-
-        {/* Horizontal scroll on mobile, grid on larger screens */}
-        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory sm:snap-none">
-          {previewArticles.map((article, idx) => (
-            <Card
-              key={article.id}
-              className={`p-3 sm:p-4 border-border/50 hover:border-primary/30 hover:shadow-md transition-all duration-200 cursor-pointer group flex-shrink-0 w-[260px] sm:w-auto snap-start ${
-                idx === 2 ? 'bg-primary/[0.02]' : ''
-              }`}
-              onClick={() => navigate('/forum')}
-            >
-              <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-2 sm:mb-3">
-                {article.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="secondary"
-                    className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0 h-4 sm:h-5 bg-muted text-muted-foreground border-0"
-                  >
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-              
-              <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                {t(article.titleKey)}
-              </h3>
-              
-              <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground mt-auto pt-2 sm:pt-3 border-t border-border/40">
-                <span className="text-primary/80">{t(article.authorKey)}</span>
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <span className="flex items-center gap-0.5 sm:gap-1">
-                    <Clock className="w-2.5 sm:w-3 h-2.5 sm:h-3" />
-                    {article.readTime} {t('forumLanding.articles.minRead')}
-                  </span>
-                  {idx !== 0 && (
-                    <span className="flex items-center gap-0.5 sm:gap-1">
-                      <ThumbsUp className="w-2.5 sm:w-3 h-2.5 sm:h-3" />
-                      {article.likes}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))}
         </div>
       </section>
 

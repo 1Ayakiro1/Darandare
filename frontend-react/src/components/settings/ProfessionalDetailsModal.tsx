@@ -1,11 +1,19 @@
-import { X, Loader2, Users, Briefcase, Sparkles, ChevronDown } from 'lucide-react'
-import * as Collapsible from '@radix-ui/react-collapsible'
+import { useState } from 'react'
+import { X, Loader2, Users, Briefcase, Sparkles } from 'lucide-react'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import type { PreferredContactMethod } from '@/stores/profileDetailsStore'
 
@@ -102,6 +110,16 @@ export function ProfessionalDetailsModal({
   hasChanges,
   t,
 }: ProfessionalDetailsModalProps) {
+  // Accordion state
+  const [openAccordion, setOpenAccordion] = useState<string>('basic')
+  
+  // Focus states
+  const [isFocusAreasFocused, setIsFocusAreasFocused] = useState(false)
+  const [isLearningFocused, setIsLearningFocused] = useState(false)
+  const [isAvailabilityFocused, setIsAvailabilityFocused] = useState(false)
+  const [isCollaborationFocused, setIsCollaborationFocused] = useState(false)
+  const [focusedField, setFocusedField] = useState<string | null>(null)
+
   const contactMethodOptions: Array<{ value: PreferredContactMethod; label: string }> = [
     { value: 'email', label: t('settings.profile.preferredContactMethodEmail') },
     { value: 'direct-message', label: t('settings.profile.preferredContactMethodDirectMessage') },
@@ -119,136 +137,172 @@ export function ProfessionalDetailsModal({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4 min-h-0">
+        <Accordion type="single" value={openAccordion} onValueChange={setOpenAccordion} collapsible>
         {/* Секция 1: Основная информация (открыта по умолчанию) */}
-        <Collapsible.Root defaultOpen={true}>
-          <Collapsible.Trigger className="flex items-center justify-between w-full group">
+        <AccordionItem value="basic">
+          <AccordionTrigger>
             <Label className="text-sm font-semibold">{t('settings.profile.basicInfo')}</Label>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-          </Collapsible.Trigger>
-          <Collapsible.Content className="space-y-3 pt-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="prof-headline" className="text-sm">{t('settings.profile.headline')}</Label>
-                <Input
-                  id="prof-headline"
-                  value={headline}
-                  onChange={(e) => onHeadlineChange(e.target.value)}
-                  placeholder={t('settings.profile.headlinePlaceholder')}
-                  className="h-10"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="prof-role" className="text-sm">{t('settings.profile.currentRole')}</Label>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="prof-headline" className="text-xs text-muted-foreground">{t('settings.profile.headline')}</Label>
+                <div className="relative">
+                  <Input
+                    id="prof-headline"
+                    value={headline}
+                    onChange={(e) => onHeadlineChange(e.target.value)}
+                    onFocus={() => setFocusedField('headline')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={120}
+                    className="h-10"
+                  />
+                  {focusedField === 'headline' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {120 - headline.length}
+                    </span>
+                  )}
+                </div>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="prof-role" className="text-xs text-muted-foreground">{t('settings.profile.currentRole')}</Label>
                 <Input
                   id="prof-role"
                   value={currentRole}
                   onChange={(e) => onCurrentRoleChange(e.target.value)}
-                  placeholder="Design Director"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="prof-company" className="text-sm">{t('settings.profile.currentCompany')}</Label>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="prof-company" className="text-xs text-muted-foreground">{t('settings.profile.currentCompany')}</Label>
                 <Input
                   id="prof-company"
                   value={currentCompany}
                   onChange={(e) => onCurrentCompanyChange(e.target.value)}
-                  placeholder="Aetheris Studio"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="prof-experience" className="text-sm">{t('settings.profile.experience')}</Label>
+              </section>
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="prof-experience" className="text-xs text-muted-foreground">{t('settings.profile.experience')}</Label>
                 <Input
                   id="prof-experience"
                   value={experienceLevel}
                   onChange={(e) => onExperienceLevelChange(e.target.value)}
-                  placeholder="8+ years"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
+              </section>
             </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
         <Separator />
 
         {/* Секция 2: Дополнительная информация (свернута по умолчанию) */}
-        <Collapsible.Root defaultOpen={false}>
-          <Collapsible.Trigger className="flex items-center justify-between w-full group">
+        <AccordionItem value="additional">
+          <AccordionTrigger>
             <Label className="text-sm font-semibold">{t('settings.profile.additionalDetails')}</Label>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-          </Collapsible.Trigger>
-          <Collapsible.Content className="space-y-3 pt-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="prof-timezone" className="text-sm">{t('settings.profile.timezone')}</Label>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <section className="space-y-2">
+                <Label htmlFor="prof-timezone" className="text-xs text-muted-foreground">{t('settings.profile.timezone')}</Label>
                 <Input
                   id="prof-timezone"
                   value={timezone}
                   onChange={(e) => onTimezoneChange(e.target.value)}
-                  placeholder="UTC+1 · CET"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="prof-pronouns" className="text-sm">{t('settings.profile.pronouns')}</Label>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="prof-pronouns" className="text-xs text-muted-foreground">{t('settings.profile.pronouns')}</Label>
                 <Input
                   id="prof-pronouns"
                   value={pronouns}
                   onChange={(e) => onPronounsChange(e.target.value)}
-                  placeholder="she/they"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="prof-languages" className="text-sm">{t('settings.profile.languages')}</Label>
+              </section>
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="prof-languages" className="text-xs text-muted-foreground">{t('settings.profile.languages')}</Label>
                 <Input
                   id="prof-languages"
                   value={languages}
                   onChange={(e) => onLanguagesChange(e.target.value)}
-                  placeholder="English, Spanish, Catalan"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="prof-focus" className="text-sm">{t('settings.profile.focusAreas')}</Label>
-                <textarea
-                  id="prof-focus"
-                  value={focusAreas}
-                  onChange={(e) => onFocusAreasChange(e.target.value)}
-                  placeholder="Product strategy, accessibility, editorial tooling"
-                  className="min-h-[100px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  maxLength={320}
-                />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="prof-learning" className="text-sm">{t('settings.profile.currentlyLearning')}</Label>
-                <textarea
-                  id="prof-learning"
-                  value={currentlyLearning}
-                  onChange={(e) => onCurrentlyLearningChange(e.target.value)}
-                  placeholder="Studying motion systems and authoring workflows"
-                  className="min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  maxLength={280}
-                />
-              </div>
+              </section>
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="prof-focus" className="text-xs text-muted-foreground">{t('settings.profile.focusAreas')}</Label>
+                <div className="relative">
+                  <textarea
+                    id="prof-focus"
+                    value={focusAreas}
+                    onChange={(e) => onFocusAreasChange(e.target.value)}
+                    onFocus={() => setIsFocusAreasFocused(true)}
+                    onBlur={() => setIsFocusAreasFocused(false)}
+                    placeholder=""
+                    className={cn(
+                      "min-h-[100px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all",
+                      isFocusAreasFocused ? "pr-12" : "pr-4"
+                    )}
+                    maxLength={320}
+                  />
+                  {isFocusAreasFocused && (
+                    <span className="absolute bottom-3 right-3 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {320 - focusAreas.length}
+                    </span>
+                  )}
+                </div>
+              </section>
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="prof-learning" className="text-xs text-muted-foreground">{t('settings.profile.currentlyLearning')}</Label>
+                <div className="relative">
+                  <textarea
+                    id="prof-learning"
+                    value={currentlyLearning}
+                    onChange={(e) => onCurrentlyLearningChange(e.target.value)}
+                    onFocus={() => setIsLearningFocused(true)}
+                    onBlur={() => setIsLearningFocused(false)}
+                    placeholder=""
+                    className={cn(
+                      "min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all",
+                      isLearningFocused ? "pr-12" : "pr-4"
+                    )}
+                    maxLength={280}
+                  />
+                  {isLearningFocused && (
+                    <span className="absolute bottom-3 right-3 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {280 - currentlyLearning.length}
+                    </span>
+                  )}
+                </div>
+              </section>
             </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
         <Separator />
 
         {/* Секция 3: Доступность и контакты (свернута по умолчанию) */}
-        <Collapsible.Root defaultOpen={false}>
-          <Collapsible.Trigger className="flex items-center justify-between w-full group">
+        <AccordionItem value="availability">
+          <AccordionTrigger>
             <Label className="text-sm font-semibold">{t('settings.profile.availabilityAndContact')}</Label>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-          </Collapsible.Trigger>
-          <Collapsible.Content className="space-y-4 pt-3">
-            {/* Availability toggles */}
-            <div className="space-y-2">
-              <Label className="text-sm">{t('settings.profile.availability')}</Label>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4">
+            <section className="space-y-2">
+              <Label className="text-xs text-muted-foreground">{t('settings.profile.availability')}</Label>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -281,95 +335,109 @@ export function ProfessionalDetailsModal({
                   <span>{t('settings.profile.speaking')}</span>
                 </Button>
               </div>
-            </div>
+            </section>
 
-            {/* Preferred Contact Method */}
-            <div className="space-y-2">
-              <Label className="text-sm">{t('settings.profile.preferredContactMethod')}</Label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {contactMethodOptions.map((option) => {
-                  const isSelected = preferredContactMethod === option.value
-                  return (
-                    <Button
-                      key={option.value}
-                      type="button"
-                      variant={isSelected ? 'default' : 'outline'}
-                      className={cn(
-                        'justify-start h-auto py-2 px-3 text-left',
-                        isSelected && 'border-primary'
-                      )}
-                      onClick={() => onPreferredContactMethodChange(option.value)}
-                    >
-                      <span className="text-sm truncate">{option.label}</span>
-                    </Button>
-                  )
-                })}
-              </div>
-            </div>
+            <section className="space-y-2">
+              <Label htmlFor="prof-contact-method" className="text-xs text-muted-foreground">{t('settings.profile.preferredContactMethod')}</Label>
+              <Select value={preferredContactMethod} onValueChange={onPreferredContactMethodChange}>
+                <SelectTrigger id="prof-contact-method" className="h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {contactMethodOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </section>
 
-            {/* Newsletter */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="prof-newsletter-name" className="text-sm">{t('settings.profile.newsletterName')}</Label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <section className="space-y-2">
+                <Label htmlFor="prof-newsletter-name" className="text-xs text-muted-foreground">{t('settings.profile.newsletterName')}</Label>
                 <Input
                   id="prof-newsletter-name"
                   value={newsletterName}
                   onChange={(e) => onNewsletterNameChange(e.target.value)}
-                  placeholder="Field Notes"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="prof-newsletter-url" className="text-sm">{t('settings.profile.newsletterUrl')}</Label>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="prof-newsletter-url" className="text-xs text-muted-foreground">{t('settings.profile.newsletterUrl')}</Label>
                 <Input
                   id="prof-newsletter-url"
                   value={newsletterUrl}
                   onChange={(e) => onNewsletterUrlChange(e.target.value)}
-                  placeholder="https://newsletter.example.com"
+                  placeholder=""
                   className="h-10"
                 />
-              </div>
+              </section>
             </div>
 
-            {/* Office Hours */}
-            <div className="space-y-2">
-              <Label htmlFor="prof-office-hours" className="text-sm">{t('settings.profile.officeHours')}</Label>
+            <section className="space-y-2">
+              <Label htmlFor="prof-office-hours" className="text-xs text-muted-foreground">{t('settings.profile.officeHours')}</Label>
               <Input
                 id="prof-office-hours"
                 value={officeHours}
                 onChange={(e) => onOfficeHoursChange(e.target.value)}
-                placeholder="Replies within 48h · 10:00-16:00 CET"
+                placeholder=""
                 className="h-10"
               />
-            </div>
+            </section>
 
-            {/* Availability Note */}
-            <div className="space-y-2">
-              <Label htmlFor="prof-availability-note" className="text-sm">{t('settings.profile.availabilityNote')}</Label>
-              <textarea
-                id="prof-availability-note"
-                value={availability}
-                onChange={(e) => onAvailabilityChange(e.target.value)}
-                placeholder={t('settings.profile.availabilityPlaceholder')}
-                className="min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                maxLength={200}
-              />
-            </div>
+            <section className="space-y-2">
+              <Label htmlFor="prof-availability-note" className="text-xs text-muted-foreground">{t('settings.profile.availabilityNote')}</Label>
+              <div className="relative">
+                <textarea
+                  id="prof-availability-note"
+                  value={availability}
+                  onChange={(e) => onAvailabilityChange(e.target.value)}
+                  onFocus={() => setIsAvailabilityFocused(true)}
+                  onBlur={() => setIsAvailabilityFocused(false)}
+                  placeholder=""
+                  className={cn(
+                    "min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all",
+                    isAvailabilityFocused ? "pr-12" : "pr-4"
+                  )}
+                  maxLength={200}
+                />
+                {isAvailabilityFocused && (
+                  <span className="absolute bottom-3 right-3 text-xs text-muted-foreground animate-in fade-in duration-200">
+                    {200 - availability.length}
+                  </span>
+                )}
+              </div>
+            </section>
 
-            {/* Collaboration Notes */}
-            <div className="space-y-2">
-              <Label htmlFor="prof-collaboration" className="text-sm">{t('settings.profile.collaborationNotes')}</Label>
-              <textarea
-                id="prof-collaboration"
-                value={collaborationNotes}
-                onChange={(e) => onCollaborationNotesChange(e.target.value)}
-                placeholder="Open to paired writing, guest lectures, design audits"
-                className="min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                maxLength={240}
-              />
+            <section className="space-y-2">
+              <Label htmlFor="prof-collaboration" className="text-xs text-muted-foreground">{t('settings.profile.collaborationNotes')}</Label>
+              <div className="relative">
+                <textarea
+                  id="prof-collaboration"
+                  value={collaborationNotes}
+                  onChange={(e) => onCollaborationNotesChange(e.target.value)}
+                  onFocus={() => setIsCollaborationFocused(true)}
+                  onBlur={() => setIsCollaborationFocused(false)}
+                  placeholder=""
+                  className={cn(
+                    "min-h-[80px] w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all",
+                    isCollaborationFocused ? "pr-12" : "pr-4"
+                  )}
+                  maxLength={240}
+                />
+                {isCollaborationFocused && (
+                  <span className="absolute bottom-3 right-3 text-xs text-muted-foreground animate-in fade-in duration-200">
+                    {240 - collaborationNotes.length}
+                  </span>
+                )}
+              </div>
+            </section>
             </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+          </AccordionContent>
+        </AccordionItem>
+        </Accordion>
       </div>
 
       {/* Footer */}

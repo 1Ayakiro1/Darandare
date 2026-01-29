@@ -1,12 +1,19 @@
 import { useState } from 'react'
-import { X, Mail, Globe, MapPin, MessageCircle, Send, Twitter, Github, Loader2, ChevronDown } from 'lucide-react'
-import * as Collapsible from '@radix-ui/react-collapsible'
+import { X, Mail, Globe, MapPin, MessageCircle, Send, Twitter, Github, Loader2, Plus } from 'lucide-react'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface SocialLinksModalProps {
   open: boolean
@@ -41,6 +48,13 @@ interface SocialLinksModalProps {
   t: (key: string, params?: Record<string, any>) => string
 }
 
+type SocialPlatform = 'discord' | 'telegram' | 'twitter' | 'github' | 'linkedin' | 'youtube' | 'reddit' | 'mastodon' | 'vk' | 'facebook'
+
+interface SocialField {
+  platform: SocialPlatform
+  value: string
+}
+
 export function SocialLinksModal({
   open,
   onOpenChange,
@@ -73,177 +87,273 @@ export function SocialLinksModal({
   hasChanges,
   t,
 }: SocialLinksModalProps) {
+  // Accordion state
+  const [openAccordion, setOpenAccordion] = useState<string>('contact')
+  
+  // Focus states for char counters
+  const [focusedField, setFocusedField] = useState<string | null>(null)
+  
+  // Управление выбранными соцсетями
+  const [selectedSocials, setSelectedSocials] = useState<SocialField[]>(() => {
+    const socials: SocialField[] = []
+    if (discordHandle) socials.push({ platform: 'discord', value: discordHandle })
+    if (telegramHandle) socials.push({ platform: 'telegram', value: telegramHandle })
+    if (twitterHandle) socials.push({ platform: 'twitter', value: twitterHandle })
+    if (githubHandle) socials.push({ platform: 'github', value: githubHandle })
+    return socials
+  })
+
+  const availablePlatforms: SocialPlatform[] = ['discord', 'telegram', 'twitter', 'github', 'linkedin', 'youtube', 'reddit', 'mastodon', 'vk', 'facebook']
+  
+  const getPlatformLabel = (platform: SocialPlatform) => {
+    const labels: Record<SocialPlatform, string> = {
+      discord: t('settings.profile.discord'),
+      telegram: t('settings.profile.telegram'),
+      twitter: t('settings.profile.twitter'),
+      github: t('settings.profile.github'),
+      linkedin: 'LinkedIn',
+      youtube: 'YouTube',
+      reddit: 'Reddit',
+      mastodon: 'Mastodon',
+      vk: t('settings.profile.vk'),
+      facebook: 'Facebook',
+    }
+    return labels[platform]
+  }
+
+  const getPlatformIcon = (platform: SocialPlatform) => {
+    const icons: Record<SocialPlatform, any> = {
+      discord: MessageCircle,
+      telegram: Send,
+      twitter: Twitter,
+      github: Github,
+      linkedin: Globe,
+      youtube: Globe,
+      reddit: Globe,
+      mastodon: Globe,
+      vk: Globe,
+      facebook: Globe,
+    }
+    const Icon = icons[platform]
+    return <Icon className="h-4 w-4" />
+  }
+
+  const getPlatformPlaceholder = (platform: SocialPlatform) => {
+    const placeholders: Record<SocialPlatform, string> = {
+      discord: 'username#1234 or discord.gg/invite',
+      telegram: '@username or t.me/username',
+      twitter: '@username or x.com/username',
+      github: 'username or github.com/username',
+      linkedin: 'linkedin.com/in/username',
+      youtube: 'youtube.com/@channel',
+      reddit: 'u/username or reddit.com/user/username',
+      mastodon: '@username@instance.social',
+      vk: 'vk.com/username',
+      facebook: 'facebook.com/username',
+    }
+    return placeholders[platform]
+  }
+
+  const handleSocialChange = (index: number, value: string) => {
+    const newSocials = [...selectedSocials]
+    newSocials[index].value = value
+    setSelectedSocials(newSocials)
+    
+    // Обновляем соответствующий handler
+    const platform = newSocials[index].platform
+    if (platform === 'discord') onDiscordChange(value)
+    else if (platform === 'telegram') onTelegramChange(value)
+    else if (platform === 'twitter') onTwitterChange(value)
+    else if (platform === 'github') onGithubChange(value)
+  }
+
+  const handleAddSocial = (platform: SocialPlatform) => {
+    setSelectedSocials([...selectedSocials, { platform, value: '' }])
+  }
+
+  const handleRemoveSocial = (index: number) => {
+    const platform = selectedSocials[index].platform
+    const newSocials = selectedSocials.filter((_, i) => i !== index)
+    setSelectedSocials(newSocials)
+    
+    // Очищаем значение
+    if (platform === 'discord') onDiscordChange('')
+    else if (platform === 'telegram') onTelegramChange('')
+    else if (platform === 'twitter') onTwitterChange('')
+    else if (platform === 'github') onGithubChange('')
+  }
+
+  const usedPlatforms = new Set(selectedSocials.map(s => s.platform))
+  const availableToAdd = availablePlatforms.filter(p => !usedPlatforms.has(p))
+
   const content = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-6 pt-6 pb-4 border-b shrink-0">
+      <div className="px-6 pt-6 pb-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.contactAndSocial')}</h2>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4 min-h-0">
+        <Accordion type="single" value={openAccordion} onValueChange={setOpenAccordion} collapsible>
         {/* Секция 1: Контактная информация (открыта по умолчанию) */}
-        <Collapsible.Root defaultOpen={true}>
-          <Collapsible.Trigger className="flex items-center justify-between w-full group">
+        <AccordionItem value="contact">
+          <AccordionTrigger>
             <Label className="text-sm font-semibold">{t('settings.profile.contactDetails')}</Label>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-          </Collapsible.Trigger>
-          <Collapsible.Content className="space-y-3 pt-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="social-first-name" className="text-sm">{t('settings.profile.firstName')}</Label>
-                <Input
-                  id="social-first-name"
-                  value={firstName}
-                  onChange={(e) => onFirstNameChange(e.target.value)}
-                  placeholder="Alex"
-                  className="h-10"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-last-name" className="text-sm">{t('settings.profile.lastName')}</Label>
-                <Input
-                  id="social-last-name"
-                  value={lastName}
-                  onChange={(e) => onLastNameChange(e.target.value)}
-                  placeholder="Rivera"
-                  className="h-10"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-email" className="text-sm">{t('settings.profile.contactEmail')}</Label>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <section className="space-y-2">
+                <Label htmlFor="social-first-name" className="text-xs text-muted-foreground">{t('settings.profile.firstName')}</Label>
+                <div className="relative">
+                  <Input
+                    id="social-first-name"
+                    value={firstName}
+                    onChange={(e) => onFirstNameChange(e.target.value)}
+                    onFocus={() => setFocusedField('firstName')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={50}
+                    className="h-10"
+                  />
+                  {focusedField === 'firstName' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {50 - firstName.length}
+                    </span>
+                  )}
+                </div>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="social-last-name" className="text-xs text-muted-foreground">{t('settings.profile.lastName')}</Label>
+                <div className="relative">
+                  <Input
+                    id="social-last-name"
+                    value={lastName}
+                    onChange={(e) => onLastNameChange(e.target.value)}
+                    onFocus={() => setFocusedField('lastName')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={50}
+                    className="h-10"
+                  />
+                  {focusedField === 'lastName' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {50 - lastName.length}
+                    </span>
+                  )}
+                </div>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="social-email" className="text-xs text-muted-foreground">{t('settings.profile.contactEmail')}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="social-email"
                     value={contactEmail}
                     onChange={(e) => onContactEmailChange(e.target.value)}
-                    placeholder="hello@aetheris.dev"
+                    placeholder=""
                     className="pl-9 h-10"
                   />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-website" className="text-sm">{t('settings.profile.website')}</Label>
+              </section>
+              <section className="space-y-2">
+                <Label htmlFor="social-website" className="text-xs text-muted-foreground">{t('settings.profile.website')}</Label>
                 <div className="relative">
                   <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="social-website"
                     value={website}
                     onChange={(e) => onWebsiteChange(e.target.value)}
-                    placeholder="https://aetheris.dev"
+                    placeholder=""
                     className="pl-9 h-10"
                   />
                 </div>
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="social-location" className="text-sm">{t('settings.profile.location')}</Label>
+              </section>
+              <section className="space-y-2 sm:col-span-2">
+                <Label htmlFor="social-location" className="text-xs text-muted-foreground">{t('settings.profile.location')}</Label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="social-location"
                     value={location}
                     onChange={(e) => onLocationChange(e.target.value)}
-                    placeholder="Valencia, Spain"
+                    placeholder=""
                     className="pl-9 h-10"
                   />
                 </div>
-              </div>
+              </section>
             </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
         <Separator />
 
         {/* Секция 2: Социальные сети (свернута по умолчанию) */}
-        <Collapsible.Root defaultOpen={false}>
-          <Collapsible.Trigger className="flex items-center justify-between w-full group">
+        <AccordionItem value="social">
+          <AccordionTrigger>
             <Label className="text-sm font-semibold">{t('settings.profile.socialProfiles')}</Label>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
-          </Collapsible.Trigger>
-          <Collapsible.Content className="space-y-3 pt-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="social-discord" className="text-sm">{t('settings.profile.discord')}</Label>
-                <div className="relative">
-                  <MessageCircle className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-discord"
-                    value={discordHandle}
-                    onChange={(e) => onDiscordChange(e.target.value)}
-                    placeholder="username or discord.gg/..."
-                    className="pl-9 h-10"
-                  />
-                </div>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="space-y-4">
+            {/* Выбранные соцсети */}
+            {selectedSocials.length > 0 && (
+              <div className="space-y-4">
+                {selectedSocials.map((social, index) => (
+                  <section key={index} className="flex gap-2 items-end">
+                    <div className="flex-1 space-y-2">
+                      <Label className="text-xs text-muted-foreground">{getPlatformLabel(social.platform)}</Label>
+                      <div className="relative">
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                          {getPlatformIcon(social.platform)}
+                        </div>
+                        <Input
+                          value={social.value}
+                          onChange={(e) => handleSocialChange(index, e.target.value)}
+                          placeholder={getPlatformPlaceholder(social.platform)}
+                          className="pl-9 h-10"
+                        />
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-10 w-10 shrink-0"
+                      onClick={() => handleRemoveSocial(index)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </section>
+                ))}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-telegram" className="text-sm">{t('settings.profile.telegram')}</Label>
-                <div className="relative">
-                  <Send className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-telegram"
-                    value={telegramHandle}
-                    onChange={(e) => onTelegramChange(e.target.value)}
-                    placeholder="t.me/username"
-                    className="pl-9 h-10"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-twitter" className="text-sm">{t('settings.profile.twitter')}</Label>
-                <div className="relative">
-                  <Twitter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-twitter"
-                    value={twitterHandle}
-                    onChange={(e) => onTwitterChange(e.target.value)}
-                    placeholder="@username"
-                    className="pl-9 h-10"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-github" className="text-sm">{t('settings.profile.github')}</Label>
-                <div className="relative">
-                  <Github className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-github"
-                    value={githubHandle}
-                    onChange={(e) => onGithubChange(e.target.value)}
-                    placeholder="github.com/username"
-                    className="pl-9 h-10"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-vk" className="text-sm">{t('settings.profile.vk')}</Label>
-                <div className="relative">
-                  <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-vk"
-                    value={vkHandle}
-                    onChange={(e) => onVkChange(e.target.value)}
-                    placeholder="vk.com/username"
-                    className="pl-9 h-10"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="social-whatsapp" className="text-sm">{t('settings.profile.whatsapp')}</Label>
-                <div className="relative">
-                  <MessageCircle className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="social-whatsapp"
-                    value={whatsappHandle}
-                    onChange={(e) => onWhatsappChange(e.target.value)}
-                    placeholder="+1234567890"
-                    className="pl-9 h-10"
-                  />
-                </div>
-              </div>
+            )}
+
+            {/* Добавить соцсеть */}
+            {availableToAdd.length > 0 && (
+              <Select onValueChange={(value) => handleAddSocial(value as SocialPlatform)}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder={
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Plus className="h-4 w-4" />
+                      <span>{selectedSocials.length === 0 ? t('settings.profile.socialProfiles') : t('settings.profile.addSocial')}</span>
+                    </div>
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableToAdd.map((platform) => (
+                    <SelectItem key={platform} value={platform}>
+                      {getPlatformLabel(platform)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+          </AccordionContent>
+        </AccordionItem>
+        </Accordion>
       </div>
 
       {/* Footer */}

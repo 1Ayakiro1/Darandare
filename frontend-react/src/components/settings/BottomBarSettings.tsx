@@ -8,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import {
   Sheet,
@@ -200,249 +199,138 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
     setDraggedTab(null)
   }
 
-  const selectTriggerClass = 'h-8 text-sm'
+  const row = 'flex items-center justify-between gap-4 py-2.5'
+  const label = 'text-sm'
+  const selectClass = 'h-8 w-[140px] sm:w-[160px] text-sm shrink-0'
+
   const content = (
-    <div className="space-y-4">
-      {/* FAB Shape */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.fabShape')}</Label>
+    <div className="space-y-1">
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.fabShape')}</Label>
         <Select value={fabShape} onValueChange={(v) => setFabShape(v as FabShape)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
           <SelectContent>
-            {fabShapes.map((shape) => (
-              <SelectItem key={shape.value} value={shape.value}>
-                {shape.label}
-              </SelectItem>
-            ))}
+            {fabShapes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
-      </section>
-
-      <Separator />
-
-      {/* FAB Animation — эффект при нажатии кнопки «Создать» */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.fabAnimation')}</Label>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.fabAnimation')}</Label>
         <Select value={fabAnimation} onValueChange={(v) => setFabAnimation(v as FabAnimation)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
           <SelectContent>
-            {fabAnimations.map((animation) => (
-              <SelectItem key={animation.value} value={animation.value}>
-                {animation.label}
-              </SelectItem>
-            ))}
+            {fabAnimations.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}
           </SelectContent>
         </Select>
-      </section>
-
-      <Separator />
-
-      {/* Show Labels + Haptic + Compact */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between py-0.5">
-          <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.showLabels')}</Label>
-          <Switch checked={showLabels} onCheckedChange={setShowLabels} />
-        </div>
-        <div className="flex items-center justify-between py-0.5">
-          <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.hapticFeedback')}</Label>
-          <Switch checked={hapticFeedback} onCheckedChange={setHapticFeedback} />
-        </div>
-        <div className="flex items-center justify-between py-0.5">
-          <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.compactMode')}</Label>
-          <Switch checked={compactMode} onCheckedChange={setCompactMode} />
-        </div>
-      </section>
-
-      <Separator />
-
-      {/* Bar Blur */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.barBlur')}</Label>
-        <Select value={barBlur} onValueChange={(v) => setBarBlur(v as BarBlur)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {barBlurs.map((blur) => (
-              <SelectItem key={blur.value} value={blur.value}>
-                {blur.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </section>
-
-      <Separator />
-
-      {/* Icon Size */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.iconSize')}</Label>
-        <Select value={iconSize} onValueChange={(v) => setIconSize(v as IconSize)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {iconSizes.map((size) => (
-              <SelectItem key={size.value} value={size.value}>
-                {size.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </section>
-
-      <Separator />
-
-      {/* Active Indicator */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.activeIndicator')}</Label>
-        <Select value={activeIndicator} onValueChange={(v) => setActiveIndicator(v as ActiveIndicator)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {activeIndicators.map((indicator) => (
-              <SelectItem key={indicator.value} value={indicator.value}>
-                {indicator.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </section>
-
-      <Separator />
-
-      {/* Tab switch animation */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.tabTransition')}</Label>
-        <Select value={tabTransition} onValueChange={(v) => setTabTransition(v as TabTransition)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {tabTransitions.map((transition) => (
-              <SelectItem key={transition.value} value={transition.value}>
-                {transition.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </section>
-
-      <Separator />
-
-      {/* FAB Position */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.fabPosition')}</Label>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.fabPosition')}</Label>
         <Select value={fabPosition} onValueChange={(v) => setFabPosition(v as FabPosition)}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
           <SelectContent>
-            {fabPositions.map((position) => (
-              <SelectItem key={position.value} value={position.value}>
-                {position.label}
-              </SelectItem>
-            ))}
+            {fabPositions.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
           </SelectContent>
         </Select>
-      </section>
-
-      <Separator />
-
-      {/* FAB Size */}
-      <section className="space-y-1.5">
-        <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.fabSize')}</Label>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.fabSize')}</Label>
         <Select value={fabSize} onValueChange={(v) => setFabSize(v as 'small' | 'medium' | 'large')}>
-          <SelectTrigger className={selectTriggerClass}>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
           <SelectContent>
-            {fabSizes.map((size) => (
-              <SelectItem key={size.value} value={size.value}>
-                {size.label}
-              </SelectItem>
-            ))}
+            {fabSizes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
-      </section>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.barBlur')}</Label>
+        <Select value={barBlur} onValueChange={(v) => setBarBlur(v as BarBlur)}>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {barBlurs.map((b) => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.iconSize')}</Label>
+        <Select value={iconSize} onValueChange={(v) => setIconSize(v as IconSize)}>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {iconSizes.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className={row}>
+        <Label className={label} htmlFor="showLabels">{t('settings.appearance.bottomBarSettings.showLabels')}</Label>
+        <Switch id="showLabels" checked={showLabels} onCheckedChange={setShowLabels} />
+      </div>
+      <div className={row}>
+        <Label className={label} htmlFor="haptic">{t('settings.appearance.bottomBarSettings.hapticFeedback')}</Label>
+        <Switch id="haptic" checked={hapticFeedback} onCheckedChange={setHapticFeedback} />
+      </div>
+      <div className={row}>
+        <Label className={label} htmlFor="compact">{t('settings.appearance.bottomBarSettings.compactMode')}</Label>
+        <Switch id="compact" checked={compactMode} onCheckedChange={setCompactMode} />
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.activeIndicator')}</Label>
+        <Select value={activeIndicator} onValueChange={(v) => setActiveIndicator(v as ActiveIndicator)}>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {activeIndicators.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className={row}>
+        <Label className={label}>{t('settings.appearance.bottomBarSettings.tabTransition')}</Label>
+        <Select value={tabTransition} onValueChange={(v) => setTabTransition(v as TabTransition)}>
+          <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {tabTransitions.map((tr) => <SelectItem key={tr.value} value={tr.value}>{tr.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Separator />
-
-      {/* Tab Management */}
-      <section className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium">{t('settings.appearance.bottomBarSettings.tabManagement')}</Label>
+      <div className="pt-4 mt-2 border-t border-border/50">
+        <div className="flex items-center justify-between gap-2 py-2">
+          <span className="text-sm">{t('settings.appearance.bottomBarSettings.tabManagement')}</span>
           <Button
-            variant={showAddTabMenu ? 'default' : 'outline'}
+            variant={showAddTabMenu ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setShowAddTabMenu(!showAddTabMenu)}
             disabled={tabs.length >= 4}
-            className="h-8 gap-1.5"
+            className="h-8 gap-1.5 shrink-0"
           >
-            {showAddTabMenu ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
+            {showAddTabMenu ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             {t('settings.appearance.bottomBarSettings.addTab')}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t('settings.appearance.bottomBarSettings.dragToReorder')}
-        </p>
         {tabs.length >= 4 && (
-          <p className="text-xs text-muted-foreground">
-            {t('settings.appearance.bottomBarSettings.maxTabsReached')}
-          </p>
+          <p className="text-xs text-muted-foreground py-1">{t('settings.appearance.bottomBarSettings.maxTabsReached')}</p>
         )}
-
-        {/* Add Tab Menu — показываем только когда есть место для новых вкладок */}
         {showAddTabMenu && tabs.length < 4 && (
-          <div className="p-3 rounded-lg border border-border/60 bg-muted/10 space-y-2">
-            <Label className="text-xs font-semibold text-muted-foreground">
-              {t('settings.appearance.bottomBarSettings.availableTabs')}
-            </Label>
-            {availableTabs.length > 0 ? (
-              <div className="grid grid-cols-2 gap-2">
-                {availableTabs.map((tabId) => {
-                  const Icon = tabIcons[tabId]
-                  const tabLabel = t(`settings.appearance.bottomBarSettings.tab${tabId.charAt(0).toUpperCase() + tabId.slice(1)}`)
-                  return (
-                    <Button
-                      key={tabId}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        addTab(tabId)
-                        if (availableTabs.length === 1) setShowAddTabMenu(false)
-                      }}
-                      className="h-auto py-2 flex items-center gap-2 justify-start"
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="text-xs truncate">{tabLabel}</span>
-                    </Button>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground text-center py-2">
-                {t('settings.appearance.bottomBarSettings.noAvailableTabs')}
-              </p>
-            )}
+          <div className="flex flex-wrap gap-1.5 py-2">
+            {availableTabs.map((tabId) => {
+              const Icon = tabIcons[tabId]
+              const tabLabel = t(`settings.appearance.bottomBarSettings.tab${tabId.charAt(0).toUpperCase() + tabId.slice(1)}`)
+              return (
+                <Button
+                  key={tabId}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => { addTab(tabId); if (availableTabs.length === 1) setShowAddTabMenu(false) }}
+                  className="h-7 gap-1.5 text-xs"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {tabLabel}
+                </Button>
+              )
+            })}
           </div>
         )}
-
-        {/* Current Tabs */}
-        <div className="space-y-2">
+        <div className="space-y-1 pt-1">
           {tabs.map((tab, index) => {
             const Icon = tabIcons[tab.id]
             const tabLabel = t(`settings.appearance.bottomBarSettings.tab${tab.id.charAt(0).toUpperCase() + tab.id.slice(1)}`)
-            
             return (
               <div
                 key={tab.id}
@@ -451,34 +339,22 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                 onDragOver={(e) => handleDragOver(e, index)}
                 onDragEnd={handleDragEnd}
                 className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/10',
-                  'cursor-move transition-all duration-200',
-                  draggedTab === index && 'opacity-50 scale-95',
-                  'hover:bg-muted/20'
+                  'flex items-center gap-2 py-2 px-2 rounded-md border border-transparent hover:border-border/50 hover:bg-muted/30 cursor-move transition-colors',
+                  draggedTab === index && 'opacity-50'
                 )}
               >
-                <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="text-sm flex-1">{tabLabel}</span>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={tab.visible}
-                    onCheckedChange={(checked) => setTabVisibility(tab.id, checked)}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeTab(tab.id)}
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+                <GripVertical className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="text-sm flex-1 min-w-0 truncate">{tabLabel}</span>
+                <Switch checked={tab.visible} onCheckedChange={(c) => setTabVisibility(tab.id, c)} className="shrink-0" />
+                <Button variant="ghost" size="icon" onClick={() => removeTab(tab.id)} className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
               </div>
             )
           })}
         </div>
-      </section>
+      </div>
     </div>
   )
 
