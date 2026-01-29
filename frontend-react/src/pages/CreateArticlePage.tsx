@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings } from 'lucide-react'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings, RotateCcw, X } from 'lucide-react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,7 +26,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogClose,
 } from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
@@ -206,6 +214,28 @@ export default function CreateArticlePage() {
       }
       return updated
     })
+  }
+  
+  const resetToDefaults = () => {
+    // Сброс стиля навигации на default
+    setNavDisplayStyle('progress')
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('createArticleNavDisplayStyle', 'progress')
+    }
+    
+    // Сброс всех настроек для всех вариантов на default
+    const resetSettings: Record<NavDisplayStyle, NavSettings> = Object.fromEntries(
+      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultSettings }])
+    ) as Record<NavDisplayStyle, NavSettings>
+    
+    setNavSettings(resetSettings)
+    
+    // Очистка localStorage для всех вариантов
+    if (typeof window !== 'undefined') {
+      Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
+        localStorage.removeItem(getSettingsKey(style as NavDisplayStyle))
+      })
+    }
   }
   
   const [isTitleFocused, setIsTitleFocused] = useState(false)
@@ -5236,266 +5266,51 @@ export default function CreateArticlePage() {
 
       {/* Create Article Settings Dialog */}
       <Dialog open={createArticleSettingsOpen} onOpenChange={setCreateArticleSettingsOpen}>
-        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-0 gap-0 flex flex-col max-h-[min(90vh,32rem)]">
-          <DialogHeader className="p-4 sm:p-6 pb-2 shrink-0">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-0 gap-0 flex flex-col max-h-[min(90vh,32rem)]" hideCloseButton>
+          <DialogHeader className="p-4 sm:p-6 pb-2 shrink-0 flex flex-row items-center justify-between gap-2">
             <DialogTitle className="text-base">{t('createArticle.displaySettings')}</DialogTitle>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={resetToDefaults}
+                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                title={t('createArticle.resetToDefaults') || 'Сбросить настройки по умолчанию'}
+                aria-label={t('createArticle.resetToDefaults')}
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+              <DialogClose asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 opacity-70 hover:opacity-100" aria-label={t('common.close')}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </DialogClose>
+            </div>
           </DialogHeader>
           <div className="space-y-4 overflow-y-auto px-4 sm:px-6 pb-4 sm:pb-6 flex-1 min-h-0">
-            {/* Display Style - Grid with all variants */}
-            <div className="space-y-2">
-              <span className="text-xs text-muted-foreground">{t('createArticle.navDisplayStyle')}</span>
-              <div className="grid grid-cols-2 sm:grid-cols-2 gap-2">
-                {/* Progress Bar */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('progress')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'progress' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="space-y-1.5 mb-1.5">
-                    <div className="h-1 rounded-full bg-muted/60">
-                      <div className="h-full w-3/6 rounded-full bg-primary" />
-                    </div>
-                    <div className="flex gap-0.5">
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <div
-                          key={i}
-                          className={cn(
-                            "h-0.5 flex-1 rounded-full",
-                            i <= 2 ? "bg-primary" : "bg-muted/40"
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.progressBar')}</span>
-                </button>
-                
-                {/* Dots */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('dots')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'dots' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center justify-center gap-1 mb-1.5">
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="flex items-center">
-                        {i > 0 && (
-                          <div className={cn(
-                            "h-0.5 w-2",
-                            i <= 2 ? "bg-primary" : "bg-border"
-                          )} />
+            {/* Navigation style — выпадающий список */}
+            <div className="space-y-1.5">
+              <label className="text-xs text-muted-foreground">{t('createArticle.navDisplayStyle')}</label>
+              <Select value={navDisplayStyle} onValueChange={(v) => setNavDisplayStyle(v as NavDisplayStyle)}>
+                <SelectTrigger className="h-9 w-full rounded-md border-border bg-background text-sm font-normal">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="start" className="max-h-[min(16rem,70vh)]">
+                  {(Object.keys(NAV_STYLE_CONFIGS) as NavDisplayStyle[]).map((style) => {
+                    const labelKey = style === 'progress' ? 'progressBar' : style === 'dots-simple' ? 'dotsSimple' : style
+                    const label = t(`createArticle.${labelKey}`)
+                    const isDefault = style === 'progress'
+                    return (
+                      <SelectItem key={style} value={style} className="text-sm py-2">
+                        {label}
+                        {isDefault && (
+                          <span className="ml-1.5 text-[10px] text-muted-foreground font-normal">· Default</span>
                         )}
-                        <div
-                          className={cn(
-                            "rounded-full",
-                            i === 2 ? "h-2 w-2 bg-primary" : i < 2 ? "h-1.5 w-1.5 bg-primary" : "h-1.5 w-1.5 border border-muted-foreground/40"
-                          )}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.dots')}</span>
-                </button>
-
-                {/* Breadcrumbs */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('breadcrumbs')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'breadcrumbs' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center gap-1 mb-1.5 text-[10px]">
-                    <span className="px-1.5 py-0.5 rounded bg-primary text-primary-foreground">1</span>
-                    <ChevronRight className="h-2.5 w-2.5" />
-                    <span className="px-1.5 py-0.5 rounded text-muted-foreground">2</span>
-                    <ChevronRight className="h-2.5 w-2.5" />
-                    <span className="px-1.5 py-0.5 rounded text-muted-foreground">3</span>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.breadcrumbs')}</span>
-                </button>
-
-                {/* Tabs */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('tabs')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'tabs' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex gap-0.5 mb-1.5 border-b">
-                    <div className="px-1.5 py-0.5 text-[10px] border-b-2 border-primary text-primary">1</div>
-                    <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground">2</div>
-                    <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground">3</div>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.tabs')}</span>
-                </button>
-
-                {/* Stepper */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('stepper')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'stepper' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center justify-center gap-1 mb-1.5">
-                    <div className="w-4 h-4 rounded-full bg-primary text-[8px] flex items-center justify-center text-primary-foreground">1</div>
-                    <div className="h-0.5 w-2 bg-primary" />
-                    <div className="w-4 h-4 rounded-full bg-primary/20 text-[8px] flex items-center justify-center text-primary border-2 border-primary">2</div>
-                    <div className="h-0.5 w-2 bg-border" />
-                    <div className="w-4 h-4 rounded-full bg-muted text-[8px] flex items-center justify-center text-muted-foreground border-2 border-border">3</div>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.stepper')}</span>
-                </button>
-
-                {/* Minimal */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('minimal')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'minimal' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center justify-center gap-2 mb-1.5">
-                    <div className="h-3 w-3 rounded border border-border" />
-                    <span className="text-[10px] text-muted-foreground">1 / 6</span>
-                    <div className="h-3 w-3 rounded border border-border" />
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.minimal')}</span>
-                </button>
-
-                {/* Pills */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('pills')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'pills' 
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                      : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center gap-1 mb-1.5 flex-wrap justify-center">
-                    <div className="px-2 py-0.5 rounded-full bg-primary text-[8px] font-medium text-primary-foreground whitespace-nowrap">1. Step</div>
-                    <div className="px-2 py-0.5 rounded-full bg-primary/20 text-[8px] font-medium text-primary whitespace-nowrap">2. Step</div>
-                    <div className="px-2 py-0.5 rounded-full bg-muted text-[8px] font-medium text-muted-foreground whitespace-nowrap">3. Step</div>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.pills')}</span>
-                </button>
-
-                {/* Bar */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('bar')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'bar' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="h-1 rounded-full bg-muted/60 mb-1.5">
-                    <div className="h-full w-2/6 rounded-full bg-primary" />
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.bar')}</span>
-                </button>
-
-                {/* Numbers */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('numbers')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'numbers' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center gap-1 mb-1.5">
-                    {[1, 2, 3, 4, 5, 6].map((n, i) => (
-                      <div key={n} className={cn(
-                        "w-4 h-4 rounded-full text-[8px] flex items-center justify-center font-semibold",
-                        i === 2 ? "bg-primary text-primary-foreground" : i < 2 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
-                      )}>{n}</div>
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.numbers')}</span>
-                </button>
-
-                {/* Compact */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('compact')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'compact' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center gap-1.5 mb-1.5 text-[10px]">
-                    <div className="h-2.5 w-2.5 rounded border border-border" />
-                    <span className="truncate text-muted-foreground">Label</span>
-                    <span className="text-muted-foreground tabular-nums">2/6</span>
-                    <div className="h-2.5 w-2.5 rounded border border-border" />
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.compact')}</span>
-                </button>
-
-                {/* Slider */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('slider')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'slider' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="space-y-1 mb-1.5">
-                    <div className="flex justify-center gap-0.5">
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className={cn('h-1 rounded-full transition-all', i === 2 ? 'w-3 bg-primary' : 'w-1 bg-muted')} />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.slider')}</span>
-                </button>
-
-                {/* Dots Simple */}
-                <button
-                  type="button"
-                  onClick={() => setNavDisplayStyle('dots-simple')}
-                  className={cn(
-                    "rounded-lg border p-2.5 transition-all text-left",
-                    navDisplayStyle === 'dots-simple' ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "border-border hover:border-muted-foreground/30"
-                  )}
-                >
-                  <div className="flex items-center justify-center gap-1 mb-1.5">
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className={cn('rounded-full', i === 2 ? 'h-2 w-2 bg-primary' : i < 2 ? 'h-1.5 w-1.5 bg-primary/60' : 'h-1.5 w-1.5 bg-muted-foreground/40')} />
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-medium">{t('createArticle.dotsSimple')}</span>
-                </button>
-
-              </div>
+                      </SelectItem>
+                    )
+                  })}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Navigation Width - per variant: disable unavailable */}

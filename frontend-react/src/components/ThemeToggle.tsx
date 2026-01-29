@@ -1,6 +1,9 @@
-import { Moon, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useThemeStore } from '@/stores/themeStore'
+import type { ThemeMode } from '@/types/theme'
+
+const THEME_CYCLE: ThemeMode[] = ['light', 'dark', 'system']
 
 export function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useThemeStore((state) => ({
@@ -9,10 +12,19 @@ export function ThemeToggle() {
     setTheme: state.setTheme,
   }))
 
-  const nextResolvedTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+  const currentIndex = THEME_CYCLE.indexOf(theme)
+  const nextTheme = THEME_CYCLE[(currentIndex + 1) % THEME_CYCLE.length]
+
   const handleToggle = () => {
-    setTheme(nextResolvedTheme)
+    setTheme(nextTheme)
   }
+
+  const nextLabel =
+    nextTheme === 'light'
+      ? 'Switch to light mode'
+      : nextTheme === 'dark'
+        ? 'Switch to dark mode'
+        : 'Use system theme'
 
   return (
     <Button
@@ -20,25 +32,15 @@ export function ThemeToggle() {
       size="icon"
       onClick={handleToggle}
       className="h-8 w-8 sm:h-9 sm:w-9"
-      aria-label={
-        theme === 'system'
-          ? `Use ${nextResolvedTheme} mode instead of system`
-          : resolvedTheme === 'dark'
-            ? 'Switch to light mode'
-            : 'Switch to dark mode'
-      }
-      title={
-        theme === 'system'
-          ? `Following system theme (${resolvedTheme}). Click to force ${nextResolvedTheme} mode.`
-          : resolvedTheme === 'dark'
-            ? 'Switch to light mode'
-            : 'Switch to dark mode'
-      }
+      aria-label={nextLabel}
+      title={nextLabel}
     >
-      {resolvedTheme === 'light' ? (
+      {theme === 'light' ? (
+        <Sun className="h-4 w-4" />
+      ) : theme === 'dark' ? (
         <Moon className="h-4 w-4" />
       ) : (
-        <Sun className="h-4 w-4" />
+        <Monitor className="h-4 w-4" />
       )}
     </Button>
   )

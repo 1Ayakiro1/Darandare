@@ -42,6 +42,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Slider } from '@/components/ui/slider'
 import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Accordion,
@@ -218,14 +219,6 @@ function BottomBarToggle() {
     <>
       <div className="flex items-center gap-2 shrink-0">
         <Button
-          variant={enabled ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => setEnabled(!enabled)}
-          className="min-w-[60px]"
-        >
-          {enabled ? t('common.on') : t('common.off')}
-        </Button>
-        <Button
           variant="ghost"
           size="icon"
           onClick={() => setSettingsOpen(true)}
@@ -233,6 +226,10 @@ function BottomBarToggle() {
         >
           <Settings className="h-4 w-4" />
         </Button>
+        <Switch
+          checked={enabled}
+          onCheckedChange={setEnabled}
+        />
       </div>
       <BottomBarSettings
         open={settingsOpen}
@@ -4662,8 +4659,7 @@ export function AppearanceSettings() {
       <section className="lg:hidden space-y-3">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <Label className="text-sm font-semibold flex items-center gap-2">
-              <Navigation className="h-4 w-4 text-muted-foreground" />
+            <Label className="text-sm font-semibold">
               {t('settings.appearance.bottomBar')}
             </Label>
           </div>

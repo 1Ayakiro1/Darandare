@@ -234,16 +234,8 @@ export function EditProfileModal({
   const content = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-6 pt-6 pb-4 border-b shrink-0">
+      <div className="px-6 pt-6 pb-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.editProfile')}</h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => onOpenChange(false)}
-          className="h-8 w-8 shrink-0 rounded-md"
-        >
-          <X className="h-4 w-4" />
-        </Button>
       </div>
 
       {/* Content */}
@@ -598,7 +590,7 @@ export function EditProfileModal({
   ) : (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+        <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
           {content}
         </DialogContent>
       </Dialog>
