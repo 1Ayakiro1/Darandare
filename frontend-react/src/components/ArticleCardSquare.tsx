@@ -1,9 +1,12 @@
-import { Calendar, Clock, Eye } from 'lucide-react'
+import { User, Calendar, Clock, Eye } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useEffect, useState } from 'react'
+import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardSquareProps {
   article: Article
@@ -19,6 +22,23 @@ export function ArticleCardSquare({
   onMouseEnter,
 }: ArticleCardSquareProps) {
   const { t } = useTranslation()
+  const isMobile = useMediaQuery('(max-width: 770px)')
+  const [authorProfile, setAuthorProfile] = useState<{ username?: string; nickname?: string } | null>(null)
+
+  useEffect(() => {
+    if (article.author?.id) {
+      getUserProfileMinimal(article.author.id).then(setAuthorProfile)
+    }
+  }, [article.author?.id])
+
+  const authorName =
+    article.author?.username?.trim() ||
+    authorProfile?.username?.trim() ||
+    authorProfile?.nickname?.trim() ||
+    article.author?.nickname?.trim() ||
+    (article as any).author_username ||
+    (article as any).username ||
+    ''
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
@@ -88,9 +108,9 @@ export function ArticleCardSquare({
         )}
       </div>
       <div className="flex flex-1 flex-col min-h-0">
-        {/* Body: padding top/sides only */}
-        <div className="px-5 pt-5 pb-0 space-y-3 flex-1 min-h-0">
-          <div className="space-y-2">
+        {/* Body: заголовок и описание растягиваются, теги прижаты к низу */}
+        <div className="px-5 pt-5 pb-0 flex flex-col flex-1 min-h-0">
+          <div className="space-y-2 flex-1 min-h-0">
             <h3 className="font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
               {article.title}
             </h3>
@@ -99,7 +119,7 @@ export function ArticleCardSquare({
             </p>
           </div>
           {article.tags.length > 0 && (
-            <div className="flex items-start gap-1.5 flex-wrap">
+            <div className="flex items-start gap-1.5 flex-wrap mt-auto pt-3">
               {article.tags.slice(0, 2).map((tag) => (
                 <Badge
                   key={tag}
@@ -115,7 +135,7 @@ export function ArticleCardSquare({
                 </Badge>
               ))}
               {article.tags.length > 2 && (
-                <Badge variant="outline" className="rounded-md text-xs font-normal">
+                <Badge variant="secondary" className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent">
                   +{article.tags.length - 2}
                 </Badge>
               )}
@@ -123,35 +143,39 @@ export function ArticleCardSquare({
           )}
         </div>
 
-        {/* Footer: own padding, symmetric vertical */}
-        <footer className="mt-3 px-5 py-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground shrink-0">
-          <div className="flex items-center gap-2">
+        {/* Footer: слева автор • просмотры • время чтения; справа дата отдельно */}
+        <footer className="mt-2 px-5 py-3 border-t border-border/40 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 text-[10px] text-muted-foreground flex-wrap min-w-0">
+            {authorName && (
+              <>
+                <User className="h-3 w-3 shrink-0" />
+                {(isMobile && authorName.length > 10) || (!isMobile && authorName.length > 20) ? (
+                  <div className="w-[4.5rem] sm:w-[5.5rem] shrink-0 overflow-hidden" title={authorName}>
+                    <div className="inline-flex w-max animate-marquee-author">
+                      <span className="font-medium whitespace-nowrap pr-3">{authorName}</span>
+                      <span className="font-medium whitespace-nowrap pr-3">{authorName}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="font-medium truncate max-w-[100px] sm:max-w-[120px]" title={authorName}>{authorName}</span>
+                )}
+                <span className="text-border shrink-0">•</span>
+              </>
+            )}
             <div className="flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              <span>{formatRelativeTime(article.createdAt)}</span>
+              <Eye className="h-3.5 w-3.5 shrink-0" />
+              <span className="font-medium">{article.views ?? (article as any).views_count ?? (article as any).view_count ?? (article as any).viewsCount ?? (article as any).stats?.views ?? 0}</span>
             </div>
+            <span className="text-border shrink-0">•</span>
             <div className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
-              <span>
-                {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
-              </span>
+              <Clock className="h-3 w-3 shrink-0" />
+              <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
             </div>
           </div>
-          {(() => {
-            const viewsCount =
-              article.views ??
-              (article as any).views_count ??
-              (article as any).view_count ??
-              (article as any).viewsCount ??
-              (article as any).stats?.views ??
-              0
-            return (
-              <div className="flex items-center gap-1">
-                <Eye className="h-3.5 w-3.5" />
-                <span className="font-medium">{viewsCount}</span>
-              </div>
-            )
-          })()}
+          <div className="flex items-center gap-1 text-[10px] text-muted-foreground shrink-0">
+            <Calendar className="h-3 w-3 shrink-0" />
+            <span>{formatRelativeTime(article.createdAt)}</span>
+          </div>
         </footer>
       </div>
     </Card>

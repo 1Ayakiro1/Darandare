@@ -3045,6 +3045,8 @@
     "displaySettings": "Настройки отображения",
     "displaySettingsDescription": "Выберите как отображать шапку статьи",
     "displaySettingsReset": "Сбросить",
+    "displaySettingsHeaderSection": "Шапка и контент",
+    "displaySettingsDisplaySection": "Отображение",
     "headerStyle": "Стиль шапки",
     "headerOverlay": "Поверх картинки",
     "headerClassic": "Под картинкой",

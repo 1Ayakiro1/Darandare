@@ -4,11 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
   SlidersHorizontal,
-  Flame,
   LayoutGrid,
   List,
   Rows,
-  Hash,
   FolderOpen,
   Plus,
   ChevronRight,
@@ -119,6 +117,19 @@ export default function HomePage() {
   const [searchInputFocused, setSearchInputFocused] = useState(false)
   const [showScrollToTop, setShowScrollToTop] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
+  const sidebarScrollRef = useRef<HTMLDivElement>(null)
+  const [sidebarScrollFade, setSidebarScrollFade] = useState({ left: false, right: true })
+
+  const updateSidebarScrollFade = useCallback(() => {
+    const el = sidebarScrollRef.current
+    if (!el) return
+    const { scrollLeft, scrollWidth, clientWidth } = el
+    const threshold = 8
+    setSidebarScrollFade({
+      left: scrollLeft > threshold,
+      right: scrollLeft + clientWidth < scrollWidth - threshold,
+    })
+  }, [])
 
   // Синхронизируем ref с состоянием
   useEffect(() => {
@@ -247,6 +258,15 @@ export default function HomePage() {
     staleTime: 5 * 60 * 1000,
     retry: false, // Не повторять запрос при ошибке (избегаем бесконечной рекурсии)
   })
+
+  useEffect(() => {
+    const el = sidebarScrollRef.current
+    if (!el) return
+    updateSidebarScrollFade()
+    const ro = new ResizeObserver(updateSidebarScrollFade)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [updateSidebarScrollFade, trendingArticles, collectionsData])
 
   // Обрабатываем ошибки коллекций отдельно
   useEffect(() => {
@@ -603,7 +623,7 @@ export default function HomePage() {
                         setSearchQuery('')
                       }
                     }}
-                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)]"
+                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/40 bg-background"
                   />
                   {showSearchResults && (
                     <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-lg shadow-lg max-h-[400px] overflow-y-auto">
@@ -680,7 +700,7 @@ export default function HomePage() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <div className="flex items-center border border-input bg-background rounded-[var(--radius-sm)] h-10 overflow-hidden">
+                  <div className="flex items-center border border-border/40 bg-background rounded-[var(--radius-sm)] h-10 overflow-hidden">
                     <button
                       type="button"
                       onClick={handleToggleViewMode}
@@ -936,23 +956,23 @@ export default function HomePage() {
 
           {/* Sidebar - На мобильных горизонтальная прокрутка, на десктопе вертикальный стек */}
           <aside className="order-1 lg:order-2 min-w-0 max-w-full">
-            {/* Мобильная версия: горизонтальная прокрутка */}
+            {/* Мобильная версия: горизонтальная прокрутка с подсказками по краям */}
             <div className="lg:hidden overflow-hidden">
-              <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch">
+              <div className="relative">
+                <div
+                  ref={sidebarScrollRef}
+                  onScroll={updateSidebarScrollFade}
+                  className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
+                >
                 {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
                   <div className="p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                          <Flame className="h-4 w-4 text-primary" />
-                        </div>
-                        <span className="text-sm font-semibold">{t('home.trending.title')}</span>
-                      </div>
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                      <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 text-xs px-2 text-primary hover:text-primary"
+                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
                         onClick={() => navigate('/trending')}
                       >
                         <ChevronRight className="h-4 w-4" />
@@ -971,24 +991,41 @@ export default function HomePage() {
                         ))}
                       </div>
                     ) : trendingArticles.length === 0 ? (
-                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/60 bg-muted/10 py-6 text-center">
-                        <Flame className="h-6 w-6 mx-auto text-muted-foreground/40 mb-2" />
+                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
                         <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                       </div>
-                    ) : (
-                      <div className="space-y-0.5">
+                    ) : sortedTrending.slice(0, 4).length > 2 ? (
+                      <div className="grid grid-cols-2 gap-2">
                         {sortedTrending.slice(0, 4).map((article) => (
                           <button
                             key={article.id}
                             type="button"
-                            className="w-full rounded-[var(--radius-md)] px-2 py-2.5 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
+                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                             onClick={() => navigate(`/article/${article.id}`)}
                           >
-                            <p className="text-xs font-medium text-foreground line-clamp-2 leading-snug">{article.title}</p>
-                            <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
-                              <span className="truncate max-w-[80px]">{article.author.nickname || article.author.username}</span>
-                              <span className="text-border">•</span>
-                              <span>{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
+                            <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
+                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                              <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
+                              <span className="text-border shrink-0">•</span>
+                              <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        {sortedTrending.slice(0, 4).map((article) => (
+                          <button
+                            key={article.id}
+                            type="button"
+                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                            onClick={() => navigate(`/article/${article.id}`)}
+                          >
+                            <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
+                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                              <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
+                              <span className="text-border shrink-0">•</span>
+                              <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
                             </div>
                           </button>
                         ))}
@@ -998,39 +1035,32 @@ export default function HomePage() {
                 </div>
 
                 {/* Collections Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col">
-                  <div className="p-4 flex flex-col flex-1">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                          <FolderOpen className="h-4 w-4 text-primary" />
-                        </div>
-                        <span className="text-sm font-semibold">{t('home.collectionsPanel.title')}</span>
-                      </div>
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
+                  <div className="p-4 flex flex-col flex-1 min-h-0">
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                      <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 text-xs px-2 text-primary hover:text-primary"
+                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
                         onClick={() => navigate('/collections')}
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
                     {!collectionsData?.data?.length ? (
-                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/60 bg-muted/10 py-6 text-center flex-1 flex flex-col justify-center">
-                        <div className="flex flex-col items-center justify-center w-full">
-                          <FolderOpen className="h-6 w-6 text-muted-foreground/40 mb-2" />
-                          <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
-                          <Button 
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs rounded-[var(--radius-sm)]"
-                            onClick={() => navigate('/collections/create')}
-                          >
-                            <Plus className="h-3 w-3 mr-1" />
-                            {t('home.collectionsPanel.create')}
-                          </Button>
-                        </div>
+                      <div className="w-full flex-1 min-h-0 rounded-[var(--radius-md)] border border-border/40 bg-background px-4 pt-4 pb-5 text-center flex flex-col items-center">
+                        <FolderOpen className="h-7 w-7 text-muted-foreground/50 mb-1.5" aria-hidden />
+                        <p className="text-xs text-muted-foreground mb-2">{t('home.collectionsPanel.empty')}</p>
+                        <Button 
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs rounded-[var(--radius-sm)] bg-card border-border/40 text-foreground hover:bg-muted"
+                          onClick={() => navigate('/collections/create')}
+                        >
+                          <Plus className="h-3 w-3 mr-1" />
+                          {t('home.collectionsPanel.create')}
+                        </Button>
                       </div>
                     ) : (
                       <div className="space-y-1">
@@ -1038,17 +1068,17 @@ export default function HomePage() {
                           <button
                             key={c.id}
                             type="button"
-                            className="w-full flex items-center gap-3 rounded-[var(--radius-md)] p-2.5 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
+                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                             onClick={() => navigate(`/collections/${c.id}`)}
                           >
-                            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 shrink-0">
-                              <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 shrink-0 group-hover:bg-primary/10 transition-colors">
+                              <FolderOpen className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[13px] font-medium truncate">{c.title}</p>
+                              <p className="text-[13px] font-medium truncate group-hover:text-primary transition-colors">{c.title}</p>
                               <p className="text-[11px] text-muted-foreground">{(c.owner?.nickname || c.owner?.username) || '—'} • {c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
                             </div>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground/50 shrink-0" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -1057,13 +1087,10 @@ export default function HomePage() {
                 </div>
 
                 {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col min-h-0">
-                  <div className="p-4 flex flex-col min-h-0 flex-1">
-                    <div className="flex items-center gap-2 mb-3 shrink-0">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                        <Hash className="h-4 w-4 text-primary" />
-                      </div>
-                      <span className="text-sm font-semibold">{t('home.tags.title')}</span>
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
+                  <div className="p-4 flex flex-col">
+                    <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+                      <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
                     </div>
                     <div className="flex flex-wrap gap-2 content-start">
                       {computedPopularTags.slice(0, 8).map((tag) => {
@@ -1088,25 +1115,35 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
+                </div>
+                {/* Подсказка справа: можно скроллить */}
+                {sidebarScrollFade.right && (
+                  <div
+                    className="absolute right-0 top-0 bottom-2 w-10 pointer-events-none bg-gradient-to-l from-background to-transparent"
+                    aria-hidden
+                  />
+                )}
+                {/* Подсказка слева: пролистали, есть контент слева */}
+                {sidebarScrollFade.left && (
+                  <div
+                    className="absolute left-0 top-0 bottom-2 w-10 pointer-events-none bg-gradient-to-r from-background to-transparent"
+                    aria-hidden
+                  />
+                )}
               </div>
             </div>
 
             {/* Десктоп версия */}
             <div className="hidden lg:block space-y-3">
               {/* Trending Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
                 <div className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                        <Flame className="h-4 w-4 text-primary" />
-                      </div>
-                      <span className="text-sm font-semibold">{t('home.trending.title')}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                    <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-xs px-2 text-primary hover:text-primary"
+                      className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
                       onClick={() => navigate('/trending')}
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -1119,17 +1156,16 @@ export default function HomePage() {
                       ))}
                     </div>
                   ) : trendingArticles.length === 0 ? (
-                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/60 bg-muted/10 py-8 text-center">
-                      <Flame className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
                       <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                     </div>
                   ) : (
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       {sortedTrending.slice(0, 4).map((article) => (
                         <button
                           key={article.id}
                           type="button"
-                          className="group w-full rounded-[var(--radius-md)] px-2 py-2.5 text-left transition-all hover:bg-muted/50"
+                          className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                           onClick={() => navigate(`/article/${article.id}`)}
                         >
                           <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
@@ -1137,10 +1173,10 @@ export default function HomePage() {
                           </p>
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                             <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                            <span className="text-border">•</span>
-                            <span className="flex items-center gap-1">
+                            <span className="text-border shrink-0">•</span>
+                            <span className="shrink-0">
                               {article.views?.toLocaleString?.() ?? 0}
-                              <span className="hidden sm:inline">{t('home.trending.views')}</span>
+                              <span className="hidden sm:inline"> {t('home.trending.views')}</span>
                             </span>
                           </div>
                         </button>
@@ -1151,32 +1187,27 @@ export default function HomePage() {
               </div>
 
               {/* Collections Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
                 <div className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                        <FolderOpen className="h-4 w-4 text-primary" />
-                      </div>
-                      <span className="text-sm font-semibold">{t('home.collectionsPanel.title')}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                    <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-xs px-2 text-primary hover:text-primary"
+                      className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
                       onClick={() => navigate('/collections')}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
                   {!collectionsData?.data?.length ? (
-                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/60 bg-muted/10 py-6 text-center">
-                      <FolderOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                    <div className="rounded-[var(--radius-md)] border border-border/40 bg-background py-8 text-center flex flex-col items-center">
+                      <FolderOpen className="h-8 w-8 text-muted-foreground/40 mb-2" />
                       <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs"
+                        className="h-7 text-xs rounded-[var(--radius-sm)] bg-card border-border/40 text-foreground hover:bg-muted"
                         onClick={() => navigate('/collections/create')}
                       >
                         <Plus className="h-3 w-3 mr-1.5" />
@@ -1189,7 +1220,7 @@ export default function HomePage() {
                         <button
                           key={c.id}
                           type="button"
-                          className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] p-2.5 text-left transition-all hover:bg-muted/50"
+                          className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                           onClick={() => navigate(`/collections/${c.id}`)}
                         >
                           <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 shrink-0 group-hover:bg-primary/10 transition-colors">
@@ -1210,13 +1241,10 @@ export default function HomePage() {
               </div>
 
               {/* Popular Tags Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
                 <div className="p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                      <Hash className="h-4 w-4 text-primary" />
-                    </div>
-                    <span className="text-sm font-semibold">{t('home.tags.title')}</span>
+                  <div className="mb-3 pb-2 border-b border-border/50">
+                    <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {computedPopularTags.map((tag) => {
@@ -1353,7 +1381,7 @@ function ArticleCardSkeleton() {
             <Skeleton className="h-6 w-14 rounded-md" />
           </div>
         </div>
-        <footer className="mt-4 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
+        <footer className="mt-2 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
           <Skeleton className="h-4 w-16" />
           <Skeleton className="h-5 w-20 rounded-md" />
         </footer>
@@ -1364,25 +1392,41 @@ function ArticleCardSkeleton() {
 
 function ArticleCardLineSkeleton() {
   return (
-    <Card className="border-border/40 bg-card">
-      <div className="p-4">
-        <div className="flex items-center gap-4">
-          <Skeleton className="w-32 h-20 rounded-lg shrink-0" />
-          <div className="flex-1 min-w-0 space-y-2">
-            <Skeleton className="h-5 w-3/4" />
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-3 w-12" />
-            </div>
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-5/6" />
-            <div className="flex items-center gap-1.5">
-              <Skeleton className="h-5 w-14 rounded-md" />
-              <Skeleton className="h-5 w-16 rounded-md" />
-            </div>
+    <Card className="border-border/40 bg-card overflow-hidden">
+      {/* Mobile: колонка */}
+      <div className="flex flex-col sm:hidden">
+        <Skeleton className="aspect-video w-full rounded-t-lg rounded-b-none shrink-0" />
+        <div className="flex-1 min-w-0 p-3 space-y-2">
+          <Skeleton className="h-4 w-3/4" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-3 w-14" />
+            <Skeleton className="h-3 w-12" />
           </div>
-          <Skeleton className="h-4 w-12 shrink-0" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-5/6" />
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-5 w-14 rounded-md" />
+            <Skeleton className="h-5 w-16 rounded-md" />
+          </div>
+        </div>
+      </div>
+      {/* Desktop: строка */}
+      <div className="hidden sm:flex sm:items-stretch">
+        <Skeleton className="w-28 shrink-0 rounded-l-lg rounded-tr-none aspect-[4/3] min-h-[88px]" />
+        <div className="flex-1 min-w-0 p-4 space-y-2">
+          <Skeleton className="h-5 w-3/4" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-3 w-12" />
+          </div>
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-5/6" />
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-5 w-14 rounded-md" />
+            <Skeleton className="h-5 w-16 rounded-md" />
+          </div>
         </div>
       </div>
     </Card>
@@ -1406,12 +1450,12 @@ function ArticleCardSquareSkeleton() {
             <Skeleton className="h-5 w-20 rounded-md" />
           </div>
         </div>
-        <footer className="mt-3 px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">
+        <footer className="mt-2 px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">
+          <Skeleton className="h-3 w-10" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-12" />
           </div>
-          <Skeleton className="h-3 w-10" />
         </footer>
       </div>
     </Card>

@@ -269,6 +269,15 @@
     animation-play-state: paused;
   }
 
+  /* Короткая бегущая строка для ников в карточках (2×2 и список) */
+  .animate-marquee-author {
+    animation: marquee 8s linear infinite;
+    will-change: transform;
+  }
+  .animate-marquee-author:hover {
+    animation-play-state: paused;
+  }
+
   /* Caret blink animation - sharp, no transitions */
   @keyframes caret-blink {
     0%, 49% {

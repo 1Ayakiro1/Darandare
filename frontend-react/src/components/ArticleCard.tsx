@@ -205,8 +205,8 @@ export function ArticleCard({
           )}
         </div>
 
-        {/* Footer: own padding, symmetric vertical so top/bottom of card match */}
-        <footer className="mt-4 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
+        {/* Footer: smaller gap (mt-2) to reduce excess bottom space; py-4 keeps footer area comfortable */}
+        <footer className="mt-2 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Eye className="h-4 w-4" />

@@ -71,6 +71,21 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -2493,7 +2508,7 @@ export default function ArticlePage() {
           {/* Article Display Settings: drawer on mobile, modal on desktop */}
           {(() => {
             const displaySettingsContent = (
-              <div className="flex flex-col h-full max-h-full overflow-hidden">
+              <div className="flex flex-col max-h-[92vh] overflow-hidden">
                 <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
                   <h2 className="text-lg font-semibold truncate min-w-0">{t('article.displaySettings')}</h2>
                   <div className="flex items-center gap-2 shrink-0">
@@ -2511,172 +2526,93 @@ export default function ArticlePage() {
                     </button>
                   </div>
                 </div>
-                <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 min-h-0">
-              <div className="space-y-4">
-                {/* Header Style - Visual toggle */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground">{t('article.headerStyle')}</span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setHeaderStyle('overlay')}
-                      className={cn(
-                        "flex-1 rounded-lg border p-2.5 transition-all",
-                        headerStyle === 'overlay' 
-                          ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                          : "border-border hover:border-muted-foreground/30"
-                      )}
-                    >
-                      <div className="aspect-[16/10] rounded bg-muted/60 relative overflow-hidden mb-1.5">
-                        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-background/90 to-transparent" />
-                        <div className="absolute bottom-1 left-1">
-                          <div className="h-1 w-6 rounded-full bg-foreground/50" />
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-medium">{t('article.headerOverlay')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeaderStyle('classic')}
-                      className={cn(
-                        "flex-1 rounded-lg border p-2.5 transition-all",
-                        headerStyle === 'classic' 
-                          ? "border-primary bg-primary/5 ring-1 ring-primary/20" 
-                          : "border-border hover:border-muted-foreground/30"
-                      )}
-                    >
-                      <div className="space-y-1 mb-1.5">
-                        <div className="aspect-[16/10] rounded bg-muted/60" />
-                        <div className="h-1 w-6 rounded-full bg-foreground/50" />
-                      </div>
-                      <span className="text-[11px] font-medium">{t('article.headerClassic')}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Content Width - Segmented control */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground">{t('article.contentWidth')}</span>
-                  <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
-                    {(['narrow', 'standard', 'wide'] as const).map((width) => (
-                      <button
-                        key={width}
-                        type="button"
-                        onClick={() => setContentWidth(width)}
-                        className={cn(
-                          "flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all",
-                          contentWidth === width 
-                            ? "bg-background shadow-sm text-foreground" 
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {t(`article.width${width.charAt(0).toUpperCase() + width.slice(1)}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Toggle options */}
-                <div className="space-y-2 pt-1">
-                  {/* Edited indicator toggle */}
-                  <button
-                    type="button"
-                    onClick={() => setEditedStyle(editedStyle === 'underline' ? 'icon' : 'underline')}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-xs font-medium">{t('article.editedIndicator')}</span>
+                <div className="overflow-y-auto overflow-x-hidden p-4 pb-6 max-h-[calc(92vh-5rem)] min-w-0">
+                {/* Rows with Select like BottomBarSettings: label left (wraps), control right (fixed width) */}
+                {(() => {
+                  const row = 'flex items-center justify-between gap-3 py-2.5 min-w-0'
+                  const labelClass = 'text-sm flex-1 min-w-0 pr-2'
+                  const controlClass = 'shrink-0 min-w-[160px] w-[160px] sm:w-[180px]'
+                  const selectClass = 'h-8 w-full min-w-0 text-sm'
+                  const SettingRow = ({ children, label, htmlFor }: { children: React.ReactNode; label: string; htmlFor?: string }) => (
+                    <div className={row}>
+                      <Label htmlFor={htmlFor} className={labelClass}>{label}</Label>
+                      <div className={controlClass}>{children}</div>
                     </div>
-                    <span className="text-[11px] text-muted-foreground">
-                      {editedStyle === 'underline' ? t('article.editedUnderline') : t('article.editedIcon')}
-                    </span>
-                  </button>
-
-                  {/* Progress bar toggle */}
-                  <button
-                    type="button"
-                    onClick={() => setShowProgress(!showProgress)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="h-3.5 w-3.5 flex items-center">
-                        <div className="h-0.5 w-full rounded-full bg-primary/60" />
-                      </div>
-                      <span className="text-xs font-medium">{t('article.showProgress')}</span>
-                    </div>
-                    <div className={cn(
-                      "w-8 h-4.5 rounded-full p-0.5 transition-colors",
-                      showProgress ? "bg-primary" : "bg-muted"
-                    )}>
-                      <div className={cn(
-                        "h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform",
-                        showProgress ? "translate-x-3.5" : "translate-x-0"
-                      )} />
-                    </div>
-                  </button>
-
-                </div>
-
-                {/* Date display */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground">{t('article.dateDisplay')}</span>
-                  <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
-                    <button
-                      type="button"
-                      onClick={() => setDateDisplay('relative')}
-                      className={cn(
-                        'flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all',
-                        dateDisplay === 'relative'
-                          ? 'bg-background shadow-sm text-foreground'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {t('article.dateRelative')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDateDisplay('absolute')}
-                      className={cn(
-                        'flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all',
-                        dateDisplay === 'absolute'
-                          ? 'bg-background shadow-sm text-foreground'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {t('article.dateAbsolute')}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Preview display style */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground">{t('article.previewStyle')}</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {([
-                      { id: 'original', icon: Maximize2 },
-                      { id: 'contain', icon: ScanLine },
-                      { id: 'cover', icon: Crop },
-                      { id: 'fade', icon: Layers },
-                    ] as const).map(({ id, icon: Icon }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setPreviewStyle(id)}
-                        className={cn(
-                          "py-2 px-2.5 rounded-md text-[11px] font-medium transition-all border flex items-center gap-2",
-                          previewStyle === id 
-                            ? "bg-primary/5 border-primary text-foreground" 
-                            : "bg-muted/30 border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                        )}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                        {t(`article.previewStyle${id.charAt(0).toUpperCase() + id.slice(1)}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                  )
+                  return (
+                    <Accordion type="single" collapsible defaultValue="header-content" className="w-full min-w-0">
+                      <AccordionItem value="header-content" className="border-b border-border/60">
+                        <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
+                          {t('article.displaySettingsHeaderSection')}
+                        </AccordionTrigger>
+                        <AccordionContent className="pb-3 pt-0">
+                          <div className="space-y-0 min-w-0">
+                            <SettingRow label={t('article.headerStyle')}>
+                              <Select value={headerStyle} onValueChange={(v) => setHeaderStyle(v as 'overlay' | 'classic')}>
+                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="overlay">{t('article.headerOverlay')}</SelectItem>
+                                  <SelectItem value="classic">{t('article.headerClassic')}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </SettingRow>
+                            <SettingRow label={t('article.contentWidth')}>
+                              <Select value={contentWidth} onValueChange={(v) => setContentWidth(v as 'narrow' | 'standard' | 'wide')}>
+                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="narrow">{t('article.widthNarrow')}</SelectItem>
+                                  <SelectItem value="standard">{t('article.widthStandard')}</SelectItem>
+                                  <SelectItem value="wide">{t('article.widthWide')}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </SettingRow>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                      <AccordionItem value="display" className="border-b border-border/60">
+                        <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
+                          {t('article.displaySettingsDisplaySection')}
+                        </AccordionTrigger>
+                        <AccordionContent className="pb-3 pt-0">
+                          <div className="space-y-0 min-w-0">
+                            <SettingRow label={t('article.editedIndicator')}>
+                              <Select value={editedStyle} onValueChange={(v) => setEditedStyle(v as 'underline' | 'icon')}>
+                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="underline">{t('article.editedUnderline')}</SelectItem>
+                                  <SelectItem value="icon">{t('article.editedIcon')}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </SettingRow>
+                            <SettingRow label={t('article.showProgress')} htmlFor="display-progress">
+                              <Switch id="display-progress" checked={showProgress} onCheckedChange={setShowProgress} className="shrink-0" />
+                            </SettingRow>
+                            <SettingRow label={t('article.dateDisplay')}>
+                              <Select value={dateDisplay} onValueChange={(v) => setDateDisplay(v as 'relative' | 'absolute')}>
+                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="relative">{t('article.dateRelative')}</SelectItem>
+                                  <SelectItem value="absolute">{t('article.dateAbsolute')}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </SettingRow>
+                            <SettingRow label={t('article.previewStyle')}>
+                              <Select value={previewStyle} onValueChange={(v) => setPreviewStyle(v as 'original' | 'contain' | 'cover' | 'fade')}>
+                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="original">{t('article.previewStyleOriginal')}</SelectItem>
+                                  <SelectItem value="contain">{t('article.previewStyleContain')}</SelectItem>
+                                  <SelectItem value="cover">{t('article.previewStyleCover')}</SelectItem>
+                                  <SelectItem value="fade">{t('article.previewStyleFade')}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </SettingRow>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  )
+                })()}
                 </div>
               </div>
             )
@@ -2684,7 +2620,7 @@ export default function ArticlePage() {
             if (isDisplaySettingsMobile) {
               return (
                 <Sheet open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
-                  <SheetContent side="bottom" className="h-[92vh] p-0 gap-0 rounded-t-2xl" hideCloseButton>
+                  <SheetContent side="bottom" className="max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
                     <SheetHeader className="sr-only">
                       <SheetTitle>{t('article.displaySettings')}</SheetTitle>
                       <SheetDescription>{t('article.displaySettingsDescription')}</SheetDescription>
@@ -2696,7 +2632,7 @@ export default function ArticlePage() {
             }
             return (
               <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
-                <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+                <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
                   <DialogHeader className="sr-only">
                     <DialogTitle>{t('article.displaySettings')}</DialogTitle>
                     <DialogDescription>{t('article.displaySettingsDescription')}</DialogDescription>

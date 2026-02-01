@@ -415,7 +415,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   }
 
   const content = (
-    <div className="flex flex-col h-full max-h-full overflow-hidden">
+    <div className="flex flex-col max-h-[92vh] overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.appearance.themeBuilder') || 'Theme Builder'}</h2>
@@ -436,7 +436,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       </div>
 
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-6 min-h-0">
+      <div className="overflow-y-auto overflow-x-hidden p-4 pb-6 space-y-6 max-h-[calc(92vh-5rem)]">
         {/* Accent Color Section */}
         <section className="space-y-2">
           <Label className="text-sm font-semibold">{t('settings.appearance.accentColor') || 'Accent Color'}</Label>
@@ -811,7 +811,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
+        <SheetContent side="bottom" className="max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
           <SheetHeader className="sr-only">
             <SheetTitle>{t('settings.appearance.themeBuilder')}</SheetTitle>
             <SheetDescription>{t('settings.appearance.themeBuilderDescription')}</SheetDescription>

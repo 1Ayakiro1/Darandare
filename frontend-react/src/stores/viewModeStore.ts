@@ -15,6 +15,8 @@ function loadInitialMode(): ViewMode {
   if (stored === 'default' || stored === 'line' || stored === 'square') {
     return stored
   }
+  // На мобильных по умолчанию сетка 2×2 (square)
+  if (window.innerWidth < 768) return 'square'
   return 'default'
 }
 

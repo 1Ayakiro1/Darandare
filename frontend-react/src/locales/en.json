@@ -3064,6 +3064,8 @@
     "displaySettings": "Display Settings",
     "displaySettingsDescription": "Choose how article header is displayed",
     "displaySettingsReset": "Reset",
+    "displaySettingsHeaderSection": "Header & content",
+    "displaySettingsDisplaySection": "Display",
     "headerStyle": "Header Style",
     "headerOverlay": "Overlay",
     "headerClassic": "Classic",
