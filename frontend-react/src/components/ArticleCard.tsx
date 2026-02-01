@@ -105,12 +105,12 @@ export function ArticleCard({
 
   return (
     <Card
-      className="group relative overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all duration-300 cursor-pointer"
+      className="group relative overflow-hidden border border-border/60 bg-muted/15 hover:border-primary/50 transition-all duration-300 cursor-pointer"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >
       {!hidePreview && (
-        <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/10">
+        <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/15">
           <div className="aspect-video w-full">
             {article.previewImage ? (
               <img

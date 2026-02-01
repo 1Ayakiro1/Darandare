@@ -29,7 +29,7 @@ export default function RulesPage() {
           {/* Левая панель — переключение между разделами правил */}
           <aside className="w-full sm:w-56 shrink-0">
             <nav
-              className="rounded-lg border bg-card p-2"
+              className="rounded-lg border border-border/60 bg-muted/10 p-2"
               aria-label={t('rules.sections')}
             >
               {RULE_IDS.map((id) => (
@@ -52,7 +52,7 @@ export default function RulesPage() {
 
           {/* Правая часть — текст выбранного раздела */}
           <section className="flex-1 min-w-0">
-            <article className="rounded-lg border bg-card p-4 sm:p-6">
+            <article className="rounded-lg border border-border/60 bg-muted/10 p-4 sm:p-6">
               <h2 className="text-lg font-semibold mb-4">{title}</h2>
               <div className="prose prose-sm dark:prose-invert max-w-none text-foreground">
                 {body.split(/\n\n+/).map((paragraph, i) => (

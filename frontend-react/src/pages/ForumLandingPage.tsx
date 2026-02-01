@@ -97,7 +97,7 @@ export default function ForumLandingPage() {
               <div className="relative w-fit max-w-[320px]">
                 {/* Background glow behind card */}
                 <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" aria-hidden="true" />
-                <Card className="relative overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg animate-float-gentle">
+                <Card className="relative overflow-hidden border border-border/60 bg-muted/10 hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg animate-float-gentle">
                 {/* Preview image placeholder - smaller */}
                 <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
                   <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">

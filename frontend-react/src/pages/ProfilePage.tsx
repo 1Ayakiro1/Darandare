@@ -1093,7 +1093,7 @@ export default function ProfilePage() {
 
       <div className="container pt-4 sm:pt-6 pb-2 sm:pb-4 md:pb-6 px-4 sm:px-6">
         {/* Шапка профиля */}
-        <Card className="mb-4 sm:mb-4 md:mb-6 overflow-hidden border-border/60 bg-card shadow-sm">
+        <Card className="mb-4 sm:mb-4 md:mb-6 overflow-hidden border-border/60 bg-muted/10 shadow-sm">
           <div className="relative w-full overflow-hidden">
             {coverSrc ? (
               <div className="relative aspect-[3/1] sm:aspect-[4/1] w-full">
@@ -1114,7 +1114,7 @@ export default function ProfilePage() {
         </Card>
 
         {/* Основная панель профиля */}
-        <Card className="mb-4 sm:mb-4 md:mb-6 border-border/60 bg-card shadow-sm">
+        <Card className="mb-4 sm:mb-4 md:mb-6 border-border/60 bg-muted/10 shadow-sm">
           <CardContent className="p-4 sm:p-4 md:p-6">
             {/* Мобильный лайаут: улучшенный */}
             <div className="flex flex-col gap-3 sm:gap-5 sm:hidden">

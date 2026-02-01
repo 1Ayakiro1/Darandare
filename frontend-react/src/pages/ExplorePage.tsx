@@ -179,19 +179,19 @@ export default function ExplorePage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="text-center p-3 rounded-lg border bg-card">
+              <div className="text-center p-3 rounded-lg border border-border/60 bg-muted/10">
                 <div className="text-xl font-bold">{mockUserStats.duels.wins}</div>
                 <div className="text-xs text-muted-foreground">{t('explore.wins')}</div>
               </div>
-              <div className="text-center p-3 rounded-lg border bg-card">
+              <div className="text-center p-3 rounded-lg border border-border/60 bg-muted/10">
                 <div className="text-xl font-bold">{mockUserStats.duels.losses}</div>
                 <div className="text-xs text-muted-foreground">{t('explore.losses')}</div>
               </div>
-              <div className="text-center p-3 rounded-lg border bg-card">
+              <div className="text-center p-3 rounded-lg border border-border/60 bg-muted/10">
                 <div className="text-xl font-bold">{mockUserStats.duels.winRate.toFixed(1)}%</div>
                 <div className="text-xs text-muted-foreground">{t('explore.winRate')}</div>
               </div>
-              <div className="text-center p-3 rounded-lg border bg-card">
+              <div className="text-center p-3 rounded-lg border border-border/60 bg-muted/10">
                 <div className="text-xl font-bold flex items-center justify-center gap-1">
                   <Flame className="h-4 w-4" />
                   {mockUserStats.duels.currentStreak}

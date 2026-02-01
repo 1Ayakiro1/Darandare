@@ -21,7 +21,7 @@ export function CollectionCard({ collection, onClick, onLike, onSave, className 
   return (
     <Card
       className={cn(
-        'overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all cursor-pointer',
+        'overflow-hidden border border-border/60 bg-muted/15 hover:border-primary/50 transition-all cursor-pointer',
         className
       )}
       onClick={onClick}

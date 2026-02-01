@@ -176,6 +176,80 @@ export function extractPreferences(state: ThemeState): StoredPreferences {
   }
 }
 
+/** Чуть приглушает цвет поверхности (карточки, панели), но оставляет светлее. */
+function muteSurfaceForContrast(hsl: string, isLight: boolean): string {
+  const parts = hsl.trim().split(/\s+/)
+  if (parts.length !== 3) return hsl
+  const h = parts[0]
+  const s = parts[1]
+  const lMatch = parts[2].match(/^([\d.]+)%?$/)
+  if (!lMatch) return hsl
+  let l = parseFloat(lMatch[1])
+  if (Number.isNaN(l)) return hsl
+  if (isLight) {
+    l = Math.max(0, l - 1) // ещё чуть светлее
+  } else {
+    l = Math.min(100, l + 5)
+  }
+  return `${h} ${s} ${l.toFixed(1)}%`
+}
+
+/** Чуть осветляет --muted, чтобы поверхности (bg-muted/*) были светлее по всему интерфейсу. */
+function lightenMuted(hsl: string, isLight: boolean): string {
+  const parts = hsl.trim().split(/\s+/)
+  if (parts.length !== 3) return hsl
+  const h = parts[0]
+  const s = parts[1]
+  const lMatch = parts[2].match(/^([\d.]+)%?$/)
+  if (!lMatch) return hsl
+  let l = parseFloat(lMatch[1])
+  if (Number.isNaN(l)) return hsl
+  if (isLight) {
+    l = Math.min(100, l + 3)
+  } else {
+    l = Math.min(100, l + 5)
+  }
+  return `${h} ${s} ${l.toFixed(1)}%`
+}
+
+/** Делает границы тусклее (меньше контраста, ближе к фону). */
+function dimBorder(hsl: string, isLight: boolean): string {
+  const parts = hsl.trim().split(/\s+/)
+  if (parts.length !== 3) return hsl
+  const h = parts[0]
+  const sMatch = parts[1].match(/^([\d.]+)%?$/)
+  let s = sMatch ? parseFloat(sMatch[1]) : 0
+  const lMatch = parts[2].match(/^([\d.]+)%?$/)
+  if (!lMatch) return hsl
+  let l = parseFloat(lMatch[1])
+  if (Number.isNaN(l)) return hsl
+  s = Math.max(0, s * 0.65)
+  if (isLight) {
+    l = Math.min(100, l + 5)
+  } else {
+    l = Math.max(0, l - 4)
+  }
+  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
+}
+
+/** Чуть осветляет вторичные поверхности (popover, secondary, input) под общий стиль. */
+function lightenSurface(hsl: string, isLight: boolean): string {
+  const parts = hsl.trim().split(/\s+/)
+  if (parts.length !== 3) return hsl
+  const h = parts[0]
+  const s = parts[1]
+  const lMatch = parts[2].match(/^([\d.]+)%?$/)
+  if (!lMatch) return hsl
+  let l = parseFloat(lMatch[1])
+  if (Number.isNaN(l)) return hsl
+  if (isLight) {
+    l = Math.min(100, l + 2)
+  } else {
+    l = Math.min(100, l + 4)
+  }
+  return `${h} ${s} ${l.toFixed(1)}%`
+}
+
 function applyBoldContrast(
   colors: {
     background: string
@@ -346,19 +420,32 @@ function applyThemePreferencesSync(state: ThemeState) {
     surfaceValues = applyBoldContrast(surfaceValues, actualResolved)
   }
 
+  const isLight = actualResolved === 'light'
   root.style.setProperty('--background', surfaceValues.background)
   root.style.setProperty('--foreground', surfaceValues.foreground)
-  root.style.setProperty('--card', surfaceValues.card)
+  // Чуть приглушённый фон карточек и панелей — светлее, не «выбивается»
+  const cardMuted = muteSurfaceForContrast(surfaceValues.card, isLight)
+  root.style.setProperty('--card', cardMuted)
   root.style.setProperty('--card-foreground', surfaceValues.cardForeground)
-  root.style.setProperty('--popover', surfaceValues.popover)
+  root.style.setProperty('--popover', muteSurfaceForContrast(surfaceValues.popover, isLight))
   root.style.setProperty('--popover-foreground', surfaceValues.popoverForeground)
-  root.style.setProperty('--muted', surfaceValues.muted)
+  root.style.setProperty('--muted', lightenMuted(surfaceValues.muted, isLight))
   root.style.setProperty('--muted-foreground', surfaceValues.mutedForeground)
-  root.style.setProperty('--secondary', surfaceValues.secondary)
+  root.style.setProperty('--secondary', lightenSurface(surfaceValues.secondary, isLight))
   root.style.setProperty('--secondary-foreground', surfaceValues.secondaryForeground)
-  root.style.setProperty('--border', surfaceValues.border)
-  root.style.setProperty('--input', surfaceValues.input)
-  
+  root.style.setProperty('--border', dimBorder(surfaceValues.border, isLight))
+  root.style.setProperty('--input', lightenSurface(surfaceValues.input, isLight))
+
+  // Сайдбар — те же поверхности и границы, что и в теме
+  root.style.setProperty('--sidebar-background', lightenMuted(surfaceValues.muted, isLight))
+  root.style.setProperty('--sidebar-foreground', surfaceValues.foreground)
+  root.style.setProperty('--sidebar-primary', accentValues.primary)
+  root.style.setProperty('--sidebar-primary-foreground', accentValues.primaryForeground)
+  root.style.setProperty('--sidebar-accent', lightenSurface(surfaceValues.secondary, isLight))
+  root.style.setProperty('--sidebar-accent-foreground', surfaceValues.secondaryForeground)
+  root.style.setProperty('--sidebar-border', dimBorder(surfaceValues.border, isLight))
+  root.style.setProperty('--sidebar-ring', accentValues.ring)
+
   if (typeof document !== 'undefined' && document.body) {
     document.body.style.backgroundColor = `hsl(${surfaceValues.background})`
   }

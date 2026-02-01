@@ -623,7 +623,7 @@ export default function HomePage() {
                         setSearchQuery('')
                       }
                     }}
-                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/40 bg-background"
+                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-muted/15"
                   />
                   {showSearchResults && (
                     <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-lg shadow-lg max-h-[400px] overflow-y-auto">
@@ -700,7 +700,7 @@ export default function HomePage() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <div className="flex items-center border border-border/40 bg-background rounded-[var(--radius-sm)] h-10 overflow-hidden">
+                  <div className="flex items-center border border-border/60 bg-muted/15 rounded-[var(--radius-sm)] h-10 overflow-hidden">
                     <button
                       type="button"
                       onClick={handleToggleViewMode}
@@ -965,7 +965,7 @@ export default function HomePage() {
                   className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
                 >
                 {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                       <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
@@ -1035,7 +1035,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Collections Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
                   <div className="p-4 flex flex-col flex-1 min-h-0">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                       <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
@@ -1055,7 +1055,7 @@ export default function HomePage() {
                         <Button 
                           size="sm"
                           variant="outline"
-                          className="h-7 text-xs rounded-[var(--radius-sm)] bg-card border-border/40 text-foreground hover:bg-muted"
+                          className="h-7 text-xs rounded-[var(--radius-sm)] bg-muted/15 border-border/60 text-foreground hover:bg-muted/25"
                           onClick={() => navigate('/collections/create')}
                         >
                           <Plus className="h-3 w-3 mr-1" />
@@ -1087,7 +1087,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
                   <div className="p-4 flex flex-col">
                     <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
@@ -1136,7 +1136,7 @@ export default function HomePage() {
             {/* Десктоп версия */}
             <div className="hidden lg:block space-y-3">
               {/* Trending Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
@@ -1187,7 +1187,7 @@ export default function HomePage() {
               </div>
 
               {/* Collections Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
@@ -1207,7 +1207,7 @@ export default function HomePage() {
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs rounded-[var(--radius-sm)] bg-card border-border/40 text-foreground hover:bg-muted"
+                        className="h-7 text-xs rounded-[var(--radius-sm)] bg-muted/15 border-border/60 text-foreground hover:bg-muted/25"
                         onClick={() => navigate('/collections/create')}
                       >
                         <Plus className="h-3 w-3 mr-1.5" />
@@ -1241,7 +1241,7 @@ export default function HomePage() {
               </div>
 
               {/* Popular Tags Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
@@ -1361,7 +1361,7 @@ export default function HomePage() {
 // Skeleton Components
 function ArticleCardSkeleton() {
   return (
-    <Card className="border-border/40 bg-card flex flex-col">
+    <Card className="border-border/60 flex flex-col">
       <Skeleton className="aspect-video w-full rounded-none shrink-0" />
       <div className="flex flex-1 flex-col min-h-0">
         <div className="px-6 pt-6 pb-0 space-y-4">
@@ -1392,7 +1392,7 @@ function ArticleCardSkeleton() {
 
 function ArticleCardLineSkeleton() {
   return (
-    <Card className="border-border/40 bg-card overflow-hidden">
+    <Card className="border-border/60 overflow-hidden">
       {/* Mobile: колонка */}
       <div className="flex flex-col sm:hidden">
         <Skeleton className="aspect-video w-full rounded-t-lg rounded-b-none shrink-0" />
@@ -1435,7 +1435,7 @@ function ArticleCardLineSkeleton() {
 
 function ArticleCardSquareSkeleton() {
   return (
-    <Card className="border-border/40 bg-card h-full flex flex-col">
+    <Card className="border-border/60 h-full flex flex-col">
       <Skeleton className="aspect-video w-full rounded-none shrink-0" />
       <div className="flex flex-1 flex-col min-h-0">
         <div className="px-5 pt-5 pb-0 space-y-3 flex-1 min-h-0">

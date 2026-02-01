@@ -127,7 +127,7 @@ export default function CollectionDetailPage() {
         </Button>
 
         {/* Cover + meta */}
-        <div className="rounded-xl overflow-hidden border bg-card mb-8">
+        <div className="rounded-xl overflow-hidden border border-border/60 bg-muted/10 mb-8">
           <div className="aspect-[21/9] bg-muted/30 relative">
             {c.coverImage ? (
               <img src={c.coverImage} alt="" className="w-full h-full object-cover" />

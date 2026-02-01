@@ -365,7 +365,7 @@ export function FiltersDrawer({
           <Accordion type="single" value={accordionOpen} onValueChange={setAccordionOpen} collapsible className="space-y-3">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="category-language" className="border border-border/60 rounded-lg px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -414,7 +414,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="author" className="border border-border/60 rounded-lg px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -438,7 +438,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="date" className="border border-border/60 rounded-lg px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-muted-foreground" />
@@ -503,7 +503,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="metrics" className="border border-border/60 rounded-lg px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -579,7 +579,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="tags" className="border border-border/60 rounded-lg px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />

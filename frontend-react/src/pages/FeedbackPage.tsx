@@ -197,7 +197,7 @@ export default function FeedbackPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <Card className="border-border/40 bg-card hover:border-border transition-all">
+            <Card className="border-border/60 bg-muted/10 hover:border-border transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
@@ -210,7 +210,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card hover:border-border transition-all">
+            <Card className="border-border/60 bg-muted/10 hover:border-border transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -223,7 +223,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card hover:border-border transition-all">
+            <Card className="border-border/60 bg-muted/10 hover:border-border transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-green-500/10">
@@ -238,7 +238,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card hover:border-border transition-all">
+            <Card className="border-border/60 bg-muted/10 hover:border-border transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-yellow-500/10">
@@ -308,7 +308,7 @@ export default function FeedbackPage() {
 
             {/* Filters Panel */}
             {showFilters && (
-              <Card className="border-border/40 bg-card">
+              <Card className="border-border/60 bg-muted/10">
                 <CardContent className="p-3 sm:p-4">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-2">
                     <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as FeedbackStatus | 'all')}>
@@ -434,7 +434,7 @@ function FeedbackCard({ feedback, onReaction }: FeedbackCardProps) {
   const StatusIcon = statusConfig[feedback.status].icon
 
   return (
-    <Card className="group relative overflow-hidden border-border/40 bg-card hover:border-border transition-all duration-300">
+    <Card className="group relative overflow-hidden border-border/60 bg-muted/10 hover:border-border transition-all duration-300">
       <CardHeader className="pb-2 sm:pb-3 p-4 sm:p-6">
         <div className="space-y-2 sm:space-y-3">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4">
