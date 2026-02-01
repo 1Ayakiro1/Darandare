@@ -1,4 +1,4 @@
-import { Calendar, Clock, TrendingUp } from 'lucide-react'
+import { Calendar, Clock, Eye } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
@@ -177,7 +177,7 @@ export function ArticleCardLine({
               0
             return (
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <TrendingUp className="h-4 w-4" />
+                <Eye className="h-4 w-4" />
                 <span className="font-medium">{viewsCount}</span>
               </div>
             )

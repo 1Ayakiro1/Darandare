@@ -42,6 +42,8 @@ import {
   ScanLine,
   Crop,
   Layers,
+  RotateCcw,
+  X,
 } from 'lucide-react'
 import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
@@ -66,6 +68,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -87,6 +90,7 @@ import {
   selectLocalComments,
   useLocalCommentsStore,
 } from '@/stores/localCommentsStore'
+import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
@@ -296,6 +300,32 @@ export default function ArticlePage() {
     }
     return true
   })
+  // Date display: 'relative' (1 min ago) | 'absolute' (Jan 27, 2026)
+  const [dateDisplay, setDateDisplay] = useState<'relative' | 'absolute'>(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem('articleDateDisplay') as 'relative' | 'absolute') || 'relative'
+    }
+    return 'relative'
+  })
+
+  // Mobile: drawer on small screens, modal on desktop
+  const [isDisplaySettingsMobile, setIsDisplaySettingsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  )
+  useEffect(() => {
+    const handleResize = () => setIsDisplaySettingsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const handleResetDisplaySettings = useCallback(() => {
+    setHeaderStyle('overlay')
+    setContentWidth('standard')
+    setEditedStyle('underline')
+    setShowProgress(true)
+    setDateDisplay('relative')
+    setPreviewStyle('original')
+  }, [])
 
   // Save preferences
   useEffect(() => {
@@ -317,6 +347,10 @@ export default function ArticlePage() {
   useEffect(() => {
     localStorage.setItem('articleShowProgress', String(showProgress))
   }, [showProgress])
+
+  useEffect(() => {
+    localStorage.setItem('articleDateDisplay', dateDisplay)
+  }, [dateDisplay])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -1354,14 +1388,35 @@ export default function ArticlePage() {
     }
   }, [activeReply])
 
+  const formatRelativeTime = (date: string) => {
+    const now = new Date()
+    const past = new Date(date)
+    const diffInMs = now.getTime() - past.getTime()
+    const diffInSeconds = Math.floor(diffInMs / 1000)
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60))
+    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60))
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24))
+    const diffInMonths = Math.floor(diffInDays / 30)
+    const diffInYears = Math.floor(diffInDays / 365)
+    if (diffInSeconds < 1) return t('time.justNow')
+    if (diffInSeconds < 60) return t('time.secondsAgo', { count: diffInSeconds })
+    if (diffInMinutes < 60) return t('time.minutesAgo', { count: diffInMinutes })
+    if (diffInHours < 24) return t('time.hoursAgo', { count: diffInHours })
+    if (diffInDays < 30) return t('time.daysAgo', { count: diffInDays })
+    if (diffInMonths < 12) return t('time.monthsAgo', { count: diffInMonths })
+    return t('time.yearsAgo', { count: diffInYears })
+  }
+
   const formatCommentTimestamp = (date: string) =>
-    new Date(date).toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    dateDisplay === 'relative'
+      ? formatRelativeTime(date)
+      : new Date(date).toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
 
   const handleCommentReaction = (commentId: string, reaction: 'up' | 'down') => {
     if (!user) {
@@ -1576,35 +1631,28 @@ export default function ArticlePage() {
                     )}
                   </div>
                   {parentNode && (
-                    <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const anchor = document.getElementById(`comment-${parentNode.id}`)
-                        if (anchor) {
-                          anchor.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                          if (replyHighlightTimeoutRef.current) {
-                            clearTimeout(replyHighlightTimeoutRef.current)
-                          }
-                          const parentDepth = depthById.get(parentNode.id) ?? null
-                          setHighlightDepth(parentDepth)
-                          replyHighlightTimeoutRef.current = setTimeout(() => {
-                            setHighlightDepth((prev) =>
-                              prev === parentDepth ? null : prev
-                            )
-                          }, 2500)
-                        }
-                      }}
-                        className="inline-flex items-center gap-0.5 sm:gap-1 rounded-full border border-border/60 bg-muted/60 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-medium transition hover:bg-muted hover:text-foreground"
-                    >
-                        <CornerUpLeft className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                        <span className="hidden xs:inline">{t('article.inReplyTo', { username: '' })}</span>
-                    </button>
+                    <div className="flex items-center gap-1 flex-wrap">
                       <button
-                        onClick={() => navigate(`/profile/${parentNode.author.uuid || parentNode.author.id}`)}
-                        className="text-[10px] sm:text-[11px] font-medium hover:underline"
+                        type="button"
+                        onClick={() => {
+                          const anchor = document.getElementById(`comment-${parentNode.id}`)
+                          if (anchor) {
+                            anchor.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                            if (replyHighlightTimeoutRef.current) {
+                              clearTimeout(replyHighlightTimeoutRef.current)
+                            }
+                            const parentDepth = depthById.get(parentNode.id) ?? null
+                            setHighlightDepth(parentDepth)
+                            replyHighlightTimeoutRef.current = setTimeout(() => {
+                              setHighlightDepth((prev) =>
+                                prev === parentDepth ? null : prev
+                              )
+                            }, 2500)
+                          }
+                        }}
+                        className="text-[10px] sm:text-[11px] text-muted-foreground hover:text-foreground hover:underline transition-colors"
                       >
-                        {parentNode.author.username}
+                        → @{parentNode.author.username}
                       </button>
                     </div>
                   )}
@@ -1733,17 +1781,6 @@ export default function ArticlePage() {
                       )}
                     </Button>
                   )}
-                  {node.replies.length > 0 && (!threadMode || node.id !== threadRootId) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1 h-7 sm:h-9 px-2 sm:px-3 text-[10px] sm:text-xs"
-                      onClick={() => setThreadRootId(node.id)}
-                    >
-                      <CornerDownRight className="h-3 w-3" />
-                      <span className="hidden sm:inline">{t('article.openThread')}</span>
-                    </Button>
-                  )}
                   {threadMode && threadRootId === node.id && (
                     <Button
                       variant="ghost"
@@ -1755,66 +1792,6 @@ export default function ArticlePage() {
                       <span className="hidden sm:inline">{t('article.exit')}</span>
                     </Button>
                   )}
-                </div>
-                <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <div className="flex items-center gap-0 rounded-md border border-border/50 bg-background/60 overflow-hidden">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className={cn(
-                            'h-6 w-6 sm:h-7 sm:w-7 rounded-none text-foreground transition hover:bg-background/70',
-                            (() => {
-                              return node.userReaction === 'like' && 'bg-primary text-primary-foreground hover:bg-primary/90'
-                            })()
-                          )}
-                          onClick={() => handleCommentReaction(node.id, 'up')}
-                          disabled={!user || reactCommentMutation.isPending}
-                          aria-label={t('article.support')}
-                        >
-                      <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                        </Button>
-                        <span
-                          className={cn(
-                            'min-w-[28px] sm:min-w-[36px] px-1.5 sm:px-2 py-0.5 sm:py-1 text-center text-[10px] sm:text-xs font-semibold tabular-nums',
-                            ((node.likes || 0) - (node.dislikes || 0)) > 0 && 'text-emerald-400',
-                            ((node.likes || 0) - (node.dislikes || 0)) < 0 && 'text-destructive',
-                            ((node.likes || 0) - (node.dislikes || 0)) === 0 && 'text-foreground/70'
-                          )}
-                        >
-                          {(node.likes || 0) - (node.dislikes || 0)}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className={cn(
-                            'h-6 w-6 sm:h-7 sm:w-7 rounded-none text-foreground transition hover:bg-background/70',
-                            node.userReaction === 'dislike' &&
-                              'bg-primary text-primary-foreground hover:bg-primary/90'
-                          )}
-                          onClick={() => handleCommentReaction(node.id, 'down')}
-                          disabled={!user || reactCommentMutation.isPending}
-                          aria-label={t('article.against')}
-                        >
-                      <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                        </Button>
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="top"
-                      align="center"
-                      sideOffset={28}
-                      className="flex items-center gap-3 rounded-[calc(var(--radius)*1.05)] border border-border/70 bg-popover/95 px-3 py-1.5 text-xs font-semibold tabular-nums shadow-lg backdrop-blur-sm"
-                    >
-                      <span className="text-emerald-400">
-                        +{node.likes || 0}
-                      </span>
-                      <span className="text-destructive">
-                        -{node.dislikes || 0}
-                      </span>
-                    </TooltipContent>
-                  </Tooltip>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="h-6 w-6 sm:h-7 sm:w-7" aria-label={t('article.actions')}>
@@ -1843,6 +1820,15 @@ export default function ArticlePage() {
                         <Clock className="mt-0.5 h-3.5 w-3.5" />
                         <span>{formatCommentTimestamp(node.createdAt)}</span>
                       </DropdownMenuItem>
+                      {node.replies.length > 0 && (!threadMode || node.id !== threadRootId) && (
+                        <DropdownMenuItem
+                          onClick={() => setThreadRootId(node.id)}
+                          className="flex items-center gap-2 px-2 py-2 text-sm"
+                        >
+                          <CornerDownRight className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span>{t('article.openThread')}</span>
+                        </DropdownMenuItem>
+                      )}
                       {!isOwnComment && user && (
                         <DropdownMenuSeparator className="my-1" />
                       )}
@@ -1883,6 +1869,50 @@ export default function ArticlePage() {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                </div>
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                        <button
+                          type="button"
+                          onClick={() => handleCommentReaction(node.id, 'up')}
+                          disabled={!user || reactCommentMutation.isPending}
+                          aria-label={t('article.support')}
+                          className={cn(
+                            'px-1 py-0.5 rounded hover:text-foreground disabled:opacity-50',
+                            node.userReaction === 'like' && 'text-primary'
+                          )}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                        <span
+                          className={cn(
+                            'min-w-[1.25rem] text-center',
+                            ((node.likes || 0) - (node.dislikes || 0)) > 0 && 'text-emerald-600 dark:text-emerald-400',
+                            ((node.likes || 0) - (node.dislikes || 0)) < 0 && 'text-destructive'
+                          )}
+                        >
+                          {(node.likes || 0) - (node.dislikes || 0)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCommentReaction(node.id, 'down')}
+                          disabled={!user || reactCommentMutation.isPending}
+                          aria-label={t('article.against')}
+                          className={cn(
+                            'px-1 py-0.5 rounded hover:text-foreground disabled:opacity-50',
+                            node.userReaction === 'dislike' && 'text-destructive'
+                          )}
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="text-xs tabular-nums">
+                      +{node.likes || 0} / −{node.dislikes || 0}
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
               {activeReply?.parentId === node.id && (
@@ -1984,6 +2014,7 @@ export default function ArticlePage() {
   }
 
   const formatDate = (date: string) => {
+    if (dateDisplay === 'relative') return formatRelativeTime(date)
     return new Date(date).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', {
       month: 'long',
       day: 'numeric',
@@ -2230,6 +2261,21 @@ export default function ArticlePage() {
     <TooltipProvider delayDuration={150}>
     <div className="min-h-screen bg-background">
       <ArticlePageHeader onBack={() => navigate(-1)} />
+      {showProgress && (
+        <motion.div
+          className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-muted/10 relative"
+          aria-hidden
+          animate={{ opacity: smoothedProgress >= 100 ? 0 : 1 }}
+          transition={{ duration: 0.25 }}
+        >
+          <motion.div
+            className="absolute inset-y-0 left-0 w-full bg-primary/35"
+            style={{ transformOrigin: 'left' }}
+            animate={{ scaleX: Math.max(0, smoothedProgress) / 100 }}
+            transition={{ type: 'spring', stiffness: 80, damping: 25 }}
+          />
+        </motion.div>
+      )}
 
       <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <article className="w-full space-y-4 sm:space-y-6">
@@ -2357,15 +2403,28 @@ export default function ArticlePage() {
                           <div className="flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>{formatDate(article.createdAt)}</span>
+                          </div>
+                        )
+                      })()}
+
+                      {/* Edited indicator: dot + pencil after date */}
+                      {(() => {
+                        const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
+                        if (!isEdited || editedStyle !== 'icon') return null
+                        return (
+                          <>
+                            <span className="text-muted-foreground/60">•</span>
                             <Tooltip>
                               <TooltipTrigger>
-                                <Pencil className="h-3 w-3 text-muted-foreground/60 cursor-default" />
+                                <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
+                                  <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                                </span>
                               </TooltipTrigger>
                               <TooltipContent>
                                 <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
                               </TooltipContent>
                             </Tooltip>
-                          </div>
+                          </>
                         )
                       })()}
 
@@ -2400,7 +2459,7 @@ export default function ArticlePage() {
                       {article.difficulty && (
                         <>
                           <span className="text-muted-foreground/60 hidden sm:inline">•</span>
-                          <Badge variant="secondary" className="rounded-[var(--radius-sm)] font-normal capitalize text-xs px-2.5 py-0.5 text-muted-foreground/70">
+                          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
                             {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                           </Badge>
                         </>
@@ -2431,13 +2490,28 @@ export default function ArticlePage() {
             </Dialog>
           )}
 
-          {/* Article Settings Dialog */}
-          <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
-            <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-4 sm:p-6 gap-0">
-              <DialogHeader className="pb-4">
-                <DialogTitle className="text-base">{t('article.displaySettings')}</DialogTitle>
-              </DialogHeader>
-              
+          {/* Article Display Settings: drawer on mobile, modal on desktop */}
+          {(() => {
+            const displaySettingsContent = (
+              <div className="flex flex-col h-full max-h-full overflow-hidden">
+                <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+                  <h2 className="text-lg font-semibold truncate min-w-0">{t('article.displaySettings')}</h2>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button variant="outline" size="sm" onClick={handleResetDisplaySettings} className="gap-1.5 h-8 shrink-0">
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                      <span className="hidden sm:inline">{t('article.displaySettingsReset')}</span>
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => setArticleSettingsOpen(false)}
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+                      style={{ minWidth: 32, minHeight: 32 }}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 min-h-0">
               <div className="space-y-4">
                 {/* Header Style - Visual toggle */}
                 <div className="space-y-2">
@@ -2544,6 +2618,37 @@ export default function ArticlePage() {
 
                 </div>
 
+                {/* Date display */}
+                <div className="space-y-2">
+                  <span className="text-xs text-muted-foreground">{t('article.dateDisplay')}</span>
+                  <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
+                    <button
+                      type="button"
+                      onClick={() => setDateDisplay('relative')}
+                      className={cn(
+                        'flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all',
+                        dateDisplay === 'relative'
+                          ? 'bg-background shadow-sm text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {t('article.dateRelative')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDateDisplay('absolute')}
+                      className={cn(
+                        'flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all',
+                        dateDisplay === 'absolute'
+                          ? 'bg-background shadow-sm text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {t('article.dateAbsolute')}
+                    </button>
+                  </div>
+                </div>
+
                 {/* Preview display style */}
                 <div className="space-y-2">
                   <span className="text-xs text-muted-foreground">{t('article.previewStyle')}</span>
@@ -2572,8 +2677,35 @@ export default function ArticlePage() {
                   </div>
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+                </div>
+              </div>
+            )
+
+            if (isDisplaySettingsMobile) {
+              return (
+                <Sheet open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
+                  <SheetContent side="bottom" className="h-[92vh] p-0 gap-0 rounded-t-2xl" hideCloseButton>
+                    <SheetHeader className="sr-only">
+                      <SheetTitle>{t('article.displaySettings')}</SheetTitle>
+                      <SheetDescription>{t('article.displaySettingsDescription')}</SheetDescription>
+                    </SheetHeader>
+                    {displaySettingsContent}
+                  </SheetContent>
+                </Sheet>
+              )
+            }
+            return (
+              <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
+                <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+                  <DialogHeader className="sr-only">
+                    <DialogTitle>{t('article.displaySettings')}</DialogTitle>
+                    <DialogDescription>{t('article.displaySettingsDescription')}</DialogDescription>
+                  </DialogHeader>
+                  {displaySettingsContent}
+                </DialogContent>
+              </Dialog>
+            )
+          })()}
 
           {/* Classic mode OR no cover image: header below image */}
           {(headerStyle === 'classic' || !previewSrc) && (
@@ -2642,15 +2774,28 @@ export default function ArticlePage() {
                     <div className="flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <span>{formatDate(article.createdAt)}</span>
+                    </div>
+                  )
+                })()}
+
+                {/* Edited indicator: dot + pencil after date */}
+                {(() => {
+                  const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
+                  if (!isEdited || editedStyle !== 'icon') return null
+                  return (
+                    <>
+                      <span className="text-border">•</span>
                       <Tooltip>
                         <TooltipTrigger>
-                          <Pencil className="h-3 w-3 text-muted-foreground/60 cursor-default" />
+                          <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
+                            <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                          </span>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
                         </TooltipContent>
                       </Tooltip>
-                    </div>
+                    </>
                   )
                 })()}
 
@@ -2685,7 +2830,7 @@ export default function ArticlePage() {
                 {article.difficulty && (
                   <>
                     <span className="text-border hidden sm:inline">•</span>
-                    <Badge variant="secondary" className="rounded-[var(--radius-sm)] font-normal capitalize text-[10px] sm:text-xs px-2.5 py-0.5 text-muted-foreground/70">
+                    <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
                       {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                     </Badge>
                   </>
@@ -2888,9 +3033,9 @@ export default function ArticlePage() {
 
           {/* Tags — below article content */}
           {article.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xs sm:text-sm text-muted-foreground font-medium w-full sm:w-auto">
-                {t('article.tagsLabel')}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
+              <span className="text-xs sm:text-sm text-muted-foreground font-medium shrink-0">
+                {t('article.tagsLabel')}:
               </span>
               {article.tags.map((tag) => (
                 <Badge
@@ -2908,7 +3053,7 @@ export default function ArticlePage() {
           <Separator className="my-8" />
 
           {/* Comments Section */}
-          <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-3 sm:space-y-4">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 {t('article.comments', { count: combinedComments.length })}
             </h2>
@@ -2961,15 +3106,15 @@ export default function ArticlePage() {
               )}
             </div>
 
-            <div className="space-y-4 sm:space-y-6">
+            <div className="space-y-3 sm:space-y-4">
                 {/* Comment Input Form */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="relative">
                     <textarea
                       placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
                       className={cn(
-                        "w-full min-h-[80px] sm:min-h-[100px] rounded-lg border border-border/50 bg-muted/30 p-3 text-sm leading-relaxed resize-none transition-colors focus:outline-none focus:border-primary/50 focus:bg-background",
-                        commentText.length > MAX_COMMENT_LENGTH && "border-destructive focus:border-destructive"
+                        "w-full min-h-[72px] sm:min-h-[88px] rounded-lg border border-border/50 bg-muted/20 px-3 py-2.5 pb-7 text-sm leading-relaxed resize-none transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-background",
+                        commentText.length > MAX_COMMENT_LENGTH && "border-destructive focus:ring-destructive/30"
                       )}
                       value={commentText}
                       onChange={(event) => {
@@ -2988,21 +3133,19 @@ export default function ArticlePage() {
                         }
                       }}
                     />
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute right-3 bottom-2.5 text-[11px] sm:text-xs tabular-nums transition-colors",
+                        commentText.length > MAX_COMMENT_LENGTH ? "text-destructive" : "text-muted-foreground"
+                      )}
+                      aria-hidden
+                    >
+                      {commentText.length}/{MAX_COMMENT_LENGTH}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className={cn(
-                      "text-xs transition-colors",
-                      commentText.length > MAX_COMMENT_LENGTH 
-                        ? "text-destructive" 
-                        : commentText.length > MAX_COMMENT_LENGTH * 0.9
-                        ? "text-muted-foreground"
-                        : "text-transparent"
-                    )}>
-                      {commentText.length} / {MAX_COMMENT_LENGTH}
-                    </div>
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-1.5 min-h-8">
                       {!user && (
-                        <Button variant="ghost" size="sm" onClick={() => navigate('/auth')} className="text-xs text-muted-foreground hover:text-foreground">
+                        <Button variant="ghost" size="sm" onClick={() => navigate('/auth')} className="h-8 text-xs text-muted-foreground hover:text-foreground px-2">
                           {t('auth.signIn')}
                         </Button>
                       )}
@@ -3010,11 +3153,10 @@ export default function ArticlePage() {
                         onClick={handleSubmitComment}
                         disabled={!user || !commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
                         size="sm"
-                        className="px-4"
+                        className="h-8 text-xs px-3"
                       >
                         {t('article.sendComment')}
                       </Button>
-                    </div>
                   </div>
                 </div>
 

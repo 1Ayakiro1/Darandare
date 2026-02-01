@@ -1,4 +1,4 @@
-import { Calendar, Clock, TrendingUp } from 'lucide-react'
+import { Calendar, Clock, Eye } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
@@ -87,45 +87,44 @@ export function ArticleCardSquare({
           <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
         )}
       </div>
-      <div className="p-5 space-y-3 flex-1 flex flex-col">
-        {/* Header */}
-        <div className="space-y-2 flex-1">
-          <h3 className="font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-            {article.title}
-          </h3>
-
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {article.excerpt || article.content.slice(0, 100) + '...'}
-          </p>
+      <div className="flex flex-1 flex-col min-h-0">
+        {/* Body: padding top/sides only */}
+        <div className="px-5 pt-5 pb-0 space-y-3 flex-1 min-h-0">
+          <div className="space-y-2">
+            <h3 className="font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+              {article.title}
+            </h3>
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              {article.excerpt || article.content.slice(0, 100) + '...'}
+            </p>
+          </div>
+          {article.tags.length > 0 && (
+            <div className="flex items-start gap-1.5 flex-wrap">
+              {article.tags.slice(0, 2).map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
+                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onTagClick?.(tag)
+                  }}
+                >
+                  {tag}
+                </Badge>
+              ))}
+              {article.tags.length > 2 && (
+                <Badge variant="outline" className="rounded-md text-xs font-normal">
+                  +{article.tags.length - 2}
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Tags */}
-        {article.tags.length > 0 && (
-          <div className="flex items-start gap-1.5 flex-wrap">
-            {article.tags.slice(0, 2).map((tag) => (
-              <Badge
-                key={tag}
-                variant="secondary"
-                className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
-                style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onTagClick?.(tag)
-                }}
-              >
-                {tag}
-              </Badge>
-            ))}
-            {article.tags.length > 2 && (
-              <Badge variant="outline" className="rounded-[var(--radius-sm)] text-xs font-normal">
-                +{article.tags.length - 2}
-              </Badge>
-            )}
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="flex items-center justify-between pt-3 border-t border-border/40 text-xs text-muted-foreground">
+        {/* Footer: own padding, symmetric vertical */}
+        <footer className="mt-3 px-5 py-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
@@ -138,24 +137,22 @@ export function ArticleCardSquare({
               </span>
             </div>
           </div>
-
           {(() => {
             const viewsCount =
               article.views ??
-              // fallback in case backend returns alternative field
               (article as any).views_count ??
               (article as any).view_count ??
               (article as any).viewsCount ??
               (article as any).stats?.views ??
               0
             return (
-            <div className="flex items-center gap-1">
-              <TrendingUp className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-1">
+                <Eye className="h-3.5 w-3.5" />
                 <span className="font-medium">{viewsCount}</span>
-            </div>
+              </div>
             )
           })()}
-        </div>
+        </footer>
       </div>
     </Card>
   )

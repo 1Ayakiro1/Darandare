@@ -48,42 +48,44 @@ export function AuthRequiredDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader className="text-center sm:text-left">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-            <Lock className="h-6 w-6 text-primary" />
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-[425px] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] gap-4">
+        <DialogHeader className="gap-3 text-center sm:text-left">
+          <div className="mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0 sm:h-12 sm:w-12">
+            <Lock className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
           </div>
-          <DialogTitle className="text-xl sm:text-2xl font-semibold">
+          <DialogTitle id="auth-required-title" className="text-lg font-semibold leading-tight sm:text-xl">
             {dialogTitle}
           </DialogTitle>
-          <DialogDescription className="text-sm sm:text-base mt-2">
+          <DialogDescription id="auth-required-desc" className="text-sm text-muted-foreground mt-0">
             {dialogDescription}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-2 sm:justify-end">
+        <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto order-3 sm:order-1"
+            className="w-full sm:w-auto"
           >
-            <X className="mr-2 h-4 w-4" />
+            <X className="mr-2 h-4 w-4 shrink-0" />
             {cancelText}
           </Button>
-          <Button
-            variant="outline"
-            onClick={handleSignIn}
-            className="w-full sm:w-auto order-1 sm:order-2"
-          >
-            <LogIn className="mr-2 h-4 w-4" />
-            {signInText}
-          </Button>
-          <Button
-            onClick={handleSignUp}
-            className="w-full sm:w-auto order-2 sm:order-3"
-          >
-            <UserPlus className="mr-2 h-4 w-4" />
-            {signUpText}
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:gap-2">
+            <Button
+              variant="outline"
+              onClick={handleSignIn}
+              className="w-full sm:w-auto"
+            >
+              <LogIn className="mr-2 h-4 w-4 shrink-0" />
+              {signInText}
+            </Button>
+            <Button
+              onClick={handleSignUp}
+              className="w-full sm:w-auto"
+            >
+              <UserPlus className="mr-2 h-4 w-4 shrink-0" />
+              {signUpText}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

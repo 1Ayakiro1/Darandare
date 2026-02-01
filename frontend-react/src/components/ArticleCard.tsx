@@ -1,4 +1,4 @@
-import { Calendar, Clock, User, TrendingUp } from 'lucide-react'
+import { Calendar, Clock, User, Eye } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
@@ -141,87 +141,84 @@ export function ArticleCard({
         </div>
       )}
 
-      <div className="p-6 space-y-4">
-        {/* Header */}
-        <div className="space-y-3">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-              {article.title}
-            </h2>
+      <div className="flex flex-col flex-1 min-h-0">
+        {/* Body: same padding top/sides, no bottom — footer has its own */}
+        <div className="px-6 pt-6 pb-0 space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                {article.title}
+              </h2>
+            </div>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5" />
+                <span className="font-medium">{authorName}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>{formatRelativeTime(article.createdAt)}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" />
+                <span>
+                  {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Meta Info */}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5" />
-              <span className="font-medium">{authorName}</span>
+          {article.excerpt && (
+            <p className="text-muted-foreground leading-relaxed line-clamp-2">
+              {article.excerpt}
+            </p>
+          )}
+
+          {(hidePreview || !article.previewImage) && article.excerpt === undefined && (
+            <p className="text-muted-foreground leading-relaxed line-clamp-3">
+              {article.content.slice(0, 150)}…
+            </p>
+          )}
+
+          {article.tags.length > 0 && (
+            <div className="flex items-start gap-2 flex-wrap">
+              {article.tags.slice(0, 4).map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
+                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onTagClick?.(tag)
+                  }}
+                >
+                  {tag}
+                </Badge>
+              ))}
+              {article.tags.length > 4 && (
+                <Badge variant="outline" className="rounded-md text-xs font-normal">
+                  +{article.tags.length - 4}
+                </Badge>
+              )}
             </div>
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>{formatRelativeTime(article.createdAt)}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" />
-              <span>
-                {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
-              </span>
-            </div>
-          </div>
+          )}
         </div>
 
-        {/* Excerpt */}
-        {article.excerpt && (
-          <p className="text-muted-foreground leading-relaxed line-clamp-2">
-            {article.excerpt}
-          </p>
-        )}
-
-        {(hidePreview || !article.previewImage) && article.excerpt === undefined && (
-          <p className="text-muted-foreground leading-relaxed line-clamp-3">
-            {article.content.slice(0, 150)}…
-          </p>
-        )}
-
-        {/* Tags */}
-        {article.tags.length > 0 && (
-          <div className="flex items-start gap-2 flex-wrap">
-            {article.tags.slice(0, 4).map((tag) => (
-              <Badge
-                key={tag}
-                variant="secondary"
-                className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
-                style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onTagClick?.(tag)
-                }}
-              >
-                {tag}
-              </Badge>
-            ))}
-            {article.tags.length > 4 && (
-              <Badge variant="outline" className="rounded-md text-xs font-normal">
-                +{article.tags.length - 4}
-              </Badge>
-            )}
-          </div>
-        )}
-
-        {/* Footer Stats */}
-        <div className="flex items-center justify-between pt-4 border-t border-border/40">
+        {/* Footer: own padding, symmetric vertical so top/bottom of card match */}
+        <footer className="mt-4 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <TrendingUp className="h-4 w-4" />
+            <div className="flex items-center gap-1.5">
+              <Eye className="h-4 w-4" />
               <span className="font-medium">{viewsCount}</span>
-              </div>
+            </div>
           </div>
-
           {article.difficulty && (
-            <Badge variant="secondary" className="rounded-[var(--radius-sm)] font-normal text-muted-foreground/70">
+            <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
               {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
             </Badge>
           )}
-        </div>
+        </footer>
       </div>
     </Card>
   )
