@@ -57,6 +57,7 @@
     "optional": "необязательно",
     "and": "и",
     "clear": "Очистить",
+    "upload": "Загрузить",
     "rateLimitExceeded": "Слишком много запросов",
     "waitOneSecond": "Подождите 1 секунду перед следующим действием",
     "waitSeconds": "Подождите {seconds} секунд перед следующим действием",
@@ -2610,6 +2611,7 @@
       "tabSettings": "Настройки",
       "tabCreate": "Создать",
       "addTab": "Добавить вкладку",
+      "addTabLimit": "Добавить вкладку (макс. 4)",
       "availableTabs": "Доступные вкладки",
       "noAvailableTabs": "Все доступные вкладки уже добавлены",
       "fabPosition": "Позиция кнопки «Создать»",
@@ -3204,6 +3206,7 @@
     "notFoundDescription": "Статья, которую вы ищете, не существует или была удалена.",
     "previewNotAvailable": "Превью недоступно",
     "backToHome": "Вернуться на главную",
+    "pageTitle": "Статья",
     "copyLinkDescription": "Копировать ссылку на статью",
     "shareOnX": "Поделиться в X",
     "shareOnXDescription": "Опубликовать в X (Twitter)",
@@ -4903,6 +4906,12 @@
         "achievements": "ачивок",
         "levels": "уровней"
       },
+      "markdown": {
+        "title": "Markdown редактор"
+      },
+      "reputation": {
+        "title": "Система репутации"
+      },
       "gameLevels": {
         "title": "Уровни как в игре",
         "description": "Кланы, PvP-рейтинг, сезонные пассы. Будто играешь, но качаешь реальные скиллы."
@@ -4965,7 +4974,52 @@
       "watchDemo": "Смотреть демо"
     },
     "footer": {
-      "text": "© 2025 Aetheris. Создано с ❤️ для комьюнити."
+      "text": "© 2025 Aetheris. Создано с ❤️ для комьюнити.",
+      "rights": "Все права защищены",
+      "privacy": "Конфиденциальность",
+      "terms": "Условия использования"
+    },
+    "techTags": {
+      "react": "React",
+      "typescript": "TypeScript",
+      "nextjs": "Next.js",
+      "tailwind": "Tailwind CSS",
+      "nodejs": "Node.js",
+      "python": "Python",
+      "go": "Go",
+      "rust": "Rust",
+      "docker": "Docker",
+      "kubernetes": "Kubernetes",
+      "postgresql": "PostgreSQL",
+      "redis": "Redis",
+      "graphql": "GraphQL",
+      "restapi": "REST API",
+      "websocket": "WebSocket",
+      "aiml": "AI/ML",
+      "devops": "DevOps",
+      "cloud": "Облачные технологии",
+      "microservices": "Микросервисы",
+      "systemdesign": "Проектирование систем",
+      "git": "Git",
+      "linux": "Linux",
+      "cicd": "CI/CD",
+      "testing": "Тестирование",
+      "security": "Безопасность",
+      "frontend": "Фронтенд",
+      "backend": "Бэкенд",
+      "fullstack": "Full-stack",
+      "mobile": "Мобильная разработка",
+      "gamedev": "Геймдев",
+      "blockchain": "Блокчейн",
+      "iot": "IoT",
+      "ar": "AR",
+      "vr": "VR",
+      "quantum": "Квантовые вычисления",
+      "agile": "Agile",
+      "scrum": "Scrum",
+      "opensource": "Open Source",
+      "api": "API",
+      "database": "Базы данных"
     }
   },
   "developers": {

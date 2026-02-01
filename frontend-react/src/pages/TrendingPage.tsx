@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   MessageCircle,
   Tag,
-  Trophy,
   ExternalLink,
   FolderOpen,
   Plus,
@@ -329,8 +328,7 @@ export default function TrendingPage() {
                   {popularTags.map(({ tag, count }) => (
                     <Badge
                       key={tag}
-                      variant="secondary"
-                      className="cursor-default rounded-lg px-3 py-1 text-xs font-medium"
+                      className="cursor-default rounded-full px-3 py-1 text-xs font-medium bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm border-transparent shadow-none"
                     >
                       {tag}
                       <span className="ml-1.5 text-muted-foreground">×{count}</span>
@@ -406,8 +404,7 @@ export default function TrendingPage() {
           <CardHeader className="pb-2">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                  <FolderOpen className="h-4 w-4 text-primary" />
+                <CardTitle className="text-base font-semibold">
                   {t('trending.collectionsPanel.title')}
                 </CardTitle>
                 <CardDescription>{t('trending.collectionsPanel.description')}</CardDescription>
@@ -438,7 +435,7 @@ export default function TrendingPage() {
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <FolderOpen className="h-10 w-10 text-muted-foreground/50 mb-2" />
                 <p className="text-sm text-muted-foreground mb-3">{t('trending.collectionsPanel.empty')}</p>
-                <Button size="sm" variant="outline" onClick={() => navigate('/collections/create')}>
+                <Button size="sm" className="h-7 text-xs bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm border-transparent shadow-none" onClick={() => navigate('/collections/create')}>
                   {t('trending.collectionsPanel.create')}
                 </Button>
               </div>
@@ -508,7 +505,7 @@ export default function TrendingPage() {
                       <span
                         className={cn(
                           'flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold',
-                          rank <= 3 ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
+                          'bg-muted/60 text-foreground'
                         )}
                       >
                         #{rank}
@@ -569,8 +566,7 @@ export default function TrendingPage() {
         {topAuthors.length > 0 && (
           <Card className="border border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Trophy className="h-4 w-4 text-primary" />
+              <CardTitle className="text-base font-semibold">
                 {t('trending.topAuthors.title')}
               </CardTitle>
               <CardDescription>{t('trending.topAuthors.description')}</CardDescription>

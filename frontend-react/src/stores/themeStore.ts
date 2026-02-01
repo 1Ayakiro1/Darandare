@@ -28,7 +28,7 @@ import {
 // Re-export from theme modules for consumers
 export { ACCENT_COLOR_PRESETS, buildCustomAccentOption } from '@/theme/accentPresets'
 export { SURFACE_PRESETS } from '@/theme/surfacePresets'
-export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES } from '@/theme/themeStoreUtils'
+export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES } from '@/theme/themeStoreUtils'
 
 // Re-export types for consumers that import from themeStore
 export type { ThemeMode, ThemeState, ResolvedTheme, TypographyScale, ContrastMode, DepthStyle, MotionPreference, SurfaceStyle, AccentColor, CustomAccentColors, AppearancePreset } from '@/types/theme'

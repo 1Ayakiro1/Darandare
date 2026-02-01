@@ -8,20 +8,21 @@ export interface SettingsSectionProps {
   className?: string
 }
 
-/**
- * Wrapper component for grouping related settings.
- * Provides a consistent layout with title, optional description, and content area.
- */
-export function SettingsSection({ title, description, children, className }: SettingsSectionProps) {
+export function SettingsSection({
+  title,
+  description,
+  children,
+  className,
+}: SettingsSectionProps) {
   return (
-    <section className={cn('space-y-4', className)}>
-      <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+    <section className={cn('space-y-3', className)}>
+      <div>
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
         {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         )}
       </div>
-      <div className="space-y-3">{children}</div>
+      {children}
     </section>
   )
 }

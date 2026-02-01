@@ -51,6 +51,7 @@
     "optional": "optional",
     "and": "and",
     "clear": "Clear",
+    "upload": "Upload",
     "rateLimitExceeded": "Too many requests",
     "waitOneSecond": "Please wait 1 second before the next action",
     "waitSeconds": "Please wait {seconds} seconds before the next action",
@@ -324,6 +325,7 @@
         "tabSettings": "Settings",
         "tabCreate": "Create",
         "addTab": "Add Tab",
+        "addTabLimit": "Add tab (4 max)",
         "availableTabs": "Available Tabs",
         "noAvailableTabs": "All available tabs are already added",
         "fabPosition": "Create button position",
@@ -3223,6 +3225,7 @@
     "notFoundDescription": "The article you're looking for doesn't exist or has been removed.",
     "previewNotAvailable": "Preview image is not available",
     "backToHome": "Back to Home",
+    "pageTitle": "Article",
     "copyLinkDescription": "Copy article link",
     "shareOnX": "Share on X",
     "shareOnXDescription": "Post to X (Twitter)",
@@ -4922,6 +4925,12 @@
         "achievements": "achievements",
         "levels": "levels"
       },
+      "markdown": {
+        "title": "Markdown Editor"
+      },
+      "reputation": {
+        "title": "Reputation System"
+      },
       "gameLevels": {
         "title": "Levels like in a game",
         "description": "Clans, PvP rating, seasonal passes. Like playing, but leveling up real skills."
@@ -4984,7 +4993,52 @@
       "watchDemo": "Watch demo"
     },
     "footer": {
-      "text": "© 2025 Aetheris. Made with ❤️ for the community."
+      "text": "© 2025 Aetheris. Made with ❤️ for the community.",
+      "rights": "All rights reserved",
+      "privacy": "Privacy",
+      "terms": "Terms of Service"
+    },
+    "techTags": {
+      "react": "React",
+      "typescript": "TypeScript",
+      "nextjs": "Next.js",
+      "tailwind": "Tailwind CSS",
+      "nodejs": "Node.js",
+      "python": "Python",
+      "go": "Go",
+      "rust": "Rust",
+      "docker": "Docker",
+      "kubernetes": "Kubernetes",
+      "postgresql": "PostgreSQL",
+      "redis": "Redis",
+      "graphql": "GraphQL",
+      "restapi": "REST API",
+      "websocket": "WebSocket",
+      "aiml": "AI/ML",
+      "devops": "DevOps",
+      "cloud": "Cloud",
+      "microservices": "Microservices",
+      "systemdesign": "System Design",
+      "git": "Git",
+      "linux": "Linux",
+      "cicd": "CI/CD",
+      "testing": "Testing",
+      "security": "Security",
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "fullstack": "Full-stack",
+      "mobile": "Mobile Development",
+      "gamedev": "Game Development",
+      "blockchain": "Blockchain",
+      "iot": "IoT",
+      "ar": "AR",
+      "vr": "VR",
+      "quantum": "Quantum Computing",
+      "agile": "Agile",
+      "scrum": "Scrum",
+      "opensource": "Open Source",
+      "api": "API",
+      "database": "Databases"
     }
   },
   "developers": {

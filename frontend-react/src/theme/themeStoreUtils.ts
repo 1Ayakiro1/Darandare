@@ -25,13 +25,14 @@ import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 
 const STORAGE_KEY = 'aetheris:appearance'
 
+// Единая «тема по умолчанию»: первый заход, кнопка «Сбросить по умолчанию» и карточка в галерее тем.
 export const DEFAULT_PREFERENCES: StoredPreferences = {
   theme: 'system',
   accent: 'pure',
   surface: 'default',
-  radius: 0.5,
+  radius: 15 / 16, // 15px
   customAccent: DEFAULT_CUSTOM_ACCENT,
-  typography: 'default',
+  typography: 'comfortable',
   contrast: 'standard',
   density: 1,
   depth: 'soft',

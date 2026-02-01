@@ -509,7 +509,7 @@ export function ProfileSettings() {
             ) : (
               <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
                 {(nickname || user?.nickname || 'A').charAt(0).toUpperCase()}
-              </div>
+                  </div>
             )}
           </div>
           
@@ -532,26 +532,26 @@ export function ProfileSettings() {
                   {profileSummary && <p className="text-muted-foreground">{profileSummary}</p>}
                   {!bio && !profileSummary && (
                     <p className="text-muted-foreground">{t('settings.profile.noDetailsYet')}</p>
-                  )}
-                </div>
+              )}
+            </div>
               </TooltipContent>
             </Tooltip>
           </div>
           
           {/* Edit button */}
           <div className="flex gap-2 shrink-0">
-            <Button 
-              variant="outline" 
-              size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
               className="gap-1.5 h-8 bg-transparent" 
               onClick={() => setIsEditProfileOpen(true)}
             >
               <User className="h-3.5 w-3.5" />
               <span className="hidden min-[500px]:inline">{t('settings.profile.edit')}</span>
-            </Button>
+                    </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
       <Separator />
 
@@ -563,7 +563,7 @@ export function ProfileSettings() {
           {/* Icon */}
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/50 shrink-0">
             <Mail className="h-5 w-5 text-foreground/70" />
-          </div>
+                </div>
           
           {/* Info */}
           <div className="min-w-0 flex-1">
@@ -582,8 +582,8 @@ export function ProfileSettings() {
                       vkHandle && 'VK',
                       whatsappHandle && 'WhatsApp',
                     ].filter(Boolean).join(', ') || t('settings.profile.noSocialLinks')}
-                  </span>
-                </div>
+              </span>
+            </div>
               </TooltipTrigger>
               <TooltipContent side="bottom" align="start" className="max-w-xs">
                 <div className="space-y-1 text-xs">
@@ -594,16 +594,16 @@ export function ProfileSettings() {
                   {!firstName && !contactEmail && !website && !locationValue && (
                     <p className="text-muted-foreground">{t('settings.profile.noContactDetailsYet')}</p>
                   )}
-                </div>
+        </div>
               </TooltipContent>
             </Tooltip>
           </div>
-          
+
           {/* Edit button */}
           <div className="flex gap-2 shrink-0">
-            <Button 
+            <Button
               variant="outline" 
-              size="sm" 
+              size="sm"
               className="gap-1.5 h-8 bg-transparent" 
               onClick={() => setIsSocialLinksOpen(true)}
             >
@@ -611,10 +611,10 @@ export function ProfileSettings() {
               <span className="hidden min-[500px]:inline">{t('settings.profile.edit')}</span>
             </Button>
           </div>
-        </div>
-      </section>
+              </div>
+            </section>
 
-      <Separator />
+            <Separator />
 
       {/* Section 3: Professional */}
       <section className="space-y-3">
@@ -624,8 +624,8 @@ export function ProfileSettings() {
           {/* Icon */}
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/50 shrink-0">
             <Briefcase className="h-5 w-5 text-foreground/70" />
-          </div>
-          
+            </div>
+
           {/* Info */}
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">
@@ -640,9 +640,9 @@ export function ProfileSettings() {
                       openToConsulting && t('settings.profile.consulting'),
                       openToSpeaking && t('settings.profile.speaking'),
                     ].filter(Boolean).join(', ') || t('settings.profile.viewDetails')}
-                  </span>
-                </div>
-              </TooltipTrigger>
+                              </span>
+                            </div>
+                        </TooltipTrigger>
               <TooltipContent side="bottom" align="start" className="max-w-xs">
                 <div className="space-y-1 text-xs">
                   {headline && <div><strong>{t('settings.profile.headline')}:</strong> {headline}</div>}
@@ -653,16 +653,16 @@ export function ProfileSettings() {
                   {!headline && !currentRole && !currentCompany && !experienceLevel && !focusAreas && (
                     <p className="text-muted-foreground">{t('settings.profile.noProfessionalDetailsYet')}</p>
                   )}
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+            </div>
+
           {/* Edit button */}
           <div className="flex gap-2 shrink-0">
-            <Button 
+            <Button
               variant="outline" 
-              size="sm" 
+              size="sm"
               className="gap-1.5 h-8 bg-transparent" 
               onClick={() => setIsProfessionalOpen(true)}
             >
@@ -670,8 +670,8 @@ export function ProfileSettings() {
               <span className="hidden min-[500px]:inline">{t('settings.profile.edit')}</span>
             </Button>
           </div>
-        </div>
-      </section>
+          </div>
+            </section>
 
       {/* Modals */}
       <EditProfileModal

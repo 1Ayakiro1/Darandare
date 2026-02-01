@@ -13,6 +13,7 @@ import {
   Clock,
   TrendingUp,
   Play,
+  Star,
 } from 'lucide-react'
 
 export default function ForumLandingPage() {
@@ -39,11 +40,15 @@ export default function ForumLandingPage() {
   }
 
   // Теги для бегущей строки
-  const techTags = [
-    'React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Node.js',
-    'Python', 'Go', 'Rust', 'Docker', 'Kubernetes',
-    'PostgreSQL', 'Redis', 'GraphQL', 'REST API', 'WebSocket',
-    'AI/ML', 'DevOps', 'Cloud', 'Microservices', 'System Design',
+  const techTagKeys = [
+    'react', 'typescript', 'nextjs', 'tailwind', 'nodejs',
+    'python', 'go', 'rust', 'docker', 'kubernetes',
+    'postgresql', 'redis', 'graphql', 'restapi', 'websocket',
+    'aiml', 'devops', 'cloud', 'microservices', 'systemdesign',
+    'git', 'linux', 'cicd', 'testing', 'security',
+    'frontend', 'backend', 'fullstack', 'mobile', 'gamedev',
+    'blockchain', 'iot', 'ar', 'vr', 'quantum',
+    'agile', 'scrum', 'opensource', 'api', 'database',
   ]
 
   return (
@@ -70,17 +75,17 @@ export default function ForumLandingPage() {
               <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                 <Button
                   size="lg"
-                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto"
+                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto group"
                   onClick={handleMainCTA}
                 >
                   {t('forumLanding.hero.startFree')}
-                  <ArrowRight className="ml-2 w-4 h-4" />
+                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto"
-                  onClick={() => navigate('/forum')}
+                  onClick={() => navigate('/pricing')}
                 >
                   {t('forumLanding.hero.pricing')}
                 </Button>
@@ -92,7 +97,7 @@ export default function ForumLandingPage() {
               <div className="relative w-fit max-w-[320px]">
                 {/* Background glow behind card */}
                 <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" aria-hidden="true" />
-                <Card className="relative overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg">
+                <Card className="relative overflow-hidden border border-border/40 bg-card hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg animate-float-gentle">
                 {/* Preview image placeholder - smaller */}
                 <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
                   <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
@@ -148,13 +153,13 @@ export default function ForumLandingPage() {
       {/* Tech Marquee */}
       <section className="border-y border-border/40 bg-muted/20 overflow-hidden py-3 sm:py-5">
         <div className="flex animate-marquee gap-5 sm:gap-8 whitespace-nowrap">
-          {[...techTags, ...techTags].map((tag, i) => (
+          {[...techTagKeys, ...techTagKeys].map((key, i) => (
             <span
               key={i}
               className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors cursor-default"
             >
               <span className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-primary/60" />
-              {tag}
+              {t(`forumLanding.techTags.${key}`)}
             </span>
           ))}
         </div>
@@ -162,14 +167,14 @@ export default function ForumLandingPage() {
 
 
       {/* Features - Video demo section */}
-      <section className="relative bg-muted/30 border-y border-border/40 overflow-hidden">
+      <section className="relative bg-muted/10 border-y border-border/40 overflow-hidden">
         {/* Glow effect behind video section */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" />
         
         <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
             {/* Left - YouTube Video */}
-            <div className="relative w-full md:max-w-[600px] lg:max-w-none mx-auto order-2 lg:order-1">
+            <div className="relative w-full lg:max-w-none order-2 lg:order-1">
               <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/40 shadow-lg bg-muted">
                 {/* Placeholder while loading or error */}
                 {(!videoLoaded || videoError) && (
@@ -213,8 +218,8 @@ export default function ForumLandingPage() {
                 {t('forumLanding.features.subtitle')}
               </p>
               
-              {/* Feature list - minimal */}
-              <div className="space-y-3 pt-2">
+              {/* Feature list - minimal, hidden on mobile/tablet */}
+              <div className="hidden lg:block space-y-3 pt-2">
                 <div className="flex items-center gap-3">
                   <MessageSquare className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-sm text-foreground">{t('forumLanding.features.card1.title')}</span>
@@ -223,6 +228,14 @@ export default function ForumLandingPage() {
                   <Trophy className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-sm text-foreground">{t('forumLanding.features.card2.title')}</span>
                 </div>
+                <div className="flex items-center gap-3">
+                  <Code className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-sm text-foreground">{t('forumLanding.features.markdown.title')}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Star className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-sm text-foreground">{t('forumLanding.features.reputation.title')}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -230,7 +243,7 @@ export default function ForumLandingPage() {
       </section>
 
       {/* Final CTA - left aligned */}
-      <section className="container px-6 py-20 sm:py-18 lg:py-24">
+      <section className="container px-6 py-16 sm:py-16 lg:py-20 border-t border-border/40">
         <div className="max-w-2xl">
           <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-foreground mb-3 sm:mb-4">
             {t('forumLanding.finalCta.title')}{' '}
@@ -239,9 +252,9 @@ export default function ForumLandingPage() {
           <p className="text-sm sm:text-base text-muted-foreground mb-5 sm:mb-6 max-w-lg">
             {t('forumLanding.finalCta.description')}
           </p>
-          <Button size="lg" className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto" onClick={() => navigate('/auth')}>
+          <Button size="lg" className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group" onClick={() => navigate('/auth')}>
             {t('forumLanding.finalCta.registerFree')}
-            <ArrowRight className="ml-2 w-4 h-4" />
+            <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </div>
       </section>

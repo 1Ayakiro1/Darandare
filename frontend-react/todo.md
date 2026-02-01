@@ -47,6 +47,15 @@
 - страница авторизации хедер рвзмер фикс
 - Цвет выделения из акцента темы
 - Валидация строк например плейсхолдер
+- Убрать футер на некоторых страницах на мобилках
+- Способы улучшить ux на каждой 
+- 5 строк в тренде
+- плашка сложности другая мб не слово
+- плашка сокращенных ьегов другая
+- кнопка лупы другая
+- кнопка коллекций другая
+- Красивое появление текста на лендинге
+- trending now в блок на мобилках
 
 ## Что было изменено:
 - Кнопка системной темы в хедере
@@ -56,3 +65,135 @@
 - ГАллерея тем
 - Улучшенный конструктор тем
 - Свой вариант ссылки в профиле создать возможность
+- Побук лендингн
+
+
+
+- cr hs
+- Zod, Drizzle
+- скилс
+- framer motion
+- substack
+- Motion Studio mcp и extension
+- https://motion.dev/examples/react-scramble-text-stagger-center?platform=react на лендинг
+
+
+
+
+**Use shadcn MCP tools first:**
+
+1. [list/search/get examples] components for [table/form/card/etc]
+2. [Generate page/section] using these exact components  
+3. Match official shadcn props, styling, and patterns
+4. Import from @/components/ui/*
+
+
+
+
+
+
+
+
+
+
+
+.cursorrules:
+
+# Aetheris IT Forum — правила для Cursor (top 1%)
+
+## О проекте
+- **Название:** Aetheris IT Forum (aetheris-react). Корень: `frontend-react/`.
+- **Стек:** React 18, Vite, TypeScript, Tailwind, shadcn/ui (Radix), Zustand, TanStack Query, Supabase, TipTap, i18n (en/ru).
+
+## Язык
+- Отвечай на русском, если пользователь пишет по-русски. Комментарии: ключевые — EN, бизнес-пояснения — RU/EN по контексту.
+
+---
+
+## 🔥 Продвинутые MCP workflow
+1. **shadcn MCP** → UI-компоненты и примеры (первый шаг для таблиц, форм, карточек).
+2. **Supabase MCP** → схемы, типы, запросы к БД.
+3. **Context7** → доки React / TanStack Query / Zustand.
+
+**Промпт для сложных задач:**  
+`Use shadcn MCP + Supabase MCP + Context7` — затем опиши задачу.
+
+---
+
+## UI и компоненты
+- **Порядок:** сначала shadcn MCP → сгенерировать/найти компонент → подстроить под проект.
+- **Импорт:** примитивы только из `@/components/ui/*`. Расширяй через `className` и пропсы, не дублируй.
+- **Стили:** Tailwind + `cn()` из `@/lib/utils`. Без инлайн-стилей, кроме CSS-переменных темы.
+- **Тема:** `themeStore` (Zustand), переменные в `index.css`. Учитывай light/dark и акцент.
+
+## Импорты и алиасы
+- `@/` → `frontend-react/src/`. Папки: `@/components/`, `@/lib/`, `@/hooks/`, `@/stores/`, `@/types/`, `@/api/`, `@/pages/`, `@/theme/`, `@/locales/`.
+- Внешние пакеты без алиаса: `react`, `@radix-ui/...`, `@supabase/supabase-js`.
+
+## Стиль кода
+- **Prettier:** single quotes, semicolons, print width 100, trailing comma ES5.
+- **TypeScript:** строгий режим, типы для пропсов и API. Вместо `any` — `unknown` + сужение.
+- **Компоненты:** только функциональные. PascalCase — компоненты, camelCase — хуки и функции.
+
+## Состояние и данные
+- **Zustand:** магазины в `src/stores/`. Селекторы точечные: `useXStore(s => s.field)`.
+- **Сервер:** TanStack Query; логика запросов в `src/api/*`, не в компонентах.
+
+## i18n
+- `useTranslation()` из `@/hooks/useTranslation`. Ключи: `'settings.profile.title'`, `'common.save'`. При добавлении строк — оба файла: `src/locales/en.json`, `src/locales/ru.json`.
+
+## Supabase
+- Клиент: `@/lib/supabase`. Типы: `Database` там же или `@/types/`. Новые поля/таблицы — миграции в `frontend-react/supabase-migrations/`.
+
+## Структура и роутинг
+- **Страницы:** `src/pages/`, вложенные — `src/pages/settings/` и т.д. Один файл на маршрут.
+- **Компоненты:** `components/ui/` — примитивы; `components/settings/`, `explore/` и т.д. — фичи. Хуки — `src/hooks/`, утилиты — `src/lib/`.
+- **Роутинг:** React Router v6 в `App.tsx`. Новая страница = новый `Route` + импорт.
+
+---
+
+## ⚡ Performance & UX 2026
+- **Suspense + loading:** для каждого маршрута — `loading.tsx` или обёртка с Suspense и fallback.
+- **TanStack Query:** `staleTime: 5*60*1000`, `gcTime: 10*60*1000` (или строже по фиче).
+- **Анимации:** Framer Motion или GSAP — hover/focus/entrance; не блокировать основной поток.
+- **Загрузка:** скелетоны (shadcn Skeleton) вместо спиннеров где возможно.
+- **Изображения:** `object-fit`, WebP где уместно, атрибут `sizes` для responsive.
+
+## 📱 Mobile + A11y (P0)
+- **Подход:** xs-first (mobile → tablet → desktop). Container queries предпочтительнее media queries где применимо.
+- **Touch:** интерактивные зоны минимум 44×44px.
+- **A11y:** ARIA-labels где нужно, `focus-visible:ring-2`. Семантика: `article`, `section`, `nav`.
+
+## 🛡️ Error handling
+- **ErrorBoundary** для каждой страницы (или общий с fallback по маршруту).
+- TanStack Query: использовать error boundaries и retry-логику (уже в App).
+- Supabase: обрабатывать offline → auto reconnect при появлении сети.
+- Глобальный обработчик ошибок; при подключении — Sentry/аналог.
+
+## 🧪 Testing
+- **Unit:** Vitest + @testing-library/react. Компоненты и хуки.
+- **E2E:** Playwright — критичные сценарии (логин, CRUD).
+- **CI:** GitHub Actions — lint, test, e2e на PR.
+
+## 🔍 SEO и аналитика (форум)
+- **Мета и OG:** динамические title/description (document head или react-helmet-async). Open Graph для шаринга.
+- **Структурированные данные:** JSON-LD schema.org (Article, Forum где применимо).
+- **Аналитика:** PostHog или Amplitude — ключевые события (просмотр, создание, подписка).
+- **Индексация:** `sitemap.xml`, `robots.txt` (для SPA — по деплою).
+
+## 🚀 Deploy ready
+- **Окружения:** отдельные API URLs для dev / staging / prod. Никаких секретов в коде.
+- **Preview:** Vercel/Render/аналог — preview URLs на PR.
+- **Health:** при наличии бэкенда — health check endpoint.
+- **Бандл:** целевой размер < 100kb gzipped для main chunk; code splitting по маршрутам.
+
+---
+
+## ✅ Чек-лист перед коммитом
+- [ ] Нет захардкоженных пользовательских строк — всё через i18n.
+- [ ] UI из `@/components/ui` или по соглашениям shadcn.
+- [ ] Типы заданы, без лишнего `any`.
+- [ ] Стили через Tailwind и `cn()`, учтена тема.
+- [ ] Новые страницы/маршруты — учтены loading и ErrorBoundary.
+- [ ] Touch targets и focus-visible где есть интерактив.
+- [ ] Запросы в `api/*`, TanStack Query с адекватным staleTime/gcTime.

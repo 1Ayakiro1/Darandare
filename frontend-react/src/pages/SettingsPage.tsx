@@ -65,13 +65,13 @@ export default function SettingsPage() {
   const entryPathRef = useRef<string | null>(null)
   const { t } = useTranslation()
   const isMobile = useIsMobile()
-
+  
   // For mobile: null = show menu, string = show that section
   const [mobileActiveSection, setMobileActiveSection] = useState<string | null>(null)
 
   // Parse current section from URL (for desktop)
   const currentSection = location.pathname.split('/').pop() || 'profile'
-
+  
   // Build nav items with labels
   const settingsNav = settingsNavItems.map(item => ({
     ...item,
@@ -97,12 +97,12 @@ export default function SettingsPage() {
     if (isMobile) {
       setMobileActiveSection(sectionId)
     } else {
-      const targetPath = `/settings/${sectionId}`
-      if (location.pathname !== targetPath) {
-        navigate(targetPath, {
-          replace: true,
-          state: { from: entryPathRef.current ?? '/' },
-        })
+    const targetPath = `/settings/${sectionId}`
+    if (location.pathname !== targetPath) {
+      navigate(targetPath, {
+        replace: true,
+        state: { from: entryPathRef.current ?? '/' },
+      })
       }
     }
   }
@@ -120,29 +120,29 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            {/* Back button: on mobile in section view - back to menu; otherwise - back to app */}
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={isMobile && mobileActiveSection ? handleMobileBack : handleBackToApp}
-              className="gap-1.5 h-8 px-2 text-sm shrink-0"
+              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+              aria-label={t('common.back')}
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
             <Separator orientation="vertical" className="h-5 hidden sm:block" />
             <div className="min-w-0">
-              <h1 className="text-base font-semibold truncate">
+              <h1 className="text-base font-semibold truncate text-foreground">
                 {isMobile && mobileActiveSection
                   ? currentSectionLabel
                   : t('settings.title')}
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
             <AccountSheet />
           </div>
@@ -153,14 +153,14 @@ export default function SettingsPage() {
         {/* Mobile: Discord-style navigation */}
         {isMobile && !mobileActiveSection && (
           <nav className="space-y-1">
-            {settingsNav.map((item) => {
-              const Icon = item.icon
-              return (
+                  {settingsNav.map((item) => {
+                    const Icon = item.icon
+                    return (
                 <button
-                  key={item.id}
+                        key={item.id}
                   type="button"
-                  onClick={() => handleSectionNavigate(item.id)}
-                  className={cn(
+                        onClick={() => handleSectionNavigate(item.id)}
+                        className={cn(
                     'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors',
                     'hover:bg-muted/60 active:bg-muted',
                     item.inDevelopment && 'opacity-40'
@@ -181,7 +181,7 @@ export default function SettingsPage() {
         {isMobile && mobileActiveSection && (
           <div className="space-y-6">
             <SettingsContent section={mobileActiveSection} />
-          </div>
+            </div>
         )}
 
         {/* Desktop: Side-by-side layout */}
@@ -190,35 +190,35 @@ export default function SettingsPage() {
             {/* Sidebar */}
             <aside>
               <nav className="sticky top-20 space-y-0.5">
-                {settingsNav.map((item) => {
-                  const Icon = item.icon
-                  const isActive = currentSection === item.id
-
-                  return (
-                    <Button
-                      key={item.id}
-                      variant={isActive ? 'secondary' : 'ghost'}
+              {settingsNav.map((item) => {
+                const Icon = item.icon
+                const isActive = currentSection === item.id
+                
+                return (
+                  <Button
+                    key={item.id}
+                    variant={isActive ? 'secondary' : 'ghost'}
                       className={cn(
                         'w-full justify-start gap-2 h-10 text-sm',
                         item.inDevelopment && 'opacity-40'
                       )}
-                      onClick={() => handleSectionNavigate(item.id)}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate flex-1 text-left">{item.label}</span>
-                    </Button>
-                  )
-                })}
-              </nav>
-            </aside>
+                    onClick={() => handleSectionNavigate(item.id)}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate flex-1 text-left">{item.label}</span>
+                  </Button>
+                )
+              })}
+            </nav>
+          </aside>
 
             {/* Content */}
             <main className="min-w-0 space-y-6">
               <SettingsContent section={currentSection} />
             </main>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
-    </div>
   )
 }

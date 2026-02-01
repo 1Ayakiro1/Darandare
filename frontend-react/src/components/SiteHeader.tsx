@@ -84,12 +84,12 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const showCreateButton = location.pathname === '/forum' && user
 
   const headerClasses = transparent
-    ? `sticky top-0 z-50 w-full transition-all duration-300 ${
+    ? `sticky top-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur ${
         isScrolled 
-          ? 'border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60' 
-          : ''
+          ? 'border-border bg-background/95 supports-[backdrop-filter]:bg-background/60' 
+          : 'border-transparent'
       }`
-    : 'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
+    : 'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
 
   return (
     <header className={headerClasses}>

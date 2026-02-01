@@ -315,11 +315,12 @@ export function ThemesGallery({
     return themes.find((theme) => theme.id === activeThemeId)
   }, [themes, activeThemeId])
 
-  // Default theme - find by id 'default' or name containing 'default'/'по умолчанию'
+  // Тема по умолчанию (id default-theme) — та же, что при первом заходе и при «Сбросить по умолчанию»
   const defaultTheme = useMemo(() => {
-    return themes.find((theme) => theme.id === 'default') 
+    return themes.find((theme) => theme.id === 'default-theme')
+      || themes.find((theme) => theme.id === 'default')
       || themes.find((theme) => theme.name.toLowerCase().includes('default') || theme.name.toLowerCase().includes('по умолчанию'))
-      || themeGroups.basic?.[0] 
+      || themeGroups.basic?.[0]
       || themes[0]
   }, [themes, themeGroups])
 

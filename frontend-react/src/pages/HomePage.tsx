@@ -578,10 +578,10 @@ export default function HomePage() {
         )}
         */}
 
-        <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-8 w-full max-w-full">
+        <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
           <div className="space-y-4 sm:space-y-6 order-2 lg:order-1 min-w-0">
-            <div className="space-y-3 sm:space-y-4">
-              <div className="flex items-center gap-2">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3">
                 <div className="relative flex-1 min-w-0" ref={searchContainerRef}>
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
                   <Input
@@ -786,7 +786,7 @@ export default function HomePage() {
             </div>
 
             {isLoading ? (
-              <div className={viewMode === 'square' ? 'grid gap-4 sm:gap-4 sm:grid-cols-2' : 'space-y-4 sm:space-y-4'}>
+              <div className={viewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                 {Array.from({ length: pageSize }).map((_, i) => {
                   if (viewMode === 'line') {
                     return <ArticleCardLineSkeleton key={i} />
@@ -829,7 +829,7 @@ export default function HomePage() {
               </Card>
             ) : (
               <>
-                <div className={viewMode === 'square' ? 'grid gap-4 sm:gap-4 sm:grid-cols-2' : 'space-y-4 sm:space-y-4'}>
+                <div className={viewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                   {articles.map((article) => {
                     if (viewMode === 'line') {
                       return (
@@ -938,26 +938,26 @@ export default function HomePage() {
           <aside className="order-1 lg:order-2 min-w-0 max-w-full">
             {/* Мобильная версия: горизонтальная прокрутка */}
             <div className="lg:hidden overflow-hidden">
-              <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
+              <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch">
                 {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/20 p-4 shadow-sm flex flex-col">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
-                        <Flame className="h-4 w-4 text-primary" />
+                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                          <Flame className="h-4 w-4 text-primary" />
+                        </div>
+                        <span className="text-sm font-semibold">{t('home.trending.title')}</span>
                       </div>
-                      <span className="text-sm font-semibold">{t('home.trending.title')}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs px-2 text-primary hover:text-primary"
+                        onClick={() => navigate('/trending')}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs px-2 text-primary hover:text-primary"
-                      onClick={() => navigate('/trending')}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <div className="flex-1 flex flex-col">
                     {loadingTrending ? (
                       <div className="space-y-2">
                         {Array.from({ length: 3 }).map((_, i) => (
@@ -971,25 +971,24 @@ export default function HomePage() {
                         ))}
                       </div>
                     ) : trendingArticles.length === 0 ? (
-                      <div className="flex-1 flex flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center">
-                        <Flame className="h-6 w-6 text-muted-foreground/40 mb-2" />
+                      <div className="rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center">
+                        <Flame className="h-6 w-6 mx-auto text-muted-foreground/40 mb-2" />
                         <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                       </div>
                     ) : (
-                      <div className="space-y-2">
-                        {sortedTrending.slice(0, 3).map((article, index) => (
+                      <div className="space-y-0.5">
+                        {sortedTrending.slice(0, 3).map((article) => (
                           <button
                             key={article.id}
                             type="button"
-                            className="w-full flex items-start gap-2 rounded-xl p-2 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
+                            className="w-full rounded-xl px-2 py-2.5 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
                             onClick={() => navigate(`/article/${article.id}`)}
                           >
-                            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-[10px] font-bold text-primary shrink-0">
-                              {index + 1}
-                            </span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-foreground line-clamp-2 leading-tight">{article.title}</p>
-                              <p className="text-[10px] text-muted-foreground mt-0.5">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</p>
+                            <p className="text-xs font-medium text-foreground line-clamp-2 leading-snug">{article.title}</p>
+                            <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
+                              <span className="truncate max-w-[80px]">{article.author.nickname || article.author.username}</span>
+                              <span className="text-border">•</span>
+                              <span>{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
                             </div>
                           </button>
                         ))}
@@ -999,49 +998,57 @@ export default function HomePage() {
                 </div>
 
                 {/* Collections Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/20 p-4 shadow-sm flex flex-col">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
-                        <FolderOpen className="h-4 w-4 text-primary" />
+                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col">
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                          <FolderOpen className="h-4 w-4 text-primary" />
+                        </div>
+                        <span className="text-sm font-semibold">{t('home.collectionsPanel.title')}</span>
                       </div>
-                      <span className="text-sm font-semibold">{t('home.collectionsPanel.title')}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs px-2 text-primary hover:text-primary"
+                        onClick={() => navigate('/collections')}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs px-2 text-primary hover:text-primary"
-                      onClick={() => navigate('/collections')}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <div className="flex-1 flex flex-col">
                     {!collectionsData?.data?.length ? (
-                      <div className="flex-1 flex flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center">
-                        <FolderOpen className="h-6 w-6 text-muted-foreground/40 mb-2" />
-                        <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
-                        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => navigate('/collections/create')}>
-                          <Plus className="h-3 w-3 mr-1" />
-                          {t('home.collectionsPanel.create')}
-                        </Button>
+                      <div className="rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center flex-1 flex flex-col justify-center">
+                        <div className="flex flex-col items-center justify-center w-full">
+                          <FolderOpen className="h-6 w-6 text-muted-foreground/40 mb-2" />
+                          <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
+                          <Button 
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs rounded-[var(--radius-sm)]"
+                            onClick={() => navigate('/collections/create')}
+                          >
+                            <Plus className="h-3 w-3 mr-1" />
+                            {t('home.collectionsPanel.create')}
+                          </Button>
+                        </div>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-1">
                         {collectionsData.data.slice(0, 3).map((c: Collection) => (
                           <button
                             key={c.id}
                             type="button"
-                            className="w-full flex items-center gap-2 rounded-xl p-2 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
+                            className="w-full flex items-center gap-3 rounded-xl p-2.5 text-left transition-all hover:bg-muted/50 active:scale-[0.98]"
                             onClick={() => navigate(`/collections/${c.id}`)}
                           >
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50 shrink-0">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/50 shrink-0">
                               <FolderOpen className="h-4 w-4 text-muted-foreground" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium truncate">{c.title}</p>
-                              <p className="text-[10px] text-muted-foreground">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
+                              <p className="text-[13px] font-medium truncate">{c.title}</p>
+                              <p className="text-[11px] text-muted-foreground">{(c.owner?.nickname || c.owner?.username) || '—'} • {c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
                             </div>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground/50 shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -1050,40 +1057,42 @@ export default function HomePage() {
                 </div>
 
                 {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/20 p-4 shadow-sm">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
-                      <Hash className="h-4 w-4 text-primary" />
+                <div className="snap-start shrink-0 w-[280px] rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm flex flex-col min-h-0">
+                  <div className="p-4 flex flex-col min-h-0 flex-1">
+                    <div className="flex items-center gap-2 mb-3 shrink-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
+                        <Hash className="h-4 w-4 text-primary" />
+                      </div>
+                      <span className="text-sm font-semibold">{t('home.tags.title')}</span>
                     </div>
-                    <span className="text-sm font-semibold">{t('home.tags.title')}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {computedPopularTags.slice(0, 8).map((tag) => {
-                      const isActive = selectedTags.includes(tag)
-                      return (
-                        <Badge
-                          key={tag}
-                          variant="secondary"
-                          className={cn(
-                            'cursor-pointer rounded-full text-[10px] px-2.5 py-1 transition-all',
-                            isActive 
-                              ? 'bg-primary text-primary-foreground shadow-sm' 
-                              : 'bg-muted/60 text-foreground hover:bg-muted'
-                          )}
-                          onClick={() => handleTagClick(tag)}
-                          aria-pressed={isActive}
-                        >
-                          {tag}
-                        </Badge>
-                      )
-                    })}
+                    <div className="flex flex-wrap gap-2 content-start">
+                      {computedPopularTags.slice(0, 8).map((tag) => {
+                        const isActive = selectedTags.includes(tag)
+                        return (
+                          <Badge
+                            key={tag}
+                            variant="secondary"
+                            className={cn(
+                              'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors shrink-0',
+                              isActive 
+                                ? 'bg-primary text-primary-foreground shadow-sm' 
+                                : 'bg-primary/10 text-primary hover:bg-primary/15'
+                            )}
+                            onClick={() => handleTagClick(tag)}
+                            aria-pressed={isActive}
+                          >
+                            {tag}
+                          </Badge>
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Десктоп версия */}
-            <div className="hidden lg:block space-y-5">
+            <div className="hidden lg:block space-y-3">
               {/* Trending Section */}
               <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden shadow-sm">
                 <div className="p-4">
@@ -1115,32 +1124,24 @@ export default function HomePage() {
                       <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                     </div>
                   ) : (
-                    <div className="space-y-1">
-                      {sortedTrending.map((article, index) => (
+                    <div className="space-y-0.5">
+                      {sortedTrending.map((article) => (
                         <button
                           key={article.id}
                           type="button"
-                          className="group w-full flex items-start gap-3 rounded-xl p-2.5 text-left transition-all hover:bg-muted/50"
+                          className="group w-full rounded-xl px-2 py-2.5 text-left transition-all hover:bg-muted/50"
                           onClick={() => navigate(`/article/${article.id}`)}
                         >
-                          <span className={cn(
-                            "flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold shrink-0 transition-colors",
-                            index < 3 ? "bg-primary/15 text-primary" : "bg-muted/50 text-muted-foreground"
-                          )}>
-                            {index + 1}
-                          </span>
-                          <div className="flex-1 min-w-0 space-y-1">
-                            <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                              {article.title}
-                            </p>
-                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                              <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                              <span className="text-border">•</span>
-                              <span className="flex items-center gap-1">
-                                {article.views?.toLocaleString?.() ?? 0}
-                                <span className="hidden sm:inline">{t('home.trending.views')}</span>
-                              </span>
-                            </div>
+                          <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                            {article.title}
+                          </p>
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                            <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
+                            <span className="text-border">•</span>
+                            <span className="flex items-center gap-1">
+                              {article.views?.toLocaleString?.() ?? 0}
+                              <span className="hidden sm:inline">{t('home.trending.views')}</span>
+                            </span>
                           </div>
                         </button>
                       ))}
@@ -1172,7 +1173,12 @@ export default function HomePage() {
                     <div className="rounded-xl border border-dashed border-border/60 bg-muted/10 py-6 text-center">
                       <FolderOpen className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
                       <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
-                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => navigate('/collections/create')}>
+                      <Button 
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs"
+                        onClick={() => navigate('/collections/create')}
+                      >
                         <Plus className="h-3 w-3 mr-1.5" />
                         {t('home.collectionsPanel.create')}
                       </Button>
@@ -1220,15 +1226,14 @@ export default function HomePage() {
                           key={tag}
                           variant="secondary"
                           className={cn(
-                            'cursor-pointer rounded-full text-xs px-3 py-1.5 font-medium transition-all',
+                            'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors',
                             isActive 
                               ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' 
-                              : 'bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm'
+                              : 'bg-primary/10 text-primary hover:bg-primary/15'
                           )}
                           onClick={() => handleTagClick(tag)}
                           aria-pressed={isActive}
                         >
-                          <Hash className={cn("h-3 w-3 mr-1", isActive ? "text-primary-foreground/70" : "text-muted-foreground")} />
                           {tag}
                         </Badge>
                       )

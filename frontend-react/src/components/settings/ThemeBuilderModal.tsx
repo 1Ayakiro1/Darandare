@@ -38,6 +38,7 @@ import {
   ACCENT_COLOR_PRESETS,
   buildCustomAccentOption,
   DEFAULT_RADIUS,
+  DEFAULT_PREFERENCES,
   TYPOGRAPHY_SCALES,
   SURFACE_PRESETS,
   type TypographyScale,
@@ -306,19 +307,18 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
     return pct === 0 ? t('settings.appearance.default') || 'Default' : `${pct > 0 ? '+' : ''}${pct}%`
   }, [density, t])
 
-  // Handlers
+  // Handlers — сброс к единой «теме по умолчанию» (DEFAULT_PREFERENCES = первый заход и карточка в галерее)
   const handleResetToDefault = () => {
-    // Reset to "Тема по умолчанию" (default-theme) values
-    setAccent('pure') // Default theme uses 'pure' accent
+    setAccent(DEFAULT_PREFERENCES.accent)
     setSecondaryAccent(null)
     setTertiaryAccent(null)
-    setSurface('default')
-    setRadius(15 / 16) // Default theme uses 15px radius (15/16 = 0.9375)
-    setTypography('comfortable') // Default theme uses 'comfortable' typography
-    setContrast('standard')
-    setDensity(1)
-    setDepth('soft')
-    setMotion('default')
+    setSurface(DEFAULT_PREFERENCES.surface)
+    setRadius(DEFAULT_PREFERENCES.radius)
+    setTypography(DEFAULT_PREFERENCES.typography)
+    setContrast(DEFAULT_PREFERENCES.contrast)
+    setDensity(DEFAULT_PREFERENCES.density)
+    setDepth(DEFAULT_PREFERENCES.depth)
+    setMotion(DEFAULT_PREFERENCES.motion)
   }
 
   const handleCreateTheme = () => {

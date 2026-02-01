@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Loader2, Users, Briefcase, Sparkles } from 'lucide-react'
+import { Loader2, Users, Briefcase, Sparkles, X } from 'lucide-react'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
@@ -131,8 +131,16 @@ export function ProfessionalDetailsModal({
   const content = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-6 pt-6 pb-4 border-b shrink-0">
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.professionalProfile')}</h2>
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
       {/* Content */}
@@ -168,33 +176,63 @@ export function ProfessionalDetailsModal({
               </section>
               <section className="space-y-2">
                 <Label htmlFor="prof-role" className="text-xs text-muted-foreground">{t('settings.profile.currentRole')}</Label>
-                <Input
-                  id="prof-role"
-                  value={currentRole}
-                  onChange={(e) => onCurrentRoleChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-role"
+                    value={currentRole}
+                    onChange={(e) => onCurrentRoleChange(e.target.value)}
+                    onFocus={() => setFocusedField('currentRole')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={80}
+                    className="h-10"
+                  />
+                  {focusedField === 'currentRole' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {80 - currentRole.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2">
                 <Label htmlFor="prof-company" className="text-xs text-muted-foreground">{t('settings.profile.currentCompany')}</Label>
-                <Input
-                  id="prof-company"
-                  value={currentCompany}
-                  onChange={(e) => onCurrentCompanyChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-company"
+                    value={currentCompany}
+                    onChange={(e) => onCurrentCompanyChange(e.target.value)}
+                    onFocus={() => setFocusedField('currentCompany')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={120}
+                    className="h-10"
+                  />
+                  {focusedField === 'currentCompany' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {120 - currentCompany.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2 sm:col-span-2">
                 <Label htmlFor="prof-experience" className="text-xs text-muted-foreground">{t('settings.profile.experience')}</Label>
-                <Input
-                  id="prof-experience"
-                  value={experienceLevel}
-                  onChange={(e) => onExperienceLevelChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-experience"
+                    value={experienceLevel}
+                    onChange={(e) => onExperienceLevelChange(e.target.value)}
+                    onFocus={() => setFocusedField('experienceLevel')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={60}
+                    className="h-10"
+                  />
+                  {focusedField === 'experienceLevel' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {60 - experienceLevel.length}
+                    </span>
+                  )}
+                </div>
               </section>
             </div>
             </div>
@@ -213,33 +251,63 @@ export function ProfessionalDetailsModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <section className="space-y-2">
                 <Label htmlFor="prof-timezone" className="text-xs text-muted-foreground">{t('settings.profile.timezone')}</Label>
-                <Input
-                  id="prof-timezone"
-                  value={timezone}
-                  onChange={(e) => onTimezoneChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-timezone"
+                    value={timezone}
+                    onChange={(e) => onTimezoneChange(e.target.value)}
+                    onFocus={() => setFocusedField('timezone')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={80}
+                    className="h-10"
+                  />
+                  {focusedField === 'timezone' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {80 - timezone.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2">
                 <Label htmlFor="prof-pronouns" className="text-xs text-muted-foreground">{t('settings.profile.pronouns')}</Label>
-                <Input
-                  id="prof-pronouns"
-                  value={pronouns}
-                  onChange={(e) => onPronounsChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-pronouns"
+                    value={pronouns}
+                    onChange={(e) => onPronounsChange(e.target.value)}
+                    onFocus={() => setFocusedField('pronouns')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={40}
+                    className="h-10"
+                  />
+                  {focusedField === 'pronouns' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {40 - pronouns.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2 sm:col-span-2">
                 <Label htmlFor="prof-languages" className="text-xs text-muted-foreground">{t('settings.profile.languages')}</Label>
-                <Input
-                  id="prof-languages"
-                  value={languages}
-                  onChange={(e) => onLanguagesChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-languages"
+                    value={languages}
+                    onChange={(e) => onLanguagesChange(e.target.value)}
+                    onFocus={() => setFocusedField('languages')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={120}
+                    className="h-10"
+                  />
+                  {focusedField === 'languages' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {120 - languages.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2 sm:col-span-2">
                 <Label htmlFor="prof-focus" className="text-xs text-muted-foreground">{t('settings.profile.focusAreas')}</Label>
@@ -356,35 +424,65 @@ export function ProfessionalDetailsModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <section className="space-y-2">
                 <Label htmlFor="prof-newsletter-name" className="text-xs text-muted-foreground">{t('settings.profile.newsletterName')}</Label>
-                <Input
-                  id="prof-newsletter-name"
-                  value={newsletterName}
-                  onChange={(e) => onNewsletterNameChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-newsletter-name"
+                    value={newsletterName}
+                    onChange={(e) => onNewsletterNameChange(e.target.value)}
+                    onFocus={() => setFocusedField('newsletterName')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={80}
+                    className="h-10"
+                  />
+                  {focusedField === 'newsletterName' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {80 - newsletterName.length}
+                    </span>
+                  )}
+                </div>
               </section>
               <section className="space-y-2">
                 <Label htmlFor="prof-newsletter-url" className="text-xs text-muted-foreground">{t('settings.profile.newsletterUrl')}</Label>
-                <Input
-                  id="prof-newsletter-url"
-                  value={newsletterUrl}
-                  onChange={(e) => onNewsletterUrlChange(e.target.value)}
-                  placeholder=""
-                  className="h-10"
-                />
+                <div className="relative">
+                  <Input
+                    id="prof-newsletter-url"
+                    value={newsletterUrl}
+                    onChange={(e) => onNewsletterUrlChange(e.target.value)}
+                    onFocus={() => setFocusedField('newsletterUrl')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder=""
+                    maxLength={512}
+                    className="h-10"
+                  />
+                  {focusedField === 'newsletterUrl' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {512 - newsletterUrl.length}
+                    </span>
+                  )}
+                </div>
               </section>
             </div>
 
             <section className="space-y-2">
               <Label htmlFor="prof-office-hours" className="text-xs text-muted-foreground">{t('settings.profile.officeHours')}</Label>
-              <Input
-                id="prof-office-hours"
-                value={officeHours}
-                onChange={(e) => onOfficeHoursChange(e.target.value)}
-                placeholder=""
-                className="h-10"
-              />
+              <div className="relative">
+                <Input
+                  id="prof-office-hours"
+                  value={officeHours}
+                  onChange={(e) => onOfficeHoursChange(e.target.value)}
+                  onFocus={() => setFocusedField('officeHours')}
+                  onBlur={() => setFocusedField(null)}
+                  placeholder=""
+                  maxLength={200}
+                  className="h-10"
+                />
+                {focusedField === 'officeHours' && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                    {200 - officeHours.length}
+                  </span>
+                )}
+              </div>
             </section>
 
             <section className="space-y-2">
@@ -461,13 +559,13 @@ export function ProfessionalDetailsModal({
 
   return isMobile ? (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[92vh] p-0 gap-0">
+      <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
         {content}
       </SheetContent>
     </Sheet>
   ) : (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
+      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
         {content}
       </DialogContent>
     </Dialog>

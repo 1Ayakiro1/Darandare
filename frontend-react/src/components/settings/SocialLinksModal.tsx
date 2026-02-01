@@ -189,8 +189,16 @@ export function SocialLinksModal({
   const content = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
       {/* Header */}
-      <div className="px-6 pt-6 pb-4 border-b shrink-0">
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.contactAndSocial')}</h2>
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
       {/* Content */}
@@ -252,9 +260,17 @@ export function SocialLinksModal({
                     id="social-email"
                     value={contactEmail}
                     onChange={(e) => onContactEmailChange(e.target.value)}
+                    onFocus={() => setFocusedField('contactEmail')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder=""
+                    maxLength={254}
                     className="pl-9 h-10"
                   />
+                  {focusedField === 'contactEmail' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {254 - contactEmail.length}
+                    </span>
+                  )}
                 </div>
               </section>
               <section className="space-y-2">
@@ -265,9 +281,17 @@ export function SocialLinksModal({
                     id="social-website"
                     value={website}
                     onChange={(e) => onWebsiteChange(e.target.value)}
+                    onFocus={() => setFocusedField('website')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder=""
+                    maxLength={512}
                     className="pl-9 h-10"
                   />
+                  {focusedField === 'website' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {512 - website.length}
+                    </span>
+                  )}
                 </div>
               </section>
               <section className="space-y-2 sm:col-span-2">
@@ -278,9 +302,17 @@ export function SocialLinksModal({
                     id="social-location"
                     value={location}
                     onChange={(e) => onLocationChange(e.target.value)}
+                    onFocus={() => setFocusedField('location')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder=""
+                    maxLength={120}
                     className="pl-9 h-10"
                   />
+                  {focusedField === 'location' && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                      {120 - location.length}
+                    </span>
+                  )}
                 </div>
               </section>
             </div>
@@ -311,9 +343,17 @@ export function SocialLinksModal({
                         <Input
                           value={social.value}
                           onChange={(e) => handleSocialChange(index, e.target.value)}
+                          onFocus={() => setFocusedField(`social-${index}`)}
+                          onBlur={() => setFocusedField(null)}
                           placeholder={getPlatformPlaceholder(social.platform)}
+                          maxLength={120}
                           className="pl-9 h-10"
                         />
+                        {focusedField === `social-${index}` && (
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                            {120 - social.value.length}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <Button
@@ -332,14 +372,12 @@ export function SocialLinksModal({
 
             {/* Добавить соцсеть */}
             {availableToAdd.length > 0 && (
-              <Select onValueChange={(value) => handleAddSocial(value as SocialPlatform)}>
-                <SelectTrigger className="h-10">
-                  <SelectValue placeholder={
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Plus className="h-4 w-4" />
-                      <span>{selectedSocials.length === 0 ? t('settings.profile.socialProfiles') : t('settings.profile.addSocial')}</span>
-                    </div>
-                  } />
+              <Select value="" onValueChange={(value) => handleAddSocial(value as SocialPlatform)}>
+                <SelectTrigger className="h-10 gap-2 text-left">
+                  <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="flex-1 min-w-0">
+                    <SelectValue placeholder={t('settings.profile.addSocial')} />
+                  </span>
                 </SelectTrigger>
                 <SelectContent>
                   {availableToAdd.map((platform) => (
@@ -377,13 +415,13 @@ export function SocialLinksModal({
 
   return isMobile ? (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[92vh] p-0 gap-0">
+      <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
         {content}
       </SheetContent>
     </Sheet>
   ) : (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
+      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
         {content}
       </DialogContent>
     </Dialog>

@@ -60,7 +60,6 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/components/ui/use-toast'
 import { RateLimitError } from '@/lib/errors'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -167,6 +166,36 @@ const STRIPE_CLASSNAMES = [
   'bg-border/40',
   'bg-border/30',
 ]
+
+function ArticlePageHeader({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+      <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+            aria-label={t('common.back')}
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t('common.back')}</span>
+          </Button>
+          <Separator orientation="vertical" className="h-5 hidden sm:block" />
+          <span className="text-base font-semibold truncate text-foreground">
+            {t('article.pageTitle')}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle />
+          <AccountSheet />
+        </div>
+      </div>
+    </header>
+  )
+}
 
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
@@ -2118,8 +2147,11 @@ export default function ArticlePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="min-h-screen bg-background">
+        <ArticlePageHeader onBack={() => navigate(-1)} />
+        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </main>
       </div>
     )
   }
@@ -2131,49 +2163,59 @@ export default function ArticlePage() {
     // const _isServerError = (error as any)?.response?.status >= 500 // Unused, but may be needed in future
 
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="max-w-md">
-          <CardContent className="pt-6 text-center space-y-4">
-            <h2 className="text-2xl font-bold">
-              {isNotFound 
-                ? t('article.notFound')
-                : isRateLimit
-                ? t('article.rateLimit') || 'Rate Limit Exceeded'
-                : t('article.error') || 'Error'}
-            </h2>
-            <p className="text-muted-foreground">
-              {isNotFound
-                ? t('article.notFoundDescription')
-                : isRateLimit
-                ? t('article.rateLimitDescription') || 'Too many requests. Please try again later.'
-                : t('article.errorDescription') || 'An error occurred while loading the article.'}
-            </p>
-            <div className="flex gap-2 justify-center">
-              {!isNotFound && (
-                <Button 
-                  variant="outline"
-                  onClick={() => {
-                    queryClient.invalidateQueries({ queryKey: ['article', id, user?.id] })
-                  }}
-                >
-                  {t('article.retry') || 'Retry'}
+      <div className="min-h-screen bg-background">
+        <ArticlePageHeader onBack={() => navigate('/forum')} />
+        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+          <Card className={cn(
+            'border-dashed',
+            isNotFound ? '' : 'border-destructive/50'
+          )}>
+            <CardContent className="flex flex-col items-center justify-center py-12 sm:py-12 text-center px-4">
+              <h2 className="text-lg sm:text-lg font-medium text-foreground">
+                {isNotFound
+                  ? t('article.notFound')
+                  : isRateLimit
+                  ? t('article.rateLimit') || 'Rate Limit Exceeded'
+                  : t('article.error') || 'Error'}
+              </h2>
+              <p className="mt-2 text-sm sm:text-sm text-muted-foreground">
+                {isNotFound
+                  ? t('article.notFoundDescription')
+                  : isRateLimit
+                  ? t('article.rateLimitDescription') || 'Too many requests. Please try again later.'
+                  : t('article.errorDescription') || 'An error occurred while loading the article.'}
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center mt-4">
+                {!isNotFound && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      queryClient.invalidateQueries({ queryKey: ['article', id, user?.id] })
+                    }}
+                    className="h-10 sm:h-10 text-sm sm:text-sm"
+                  >
+                    {t('article.retry') || 'Retry'}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => navigate('/forum')} className="h-10 sm:h-10 text-sm sm:text-sm">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  {t('article.backToHome')}
                 </Button>
-              )}
-            <Button onClick={() => navigate('/')}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {t('article.backToHome')}
-            </Button>
-            </div>
-          </CardContent>
-        </Card>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
       </div>
     )
   }
 
   if (!article) {
-  return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    return (
+      <div className="min-h-screen bg-background">
+        <ArticlePageHeader onBack={() => navigate(-1)} />
+        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </main>
       </div>
     )
   }
@@ -2187,41 +2229,10 @@ export default function ArticlePage() {
   return (
     <TooltipProvider delayDuration={150}>
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        {/* Reading Progress Bar */}
-        {showProgress && (
-          <div 
-            className={cn(
-              "absolute bottom-0 left-0 right-0 h-[1px] transition-opacity duration-300 ease-in-out",
-              smoothedProgress > 0 && smoothedProgress < 100 ? "opacity-30" : "opacity-0"
-            )}
-          >
-            <Progress 
-              value={smoothedProgress} 
-              className="h-[1px] rounded-none transition-all duration-150 ease-out" 
-            />
-          </div>
-        )}
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="hidden xs:inline">{t('common.back')}</span>
-          </Button>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <ThemeToggle />
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
+      <ArticlePageHeader onBack={() => navigate(-1)} />
 
-      <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
-        <article className="w-full">
+      <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
           {previewSrc && (
             <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/40 bg-muted/10">
@@ -2389,23 +2400,12 @@ export default function ArticlePage() {
                       {article.difficulty && (
                         <>
                           <span className="text-muted-foreground/60 hidden sm:inline">•</span>
-                          <Badge variant="outline" className="rounded-md font-normal capitalize text-xs px-2.5 py-0.5 border-foreground/20">
+                          <Badge variant="secondary" className="rounded-[var(--radius-sm)] font-normal capitalize text-xs px-2.5 py-0.5 text-muted-foreground/70">
                             {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                           </Badge>
                         </>
                       )}
                     </div>
-
-                    {/* Tags */}
-                    {article.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3">
-                        {article.tags.map((tag) => (
-                          <Badge key={tag} variant="secondary" className="bg-primary/15 text-primary text-[10px] sm:text-xs px-2 py-0.5 backdrop-blur-sm break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}>
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -2685,23 +2685,12 @@ export default function ArticlePage() {
                 {article.difficulty && (
                   <>
                     <span className="text-border hidden sm:inline">•</span>
-                    <Badge variant="outline" className="rounded-md font-normal capitalize text-[10px] sm:text-xs px-1.5 py-0.5">
+                    <Badge variant="secondary" className="rounded-[var(--radius-sm)] font-normal capitalize text-[10px] sm:text-xs px-2.5 py-0.5 text-muted-foreground/70">
                       {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                     </Badge>
                   </>
                 )}
               </div>
-
-              {/* Tags */}
-              {article.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {article.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2 py-0.5 break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}>
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
           )}
 
@@ -2897,6 +2886,25 @@ export default function ArticlePage() {
             })()}
           </div>
 
+          {/* Tags — below article content */}
+          {article.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              <span className="text-xs sm:text-sm text-muted-foreground font-medium w-full sm:w-auto">
+                {t('article.tagsLabel')}
+              </span>
+              {article.tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 break-words overflow-wrap-anywhere"
+                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+                >
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+          )}
+
           <Separator className="my-8" />
 
           {/* Comments Section */}
@@ -3057,7 +3065,7 @@ export default function ArticlePage() {
             </div>
           </div>
         </article>
-      </div>
+      </main>
 
       <Dialog
         open={isInfoOpen && !!infoComment}

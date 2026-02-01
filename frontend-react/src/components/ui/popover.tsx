@@ -261,7 +261,8 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
         position: 'fixed',
         top: adjustedPosition?.top ?? 0,
         left: adjustedPosition?.left ?? 0,
-        zIndex: 50,
+        zIndex: 9999,
+        pointerEvents: 'auto',
         visibility: adjustedPosition ? 'visible' : 'hidden',
         ...style,
       }}

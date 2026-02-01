@@ -11,30 +11,22 @@
 import { useCallback, useEffect, useState, useMemo } from 'react'
 import {
   BarChart3,
-  Calendar,
+  Calendar as CalendarIcon,
   Filter,
   Globe,
-  Layers,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  Tag,
-  TrendingUp,
   User,
   X,
-  Check,
-  Clock,
-  Flame,
-  ArrowUpDown,
+  Tag,
 } from 'lucide-react'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Calendar } from '@/components/ui/calendar'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 
@@ -90,7 +82,7 @@ function DifficultyChip({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200',
+        'inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius)] text-sm font-medium transition-all duration-200',
         'border focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
           ? 'bg-primary text-primary-foreground border-primary shadow-sm'
@@ -117,7 +109,7 @@ function SortChip({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200',
+        'inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius)] text-sm font-medium transition-all duration-200',
         'border focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
           ? 'bg-primary text-primary-foreground border-primary shadow-sm'
@@ -233,6 +225,7 @@ export function FiltersDrawer({
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
       resetLocalState()
+      setAccordionOpen(undefined)
     }
     onOpenChange(nextOpen)
   }
@@ -295,12 +288,50 @@ export function FiltersDrawer({
     { label: t('home.filtersDrawer.mostPopular'), value: 'popular' as const },
   ]
 
+  const [accordionOpen, setAccordionOpen] = useState<string | undefined>(undefined)
+
+  // Helper to format date for display
+  const formatDateDisplay = (dateStr: string) => {
+    if (!dateStr) return null
+    return new Date(dateStr).toLocaleDateString()
+  }
+
+  // Helper to handle date selection
+  const handleDateSelect = (date: Date | undefined, setter: (val: string) => void) => {
+    if (date) {
+      // Adjust to local timezone to avoid off-by-one errors when converting to string
+      const offset = date.getTimezoneOffset()
+      const adjustedDate = new Date(date.getTime() - (offset * 60 * 1000))
+      setter(adjustedDate.toISOString().split('T')[0])
+    } else {
+      setter('')
+    }
+  }
+
   const content = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full max-h-full overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
+          <h2 className="text-lg font-semibold truncate">
+            {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={() => handleClose(false)}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          style={{ minWidth: 32, minHeight: 32 }}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
       {/* Content */}
-      <div className="flex-1 overflow-y-auto space-y-6 pb-4">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-6 min-h-0">
           
-          {/* Сложность - всегда видна */}
+          {/* Сложность */}
           <FilterSection title={t('home.filtersDrawer.difficulty')}>
             <div className="flex flex-wrap gap-2">
               {difficultyOptions.map((option) => (
@@ -309,7 +340,6 @@ export function FiltersDrawer({
                   label={option.label}
                   selected={localDifficulty === option.value}
                   onClick={() => {
-                    // Toggle: если кликнули на выбранную - сбрасываем в 'all'
                     setLocalDifficulty(localDifficulty === option.value ? 'all' : option.value)
                   }}
                 />
@@ -317,7 +347,7 @@ export function FiltersDrawer({
             </div>
           </FilterSection>
 
-          {/* Сортировка - всегда видна */}
+          {/* Сортировка */}
           <FilterSection title={t('home.filtersDrawer.sortBy')}>
             <div className="flex flex-wrap gap-2">
               {sortOptions.map((option) => (
@@ -331,11 +361,11 @@ export function FiltersDrawer({
             </div>
           </FilterSection>
 
-          {/* Расширенные фильтры в аккордеоне */}
-          <Accordion type="multiple" className="space-y-2">
+          {/* Расширенные фильтры */}
+          <Accordion type="single" value={accordionOpen} onValueChange={setAccordionOpen} collapsible className="space-y-3">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border rounded-xl px-4 overflow-visible isolate">
+            <AccordionItem value="category-language" className="border rounded-lg px-4 bg-card">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -347,12 +377,12 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-3 pb-4 overflow-visible">
-                <div className="space-y-4">
+              <AccordionContent>
+                <div className="space-y-4 pt-2">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.category')}</Label>
                     <Select value={localCategory} onValueChange={setLocalCategory}>
-                      <SelectTrigger className="h-10">
+                      <SelectTrigger className="h-10 bg-background border-input">
                         <SelectValue placeholder={t('home.filtersDrawer.category')} />
                       </SelectTrigger>
                       <SelectContent>
@@ -367,7 +397,7 @@ export function FiltersDrawer({
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.language')}</Label>
                     <Select value={localLanguage} onValueChange={setLocalLanguage}>
-                      <SelectTrigger className="h-10">
+                      <SelectTrigger className="h-10 bg-background border-input">
                         <SelectValue placeholder={t('home.filtersDrawer.language')} />
                       </SelectTrigger>
                       <SelectContent>
@@ -384,7 +414,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border rounded-xl px-4 overflow-visible isolate">
+            <AccordionItem value="author" className="border rounded-lg px-4 bg-card">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -394,56 +424,86 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-3 pb-4 overflow-visible">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <AccordionContent>
+                <div className="space-y-1.5 pt-2">
+                  <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.author')}</Label>
                   <Input
                     value={localAuthor}
                     onChange={(e) => setLocalAuthor(e.target.value)}
                     placeholder={t('home.filtersDrawer.authorPlaceholder')}
-                    className="h-10 pl-10"
+                    className="h-10"
                   />
                 </div>
               </AccordionContent>
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border rounded-xl px-4 overflow-visible isolate">
+            <AccordionItem value="date" className="border rounded-lg px-4 bg-card">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-muted-foreground" />
+                  <CalendarIcon className="w-4 h-4 text-muted-foreground" />
                   <span className="text-sm font-medium">{t('home.filtersDrawer.publishedDate')}</span>
                   {(localPublishedFrom || localPublishedTo) && (
                     <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">1</Badge>
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-3 pb-4 overflow-visible">
-                <div className="grid grid-cols-2 gap-3">
+              <AccordionContent>
+                <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.from')}</Label>
-                    <Input
-                      type="date"
-                      value={localPublishedFrom}
-                      onChange={(e) => setLocalPublishedFrom(e.target.value)}
-                      className="h-10"
-                    />
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "w-full h-10 justify-start text-left font-normal px-3",
+                            !localPublishedFrom && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {localPublishedFrom ? formatDateDisplay(localPublishedFrom) : <span>Pick a date</span>}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={localPublishedFrom ? new Date(localPublishedFrom) : undefined}
+                          onSelect={(date) => handleDateSelect(date, setLocalPublishedFrom)}
+                        />
+                      </PopoverContent>
+                    </Popover>
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.to')}</Label>
-                    <Input
-                      type="date"
-                      value={localPublishedTo}
-                      onChange={(e) => setLocalPublishedTo(e.target.value)}
-                      className="h-10"
-                    />
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "w-full h-10 justify-start text-left font-normal px-3",
+                            !localPublishedTo && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {localPublishedTo ? formatDateDisplay(localPublishedTo) : <span>Pick a date</span>}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={localPublishedTo ? new Date(localPublishedTo) : undefined}
+                          onSelect={(date) => handleDateSelect(date, setLocalPublishedTo)}
+                        />
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border rounded-xl px-4 overflow-visible isolate">
+            <AccordionItem value="metrics" className="border rounded-lg px-4 bg-card">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -455,8 +515,8 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-3 pb-4 overflow-visible">
-                <div className="space-y-4">
+              <AccordionContent>
+                <div className="space-y-4 pt-2">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.minReadMinutes')}</Label>
                     <Input
@@ -519,7 +579,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border rounded-xl px-4 overflow-visible isolate">
+            <AccordionItem value="tags" className="border rounded-lg px-4 bg-card">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />
@@ -529,25 +589,28 @@ export function FiltersDrawer({
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-3 pb-4 overflow-visible">
-                <div className="space-y-4">
+              <AccordionContent>
+                <div className="space-y-4 pt-2">
                   {/* Ввод тега */}
-                  <div className="flex gap-2">
-                    <Input
-                      value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault()
-                          handleAddTag()
-                        }
-                      }}
-                      placeholder={t('home.filtersDrawer.addCustomTag')}
-                      className="h-10 flex-1"
-                    />
-                    <Button variant="outline" onClick={handleAddTag} className="h-10 px-4">
-                      {t('home.filtersDrawer.add')}
-                    </Button>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.tags')}</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        value={tagInput}
+                        onChange={(e) => setTagInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            handleAddTag()
+                          }
+                        }}
+                        placeholder={t('home.filtersDrawer.addCustomTag')}
+                        className="h-10 flex-1"
+                      />
+                      <Button variant="outline" onClick={handleAddTag} className="h-10 px-4">
+                        {t('home.filtersDrawer.add')}
+                      </Button>
+                    </div>
                   </div>
 
                   {/* Выбранные теги */}
@@ -556,8 +619,8 @@ export function FiltersDrawer({
                       {localTags.map((tag) => (
                         <Badge
                           key={tag}
-                          variant="default"
-                          className="cursor-pointer pr-1.5 gap-1"
+                          variant="secondary"
+                          className="cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 pr-1.5 gap-1 transition-colors"
                           onClick={() => handleRemoveTag(tag)}
                         >
                           {tag}
@@ -571,21 +634,29 @@ export function FiltersDrawer({
                   {allTags.length > 0 && (
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.quickPick')}</Label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {allTags.slice(0, 12).map((tag) => (
-                          <Badge
-                            key={tag}
-                            variant={localTags.includes(tag) ? 'default' : 'outline'}
-                            className="cursor-pointer text-xs"
-                            onClick={() =>
-                              setLocalTags((prev) =>
-                                prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-                              )
-                            }
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
+                      <div className="flex flex-wrap gap-2">
+                        {allTags.slice(0, 12).map((tag) => {
+                          const isSelected = localTags.includes(tag)
+                          return (
+                            <Badge
+                              key={tag}
+                              variant="secondary"
+                              className={cn(
+                                'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                                isSelected
+                                  ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                                  : 'bg-primary/10 text-primary hover:bg-primary/15'
+                              )}
+                              onClick={() =>
+                                setLocalTags((prev) =>
+                                  prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                                )
+                              }
+                            >
+                              {tag}
+                            </Badge>
+                          )
+                        })}
                       </div>
                     </div>
                   )}
@@ -596,27 +667,20 @@ export function FiltersDrawer({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center gap-3 pt-4 border-t mt-auto shrink-0">
+      <div className="flex gap-2 px-6 py-4 border-t shrink-0">
         <Button 
-          variant="outline" 
-          className="flex-1 h-11 gap-2" 
+          variant="ghost" 
+          className="flex-1" 
           onClick={handleClearAll}
           disabled={activeFiltersCount === 0}
         >
-          <RotateCcw className="w-4 h-4" />
           {t('home.filtersDrawer.resetFilters')}
         </Button>
         <Button 
-          className="flex-1 h-11 gap-2" 
+          className="flex-1" 
           onClick={handleApply}
         >
-          <Check className="w-4 h-4" />
           {t('home.filtersDrawer.applyFilters')}
-          {activeFiltersCount > 0 && (
-            <Badge variant="secondary" className="ml-1 h-5 px-1.5 bg-primary-foreground/20 text-primary-foreground">
-              {activeFiltersCount}
-            </Badge>
-          )}
         </Button>
       </div>
     </div>
@@ -627,25 +691,7 @@ export function FiltersDrawer({
     return (
       <Sheet open={open} onOpenChange={handleClose}>
         <SheetContent side="bottom" className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton>
-          <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
-              <h2 className="text-lg font-semibold truncate">
-                {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleClose(false)}
-              className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
-              style={{ minWidth: 32, minHeight: 32 }}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-hidden px-5 pt-4 pb-4">
-            {content}
-          </div>
+          {content}
         </SheetContent>
       </Sheet>
     )
@@ -658,25 +704,7 @@ export function FiltersDrawer({
         className="w-full sm:max-w-md flex flex-col p-0 gap-0"
         hideCloseButton
       >
-        <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
-            <h2 className="text-lg font-semibold truncate">
-              {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleClose(false)}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
-            style={{ minWidth: 32, minHeight: 32 }}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-hidden px-5 pt-4 pb-4">
-          {content}
-        </div>
+        {content}
       </SheetContent>
     </Sheet>
   )

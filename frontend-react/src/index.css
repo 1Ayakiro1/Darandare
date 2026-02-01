@@ -31,11 +31,21 @@
     --radius-xs: min(var(--radius), 0.375rem); /* Max 6px for very small elements */
     --radius-sm: min(var(--radius), 0.5rem); /* Max 8px for small elements */
     --radius-md: min(var(--radius), 0.75rem); /* Max 12px for medium elements */
-    --radius-lg: var(--radius); /* Full radius for large elements */
+    --radius-lg: var(--radius); /* Full radius for large elements */ --sidebar-background: 0 0% 98%; --sidebar-foreground: 240 5.3% 26.1%; --sidebar-primary: 240 5.9% 10%; --sidebar-primary-foreground: 0 0% 98%; --sidebar-accent: 240 4.8% 95.9%; --sidebar-accent-foreground: 240 5.9% 10%; --sidebar-border: 220 13% 91%; --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   /* .dark rules removed - all theme values are now managed by JavaScript in themeStore.ts */
   /* This prevents CSS from overriding JavaScript-set CSS variables */
+  .dark {
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
 }
 
 @layer base {
@@ -206,6 +216,26 @@
 
   .animate-pulse-slow {
     animation: pulse-slow 8s ease-in-out infinite;
+  }
+
+  /* Gentle float animation for demo card */
+  @keyframes float-gentle {
+    0%, 100% {
+      transform: translate(0, 0) rotate(1deg);
+    }
+    25% {
+      transform: translate(8px, -8px) rotate(1.5deg);
+    }
+    50% {
+      transform: translate(-5px, 5px) rotate(0.5deg);
+    }
+    75% {
+      transform: translate(5px, 8px) rotate(1.2deg);
+    }
+  }
+
+  .animate-float-gentle {
+    animation: float-gentle 25s ease-in-out infinite;
   }
 
   @keyframes point-to-checkbox {
@@ -1331,6 +1361,15 @@
 
   .animate-bounce-in {
     animation: bounce-in 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 

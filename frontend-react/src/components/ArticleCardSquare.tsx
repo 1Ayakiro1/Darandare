@@ -106,7 +106,7 @@ export function ArticleCardSquare({
               <Badge
                 key={tag}
                 variant="secondary"
-                className="rounded-md text-xs bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
+                className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
                 style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -117,7 +117,7 @@ export function ArticleCardSquare({
               </Badge>
             ))}
             {article.tags.length > 2 && (
-              <Badge variant="outline" className="rounded-md text-xs font-normal">
+              <Badge variant="outline" className="rounded-[var(--radius-sm)] text-xs font-normal">
                 +{article.tags.length - 2}
               </Badge>
             )}

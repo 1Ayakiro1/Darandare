@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { Camera, Trash2, X, ImagePlus, Loader2, Check, Link as LinkIcon } from 'lucide-react'
 import Cropper, { type Area } from 'react-easy-crop'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
@@ -78,16 +79,26 @@ export function EditProfileModal({
   const [showCoverUrlInput, setShowCoverUrlInput] = useState(false)
   const [avatarUrlInput, setAvatarUrlInput] = useState('')
   const [coverUrlInput, setCoverUrlInput] = useState('')
+  
+  // Store original URL/filename for display
+  const [coverSourceUrl, setCoverSourceUrl] = useState<string>('')
+  const [avatarSourceUrl, setAvatarSourceUrl] = useState<string>('')
+
+  // Accordion state (как в Contact & Social и Professional Profile)
+  const [openAccordion, setOpenAccordion] = useState<string>('images')
 
   // Focus states
   const [isBioFocused, setIsBioFocused] = useState(false)
   const [isNicknameFocused, setIsNicknameFocused] = useState(false)
   const [isTagFocused, setIsTagFocused] = useState(false)
+  const [isCoverUrlInputFocused, setIsCoverUrlInputFocused] = useState(false)
+  const [isAvatarUrlInputFocused, setIsAvatarUrlInputFocused] = useState(false)
 
   const bioLength = bio?.length ?? 0
   const bioRemaining = BIO_LIMIT - bioLength
   const NICKNAME_LIMIT = 60
   const TAG_LIMIT = 24
+  const URL_LIMIT = 500
 
   const getAvatarColor = (nick: string) => {
     const colors = [
@@ -143,6 +154,7 @@ export function EditProfileModal({
     }
 
     const url = URL.createObjectURL(file)
+    setAvatarSourceUrl(file.name) // Сохраняем имя файла для отображения
     setAvatarCropSource(url)
     setAvatarCrop({ x: 0, y: 0 })
     setAvatarZoom(1)
@@ -168,6 +180,7 @@ export function EditProfileModal({
     }
 
     const url = URL.createObjectURL(file)
+    setCoverSourceUrl(file.name) // Сохраняем имя файла для отображения
     setCoverCropSource(url)
     setCoverCrop({ x: 0, y: 0 })
     setCoverZoom(1)
@@ -222,8 +235,10 @@ export function EditProfileModal({
 
   const handleAvatarUrlSubmit = () => {
     if (avatarUrlInput.trim() && onAvatarUrlChange) {
-      setLocalAvatarPreview(avatarUrlInput.trim())
-      onAvatarUrlChange(avatarUrlInput.trim())
+      const url = avatarUrlInput.trim()
+      setLocalAvatarPreview(url)
+      setAvatarSourceUrl(url) // Сохраняем URL для отображения
+      onAvatarUrlChange(url)
       setAvatarUrlInput('')
       setShowAvatarUrlInput(false)
     }
@@ -231,8 +246,10 @@ export function EditProfileModal({
 
   const handleCoverUrlSubmit = () => {
     if (coverUrlInput.trim() && onCoverUrlChange) {
-      setLocalCoverPreview(coverUrlInput.trim())
-      onCoverUrlChange(coverUrlInput.trim())
+      const url = coverUrlInput.trim()
+      setLocalCoverPreview(url)
+      setCoverSourceUrl(url) // Сохраняем URL для отображения
+      onCoverUrlChange(url)
       setCoverUrlInput('')
       setShowCoverUrlInput(false)
     }
@@ -240,235 +257,268 @@ export function EditProfileModal({
 
   const content = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
-      {/* Header */}
-      <div className="px-6 pt-6 pb-4 border-b shrink-0">
+      {/* Header — как в Themes Gallery с кнопкой закрытия */}
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.editProfile')}</h2>
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
-      {/* Content */}
+      {/* Content — тот же стиль, что в Contact & Social и Professional Profile */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4 min-h-0">
-        {/* Images Section - Combined */}
-        <section className="space-y-3">
-          <Label className="text-sm font-semibold">{t('settings.profile.cover')} & {t('settings.profile.avatar')}</Label>
-          
-          {/* Cover */}
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground">{t('settings.profile.cover')}</div>
-            <div className="overflow-hidden rounded-lg border bg-muted/20">
-              <div className="aspect-[4/1] w-full min-h-[80px]">
-                {localCoverPreview || coverPreview ? (
-                  <img
-                    src={localCoverPreview || coverPreview || ''}
-                    alt="Cover"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
-                    <ImagePlus className="h-6 w-6" />
+        <Accordion type="single" value={openAccordion} onValueChange={setOpenAccordion} collapsible>
+          {/* Секция 1: Обложка и аватар (открыта по умолчанию) */}
+          <AccordionItem value="images">
+            <AccordionTrigger>
+              <Label className="text-sm font-semibold">{t('settings.profile.cover')} & {t('settings.profile.avatar')}</Label>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-5">
+                {/* Cover — более крупный превью, чёткие контролы */}
+                <section className="space-y-2">
+                  <Label className="text-xs text-muted-foreground font-medium ml-1">{t('settings.profile.cover')} <span className="text-muted-foreground/60">(max 2MB)</span></Label>
+                  <div className="space-y-2">
+                    <div className="group relative overflow-hidden rounded-[var(--radius-md)] border border-border bg-muted/20 transition-colors hover:bg-muted/30">
+                      <div className="aspect-[4/1] w-full min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
+                        {localCoverPreview || coverPreview ? (
+                          <img src={localCoverPreview || coverPreview || ''} alt="Cover" className="h-full w-full object-cover" />
+                        ) : (
+                          <ImagePlus className="h-6 w-6 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground/60" />
+                        )}
+                      </div>
+                    </div>
+                    {/* Контролы: при картинке — URL/имя файла + удалить; иначе — загрузка/ссылка */}
+                    {(localCoverPreview || coverPreview) ? (
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[var(--radius-sm)] border border-input bg-background h-10 px-3">
+                          <LinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+                          <span className="text-sm text-foreground truncate min-w-0 flex-1">
+                            {coverSourceUrl || (localCoverPreview || coverPreview || '')}
+                          </span>
+                        </div>
+                        <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setLocalCoverPreview(null); onCoverChange(null, true); setShowCoverUrlInput(false); setCoverUrlInput(''); setCoverSourceUrl(''); }}>
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : showCoverUrlInput ? (
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="relative flex-1 min-w-0">
+                          <Input
+                            value={coverUrlInput}
+                            onChange={(e) => setCoverUrlInput(e.target.value)}
+                            placeholder={t('settings.profile.pasteUrl')}
+                            onFocus={() => setIsCoverUrlInputFocused(true)}
+                            onBlur={() => setIsCoverUrlInputFocused(false)}
+                            maxLength={URL_LIMIT}
+                            className={cn("h-10 text-sm flex-1 min-w-0", isCoverUrlInputFocused ? "pr-12" : "pr-3")}
+                            onKeyDown={(e) => e.key === 'Enter' && handleCoverUrlSubmit()}
+                            autoFocus
+                          />
+                          {isCoverUrlInputFocused && (
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                              {URL_LIMIT - coverUrlInput.length}
+                            </span>
+                          )}
+                        </div>
+                        <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleCoverUrlSubmit} disabled={!coverUrlInput.trim()}>
+                          <Check className="h-4 w-4" />
+                          <span className="hidden sm:inline">{t('common.apply')}</span>
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowCoverUrlInput(false); setCoverUrlInput(''); }}>
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => coverInputRef.current?.click()}>
+                          <Camera className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadCover')}</span>
+                        </Button>
+                        <Button variant="outline" className="h-10 min-[460px]:gap-2 min-[460px]:px-4 px-0 w-10 min-[460px]:w-auto justify-center" onClick={() => setShowCoverUrlInput(true)}>
+                          <LinkIcon className="h-4 w-4 shrink-0" />
+                          <span className="hidden min-[460px]:inline truncate">{t('settings.profile.pasteUrl')}</span>
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-          
-          {showCoverUrlInput ? (
-            <div className="flex gap-2">
-              <Input
-                value={coverUrlInput}
-                onChange={(e) => setCoverUrlInput(e.target.value)}
-                placeholder=""
-                className="h-9 text-sm"
-                onKeyDown={(e) => e.key === 'Enter' && handleCoverUrlSubmit()}
-              />
-              <Button variant="outline" size="sm" className="h-9 shrink-0" onClick={handleCoverUrlSubmit}>
-                {t('common.apply')}
-              </Button>
-              <Button variant="ghost" size="sm" className="h-9 shrink-0" onClick={() => setShowCoverUrlInput(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-7 w-7"
-                onClick={() => coverInputRef.current?.click()}
-              >
-                <Camera className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-7 w-7"
-                onClick={() => setShowCoverUrlInput(true)}
-              >
-                <LinkIcon className="h-3.5 w-3.5" />
-              </Button>
-              {(localCoverPreview || coverPreview) && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                  onClick={() => {
-                    setLocalCoverPreview(null)
-                    onCoverChange(null, true)
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </div>
-          )}
-          </div>
-          
-          {/* Avatar */}
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground">{t('settings.profile.avatar')}</div>
-            <div className="flex items-center gap-3">
-              <div className={cn('relative h-14 w-14 shrink-0 overflow-hidden rounded-full border', !avatarPreview && !localAvatarPreview && colorClass)}>
-                {localAvatarPreview || avatarPreview ? (
-                  <img src={localAvatarPreview || avatarPreview || ''} alt="Avatar" className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
-                    {nickname.charAt(0).toUpperCase()}
+                </section>
+
+                {/* Avatar — более крупный круг, контролы справа (desktop) или снизу (mobile) */}
+                <section className="space-y-3">
+                  <Label className="text-xs text-muted-foreground font-medium">{t('settings.profile.avatar')} <span className="text-muted-foreground/60">(max 2MB)</span></Label>
+                  <div className="flex items-start gap-4">
+                    <div className={cn('relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-border', !avatarPreview && !localAvatarPreview && colorClass)}>
+                      {localAvatarPreview || avatarPreview ? (
+                        <img src={localAvatarPreview || avatarPreview || ''} alt="Avatar" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-white">
+                          {nickname.charAt(0).toUpperCase() || '?'}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      {(localAvatarPreview || avatarPreview) ? (
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[var(--radius-sm)] border border-input bg-background h-10 px-3">
+                            <LinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+                            <span className="text-sm text-foreground truncate min-w-0 flex-1">
+                              {avatarSourceUrl || (localAvatarPreview || avatarPreview || '')}
+                            </span>
+                          </div>
+                          <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setLocalAvatarPreview(null); onAvatarChange(null, true); setShowAvatarUrlInput(false); setAvatarUrlInput(''); setAvatarSourceUrl(''); }}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : showAvatarUrlInput ? (
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="relative flex-1 min-w-0">
+                            <Input
+                              value={avatarUrlInput}
+                              onChange={(e) => setAvatarUrlInput(e.target.value)}
+                              placeholder={t('settings.profile.pasteUrl')}
+                              onFocus={() => setIsAvatarUrlInputFocused(true)}
+                              onBlur={() => setIsAvatarUrlInputFocused(false)}
+                              maxLength={URL_LIMIT}
+                              className={cn("h-10 text-sm flex-1 min-w-0", isAvatarUrlInputFocused ? "pr-12" : "pr-3")}
+                              onKeyDown={(e) => e.key === 'Enter' && handleAvatarUrlSubmit()}
+                              autoFocus
+                            />
+                            {isAvatarUrlInputFocused && (
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                                {URL_LIMIT - avatarUrlInput.length}
+                              </span>
+                            )}
+                          </div>
+                          <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleAvatarUrlSubmit} disabled={!avatarUrlInput.trim()}>
+                            <Check className="h-4 w-4" />
+                            <span className="hidden sm:inline">{t('common.apply')}</span>
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowAvatarUrlInput(false); setAvatarUrlInput(''); }}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => avatarInputRef.current?.click()}>
+                            <Camera className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadAvatar')}</span>
+                          </Button>
+                          <Button variant="outline" className="h-10 min-[380px]:gap-2 min-[380px]:px-4 px-0 w-10 min-[380px]:w-auto justify-center" onClick={() => setShowAvatarUrlInput(true)}>
+                            <LinkIcon className="h-4 w-4 shrink-0" />
+                            <span className="hidden min-[380px]:inline truncate">{t('settings.profile.pasteUrl')}</span>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
+                </section>
               </div>
-              <div className="flex-1 min-w-0">
-              {showAvatarUrlInput ? (
-                <div className="flex gap-2">
-                  <Input
-                    value={avatarUrlInput}
-                    onChange={(e) => setAvatarUrlInput(e.target.value)}
+            </AccordionContent>
+          </AccordionItem>
+
+          <Separator />
+
+          {/* Секция 2: Никнейм и тег */}
+          <AccordionItem value="identity">
+            <AccordionTrigger>
+              <Label className="text-sm font-semibold">{t('settings.profile.nickname')} & {t('settings.profile.tag')}</Label>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-4">
+                <section className="space-y-2">
+                  <Label htmlFor="edit-nickname" className="text-xs text-muted-foreground">{t('settings.profile.nickname')}</Label>
+                  <div className="relative">
+                    <Input
+                      id="edit-nickname"
+                      value={nickname}
+                      onChange={(e) => onNicknameChange(e.target.value)}
+                      onFocus={() => setIsNicknameFocused(true)}
+                      onBlur={() => setIsNicknameFocused(false)}
+                      placeholder=""
+                      maxLength={NICKNAME_LIMIT}
+                      className={cn("h-10", isNicknameFocused ? "pr-12" : "pr-3")}
+                    />
+                    {isNicknameFocused && (
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                        {NICKNAME_LIMIT - nickname.length}
+                      </span>
+                    )}
+                  </div>
+                </section>
+                <section className="space-y-2">
+                  <Label htmlFor="edit-tag" className="text-xs text-muted-foreground">{t('settings.profile.tag')}</Label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground shrink-0">@</span>
+                    <div className="relative flex-1 min-w-0">
+                      <Input
+                        id="edit-tag"
+                        value={tag}
+                        onChange={(e) => onTagChange(e.target.value)}
+                        onFocus={() => setIsTagFocused(true)}
+                        onBlur={() => setIsTagFocused(false)}
+                        placeholder={t('settings.profile.tagHint')}
+                        maxLength={TAG_LIMIT}
+                        className={cn("h-10", isTagFocused ? "pr-12" : "pr-3")}
+                      />
+                      {isTagFocused && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                          {TAG_LIMIT - tag.length}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <Separator />
+
+          {/* Секция 3: Био */}
+          <AccordionItem value="bio">
+            <AccordionTrigger>
+              <Label className="text-sm font-semibold">{t('settings.profile.bio')}</Label>
+            </AccordionTrigger>
+            <AccordionContent>
+              <section className="space-y-2">
+                <Label htmlFor="edit-bio" className="text-xs text-muted-foreground">{t('settings.profile.bio')}</Label>
+                <div className="relative">
+                  <textarea
+                    id="edit-bio"
+                    value={bio}
+                    onChange={(e) => onBioChange(e.target.value)}
+                    onFocus={() => setIsBioFocused(true)}
+                    onBlur={() => setIsBioFocused(false)}
                     placeholder=""
-                    className="h-9 text-sm"
-                    onKeyDown={(e) => e.key === 'Enter' && handleAvatarUrlSubmit()}
+                    className={cn(
+                      "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all",
+                      bioRemaining < 0 ? "border-destructive" : "border-border",
+                      isBioFocused ? "pr-12 pb-8" : "pr-4 pb-3"
+                    )}
+                    maxLength={BIO_LIMIT + 10}
                   />
-                  <Button variant="outline" size="sm" className="h-9 shrink-0" onClick={handleAvatarUrlSubmit}>
-                    {t('common.apply')}
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-9 shrink-0" onClick={() => setShowAvatarUrlInput(false)}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => avatarInputRef.current?.click()}
-                  >
-                    <Camera className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => setShowAvatarUrlInput(true)}
-                  >
-                    <LinkIcon className="h-3.5 w-3.5" />
-                  </Button>
-                  {(localAvatarPreview || avatarPreview) && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      onClick={() => {
-                        setLocalAvatarPreview(null)
-                        onAvatarChange(null, true)
-                      }}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                  {isBioFocused && (
+                    <span className={cn(
+                      "absolute bottom-3 right-3 text-xs transition-colors animate-in fade-in duration-200",
+                      bioRemaining < 0 ? "text-destructive font-medium" : "text-muted-foreground"
+                    )}>
+                      {bioRemaining}
+                    </span>
                   )}
                 </div>
-              )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Separator />
-
-        {/* Nickname */}
-        <section className="space-y-2">
-          <Label htmlFor="edit-nickname" className="text-sm">{t('settings.profile.nickname')}</Label>
-          <div className="relative">
-            <Input
-              id="edit-nickname"
-              value={nickname}
-              onChange={(e) => onNicknameChange(e.target.value)}
-              onFocus={() => setIsNicknameFocused(true)}
-              onBlur={() => setIsNicknameFocused(false)}
-              placeholder=""
-              maxLength={NICKNAME_LIMIT}
-              className={cn("h-10 transition-all", isNicknameFocused ? "pr-12" : "pr-3")}
-            />
-            {isNicknameFocused && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                {NICKNAME_LIMIT - nickname.length}
-              </span>
-            )}
-          </div>
-        </section>
-
-        {/* Tag */}
-        <section className="space-y-2">
-          <Label htmlFor="edit-tag" className="text-sm">{t('settings.profile.tag')}</Label>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">@</span>
-            <div className="relative flex-1">
-              <Input
-                id="edit-tag"
-                value={tag}
-                onChange={(e) => onTagChange(e.target.value)}
-                onFocus={() => setIsTagFocused(true)}
-                onBlur={() => setIsTagFocused(false)}
-                placeholder={t('settings.profile.tagHint')}
-                maxLength={TAG_LIMIT}
-                className={cn("h-10 transition-all", isTagFocused ? "pr-12" : "pr-3")}
-              />
-              {isTagFocused && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                  {TAG_LIMIT - tag.length}
-                </span>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Bio */}
-        <section className="space-y-2">
-          <Label htmlFor="edit-bio" className="text-sm">{t('settings.profile.bio')}</Label>
-          <div className="relative">
-            <textarea
-              id="edit-bio"
-              value={bio}
-              onChange={(e) => onBioChange(e.target.value)}
-              onFocus={() => setIsBioFocused(true)}
-              onBlur={() => setIsBioFocused(false)}
-              placeholder=""
-              className={cn(
-                "min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all",
-                bioRemaining < 0 ? "border-destructive" : "border-border",
-                isBioFocused ? "pb-8" : "pb-3"
-              )}
-              maxLength={BIO_LIMIT + 10}
-            />
-            {isBioFocused && (
-              <span className={cn(
-                "absolute bottom-3 right-3 text-xs transition-colors animate-in fade-in duration-200",
-                bioRemaining < 0 ? "text-destructive font-medium" : "text-muted-foreground"
-              )}>
-                {bioRemaining}
-              </span>
-            )}
-          </div>
-        </section>
+              </section>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
 
-      {/* Footer */}
+      {/* Footer — такой же как в Contact & Social и Professional Profile */}
       <div className="flex gap-2 px-6 py-4 border-t shrink-0">
         <Button variant="ghost" onClick={() => onOpenChange(false)} className="flex-1">
           {t('common.cancel')}
@@ -506,7 +556,7 @@ export function EditProfileModal({
   return isMobile ? (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="h-[92vh] p-0 gap-0">
+        <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
           {content}
         </SheetContent>
       </Sheet>
@@ -606,7 +656,7 @@ export function EditProfileModal({
   ) : (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
+        <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
           {content}
         </DialogContent>
       </Dialog>

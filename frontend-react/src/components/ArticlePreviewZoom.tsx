@@ -20,7 +20,7 @@ export function ArticlePreviewZoom({ src, alt }: ArticlePreviewZoomProps) {
           e.stopPropagation()
           setOpen(true)
         }}
-        className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-md bg-black/40 text-white backdrop-blur-sm opacity-0 transition-opacity duration-200 group-hover:opacity-100 hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-transparent"
+        className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-black/40 text-white backdrop-blur-sm opacity-0 transition-opacity duration-200 group-hover:opacity-100 hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-transparent"
         aria-label={t('article.viewPreview')}
       >
         <ZoomIn className="h-4 w-4" aria-hidden />
