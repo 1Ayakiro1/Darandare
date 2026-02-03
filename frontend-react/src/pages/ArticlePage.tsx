@@ -2193,7 +2193,7 @@ export default function ArticlePage() {
     return (
       <div className="min-h-screen bg-background">
         <ArticlePageHeader onBack={() => navigate(-1)} />
-        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
+        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </main>
       </div>
@@ -2209,7 +2209,7 @@ export default function ArticlePage() {
     return (
       <div className="min-h-screen bg-background">
         <ArticlePageHeader onBack={() => navigate('/forum')} />
-        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
           <Card className={cn(
             'border-dashed',
             isNotFound ? '' : 'border-destructive/50'
@@ -2257,7 +2257,7 @@ export default function ArticlePage() {
     return (
       <div className="min-h-screen bg-background">
         <ArticlePageHeader onBack={() => navigate(-1)} />
-        <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
+        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </main>
       </div>
@@ -2290,7 +2290,7 @@ export default function ArticlePage() {
         </motion.div>
       )}
 
-      <main className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
           {previewSrc && (

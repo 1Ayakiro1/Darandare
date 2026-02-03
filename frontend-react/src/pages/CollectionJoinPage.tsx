@@ -38,7 +38,7 @@ export default function CollectionJoinPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-md mx-auto px-4 py-16 text-center">
+        <main id="main" className="container max-w-md mx-auto px-4 py-16 text-center">
           <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <p className="text-muted-foreground">{t('collections.invalidInviteLink')}</p>
           <Button variant="outline" className="mt-4" onClick={() => navigate('/collections')}>
@@ -53,7 +53,7 @@ export default function CollectionJoinPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-md mx-auto px-4 py-16 text-center">
+        <main id="main" className="container max-w-md mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground mb-4">{t('collections.signInToJoin')}</p>
           <AuthRequiredDialog open={showAuth} onOpenChange={setShowAuth} />
         </main>
@@ -65,7 +65,7 @@ export default function CollectionJoinPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-md mx-auto px-4 py-16 text-center">
+        <main id="main" className="container max-w-md mx-auto px-4 py-16 text-center">
           <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-muted-foreground" />
           <p>{t('collections.joining')}</p>
         </main>
@@ -77,7 +77,7 @@ export default function CollectionJoinPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-md mx-auto px-4 py-16 text-center">
+        <main id="main" className="container max-w-md mx-auto px-4 py-16 text-center">
           <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <p className="text-muted-foreground">{t('collections.invalidInviteToken')}</p>
           <Button variant="outline" className="mt-4" onClick={() => navigate('/collections')}>
@@ -91,7 +91,7 @@ export default function CollectionJoinPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="container max-w-md mx-auto px-4 py-16 text-center">
+      <main id="main" className="container max-w-md mx-auto px-4 py-16 text-center">
         <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-muted-foreground" />
         <p>{t('common.loading')}</p>
       </main>

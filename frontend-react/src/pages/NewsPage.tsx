@@ -106,7 +106,7 @@ export default function NewsPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="container max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t('header.news')}</h1>

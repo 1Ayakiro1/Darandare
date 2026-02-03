@@ -247,7 +247,7 @@ export default function DraftsPage() {
           </div>
         </header>
 
-        <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
+        <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
               <FileText className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" />
@@ -286,7 +286,7 @@ export default function DraftsPage() {
         </div>
       </header>
 
-      <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+      <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         {isLoading ? (
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             {Array.from({ length: 3 }).map((_, index) => (

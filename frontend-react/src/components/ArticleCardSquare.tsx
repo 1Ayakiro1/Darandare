@@ -1,4 +1,4 @@
-import { User, Calendar, Clock, Eye } from 'lucide-react'
+import { User, Calendar, Clock, Eye, ImageOff } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
@@ -86,7 +86,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           {article.previewImage ? (
           <img
             src={article.previewImage}
-            alt={article.title}
+            alt=""
             className="h-full w-full object-cover"
             loading="lazy"
             onError={(e) => {
@@ -98,9 +98,10 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           />
           ) : null}
           <div
-            className={`${article.previewImage ? 'hidden' : 'flex'} h-full w-full items-center justify-center bg-muted text-muted-foreground text-xs`}
+            className={`${article.previewImage ? 'hidden' : 'flex'} h-full w-full flex-col items-center justify-center gap-2 bg-muted/80 text-muted-foreground`}
           >
-            {t('article.noPreview')}
+            <ImageOff className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
+            <span className="text-xs">{t('article.noPreview')}</span>
           </div>
         </div>
         {article.previewImage && (

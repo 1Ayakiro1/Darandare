@@ -151,7 +151,7 @@ export default function ReadingListPage() {
           </div>
         </header>
 
-        <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
+        <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
               <Bookmark className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" />
@@ -192,7 +192,7 @@ export default function ReadingListPage() {
           </div>
         </header>
 
-        <main className="container py-6 sm:py-8 px-4 sm:px-6">
+        <main id="main" className="container py-6 sm:py-8 px-4 sm:px-6">
           <Card>
             <CardContent className="flex items-center justify-center py-12 sm:py-16 px-4 sm:px-6">
               <p className="text-sm sm:text-base text-muted-foreground">{t('common.loading')}</p>
@@ -227,7 +227,7 @@ export default function ReadingListPage() {
         </div>
       </header>
 
-      <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+      <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         {sortedItems.length === 0 ? (
           <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center gap-3 sm:gap-4 py-10 sm:py-12 text-center px-4 sm:px-6">

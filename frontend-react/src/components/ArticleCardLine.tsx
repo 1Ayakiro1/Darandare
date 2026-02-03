@@ -1,4 +1,4 @@
-import { User, Calendar, Clock, Eye } from 'lucide-react'
+import { User, Calendar, Clock, Eye, ImageOff } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
@@ -132,7 +132,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
             </div>
             <img
               src={article.previewImage}
-              alt={article.title}
+              alt=""
               className="relative h-full w-full object-contain"
               loading="lazy"
               onError={(e) => {
@@ -145,9 +145,10 @@ export const ArticleCardLine = memo(function ArticleCardLine({
           </>
         ) : null}
         <div
-          className={`${article.previewImage ? 'hidden' : 'flex'} absolute inset-0 items-center justify-center bg-muted text-muted-foreground text-[10px]`}
+          className={`${article.previewImage ? 'hidden' : 'flex'} absolute inset-0 flex-col items-center justify-center gap-1.5 bg-muted/80 text-muted-foreground`}
         >
-          {t('article.noPreview')}
+          <ImageOff className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 opacity-60" aria-hidden />
+          <span className="text-[10px]">{t('article.noPreview')}</span>
         </div>
       </div>
       {article.previewImage && <ArticlePreviewZoom src={article.previewImage} alt={article.title} />}

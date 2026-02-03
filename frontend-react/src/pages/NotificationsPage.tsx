@@ -440,7 +440,7 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      <main className="container py-4 sm:py-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container py-4 sm:py-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <section className="space-y-3 sm:space-y-4 md:space-y-6">
           <Card className="border-border/70 bg-muted/30">
             <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 gap-2 sm:gap-0 p-3 sm:p-4 md:p-6">

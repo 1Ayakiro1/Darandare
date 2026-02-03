@@ -20,7 +20,7 @@ export default function RulesPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      <main id="main" className="container mx-auto px-4 sm:px-6 py-4 sm:py-6">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 sm:mb-6">
           {t('header.rules')}
         </h1>

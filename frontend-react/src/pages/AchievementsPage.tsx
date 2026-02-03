@@ -594,7 +594,7 @@ export default function AchievementsPage() {
             </div>
           </div>
         </header>
-        <main className="container flex min-h-[60vh] items-center justify-center pb-12 sm:pb-16 pt-4 sm:pt-6 px-4 sm:px-6">
+        <main id="main" className="container flex min-h-[60vh] items-center justify-center pb-12 sm:pb-16 pt-4 sm:pt-6 px-4 sm:px-6">
           <Card className="w-full max-w-md border-border/60">
             <CardHeader className="p-4 sm:p-6">
               <CardTitle className="text-base sm:text-lg">{t('auth.title')}</CardTitle>
@@ -630,7 +630,7 @@ export default function AchievementsPage() {
         </div>
       </header>
       <DevelopmentBanner storageKey="achievements-dev-banner" />
-      <main className="container space-y-4 sm:space-y-6 md:space-y-8 pb-12 sm:pb-16 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container space-y-4 sm:space-y-6 md:space-y-8 pb-12 sm:pb-16 pt-4 sm:pt-6 px-4 sm:px-6">
         <HeroSection
           stats={stats}
           isExpanded={isHeroExpanded}

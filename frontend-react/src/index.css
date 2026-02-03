@@ -1371,6 +1371,33 @@
   .animate-bounce-in {
     animation: bounce-in 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
   }
+
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0);
+      transform-origin: left;
+      opacity: 1;
+    }
+    70% {
+      transform: scaleX(0.95);
+      transform-origin: left;
+      opacity: 1;
+    }
+    85% {
+      transform: scaleX(0.95);
+      transform-origin: left;
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(0.95);
+      transform-origin: left;
+      opacity: 0;
+    }
+  }
+
+  .animate-route-progress {
+    animation: route-progress 500ms ease-out forwards;
+  }
 }
 
 @layer base {

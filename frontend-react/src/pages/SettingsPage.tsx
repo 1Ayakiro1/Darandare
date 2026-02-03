@@ -215,7 +215,7 @@ export default function SettingsPage() {
           </aside>
 
             {/* Content */}
-            <main className="min-w-0 space-y-6">
+            <main id="main" className="min-w-0 space-y-6">
               <SettingsContent section={currentSection} />
             </main>
                 </div>

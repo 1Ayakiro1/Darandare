@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings, RotateCcw, X } from 'lucide-react'
-import Cropper, { type Area } from 'react-easy-crop'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings, RotateCcw, X } from 'lucide-react'
+import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -35,52 +35,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Slider } from '@/components/ui/slider'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
-
-const HTML_DETECTION_REGEX = /<\/?[a-z][\s\S]*>/i
-
-// TODO: Add the same character limit validation on the backend
-const EXCERPT_MAX_LENGTH = 500
-const TITLE_MAX_LENGTH = 200
-const CONTENT_MAX_LENGTH = 20000
-const TAG_MAX_LENGTH = 20
-const MAX_TAGS = 20
-const DRAFT_SAVE_COOLDOWN = 2000 // 2 секунды между сохранениями
-const UPLOAD_PREVIEW_ENABLED = true // включена локальная загрузка превью
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
-
-function normalizeRichText(value: string | null | undefined): string {
-  if (!value) return ''
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  if (HTML_DETECTION_REGEX.test(trimmed)) {
-    return trimmed
-  }
-  const paragraphs = trimmed
-    .split(/\n{2,}/)
-    .map((paragraph) => {
-      const safeParagraph = paragraph.replace(/\n/g, '<br />')
-      return `<p>${safeParagraph}</p>`
-    })
-    .join('')
-  return paragraphs || ''
-}
-
-function getPlainTextFromHtml(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<\/?[^>]+(>|$)/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+import {
+  EXCERPT_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+  CONTENT_MAX_LENGTH,
+  TAG_MAX_LENGTH,
+  MAX_TAGS,
+  DRAFT_SAVE_COOLDOWN,
+  UPLOAD_PREVIEW_ENABLED,
+  MAX_IMAGE_SIZE,
+  NAV_STYLE_CONFIGS,
+  defaultNavSettings,
+  getCreateArticleNavSettingsKey,
+  type NavDisplayStyle,
+  type NavSettings,
+} from '@/pages/create-edit/constants'
+import { normalizeRichText, getPlainTextFromHtml, createCroppedImageBlob } from '@/pages/create-edit/utils'
+import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
+import { ArticleEditorStepNav } from '@/components/article-editor/ArticleEditorStepNav'
+import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
 export default function CreateArticlePage() {
   const navigate = useNavigate()
@@ -119,87 +98,30 @@ export default function CreateArticlePage() {
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
   const [currentStep, setCurrentStep] = useState(0)
   const [createArticleSettingsOpen, setCreateArticleSettingsOpen] = useState(false)
-  
-  type NavDisplayStyle = 'progress' | 'dots' | 'breadcrumbs' | 'tabs' | 'stepper' | 'minimal' | 'pills' | 'bar' | 'numbers' | 'compact' | 'slider' | 'dots-simple'
-  
-  // Конфигурация доступных опций для каждого варианта
-  type NavStyleConfig = {
-    allowedWidths: ('full' | 'limited')[]
-    supportsStepLabel: boolean
-    supportsArrows: boolean
-    supportsStepIcons: boolean
-    supportsProgress: boolean
-    supportsCompactSpacing: boolean
-    supportsAnimations: boolean
-    supportsWrapping: boolean
-  }
-  
-  const NAV_STYLE_CONFIGS: Record<NavDisplayStyle, NavStyleConfig> = {
-    progress: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
-    dots: { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: false },
-    breadcrumbs: { allowedWidths: ['full'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
-    tabs: { allowedWidths: ['full'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
-    stepper: { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
-    minimal: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: false },
-    pills: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: true },
-    bar: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: false, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
-    numbers: { allowedWidths: ['limited'], supportsStepLabel: false, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: true },
-    compact: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: true, supportsProgress: false, supportsCompactSpacing: true, supportsAnimations: false, supportsWrapping: false },
-    slider: { allowedWidths: ['full', 'limited'], supportsStepLabel: true, supportsArrows: true, supportsStepIcons: true, supportsProgress: true, supportsCompactSpacing: true, supportsAnimations: true, supportsWrapping: false },
-    'dots-simple': { allowedWidths: ['limited'], supportsStepLabel: true, supportsArrows: false, supportsStepIcons: false, supportsProgress: false, supportsCompactSpacing: false, supportsAnimations: true, supportsWrapping: false },
-  }
 
-  // Настройки для каждого варианта отображения отдельно
-  type NavSettings = {
-    navWidth: 'full' | 'limited'
-    showStepLabel: boolean
-    showArrows: boolean
-    compactSpacing: boolean
-    animateTransitions: boolean
-    showStepIcons: boolean
-    showProgress: boolean
-    stepClickable: boolean
-    allowWrapping: boolean
-  }
-  
-  const defaultSettings: NavSettings = {
-    navWidth: 'limited',
-    showStepLabel: true,
-    showArrows: true,
-    compactSpacing: false,
-    animateTransitions: true,
-    showStepIcons: true,
-    showProgress: true,
-    stepClickable: true,
-    allowWrapping: false,
-  }
-  
   const [navDisplayStyle, setNavDisplayStyle] = useState<NavDisplayStyle>(() => {
     if (typeof window !== 'undefined') {
       return (localStorage.getItem('createArticleNavDisplayStyle') as NavDisplayStyle) || 'progress'
     }
     return 'progress'
   })
-  
-  // Получаем настройки для текущего варианта
-  const getSettingsKey = (style: NavDisplayStyle) => `createArticleNavSettings_${style}`
-  
+
   const [navSettings, setNavSettings] = useState<Record<NavDisplayStyle, NavSettings>>(() => {
     if (typeof window !== 'undefined') {
       const settings: Record<string, NavSettings> = {}
       Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
-        const stored = localStorage.getItem(getSettingsKey(style as NavDisplayStyle))
-        settings[style] = stored ? JSON.parse(stored) : { ...defaultSettings }
+        const stored = localStorage.getItem(getCreateArticleNavSettingsKey(style as NavDisplayStyle))
+        settings[style] = stored ? JSON.parse(stored) : { ...defaultNavSettings }
       })
       return settings as Record<NavDisplayStyle, NavSettings>
     }
     return Object.fromEntries(
-      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultSettings }])
+      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultNavSettings }])
     ) as Record<NavDisplayStyle, NavSettings>
   })
-  
+
   const currentSettings = navSettings[navDisplayStyle]
-  
+
   const updateSetting = <K extends keyof NavSettings>(key: K, value: NavSettings[K]) => {
     setNavSettings(prev => {
       const updated = {
@@ -210,34 +132,28 @@ export default function CreateArticlePage() {
         },
       }
       if (typeof window !== 'undefined') {
-        localStorage.setItem(getSettingsKey(navDisplayStyle), JSON.stringify(updated[navDisplayStyle]))
+        localStorage.setItem(getCreateArticleNavSettingsKey(navDisplayStyle), JSON.stringify(updated[navDisplayStyle]))
       }
       return updated
     })
   }
-  
+
   const resetToDefaults = () => {
-    // Сброс стиля навигации на default
     setNavDisplayStyle('progress')
     if (typeof window !== 'undefined') {
       localStorage.setItem('createArticleNavDisplayStyle', 'progress')
     }
-    
-    // Сброс всех настроек для всех вариантов на default
     const resetSettings: Record<NavDisplayStyle, NavSettings> = Object.fromEntries(
-      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultSettings }])
+      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultNavSettings }])
     ) as Record<NavDisplayStyle, NavSettings>
-    
     setNavSettings(resetSettings)
-    
-    // Очистка localStorage для всех вариантов
     if (typeof window !== 'undefined') {
       Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
-        localStorage.removeItem(getSettingsKey(style as NavDisplayStyle))
+        localStorage.removeItem(getCreateArticleNavSettingsKey(style as NavDisplayStyle))
       })
     }
   }
-  
+
   const [isTitleFocused, setIsTitleFocused] = useState(false)
   const [isExcerptFocused, setIsExcerptFocused] = useState(false)
   const [isContentExpanded, setIsContentExpanded] = useState(false)
@@ -4003,390 +3919,15 @@ export default function CreateArticlePage() {
 
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
         {/* Навигация по шагам — с настройками */}
-        <div className={cn(
-          'mb-5 sm:mb-6',
-          currentSettings.navWidth === 'limited' ? 'max-w-md mx-auto' : 'w-full'
-        )}>
-          <div className="w-full">
-          {navDisplayStyle === 'progress' ? (
-            // Вариант 1: Progress bar (сегментированная полоса)
-            <div className={cn('space-y-2', currentSettings.compactSpacing && 'space-y-1')}>
-              {(currentSettings.showStepLabel || currentSettings.showArrows) && (
-                <div className="flex items-center gap-2">
-                  {currentSettings.showArrows && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handlePrevious}
-                      className="h-7 w-7 p-0 shrink-0"
-                      aria-label={t('common.previous')}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                  )}
-                  {currentSettings.showStepLabel && (
-                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-foreground truncate">
-                        {steps[currentStep]?.label || ''}
-                      </span>
-                      {currentSettings.showProgress && (
-                        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                          {currentStep + 1}/{steps.length}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  {currentSettings.showArrows && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleNext}
-                      className="h-7 w-7 p-0 shrink-0"
-                      aria-label={t('common.next')}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              )}
-              <div className={cn('flex gap-1', currentSettings.animateTransitions && 'transition-all duration-200')}>
-                {steps.map((step, i) => (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                    className={cn(
-                      'h-1.5 flex-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      currentSettings.animateTransitions && 'transition-all duration-200',
-                      i <= currentStep
-                        ? 'bg-primary hover:bg-primary/80'
-                        : 'bg-muted hover:bg-muted-foreground/30',
-                      currentSettings.stepClickable && 'cursor-pointer'
-                    )}
-                    title={step.label}
-                    aria-label={step.label}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : navDisplayStyle === 'dots' ? (
-            // Вариант 2: Dots (точки с линиями)
-            <div className="flex items-center justify-center">
-              <div className="flex items-center">
-                {steps.map((step, i) => (
-                  <div key={step.id} className="flex items-center">
-                    {i > 0 && (
-                      <div
-                        className={cn(
-                          'h-0.5 w-6 sm:w-8 transition-colors duration-300',
-                          i <= currentStep ? 'bg-primary' : 'bg-border'
-                        )}
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                      className={cn(
-                        'relative flex items-center justify-center rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                        i === currentStep
-                          ? 'h-4 w-4 sm:h-5 sm:w-5 bg-primary shadow-sm'
-                          : i < currentStep
-                            ? 'h-2.5 w-2.5 sm:h-3 sm:w-3 bg-primary hover:scale-125'
-                            : 'h-2.5 w-2.5 sm:h-3 sm:w-3 border-2 border-muted-foreground/40 bg-background hover:border-primary hover:scale-125'
-                      )}
-                      title={step.label}
-                      aria-label={`${step.label} (${i + 1}/${steps.length})`}
-                      aria-current={i === currentStep ? 'step' : undefined}
-                    >
-                      {i === currentStep && (
-                        <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap hidden sm:block">
-                          {step.label}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : navDisplayStyle === 'breadcrumbs' ? (
-            // Вариант 3: Breadcrumbs (хлебные крошки)
-            <div className="flex items-center justify-center gap-1 flex-wrap">
-              {steps.map((step, i) => (
-                <div key={step.id} className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                    className={cn(
-                      'px-2 py-1 rounded-md text-xs font-medium transition-all',
-                      i === currentStep
-                        ? 'bg-primary text-primary-foreground'
-                        : i < currentStep
-                          ? 'text-primary hover:bg-primary/10'
-                          : 'text-muted-foreground hover:text-foreground'
-                    )}
-                    title={step.label}
-                  >
-                    {i + 1}. {step.label}
-                  </button>
-                  {i < steps.length - 1 && (
-                    <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : navDisplayStyle === 'tabs' ? (
-            // Вариант 4: Tabs (вкладки)
-            <div className="flex items-center gap-1 overflow-x-auto pb-1">
-              {steps.map((step, i) => (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                  className={cn(
-                    'px-3 py-1.5 rounded-t-md text-xs font-medium whitespace-nowrap transition-all border-b-2',
-                    i === currentStep
-                      ? 'border-primary text-primary bg-primary/5'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30'
-                  )}
-                  title={step.label}
-                >
-                  {step.label}
-                </button>
-              ))}
-            </div>
-          ) : navDisplayStyle === 'stepper' ? (
-            // Вариант 5: Stepper (с номерами)
-            <div className="flex items-center justify-center gap-2 flex-wrap">
-              {steps.map((step, i) => (
-                <div key={step.id} className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                    className={cn(
-                      'flex items-center justify-center w-8 h-8 rounded-full text-xs font-semibold transition-all',
-                      i === currentStep
-                        ? 'bg-primary text-primary-foreground shadow-sm scale-110'
-                        : i < currentStep
-                          ? 'bg-primary/20 text-primary border-2 border-primary'
-                          : 'bg-muted text-muted-foreground border-2 border-border hover:border-primary/50'
-                    )}
-                    title={step.label}
-                  >
-                    {i + 1}
-                  </button>
-                  {i < steps.length - 1 && (
-                    <div
-                      className={cn(
-                        'h-0.5 w-4 transition-colors',
-                        i < currentStep ? 'bg-primary' : 'bg-border'
-                      )}
-                    />
-                  )}
-                </div>
-              ))}
-              <div className="w-full text-center mt-2">
-                <span className="text-xs font-medium text-foreground">
-                  {steps[currentStep]?.label}
-                </span>
-              </div>
-            </div>
-          ) : navDisplayStyle === 'minimal' ? (
-            // Вариант 6: Minimal (минималистичный)
-            <div className={cn('flex items-center justify-center gap-3', currentSettings.compactSpacing && 'gap-2')}>
-              {currentSettings.showArrows && (
-                <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0" aria-label={t('common.previous')}>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-              )}
-              {currentSettings.showStepLabel && (
-                <span className="text-sm font-medium text-foreground truncate max-w-[8rem] sm:max-w-none">
-                  {steps[currentStep]?.label}
-                </span>
-              )}
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {currentStep + 1} / {steps.length}
-              </span>
-              {currentSettings.showArrows && (
-                <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0" aria-label={t('common.next')}>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ) : navDisplayStyle === 'pills' ? (
-            // Вариант 7: Pills (пилюли)
-            <div className={cn(
-              'flex items-center gap-1.5',
-              currentSettings.allowWrapping ? 'flex-wrap justify-center' : 'overflow-x-auto justify-start'
-            )}>
-              {steps.map((step, i) => {
-                const StepIcon = step.icon
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                    className={cn(
-                      'px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1',
-                      i === currentStep
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : i < currentStep
-                          ? 'bg-primary/20 text-primary hover:bg-primary/30'
-                          : 'bg-muted text-muted-foreground hover:bg-muted-foreground/20 hover:text-foreground',
-                      currentSettings.stepClickable && 'cursor-pointer'
-                    )}
-                    title={step.label}
-                  >
-                    {currentSettings.showStepIcons && StepIcon && <StepIcon className="h-3 w-3" />}
-                    {currentSettings.showStepLabel && <span>{i + 1}. {step.label}</span>}
-                  </button>
-                )
-              })}
-            </div>
-          ) : navDisplayStyle === 'bar' ? (
-            // Вариант 8: Bar (одна непрерывная полоса)
-            <div className={cn('space-y-2', currentSettings.compactSpacing && 'space-y-1')}>
-              {(currentSettings.showStepLabel || currentSettings.showArrows) && (
-                <div className="flex items-center gap-2">
-                  {currentSettings.showArrows && (
-                    <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                  )}
-                  {currentSettings.showStepLabel && (
-                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-foreground truncate">{steps[currentStep]?.label || ''}</span>
-                      {currentSettings.showProgress && (
-                        <span className="text-xs text-muted-foreground tabular-nums shrink-0">{currentStep + 1}/{steps.length}</span>
-                      )}
-                    </div>
-                  )}
-                  {currentSettings.showArrows && (
-                    <Button variant="ghost" size="sm" onClick={handleNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              )}
-              <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                <div
-                  className={cn('h-full bg-primary rounded-full', currentSettings.animateTransitions && 'transition-all duration-300 ease-out')}
-                  style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
-                />
-              </div>
-            </div>
-          ) : navDisplayStyle === 'numbers' ? (
-            // Вариант 9: Numbers (только номера в ряд)
-            <div className="flex items-center justify-center gap-1.5 flex-wrap">
-              {steps.map((step, i) => (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable}
-                  className={cn(
-                    'w-8 h-8 rounded-full text-xs font-semibold transition-all',
-                    i === currentStep
-                      ? 'bg-primary text-primary-foreground'
-                      : i < currentStep
-                        ? 'bg-primary/20 text-primary'
-                        : 'bg-muted text-muted-foreground'
-                  )}
-                  title={step.label}
-                >
-                  {i + 1}
-                </button>
-              ))}
-              {currentSettings.showStepLabel && (
-                <div className="w-full text-center mt-2">
-                  <span className="text-xs font-medium text-foreground">{steps[currentStep]?.label}</span>
-                </div>
-              )}
-            </div>
-          ) : navDisplayStyle === 'compact' ? (
-            // Вариант 10: Compact (иконка + название + счётчик в одну строку)
-            <div className={cn(
-              'flex items-center gap-2',
-              currentSettings.compactSpacing ? 'py-0' : 'py-1',
-              currentSettings.navWidth === 'limited' && 'justify-center max-w-fit mx-auto'
-            )}>
-              {currentSettings.showArrows && (
-                <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-              )}
-              {currentSettings.showStepIcons && (() => {
-                const StepIcon = steps[currentStep]?.icon
-                return StepIcon ? <StepIcon className="h-4 w-4 text-muted-foreground shrink-0" /> : null
-              })()}
-              {currentSettings.showStepLabel && (
-                <span className="text-sm font-medium text-foreground truncate min-w-0 flex-1">
-                  {steps[currentStep]?.label || ''}
-                </span>
-              )}
-              {currentSettings.showProgress && (
-                <span className="text-xs text-muted-foreground tabular-nums shrink-0">{currentStep + 1}/{steps.length}</span>
-              )}
-              {currentSettings.showArrows && (
-                <Button variant="ghost" size="sm" onClick={handleNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ) : navDisplayStyle === 'slider' ? (
-            // Вариант 13: Slider (слайдер с анимацией)
-            <div className="relative">
-              <div className={cn('flex items-center justify-between gap-2 mb-2', currentSettings.compactSpacing && 'mb-1')}>
-                {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0 shrink-0"><ChevronLeft className="h-4 w-4" /></Button>}
-                <div className="flex-1 min-w-0 overflow-hidden">
-                  <div className={cn('flex', currentSettings.animateTransitions && 'transition-transform duration-300')} style={{ transform: `translateX(-${currentStep * 100}%)` }}>
-                    {steps.map((s, i) => (
-                      <div key={s.id} className="w-full flex-shrink-0 flex items-center justify-center gap-2">
-                        {currentSettings.showStepIcons && (() => { const I = s.icon; return I ? <I className="h-4 w-4 text-primary" /> : null; })()}
-                        {currentSettings.showStepLabel && <span className="text-sm font-medium whitespace-nowrap">{s.label}</span>}
-                        {currentSettings.showProgress && <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">{i + 1}/{steps.length}</span>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0 shrink-0"><ChevronRight className="h-4 w-4" /></Button>}
-              </div>
-              <div className="flex gap-1 justify-center">
-                {steps.map((s, i) => (
-                  <button key={s.id} type="button" onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                    disabled={!currentSettings.stepClickable} className={cn('h-1.5 w-1.5 rounded-full transition-all', i === currentStep ? 'bg-primary w-6' : 'bg-muted')} />
-                ))}
-              </div>
-            </div>
-          ) : navDisplayStyle === 'dots-simple' ? (
-            // Вариант 16: Dots Simple (простые точки без линий)
-            <div className="flex items-center justify-center gap-2">
-              {steps.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => currentSettings.stepClickable && setCurrentStep(i)}
-                  disabled={!currentSettings.stepClickable}
-                  className={cn(
-                    'rounded-full transition-all',
-                    i === currentStep ? 'h-3 w-3 bg-primary' : i < currentStep ? 'h-2 w-2 bg-primary/60' : 'h-2 w-2 bg-muted-foreground/40',
-                    currentSettings.stepClickable && 'cursor-pointer hover:scale-110'
-                  )}
-                  title={s.label}
-                />
-              ))}
-              {currentSettings.showStepLabel && (
-                <span className="ml-2 text-sm font-medium text-foreground truncate max-w-[10rem]">{steps[currentStep]?.label}</span>
-              )}
-            </div>
-          ) : null}
-          </div>
-        </div>
+        <ArticleEditorStepNav
+          steps={steps}
+          currentStep={currentStep}
+          onStepChange={setCurrentStep}
+          navDisplayStyle={navDisplayStyle}
+          currentSettings={currentSettings}
+          onPrev={handlePrevious}
+          onNext={handleNext}
+        />
 
         {/* Content Area - Full Width with Steps */}
         <div className="w-full">
@@ -4511,91 +4052,15 @@ export default function CreateArticlePage() {
 
             {/* Step 2: Metadata */}
             {currentStep === 2 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-          <Card>
-            <CardHeader className="p-4 sm:p-6">
-                    <CardTitle className="text-base sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                      <Tag className="h-4 w-4 sm:h-5 sm:w-5" />
-                      {t('createArticle.tags')}
-                    </CardTitle>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('createArticle.tagsDescription', { max: MAX_TAGS })}
-                    </p>
-            </CardHeader>
-            <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6 pt-0">
-              <div className="space-y-1.5 sm:space-y-2">
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                <Input
-                      placeholder={t('createArticle.tagsPlaceholder')}
-                  value={tagInput}
-                      onChange={(e) => {
-                        const newValue = e.target.value.slice(0, TAG_MAX_LENGTH)
-                        setTagInput(newValue)
-                      }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      handleAddTag()
-                    }
-                  }}
-                      maxLength={TAG_MAX_LENGTH}
-                      className="h-9 sm:h-10 text-sm pr-12 sm:pr-16"
-                    />
-                    <div className="absolute top-1/2 right-2 -translate-y-1/2 text-[10px] sm:text-xs text-muted-foreground pointer-events-none">
-                      {tagInput.length}/{TAG_MAX_LENGTH}
-                    </div>
-                  </div>
-                  <Button onClick={handleAddTag} disabled={tags.length >= MAX_TAGS} className="h-9 sm:h-10 text-xs sm:text-sm">
-                    {t('createArticle.addTag')}
-                  </Button>
-                </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">
-                  {t('createArticle.tagsCounter', { count: tags.length, max: MAX_TAGS }) || `${tags.length}/${MAX_TAGS} tags`}
-                </p>
-              </div>
-
-              {tags.length > 0 && (
-                <div className="flex flex-wrap items-start gap-1.5 sm:gap-2">
-                  {tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                            className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-[10px] sm:text-xs break-words overflow-wrap-anywhere"
-                      style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                      onClick={() => handleRemoveTag(tag)}
-                    >
-                      {tag} ×
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="p-4 sm:p-6">
-                    <CardTitle className="text-base sm:text-lg">{t('createArticle.difficultyLevel')}</CardTitle>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('createArticle.difficultyLevelDescription')}
-                    </p>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0">
-                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
-                  <Button
-                    key={level}
-                    variant={difficulty === level ? 'default' : 'outline'}
-                    onClick={() => setDifficulty(level)}
-                          className="capitalize flex-1 h-9 sm:h-10 text-xs sm:text-sm sm:size-lg"
-                  >
-                    {t(`createArticle.difficultyOptions.${level}`)}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-              </div>
+              <ArticleEditorMetaFields
+                tags={tags}
+                tagInput={tagInput}
+                onTagInputChange={setTagInput}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+                difficulty={difficulty}
+                onDifficultyChange={setDifficulty}
+              />
             )}
 
             {/* Step 3: Preview Image */}
@@ -5084,118 +4549,20 @@ export default function CreateArticlePage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] sm:w-full p-4 sm:p-6">
-          <DialogHeader className="space-y-1.5 sm:space-y-2 text-left">
-            <DialogTitle className="text-base sm:text-lg">{t('createArticle.refineHeroImage')}</DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
-              {t('createArticle.refineHeroImageDescription')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div className="space-y-4">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-muted/40">
-                {effectiveImageUrl ? (
-                  <>
-              <Cropper
-                      image={effectiveImageUrl}
-                crop={crop}
-                zoom={zoom}
-                aspect={16 / 9}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-                restrictPosition={false}
-              />
-                    <div className="pointer-events-none absolute inset-0 border border-white/20" />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/10" />
-                  </>
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-                    {t('createArticle.waitingForImage')}
-                  </div>
-                )}
-                <div className="pointer-events-none absolute left-2 sm:left-4 top-2 sm:top-4 hidden items-center gap-1.5 sm:gap-2 rounded-full border border-border/40 bg-background/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-muted-foreground shadow-sm backdrop-blur md:flex">
-                  <Badge variant="secondary" className="rounded-sm px-1.5 sm:px-2 py-0.5 uppercase tracking-wide text-[9px] sm:text-[10px]">
-                    16:9
-                  </Badge>
-                  {t('createArticle.balancedFraming')}
-                </div>
-              </div>
-
-              <div className="rounded-lg border border-border/70 bg-card/80 p-3 sm:p-4 shadow-sm">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-medium">
-                  <span>{t('createArticle.zoom')}</span>
-                  <span className="text-muted-foreground">{zoom.toFixed(1)}×</span>
-          </div>
-            <Slider
-              value={[zoom]}
-              min={1}
-              max={3}
-              step={0.1}
-              onValueChange={(value) => setZoom(value[0] ?? 1)}
-                  disabled={isProcessingImage}
-                  className="mt-2 sm:mt-3"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3 sm:space-y-4">
-              <Card className="h-full border-border/60 bg-muted/30">
-                <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-4">
-                  <CardTitle className="text-sm sm:text-base font-semibold">{t('createArticle.croppingTips')}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-muted-foreground p-3 sm:p-4 pt-0">
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.aimForClarity')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.aimForClarityDescription')}
-                    </p>
-                  </div>
-                  <Separator className="bg-border/60" />
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.resolutionMatters')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.resolutionMattersDescription')}
-                    </p>
-                  </div>
-                  <Separator className="bg-border/60" />
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.needAdjustmentsLater')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.needAdjustmentsLaterDescription')}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          <DialogFooter className="mt-4 sm:mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button variant="ghost" onClick={handleCancelCrop} disabled={isProcessingImage} className="w-full sm:w-auto h-9 sm:h-10 text-xs sm:text-sm">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={handleConfirmCrop}
-              disabled={isProcessingImage || !croppedAreaPixels}
-              className="gap-1.5 sm:gap-2 w-full sm:w-auto h-9 sm:h-10 text-xs sm:text-sm"
-            >
-              {isProcessingImage ? (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
-                  {t('createArticle.processing')}
-                </>
-              ) : (
-                <>
-                  <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  {t('createArticle.useImage')}
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CropPreviewDialog
+        open={isCropDialogOpen}
+        onOpenChange={setIsCropDialogOpen}
+        imageUrl={effectiveImageUrl ?? null}
+        crop={crop}
+        zoom={zoom}
+        onCropChange={setCrop}
+        onZoomChange={setZoom}
+        onCropComplete={onCropComplete}
+        isProcessing={isProcessingImage}
+        hasCroppedArea={croppedAreaPixels !== null}
+        onConfirm={handleConfirmCrop}
+        onCancel={handleCancelCrop}
+      />
 
       {/* Create Article Settings Dialog */}
       <Dialog open={createArticleSettingsOpen} onOpenChange={setCreateArticleSettingsOpen}>
@@ -5380,56 +4747,5 @@ export default function CreateArticlePage() {
       </Dialog>
     </div>
   )
-}
-
-async function createCroppedImageBlob(imageSrc: string, pixelCrop: Area): Promise<Blob> {
-  const image = await loadImage(imageSrc)
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) {
-    throw new Error('Failed to create canvas context')
-  }
-
-  const scaleX = image.naturalWidth / image.width
-  const scaleY = image.naturalHeight / image.height
-
-  canvas.width = pixelCrop.width
-  canvas.height = pixelCrop.height
-
-  ctx.drawImage(
-    image,
-    pixelCrop.x * scaleX,
-    pixelCrop.y * scaleY,
-    pixelCrop.width * scaleX,
-    pixelCrop.height * scaleY,
-    0,
-    0,
-    pixelCrop.width,
-    pixelCrop.height
-  )
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob)
-        } else {
-          reject(new Error('Canvas is empty'))
-        }
-      },
-      'image/jpeg',
-      0.92
-    )
-  })
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.addEventListener('load', () => resolve(image))
-    image.addEventListener('error', (error) => reject(error))
-    image.setAttribute('crossOrigin', 'anonymous')
-    image.src = src
-  })
 }
 

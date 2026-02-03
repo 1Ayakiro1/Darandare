@@ -46,7 +46,7 @@ export default function CreateCollectionPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="container max-w-xl mx-auto px-4 py-8">
+      <main id="main" className="container max-w-xl mx-auto px-4 py-8">
         <Button variant="ghost" className="mb-6 gap-2" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
           {t('common.back')}

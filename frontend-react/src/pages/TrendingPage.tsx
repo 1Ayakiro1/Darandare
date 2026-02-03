@@ -183,7 +183,7 @@ export default function TrendingPage() {
           </div>
         </div>
       </header>
-      <main className="container space-y-10 pb-6 pt-6">
+      <main id="main" className="container space-y-10 pb-6 pt-6">
         {/* Hero */}
         {!isHeroDismissed && (
           <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-muted/10 p-6 shadow-sm">

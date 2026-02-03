@@ -64,7 +64,7 @@ export default function CollectionsPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="container max-w-6xl mx-auto px-4 py-8">
+      <main id="main" className="container max-w-6xl mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold">{t('collections.title')}</h1>

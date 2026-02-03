@@ -95,7 +95,7 @@ export default function CollectionDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-4xl mx-auto px-4 py-8">
+        <main id="main" className="container max-w-4xl mx-auto px-4 py-8">
           <p className="text-muted-foreground">{t('collections.notFound')}</p>
           <Button variant="link" onClick={() => navigate('/collections')}>{t('common.back')}</Button>
         </main>
@@ -107,7 +107,7 @@ export default function CollectionDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="container max-w-4xl mx-auto px-4 py-8">
+        <main id="main" className="container max-w-4xl mx-auto px-4 py-8">
           <div className="h-48 rounded-lg bg-muted/30 animate-pulse" />
         </main>
       </div>
@@ -120,7 +120,7 @@ export default function CollectionDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="container max-w-4xl mx-auto px-4 py-8">
+      <main id="main" className="container max-w-4xl mx-auto px-4 py-8">
         <Button variant="ghost" className="mb-6 gap-2" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
           {t('common.back')}

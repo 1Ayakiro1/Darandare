@@ -530,7 +530,7 @@ export default function DashboardPage() {
           </div>
         </header>
         <DevelopmentBanner storageKey="dashboard-dev-banner" />
-        <main className="container flex min-h-[60vh] items-center justify-center pb-16 pt-6">
+        <main id="main" className="container flex min-h-[60vh] items-center justify-center pb-16 pt-6">
           <Card className="w-full max-w-md border-border/60">
             <CardHeader>
               <CardTitle>{t('auth.title')}</CardTitle>
@@ -566,7 +566,7 @@ export default function DashboardPage() {
         </div>
       </header>
       <DevelopmentBanner storageKey="dashboard-dev-banner" />
-      <main className="container space-y-4 sm:space-y-6 pb-6 pt-6 px-4 sm:px-6">
+      <main id="main" className="container space-y-4 sm:space-y-6 pb-6 pt-6 px-4 sm:px-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="min-w-0 flex-1">

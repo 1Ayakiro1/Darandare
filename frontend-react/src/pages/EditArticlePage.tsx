@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useParams, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, Check, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
-import Cropper, { type Area } from 'react-easy-crop'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -27,52 +27,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Slider } from '@/components/ui/slider'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
-
-const HTML_DETECTION_REGEX = /<\/?[a-z][\s\S]*>/i
-
-// TODO: Add the same character limit validation on the backend
-const EXCERPT_MAX_LENGTH = 500
-const TITLE_MAX_LENGTH = 200
-const CONTENT_MAX_LENGTH = 20000
-const TAG_MAX_LENGTH = 20
-const MAX_TAGS = 20
-const DRAFT_SAVE_COOLDOWN = 2000 // 2 секунды между сохранениями
-const UPLOAD_PREVIEW_ENABLED = true // включена локальная загрузка превью
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
-
-function normalizeRichText(value: string | null | undefined): string {
-  if (!value) return ''
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  if (HTML_DETECTION_REGEX.test(trimmed)) {
-    return trimmed
-  }
-  const paragraphs = trimmed
-    .split(/\n{2,}/)
-    .map((paragraph) => {
-      const safeParagraph = paragraph.replace(/\n/g, '<br />')
-      return `<p>${safeParagraph}</p>`
-    })
-    .join('')
-  return paragraphs || ''
-}
-
-function getPlainTextFromHtml(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<\/?[^>]+(>|$)/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+import {
+  EXCERPT_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+  CONTENT_MAX_LENGTH,
+  TAG_MAX_LENGTH,
+  MAX_TAGS,
+  DRAFT_SAVE_COOLDOWN,
+  UPLOAD_PREVIEW_ENABLED,
+  MAX_IMAGE_SIZE,
+} from '@/pages/create-edit/constants'
+import { normalizeRichText, getPlainTextFromHtml, createCroppedImageBlob } from '@/pages/create-edit/utils'
+import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
+import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
 export default function EditArticlePage() {
   const navigate = useNavigate()
@@ -3345,91 +3318,15 @@ export default function EditArticlePage() {
 
             {/* Step 2: Metadata */}
             {currentStep === 2 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-          <Card>
-            <CardHeader className="p-4 sm:p-6">
-                    <CardTitle className="text-base sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                      <Tag className="h-4 w-4 sm:h-5 sm:w-5" />
-                      {t('createArticle.tags')}
-                    </CardTitle>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('createArticle.tagsDescription', { max: MAX_TAGS })}
-                    </p>
-            </CardHeader>
-            <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6 pt-0">
-              <div className="space-y-1.5 sm:space-y-2">
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                <Input
-                      placeholder={t('createArticle.tagsPlaceholder')}
-                  value={tagInput}
-                      onChange={(e) => {
-                        const newValue = e.target.value.slice(0, TAG_MAX_LENGTH)
-                        setTagInput(newValue)
-                      }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      handleAddTag()
-                    }
-                  }}
-                      maxLength={TAG_MAX_LENGTH}
-                      className="h-9 sm:h-10 text-sm pr-12 sm:pr-16"
-                    />
-                    <div className="absolute top-1/2 right-2 -translate-y-1/2 text-[10px] sm:text-xs text-muted-foreground pointer-events-none">
-                      {tagInput.length}/{TAG_MAX_LENGTH}
-                    </div>
-                  </div>
-                  <Button onClick={handleAddTag} disabled={tags.length >= MAX_TAGS} className="h-9 sm:h-10 text-xs sm:text-sm">
-                    {t('createArticle.addTag')}
-                  </Button>
-                </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">
-                  {t('createArticle.tagsCounter', { count: tags.length, max: MAX_TAGS }) || `${tags.length}/${MAX_TAGS} tags`}
-                </p>
-              </div>
-
-              {tags.length > 0 && (
-                <div className="flex flex-wrap items-start gap-1.5 sm:gap-2">
-                  {tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                            className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-[10px] sm:text-xs break-words overflow-wrap-anywhere"
-                      style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                      onClick={() => handleRemoveTag(tag)}
-                    >
-                      {tag} ×
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="p-4 sm:p-6">
-                    <CardTitle className="text-base sm:text-lg">{t('createArticle.difficultyLevel')}</CardTitle>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('createArticle.difficultyLevelDescription')}
-                    </p>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0">
-                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
-                  <Button
-                    key={level}
-                    variant={difficulty === level ? 'default' : 'outline'}
-                    onClick={() => setDifficulty(level)}
-                          className="capitalize flex-1 h-9 sm:h-10 text-xs sm:text-sm sm:size-lg"
-                  >
-                    {t(`createArticle.difficultyOptions.${level}`)}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-              </div>
+              <ArticleEditorMetaFields
+                tags={tags}
+                tagInput={tagInput}
+                onTagInputChange={setTagInput}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+                difficulty={difficulty}
+                onDifficultyChange={setDifficulty}
+              />
             )}
 
             {/* Step 3: Preview Image */}
@@ -3864,170 +3761,21 @@ export default function EditArticlePage() {
         </div>
       </div>
 
-      <Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] sm:w-full p-4 sm:p-6">
-          <DialogHeader className="space-y-1.5 sm:space-y-2 text-left">
-            <DialogTitle className="text-base sm:text-lg">{t('createArticle.refineHeroImage')}</DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
-              {t('createArticle.refineHeroImageDescription')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div className="space-y-4">
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-muted/40">
-                {effectiveImageUrl ? (
-                  <>
-              <Cropper
-                      image={effectiveImageUrl}
-                crop={crop}
-                zoom={zoom}
-                aspect={16 / 9}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-                restrictPosition={false}
-              />
-                    <div className="pointer-events-none absolute inset-0 border border-white/20" />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/10" />
-                  </>
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-                    {t('createArticle.waitingForImage')}
-                  </div>
-                )}
-                <div className="pointer-events-none absolute left-2 sm:left-4 top-2 sm:top-4 hidden items-center gap-1.5 sm:gap-2 rounded-full border border-border/40 bg-background/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-muted-foreground shadow-sm backdrop-blur md:flex">
-                  <Badge variant="secondary" className="rounded-sm px-1.5 sm:px-2 py-0.5 uppercase tracking-wide text-[9px] sm:text-[10px]">
-                    16:9
-                  </Badge>
-                  {t('createArticle.balancedFraming')}
-                </div>
-              </div>
-
-              <div className="rounded-lg border border-border/70 bg-card/80 p-3 sm:p-4 shadow-sm">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-medium">
-                  <span>{t('createArticle.zoom')}</span>
-                  <span className="text-muted-foreground">{zoom.toFixed(1)}×</span>
-          </div>
-            <Slider
-              value={[zoom]}
-              min={1}
-              max={3}
-              step={0.1}
-              onValueChange={(value) => setZoom(value[0] ?? 1)}
-                  disabled={isProcessingImage}
-                  className="mt-2 sm:mt-3"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3 sm:space-y-4">
-              <Card className="h-full border-border/60 bg-muted/30">
-                <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-4">
-                  <CardTitle className="text-sm sm:text-base font-semibold">{t('createArticle.croppingTips')}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-muted-foreground p-3 sm:p-4 pt-0">
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.aimForClarity')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.aimForClarityDescription')}
-                    </p>
-                  </div>
-                  <Separator className="bg-border/60" />
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.resolutionMatters')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.resolutionMattersDescription')}
-                    </p>
-                  </div>
-                  <Separator className="bg-border/60" />
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <p className="font-medium text-foreground">{t('createArticle.needAdjustmentsLater')}</p>
-                    <p className="break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {t('createArticle.needAdjustmentsLaterDescription')}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          <DialogFooter className="mt-4 sm:mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button variant="ghost" onClick={handleCancelCrop} disabled={isProcessingImage} className="w-full sm:w-auto h-9 sm:h-10 text-xs sm:text-sm">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={handleConfirmCrop}
-              disabled={isProcessingImage || !croppedAreaPixels}
-              className="gap-1.5 sm:gap-2 w-full sm:w-auto h-9 sm:h-10 text-xs sm:text-sm"
-            >
-              {isProcessingImage ? (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
-                  {t('createArticle.processing')}
-                </>
-              ) : (
-                <>
-                  <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  {t('createArticle.useImage')}
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CropPreviewDialog
+        open={isCropDialogOpen}
+        onOpenChange={setIsCropDialogOpen}
+        imageUrl={effectiveImageUrl ?? null}
+        crop={crop}
+        zoom={zoom}
+        onCropChange={setCrop}
+        onZoomChange={setZoom}
+        onCropComplete={onCropComplete}
+        isProcessing={isProcessingImage}
+        hasCroppedArea={croppedAreaPixels !== null}
+        onConfirm={handleConfirmCrop}
+        onCancel={handleCancelCrop}
+      />
     </div>
   )
-}
-
-async function createCroppedImageBlob(imageSrc: string, pixelCrop: Area): Promise<Blob> {
-  const image = await loadImage(imageSrc)
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) {
-    throw new Error('Failed to create canvas context')
-  }
-
-  const scaleX = image.naturalWidth / image.width
-  const scaleY = image.naturalHeight / image.height
-
-  canvas.width = pixelCrop.width
-  canvas.height = pixelCrop.height
-
-  ctx.drawImage(
-    image,
-    pixelCrop.x * scaleX,
-    pixelCrop.y * scaleY,
-    pixelCrop.width * scaleX,
-    pixelCrop.height * scaleY,
-    0,
-    0,
-    pixelCrop.width,
-    pixelCrop.height
-  )
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob)
-        } else {
-          reject(new Error('Canvas is empty'))
-        }
-      },
-      'image/jpeg',
-      0.92
-    )
-  })
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.addEventListener('load', () => resolve(image))
-    image.addEventListener('error', (error) => reject(error))
-    image.setAttribute('crossOrigin', 'anonymous')
-    image.src = src
-  })
 }
 
