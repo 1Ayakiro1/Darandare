@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SplittingText } from '@/components/SplittingText'
+import { DotGrid } from '@/components/DotGrid'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
@@ -33,6 +34,12 @@ const DiscordIcon = () => (
   </svg>
 )
 
+const AppleIcon = () => (
+  <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+    <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+  </svg>
+)
+
 const providers: Array<{
   id: OAuthProvider
   labelKey: string
@@ -50,6 +57,12 @@ const providers: Array<{
     labelKey: 'auth.continueWithGitHub',
     icon: GitHubIcon,
     className: 'bg-[#24292e] text-white hover:bg-[#2f363d] border border-[#24292e] dark:bg-[#24292e] dark:text-white dark:hover:bg-[#2f363d] dark:border-[#24292e]',
+  },
+  {
+    id: 'apple',
+    labelKey: 'auth.continueWithApple',
+    icon: AppleIcon,
+    className: 'bg-black text-white hover:bg-neutral-900 border border-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:border-white',
   },
   {
     id: 'discord',
@@ -164,19 +177,21 @@ export default function AuthPage() {
           aria-hidden
         >
           <div className="relative flex-1 min-h-[200px] flex flex-col justify-end">
-            {/* GIF — положи auth-panel.gif в frontend-react/public/ */}
+            {/* Dot grid — CSS-only фон */}
+            <DotGrid className="z-0" />
+            {/* GIF — если есть в public/auth-panel.gif */}
             {!panelGifError && (
               <img
                 src="/auth-panel.gif"
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover z-[1]"
                 onError={() => setPanelGifError(true)}
               />
             )}
             {/* Overlay для читаемости текста */}
             <div
               className={cn(
-                'absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-transparent',
+                'absolute inset-0 z-[2] bg-gradient-to-t from-background/95 via-background/40 to-transparent',
                 'pointer-events-none'
               )}
             />
