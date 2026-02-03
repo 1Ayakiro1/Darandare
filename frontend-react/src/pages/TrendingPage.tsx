@@ -29,6 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   getTrendingArticles,
+  getTrendingAuthors,
   getTrendingPopularTags,
   type TrendingPeriod,
 } from '@/api/articles'
@@ -74,8 +75,17 @@ export default function TrendingPage() {
   }, [isHeroDismissed])
 
   const { data: articles = [], isLoading: loadingArticles } = useQuery({
-    queryKey: ['trending-articles', period],
+    queryKey: ['trending-articles-snapshot', period],
     queryFn: () => getTrendingArticles(undefined, 30, period),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  })
+
+  const { data: trendingAuthorsData = [], isLoading: loadingTopAuthors } = useQuery({
+    queryKey: ['trending-authors-snapshot', period],
+    queryFn: () => getTrendingAuthors(period, 10),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
   })
 
   const { data: popularTags = [], isLoading: loadingTags } = useQuery({
@@ -135,7 +145,7 @@ export default function TrendingPage() {
   const topArticle = filteredArticles[0]
   const restArticles = filteredArticles.slice(1)
 
-  const topAuthors = useMemo(() => {
+  const topAuthorsFallback = useMemo(() => {
     const byId: Record<string, { author: Article['author']; score: number }> = {}
     for (const a of articles) {
       const id = String(a.author?.id ?? '')
@@ -146,8 +156,9 @@ export default function TrendingPage() {
     }
     return Object.values(byId)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
+      .slice(0, 10)
   }, [articles])
+  const topAuthors = (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
 
   return (
     <div className="min-h-screen bg-background">
@@ -179,7 +190,7 @@ export default function TrendingPage() {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-3 top-3 h-8 w-8 rounded-full text-muted-foreground transition hover:bg-muted/40 hover:text-foreground"
+              className="absolute right-3 top-3 h-8 w-8 rounded-full text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
               onClick={() => setIsHeroDismissed(true)}
               aria-label={t('trending.dismissHero')}
             >
@@ -499,7 +510,7 @@ export default function TrendingPage() {
                 return (
                   <div
                     key={article.id}
-                    className="grid gap-4 rounded-2xl border border-border/60 bg-background/80 px-4 py-4 shadow-sm transition hover:border-primary/50 hover:bg-muted/30 md:grid-cols-[auto_minmax(0,1fr)_auto]"
+                    className="grid gap-4 rounded-2xl border border-border/60 bg-background/80 px-4 py-4 shadow-sm transition hover:border-primary/50 hover:bg-muted/40 md:grid-cols-[auto_minmax(0,1fr)_auto]"
                   >
                     <div className="flex items-center justify-center">
                       <span
@@ -581,7 +592,7 @@ export default function TrendingPage() {
                       const id = author?.uuid || author?.id
                       if (id) navigate(`/profile/${id}`)
                     }}
-                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 px-4 py-2.5 transition hover:border-primary/40 hover:bg-muted/40"
+                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 px-4 py-2.5 transition hover:border-primary/50 hover:bg-muted/50"
                   >
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={author?.avatar ?? undefined} />

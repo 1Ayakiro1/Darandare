@@ -351,7 +351,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                             key={tabId}
                             type="button"
                             onClick={() => { addTab(tabId); if (availableTabs.length === 1) setShowAddTabMenu(false) }}
-                            className="flex items-center gap-2.5 w-full rounded-md px-2.5 py-2 text-left text-sm text-foreground hover:bg-muted/40 transition-colors min-w-0"
+                            className="flex items-center gap-2.5 w-full rounded-md px-2.5 py-2 text-left text-sm text-foreground hover:bg-muted/50 transition-colors min-w-0"
                           >
                             <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
                             <span className="min-w-0 truncate">{tabLabel}</span>
@@ -374,7 +374,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                       onDragOver={(e) => handleDragOver(e, index)}
                       onDragEnd={handleDragEnd}
                       className={cn(
-                        'flex items-center gap-2 py-2 px-2 rounded-md border border-transparent hover:border-border/50 hover:bg-muted/30 cursor-move transition-colors min-w-0',
+                        'flex items-center gap-2 py-2 px-2 rounded-md border border-transparent hover:border-border/50 hover:bg-muted/40 cursor-move transition-colors min-w-0',
                         draggedTab === index && 'opacity-50'
                       )}
                     >

@@ -951,7 +951,7 @@ function RecentArticlesWidget({ size, articles, createSafeClickHandler }: { size
         {articles.slice(0, size === 'large' ? 3 : 2).map((article) => (
           <button
             key={article.id}
-            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/50 hover:bg-muted/30 transition-colors"
+            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
             onClick={createSafeClickHandler(() => navigate(`/article/${article.id}`))}
           >
             <p className="font-medium text-xs sm:text-sm line-clamp-2 mb-1 sm:mb-2">{article.title}</p>
@@ -1076,7 +1076,7 @@ function UpcomingEventsWidget({ size, events, createSafeClickHandler }: { size: 
         {events.slice(0, size === 'large' ? 3 : 2).map((event) => (
           <button
             key={event.id}
-            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/50 hover:bg-muted/30 transition-colors"
+            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
             onClick={createSafeClickHandler(() => navigate(`/explore/events/${event.id}`))}
           >
             <p className="font-medium text-xs sm:text-sm mb-1">{event.title}</p>
@@ -1132,7 +1132,7 @@ function QuickLinksWidget({ size, createSafeClickHandler }: { size: WidgetSize; 
           return (
             <button
               key={link.path}
-              className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/50 hover:bg-muted/30 transition-colors"
+              className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
               onClick={createSafeClickHandler(() => navigate(link.path))}
             >
               <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />

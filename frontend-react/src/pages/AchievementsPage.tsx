@@ -689,7 +689,7 @@ export default function AchievementsPage() {
                 </p>
               </div>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as typeof sortBy)}>
-                <SelectTrigger className="w-full sm:w-[180px] h-9 sm:h-10 border-border/60 bg-muted/20 hover:bg-muted/30 text-xs sm:text-sm">
+                <SelectTrigger className="w-full sm:w-[180px] h-9 sm:h-10 border-border/60 bg-muted/20 hover:bg-muted/35 text-xs sm:text-sm">
                   <ArrowUpDown className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                   <SelectValue placeholder={t('achievements.filters.sortBy')} />
                 </SelectTrigger>

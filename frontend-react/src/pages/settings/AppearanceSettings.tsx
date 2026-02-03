@@ -4243,7 +4243,7 @@ export function AppearanceSettings() {
         key={theme.id}
         className={cn(
           'relative flex flex-col overflow-hidden transition-all duration-200',
-          'hover:border-primary/40 hover:bg-muted/40',
+          'hover:border-primary/50 hover:bg-muted/50',
           isActive && 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/40'
         )}
       >
@@ -4513,7 +4513,7 @@ export function AppearanceSettings() {
                 'flex-1 py-2 px-3 rounded-md border text-center transition-all text-xs font-medium flex items-center justify-center gap-1.5',
                 theme === option.value
                   ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border/60 hover:bg-muted/40 hover:border-border'
+                  : 'border-border/60 hover:bg-muted/50 hover:border-border'
               )}
             >
               <option.icon className="h-3.5 w-3.5" />

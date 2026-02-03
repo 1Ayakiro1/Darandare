@@ -4,6 +4,9 @@ export interface Author {
   nickname?: string
   tag?: string
   avatar?: string
+  coverImage?: string
+  coverImageUrl?: string
+  bio?: string
 }
 
 export interface Article {
@@ -20,6 +23,9 @@ export interface Article {
     nickname?: string
     tag?: string
     avatar?: string
+    coverImage?: string
+    coverImageUrl?: string
+    bio?: string
   }
   tags: string[]
   createdAt: string

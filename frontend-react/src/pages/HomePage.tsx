@@ -13,7 +13,7 @@ import {
   ArrowUp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { getArticles, getArticle, getTrendingArticles, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
+import { getArticles, getArticle, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
 import { getCollections } from '@/api/collections'
 import type { Article } from '@/types/article'
 import type { Collection } from '@/types/collection'
@@ -46,9 +46,30 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
+
+/** Отображаемое имя автора: tag → nickname → username. */
+function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
+  if (!a) return '—'
+  return (a.tag || a.nickname || a.username || '—').trim() || '—'
+}
+
+/** Баннер автора из профиля. */
+function getAuthorBanner(author: Article['author'] | null | undefined): string | null {
+  if (!author) return null
+  return (
+    author.coverImageUrl ??
+    author.coverImage ??
+    (author as { cover_image?: string }).cover_image ??
+    (author as { cover_url?: string }).cover_url ??
+    (author as { banner_url?: string }).banner_url ??
+    null
+  )
+}
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -237,18 +258,34 @@ export default function HomePage() {
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
-    queryKey: ['trending-articles', user?.id],
-    queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20),
+    queryKey: ['trending-articles-snapshot', 'week', user?.id],
+    queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
     enabled: true,
     refetchOnMount: true,
-    // Трендовые статьи кэшируем дольше (10 минут)
-    staleTime: 10 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
-    retry: (failureCount, error: any) => {
-      if (error?.response?.status >= 400 && error?.response?.status < 500) {
-        return false
+    retry: (failureCount, error: unknown) => {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const res = (error as { response?: { status?: number } }).response
+        if (res?.status != null && res.status >= 400 && res.status < 500) return false
       }
       return failureCount < 3
+    },
+  })
+
+  const { data: trendingAuthorsData = [], isLoading: loadingTrendingAuthors } = useQuery({
+    queryKey: ['trending-authors-snapshot', 'week'],
+    queryFn: () => getTrendingAuthors('week', 5),
+    enabled: true,
+    refetchOnMount: true,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: (failureCount, error: unknown) => {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const res = (error as { response?: { status?: number } }).response
+        if (res?.status != null && res.status >= 400 && res.status < 500) return false
+      }
+      return failureCount < 2
     },
   })
 
@@ -266,7 +303,7 @@ export default function HomePage() {
     const ro = new ResizeObserver(updateSidebarScrollFade)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [updateSidebarScrollFade, trendingArticles, collectionsData])
+  }, [updateSidebarScrollFade, trendingArticles, trendingAuthorsData, collectionsData])
 
   // Обрабатываем ошибки коллекций отдельно
   useEffect(() => {
@@ -346,14 +383,27 @@ export default function HomePage() {
     return ranked.length ? ranked.slice(0, 12) : fallback
   }, [articles, trendingArticles])
 
-  const sortedTrending = useMemo(
-    () =>
-      (trendingArticles || [])
-        .slice()
-        .sort((a, b) => (Number(b.views || 0) - Number(a.views || 0)) || (b.createdAt || '').localeCompare(a.createdAt || '')),
-    [trendingArticles]
-  )
-  
+  /** Трендовые статьи уже отсортированы API (снимок или legacy). Для отображения берём slice(0, 4). */
+  const sortedTrending = trendingArticles ?? []
+
+  /** Топ авторов: из снимка API; при пустом снимке — fallback по трендовым статьям. */
+  const topAuthorsFallback = useMemo(() => {
+    const byId: Record<string, { author: Article['author']; score: number }> = {}
+    for (const a of trendingArticles || []) {
+      const id = String(a.author?.id ?? '')
+      if (!id) continue
+      const views = a.views ?? 0
+      const reactions = a.reactionsCount ?? (a.likes ?? 0) + (a.dislikes ?? 0)
+      const score = views + reactions
+      if (!byId[id]) byId[id] = { author: a.author, score: 0 }
+      byId[id].score += score
+    }
+    return Object.values(byId)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+  }, [trendingArticles])
+  const topAuthors = (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
+
   const rawTotalPages = Math.ceil(totalRecords / pageSize)
   const totalPages = Math.max(1, rawTotalPages || 1)
   const hasMultiplePages = totalRecords > pageSize
@@ -539,7 +589,7 @@ export default function HomePage() {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-3 top-3 h-8 w-8 sm:h-8 sm:w-8 rounded-full text-muted-foreground transition hover:bg-muted/40 hover:text-foreground"
+            className="absolute right-3 top-3 h-8 w-8 sm:h-8 sm:w-8 rounded-full text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
             onClick={handleDismissSpotlight}
             aria-label={t('home.spotlight.dismiss')}
           >
@@ -565,7 +615,7 @@ export default function HomePage() {
                   <button
                     key={spotlight.id}
                     type="button"
-                    className="flex flex-col gap-2 rounded-2xl sm:rounded-2xl border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-muted/30"
+                    className="flex flex-col gap-2 rounded-2xl sm:rounded-2xl border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-muted/40"
                     onClick={() => navigate(`/article/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
@@ -582,7 +632,7 @@ export default function HomePage() {
                 <button
                   key={destination.label}
                   type="button"
-                  className="flex items-center gap-3 sm:gap-3 rounded-xl sm:rounded-xl border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-muted/40"
+                  className="flex items-center gap-3 sm:gap-3 rounded-xl sm:rounded-xl border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-muted/50"
                   onClick={destination.action}
                 >
                   <destination.icon className="h-5 w-5 sm:h-5 sm:w-5 text-primary shrink-0" />
@@ -599,7 +649,7 @@ export default function HomePage() {
         */}
 
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
-          <div className="space-y-4 sm:space-y-6 order-2 lg:order-1 min-w-0">
+          <div className="space-y-6 order-2 lg:order-1 min-w-0">
             <div className="space-y-5">
               <div className="flex items-center gap-3">
                 <div className="relative flex-1 min-w-0" ref={searchContainerRef}>
@@ -805,6 +855,7 @@ export default function HomePage() {
               )}
             </div>
 
+            <div data-main-feed>
             {isLoading ? (
               <div className={viewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                 {Array.from({ length: pageSize }).map((_, i) => {
@@ -952,6 +1003,7 @@ export default function HomePage() {
                 )}
               </>
             )}
+            </div>
           </div>
 
           {/* Sidebar - На мобильных горизонтальная прокрутка, на десктопе вертикальный стек */}
@@ -1034,11 +1086,86 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Collections Card - Mobile */}
+                {/* Топ авторов - Mobile */}
+                {(topAuthors.length > 0 || loadingTrending || loadingTrendingAuthors) && (
+                  <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                        <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+                          onClick={() => navigate('/trending')}
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      {loadingTrending || loadingTrendingAuthors ? (
+                        <div className="space-y-2">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
+                              <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+                              <div className="flex-1 min-w-0 space-y-1">
+                                <Skeleton className="h-3 w-16" />
+                                <Skeleton className="h-2.5 w-10" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : topAuthors.length === 0 ? (
+                        <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
+                      ) : (
+                        <ul className="space-y-1" role="list">
+                          {topAuthors.map(({ author, score }, idx) => {
+                            const id = author?.uuid ?? author?.id
+                            const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
+                            const bannerUrl = getAuthorBanner(author)
+                            const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
+                            return (
+                              <li key={id ?? idx}>
+                                <button
+                                  type="button"
+                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                  onClick={() => id && navigate(`/profile/${id}`)}
+                                >
+                                  {bannerSrc && (
+                                    <span
+                                      className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
+                                      style={{ backgroundImage: `url(${bannerSrc})` }}
+                                      aria-hidden
+                                    />
+                                  )}
+                                  <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
+                                    <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
+                                      <AvatarImage src={author?.avatar ?? undefined} alt="" />
+                                      <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                                        {authorDisplay(author)}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {score.toLocaleString()} {t('trending.topAuthors.points')}
+                                      </p>
+                                    </div>
+                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                                  </span>
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Коллекции — карточка в скролле (мобильная) */}
                 <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
                   <div className="p-4 flex flex-col flex-1 min-h-0">
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                      <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
+                      <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -1049,39 +1176,43 @@ export default function HomePage() {
                       </Button>
                     </div>
                     {!collectionsData?.data?.length ? (
-                      <div className="w-full flex-1 min-h-0 rounded-[var(--radius-md)] border border-border/40 bg-background px-4 pt-4 pb-5 text-center flex flex-col items-center">
-                        <FolderOpen className="h-7 w-7 text-muted-foreground/50 mb-1.5" aria-hidden />
-                        <p className="text-xs text-muted-foreground mb-2">{t('home.collectionsPanel.empty')}</p>
-                        <Button 
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs rounded-[var(--radius-sm)] bg-muted/15 border-border/60 text-foreground hover:bg-muted/25"
-                          onClick={() => navigate('/collections/create')}
-                        >
-                          <Plus className="h-3 w-3 mr-1" />
-                          {t('home.collectionsPanel.create')}
-                        </Button>
+                      <div className="flex-1 flex flex-col min-h-0">
+                        <div className="flex-1 flex items-center justify-center py-2 min-h-0">
+                          <p className="text-xs text-muted-foreground text-center px-1 line-clamp-2">
+                            {t('home.collectionsPanel.emptyHint')}
+                          </p>
+                        </div>
+                        <div className="mt-auto pt-3">
+                          <Button
+                            size="sm"
+                            variant="default"
+                            className="w-full h-9 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
+                            onClick={() => navigate('/collections/create')}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            {t('home.collectionsPanel.create')}
+                          </Button>
+                        </div>
                       </div>
                     ) : (
-                      <div className="space-y-1">
+                      <ul className="space-y-1" role="list">
                         {collectionsData.data.slice(0, 3).map((c: Collection) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            onClick={() => navigate(`/collections/${c.id}`)}
-                          >
-                            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 shrink-0 group-hover:bg-primary/10 transition-colors">
-                              <FolderOpen className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[13px] font-medium truncate group-hover:text-primary transition-colors">{c.title}</p>
-                              <p className="text-[11px] text-muted-foreground">{(c.owner?.nickname || c.owner?.username) || '—'} • {c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
-                            </div>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0" />
-                          </button>
+                          <li key={c.id}>
+                            <button
+                              type="button"
+                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                              onClick={() => navigate(`/collections/${c.id}`)}
+                            >
+                              <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
+                                <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
+                              </div>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
+                            </button>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     )}
                   </div>
                 </div>
@@ -1113,8 +1244,8 @@ export default function HomePage() {
                         )
                       })}
                     </div>
+                    </div>
                   </div>
-                </div>
                 </div>
                 {/* Подсказка справа: можно скроллить */}
                 {sidebarScrollFade.right && (
@@ -1186,56 +1317,127 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {/* Топ авторов — сайдбар */}
+              {(topAuthors.length > 0 || loadingTrending || loadingTrendingAuthors) && (
+                <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                      <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+                        onClick={() => navigate('/trending')}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    {loadingTrending || loadingTrendingAuthors ? (
+                      <div className="space-y-2">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
+                            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+                            <div className="flex-1 min-w-0 space-y-1">
+                              <Skeleton className="h-3 w-16" />
+                              <Skeleton className="h-2.5 w-10" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : topAuthors.length === 0 ? (
+                      <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
+                    ) : (
+                      <ul className="space-y-1" role="list">
+                        {topAuthors.map(({ author, score }, idx) => {
+                          const id = author?.uuid ?? author?.id
+                          const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
+                          const bannerUrl = getAuthorBanner(author)
+                          const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
+                          return (
+                            <li key={id ?? idx}>
+                              <button
+                                type="button"
+                                className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                onClick={() => id && navigate(`/profile/${id}`)}
+                              >
+                                {bannerSrc && (
+                                  <span
+                                    className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
+                                    style={{ backgroundImage: `url(${bannerSrc})` }}
+                                    aria-hidden
+                                  />
+                                )}
+                                <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
+                                  <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
+                                    <AvatarImage src={author?.avatar ?? undefined} alt="" />
+                                    <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                                      {authorDisplay(author)}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {score.toLocaleString()} {t('trending.topAuthors.points')}
+                                    </p>
+                                  </div>
+                                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                                </span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Collections Section */}
               <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                    <span className="text-sm font-semibold text-foreground">{t('home.collectionsPanel.title')}</span>
+                    <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
                       onClick={() => navigate('/collections')}
+                      aria-label={t('home.collectionsPanel.title')}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
                   {!collectionsData?.data?.length ? (
-                    <div className="rounded-[var(--radius-md)] border border-border/40 bg-background py-8 text-center flex flex-col items-center">
-                      <FolderOpen className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                      <p className="text-xs text-muted-foreground mb-3">{t('home.collectionsPanel.empty')}</p>
-                      <Button 
+                    <div className="py-3">
+                      <Button
                         size="sm"
-                        variant="outline"
-                        className="h-7 text-xs rounded-[var(--radius-sm)] bg-muted/15 border-border/60 text-foreground hover:bg-muted/25"
+                        variant="default"
+                        className="w-full h-8 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
                         onClick={() => navigate('/collections/create')}
                       >
-                        <Plus className="h-3 w-3 mr-1.5" />
+                        <Plus className="h-3.5 w-3.5" />
                         {t('home.collectionsPanel.create')}
                       </Button>
                     </div>
                   ) : (
-                    <div className="space-y-1">
+                    <ul className="space-y-1" role="list">
                       {collectionsData.data.slice(0, 3).map((c: Collection) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                          onClick={() => navigate(`/collections/${c.id}`)}
-                        >
-                          <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 shrink-0 group-hover:bg-primary/10 transition-colors">
-                            <FolderOpen className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-medium truncate group-hover:text-primary transition-colors">{c.title}</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {(c.owner?.nickname || c.owner?.username) || '—'} • {c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}
-                            </p>
-                          </div>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0" />
-                        </button>
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                            onClick={() => navigate(`/collections/${c.id}`)}
+                          >
+                            <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
+                              <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
+                            </div>
+                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
+                          </button>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
                 </div>
               </div>

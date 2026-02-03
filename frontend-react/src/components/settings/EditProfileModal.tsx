@@ -284,7 +284,7 @@ export function EditProfileModal({
                 <section className="space-y-2">
                   <Label className="text-xs text-muted-foreground font-medium ml-1">{t('settings.profile.cover')} <span className="text-muted-foreground/60">(max 2MB)</span></Label>
                   <div className="space-y-2">
-                    <div className="group relative overflow-hidden rounded-[var(--radius-md)] border border-border bg-muted/20 transition-colors hover:bg-muted/30">
+                    <div className="group relative overflow-hidden rounded-[var(--radius-md)] border border-border bg-muted/20 transition-colors hover:bg-muted/40">
                       <div className="aspect-[4/1] w-full min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
                         {localCoverPreview || coverPreview ? (
                           <img src={localCoverPreview || coverPreview || ''} alt="Cover" className="h-full w-full object-cover" />

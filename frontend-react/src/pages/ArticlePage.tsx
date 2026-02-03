@@ -252,6 +252,7 @@ export default function ArticlePage() {
   }
 
   const [commentText, setCommentText] = useState('')
+  const [isCommentInputFocused, setIsCommentInputFocused] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [copySuccess, setCopySuccess] = useState(false)
@@ -1886,48 +1887,42 @@ export default function ArticlePage() {
                   </DropdownMenu>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleCommentReaction(node.id, 'up')}
+                    disabled={!user || reactCommentMutation.isPending}
+                    aria-label={t('article.support')}
+                    className={cn(
+                      'px-1 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground disabled:opacity-50',
+                      node.userReaction === 'like' && 'text-primary',
+                      node.userReaction === 'dislike' && 'opacity-50'
+                    )}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-                        <button
-                          type="button"
-                          onClick={() => handleCommentReaction(node.id, 'up')}
-                          disabled={!user || reactCommentMutation.isPending}
-                          aria-label={t('article.support')}
-                          className={cn(
-                            'px-1 py-0.5 rounded hover:text-foreground disabled:opacity-50',
-                            node.userReaction === 'like' && 'text-primary'
-                          )}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                        <span
-                          className={cn(
-                            'min-w-[1.25rem] text-center',
-                            ((node.likes || 0) - (node.dislikes || 0)) > 0 && 'text-emerald-600 dark:text-emerald-400',
-                            ((node.likes || 0) - (node.dislikes || 0)) < 0 && 'text-destructive'
-                          )}
-                        >
-                          {(node.likes || 0) - (node.dislikes || 0)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCommentReaction(node.id, 'down')}
-                          disabled={!user || reactCommentMutation.isPending}
-                          aria-label={t('article.against')}
-                          className={cn(
-                            'px-1 py-0.5 rounded hover:text-foreground disabled:opacity-50',
-                            node.userReaction === 'dislike' && 'text-destructive'
-                          )}
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
+                    <TooltipTrigger>
+                      <span className="inline-flex items-center justify-center min-w-[1.25rem] text-xs text-muted-foreground tabular-nums cursor-default">
+                        {(node.likes || 0) - (node.dislikes || 0)}
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="text-xs tabular-nums">
+                    <TooltipContent side="top" sideOffset={6} className="text-xs tabular-nums">
                       +{node.likes || 0} / −{node.dislikes || 0}
                     </TooltipContent>
                   </Tooltip>
+                  <button
+                    type="button"
+                    onClick={() => handleCommentReaction(node.id, 'down')}
+                    disabled={!user || reactCommentMutation.isPending}
+                    aria-label={t('article.against')}
+                    className={cn(
+                      'px-1 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground disabled:opacity-50',
+                      node.userReaction === 'dislike' && 'text-primary',
+                      node.userReaction === 'like' && 'opacity-50'
+                    )}
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
               {activeReply?.parentId === node.id && (
@@ -3049,8 +3044,9 @@ export default function ArticlePage() {
                     <textarea
                       placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
                       className={cn(
-                        "w-full min-h-[72px] sm:min-h-[88px] rounded-lg border border-border/50 bg-muted/20 px-3 py-2.5 pb-7 text-sm leading-relaxed resize-none transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-background",
-                        commentText.length > MAX_COMMENT_LENGTH && "border-destructive focus:ring-destructive/30"
+                        "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all",
+                        commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border",
+                        isCommentInputFocused ? "pr-12 pb-8" : "pr-4 pb-3"
                       )}
                       value={commentText}
                       onChange={(event) => {
@@ -3059,6 +3055,8 @@ export default function ArticlePage() {
                           setCommentText(value)
                         }
                       }}
+                      onFocus={() => setIsCommentInputFocused(true)}
+                      onBlur={() => setIsCommentInputFocused(false)}
                       disabled={!user}
                       ref={commentInputRef}
                       maxLength={MAX_COMMENT_LENGTH}
@@ -3069,15 +3067,17 @@ export default function ArticlePage() {
                         }
                       }}
                     />
-                    <span
-                      className={cn(
-                        "pointer-events-none absolute right-3 bottom-2.5 text-[11px] sm:text-xs tabular-nums transition-colors",
-                        commentText.length > MAX_COMMENT_LENGTH ? "text-destructive" : "text-muted-foreground"
-                      )}
-                      aria-hidden
-                    >
-                      {commentText.length}/{MAX_COMMENT_LENGTH}
-                    </span>
+                    {isCommentInputFocused && (
+                      <span
+                        className={cn(
+                          "absolute bottom-3 right-3 text-xs tabular-nums transition-colors animate-in fade-in duration-200",
+                          commentText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
+                        )}
+                        aria-hidden
+                      >
+                        {MAX_COMMENT_LENGTH - commentText.length}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center justify-end gap-1.5 min-h-8">
                       {!user && (
@@ -3228,13 +3228,7 @@ export default function ArticlePage() {
                 </div>
                 <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
                   <p className="text-xs text-muted-foreground">{t('article.reactions')}</p>
-                  <p
-                    className={cn(
-                      'text-sm font-medium',
-                      (infoReactions?.score ?? 0) > 0 && 'text-emerald-500',
-                      (infoReactions?.score ?? 0) < 0 && 'text-destructive'
-                    )}
-                  >
+                  <p className="text-sm font-medium text-foreground">
                     {infoReactions?.score ?? 0}
                   </p>
                   <p className="text-xs text-muted-foreground">

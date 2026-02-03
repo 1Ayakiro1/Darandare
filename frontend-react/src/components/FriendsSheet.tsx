@@ -41,6 +41,7 @@ import {
   mockFriendStats,
 } from '@/data/friendsMockData'
 import { useTranslation } from '@/hooks/useTranslation'
+import { toast } from '@/components/ui/use-toast'
 
 interface FriendsSheetProps {
   open: boolean
@@ -234,11 +235,11 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
                 className="w-full gap-2"
                 onClick={() => {
                   onOpenChange(false)
-                  navigate('/friends?tab=search')
+                  toast({ title: t('common.inDevelopment') })
                 }}
               >
                 <UserPlus className="h-4 w-4" />
-                Найти друзей
+                {t('friends.hero.cta')}
               </Button>
             </SheetClose>
             <SheetClose asChild>

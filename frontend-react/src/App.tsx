@@ -6,10 +6,6 @@ import { Toaster } from '@/components/ui/toaster'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
 import HomePage from '@/pages/HomePage'
-import NetworkingPage from '@/pages/NetworkingPage'
-import CoursesPage from '@/pages/CoursesPage'
-import CourseDetailPage from '@/pages/CourseDetailPage'
-import DevelopersPage from '@/pages/DevelopersPage'
 import ArticlePage from '@/pages/ArticlePage'
 import ProfilePage from '@/pages/ProfilePage'
 import AuthPage from '@/pages/AuthPage'
@@ -17,17 +13,13 @@ import CreateArticlePage from '@/pages/CreateArticlePage'
 import EditArticlePage from '@/pages/EditArticlePage'
 import SettingsPage from '@/pages/SettingsPage'
 import ReadingListPage from '@/pages/ReadingListPage'
-import HelpCenterPage from '@/pages/HelpCenterPage'
+import InDevelopmentPage from '@/pages/InDevelopmentPage'
 import NotificationsPage from '@/pages/NotificationsPage'
 import DraftsPage from '@/pages/DraftsPage'
 import AuthCallbackPage from '@/pages/AuthCallbackPage'
 import TrendingPage from '@/pages/TrendingPage'
 import AchievementsPage from '@/pages/AchievementsPage'
 import ForumLandingPage from '@/pages/ForumLandingPage'
-import FriendsPage from '@/pages/FriendsPage'
-import ExplorePage from '@/pages/ExplorePage'
-import EventDetailPage from '@/pages/EventDetailPage'
-import ExploreAchievementsPage from '@/pages/ExploreAchievementsPage'
 import PricingPage from '@/pages/PricingPage'
 import FeedbackPage from '@/pages/FeedbackPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -141,13 +133,13 @@ function App() {
           <Route path="/" element={<ForumLandingPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/forum" element={<HomePage />} />
-          <Route path="/explore" element={<ExplorePage />} />
-          <Route path="/explore/events/:id" element={<EventDetailPage />} />
-          <Route path="/explore/achievements" element={<ExploreAchievementsPage />} />
-          <Route path="/networking" element={<NetworkingPage />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/courses/:slug" element={<CourseDetailPage />} />
-          <Route path="/developers" element={<DevelopersPage />} />
+          <Route path="/explore" element={<InDevelopmentPage />} />
+          <Route path="/explore/events/:id" element={<InDevelopmentPage />} />
+          <Route path="/explore/achievements" element={<InDevelopmentPage />} />
+          <Route path="/networking" element={<InDevelopmentPage />} />
+          <Route path="/courses" element={<InDevelopmentPage />} />
+          <Route path="/courses/:slug" element={<InDevelopmentPage />} />
+          <Route path="/developers" element={<InDevelopmentPage />} />
           <Route path="/trending" element={<TrendingPage />} />
           <Route path="/article/:id" element={<ArticlePage />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
@@ -162,11 +154,12 @@ function App() {
           <Route path="/collections/create" element={<CreateCollectionPage />} />
           <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
           <Route path="/collections/:id" element={<CollectionDetailPage />} />
-          <Route path="/help" element={<HelpCenterPage />} />
+          <Route path="/help" element={<InDevelopmentPage />} />
           <Route path="/drafts" element={<DraftsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
-          <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/friends" element={<InDevelopmentPage />} />
+          <Route path="/friends/*" element={<InDevelopmentPage />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/legal/terms" element={<TermsOfServicePage />} />

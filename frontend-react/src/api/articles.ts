@@ -366,6 +366,9 @@ export function transformArticle(article: any, _userId?: string): Article {
       nickname: author.nickname || '',
       tag: author.tag || '',
       avatar: author.avatar || null,
+      coverImage: author.cover_image || author.cover_url || null,
+      coverImageUrl: author.cover_image || author.cover_url || null,
+      bio: author.bio || null,
     },
     previewImage: article.preview_image || article.previewImage || article.cover_url || null,
     tags: Array.isArray(article.tags) ? article.tags : [],
@@ -1080,6 +1083,12 @@ export async function toggleBookmark(articleId: string): Promise<{ isBookmarked:
 
 export type TrendingPeriod = 'day' | 'week' | 'month' | 'year';
 
+/** Топ автора из снимка: автор + балл. */
+export interface TrendingAuthorEntry {
+  author: Article['author'];
+  score: number;
+}
+
 const TRENDING_PERIOD_DAYS: Record<TrendingPeriod, number> = {
   day: 1,
   week: 7,
@@ -1092,62 +1101,189 @@ function getSinceForPeriod(period: TrendingPeriod): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 }
 
+/** Чтение трендовых статей из снимка (предподсчёт). При пустом снимке возвращает []. */
+export async function getTrendingArticlesFromSnapshot(
+  period: TrendingPeriod,
+  limit: number = 25
+): Promise<Article[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id;
+
+  const { data: rows, error } = await supabase
+    .from('trending_articles_snapshot')
+    .select(
+      `
+      rank,
+      score,
+      articles (
+        *,
+        author:profiles!articles_author_id_fkey (
+          id,
+          username,
+          nickname,
+          tag,
+          avatar,
+          cover_image,
+          cover_url,
+          bio
+        )
+      )
+    `
+    )
+    .eq('period', period)
+    .order('rank', { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    logger.warn('getTrendingArticlesFromSnapshot failed', error);
+    return [];
+  }
+  if (!rows || rows.length === 0) return [];
+
+  const out: Article[] = [];
+  for (const row of rows) {
+    const articleRow = (row as { articles: unknown }).articles;
+    if (articleRow && typeof articleRow === 'object') {
+      out.push(transformArticle(articleRow as Parameters<typeof transformArticle>[0], userId));
+    }
+  }
+  return out;
+}
+
+/** Чтение топ авторов из снимка. При пустом снимке возвращает []. */
+export async function getTrendingAuthorsFromSnapshot(
+  period: TrendingPeriod,
+  limit: number = 10
+): Promise<TrendingAuthorEntry[]> {
+  const { data: rows, error } = await supabase
+    .from('trending_authors_snapshot')
+    .select(
+      `
+      rank,
+      score,
+      profiles (
+        id,
+        username,
+        nickname,
+        tag,
+        avatar,
+        cover_image,
+        cover_url,
+        bio
+      )
+    `
+    )
+    .eq('period', period)
+    .order('rank', { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    logger.warn('getTrendingAuthorsFromSnapshot failed', error);
+    return [];
+  }
+  if (!rows || rows.length === 0) return [];
+
+  const out: TrendingAuthorEntry[] = [];
+  for (const row of rows) {
+    const profile = (row as { profiles: unknown }).profiles;
+    const score = Number((row as { score: unknown }).score) || 0;
+    if (profile && typeof profile === 'object') {
+      const p = profile as Record<string, unknown>;
+      const id = typeof p.id === 'string' || typeof p.id === 'number' ? p.id : String(p.id ?? '');
+      out.push({
+        author: {
+          id,
+          uuid: typeof p.id === 'string' ? p.id : undefined,
+          username: (p.username as string) ?? '',
+          nickname: (p.nickname as string) ?? '',
+          tag: (p.tag as string) ?? '',
+          avatar: (p.avatar as string) ?? undefined,
+          coverImage: (p.cover_image as string) ?? undefined,
+          coverImageUrl: (p.cover_image as string) ?? (p.cover_url as string) ?? undefined,
+          bio: (p.bio as string) ?? undefined,
+        },
+        score,
+      });
+    }
+  }
+  return out;
+}
+
+/** Трендовые статьи on-the-fly (fallback при пустом снимке). */
+async function getTrendingArticlesLegacy(
+  _userId: string | undefined,
+  limit: number,
+  period: TrendingPeriod
+): Promise<Article[]> {
+  const since = getSinceForPeriod(period);
+  const { data, error } = await supabase
+    .from('articles')
+    .select(
+      `
+        *,
+        author:profiles!articles_author_id_fkey (
+          id,
+          username,
+          nickname,
+          tag,
+          avatar,
+          cover_image,
+          cover_url,
+          bio
+        )
+      `
+    )
+    .not('published_at', 'is', null)
+    .gte('published_at', since)
+    .order('views', { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  if (!data || data.length === 0) return [];
+
+  const withScore = data.map((a: Record<string, unknown>) => ({
+    ...a,
+    _score: (Number(a.views) || 0) + ((Number(a.likes_count) || 0) + (Number(a.dislikes_count) || 0)) * 2,
+  }));
+  withScore.sort((a: { _score?: number }, b: { _score?: number }) => (b._score ?? 0) - (a._score ?? 0));
+  const { data: { user } } = await supabase.auth.getUser();
+  return withScore.map((item: Record<string, unknown>) => {
+    const { _score: _s, ...rest } = item;
+    return transformArticle(rest as Parameters<typeof transformArticle>[0], user?.id);
+  });
+}
+
 /**
- * Получить трендовые статьи за выбранный период (день, неделя, месяц, год).
- * Ранжирование: просмотры и реакции (опубликованные статьи).
+ * Получить трендовые статьи за выбранный период.
+ * Сначала читает из снимка; при пустом снимке — fallback на расчёт on-the-fly.
  */
 export async function getTrendingArticles(
-  _userId?: string | number,
+  userId?: string | number,
   limit: number = 25,
   period: TrendingPeriod = 'week'
 ): Promise<Article[]> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    const userId = user?.id;
-    const since = getSinceForPeriod(period);
+    const fromSnapshot = await getTrendingArticlesFromSnapshot(period, limit);
+    if (fromSnapshot.length > 0) return fromSnapshot;
+    return getTrendingArticlesLegacy(userId as string | undefined, limit, period);
+  } catch (err: unknown) {
+    logger.error('Error in getTrendingArticles', err);
+    throw err;
+  }
+}
 
-    const { data, error } = await supabase
-      .from('articles')
-      .select(
-        `
-          *,
-          author:profiles!articles_author_id_fkey (
-            id,
-            username,
-            nickname,
-            tag,
-            avatar
-          )
-        `
-      )
-      .not('published_at', 'is', null)
-      .gte('published_at', since)
-      .order('views', { ascending: false })
-      .limit(limit);
-
-    if (error) {
-      logger.error('Error fetching trending articles', error);
-      throw error;
-    }
-
-    if (!data || data.length === 0) {
-      return [];
-    }
-
-    // Доп. сортировка по просмотрам + реакции для более точного тренда
-    const withScore = data.map((a: any) => ({
-      ...a,
-      _score: (a.views || 0) + ((a.likes_count || 0) + (a.dislikes_count || 0)) * 2,
-    }));
-    withScore.sort((a: any, b: any) => (b._score || 0) - (a._score || 0));
-
-    return withScore.map((item: any) => {
-      const { _score, ...rest } = item;
-      return transformArticle(rest, userId);
-    });
-  } catch (error: any) {
-    logger.error('Error in getTrendingArticles', error);
-    throw error;
+/**
+ * Получить топ авторов за период. Читает из снимка; при пустом снимке возвращает [] (фронт может считать из трендовых статей).
+ */
+export async function getTrendingAuthors(
+  period: TrendingPeriod = 'week',
+  limit: number = 10
+): Promise<TrendingAuthorEntry[]> {
+  try {
+    return getTrendingAuthorsFromSnapshot(period, limit);
+  } catch (err: unknown) {
+    logger.warn('getTrendingAuthors failed', err);
+    return [];
   }
 }
 

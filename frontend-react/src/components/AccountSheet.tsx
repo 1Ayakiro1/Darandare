@@ -36,6 +36,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { toast } from '@/components/ui/use-toast'
 
 export function AccountSheet() {
   const { t } = useTranslation()
@@ -95,9 +96,9 @@ export function AccountSheet() {
 
   if (!user) {
     return (
-      <Button 
-        variant="outline" 
-        size="sm" 
+      <Button
+        variant="default"
+        size="sm"
         onClick={() => {
           const currentPath = location.pathname + location.search
           logger.debug('🔐 Sign in clicked, current path:', currentPath)
@@ -328,7 +329,7 @@ export function AccountSheet() {
                 <Button
                   variant="ghost"
                   className="justify-start gap-2 border-dashed border-muted-foreground/30 opacity-20 hover:opacity-100 transition-opacity"
-                  onClick={() => navigate('/help')}
+                  onClick={() => toast({ title: t('common.inDevelopment') })}
                 >
                   <HelpCircle className="h-4 w-4 shrink-0" />
                   <span className="flex-1 text-left truncate">{t('accountSheet.helpCenter')}</span>
@@ -341,7 +342,7 @@ export function AccountSheet() {
         <SheetFooter className="mt-8 border-t border-border/60 pt-6">
           <Button 
             variant="outline" 
-            className="w-full gap-2 border-border/60 hover:bg-muted/50 hover:border-border" 
+            className="w-full gap-2 border-border/60 hover:bg-muted/60 hover:border-primary/50" 
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />

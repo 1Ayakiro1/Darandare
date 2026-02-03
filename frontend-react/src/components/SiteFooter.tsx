@@ -60,7 +60,7 @@ export function SiteFooter() {
             className={cn(
               'w-full flex items-center justify-between gap-3 sm:gap-4 py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg',
               'border border-dashed border-border/50 bg-muted/15',
-              'transition-all hover:bg-muted/25 hover:border-border/60',
+              'transition-all hover:bg-muted/35 hover:border-border/70',
               'group cursor-pointer'
             )}
             aria-label={t('footer.expand')}

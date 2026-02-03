@@ -35,6 +35,7 @@
     "back": "Назад",
     "scrollToTop": "Вернуться в начало",
     "pageInDevelopment": "Страница находится в разработке",
+    "inDevelopment": "В разработке",
     "next": "Далее",
     "previous": "Назад",
     "loading": "Загрузка...",
@@ -2947,6 +2948,12 @@
       "developers": "Разработчикам",
       "developersDescription": "Инструменты, журнал изменений и ресурсы"
     },
+    "discover": {
+      "title": "Discover",
+      "subtitle": "Свежие подборки из ленты",
+      "seeAll": "Вся лента",
+      "viewLeaderboard": "Весь рейтинг"
+    },
     "search": {
       "placeholder": "Поиск статей...",
       "typeToSearch": "Введите хотя бы 2 символа для поиска",
@@ -2988,6 +2995,7 @@
       "viewMore": "Просмотреть ещё",
       "create": "Создать",
       "empty": "Пока нет коллекций",
+      "emptyHint": "Соберите статьи в подборки для быстрого доступа",
       "articlesShort": "ст."
     },
     "filtersDrawer": {
@@ -3752,7 +3760,10 @@
     "topAuthors": {
       "title": "Топ авторов",
       "description": "Авторы с наибольшей суммарной активностью (просмотры и реакции) за период.",
-      "points": "баллов"
+      "points": "баллов",
+      "likes": "Реакции",
+      "posts": "Статей",
+      "views": "Просмотры"
     },
     "collectionsPanel": {
       "title": "Коллекции",

@@ -14,6 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Separator } from '@/components/ui/separator'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   Dialog,
   DialogContent,
@@ -21,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { toast } from '@/components/ui/use-toast'
 
 // destinations будут динамическими через useTranslation
 const destinationKeys = [
@@ -80,8 +83,9 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   })
   const ActiveIcon = activeDestination?.icon ?? Compass
 
-  // Кнопка создания статьи показывается только на странице форума и только для авторизованных пользователей
-  const showCreateButton = location.pathname === '/forum' && user
+  const isLg = useMediaQuery('(min-width: 1024px)')
+  // Кнопка «Создать» в хедере только на десктопе (lg+); на мобильных она в bottom bar
+  const showCreateButton = location.pathname === '/forum' && user && isLg
 
   const headerClasses = transparent
     ? `sticky top-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur ${
@@ -148,6 +152,11 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                       isInDevelopment ? 'opacity-20' : ''
                     }`}
                     onSelect={(event) => {
+                      if (isInDevelopment) {
+                        event.preventDefault()
+                        toast({ title: t('common.inDevelopment') })
+                        return
+                      }
                       event.preventDefault()
                       navigate(item.path)
                     }}
@@ -231,6 +240,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               <span className="hidden sm:inline">{t('header.create')}</span>
             </Button>
           )}
+          {!showCreateButton && <Separator orientation="vertical" className="h-5 hidden sm:flex" />}
           <ThemeToggle />
           <AccountSheet />
         </div>

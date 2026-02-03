@@ -29,6 +29,7 @@
     "back": "Back",
     "scrollToTop": "Scroll to top",
     "pageInDevelopment": "This page is under development",
+    "inDevelopment": "In development",
     "next": "Next",
     "previous": "Previous",
     "loading": "Loading...",
@@ -2966,6 +2967,12 @@
       "developers": "Developers",
       "developersDescription": "Tooling, changelog, and resources"
     },
+    "discover": {
+      "title": "Discover",
+      "subtitle": "Fresh picks from the feed",
+      "seeAll": "See all",
+      "viewLeaderboard": "View leaderboard"
+    },
     "search": {
       "placeholder": "Search articles...",
       "typeToSearch": "Type at least 2 characters to search",
@@ -3007,6 +3014,7 @@
       "viewMore": "View more",
       "create": "Create",
       "empty": "No collections yet",
+      "emptyHint": "Group articles into collections for quick access",
       "articlesShort": "items"
     },
     "filtersDrawer": {
@@ -3771,7 +3779,10 @@
     "topAuthors": {
       "title": "Top authors",
       "description": "Authors with the highest combined activity (views and reactions) for the period.",
-      "points": "points"
+      "points": "points",
+      "likes": "Likes",
+      "posts": "Posts",
+      "views": "Views"
     },
     "collectionsPanel": {
       "title": "Collections",
