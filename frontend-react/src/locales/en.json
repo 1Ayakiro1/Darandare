@@ -3593,6 +3593,18 @@
     "minimalSubtitle": "One account. Write, read, and grow with the community.",
     "panelTitle": "Welcome back.",
     "panelSubtitle": "Join developers who share knowledge, discover insights, and build together.",
+    "welcomeVariants": [
+      { "title": "Welcome back.", "subtitle": "Join developers who share knowledge, discover insights, and build together." },
+      { "title": "Good to see you.", "subtitle": "Write, read, and grow with a community of developers." },
+      { "title": "Hello again.", "subtitle": "Share ideas, learn from others, and ship great stuff." },
+      { "title": "Welcome.", "subtitle": "One place for devs to connect, create, and level up." },
+      { "title": "We're glad you're here.", "subtitle": "Connect with fellow builders. Share knowledge. Grow together." },
+      { "title": "Hey there.", "subtitle": "Your dev community awaits. Write, read, discuss." },
+      { "title": "Nice to have you.", "subtitle": "Share insights, get feedback, and grow with peers." },
+      { "title": "Welcome in.", "subtitle": "Where developers learn, share, and ship together." },
+      { "title": "Great to see you.", "subtitle": "One account for articles, discussions, and growth." },
+      { "title": "Come on in.", "subtitle": "Join the conversation. Build in public. Grow together." }
+    ],
     "description": "Sign in to sync your reading list, publish stories, and keep track of your stats.",
     "accountTitle": "Aetheris Account",
     "secureOAuth": "Secure OAuth",
@@ -4541,6 +4553,14 @@
   "pricing": {
     "pageTitle": "Pricing",
     "chooseYourPath": "Choose your path",
+    "currency": "$",
+    "billing": {
+      "periodMonth": "Per month",
+      "periodQuarter": "3 months",
+      "periodYear": "Year",
+      "discountQuarter": "−20%",
+      "discountYear": "−30%"
+    },
     "title": "Pricing",
     "forEveryone": "for everyone",
     "subtitle": "From a free start to premium features. Choose the plan that's right for you.",
@@ -4604,7 +4624,7 @@
       "voyager": {
         "name": "Voyager",
         "description": "For those exploring new horizons",
-        "price": "$5",
+        "priceMonth": "5",
         "period": "per month",
         "badge": "Popular",
         "cta": "Start journey",
@@ -4680,7 +4700,7 @@
       "architect": {
         "name": "Architect",
         "description": "For those building the future",
-        "price": "$15",
+        "priceMonth": "15",
         "period": "per month",
         "badge": "Premium",
         "cta": "Become an architect",
@@ -4837,7 +4857,8 @@
     "viewAllFeatures": "Additional features",
     "allFeatures": "All features",
     "mainFeatures": "Main features",
-    "additionalFeatures": "Additional features"
+    "additionalFeatures": "Additional features",
+    "featuresInDevelopment": "In development"
   },
   "forumLanding": {
     "hero": {
@@ -4855,7 +4876,7 @@
     },
     "demoCard": {
       "title": "Why I rewrote the service from Go to Rust",
-      "author": "dmitry_dev",
+      "author": "gist_dev",
       "timeAgo": "2h ago",
       "readTime": "8 min",
       "tagRust": "Rust",

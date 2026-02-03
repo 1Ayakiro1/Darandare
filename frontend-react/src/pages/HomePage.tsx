@@ -1020,13 +1020,14 @@ export default function HomePage() {
                       </Button>
                     </div>
                     {loadingTrending ? (
-                      <div className="space-y-2">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-2">
-                            <Skeleton className="h-6 w-6 rounded-md shrink-0" />
-                            <div className="flex-1 space-y-1">
-                              <Skeleton className="h-3 w-full" />
-                              <Skeleton className="h-2 w-2/3" />
+                      <div className="grid grid-cols-2 gap-2">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <div key={i} className="rounded-[var(--radius-md)] p-2.5 space-y-1.5">
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-3 w-4/5" />
+                            <div className="flex gap-2 pt-0.5">
+                              <Skeleton className="h-3 w-14" />
+                              <Skeleton className="h-3 w-10" />
                             </div>
                           </div>
                         ))}
@@ -1552,29 +1553,29 @@ export default function HomePage() {
 // Skeleton Components
 function ArticleCardSkeleton() {
   return (
-    <Card className="border-border/60 flex flex-col">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0" />
+    <Card className="border border-border/60 bg-muted/15 overflow-hidden flex flex-col">
+      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/40" />
       <div className="flex flex-1 flex-col min-h-0">
-        <div className="px-6 pt-6 pb-0 space-y-4">
-          <div className="space-y-3">
-            <Skeleton className="h-7 w-3/4" />
-            <div className="flex items-center gap-4">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-4 w-16" />
+        <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-0 space-y-3 sm:space-y-4">
+          <div className="space-y-2 sm:space-y-3">
+            <Skeleton className="h-6 sm:h-7 w-full max-w-[85%]" />
+            <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+              <Skeleton className="h-3.5 w-20 sm:w-24" />
+              <Skeleton className="h-3.5 w-16 sm:w-20" />
+              <Skeleton className="h-3.5 w-14 sm:w-16" />
             </div>
           </div>
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Skeleton className="h-6 w-16 rounded-md" />
             <Skeleton className="h-6 w-20 rounded-md" />
             <Skeleton className="h-6 w-14 rounded-md" />
           </div>
         </div>
-        <footer className="mt-2 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-5 w-20 rounded-md" />
+        <footer className="mt-2 px-4 sm:px-6 py-3 sm:py-4 border-t border-border/40 flex items-center justify-between shrink-0">
+          <Skeleton className="h-3.5 w-16 sm:w-20" />
+          <Skeleton className="h-5 w-16 sm:w-20 rounded-md" />
         </footer>
       </div>
     </Card>
@@ -1583,12 +1584,12 @@ function ArticleCardSkeleton() {
 
 function ArticleCardLineSkeleton() {
   return (
-    <Card className="border-border/60 overflow-hidden">
-      {/* Mobile: колонка */}
+    <Card className="border border-border/60 bg-muted/15 overflow-hidden flex flex-col sm:flex-row">
+      {/* Mobile: колонка — превью сверху, контент снизу */}
       <div className="flex flex-col sm:hidden">
-        <Skeleton className="aspect-video w-full rounded-t-lg rounded-b-none shrink-0" />
-        <div className="flex-1 min-w-0 p-3 space-y-2">
-          <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="aspect-video w-full rounded-t-lg sm:rounded-none shrink-0 border-b border-border/40" />
+        <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
+          <Skeleton className="h-4 w-[90%] sm:h-5 sm:w-3/4" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-14" />
@@ -1602,10 +1603,12 @@ function ArticleCardLineSkeleton() {
           </div>
         </div>
       </div>
-      {/* Desktop: строка */}
-      <div className="hidden sm:flex sm:items-stretch">
-        <Skeleton className="w-28 shrink-0 rounded-l-lg rounded-tr-none aspect-[4/3] min-h-[88px]" />
-        <div className="flex-1 min-w-0 p-4 space-y-2">
+      {/* Desktop: строка — превью слева, контент справа */}
+      <div className="hidden sm:flex sm:items-stretch w-full">
+        <div className="w-28 shrink-0 border-r border-border/40 rounded-l-lg overflow-hidden min-h-[88px]">
+          <Skeleton className="w-full h-full min-h-[88px]" />
+        </div>
+        <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
           <Skeleton className="h-5 w-3/4" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-3 w-20" />
@@ -1626,26 +1629,26 @@ function ArticleCardLineSkeleton() {
 
 function ArticleCardSquareSkeleton() {
   return (
-    <Card className="border-border/60 h-full flex flex-col">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0" />
+    <Card className="border border-border/60 bg-muted/15 h-full flex flex-col overflow-hidden">
+      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/40" />
       <div className="flex flex-1 flex-col min-h-0">
-        <div className="px-5 pt-5 pb-0 space-y-3 flex-1 min-h-0">
+        <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-0 space-y-2 sm:space-y-3 flex-1 min-h-0">
           <div className="space-y-2">
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-6 w-5/6" />
-            <Skeleton className="h-4 w-full mt-2" />
-            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-5 sm:h-6 w-full" />
+            <Skeleton className="h-5 sm:h-6 w-5/6" />
+            <Skeleton className="h-3.5 sm:h-4 w-full mt-1 sm:mt-2" />
+            <Skeleton className="h-3.5 sm:h-4 w-4/5" />
           </div>
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="h-5 w-16 rounded-md" />
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Skeleton className="h-5 w-14 sm:w-16 rounded-md" />
             <Skeleton className="h-5 w-20 rounded-md" />
           </div>
         </div>
-        <footer className="mt-2 px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">
-          <Skeleton className="h-3 w-10" />
+        <footer className="mt-2 px-4 sm:px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">
+          <Skeleton className="h-3 w-12 sm:w-16" />
           <div className="flex items-center gap-2">
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-3 w-12" />
+            <Skeleton className="h-3 w-14 sm:w-16" />
+            <Skeleton className="h-3 w-10 sm:w-12" />
           </div>
         </footer>
       </div>
@@ -1655,19 +1658,15 @@ function ArticleCardSquareSkeleton() {
 
 function TrendingArticleSkeleton() {
   return (
-    <div className="w-full rounded-xl border border-border/40 bg-background/70 px-3 sm:px-3 py-3 sm:py-3">
-      <div className="flex items-start gap-3 sm:gap-3">
-        <Skeleton className="h-8 w-8 rounded-lg shrink-0" />
-        <div className="flex-1 space-y-1 sm:space-y-1 min-w-0">
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-3 w-20 mt-2" />
+    <div className="w-full rounded-[var(--radius-md)] px-3 py-2.5">
+      <div className="flex-1 space-y-1.5 min-w-0">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-4/5" />
+        <div className="flex items-center gap-2 pt-0.5">
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-3 w-3 rounded-full shrink-0" />
+          <Skeleton className="h-3 w-12" />
         </div>
-      </div>
-      <div className="mt-2 sm:mt-2 flex items-center gap-3 sm:gap-3">
-        <Skeleton className="h-3 w-16" />
-        <Skeleton className="h-3 w-1" />
-        <Skeleton className="h-3 w-14" />
       </div>
     </div>
   )

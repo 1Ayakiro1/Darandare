@@ -137,12 +137,12 @@ export default function ForumLandingPage() {
               <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                 <Button
                   size="lg"
-                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto group"
+                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
                   onClick={handleMainCTA}
                   aria-label={t('forumLanding.hero.startFree')}
                 >
                   {t('forumLanding.hero.startFree')}
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                 </Button>
                 <Button
                   size="lg"
@@ -178,7 +178,7 @@ export default function ForumLandingPage() {
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <div className="w-4 h-4 rounded-full bg-gradient-to-br from-primary/50 to-primary/20 flex items-center justify-center text-[8px] font-medium text-primary-foreground">
-                        D
+                        G
                       </div>
                       <span className="font-medium">{t('forumLanding.demoCard.author')}</span>
                     </div>
@@ -349,12 +349,12 @@ export default function ForumLandingPage() {
           </SplittingText>
           <Button
             size="lg"
-            className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group"
+            className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
             onClick={() => (isAuthenticated ? navigate('/forum') : navigate('/auth?redirect=/forum'))}
             aria-label={t('forumLanding.finalCta.registerFree')}
           >
             {t('forumLanding.finalCta.registerFree')}
-            <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
           </Button>
         </div>
       </section>

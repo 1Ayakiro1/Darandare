@@ -13,6 +13,29 @@ import { logger } from '@/lib/logger'
 import { signInWithOAuth, type OAuthProvider } from '@/api/auth'
 import { cn } from '@/lib/utils'
 
+const WELCOME_VARIANT_COUNT = 10
+const AUTH_LAST_WELCOME_KEY = 'aetheris-auth-last-welcome'
+
+function pickWelcomeIndex(): number {
+  if (typeof window === 'undefined') return 0
+  let last: number | null = null
+  try {
+    const raw = sessionStorage.getItem(AUTH_LAST_WELCOME_KEY)
+    if (raw !== null) last = parseInt(raw, 10)
+  } catch {
+    /* ignore */
+  }
+  const exclude = last !== null && last >= 0 && last < WELCOME_VARIANT_COUNT ? last : -1
+  const indices = Array.from({ length: WELCOME_VARIANT_COUNT }, (_, i) => i).filter((i) => i !== exclude)
+  const idx = indices[Math.floor(Math.random() * indices.length)]
+  try {
+    sessionStorage.setItem(AUTH_LAST_WELCOME_KEY, String(idx))
+  } catch {
+    /* ignore */
+  }
+  return idx
+}
+
 const GoogleIcon = () => (
   <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -35,62 +58,37 @@ const DiscordIcon = () => (
 )
 
 const AppleIcon = () => (
-  <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+  <svg className="h-5 w-5 shrink-0 scale-110" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden>
     <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
   </svg>
 )
 
-const providers: Array<{
-  id: OAuthProvider
-  labelKey: string
-  icon: React.FC
-  className: string
-}> = [
-  {
-    id: 'google',
-    labelKey: 'auth.continueWithGoogle',
-    icon: GoogleIcon,
-    className: 'bg-white text-[#1f1f1f] hover:bg-gray-50 border border-[#dadce0] dark:bg-white dark:text-[#1f1f1f] dark:hover:bg-gray-100 dark:border-gray-200',
-  },
-  {
-    id: 'github',
-    labelKey: 'auth.continueWithGitHub',
-    icon: GitHubIcon,
-    className: 'bg-[#24292e] text-white hover:bg-[#2f363d] border border-[#24292e] dark:bg-[#24292e] dark:text-white dark:hover:bg-[#2f363d] dark:border-[#24292e]',
-  },
-  {
-    id: 'apple',
-    labelKey: 'auth.continueWithApple',
-    icon: AppleIcon,
-    className: 'bg-black text-white hover:bg-neutral-900 border border-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:border-white',
-  },
-  {
-    id: 'discord',
-    labelKey: 'auth.continueWithDiscord',
-    icon: DiscordIcon,
-    className: 'bg-[#5865F2] text-white hover:bg-[#4752c4] border border-[#5865F2] dark:bg-[#5865F2] dark:text-white dark:hover:bg-[#4752c4] dark:border-[#5865F2]',
-  },
+const providers: Array<{ id: OAuthProvider; labelKey: string; icon: React.FC; className: string }> = [
+  { id: 'google', labelKey: 'auth.continueWithGoogle', icon: GoogleIcon, className: 'bg-white text-[#1f1f1f] hover:bg-gray-50 border border-[#dadce0] dark:bg-white dark:text-[#1f1f1f] dark:hover:bg-gray-100 dark:border-gray-200' },
+  { id: 'github', labelKey: 'auth.continueWithGitHub', icon: GitHubIcon, className: 'bg-[#24292e] text-white hover:bg-[#2f363d] border border-[#24292e] dark:bg-[#24292e] dark:text-white dark:hover:bg-[#2f363d] dark:border-[#24292e]' },
+  { id: 'apple', labelKey: 'auth.continueWithApple', icon: AppleIcon, className: 'bg-black text-white hover:bg-neutral-900 border border-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:border-white' },
+  { id: 'discord', labelKey: 'auth.continueWithDiscord', icon: DiscordIcon, className: 'bg-[#5865F2] text-white hover:bg-[#4752c4] border border-[#5865F2] dark:bg-[#5865F2] dark:text-white dark:hover:bg-[#4752c4] dark:border-[#5865F2]' },
 ]
 
 export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const user = useAuthStore((s) => s.user)
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [panelGifError, setPanelGifError] = useState(false)
-
+  const [welcomeIndex] = useState(pickWelcomeIndex)
   const redirectTarget = useMemo(() => searchParams.get('redirect') || '/forum', [searchParams])
 
   useEffect(() => {
-    const errorParam = searchParams.get('error')
-    if (errorParam) {
+    const err = searchParams.get('error')
+    if (err) {
       try {
-        setErrorMessage(decodeURIComponent(errorParam))
+        setErrorMessage(decodeURIComponent(err))
       } catch {
-        setErrorMessage(errorParam)
+        setErrorMessage(err)
       }
     } else {
       setErrorMessage(null)
@@ -107,192 +105,133 @@ export default function AuthPage() {
     if (loadingProvider) return
     setLoadingProvider(provider)
     setErrorMessage(null)
-
     try {
-      logger.debug('💾 Saving auth_redirect to sessionStorage:', redirectTarget)
       sessionStorage.setItem('auth_redirect', redirectTarget)
-
       const result = await signInWithOAuth(provider)
-
       if (!result.success) {
         setErrorMessage(result.message || t('auth.signInError'))
         setLoadingProvider(null)
       }
-    } catch (error: unknown) {
-      logger.error(`Failed to start OAuth with ${provider}:`, error)
-      setErrorMessage(error instanceof Error ? error.message : t('auth.signInError'))
+    } catch (e) {
+      logger.error(`OAuth ${provider}:`, e)
+      setErrorMessage(e instanceof Error ? e.message : t('auth.signInError'))
       setLoadingProvider(null)
     }
   }
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(max-width: 1023px)')
+    if (mq.matches) {
+      const prev = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      return () => { document.body.style.overflow = prev }
+    }
+  }, [])
+
   return (
-    <div
-      className={cn(
-        'bg-background',
-        'min-h-screen lg:min-h-screen',
-        'max-lg:h-screen max-lg:flex max-lg:flex-col max-lg:overflow-hidden'
-      )}
-    >
-      {/* Header — как в Settings */}
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+    <div className="flex min-h-screen flex-col bg-background max-lg:h-screen max-lg:overflow-hidden">
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-              aria-label={t('common.back')}
-            >
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 gap-1.5 px-2 sm:h-9 sm:gap-2 sm:px-3" aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
-            <Separator orientation="vertical" className="h-5 hidden sm:block" />
-            <div className="min-w-0">
-              <h1 className="text-base font-semibold truncate text-foreground">
-                {t('auth.pageTitle')}
-              </h1>
-            </div>
+            <Separator orientation="vertical" className="hidden h-5 sm:block" />
+            <h1 className="truncate text-base font-semibold text-foreground">{t('auth.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
         </div>
       </header>
 
+      {/* Main: один контейнер, grid 50/50 */}
       <main
         id="main"
-        className={cn(
-          'flex flex-col lg:flex-row flex-1 min-h-0',
-          'min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)]',
-          'p-4 sm:p-5 lg:pl-6 lg:pt-6 lg:pb-6 lg:pr-0 gap-4 lg:gap-6'
-        )}
+        className="container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6 min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)]"
       >
-        {/* Left panel — GIF + branding (desktop) */}
-        <aside
-          className={cn(
-            'hidden lg:flex lg:w-1/2 flex-col shrink-0',
-            'bg-muted/20 border border-border/40 rounded-2xl overflow-hidden'
-          )}
-          aria-hidden
-        >
-          <div className="relative flex-1 min-h-[200px] flex flex-col justify-end">
-            {/* Dot grid — CSS-only фон */}
-            <DotGrid className="z-0" />
-            {/* GIF — если есть в public/auth-panel.gif */}
+        <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-2 lg:gap-6">
+          {/* Фон: точки */}
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-2xl" aria-hidden>
+            <DotGrid className="absolute inset-0" />
+          </div>
+
+          {/* Фон: панель (GIF, размытие) */}
+          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-2xl border border-border/40 bg-muted/20 lg:block" aria-hidden>
             {!panelGifError && (
-              <img
-                src="/auth-panel.gif"
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover z-[1]"
-                onError={() => setPanelGifError(true)}
-              />
+              <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}
-            {/* Overlay для читаемости текста */}
-            <div
-              className={cn(
-                'absolute inset-0 z-[2] bg-gradient-to-t from-background/95 via-background/40 to-transparent',
-                'pointer-events-none'
-              )}
-            />
-            <motion.div
-              className="relative z-10 max-w-md px-8 xl:px-12 pb-8 xl:pb-10 space-y-4"
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
-            >
-              <SplittingText
-                as="h2"
-                split="words"
-                staggerDelay={0.06}
-                delayUntilInView={false}
-                className="text-3xl xl:text-4xl font-bold tracking-tight text-foreground"
-              >
-                {t('auth.panelTitle')}
+            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 z-[3] w-1/2 backdrop-blur-lg bg-background/30 pointer-events-none" />
+          </aside>
+
+          {/* Левая колонка: приветствие */}
+          <div className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex">
+            <motion.div className="max-w-md space-y-4" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
+              <SplittingText as="h2" split="words" staggerDelay={0.06} delayUntilInView={false} className="text-3xl font-bold tracking-tight text-foreground xl:text-4xl">
+                {t(`auth.welcomeVariants.${welcomeIndex}.title`)}
               </SplittingText>
-              <SplittingText
-                as="p"
-                split="words"
-                staggerDelay={0.04}
-                delayUntilInView={false}
-                className="text-base xl:text-lg text-muted-foreground leading-relaxed"
-              >
-                {t('auth.panelSubtitle')}
+              <SplittingText as="p" split="words" staggerDelay={0.04} delayUntilInView={false} className="text-base leading-relaxed text-muted-foreground xl:text-lg">
+                {t(`auth.welcomeVariants.${welcomeIndex}.subtitle`)}
               </SplittingText>
             </motion.div>
           </div>
-        </aside>
 
-        {/* Right panel — form */}
-        <section
-          className={cn(
-            'flex-1 flex flex-col justify-center min-h-0 overflow-y-auto',
-            'px-0 py-4 sm:py-6 lg:px-8 lg:py-12'
-          )}
-        >
-          <motion.div
-            className="mx-auto w-full max-w-[360px] space-y-5 sm:space-y-6"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: [0.25, 0.4, 0.25, 1] }}
-          >
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {t('auth.minimalTitle')}
-            </h2>
+          {/* Правая колонка: форма. На мобилке — по центру экрана, паттерн по всей странице */}
+          <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center max-lg:overflow-hidden lg:grid lg:place-items-center">
+            <motion.div
+              className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1, ease: [0.25, 0.4, 0.25, 1] }}
+            >
+              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('auth.minimalTitle')}</h2>
 
-            <div className="space-y-3">
               {errorMessage && (
-                <div
-                  className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-                  role="alert"
-                >
+                <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
                   {errorMessage}
                 </div>
               )}
 
-              {providers.map(({ id, labelKey, icon: Icon, className }) => (
-                <Button
-                  key={id}
-                  onClick={() => handleOAuthLogin(id)}
-                  disabled={!!loadingProvider}
-                  size="lg"
-                  className={cn(
-                    'w-full h-11 sm:h-12 gap-3 text-sm sm:text-base font-medium',
-                    'min-h-[44px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                    className
-                  )}
-                  aria-label={t(labelKey)}
-                  aria-busy={loadingProvider === id}
-                >
-                  {loadingProvider === id ? (
-                    <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
-                  ) : (
-                    <Icon />
-                  )}
-                  <span>{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
-                </Button>
-              ))}
-            </div>
+              <div className="space-y-3">
+                {providers.map(({ id, labelKey, icon: Icon, className }) => (
+                  <Button
+                    key={id}
+                    onClick={() => handleOAuthLogin(id)}
+                    disabled={!!loadingProvider}
+                    size="lg"
+                    className={cn('h-11 w-full gap-3 text-sm font-medium min-h-[44px] sm:h-12 sm:text-base justify-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', className)}
+                    aria-label={t(labelKey)}
+                    aria-busy={loadingProvider === id}
+                  >
+                    {loadingProvider === id ? (
+                      <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
+                    ) : (
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                        <Icon />
+                      </span>
+                    )}
+                    <span>{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
+                  </Button>
+                ))}
+              </div>
 
-            <p className="text-center text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-              {t('auth.termsAndPrivacyPrefix')}{' '}
-              <Link
-                to="/legal/terms"
-                className="text-primary hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-              >
-                {t('auth.termsOfService')}
-              </Link>
-              {' '}{t('common.and')}{' '}
-              <Link
-                to="/legal/privacy"
-                className="text-primary hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-              >
-                {t('auth.privacyPolicy')}
-              </Link>
-              .
-            </p>
-          </motion.div>
-        </section>
+              <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                {t('auth.termsAndPrivacyPrefix')}{' '}
+                <Link to="/legal/terms" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                  {t('auth.termsOfService')}
+                </Link>
+                {' '}
+                {t('common.and')}{' '}
+                <Link to="/legal/privacy" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                  {t('auth.privacyPolicy')}
+                </Link>
+                .
+              </p>
+            </motion.div>
+          </div>
+        </div>
       </main>
     </div>
   )

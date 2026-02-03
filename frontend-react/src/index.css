@@ -281,15 +281,8 @@
     0% { background-position: 0 0; }
     100% { background-position: 20px 20px; }
   }
-  @keyframes dot-grid-drift-2 {
-    0% { background-position: 0 0; }
-    100% { background-position: -32px 32px; }
-  }
   .animate-dot-grid-drift-1 {
     animation: dot-grid-drift-1 0.6s linear infinite;
-  }
-  .animate-dot-grid-drift-2 {
-    animation: dot-grid-drift-2 0.9s linear infinite;
   }
 
   @keyframes point-to-checkbox {
