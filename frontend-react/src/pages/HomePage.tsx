@@ -13,7 +13,7 @@ import {
   ArrowUp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { getArticles, getArticle, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
+import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
 import { getCollections } from '@/api/collections'
 import type { Article } from '@/types/article'
 import type { Collection } from '@/types/collection'
@@ -521,16 +521,6 @@ export default function HomePage() {
     setSearchInputFocused(true)
   }
 
-  // Prefetch article при наведении на карточку (для быстрой загрузки)
-  const handleArticleMouseEnter = useCallback((articleId: string) => {
-    // Prefetch только если статья еще не в кэше текущего пользователя
-    queryClient.prefetchQuery({
-      queryKey: ['article', articleId, user?.id],
-      queryFn: () => getArticle(articleId),
-      staleTime: 10 * 60 * 1000, // 10 минут
-    })
-  }, [queryClient, user?.id])
-
   const handleSearchResultClick = (articleId: string) => {
     setShowSearchResults(false)
     setSearchInputFocused(false)
@@ -911,7 +901,6 @@ export default function HomePage() {
                           article={article}
                           onTagClick={handleTagClick}
                           onArticleClick={handleArticleClick}
-                          onMouseEnter={() => handleArticleMouseEnter(article.id)}
                         />
                       )
                     }
@@ -922,7 +911,6 @@ export default function HomePage() {
                           article={article}
                           onTagClick={handleTagClick}
                           onArticleClick={handleArticleClick}
-                          onMouseEnter={() => handleArticleMouseEnter(article.id)}
                         />
                       )
                     }
@@ -932,7 +920,6 @@ export default function HomePage() {
                         article={article}
                         onTagClick={handleTagClick}
                         onArticleClick={handleArticleClick}
-                        onMouseEnter={() => handleArticleMouseEnter(article.id)}
                       />
                     )
                   })}
