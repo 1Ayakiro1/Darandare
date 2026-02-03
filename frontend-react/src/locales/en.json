@@ -3589,6 +3589,8 @@
   "auth": {
     "title": "Sign In",
     "pageTitle": "Authorization",
+    "minimalTitle": "Sign in to Aetheris",
+    "minimalSubtitle": "One account. Write, read, and grow with the community.",
     "description": "Sign in to sync your reading list, publish stories, and keep track of your stats.",
     "accountTitle": "Aetheris Account",
     "secureOAuth": "Secure OAuth",

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import { useAuthStore } from '@/stores/authStore'
 import { motion, AnimatePresence } from 'motion/react'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SplittingText } from '@/components/SplittingText'
@@ -25,6 +26,7 @@ export default function ForumLandingPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation()
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const seoTitle = t('forumLanding.seo.title')
   const seoDescription = t('forumLanding.seo.description')
   const [videoLoaded, setVideoLoaded] = useState(false)
@@ -169,15 +171,8 @@ export default function ForumLandingPage() {
 
                 <div className="p-4 space-y-2.5">
                   <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug line-clamp-2">
-                    <SplittingText
-                      split="words"
-                      staggerDelay={0.05}
-                      delayUntilInView={false}
-                    >
-                      {t('forumLanding.demoCard.title')}
-                    </SplittingText>
-                    &nbsp;&nbsp;
-                    <span className="inline-block w-[2px] h-[1em] bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
+                    {t('forumLanding.demoCard.title')}
+                    <span className="inline-block w-[2px] h-[1em] ml-0.5 bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
                   </h2>
 
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -355,7 +350,7 @@ export default function ForumLandingPage() {
           <Button
             size="lg"
             className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group"
-            onClick={() => navigate('/auth')}
+            onClick={() => (isAuthenticated ? navigate('/forum') : navigate('/auth?redirect=/forum'))}
             aria-label={t('forumLanding.finalCta.registerFree')}
           >
             {t('forumLanding.finalCta.registerFree')}

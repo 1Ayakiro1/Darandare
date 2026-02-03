@@ -20,7 +20,25 @@ interface I18nState {
   initialize: () => void
 }
 
-const DEFAULT_LANGUAGE: Language = 'en'
+function getStoredLanguage(): Language {
+  if (typeof window === 'undefined') return 'en'
+  try {
+    const raw = localStorage.getItem('aetheris-i18n')
+    if (!raw) return 'en'
+    const parsed = JSON.parse(raw)
+    const lang = parsed?.state?.language
+    if (lang === 'ru' || lang === 'en') return lang
+  } catch {
+    // ignore parse errors
+  }
+  return 'en'
+}
+
+const DEFAULT_LANGUAGE: Language = getStoredLanguage()
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = DEFAULT_LANGUAGE
+}
 
 export const useI18nStore = create<I18nState>()(
   persist(
@@ -72,4 +90,11 @@ export const useI18nStore = create<I18nState>()(
     }
   )
 )
+
+// Ранняя подгрузка ru.json при сохранённом русском — уменьшает мигание до загрузки переводов
+if (typeof window !== 'undefined' && DEFAULT_LANGUAGE === 'ru') {
+  import('@/locales/ru.json').then((m) => {
+    useI18nStore.getState().setRuTranslations(m.default as TranslationsMap)
+  }).catch(() => {})
+}
 
