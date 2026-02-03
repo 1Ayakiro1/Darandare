@@ -43,7 +43,6 @@ import { useI18nStore } from '@/stores/i18nStore'
 import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
-import { RouteChangeProgress } from '@/components/RouteChangeProgress'
 import { SkipLink } from '@/components/SkipLink'
 
 /**
@@ -134,7 +133,6 @@ function App() {
       >
         <SkipLink />
         <HotkeysListener />
-        <RouteChangeProgress />
         <Suspense
           fallback={
             <div className="flex min-h-[60vh] w-full items-center justify-center">

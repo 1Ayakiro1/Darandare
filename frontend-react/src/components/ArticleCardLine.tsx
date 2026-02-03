@@ -1,9 +1,9 @@
-import { User, Calendar, Clock, Eye, ImageOff } from 'lucide-react'
+import { User, Calendar, Clock, Eye, ImageOff, XCircle } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
-import { memo, useMemo, useEffect, useState } from 'react'
+import { memo, useMemo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { getUserProfileMinimal } from '@/api/profile'
@@ -24,6 +24,17 @@ export const ArticleCardLine = memo(function ArticleCardLine({
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 770px)')
   const [authorProfile, setAuthorProfile] = useState<any>(null)
+  const [previewLoaded, setPreviewLoaded] = useState(false)
+  const [previewError, setPreviewError] = useState(false)
+  const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
+
+  useEffect(() => {
+    if (lastPreviewUrlRef.current !== article.previewImage) {
+      lastPreviewUrlRef.current = article.previewImage
+      setPreviewLoaded(false)
+      setPreviewError(false)
+    }
+  }, [article.previewImage])
 
   useEffect(() => {
     if (article.author?.id) {
@@ -119,9 +130,8 @@ export const ArticleCardLine = memo(function ArticleCardLine({
   const imageBlock = (
     <div className="relative w-full sm:w-28 sm:shrink-0 overflow-hidden rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none bg-muted/15 border-b sm:border-b-0 sm:border-r border-border/40 flex items-center justify-center">
       <div className="relative aspect-video sm:aspect-[4/3] sm:h-full sm:min-h-[88px] w-full flex items-center justify-center overflow-hidden">
-        {article.previewImage ? (
+        {article.previewImage && (
           <>
-            {/* Размытый фон в пустых полях (как «Вместить» в настройках статьи) */}
             <div className="absolute inset-0 overflow-hidden">
               <img
                 src={article.previewImage}
@@ -133,25 +143,36 @@ export const ArticleCardLine = memo(function ArticleCardLine({
             <img
               src={article.previewImage}
               alt=""
-              className="relative h-full w-full object-contain"
+              className={`relative h-full w-full object-contain ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
               loading="lazy"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.style.display = 'none'
-                const placeholder = target.nextElementSibling as HTMLDivElement | null
-                if (placeholder) placeholder.style.display = 'flex'
-              }}
+              onLoad={() => setPreviewLoaded(true)}
+              onError={() => setPreviewError(true)}
             />
           </>
-        ) : null}
+        )}
         <div
-          className={`${article.previewImage ? 'hidden' : 'flex'} absolute inset-0 flex-col items-center justify-center gap-1.5 bg-muted/80 text-muted-foreground`}
+          className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-muted/80 text-muted-foreground ${!article.previewImage || !previewLoaded || previewError ? 'flex' : 'hidden'}`}
         >
-          <ImageOff className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 opacity-60" aria-hidden />
-          <span className="text-[10px]">{t('article.noPreview')}</span>
+          {!article.previewImage && (
+            <>
+              <ImageOff className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 opacity-60" aria-hidden />
+              <span className="text-[10px]">{t('article.noPreview')}</span>
+            </>
+          )}
+          {article.previewImage && !previewLoaded && !previewError && (
+            <div className="absolute inset-0 preview-loading-track bg-muted/80" aria-hidden>
+              <div className="preview-loading-dot preview-loading-dot-sm" />
+            </div>
+          )}
+          {article.previewImage && previewError && (
+            <>
+              <XCircle className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 opacity-60" aria-hidden />
+              <span className="text-[10px]">{t('article.previewLoadError')}</span>
+            </>
+          )}
         </div>
       </div>
-      {article.previewImage && <ArticlePreviewZoom src={article.previewImage} alt={article.title} />}
+      {article.previewImage && previewLoaded && !previewError && <ArticlePreviewZoom src={article.previewImage} alt={article.title} />}
     </div>
   )
 

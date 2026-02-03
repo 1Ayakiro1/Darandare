@@ -1,9 +1,9 @@
-import { User, Calendar, Clock, Eye, ImageOff } from 'lucide-react'
+import { User, Calendar, Clock, Eye, ImageOff, XCircle } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
-import { memo, useEffect, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { getUserProfileMinimal } from '@/api/profile'
@@ -24,6 +24,17 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 770px)')
   const [authorProfile, setAuthorProfile] = useState<{ username?: string; nickname?: string } | null>(null)
+  const [previewLoaded, setPreviewLoaded] = useState(false)
+  const [previewError, setPreviewError] = useState(false)
+  const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
+
+  useEffect(() => {
+    if (lastPreviewUrlRef.current !== article.previewImage) {
+      lastPreviewUrlRef.current = article.previewImage
+      setPreviewLoaded(false)
+      setPreviewError(false)
+    }
+  }, [article.previewImage])
 
   useEffect(() => {
     if (article.author?.id) {
@@ -82,29 +93,40 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
       onMouseEnter={onMouseEnter}
     >
       <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/15">
-          <div className="aspect-video w-full">
-          {article.previewImage ? (
-          <img
-            src={article.previewImage}
-            alt=""
-            className="h-full w-full object-cover"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.style.display = 'none'
-                const placeholder = target.nextElementSibling as HTMLDivElement | null
-                if (placeholder) placeholder.style.display = 'flex'
-            }}
-          />
-          ) : null}
+        <div className="relative aspect-video w-full">
+          {article.previewImage && (
+            <img
+              src={article.previewImage}
+              alt=""
+              className={`h-full w-full object-cover ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
+              loading="lazy"
+              onLoad={() => setPreviewLoaded(true)}
+              onError={() => setPreviewError(true)}
+            />
+          )}
           <div
-            className={`${article.previewImage ? 'hidden' : 'flex'} h-full w-full flex-col items-center justify-center gap-2 bg-muted/80 text-muted-foreground`}
+            className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/80 text-muted-foreground ${!article.previewImage || !previewLoaded || previewError ? 'flex' : 'hidden'}`}
           >
-            <ImageOff className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
-            <span className="text-xs">{t('article.noPreview')}</span>
+            {!article.previewImage && (
+              <>
+                <ImageOff className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
+                <span className="text-xs">{t('article.noPreview')}</span>
+              </>
+            )}
+            {article.previewImage && !previewLoaded && !previewError && (
+              <div className="absolute inset-0 preview-loading-track bg-muted/80" aria-hidden>
+                <div className="preview-loading-dot" />
+              </div>
+            )}
+            {article.previewImage && previewError && (
+              <>
+                <XCircle className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
+                <span className="text-xs">{t('article.previewLoadError')}</span>
+              </>
+            )}
           </div>
         </div>
-        {article.previewImage && (
+        {article.previewImage && previewLoaded && !previewError && (
           <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
         )}
       </div>

@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
+import { motion, AnimatePresence } from 'motion/react'
 import { SiteHeader } from '@/components/SiteHeader'
+import { SplittingText } from '@/components/SplittingText'
 import { useTranslation } from '@/hooks/useTranslation'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Trophy,
   Code,
@@ -13,16 +16,26 @@ import {
   ArrowRight,
   Clock,
   TrendingUp,
-  Play,
   Star,
+  Loader2,
+  RotateCcw,
 } from 'lucide-react'
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useTranslation()
-  useDocumentTitle('')
+  const seoTitle = t('forumLanding.seo.title')
+  const seoDescription = t('forumLanding.seo.description')
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [videoError, setVideoError] = useState(false)
+  const [videoKey, setVideoKey] = useState(0)
+
+  const handleVideoRetry = () => {
+    setVideoError(false)
+    setVideoLoaded(false)
+    setVideoKey((k) => k + 1)
+  }
 
   // Timeout fallback if video doesn't load
   useEffect(() => {
@@ -41,6 +54,26 @@ export default function ForumLandingPage() {
     navigate('/forum')
   }
 
+  // Feature texts for cycling display
+  const featureItems = [
+    { key: 'card1', icon: MessageSquare, labelKey: 'forumLanding.features.card1.title' },
+    { key: 'card2', icon: Trophy, labelKey: 'forumLanding.features.card2.title' },
+    { key: 'markdown', icon: Code, labelKey: 'forumLanding.features.markdown.title' },
+    { key: 'reputation', icon: Star, labelKey: 'forumLanding.features.reputation.title' },
+  ]
+
+  const [featureIndex, setFeatureIndex] = useState(0)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setFeatureIndex((i) => (i + 1) % 4)
+    }, 3500)
+    return () => clearInterval(interval)
+  }, [])
+
+  const currentFeature = featureItems[featureIndex]
+  const FeatureIcon = currentFeature.icon
+
   // Теги для бегущей строки
   const techTagKeys = [
     'react', 'typescript', 'nextjs', 'tailwind', 'nodejs',
@@ -53,8 +86,21 @@ export default function ForumLandingPage() {
     'agile', 'scrum', 'opensource', 'api', 'database',
   ]
 
+  const canonicalUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${location.pathname}`
+      : ''
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDescription} />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:type" content="website" />
+        {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+      </Helmet>
       <SiteHeader transparent />
 
       {/* Hero Section - Asymmetric */}
@@ -66,19 +112,32 @@ export default function ForumLandingPage() {
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 items-center">
             {/* Left: Text content */}
             <div className="space-y-6 sm:space-y-6 max-w-xl">
-              <h1 className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]">
+              <SplittingText
+                as="h1"
+                split="chars"
+                staggerDelay={0.04}
+                delayUntilInView={false}
+                className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]"
+              >
                 {t('forumLanding.hero.title')}
-              </h1>
-              
-              <p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed">
+              </SplittingText>
+
+              <SplittingText
+                as="p"
+                split="words"
+                staggerDelay={0.06}
+                delayUntilInView={false}
+                className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed"
+              >
                 {t('forumLanding.hero.description')}
-              </p>
+              </SplittingText>
 
               <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                 <Button
                   size="lg"
                   className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto group"
                   onClick={handleMainCTA}
+                  aria-label={t('forumLanding.hero.startFree')}
                 >
                   {t('forumLanding.hero.startFree')}
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -88,6 +147,7 @@ export default function ForumLandingPage() {
                   variant="outline"
                   className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto"
                   onClick={() => navigate('/pricing')}
+                  aria-label={t('forumLanding.hero.pricing')}
                 >
                   {t('forumLanding.hero.pricing')}
                 </Button>
@@ -109,7 +169,14 @@ export default function ForumLandingPage() {
 
                 <div className="p-4 space-y-2.5">
                   <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug line-clamp-2">
-                    {t('forumLanding.demoCard.title')}&nbsp;&nbsp;
+                    <SplittingText
+                      split="words"
+                      staggerDelay={0.05}
+                      delayUntilInView={false}
+                    >
+                      {t('forumLanding.demoCard.title')}
+                    </SplittingText>
+                    &nbsp;&nbsp;
                     <span className="inline-block w-[2px] h-[1em] bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
                   </h2>
 
@@ -126,10 +193,10 @@ export default function ForumLandingPage() {
 
                   <div className="flex items-center gap-1.5">
                     <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
-                      Rust
+                      {t('forumLanding.demoCard.tagRust')}
                     </Badge>
                     <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
-                      Performance
+                      {t('forumLanding.demoCard.tagPerformance')}
                     </Badge>
                   </div>
 
@@ -180,24 +247,37 @@ export default function ForumLandingPage() {
               <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/40 shadow-lg bg-muted">
                 {/* Placeholder while loading or error */}
                 {(!videoLoaded || videoError) && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted gap-4">
-                    <div className="relative">
-                      <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
-                        <Play className="w-6 h-6 text-primary ml-0.5" />
-                      </div>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-14 h-14 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm font-medium text-foreground">Loading video...</p>
-                      {videoError && (
-                        <p className="text-xs text-muted-foreground mt-1">Failed to load. Please refresh.</p>
-                      )}
-                    </div>
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted p-4">
+                    {videoError ? (
+                      <>
+                        <p className="text-sm text-muted-foreground text-center">
+                          {t('forumLanding.features.videoError')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleVideoRetry}
+                          className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          aria-label={t('forumLanding.features.videoRetry')}
+                        >
+                          <RotateCcw className="h-4 w-4 shrink-0" />
+                          {t('forumLanding.features.videoRetry')}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="absolute inset-0">
+                          <Skeleton className="h-full w-full rounded-lg bg-muted-foreground/10" />
+                        </div>
+                        <Loader2
+                          className="relative z-10 h-10 w-10 animate-spin text-primary/60"
+                          aria-hidden
+                        />
+                      </>
+                    )}
                   </div>
                 )}
                 <iframe
+                  key={videoKey}
                   src="https://www.youtube.com/embed/HD9I4L5klGo"
                   title="Aetheris Demo"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -213,30 +293,39 @@ export default function ForumLandingPage() {
 
             {/* Right - Text */}
             <div className="space-y-4 order-1 lg:order-2">
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+              <SplittingText
+                as="h2"
+                split="words"
+                staggerDelay={0.05}
+                className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground"
+              >
                 {t('forumLanding.features.title')}
-              </h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              </SplittingText>
+              <SplittingText
+                as="p"
+                split="words"
+                staggerDelay={0.04}
+                className="text-sm sm:text-base text-muted-foreground leading-relaxed"
+              >
                 {t('forumLanding.features.subtitle')}
-              </p>
+              </SplittingText>
               
-              {/* Feature list - minimal, hidden on mobile/tablet */}
-              <div className="hidden lg:block space-y-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <MessageSquare className="w-4 h-4 text-primary shrink-0" />
-                  <span className="text-sm text-foreground">{t('forumLanding.features.card1.title')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Trophy className="w-4 h-4 text-primary shrink-0" />
-                  <span className="text-sm text-foreground">{t('forumLanding.features.card2.title')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Code className="w-4 h-4 text-primary shrink-0" />
-                  <span className="text-sm text-foreground">{t('forumLanding.features.markdown.title')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Star className="w-4 h-4 text-primary shrink-0" />
-                  <span className="text-sm text-foreground">{t('forumLanding.features.reputation.title')}</span>
+              {/* Feature list - single line with cycling text animation */}
+              <div className="flex min-h-[20px] items-center gap-3 pt-2">
+                <FeatureIcon className="w-4 h-4 shrink-0 text-primary" />
+                <div className="relative min-w-0 flex-1 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={currentFeature.key}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.3 }}
+                      className="block text-sm text-foreground"
+                    >
+                      {t(currentFeature.labelKey)}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
@@ -248,13 +337,27 @@ export default function ForumLandingPage() {
       <section className="container px-6 py-16 sm:py-16 lg:py-20 border-t border-border/40">
         <div className="max-w-2xl">
           <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-foreground mb-3 sm:mb-4">
-            {t('forumLanding.finalCta.title')}{' '}
-            <span className="text-primary">{t('forumLanding.finalCta.titleHighlight')}</span>
+            <SplittingText split="words" staggerDelay={0.04}>
+              {t('forumLanding.finalCta.title')}{' '}
+            </SplittingText>
+            <SplittingText split="words" staggerDelay={0.04} className="text-primary">
+              {t('forumLanding.finalCta.titleHighlight')}
+            </SplittingText>
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground mb-5 sm:mb-6 max-w-lg">
+          <SplittingText
+            as="p"
+            split="words"
+            staggerDelay={0.03}
+            className="text-sm sm:text-base text-muted-foreground mb-5 sm:mb-6 max-w-lg block"
+          >
             {t('forumLanding.finalCta.description')}
-          </p>
-          <Button size="lg" className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group" onClick={() => navigate('/auth')}>
+          </SplittingText>
+          <Button
+            size="lg"
+            className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group"
+            onClick={() => navigate('/auth')}
+            aria-label={t('forumLanding.finalCta.registerFree')}
+          >
             {t('forumLanding.finalCta.registerFree')}
             <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Button>
