@@ -20,6 +20,7 @@ import {
   Star,
   Loader2,
   RotateCcw,
+  Play,
 } from 'lucide-react'
 
 export default function ForumLandingPage() {
@@ -29,9 +30,12 @@ export default function ForumLandingPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const seoTitle = t('forumLanding.seo.title')
   const seoDescription = t('forumLanding.seo.description')
+  const YOUTUBE_VIDEO_ID = 'HD9I4L5klGo'
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const [videoKey, setVideoKey] = useState(0)
+  const [videoRequested, setVideoRequested] = useState(false) // facade: load iframe only on click
+  const [thumbFallback, setThumbFallback] = useState(false) // maxresdefault 404 → sddefault
 
   const handleVideoRetry = () => {
     setVideoError(false)
@@ -39,18 +43,17 @@ export default function ForumLandingPage() {
     setVideoKey((k) => k + 1)
   }
 
-  // Timeout fallback if video doesn't load
+  const handleVideoPlayClick = () => {
+    setVideoRequested(true)
+  }
+
+  // Timeout fallback if video doesn't load (only when iframe is requested)
   useEffect(() => {
-    if (videoLoaded) return
+    if (!videoRequested || videoLoaded) return
 
-    const timeout = setTimeout(() => {
-      if (!videoLoaded) {
-        setVideoError(true)
-      }
-    }, 15000) // 15 seconds timeout
-
+    const timeout = setTimeout(() => setVideoError(true), 15000)
     return () => clearTimeout(timeout)
-  }, [videoLoaded])
+  }, [videoRequested, videoLoaded])
 
   const handleMainCTA = () => {
     navigate('/forum')
@@ -92,6 +95,18 @@ export default function ForumLandingPage() {
     typeof window !== 'undefined'
       ? `${window.location.origin}${location.pathname}`
       : ''
+  const ogImageUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/og-image.png`
+      : ''
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: seoTitle,
+    description: seoDescription,
+    url: canonicalUrl || undefined,
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -102,6 +117,10 @@ export default function ForumLandingPage() {
         <meta property="og:description" content={seoDescription} />
         <meta property="og:type" content="website" />
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+        {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+        <script type="application/ld+json">
+          {JSON.stringify(jsonLd)}
+        </script>
       </Helmet>
       <SiteHeader transparent />
 
@@ -157,7 +176,7 @@ export default function ForumLandingPage() {
             </div>
 
             {/* Right: Article card preview - compact, centered in column */}
-            <div className="hidden lg:flex lg:justify-center lg:w-full relative">
+            <div className="hidden md:flex md:justify-center md:w-full relative">
               <div className="relative w-fit max-w-[320px]">
                 {/* Background glow behind card */}
                 <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" aria-hidden="true" />
@@ -237,11 +256,32 @@ export default function ForumLandingPage() {
         
         <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
-            {/* Left - YouTube Video */}
+            {/* Left - YouTube Video (facade: load iframe only on click) */}
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
               <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/40 shadow-lg bg-muted">
-                {/* Placeholder while loading or error */}
-                {(!videoLoaded || videoError) && (
+                {/* Facade: thumbnail + play button until user clicks */}
+                {!videoRequested && (
+                  <button
+                    type="button"
+                    onClick={handleVideoPlayClick}
+                    className="absolute inset-0 z-20 w-full h-full flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg"
+                    aria-label={t('forumLanding.finalCta.watchDemo')}
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/${thumbFallback ? 'sddefault' : 'maxresdefault'}.jpg`}
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover"
+                      loading="lazy"
+                      onError={() => setThumbFallback(true)}
+                    />
+                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
+                    <div className="relative z-10 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg transition-transform group-hover:scale-110">
+                      <Play className="h-8 w-8 sm:h-10 sm:w-10 ml-1" fill="currentColor" />
+                    </div>
+                  </button>
+                )}
+                {/* Placeholder while loading or error (only when iframe is requested) */}
+                {videoRequested && (!videoLoaded || videoError) && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted p-4">
                     {videoError ? (
                       <>
@@ -251,7 +291,7 @@ export default function ForumLandingPage() {
                         <button
                           type="button"
                           onClick={handleVideoRetry}
-                          className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-[44px] min-w-[44px] items-center justify-center"
                           aria-label={t('forumLanding.features.videoRetry')}
                         >
                           <RotateCcw className="h-4 w-4 shrink-0" />
@@ -271,18 +311,20 @@ export default function ForumLandingPage() {
                     )}
                   </div>
                 )}
-                <iframe
-                  key={videoKey}
-                  src="https://www.youtube.com/embed/HD9I4L5klGo"
-                  title="Aetheris Demo"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${videoLoaded && !videoError ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-                  onLoad={() => {
-                    setVideoLoaded(true)
-                    setVideoError(false)
-                  }}
-                />
+                {videoRequested && (
+                  <iframe
+                    key={videoKey}
+                    src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}`}
+                    title="Aetheris Demo"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${videoLoaded && !videoError ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    onLoad={() => {
+                      setVideoLoaded(true)
+                      setVideoError(false)
+                    }}
+                  />
+                )}
               </div>
             </div>
 

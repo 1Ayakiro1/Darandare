@@ -355,16 +355,17 @@ export async function updatePassword(newPassword: string): Promise<{ success: bo
   }
 }
 
+export type OAuthProvider = 'google' | 'github' | 'discord' | 'gitlab' | 'apple'
+
 /**
- * Вход через OAuth провайдера (Google, GitHub и т.д.)
+ * Вход через OAuth провайдера (Google, GitHub, Discord и т.д.)
  */
-export async function signInWithOAuth(provider: 'google' | 'github'): Promise<{ success: boolean; message?: string }> {
+export async function signInWithOAuth(provider: OAuthProvider): Promise<{ success: boolean; message?: string }> {
   try {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
-        // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем только openid scope, чтобы не тянуть данные из Google
         scopes: provider === 'google' ? 'openid' : undefined,
       },
     });

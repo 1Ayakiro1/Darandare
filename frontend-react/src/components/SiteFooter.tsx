@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { Github, Twitter, Mail, Heart, Code2, MessageSquare, UsersRound, GraduationCap, ChevronUp, ChevronDown, Send, MessageCircle } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 
 export function SiteFooter() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const footerRef = useRef<HTMLElement>(null)
@@ -22,6 +23,8 @@ export function SiteFooter() {
       }, 50)
     }
   }, [isExpanded])
+
+  if (location.pathname === '/auth') return null
 
   const navItems = [
     { icon: MessageSquare, label: t('header.forum'), path: '/forum' },
