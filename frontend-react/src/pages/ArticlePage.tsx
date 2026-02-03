@@ -108,6 +108,7 @@ import {
 import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { logger } from '@/lib/logger'
 import { ArticleContent } from '@/components/ArticleContent'
 
@@ -406,6 +407,8 @@ export default function ArticlePage() {
     },
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   })
+
+  useDocumentTitle(article?.title)
 
   // Простой инкремент просмотров через 10 секунд
   useEffect(() => {

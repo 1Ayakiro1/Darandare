@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SiteHeader } from '@/components/SiteHeader'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -19,6 +20,7 @@ import {
 export default function ForumLandingPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  useDocumentTitle('')
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [videoError, setVideoError] = useState(false)
 

@@ -1,6 +1,9 @@
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { createLowlight, common } from 'lowlight'
 import { Copy, Check } from 'lucide-react'
+
+// Стили подсветки кода подгружаются при первом использовании расширения (редактор Create/Edit)
+void import('highlight.js/styles/github-dark.css').catch(() => {})
 import { createRoot, type Root } from 'react-dom/client'
 import { cn } from '@/lib/utils'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'

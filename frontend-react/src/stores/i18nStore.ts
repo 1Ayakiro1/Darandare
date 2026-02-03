@@ -1,8 +1,7 @@
 /**
  * i18n Store
- * 
- * Управление языком интерфейса
- * Поддерживаемые языки: русский (ru), английский (en)
+ *
+ * Управление языком интерфейса и кэшем загруженных переводов (ru подгружается динамически).
  */
 
 import { create } from 'zustand'
@@ -10,9 +9,14 @@ import { persist } from 'zustand/middleware'
 
 export type Language = 'ru' | 'en'
 
+export type TranslationsMap = Record<string, unknown>
+
 interface I18nState {
   language: Language
+  /** Загруженные переводы для ru (en в бандле через useTranslation). */
+  ruTranslations: TranslationsMap | null
   setLanguage: (language: Language) => void
+  setRuTranslations: (data: TranslationsMap) => void
   initialize: () => void
 }
 
@@ -22,15 +26,19 @@ export const useI18nStore = create<I18nState>()(
   persist(
     (set) => ({
       language: DEFAULT_LANGUAGE,
-      
+      ruTranslations: null,
+
       setLanguage: (language: Language) => {
         set({ language })
-        // Обновляем атрибут lang на html элементе
         if (typeof document !== 'undefined') {
           document.documentElement.lang = language
         }
       },
-      
+
+      setRuTranslations: (data: TranslationsMap) => {
+        set({ ruTranslations: data })
+      },
+
       initialize: () => {
         if (typeof document !== 'undefined') {
           // Получаем сохраненный язык
@@ -60,6 +68,7 @@ export const useI18nStore = create<I18nState>()(
     {
       name: 'aetheris-i18n',
       version: 1,
+      partialize: (state) => ({ language: state.language }),
     }
   )
 )

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -31,6 +31,7 @@ import {
   getTrendingArticles,
   getTrendingAuthors,
   getTrendingPopularTags,
+  getArticle,
   type TrendingPeriod,
 } from '@/api/articles'
 import { getTopComment } from '@/api/comments'
@@ -57,6 +58,18 @@ function authorDisplay(a: { tag?: string; nickname?: string; username?: string }
 export default function TrendingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const user = useAuthStore((s) => s.user)
+  const prefetchArticle = useCallback(
+    (articleId: string) => {
+      queryClient.prefetchQuery({
+        queryKey: ['article', articleId, user?.id],
+        queryFn: () => getArticle(articleId),
+        staleTime: 10 * 60 * 1000,
+      })
+    },
+    [queryClient, user?.id]
+  )
   const [period, setPeriod] = useState<TrendingPeriod>('week')
   const [category, setCategory] = useState<string>(t('trending.categories.all'))
   const [search, setSearch] = useState('')
@@ -81,7 +94,7 @@ export default function TrendingPage() {
     gcTime: 30 * 60 * 1000,
   })
 
-  const { data: trendingAuthorsData = [], isLoading: loadingTopAuthors } = useQuery({
+  const { data: trendingAuthorsData = [], isLoading: _loadingTopAuthors } = useQuery({
     queryKey: ['trending-authors-snapshot', period],
     queryFn: () => getTrendingAuthors(period, 10),
     staleTime: 5 * 60 * 1000,
@@ -102,8 +115,6 @@ export default function TrendingPage() {
     queryKey: ['collections-trending', 3],
     queryFn: () => getCollections({ page: 1, pageSize: 3, sort: 'likes' }),
   })
-  const queryClient = useQueryClient()
-  const { user } = useAuthStore()
   const likeColMu = useMutation({
     mutationFn: (id: string) => toggleCollectionLike(id),
     onSuccess: () => {
@@ -234,7 +245,10 @@ export default function TrendingPage() {
           </section>
         ) : (
           topArticle && (
-            <section className="grid gap-6 rounded-3xl border border-border/70 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]">
+            <section
+              className="grid gap-6 rounded-3xl border border-border/70 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]"
+              onMouseEnter={() => prefetchArticle(topArticle.id)}
+            >
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">
                   <Flame className="h-4 w-4 text-primary" />
@@ -511,6 +525,7 @@ export default function TrendingPage() {
                   <div
                     key={article.id}
                     className="grid gap-4 rounded-2xl border border-border/60 bg-background/80 px-4 py-4 shadow-sm transition hover:border-primary/50 hover:bg-muted/40 md:grid-cols-[auto_minmax(0,1fr)_auto]"
+                    onMouseEnter={() => prefetchArticle(article.id)}
                   >
                     <div className="flex items-center justify-center">
                       <span

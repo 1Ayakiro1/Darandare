@@ -49,6 +49,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 
@@ -73,6 +74,7 @@ function getAuthorBanner(author: Article['author'] | null | undefined): string |
 
 export default function HomePage() {
   const { t } = useTranslation()
+  useDocumentTitle(t('header.forum'))
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)

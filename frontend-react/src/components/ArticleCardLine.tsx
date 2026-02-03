@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
-import { useMemo, useEffect, useState } from 'react'
+import { memo, useMemo, useEffect, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { getUserProfileMinimal } from '@/api/profile'
@@ -15,7 +15,7 @@ interface ArticleCardLineProps {
   onMouseEnter?: () => void
 }
 
-export function ArticleCardLine({
+export const ArticleCardLine = memo(function ArticleCardLine({
   article,
   onTagClick,
   onArticleClick,
@@ -207,4 +207,4 @@ export function ArticleCardLine({
       </div>
     </Card>
   )
-}
+})

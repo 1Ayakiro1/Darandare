@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/lib/utils'
 import { settingsNavItems } from '@/pages/settings/settingsConstants'
 import { ProfileSettings } from '@/pages/settings/ProfileSettings'
@@ -64,6 +65,7 @@ export default function SettingsPage() {
   const location = useLocation()
   const entryPathRef = useRef<string | null>(null)
   const { t } = useTranslation()
+  useDocumentTitle(t('settings.title'))
   const isMobile = useIsMobile()
   
   // For mobile: null = show menu, string = show that section

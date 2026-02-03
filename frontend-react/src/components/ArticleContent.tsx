@@ -4,6 +4,14 @@
  */
 import { useEditor, EditorContent } from '@tiptap/react'
 import { useMemo, useEffect, useRef } from 'react'
+
+// Подгружаем стили подсветки кода только при отображении контента статьи
+let highlightStylesLoaded = false
+function loadHighlightStyles() {
+  if (highlightStylesLoaded) return
+  highlightStylesLoaded = true
+  import('highlight.js/styles/github-dark.css').catch(() => {})
+}
 import { StarterKit } from '@tiptap/starter-kit'
 import { Link } from '@tiptap/extension-link'
 import { Image } from '@tiptap/extension-image'
@@ -23,7 +31,11 @@ interface ArticleContentProps {
 
 export function ArticleContent({ content, className }: ArticleContentProps) {
   const editorRef = useRef<HTMLDivElement>(null)
-  
+
+  useEffect(() => {
+    loadHighlightStyles()
+  }, [])
+
   // Диагностическое логирование при монтировании компонента (работает везде)
   console.log('[ArticleContent] Component mounted/updated:', {
     hasContent: !!content,

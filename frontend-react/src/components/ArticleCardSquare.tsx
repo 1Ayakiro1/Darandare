@@ -3,9 +3,9 @@ import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
+import { memo, useEffect, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useEffect, useState } from 'react'
 import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardSquareProps {
@@ -15,7 +15,7 @@ interface ArticleCardSquareProps {
   onMouseEnter?: () => void
 }
 
-export function ArticleCardSquare({
+export const ArticleCardSquare = memo(function ArticleCardSquare({
   article,
   onTagClick,
   onArticleClick,
@@ -180,4 +180,4 @@ export function ArticleCardSquare({
       </div>
     </Card>
   )
-}
+})

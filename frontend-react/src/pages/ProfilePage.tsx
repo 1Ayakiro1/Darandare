@@ -89,6 +89,7 @@ import {
 import { useToast } from '@/components/ui/use-toast'
 import { RateLimitError } from '@/lib/errors'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import {
@@ -630,6 +631,8 @@ export default function ProfilePage() {
     staleTime: 0,
     gcTime: 0,
   })
+
+  useDocumentTitle(profile?.user?.nickname || profile?.user?.username || t('accountSheet.profile'))
 
   const { level, xpIntoLevel, xpForLevel, streakDays, achievements, recentActivity, setStatsForAchievements } =
     useGamificationStore(

@@ -59,18 +59,12 @@ export const ImageResize = Extension.create({
               const handleSize = 20
               
               const handle = getResizeHandle(rect, x, y, handleSize)
-              // #region agent log
-              fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A',location:'extensions/image-resize.ts:59',message:'image mousedown',data:{handle,relX:Math.round(x),relY:Math.round(y),w:Math.round(rect.width),h:Math.round(rect.height)},timestamp:Date.now()})}).catch(()=>{});
-              // #endregion
-              
+
               // Если клик не на handle, но на изображении - начинаем перетаскивание
               if (!handle) {
                 // Проверяем, что клик не на краю (для resize)
                 const isOnEdge = x <= handleSize || x >= rect.width - handleSize || 
                                 y <= handleSize || y >= rect.height - handleSize
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A',location:'extensions/image-resize.ts:64',message:'drag branch candidate (handle null)',data:{isOnEdge},timestamp:Date.now()})}).catch(()=>{});
-                // #endregion
                 if (isOnEdge) return false
                 
                 // Начинаем перетаскивание изображения
@@ -83,10 +77,7 @@ export const ImageResize = Extension.create({
                 const $pos = view.state.doc.resolve(pos)
                 const node = $pos.nodeAfter || $pos.nodeBefore
                 if (!node || node.type.name !== 'image') return false
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A',location:'extensions/image-resize.ts:76',message:'starting image drag',data:{startPos:$pos.pos,nodeSize:node.nodeSize},timestamp:Date.now()})}).catch(()=>{});
-                // #endregion
-                
+
                 // Устанавливаем курсор для перетаскивания
                 img.style.cursor = 'move'
                 img.style.opacity = '0.7'
@@ -157,10 +148,7 @@ export const ImageResize = Extension.create({
                     left: e.clientX, 
                     top: e.clientY 
                   })
-                  // #region agent log
-                  fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A',location:'extensions/image-resize.ts:145',message:'image drag mouseup',data:{hasPosAtCoords:!!posAtCoords,dropPos:posAtCoords?.pos ?? null,draggedPos},timestamp:Date.now()})}).catch(()=>{});
-                  // #endregion
-                  
+
                   if (posAtCoords) {
                     const newPos = posAtCoords.pos
                     const $newPos = view.state.doc.resolve(newPos)
@@ -185,11 +173,7 @@ export const ImageResize = Extension.create({
                         insertPos = newPos
                       }
                     }
-                    
-                    // #region agent log
-                    fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'post-fix-v2',hypothesisId:'A',location:'extensions/image-resize.ts:insertPos',message:'computed insertPos with dropPoint',data:{dropPos:newPos,dropDepth:$newPos.depth,insertPos,draggedPos,usedDropPoint:insertPos !== null && insertPos !== newPos},timestamp:Date.now()})}).catch(()=>{});
-                    // #endregion
-                    
+
                     if (insertPos !== null && insertPos !== draggedPos) {
                       const { tr } = view.state
                       const nodeSize = node.nodeSize
@@ -208,9 +192,7 @@ export const ImageResize = Extension.create({
                         tr.insert(finalInsertPos, node)
                         view.dispatch(tr)
                       } catch (err) {
-                        // #region agent log
-                        fetch('http://127.0.0.1:7242/ingest/ebafe3e3-0264-4f10-b0b2-c1951d9e2325',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'debug-session',runId:'post-fix',hypothesisId:'A',location:'extensions/image-resize.ts:insert',message:'failed to move image',data:{err:String(err),finalInsertPos,nodeSize},timestamp:Date.now()})}).catch(()=>{});
-                        // #endregion
+                        // failed to move image - silent
                       }
                     }
                   }

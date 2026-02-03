@@ -1,39 +1,41 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
+import { Skeleton } from '@/components/ui/skeleton'
 import HomePage from '@/pages/HomePage'
 import ArticlePage from '@/pages/ArticlePage'
 import ProfilePage from '@/pages/ProfilePage'
 import AuthPage from '@/pages/AuthPage'
-import CreateArticlePage from '@/pages/CreateArticlePage'
-import EditArticlePage from '@/pages/EditArticlePage'
-import SettingsPage from '@/pages/SettingsPage'
 import ReadingListPage from '@/pages/ReadingListPage'
 import InDevelopmentPage from '@/pages/InDevelopmentPage'
 import NotificationsPage from '@/pages/NotificationsPage'
 import DraftsPage from '@/pages/DraftsPage'
 import AuthCallbackPage from '@/pages/AuthCallbackPage'
 import TrendingPage from '@/pages/TrendingPage'
-import AchievementsPage from '@/pages/AchievementsPage'
 import ForumLandingPage from '@/pages/ForumLandingPage'
-import PricingPage from '@/pages/PricingPage'
-import FeedbackPage from '@/pages/FeedbackPage'
-import DashboardPage from '@/pages/DashboardPage'
-import TermsOfServicePage from '@/pages/TermsOfServicePage'
-import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage'
-import OnboardingPage from '@/pages/OnboardingPage'
-import NewsPage from '@/pages/NewsPage'
-import ChangesPage from '@/pages/ChangesPage'
-import RulesPage from '@/pages/RulesPage'
-import FAQPage from '@/pages/FAQPage'
 import CollectionsPage from '@/pages/CollectionsPage'
 import CreateCollectionPage from '@/pages/CreateCollectionPage'
 import CollectionDetailPage from '@/pages/CollectionDetailPage'
 import CollectionJoinPage from '@/pages/CollectionJoinPage'
+
+const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
+const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
+const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
+const PricingPage = lazy(() => import('@/pages/PricingPage'))
+const FeedbackPage = lazy(() => import('@/pages/FeedbackPage'))
+const AchievementsPage = lazy(() => import('@/pages/AchievementsPage'))
+const FAQPage = lazy(() => import('@/pages/FAQPage'))
+const TermsOfServicePage = lazy(() => import('@/pages/TermsOfServicePage'))
+const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'))
+const NewsPage = lazy(() => import('@/pages/NewsPage'))
+const ChangesPage = lazy(() => import('@/pages/ChangesPage'))
+const RulesPage = lazy(() => import('@/pages/RulesPage'))
 import { useAuthStore } from '@/stores/authStore'
 import { getCurrentUser } from '@/api/auth'
 import { useThemeStore } from '@/stores/themeStore'
@@ -129,7 +131,17 @@ function App() {
         }}
       >
         <HotkeysListener />
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] w-full items-center justify-center">
+              <div className="flex flex-col items-center gap-4">
+                <Skeleton className="h-10 w-48" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+          }
+        >
+          <Routes>
           <Route path="/" element={<ForumLandingPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/forum" element={<HomePage />} />
@@ -168,7 +180,8 @@ function App() {
           <Route path="/changes" element={<ChangesPage />} />
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/faq" element={<FAQPage />} />
-        </Routes>
+          </Routes>
+        </Suspense>
         <DraftRecoveryProvider />
         <GamificationActivityTracker />
         <SiteFooter />

@@ -9,6 +9,18 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('react-router')) return 'react-vendor'
+          if (id.includes('@tanstack/react-query')) return 'query'
+          if (id.includes('@radix-ui') || id.includes('vaul') || id.includes('lucide-react')) return 'ui'
+          if (id.includes('@tiptap') || id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     // ⚠️ Прокси удален - бэкенд теперь полностью на Supabase

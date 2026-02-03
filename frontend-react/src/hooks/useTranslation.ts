@@ -1,22 +1,14 @@
 /**
  * Translation Hook
- * 
- * Хук для получения переводов в компонентах
+ *
+ * Хук для получения переводов. Английский в начальном бандле, русский подгружается динамически.
  */
 
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import { useI18nStore } from '@/stores/i18nStore'
 import enTranslations from '@/locales/en.json'
-import ruTranslations from '@/locales/ru.json'
 
 type Translations = typeof enTranslations
-
-// Загружаем переводы в зависимости от языка
-// Используем unknown для приведения типов, так как структуры могут отличаться
-const translations: Record<'en' | 'ru', Translations> = {
-  en: enTranslations,
-  ru: ruTranslations as unknown as Translations,
-}
 
 /**
  * Получить значение из вложенного объекта по пути
@@ -88,16 +80,29 @@ function replacePlaceholders(text: string, params?: Record<string, string | numb
 
 export function useTranslation() {
   const language = useI18nStore((state) => state.language)
-  
+  const ruTranslations = useI18nStore((state) => state.ruTranslations)
+  const setRuTranslations = useI18nStore((state) => state.setRuTranslations)
+
+  useEffect(() => {
+    if (language === 'ru' && ruTranslations === null) {
+      import('@/locales/ru.json').then((m) => {
+        setRuTranslations(m.default as unknown as Translations)
+      }).catch(() => {})
+    }
+  }, [language, ruTranslations, setRuTranslations])
+
+  const currentTranslations: Translations = useMemo(() => {
+    if (language === 'en') return enTranslations
+    return (ruTranslations as Translations) ?? enTranslations
+  }, [language, ruTranslations])
+
   const t = useMemo(() => {
-    const currentTranslations = translations[language]
-    
     return (key: string, params?: Record<string, string | number>): string => {
       const translation = getNestedValue(currentTranslations, key)
       return replacePlaceholders(translation, params)
     }
-  }, [language])
-  
+  }, [currentTranslations])
+
   return { t, language }
 }
 

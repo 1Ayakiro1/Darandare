@@ -4,7 +4,7 @@ import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardProps {
@@ -15,7 +15,7 @@ interface ArticleCardProps {
   hidePreview?: boolean
 }
 
-export function ArticleCard({
+export const ArticleCard = memo(function ArticleCard({
   article,
   onTagClick,
   onArticleClick,
@@ -222,4 +222,4 @@ export function ArticleCard({
       </div>
     </Card>
   )
-}
+})
