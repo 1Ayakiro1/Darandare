@@ -4573,7 +4573,7 @@
     "chooseYourPath": "Choose your path",
     "currency": "$",
     "billing": {
-      "periodMonth": "Per month",
+      "periodMonth": "Month",
       "periodQuarter": "3 months",
       "periodYear": "Year",
       "discountQuarter": "−20%",

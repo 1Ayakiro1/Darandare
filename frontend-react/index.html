@@ -5,6 +5,26 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Aetheris</title>
+    <script>
+      (function(){
+        try {
+          var raw = localStorage.getItem('aetheris:appearance');
+          if (raw) {
+            var pref = JSON.parse(raw);
+            var theme = pref.theme;
+            var resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+            if (resolved === 'dark') {
+              var r = document.documentElement;
+              r.style.setProperty('--background', '0 0% 8%');
+              r.style.setProperty('--foreground', '0 0% 96%');
+              r.style.setProperty('--card', '0 0% 10%');
+              r.style.setProperty('--muted', '0 0% 14%');
+              r.style.setProperty('--border', '0 0% 22%');
+            }
+          }
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

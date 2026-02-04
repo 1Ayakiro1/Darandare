@@ -184,32 +184,32 @@ export default function PricingPage() {
                   >
                     {(badge || cardDiscount) && (
                       <motion.div
-                        key={`${plan.id}-badges-${billingPeriod}`}
-                        initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                        className="absolute -top-2.5 left-0 right-0 flex flex-wrap justify-center gap-1.5"
+                        layout
+                        className="absolute -top-2.5 left-0 right-0 flex flex-wrap justify-center items-center gap-1.5"
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                       >
                         {badge && (
-                          <motion.div
-                            key={`${plan.id}-badge-${billingPeriod}`}
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.05 }}
-                          >
-                            <Badge className="bg-primary text-primary-foreground text-xs">
+                          <motion.div layout="position" transition={{ type: 'spring', stiffness: 400, damping: 30 }} className="shrink-0">
+                            <Badge className="flex h-7 items-center justify-center bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
                               {badge}
                             </Badge>
                           </motion.div>
                         )}
                         {cardDiscount && (
                           <motion.div
+                            layout="position"
                             key={`${plan.id}-discount-${billingPeriod}`}
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
+                            initial={{ opacity: 0, scale: 0.5, rotate: -8 }}
+                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                            transition={{
+                              type: 'spring',
+                              stiffness: 500,
+                              damping: 18,
+                              delay: 0.12 + (idx - 1) * 0.045,
+                            }}
+                            className="shrink-0 origin-center"
                           >
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge variant="secondary" className="flex h-7 items-center justify-center px-2.5 py-1.5 text-xs font-semibold">
                               {cardDiscount}
                             </Badge>
                           </motion.div>
@@ -259,7 +259,11 @@ export default function PricingPage() {
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
-                            transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+                            transition={{
+                              duration: 0.3,
+                              ease: [0.25, 0.4, 0.25, 1],
+                              delay: (idx - 1) * 0.045,
+                            }}
                             className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 overflow-hidden"
                           >
                             {originalPrice && (

@@ -17,6 +17,7 @@ import DraftsPage from '@/pages/DraftsPage'
 import AuthCallbackPage from '@/pages/AuthCallbackPage'
 import TrendingPage from '@/pages/TrendingPage'
 import ForumLandingPage from '@/pages/ForumLandingPage'
+import PricingPage from '@/pages/PricingPage'
 import CollectionsPage from '@/pages/CollectionsPage'
 import CreateCollectionPage from '@/pages/CreateCollectionPage'
 import CollectionDetailPage from '@/pages/CollectionDetailPage'
@@ -27,7 +28,6 @@ const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
-const PricingPage = lazy(() => import('@/pages/PricingPage'))
 const FeedbackPage = lazy(() => import('@/pages/FeedbackPage'))
 const AchievementsPage = lazy(() => import('@/pages/AchievementsPage'))
 const FAQPage = lazy(() => import('@/pages/FAQPage'))
@@ -44,7 +44,6 @@ import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
-import { PricingPageSkeleton } from '@/pages/PricingPageSkeleton'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -132,65 +131,69 @@ function App() {
           v7_relativeSplatPath: true,
         }}
       >
-        <SkipLink />
-        <HotkeysListener />
-        <Suspense
-          fallback={
-            <div className="flex min-h-[60vh] w-full items-center justify-center">
-              <div className="flex flex-col items-center gap-4">
-                <Skeleton className="h-10 w-48" />
-                <Skeleton className="h-4 w-32" />
-              </div>
-            </div>
-          }
-        >
-          <Routes>
-          <Route path="/" element={<ForumLandingPage />} />
-          <Route path="/pricing" element={<Suspense fallback={<PricingPageSkeleton />}><PricingPage /></Suspense>} />
-          <Route path="/forum" element={<HomePage />} />
-          <Route path="/explore" element={<InDevelopmentPage />} />
-          <Route path="/explore/events/:id" element={<InDevelopmentPage />} />
-          <Route path="/explore/achievements" element={<InDevelopmentPage />} />
-          <Route path="/networking" element={<InDevelopmentPage />} />
-          <Route path="/courses" element={<InDevelopmentPage />} />
-          <Route path="/courses/:slug" element={<InDevelopmentPage />} />
-          <Route path="/developers" element={<InDevelopmentPage />} />
-          <Route path="/trending" element={<TrendingPage />} />
-          <Route path="/article/:id" element={<ArticlePage />} />
-          <Route path="/profile/:id" element={<ProfilePage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/register" element={<AuthPage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/create" element={<CreateArticlePage />} />
-          <Route path="/edit/:id" element={<EditArticlePage />} />
-          <Route path="/settings/*" element={<SettingsPage />} />
-          <Route path="/reading-list" element={<ReadingListPage />} />
-          <Route path="/collections" element={<CollectionsPage />} />
-          <Route path="/collections/create" element={<CreateCollectionPage />} />
-          <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
-          <Route path="/collections/:id" element={<CollectionDetailPage />} />
-          <Route path="/help" element={<InDevelopmentPage />} />
-          <Route path="/drafts" element={<DraftsPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/achievements" element={<AchievementsPage />} />
-          <Route path="/friends" element={<InDevelopmentPage />} />
-          <Route path="/friends/*" element={<InDevelopmentPage />} />
-          <Route path="/feedback" element={<FeedbackPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/legal/terms" element={<TermsOfServicePage />} />
-          <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/news" element={<NewsPage />} />
-          <Route path="/changes" element={<ChangesPage />} />
-          <Route path="/rules" element={<RulesPage />} />
-          <Route path="/faq" element={<FAQPage />} />
-          </Routes>
-        </Suspense>
-        <DraftRecoveryProvider />
-        <GamificationActivityTracker />
-        <SiteFooter />
-        <BottomBar />
-        <Toaster />
+        <div className="flex min-h-screen flex-col">
+          <SkipLink />
+          <HotkeysListener />
+          <main className="flex min-h-0 flex-1 flex-col">
+            <Suspense
+              fallback={
+                <div className="flex min-h-[60vh] w-full flex-1 items-center justify-center">
+                  <div className="flex flex-col items-center gap-4">
+                    <Skeleton className="h-10 w-48" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<ForumLandingPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/forum" element={<HomePage />} />
+                <Route path="/explore" element={<InDevelopmentPage />} />
+                <Route path="/explore/events/:id" element={<InDevelopmentPage />} />
+                <Route path="/explore/achievements" element={<InDevelopmentPage />} />
+                <Route path="/networking" element={<InDevelopmentPage />} />
+                <Route path="/courses" element={<InDevelopmentPage />} />
+                <Route path="/courses/:slug" element={<InDevelopmentPage />} />
+                <Route path="/developers" element={<InDevelopmentPage />} />
+                <Route path="/trending" element={<TrendingPage />} />
+                <Route path="/article/:id" element={<ArticlePage />} />
+                <Route path="/profile/:id" element={<ProfilePage />} />
+                <Route path="/auth" element={<AuthPage />} />
+                <Route path="/register" element={<AuthPage />} />
+                <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route path="/create" element={<CreateArticlePage />} />
+                <Route path="/edit/:id" element={<EditArticlePage />} />
+                <Route path="/settings/*" element={<SettingsPage />} />
+                <Route path="/reading-list" element={<ReadingListPage />} />
+                <Route path="/collections" element={<CollectionsPage />} />
+                <Route path="/collections/create" element={<CreateCollectionPage />} />
+                <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
+                <Route path="/collections/:id" element={<CollectionDetailPage />} />
+                <Route path="/help" element={<InDevelopmentPage />} />
+                <Route path="/drafts" element={<DraftsPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/achievements" element={<AchievementsPage />} />
+                <Route path="/friends" element={<InDevelopmentPage />} />
+                <Route path="/friends/*" element={<InDevelopmentPage />} />
+                <Route path="/feedback" element={<FeedbackPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/legal/terms" element={<TermsOfServicePage />} />
+                <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/changes" element={<ChangesPage />} />
+                <Route path="/rules" element={<RulesPage />} />
+                <Route path="/faq" element={<FAQPage />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <DraftRecoveryProvider />
+          <GamificationActivityTracker />
+          <SiteFooter />
+          <BottomBar />
+          <Toaster />
+        </div>
       </BrowserRouter>
     </QueryClientProvider>
   )

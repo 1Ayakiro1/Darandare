@@ -239,12 +239,12 @@ export default function ForumLandingPage() {
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
             {/* Left - Video: Play button until click, then load YouTube (zero requests until Play) */}
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/60 shadow-lg bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06]">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/60 bg-muted/10 shadow-lg">
                 {!videoPlaying ? (
                   <button
                     type="button"
                     onClick={() => setVideoPlaying(true)}
-                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-transparent hover:bg-primary/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted/10 hover:bg-muted/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label={t('forumLanding.features.playVideo')}
                   >
                     <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary ring-4 ring-primary/10 transition-transform hover:scale-110">
@@ -255,7 +255,7 @@ export default function ForumLandingPage() {
                     </span>
                   </button>
                 ) : videoError ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06] p-4">
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted/10 p-4">
                     <p className="text-sm text-muted-foreground text-center">
                       {t('forumLanding.features.videoError')}
                     </p>
@@ -270,7 +270,7 @@ export default function ForumLandingPage() {
                     </button>
                   </div>
                 ) : !videoLoaded ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06]">
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted/10">
                     <Loader2 className="h-10 w-10 animate-spin text-primary/60" aria-hidden />
                     <span className="text-sm font-medium text-muted-foreground">
                       {t('forumLanding.features.videoLoading')}
