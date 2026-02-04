@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -220,6 +220,22 @@ function ArticlePageHeader({ onBack }: { onBack: () => void }) {
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+
+  // Scroll to top when opening an article; disable scroll restoration (causes bar to flash on reload)
+  useLayoutEffect(() => {
+    const prev = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+    return () => {
+      history.scrollRestoration = prev
+    }
+  }, [id])
+
+  // Reset progress bar when switching articles
+  useLayoutEffect(() => {
+    setReadingProgress(0)
+    setSmoothedProgress(0)
+  }, [id])
   const { user } = useAuthStore()
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { toast } = useToast()
@@ -278,6 +294,7 @@ export default function ArticlePage() {
   const editInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const articleContentRef = useRef<HTMLDivElement | null>(null)
+  const progressSettledRef = useRef(false)
   const [readingProgress, setReadingProgress] = useState(0)
   const [smoothedProgress, setSmoothedProgress] = useState(0)
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
@@ -563,10 +580,18 @@ export default function ArticlePage() {
   useEffect(() => {
     if (!article) {
       setReadingProgress(0)
+      setSmoothedProgress(0)
+      progressSettledRef.current = false
       return
     }
 
+    setReadingProgress(0)
+    setSmoothedProgress(0)
+    progressSettledRef.current = false
+
     const handleScroll = () => {
+      // Ignore scroll until settled (prevents wrong value from scroll restoration on reload)
+      if (!progressSettledRef.current) return
       if (!articleContentRef.current) {
         setReadingProgress(0)
         return
@@ -576,41 +601,27 @@ export default function ArticlePage() {
       const rect = element.getBoundingClientRect()
       const windowHeight = window.innerHeight || document.documentElement.clientHeight
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-      
-      // Get the absolute position of the element from the top of the document
+
       const elementTop = scrollTop + rect.top
-      // Get element height - use scrollHeight for content that may overflow
       const elementHeight = element.scrollHeight || element.offsetHeight || rect.height
       const elementBottom = elementTop + elementHeight
-      
-      // Calculate progress: how much of the article has been scrolled through
-      let progress = 0
-      
-      // Calculate the viewport boundaries
       const viewportTop = scrollTop
       const viewportBottom = scrollTop + windowHeight
-      
-      // If article hasn't been reached yet
+
+      let progress = 0
       if (viewportBottom < elementTop) {
         progress = 0
-      }
-      // If article has been completely scrolled past
-      else if (viewportTop >= elementBottom) {
+      } else if (viewportTop >= elementBottom) {
         progress = 100
-      }
-      // Article is being read - calculate progress
-      else {
-        // How much of the article has been scrolled through
-        // Progress = (how far we've scrolled into the article) / (total scrollable distance)
+      } else {
         const scrolledIntoArticle = Math.max(0, viewportTop - elementTop)
-        const totalScrollable = Math.max(1, elementHeight - windowHeight) // Use 1 to avoid division by zero
+        const totalScrollable = Math.max(1, elementHeight - windowHeight)
         progress = Math.min(100, Math.max(0, (scrolledIntoArticle / totalScrollable) * 100))
       }
-      
+
       setReadingProgress(progress)
     }
 
-    // Use requestAnimationFrame for smoother updates
     let ticking = false
     const onScroll = () => {
       if (!ticking) {
@@ -624,46 +635,49 @@ export default function ArticlePage() {
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', handleScroll, { passive: true })
-    
-    // Initial calculation after content is rendered
-    // Use longer delay to ensure content is fully loaded
-    const timeoutId = setTimeout(() => {
+
+    // Allow progress updates only after scroll restoration has been overridden
+    const settleId = setTimeout(() => {
+      progressSettledRef.current = true
+      window.scrollTo(0, 0)
       handleScroll()
-    }, 800)
+    }, 400)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', handleScroll)
-      clearTimeout(timeoutId)
+      clearTimeout(settleId)
     }
   }, [article])
 
   // Smooth progress animation with lerp
   useEffect(() => {
     const targetProgress = readingProgress
-    
-    // Simple lerp for smooth following
+
+    // When target is 0 and we're far from it (e.g. switching articles), snap immediately
+    if (targetProgress === 0 && smoothedProgress > 10) {
+      setSmoothedProgress(0)
+      return
+    }
+
     let animationFrameId: number
     let currentValue = smoothedProgress
-    
+
     const animate = () => {
       const difference = targetProgress - currentValue
-      
-      // If close enough, snap to target
+
       if (Math.abs(difference) < 0.5) {
         setSmoothedProgress(targetProgress)
         return
       }
-      
-      // Lerp with 8% interpolation per frame for smooth movement
+
       currentValue += difference * 0.08
       setSmoothedProgress(currentValue)
-      
       animationFrameId = requestAnimationFrame(animate)
     }
-    
+
     animationFrameId = requestAnimationFrame(animate)
-    
+
     return () => {
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId)
@@ -1615,7 +1629,7 @@ export default function ArticlePage() {
           )}
           <Card
             className={cn(
-              'border-none bg-transparent shadow-none transition-all duration-[800ms]',
+              'border-none bg-muted/[0.02] shadow-none transition-all duration-[800ms] rounded-lg',
               dimClass
             )}
           >
@@ -1931,13 +1945,13 @@ export default function ArticlePage() {
               {activeReply?.parentId === node.id && (
                 <div
                   className={cn(
-                    "relative rounded-lg border bg-background overflow-hidden focus-within:ring-2 focus-within:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-within:ring-offset-2 focus-within:ring-offset-background transition-all",
-                    replyText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border"
+                    "relative rounded-xl border overflow-hidden transition-colors",
+                    replyText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border/60"
                   )}
                 >
                   <textarea
-                    placeholder={user ? t('article.writeReply', { username: node.author.username }) : t('article.signInToComment')}
-                    className="w-full min-h-[80px] sm:min-h-[100px] resize-none bg-transparent px-3 pt-2 pb-12 text-xs sm:text-sm leading-relaxed break-words break-all whitespace-pre-wrap outline-none placeholder:text-muted-foreground"
+                    placeholder={user ? t('article.writeReplyPlaceholder') : t('article.signInToComment')}
+                    className="w-full min-h-[72px] sm:min-h-[80px] resize-none bg-transparent px-4 pt-3 pb-12 text-sm leading-relaxed break-words break-all whitespace-pre-wrap outline-none placeholder:text-muted-foreground"
                     value={replyText}
                     onChange={(event) => {
                       const value = event.target.value
@@ -1961,7 +1975,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 px-3 py-2 border-t border-border/40 bg-muted/10">
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-lg border border-border/30 bg-muted/30 px-3 py-1.5">
                     <span
                       className={cn(
                         "text-[10px] sm:text-xs tabular-nums",
@@ -1971,7 +1985,7 @@ export default function ArticlePage() {
                       {replyText.length} / {MAX_COMMENT_LENGTH}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0">
+                      <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0">
                         {t('common.cancel')}
                       </Button>
                       {user ? (
@@ -1979,12 +1993,12 @@ export default function ArticlePage() {
                           size="sm"
                           onClick={handleSubmitReply}
                           disabled={!replyText.trim() || replyText.trim().length > MAX_COMMENT_LENGTH}
-                          className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0"
+                          className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0"
                         >
                           {t('article.send')}
                         </Button>
                       ) : (
-                        <Button size="sm" onClick={() => navigate('/auth')} className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0">
+                        <Button size="sm" onClick={() => navigate('/auth')} className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0">
                           {t('auth.signIn')}
                         </Button>
                       )}
@@ -2277,6 +2291,7 @@ export default function ArticlePage() {
           <motion.div
             className="absolute inset-y-0 left-0 w-full bg-primary/35"
             style={{ transformOrigin: 'left' }}
+            initial={false}
             animate={{ scaleX: Math.max(0, smoothedProgress) / 100 }}
             transition={{ type: 'spring', stiffness: 80, damping: 25 }}
           />
@@ -3037,13 +3052,13 @@ export default function ArticlePage() {
                 {/* Comment Input Form */}
                 <div
                   className={cn(
-                    "relative rounded-lg border bg-background overflow-hidden focus-within:ring-2 focus-within:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-within:ring-offset-2 focus-within:ring-offset-background transition-all",
-                    commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border"
+                    "relative rounded-xl border overflow-hidden transition-colors",
+                    commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border/60"
                   )}
                 >
                   <textarea
                     placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
-                    className="min-h-[100px] sm:min-h-[120px] w-full resize-none bg-transparent px-4 pt-3 pb-14 text-sm leading-relaxed outline-none placeholder:text-muted-foreground transition-colors"
+                    className="min-h-[88px] sm:min-h-[96px] w-full resize-none bg-transparent px-4 pt-3 pb-14 text-sm leading-relaxed outline-none placeholder:text-muted-foreground"
                     value={commentText}
                     onChange={(event) => {
                       const value = event.target.value
@@ -3063,7 +3078,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 px-3 py-2 border-t border-border/40 bg-muted/10">
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-lg border border-border/30 bg-muted/30 px-3 py-1.5">
                     <span
                       className={cn(
                         "text-xs tabular-nums",
@@ -3078,7 +3093,7 @@ export default function ArticlePage() {
                         onClick={handleSubmitComment}
                         disabled={!commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
                         size="sm"
-                        className="h-8 text-xs px-3 shrink-0"
+                        className="h-7 rounded-lg text-xs px-3 shrink-0"
                       >
                         {t('article.send')}
                       </Button>
@@ -3086,7 +3101,7 @@ export default function ArticlePage() {
                       <Button
                         onClick={() => navigate('/auth')}
                         size="sm"
-                        className="h-8 text-xs px-3 shrink-0"
+                        className="h-7 rounded-lg text-xs px-3 shrink-0"
                       >
                         {t('auth.signIn')}
                       </Button>

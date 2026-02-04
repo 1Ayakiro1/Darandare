@@ -325,8 +325,8 @@ export function AccountSheet() {
             </section>
           </div>
 
-          {/* Footer */}
-          <div className="mt-auto shrink-0 border-t border-border/40 bg-muted/5 px-4 py-4 sm:px-6">
+          {/* Footer: extra bottom padding on mobile so bottom bar doesn't overlap */}
+          <div className="mt-auto shrink-0 border-t border-border/40 bg-muted/5 px-4 pt-4 pb-4 sm:px-6 max-md:pb-[calc(4rem+1rem+env(safe-area-inset-bottom,0px))]">
             <Button variant="outline" className="w-full gap-2 border-border/40" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               {t('accountSheet.signOut')}
