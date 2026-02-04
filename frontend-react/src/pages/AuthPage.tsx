@@ -105,6 +105,24 @@ export default function AuthPage() {
     }
   }, [isAuthenticated, user, navigate, redirectTarget])
 
+  // Lock scroll on mobile auth page (prevents pull-to-refresh and overscroll)
+  useEffect(() => {
+    if (!mounted || !isMobile) return
+    const html = document.documentElement
+    const body = document.body
+    const prevHtmlOverflow = html.style.overflow
+    const prevBodyOverflow = body.style.overflow
+    const prevOverscroll = body.style.overscrollBehavior
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    body.style.overscrollBehavior = 'none'
+    return () => {
+      html.style.overflow = prevHtmlOverflow
+      body.style.overflow = prevBodyOverflow
+      body.style.overscrollBehavior = prevOverscroll
+    }
+  }, [mounted, isMobile])
+
   const handleOAuthLogin = async (provider: OAuthProvider) => {
     if (loadingProvider) return
     setLoadingProvider(provider)
@@ -169,7 +187,10 @@ export default function AuthPage() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className={cn(
+      'flex flex-col bg-background min-h-screen',
+      'max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden'
+    )}>
       <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
@@ -184,10 +205,16 @@ export default function AuthPage() {
         </div>
       </header>
 
-      <main id="main" className="container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6">
+      <main id="main" className={cn(
+        'container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',
+        'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'
+      )}>
         {(!mounted || isMobile) ? (
-          <div className="flex flex-1 flex-col items-center justify-center py-8">
-            <div className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6">
+          <div className="relative flex flex-1 flex-col items-center justify-center min-h-0">
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+              <DotGrid className="absolute inset-0" />
+            </div>
+            <div className="relative z-10 mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6">
               {authForm}
             </div>
           </div>

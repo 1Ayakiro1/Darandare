@@ -249,7 +249,7 @@ export function BottomBar() {
     const isHidden = hideInactive && !item.active
     if (isHidden) return null
     return (
-      <div key={item.path} className="relative flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+      <div key={item.path} className="group/tab relative flex flex-1 min-w-0 justify-center items-stretch touch-capture-bar">
         {item.active && (
           <motion.span
             layoutId="bottom-bar-indicator"
@@ -258,17 +258,23 @@ export function BottomBar() {
             aria-hidden
           />
         )}
+        {!item.active && (
+          <span
+            className="absolute inset-1 sm:inset-1.5 rounded-[var(--radius-md)] bg-primary/[0.06] opacity-0 group-hover/tab:opacity-100 transition-opacity duration-200 pointer-events-none"
+            aria-hidden
+          />
+        )}
         <button
           onClick={() => navigate(item.path)}
           className={cn(
-            'relative flex flex-col items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-[var(--radius-md)] min-w-0 w-full',
+            'relative flex flex-col items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-[var(--radius-md)] min-w-0 w-full min-h-full',
             'active:scale-95 transition-all duration-200',
             getTabTransitionClasses(),
             getActiveTransition(item.active),
             getTransitionClasses(item),
             item.active
               ? 'text-primary'
-              : 'text-muted-foreground hover:text-foreground hover:bg-muted/30',
+              : 'text-muted-foreground group-hover/tab:text-foreground/90',
             tabTransition === 'fade' && !item.active && 'opacity-60'
           )}
         >
@@ -299,24 +305,30 @@ export function BottomBar() {
   const showFab = fabPosition !== 'hidden'
 
   const fabButton = showFab ? (
-    <div key="fab" className="flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+    <div key="fab" className="group/fab flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
       <button
         onClick={handleCreate}
         className={cn(
-          'relative flex items-center justify-center -mt-5 sm:-mt-6',
+          'relative flex items-center justify-center -mt-5 sm:-mt-6 overflow-hidden',
           'w-14 h-14 sm:w-16 sm:h-16',
           'rounded-[var(--radius-lg)]',
           'bg-primary text-primary-foreground',
           'border border-border/50 shadow-lg',
-          'hover:bg-primary/90 active:scale-95',
-          'transition-all duration-200',
+          'hover:shadow-xl hover:shadow-primary/25 hover:-translate-y-0.5',
+          'group-hover/fab:scale-110',
+          'active:scale-95 active:translate-y-0',
+          'transition-all duration-200 ease-out',
           getFabPressAnimation(),
           isCreatePressed && 'scale-90'
         )}
         aria-label={t('bottomBar.create')}
       >
+        <span
+          className="absolute inset-0 rounded-[var(--radius-lg)] bg-white/15 opacity-0 group-hover/fab:opacity-100 transition-opacity duration-200 pointer-events-none"
+          aria-hidden
+        />
         <PenSquare
-          className="h-6 w-6 sm:h-7 sm:w-7"
+          className="relative h-6 w-6 sm:h-7 sm:w-7"
           strokeWidth={2}
         />
       </button>

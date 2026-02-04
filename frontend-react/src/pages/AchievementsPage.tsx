@@ -214,17 +214,17 @@ export default function AchievementsPage() {
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
           <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-              <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-9 min-h-[44px] gap-1.5 px-3 sm:gap-2 sm:px-4" aria-label={t('common.back')}>
+              <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3" aria-label={t('common.back')}>
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span className="hidden sm:inline">{t('common.back')}</span>
               </Button>
               <Separator orientation="vertical" className="hidden h-5 sm:block" />
-              <h1 className="truncate text-base font-semibold sm:text-lg">{t('achievements.pageTitle')}</h1>
+              <h1 className="truncate text-base font-semibold text-foreground">{t('achievements.pageTitle')}</h1>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <ThemeToggle />
               <AccountSheet />
             </div>
@@ -239,17 +239,17 @@ export default function AchievementsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-9 min-h-[44px] gap-1.5 px-3 sm:gap-2 sm:px-4" aria-label={t('common.back')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3" aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
             <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold sm:text-lg">{t('achievements.pageTitle')}</h1>
+            <h1 className="truncate text-base font-semibold text-foreground">{t('achievements.pageTitle')}</h1>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <ThemeToggle />
             <AccountSheet />
           </div>

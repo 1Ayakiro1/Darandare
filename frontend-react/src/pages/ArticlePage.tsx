@@ -179,12 +179,12 @@ const STRIPE_GAP = 4
 const BASE_COMMENT_PADDING_MOBILE = 12
 const MAX_COMMENT_LENGTH = 2000
 const STRIPE_CLASSNAMES = [
-  'bg-border/80',
-  'bg-border/70',
-  'bg-border/60',
   'bg-border/50',
+  'bg-border/45',
   'bg-border/40',
+  'bg-border/35',
   'bg-border/30',
+  'bg-border/25',
 ]
 
 function ArticlePageHeader({ onBack }: { onBack: () => void }) {
@@ -636,10 +636,9 @@ export default function ArticlePage() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', handleScroll, { passive: true })
 
-    // Allow progress updates only after scroll restoration has been overridden
+    // Allow progress updates only after scroll restoration has settled (don't scroll here - user may have already scrolled)
     const settleId = setTimeout(() => {
       progressSettledRef.current = true
-      window.scrollTo(0, 0)
       handleScroll()
     }, 400)
 
@@ -1602,9 +1601,9 @@ export default function ArticlePage() {
                   <span
                     key={`stripe-${node.id}-${stripeIndex}`}
                     className={cn(
-                      'h-full cursor-pointer rounded-full transition-opacity',
+                      'h-full cursor-pointer rounded-[var(--radius-xs)] transition-colors',
                       STRIPE_CLASSNAMES[stripeIndex % STRIPE_CLASSNAMES.length],
-                      stripeActive ? 'opacity-60 hover:opacity-90' : 'opacity-20'
+                      stripeActive ? 'hover:bg-border/70' : 'opacity-50'
                     )}
                     style={{
                       width: STRIPE_WIDTH,
@@ -1629,7 +1628,7 @@ export default function ArticlePage() {
           )}
           <Card
             className={cn(
-              'border-none bg-muted/[0.02] shadow-none transition-all duration-[800ms] rounded-lg',
+              'border-none bg-muted/[0.06] shadow-none transition-all duration-[800ms] rounded-lg',
               dimClass
             )}
           >
@@ -1945,13 +1944,13 @@ export default function ArticlePage() {
               {activeReply?.parentId === node.id && (
                 <div
                   className={cn(
-                    "relative rounded-xl border overflow-hidden transition-colors",
+                    "rounded-[var(--radius-lg)] border overflow-hidden transition-colors",
                     replyText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border/60"
                   )}
                 >
                   <textarea
                     placeholder={user ? t('article.writeReplyPlaceholder') : t('article.signInToComment')}
-                    className="w-full min-h-[72px] sm:min-h-[80px] resize-none bg-transparent px-4 pt-3 pb-12 text-sm leading-relaxed break-words break-all whitespace-pre-wrap outline-none placeholder:text-muted-foreground"
+                    className="w-full min-h-[72px] sm:min-h-[80px] resize-none bg-transparent px-4 pt-3 pb-3 text-sm leading-relaxed break-words break-all whitespace-pre-wrap outline-none rounded-t-[var(--radius-lg)] placeholder:text-sm placeholder:text-muted-foreground"
                     value={replyText}
                     onChange={(event) => {
                       const value = event.target.value
@@ -1975,7 +1974,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-lg border border-border/30 bg-muted/30 px-3 py-1.5">
+                  <div className="flex items-center justify-between gap-2 border-t border-border/40 pl-4 pr-2 py-2">
                     <span
                       className={cn(
                         "text-[10px] sm:text-xs tabular-nums",
@@ -1984,8 +1983,8 @@ export default function ArticlePage() {
                     >
                       {replyText.length} / {MAX_COMMENT_LENGTH}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0">
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 px-2 sm:px-3 text-xs shrink-0 rounded-[var(--radius-sm)]" style={{ borderRadius: 'var(--radius-sm)' }}>
                         {t('common.cancel')}
                       </Button>
                       {user ? (
@@ -1993,12 +1992,13 @@ export default function ArticlePage() {
                           size="sm"
                           onClick={handleSubmitReply}
                           disabled={!replyText.trim() || replyText.trim().length > MAX_COMMENT_LENGTH}
-                          className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0"
+                          className="h-7 px-2 sm:px-3 text-xs shrink-0 rounded-[var(--radius-sm)]"
+                          style={{ borderRadius: 'var(--radius-sm)' }}
                         >
                           {t('article.send')}
                         </Button>
                       ) : (
-                        <Button size="sm" onClick={() => navigate('/auth')} className="h-7 rounded-lg px-2 sm:px-3 text-xs shrink-0">
+                        <Button size="sm" onClick={() => navigate('/auth')} className="h-7 px-2 sm:px-3 text-xs shrink-0 rounded-[var(--radius-sm)]" style={{ borderRadius: 'var(--radius-sm)' }}>
                           {t('auth.signIn')}
                         </Button>
                       )}
@@ -3052,13 +3052,13 @@ export default function ArticlePage() {
                 {/* Comment Input Form */}
                 <div
                   className={cn(
-                    "relative rounded-xl border overflow-hidden transition-colors",
+                    "rounded-[var(--radius-lg)] border overflow-hidden transition-colors",
                     commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border/60"
                   )}
                 >
                   <textarea
                     placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
-                    className="min-h-[88px] sm:min-h-[96px] w-full resize-none bg-transparent px-4 pt-3 pb-14 text-sm leading-relaxed outline-none placeholder:text-muted-foreground"
+                    className="min-h-[72px] sm:min-h-[80px] w-full resize-none bg-transparent px-4 pt-3 pb-3 text-sm leading-relaxed outline-none rounded-t-[var(--radius-lg)] placeholder:text-sm placeholder:text-muted-foreground"
                     value={commentText}
                     onChange={(event) => {
                       const value = event.target.value
@@ -3078,7 +3078,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-lg border border-border/30 bg-muted/30 px-3 py-1.5">
+                  <div className="flex items-center justify-between gap-2 border-t border-border/40 pl-4 pr-2 py-2">
                     <span
                       className={cn(
                         "text-xs tabular-nums",
@@ -3088,24 +3088,28 @@ export default function ArticlePage() {
                     >
                       {commentText.length} / {MAX_COMMENT_LENGTH}
                     </span>
-                    {user ? (
-                      <Button
-                        onClick={handleSubmitComment}
-                        disabled={!commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
-                        size="sm"
-                        className="h-7 rounded-lg text-xs px-3 shrink-0"
-                      >
-                        {t('article.send')}
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={() => navigate('/auth')}
-                        size="sm"
-                        className="h-7 rounded-lg text-xs px-3 shrink-0"
-                      >
-                        {t('auth.signIn')}
-                      </Button>
-                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                      {user ? (
+                        <Button
+                          onClick={handleSubmitComment}
+                          disabled={!commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
+                          size="sm"
+                          className="h-7 text-xs px-3 shrink-0 rounded-[var(--radius-sm)]"
+                          style={{ borderRadius: 'var(--radius-sm)' }}
+                        >
+                          {t('article.send')}
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => navigate('/auth')}
+                          size="sm"
+                          className="h-7 text-xs px-3 shrink-0 rounded-[var(--radius-sm)]"
+                          style={{ borderRadius: 'var(--radius-sm)' }}
+                        >
+                          {t('auth.signIn')}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
 

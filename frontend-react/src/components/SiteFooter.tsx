@@ -13,13 +13,14 @@ export function SiteFooter() {
   const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const footerRef = useRef<HTMLElement>(null)
+  const isMobile = useMediaQuery('(max-width: 1023px)')
+  const bottomBarEnabled = useBottomBarStore((s) => s.enabled)
 
   const currentYear = new Date().getFullYear()
 
   // Автоматическая прокрутка к футеру при открытии
   useEffect(() => {
     if (isExpanded && footerRef.current) {
-      // Небольшая задержка для начала анимации
       setTimeout(() => {
         footerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
       }, 50)
@@ -29,8 +30,6 @@ export function SiteFooter() {
   if (location.pathname === '/auth') return null
 
   // На мобильных (когда виден bottom bar) показываем футер только на лендинге, подписках и главной
-  const isMobile = useMediaQuery('(max-width: 1023px)')
-  const bottomBarEnabled = useBottomBarStore((s) => s.enabled)
   const showFooterOnMobile =
     location.pathname === '/' ||
     location.pathname === '/pricing' ||

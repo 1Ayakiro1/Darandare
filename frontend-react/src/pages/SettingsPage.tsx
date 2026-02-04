@@ -122,9 +122,9 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
@@ -135,16 +135,14 @@ export default function SettingsPage() {
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
-            <Separator orientation="vertical" className="h-5 hidden sm:block" />
-            <div className="min-w-0">
-              <h1 className="text-base font-semibold truncate text-foreground">
-                {isMobile && mobileActiveSection
-                  ? currentSectionLabel
-                  : t('settings.title')}
-              </h1>
-            </div>
+            <Separator orientation="vertical" className="hidden h-5 sm:block" />
+            <h1 className="truncate text-base font-semibold text-foreground">
+              {isMobile && mobileActiveSection
+                ? currentSectionLabel
+                : t('settings.title')}
+            </h1>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <ThemeToggle />
             <AccountSheet />
           </div>
