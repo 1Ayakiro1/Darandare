@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/use-toast'
+import { cn } from '@/lib/utils'
 
 // destinations будут динамическими через useTranslation
 const destinationKeys = [
@@ -88,11 +89,12 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const showCreateButton = location.pathname === '/forum' && user && isLg
 
   const headerClasses = transparent
-    ? `sticky top-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur ${
-        isScrolled 
-          ? 'border-border bg-background/95 supports-[backdrop-filter]:bg-background/60' 
+    ? cn(
+        'sticky top-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur',
+        isScrolled
+          ? 'border-border bg-background/95 supports-[backdrop-filter]:bg-background/60'
           : 'border-transparent'
-      }`
+      )
     : 'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
 
   return (

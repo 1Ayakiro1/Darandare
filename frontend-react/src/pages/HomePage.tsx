@@ -1502,19 +1502,31 @@ export default function HomePage() {
       />
 
       {/* Кнопка возврата в начало */}
-      {showScrollToTop && (
-        <Button
-          variant="outline"
-          size="icon"
-          className="fixed bottom-6 left-6 z-[60] h-12 w-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-2 lg:bottom-6 bottom-20"
-          onClick={() => {
-            window.scrollTo({ top: 0, behavior: 'smooth' })
-          }}
-          aria-label={t('common.scrollToTop') || 'Вернуться в начало'}
-        >
-          <ArrowUp className="h-5 w-5" />
-        </Button>
-      )}
+      <button
+        onClick={() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+        className={cn(
+          'fixed left-4 sm:left-6 z-[60] touch-capture-bar',
+          'h-11 w-11 sm:h-12 sm:w-12',
+          'rounded-[var(--radius-lg)]',
+          'flex items-center justify-center',
+          'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60',
+          'border border-border/40',
+          'shadow-md hover:shadow-lg hover:border-primary/30',
+          'active:scale-95 transition-all duration-300',
+          'lg:bottom-6',
+          'bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] sm:bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)]',
+          showScrollToTop
+            ? 'opacity-100 pointer-events-auto translate-y-0'
+            : 'opacity-0 pointer-events-none translate-y-2'
+        )}
+        aria-label={t('common.scrollToTop') || 'Вернуться в начало'}
+        aria-hidden={!showScrollToTop}
+        tabIndex={showScrollToTop ? 0 : -1}
+      >
+        <ArrowUp className="h-5 w-5 text-muted-foreground" />
+      </button>
     </div>
   )
 }

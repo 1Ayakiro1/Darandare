@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useBottomBarStore, type TabId } from '@/stores/bottomBarStore'
 import { useTranslation } from '@/hooks/useTranslation'
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 
 export function BottomBar() {
   const location = useLocation()
@@ -27,6 +28,7 @@ export function BottomBar() {
   const [isCreatePressed, setIsCreatePressed] = useState(false)
   const [previousActiveId, setPreviousActiveId] = useState<TabId | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const navRef = useRef<HTMLElement>(null)
 
   // Скрываем на лендинге, десктопе или если отключено
   const isLandingPage = location.pathname === '/'
@@ -69,6 +71,30 @@ export function BottomBar() {
       setPreviousActiveId(currentActiveIdForEffect)
     }
   }, [isVisible, currentActiveIdForEffect, previousActiveId])
+
+  // Touch capture: prevent scroll from stealing taps (iOS momentum fix)
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    let touchTarget: EventTarget | null = null
+    const onStart = (e: TouchEvent) => {
+      e.preventDefault()
+      touchTarget = e.target
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (touchTarget && e.changedTouches?.[0]) {
+        const btn = (touchTarget as HTMLElement).closest('button')
+        if (btn) btn.click()
+      }
+      touchTarget = null
+    }
+    el.addEventListener('touchstart', onStart, { passive: false })
+    el.addEventListener('touchend', onEnd, { passive: true })
+    return () => {
+      el.removeEventListener('touchstart', onStart)
+      el.removeEventListener('touchend', onEnd)
+    }
+  }, [])
 
   if (!isVisible) return null
 
@@ -217,42 +243,48 @@ export function BottomBar() {
     const isHidden = hideInactive && !item.active
     if (isHidden) return null
     return (
-      <button
-        key={item.path}
-        onClick={() => navigate(item.path)}
-        className={cn(
-          'flex flex-col items-center justify-center gap-1 px-2 sm:px-4 py-2 rounded-xl min-w-0',
-          'active:scale-95',
-          getTabTransitionClasses(),
-          getActiveTransition(item.active),
-          getTransitionClasses(item),
-          item.active
-            ? activeIndicator === 'color' ? 'text-primary' :
-              activeIndicator === 'background' ? 'text-primary bg-primary/10' :
-              'text-primary'
-            : 'text-muted-foreground hover:text-foreground',
-          activeIndicator === 'underline' && item.active && 'border-b-2 border-primary rounded-b-none',
-          tabTransition === 'fade' && !item.active && 'opacity-60'
+      <div key={item.path} className="relative flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+        {item.active && (
+          <motion.span
+            layoutId="bottom-bar-indicator"
+            className="absolute inset-1 sm:inset-1.5 rounded-[var(--radius-md)] bg-primary/15"
+            transition={{ type: 'spring', stiffness: 600, damping: 40 }}
+            aria-hidden
+          />
         )}
-      >
-        <Icon
+        <button
+          onClick={() => navigate(item.path)}
           className={cn(
-            getIconSize(),
-            item.active && activeIndicator === 'scale' && getActiveStyles(true)
+            'relative flex flex-col items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-[var(--radius-md)] min-w-0 w-full',
+            'active:scale-95 transition-all duration-200',
+            getTabTransitionClasses(),
+            getActiveTransition(item.active),
+            getTransitionClasses(item),
+            item.active
+              ? 'text-primary'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/30',
+            tabTransition === 'fade' && !item.active && 'opacity-60'
           )}
-          strokeWidth={item.active ? 2.5 : 2}
-        />
-        {showLabels && (
-          <span
+        >
+          <Icon
             className={cn(
-              'text-[10px] font-medium truncate max-w-full',
-              item.active && activeIndicator === 'scale' && 'scale-105'
+              getIconSize(),
+              item.active && activeIndicator === 'scale' && getActiveStyles(true)
             )}
-          >
-            {item.label}
-          </span>
-        )}
-      </button>
+            strokeWidth={item.active ? 2.5 : 2}
+          />
+          {showLabels && (
+            <span
+              className={cn(
+                'text-[10px] font-medium truncate max-w-full',
+                item.active && activeIndicator === 'scale' && 'scale-105'
+              )}
+            >
+              {item.label}
+            </span>
+          )}
+        </button>
+      </div>
     )
   }
 
@@ -260,35 +292,34 @@ export function BottomBar() {
   const rightItems = navItems.slice(fabIndex)
   const showFab = fabPosition !== 'hidden'
 
+  const fabButton = showFab ? (
+    <div key="fab" className="flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+      <button
+        onClick={handleCreate}
+        className={cn(
+          'relative flex items-center justify-center -mt-5 sm:-mt-6',
+          'w-14 h-14 sm:w-16 sm:h-16',
+          'rounded-[var(--radius-lg)]',
+          'bg-primary text-primary-foreground',
+          'border border-border/50 shadow-lg',
+          'hover:bg-primary/90 active:scale-95',
+          'transition-all duration-200',
+          getFabPressAnimation(),
+          isCreatePressed && 'scale-90'
+        )}
+        aria-label={t('bottomBar.create')}
+      >
+        <PenSquare
+          className="h-6 w-6 sm:h-7 sm:w-7"
+          strokeWidth={2}
+        />
+      </button>
+    </div>
+  ) : null
+
   const slotContents: ReactNode[] = [
     ...leftItems.map((item) => renderTabButton(item)),
-    ...(showFab
-      ? [
-          <button
-            key="fab"
-            onClick={handleCreate}
-            className={cn(
-              'relative flex items-center justify-center -mt-4 sm:-mt-6',
-              getFabSize(),
-              getFabShape(),
-              'bg-primary text-primary-foreground shadow-md',
-              'transition-all duration-200',
-              getFabPressAnimation(),
-              isCreatePressed && 'scale-90'
-            )}
-            aria-label={t('bottomBar.create')}
-          >
-            <PenSquare
-              className={cn(
-                fabSize === 'small' ? 'h-4 w-4 sm:h-5 sm:w-5' :
-                fabSize === 'large' ? 'h-6 w-6 sm:h-7 sm:w-7' :
-                'h-5 w-5 sm:h-6 sm:w-6'
-              )}
-              strokeWidth={2}
-            />
-          </button>,
-        ]
-      : []),
+    ...(fabButton ? [fabButton] : []),
     ...rightItems.map((item) => renderTabButton(item)),
   ].filter(Boolean)
 
@@ -303,27 +334,24 @@ export function BottomBar() {
         )}
       />
       <nav
+        ref={navRef}
         className={cn(
-          'lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95',
+          'lg:hidden fixed bottom-0 left-0 right-0 z-50 touch-capture-bar',
+          'border-t border-border/40 bg-background/95',
           'pb-[env(safe-area-inset-bottom)]',
+          'shadow-[0_-2px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.2)]',
           getBarBlur(),
-          'supports-[backdrop-filter]:bg-background/60'
+          'supports-[backdrop-filter]:bg-background/60',
+          'before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/20 before:to-transparent'
         )}
       >
         <div
           className={cn(
-            'flex w-full items-stretch px-1 sm:px-2',
+            'flex w-full items-stretch px-2 sm:px-3 gap-0.5',
             getBarHeight()
           )}
         >
-          {slotContents.map((content, index) => (
-            <div
-              key={index}
-              className="flex flex-1 min-w-0 justify-center items-center"
-            >
-              {content}
-            </div>
-          ))}
+          {slotContents}
         </div>
       </nav>
     </>

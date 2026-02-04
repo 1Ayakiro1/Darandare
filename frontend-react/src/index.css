@@ -1457,6 +1457,12 @@
   }
 }
 
+/* Bottom bar: capture touches during scroll (fix iOS momentum) */
+.touch-capture-bar {
+  touch-action: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @layer base {
   * {
     @apply border-border;
