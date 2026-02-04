@@ -1929,73 +1929,66 @@ export default function ArticlePage() {
                 </div>
               </div>
               {activeReply?.parentId === node.id && (
-                <div className="space-y-2 rounded-lg border border-dashed border-border/60 bg-muted/20 p-2 sm:p-3">
-                  <div className="space-y-1.5">
-                    <textarea
-                      placeholder={t('article.writeReply', { username: node.author.username })}
+                <div
+                  className={cn(
+                    "relative rounded-lg border bg-background overflow-hidden focus-within:ring-2 focus-within:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-within:ring-offset-2 focus-within:ring-offset-background transition-all",
+                    replyText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border"
+                  )}
+                >
+                  <textarea
+                    placeholder={user ? t('article.writeReply', { username: node.author.username }) : t('article.signInToComment')}
+                    className="w-full min-h-[80px] sm:min-h-[100px] resize-none bg-transparent px-3 pt-2 pb-12 text-xs sm:text-sm leading-relaxed break-words break-all whitespace-pre-wrap outline-none placeholder:text-muted-foreground"
+                    value={replyText}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      if (value.length <= MAX_COMMENT_LENGTH) {
+                        setReplyText(value)
+                      }
+                    }}
+                    disabled={!user}
+                    ref={(el) => {
+                      if (el) {
+                        replyInputRefs.current.set(node.id, el)
+                      } else {
+                        replyInputRefs.current.delete(node.id)
+                      }
+                    }}
+                    maxLength={MAX_COMMENT_LENGTH}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault()
+                        handleSubmitReply()
+                      }
+                    }}
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 px-3 py-2 border-t border-border/40 bg-muted/10">
+                    <span
                       className={cn(
-                        "w-full min-h-[80px] sm:min-h-[100px] rounded-lg border bg-background p-2 sm:p-3 text-xs sm:text-sm leading-relaxed break-words break-all whitespace-pre-wrap resize-none focus:outline-none focus:ring-2 focus:ring-ring",
-                        replyText.length > MAX_COMMENT_LENGTH && "border-destructive focus:ring-destructive"
+                        "text-[10px] sm:text-xs tabular-nums",
+                        replyText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
                       )}
-                      value={replyText}
-                      onChange={(event) => {
-                        const value = event.target.value
-                        if (value.length <= MAX_COMMENT_LENGTH) {
-                          setReplyText(value)
-                        }
-                      }}
-                      ref={(el) => {
-                        if (el) {
-                          replyInputRefs.current.set(node.id, el)
-                        } else {
-                          replyInputRefs.current.delete(node.id)
-                        }
-                      }}
-                      maxLength={MAX_COMMENT_LENGTH}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.shiftKey) {
-                          event.preventDefault()
-                          handleSubmitReply()
-                        }
-                      }}
-                    />
-                    <div className="flex items-center justify-between px-1">
-                      <div className="text-[10px] sm:text-xs text-muted-foreground">
-                        {replyText.length > MAX_COMMENT_LENGTH * 0.9 && (
-                          <span className={cn(
-                            "transition-colors",
-                            replyText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
-                          )}>
-                            {replyText.length > MAX_COMMENT_LENGTH 
-                              ? t('article.commentExceedsLimit') || `Превышен лимит на ${replyText.length - MAX_COMMENT_LENGTH} символов`
-                              : t('article.commentApproachingLimit') || `Осталось ${MAX_COMMENT_LENGTH - replyText.length} символов`}
-                          </span>
-                        )}
-                      </div>
-                      <div className={cn(
-                        "text-[10px] sm:text-xs transition-colors",
-                        replyText.length > MAX_COMMENT_LENGTH 
-                          ? "text-destructive font-medium" 
-                          : replyText.length > MAX_COMMENT_LENGTH * 0.9
-                          ? "text-orange-500"
-                          : "text-muted-foreground"
-                      )}>
-                        {replyText.length} / {MAX_COMMENT_LENGTH}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-1.5 sm:gap-2">
-                    <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm">
-                      {t('common.cancel')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={handleSubmitReply}
-                      disabled={!replyText.trim() || replyText.trim().length > MAX_COMMENT_LENGTH}
-                      className="h-7 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
                     >
-                      {t('article.send')}
-                    </Button>
+                      {replyText.length} / {MAX_COMMENT_LENGTH}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Button variant="ghost" size="sm" onClick={handleCancelReply} className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0">
+                        {t('common.cancel')}
+                      </Button>
+                      {user ? (
+                        <Button
+                          size="sm"
+                          onClick={handleSubmitReply}
+                          disabled={!replyText.trim() || replyText.trim().length > MAX_COMMENT_LENGTH}
+                          className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0"
+                        >
+                          {t('article.send')}
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={() => navigate('/auth')} className="h-7 sm:h-8 px-2 sm:px-3 text-xs shrink-0">
+                          {t('auth.signIn')}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -3042,60 +3035,62 @@ export default function ArticlePage() {
 
             <div className="space-y-3 sm:space-y-4">
                 {/* Comment Input Form */}
-                <div className="space-y-2">
-                  <div className="relative">
-                    <textarea
-                      placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
+                <div
+                  className={cn(
+                    "relative rounded-lg border bg-background overflow-hidden focus-within:ring-2 focus-within:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-within:ring-offset-2 focus-within:ring-offset-background transition-all",
+                    commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border"
+                  )}
+                >
+                  <textarea
+                    placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
+                    className="min-h-[100px] sm:min-h-[120px] w-full resize-none bg-transparent px-4 pt-3 pb-14 text-sm leading-relaxed outline-none placeholder:text-muted-foreground transition-colors"
+                    value={commentText}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      if (value.length <= MAX_COMMENT_LENGTH) {
+                        setCommentText(value)
+                      }
+                    }}
+                    onFocus={() => setIsCommentInputFocused(true)}
+                    onBlur={() => setIsCommentInputFocused(false)}
+                    disabled={!user}
+                    ref={commentInputRef}
+                    maxLength={MAX_COMMENT_LENGTH}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault()
+                        handleSubmitComment()
+                      }
+                    }}
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 px-3 py-2 border-t border-border/40 bg-muted/10">
+                    <span
                       className={cn(
-                        "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all",
-                        commentText.length > MAX_COMMENT_LENGTH ? "border-destructive" : "border-border",
-                        isCommentInputFocused ? "pr-12 pb-8" : "pr-4 pb-3"
+                        "text-xs tabular-nums",
+                        commentText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
                       )}
-                      value={commentText}
-                      onChange={(event) => {
-                        const value = event.target.value
-                        if (value.length <= MAX_COMMENT_LENGTH) {
-                          setCommentText(value)
-                        }
-                      }}
-                      onFocus={() => setIsCommentInputFocused(true)}
-                      onBlur={() => setIsCommentInputFocused(false)}
-                      disabled={!user}
-                      ref={commentInputRef}
-                      maxLength={MAX_COMMENT_LENGTH}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.shiftKey) {
-                          event.preventDefault()
-                          handleSubmitComment()
-                        }
-                      }}
-                    />
-                    {isCommentInputFocused && (
-                      <span
-                        className={cn(
-                          "absolute bottom-3 right-3 text-xs tabular-nums transition-colors animate-in fade-in duration-200",
-                          commentText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
-                        )}
-                        aria-hidden
-                      >
-                        {MAX_COMMENT_LENGTH - commentText.length}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-end gap-1.5 min-h-8">
-                      {!user && (
-                        <Button variant="ghost" size="sm" onClick={() => navigate('/auth')} className="h-8 text-xs text-muted-foreground hover:text-foreground px-2">
-                          {t('auth.signIn')}
-                        </Button>
-                      )}
+                      aria-hidden
+                    >
+                      {commentText.length} / {MAX_COMMENT_LENGTH}
+                    </span>
+                    {user ? (
                       <Button
                         onClick={handleSubmitComment}
-                        disabled={!user || !commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
+                        disabled={!commentText.trim() || commentText.trim().length > MAX_COMMENT_LENGTH}
                         size="sm"
-                        className="h-8 text-xs px-3"
+                        className="h-8 text-xs px-3 shrink-0"
                       >
-                        {t('article.sendComment')}
+                        {t('article.send')}
                       </Button>
+                    ) : (
+                      <Button
+                        onClick={() => navigate('/auth')}
+                        size="sm"
+                        className="h-8 text-xs px-3 shrink-0"
+                      >
+                        {t('auth.signIn')}
+                      </Button>
+                    )}
                   </div>
                 </div>
 

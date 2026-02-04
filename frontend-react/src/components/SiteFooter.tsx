@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useBottomBarStore } from '@/stores/bottomBarStore'
 import { Github, Twitter, Mail, Heart, Code2, MessageSquare, UsersRound, GraduationCap, ChevronUp, ChevronDown, Send, MessageCircle } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
@@ -25,6 +27,15 @@ export function SiteFooter() {
   }, [isExpanded])
 
   if (location.pathname === '/auth') return null
+
+  // На мобильных (когда виден bottom bar) показываем футер только на лендинге, подписках и главной
+  const isMobile = useMediaQuery('(max-width: 1023px)')
+  const bottomBarEnabled = useBottomBarStore((s) => s.enabled)
+  const showFooterOnMobile =
+    location.pathname === '/' ||
+    location.pathname === '/pricing' ||
+    location.pathname === '/forum'
+  if (isMobile && bottomBarEnabled && !showFooterOnMobile) return null
 
   const navItems = [
     { icon: MessageSquare, label: t('header.forum'), path: '/forum' },

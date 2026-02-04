@@ -68,7 +68,7 @@ export const useBottomBarStore = create<BottomBarState>()(
       enabled: true,
       fabShape: 'adaptive',
       fabAnimation: 'scale',
-      showLabels: true,
+      showLabels: false,
       hapticFeedback: true,
       barBlur: 'medium',
       iconSize: 'medium',

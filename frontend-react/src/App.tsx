@@ -159,6 +159,7 @@ function App() {
           <Route path="/article/:id" element={<ArticlePage />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/register" element={<AuthPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/create" element={<CreateArticlePage />} />

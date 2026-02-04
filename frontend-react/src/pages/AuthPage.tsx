@@ -181,7 +181,7 @@ export default function AuthPage() {
           {/* Правая колонка: форма. На мобилке — по центру экрана, паттерн по всей странице */}
           <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center max-lg:overflow-hidden lg:grid lg:place-items-center">
             <motion.div
-              className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6"
+              className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6 max-lg:my-auto"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.1, ease: [0.25, 0.4, 0.25, 1] }}

@@ -72,27 +72,33 @@ export function BottomBar() {
     }
   }, [isVisible, currentActiveIdForEffect, previousActiveId])
 
-  // Touch capture: prevent scroll from stealing taps (iOS momentum fix)
+  // Touch capture: intercept touches before scroll (iOS momentum fix)
   useEffect(() => {
     const el = navRef.current
     if (!el) return
     let touchTarget: EventTarget | null = null
     const onStart = (e: TouchEvent) => {
       e.preventDefault()
+      e.stopPropagation()
       touchTarget = e.target
     }
     const onEnd = (e: TouchEvent) => {
       if (touchTarget && e.changedTouches?.[0]) {
         const btn = (touchTarget as HTMLElement).closest('button')
-        if (btn) btn.click()
+        if (btn) {
+          btn.click()
+        }
       }
       touchTarget = null
     }
-    el.addEventListener('touchstart', onStart, { passive: false })
-    el.addEventListener('touchend', onEnd, { passive: true })
+    const onForceChange = (e: TouchEvent) => e.preventDefault()
+    el.addEventListener('touchstart', onStart, { passive: false, capture: true })
+    el.addEventListener('touchend', onEnd, { passive: true, capture: true })
+    el.addEventListener('touchforcechange', onForceChange as EventListener, { passive: false, capture: true })
     return () => {
-      el.removeEventListener('touchstart', onStart)
-      el.removeEventListener('touchend', onEnd)
+      el.removeEventListener('touchstart', onStart, { capture: true })
+      el.removeEventListener('touchend', onEnd, { capture: true })
+      el.removeEventListener('touchforcechange', onForceChange as EventListener, { capture: true })
     }
   }, [])
 
@@ -336,7 +342,8 @@ export function BottomBar() {
       <nav
         ref={navRef}
         className={cn(
-          'lg:hidden fixed bottom-0 left-0 right-0 z-50 touch-capture-bar',
+          'lg:hidden fixed bottom-0 left-0 right-0 z-[100] isolate touch-capture-bar',
+          'transform-gpu will-change-transform',
           'border-t border-border/40 bg-background/95',
           'pb-[env(safe-area-inset-bottom)]',
           'shadow-[0_-2px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.2)]',

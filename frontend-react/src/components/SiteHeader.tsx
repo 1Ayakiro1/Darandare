@@ -104,7 +104,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
           <button
             type="button"
             className="text-lg sm:text-xl font-semibold tracking-tight shrink-0"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(isLandingPage && user ? '/forum' : '/')}
             aria-label="Go to Aetheris home"
           >
             Aetheris
