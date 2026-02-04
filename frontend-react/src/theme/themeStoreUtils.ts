@@ -452,6 +452,9 @@ function applyThemePreferencesSync(state: ThemeState) {
 
   const isLight = actualResolved === 'light'
   root.style.setProperty('--background', surfaceValues.background)
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem('aetheris:preloader-bg', surfaceValues.background)
+  }
   root.style.setProperty('--foreground', enhanceForeground(surfaceValues.foreground, isLight))
   // Оживляем карточки и панели — светлые, с цветом
   const cardMuted = muteSurfaceForContrast(surfaceValues.card, isLight)

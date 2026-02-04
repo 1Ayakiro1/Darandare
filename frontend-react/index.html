@@ -3,18 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preload" href="/aetheris_logo.svg" as="image" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Aetheris</title>
     <script>
       (function(){
         try {
+          var r = document.documentElement;
           var raw = localStorage.getItem('aetheris:appearance');
+          var resolved = 'light';
           if (raw) {
             var pref = JSON.parse(raw);
             var theme = pref.theme;
-            var resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+            resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
             if (resolved === 'dark') {
-              var r = document.documentElement;
               r.style.setProperty('--background', '0 0% 8%');
               r.style.setProperty('--foreground', '0 0% 96%');
               r.style.setProperty('--card', '0 0% 10%');
@@ -22,10 +24,17 @@
               r.style.setProperty('--border', '0 0% 22%');
             }
           }
+          var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
+          r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%'));
+          r.setAttribute('data-theme', resolved);
         } catch (_) {}
       })();
     </script>
     <style>
+      /* Prevent scrollbar-triggered layout shift while preloader is visible */
+      html:has(#app-preloader:not([data-hidden])) {
+        overflow: hidden;
+      }
       #app-preloader {
         position: fixed;
         inset: 0;
@@ -34,9 +43,11 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.5rem;
-        background: hsl(var(--background, 0 0% 93%));
+        gap: 0.75rem;
+        background: hsl(var(--preloader-bg, 0 0% 93%));
         transition: opacity 0.35s ease-out, visibility 0.35s ease-out;
+        contain: layout style paint;
+        box-sizing: border-box;
       }
       #app-preloader[data-hidden] {
         opacity: 0;
@@ -44,16 +55,16 @@
         pointer-events: none;
       }
       #app-preloader .preloader-logo {
-        font-size: 1.75rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: hsl(var(--foreground, 222.2 84% 4.9%));
+        width: 140px;
+        height: 140px;
+        flex-shrink: 0;
+        display: block;
+      }
+      [data-theme="light"] #app-preloader .preloader-logo {
+        filter: invert(1);
       }
       #app-preloader .preloader-spinner {
-        width: 24px;
-        height: 24px;
-        border: 2px solid hsl(var(--border, 0 0% 82%));
-        border-top-color: hsl(var(--primary, 222.2 47.4% 11.2%));
+        flex-shrink: 0;
         border-radius: 50%;
         animation: preloader-spin 0.7s linear infinite;
       }
@@ -64,8 +75,8 @@
   </head>
   <body>
     <div id="app-preloader" aria-hidden="false" aria-label="Loading">
-      <span class="preloader-logo">Aetheris</span>
-      <div class="preloader-spinner"></div>
+      <img class="preloader-logo" src="/aetheris_logo.svg" alt="Aetheris" width="140" height="140" />
+      <div class="preloader-spinner" style="width:36px;height:36px;box-sizing:border-box;border:2px solid #94a3b8;border-top-color:#475569;"></div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
