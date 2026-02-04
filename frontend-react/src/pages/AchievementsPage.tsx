@@ -262,22 +262,32 @@ export default function AchievementsPage() {
           {t('achievements.pageTitle')}
         </h2>
 
-        {/* Filter pills — horizontal, scrollable on mobile */}
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-1 scrollbar-hide sm:mb-8 sm:flex-wrap">
+        {/* Filter pills — horizontal, scrollable on mobile, animated indicator */}
+        <div className="relative mb-6 flex gap-2 overflow-x-auto pb-1 scrollbar-hide sm:mb-8 sm:flex-wrap">
           {filterOptions.map((opt) => (
-            <button
+            <motion.button
               key={opt.value}
               type="button"
               onClick={() => setFilter(opt.value)}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
               className={cn(
-                'shrink-0 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium transition-colors min-h-[40px]',
+                'relative shrink-0 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium min-h-[40px] transition-colors duration-200',
                 filter === opt.value
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  ? 'z-10 text-primary-foreground'
                   : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
               )}
             >
-              {t(opt.labelKey)}
-            </button>
+              {filter === opt.value && (
+                <motion.span
+                  layoutId="achievements-filter-pill"
+                  className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  aria-hidden
+                />
+              )}
+              <span className="relative z-10">{t(opt.labelKey)}</span>
+            </motion.button>
           ))}
         </div>
 

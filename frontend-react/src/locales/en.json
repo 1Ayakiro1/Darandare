@@ -2826,7 +2826,8 @@
     "news": "News",
     "changes": "Changes",
     "rules": "Rules",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "pricing": "Pricing"
   },
   "explore": {
     "title": "Explore",
@@ -4589,6 +4590,7 @@
           "forum": "Access to forum and discussions",
           "achievements": "Basic achievements and levels",
           "articles": "Create up to 5 articles per month",
+          "articlesCreate": "Create articles",
           "stats": "Basic profile statistics",
           "clans": "Join clans",
           "reading": "Read all publications"
@@ -4846,11 +4848,11 @@
       "title": "Frequently asked questions",
       "changePlan": {
         "question": "Can I change my plan later?",
-        "answer": "Yes, you can switch to another plan at any time. Changes take effect immediately."
+        "answer": "Yes, you can change your plan at any time. The new plan takes effect at the start of your next billing period — until then, you keep using your current plan with no changes. No need to cancel anything: just pick a new plan when you're ready."
       },
       "cancel": {
         "question": "What happens when I cancel my subscription?",
-        "answer": "You keep access to features until the end of the paid period, then switch to the Free plan."
+        "answer": "The paid period stays yours — you keep using all features until it ends. After that, your subscription automatically switches to the free plan. Your data, articles, and achievements are preserved — nothing gets lost."
       },
       "student": {
         "question": "Are there student discounts?",
@@ -4858,7 +4860,7 @@
       },
       "yearly": {
         "question": "Can I pay yearly?",
-        "answer": "Yes, with annual payment you get 2 months free. That's a 16% savings."
+        "answer": "Yes, annual payment includes a discount — you get 2 months free (about 16% savings). The 3‑month plan has a 20% discount. You can pay with card, Apple Pay, or Google Pay."
       }
     },
     "cta": {

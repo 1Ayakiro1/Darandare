@@ -229,7 +229,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               onClick={() => navigate('/pricing')}
               className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm whitespace-nowrap"
             >
-              Pricing
+              {t('header.pricing')}
             </Button>
           )}
           {showCreateButton && (
