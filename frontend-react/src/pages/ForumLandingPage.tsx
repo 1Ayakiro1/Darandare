@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useAuthStore } from '@/stores/authStore'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence } from 'motion/react'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SplittingText } from '@/components/SplittingText'
@@ -9,7 +10,6 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Trophy,
   Code,
@@ -18,9 +18,21 @@ import {
   Clock,
   TrendingUp,
   Star,
+  Play,
   Loader2,
   RotateCcw,
 } from 'lucide-react'
+
+const TECH_TAG_KEYS = [
+  'react', 'typescript', 'nextjs', 'tailwind', 'nodejs',
+  'python', 'go', 'rust', 'docker', 'kubernetes',
+  'postgresql', 'redis', 'graphql', 'restapi', 'websocket',
+  'aiml', 'devops', 'cloud', 'microservices', 'systemdesign',
+  'git', 'linux', 'cicd', 'testing', 'security',
+  'frontend', 'backend', 'fullstack', 'mobile', 'gamedev',
+  'blockchain', 'iot', 'ar', 'vr', 'quantum',
+  'agile', 'scrum', 'opensource', 'api', 'database',
+] as const
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
@@ -29,6 +41,8 @@ export default function ForumLandingPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const seoTitle = t('forumLanding.seo.title')
   const seoDescription = t('forumLanding.seo.description')
+  // Video loads only on Play click — zero requests until user interacts
+  const [videoPlaying, setVideoPlaying] = useState(false)
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const [videoKey, setVideoKey] = useState(0)
@@ -36,21 +50,9 @@ export default function ForumLandingPage() {
   const handleVideoRetry = () => {
     setVideoError(false)
     setVideoLoaded(false)
+    setVideoPlaying(false)
     setVideoKey((k) => k + 1)
   }
-
-  // Timeout fallback if video doesn't load
-  useEffect(() => {
-    if (videoLoaded) return
-
-    const timeout = setTimeout(() => {
-      if (!videoLoaded) {
-        setVideoError(true)
-      }
-    }, 15000) // 15 seconds timeout
-
-    return () => clearTimeout(timeout)
-  }, [videoLoaded])
 
   const handleMainCTA = () => {
     navigate('/forum')
@@ -76,17 +78,15 @@ export default function ForumLandingPage() {
   const currentFeature = featureItems[featureIndex]
   const FeatureIcon = currentFeature.icon
 
-  // Теги для бегущей строки
-  const techTagKeys = [
-    'react', 'typescript', 'nextjs', 'tailwind', 'nodejs',
-    'python', 'go', 'rust', 'docker', 'kubernetes',
-    'postgresql', 'redis', 'graphql', 'restapi', 'websocket',
-    'aiml', 'devops', 'cloud', 'microservices', 'systemdesign',
-    'git', 'linux', 'cicd', 'testing', 'security',
-    'frontend', 'backend', 'fullstack', 'mobile', 'gamedev',
-    'blockchain', 'iot', 'ar', 'vr', 'quantum',
-    'agile', 'scrum', 'opensource', 'api', 'database',
-  ]
+  // Tech marquee — fewer items on mobile for perf
+  const isMobile = useMediaQuery('(max-width: 767px)')
+  const techTagKeys = useMemo(
+    () =>
+      isMobile
+        ? TECH_TAG_KEYS.slice(0, 12)
+        : TECH_TAG_KEYS,
+    [isMobile]
+  )
 
   const canonicalUrl =
     typeof window !== 'undefined'
@@ -107,17 +107,17 @@ export default function ForumLandingPage() {
 
       {/* Hero Section - Asymmetric */}
       <section className="relative overflow-hidden">
-        {/* Subtle background decoration - bottom left */}
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary/3 rounded-full blur-3xl pointer-events-none hidden lg:block" />
+        {/* Subtle background decoration — blur-2xl for perf on mobile */}
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary/3 rounded-full blur-2xl pointer-events-none hidden lg:block" />
         
         <div className="container px-6 pt-12 pb-16 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 items-center">
-            {/* Left: Text content */}
+            {/* Left: Text content — words split for perf (chars = 35+ spans, words = ~5) */}
             <div className="space-y-6 sm:space-y-6 max-w-xl">
               <SplittingText
                 as="h1"
-                split="chars"
-                staggerDelay={0.04}
+                split="words"
+                staggerDelay={0.06}
                 delayUntilInView={false}
                 className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]"
               >
@@ -127,7 +127,7 @@ export default function ForumLandingPage() {
               <SplittingText
                 as="p"
                 split="words"
-                staggerDelay={0.06}
+                staggerDelay={0.05}
                 delayUntilInView={false}
                 className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed"
               >
@@ -159,9 +159,9 @@ export default function ForumLandingPage() {
             {/* Right: Article card preview - compact, centered in column */}
             <div className="hidden lg:flex lg:justify-center lg:w-full relative">
               <div className="relative w-fit max-w-[320px]">
-                {/* Background glow behind card */}
-                <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" aria-hidden="true" />
-                <Card className="relative overflow-hidden border border-border/60 bg-muted/10 hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg animate-float-gentle">
+                {/* Background glow — blur-2xl for perf; float disabled on mobile */}
+                <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" aria-hidden="true" />
+                <Card className="relative overflow-hidden border border-border/60 bg-muted/10 hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg max-lg:animate-none lg:animate-float-gentle">
                 {/* Preview image placeholder - smaller */}
                 <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
                   <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
@@ -232,57 +232,63 @@ export default function ForumLandingPage() {
 
       {/* Features - Video demo section */}
       <section className="relative bg-muted/10 border-y border-border/40 overflow-hidden">
-        {/* Glow effect behind video section */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-3xl opacity-60 pointer-events-none" />
+        {/* Glow — blur-2xl for perf */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" />
         
         <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
-            {/* Left - YouTube Video */}
+            {/* Left - Video: Play button until click, then load YouTube (zero requests until Play) */}
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/40 shadow-lg bg-muted">
-                {/* Placeholder while loading or error */}
-                {(!videoLoaded || videoError) && (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted p-4">
-                    {videoError ? (
-                      <>
-                        <p className="text-sm text-muted-foreground text-center">
-                          {t('forumLanding.features.videoError')}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleVideoRetry}
-                          className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                          aria-label={t('forumLanding.features.videoRetry')}
-                        >
-                          <RotateCcw className="h-4 w-4 shrink-0" />
-                          {t('forumLanding.features.videoRetry')}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <div className="absolute inset-0">
-                          <Skeleton className="h-full w-full rounded-lg bg-muted-foreground/10" />
-                        </div>
-                        <Loader2
-                          className="relative z-10 h-10 w-10 animate-spin text-primary/60"
-                          aria-hidden
-                        />
-                      </>
-                    )}
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/60 shadow-lg bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06]">
+                {!videoPlaying ? (
+                  <button
+                    type="button"
+                    onClick={() => setVideoPlaying(true)}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-transparent hover:bg-primary/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    aria-label={t('forumLanding.features.playVideo')}
+                  >
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary ring-4 ring-primary/10 transition-transform hover:scale-110">
+                      <Play className="h-8 w-8 ml-1 fill-current" strokeWidth={0} />
+                    </div>
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {t('forumLanding.features.playToWatch')}
+                    </span>
+                  </button>
+                ) : videoError ? (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06] p-4">
+                    <p className="text-sm text-muted-foreground text-center">
+                      {t('forumLanding.features.videoError')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleVideoRetry}
+                      className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      aria-label={t('forumLanding.features.videoRetry')}
+                    >
+                      <RotateCcw className="h-4 w-4 shrink-0" />
+                      {t('forumLanding.features.videoRetry')}
+                    </button>
                   </div>
+                ) : !videoLoaded ? (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/[0.04] via-background/95 to-primary/[0.06]">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary/60" aria-hidden />
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {t('forumLanding.features.videoLoading')}
+                    </span>
+                  </div>
+                ) : null}
+                {videoPlaying && !videoError && (
+                  <iframe
+                    key={videoKey}
+                    src="https://www.youtube.com/embed/HD9I4L5klGo?autoplay=1"
+                    title="Aetheris Demo"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${videoLoaded ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    onLoad={() => setVideoLoaded(true)}
+                    onError={() => setVideoError(true)}
+                  />
                 )}
-                <iframe
-                  key={videoKey}
-                  src="https://www.youtube.com/embed/HD9I4L5klGo"
-                  title="Aetheris Demo"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${videoLoaded && !videoError ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-                  onLoad={() => {
-                    setVideoLoaded(true)
-                    setVideoError(false)
-                  }}
-                />
               </div>
             </div>
 

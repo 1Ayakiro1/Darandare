@@ -24,6 +24,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -1604,41 +1605,65 @@ export default function ProfilePage() {
             )}
 
                 <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
-              {/* Вкладки для всех экранов */}
+              {/* Вкладки — unified pills style with animated indicator */}
               <div className="w-full min-w-0 mb-4 sm:mb-6">
-                <TabsList className="flex h-auto items-center justify-start rounded-lg bg-transparent p-0 w-full border-0 gap-1 sm:gap-2">
+                <TabsList className="relative -mx-2 flex h-auto items-center justify-start gap-1 overflow-x-auto bg-transparent p-0 pb-1 pt-2 scrollbar-hide sm:mx-0 sm:flex-wrap sm:px-0 sm:gap-2 rounded-[var(--radius-md)]" style={{ borderRadius: 'var(--radius-md)' }}>
                     <TabsTrigger 
                       value="articles" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/80 gap-1 sm:gap-2 min-w-0 flex-1 sm:flex-initial"
+                      className="relative shrink-0 min-h-[40px] rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium transition-colors data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted/50 data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/70 data-[state=inactive]:hover:text-foreground min-w-0 flex-1 sm:flex-initial gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                     >
-                      <NotebookPen className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                      <span className="truncate min-w-0">{t('profile.articlesTab')}</span>
+                      {activeTab === 'articles' && (
+                        <motion.span
+                          layoutId="profile-tabs-pill"
+                          className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                          aria-hidden
+                        />
+                      )}
+                      <NotebookPen className="relative z-10 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                      <span className="relative z-10 truncate min-w-0">{t('profile.articlesTab')}</span>
                       {displayedArticles.length > 0 && (
-                        <Badge variant="secondary" className="ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
+                        <Badge variant="secondary" className="relative z-10 ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
                           {displayedArticles.length}
                         </Badge>
                       )}
                     </TabsTrigger>
                     <TabsTrigger 
                       value="comments" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/80 gap-1 sm:gap-2 min-w-0 flex-1 sm:flex-initial"
+                      className="relative shrink-0 min-h-[40px] rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium transition-colors data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted/50 data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/70 data-[state=inactive]:hover:text-foreground min-w-0 flex-1 sm:flex-initial gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                     >
-                      <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                      <span className="truncate min-w-0">{t('profile.commentsTab')}</span>
+                      {activeTab === 'comments' && (
+                        <motion.span
+                          layoutId="profile-tabs-pill"
+                          className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                          aria-hidden
+                        />
+                      )}
+                      <MessageSquare className="relative z-10 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                      <span className="relative z-10 truncate min-w-0">{t('profile.commentsTab')}</span>
                       {comments.length > 0 && (
-                        <Badge variant="secondary" className="ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
+                        <Badge variant="secondary" className="relative z-10 ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
                           {comments.length}
                         </Badge>
                       )}
                     </TabsTrigger>
                     <TabsTrigger 
                       value="bookmarks" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/80 gap-1 sm:gap-2 min-w-0 flex-1 sm:flex-initial"
+                      className="relative shrink-0 min-h-[40px] rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium transition-colors data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted/50 data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/70 data-[state=inactive]:hover:text-foreground min-w-0 flex-1 sm:flex-initial gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                     >
-                      <Bookmark className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                      <span className="truncate min-w-0">{t('profile.bookmarksTab')}</span>
+                      {activeTab === 'bookmarks' && (
+                        <motion.span
+                          layoutId="profile-tabs-pill"
+                          className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+                          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                          aria-hidden
+                        />
+                      )}
+                      <Bookmark className="relative z-10 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                      <span className="relative z-10 truncate min-w-0">{t('profile.bookmarksTab')}</span>
                       {bookmarks.length > 0 && (
-                        <Badge variant="secondary" className="ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
+                        <Badge variant="secondary" className="relative z-10 ml-0.5 sm:ml-1 shrink-0 text-[10px] sm:text-xs px-1 sm:px-1.5 h-4 sm:h-5">
                           {bookmarks.length}
                         </Badge>
                       )}

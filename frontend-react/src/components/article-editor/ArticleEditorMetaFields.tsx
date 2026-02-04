@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { PillsGroup } from '@/components/ui/pills-group'
 import { useTranslation } from '@/hooks/useTranslation'
 import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
 
@@ -100,18 +101,17 @@ export function ArticleEditorMetaFields({
           </p>
         </CardHeader>
         <CardContent className="p-4 sm:p-6 pt-0">
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
-              <Button
-                key={level}
-                variant={difficulty === level ? 'default' : 'outline'}
-                onClick={() => onDifficultyChange(level)}
-                className="capitalize flex-1 h-9 sm:h-10 text-xs sm:text-sm sm:size-lg"
-              >
-                {t(`createArticle.difficultyOptions.${level}`)}
-              </Button>
-            ))}
-          </div>
+          <PillsGroup
+            layoutId="article-difficulty-pill"
+            value={difficulty}
+            onChange={onDifficultyChange}
+            compact
+            inline
+            options={(['beginner', 'intermediate', 'advanced'] as const).map((level) => ({
+              value: level,
+              label: t(`createArticle.difficultyOptions.${level}`),
+            }))}
+          />
         </CardContent>
       </Card>
     </div>

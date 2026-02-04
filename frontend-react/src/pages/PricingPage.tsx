@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Sparkles, Rocket, Crown } from 'lucide-react'
+import { ArrowLeft, Sparkles, Rocket, Crown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/accordion'
 import { cn } from '@/lib/utils'
 import { motion, AnimatePresence } from 'motion/react'
+import { PillsGroup } from '@/components/ui/pills-group'
 
 type PlanId = 'free' | 'voyager' | 'architect'
 type BillingPeriod = 'month' | 'quarter' | 'year'
@@ -144,44 +145,17 @@ export default function PricingPage() {
             </SplittingText>
           </h2>
 
-          {/* Billing period — Achievements-style pills with animated indicator */}
-          <div className="relative -mx-2 mb-6 flex justify-center gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:mb-8 sm:flex-wrap sm:px-0 pt-2">
-            {billingOptions.map((opt) => (
-              <motion.button
-                key={opt.value}
-                type="button"
-                onClick={() => setBillingPeriod(opt.value)}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className={cn(
-                  'relative shrink-0 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium min-h-[40px] transition-colors duration-200',
-                  billingPeriod === opt.value
-                    ? 'z-10 text-primary-foreground'
-                    : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
-                )}
-              >
-                {billingPeriod === opt.value && (
-                  <motion.span
-                    layoutId="billing-pill"
-                    className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                    aria-hidden
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {opt.label}
-                  {opt.discount && (
-                    <span className={cn(
-                      'text-xs',
-                      billingPeriod === opt.value ? 'opacity-90' : 'opacity-70'
-                    )}>
-                      ({opt.discount})
-                    </span>
-                  )}
-                </span>
-              </motion.button>
-            ))}
-          </div>
+          {/* Billing period — unified pills with animated indicator */}
+          <PillsGroup
+            layoutId="billing-pill"
+            value={billingPeriod}
+            onChange={setBillingPeriod}
+            options={billingOptions.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+              suffix: opt.discount ? `(${opt.discount})` : undefined,
+            }))}
+          />
         </section>
 
         {/* Pricing cards */}
@@ -209,24 +183,38 @@ export default function PricingPage() {
                     )}
                   >
                     {(badge || cardDiscount) && (
-                      <div className="absolute -top-2.5 left-0 right-0 flex flex-wrap justify-center gap-1.5">
+                      <motion.div
+                        key={`${plan.id}-badges-${billingPeriod}`}
+                        initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                        className="absolute -top-2.5 left-0 right-0 flex flex-wrap justify-center gap-1.5"
+                      >
                         {badge && (
-                          <Badge className="bg-primary text-primary-foreground text-xs">
-                            {badge}
-                          </Badge>
+                          <motion.div
+                            key={`${plan.id}-badge-${billingPeriod}`}
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.05 }}
+                          >
+                            <Badge className="bg-primary text-primary-foreground text-xs">
+                              {badge}
+                            </Badge>
+                          </motion.div>
                         )}
                         {cardDiscount && (
                           <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
+                            key={`${plan.id}-discount-${billingPeriod}`}
+                            initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
+                            transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
                           >
                             <Badge variant="secondary" className="text-xs">
                               {cardDiscount}
                             </Badge>
                           </motion.div>
                         )}
-                      </div>
+                      </motion.div>
                     )}
                     <CardHeader className="space-y-3 pb-3 pt-5 sm:pt-6 sm:pb-4">
                       <div
@@ -241,8 +229,8 @@ export default function PricingPage() {
                         <CardTitle className="text-lg font-bold sm:text-xl">
                           <SplittingText
                             as="span"
-                            split="chars"
-                            staggerDelay={0.04}
+                            split="words"
+                            staggerDelay={0.05}
                             delayUntilInView={true}
                           >
                             {t(`pricing.plans.${plan.id}.name`)}
@@ -319,10 +307,8 @@ export default function PricingPage() {
                         ) : (
                           <ul className="space-y-2">
                             {plan.mainFeatureKeys.map((key) => (
-                              <li key={key} className="flex items-center gap-2">
-                                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-primary/40 bg-primary/5">
-                                  <Check className="h-2.5 w-2.5 text-primary" strokeWidth={3} />
-                                </span>
+                              <li key={key} className="flex items-center gap-3">
+                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
                                 <span className="text-sm text-foreground/90">
                                   {t(`pricing.plans.${plan.id}.mainFeatures.${key}`)}
                                 </span>

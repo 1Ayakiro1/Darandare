@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
+import { motion } from 'motion/react'
 
 export type ArticleDifficulty = 'beginner' | 'intermediate' | 'advanced'
 export type ArticleSortOption = 'newest' | 'oldest' | 'popular'
@@ -67,7 +68,7 @@ export interface FiltersDrawerProps {
   onClear: () => void
 }
 
-// Компонент чипа для выбора сложности
+// Pills with theme radius and animated indicator (unified style)
 function DifficultyChip({
   label,
   selected,
@@ -78,23 +79,32 @@ function DifficultyChip({
   onClick: () => void
 }) {
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       className={cn(
-        'inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius)] text-sm font-medium transition-all duration-200',
-        'border focus:outline-none focus:ring-2 focus:ring-primary/20',
+        'relative shrink-0 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium min-h-[40px] transition-colors duration-200',
+        'focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
-          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-          : 'bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
+          ? 'z-10 text-primary-foreground'
+          : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
       )}
     >
-      {label}
-    </button>
+      {selected && (
+        <motion.span
+          layoutId="filter-difficulty-pill"
+          className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+          aria-hidden
+        />
+      )}
+      <span className="relative z-10">{label}</span>
+    </motion.button>
   )
 }
 
-// Компонент чипа для сортировки
 function SortChip({
   label,
   selected,
@@ -105,19 +115,29 @@ function SortChip({
   onClick: () => void
 }) {
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       className={cn(
-        'inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius)] text-sm font-medium transition-all duration-200',
-        'border focus:outline-none focus:ring-2 focus:ring-primary/20',
+        'relative shrink-0 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium min-h-[40px] transition-colors duration-200',
+        'focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
-          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-          : 'bg-muted/50 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
+          ? 'z-10 text-primary-foreground'
+          : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
       )}
     >
-      {label}
-    </button>
+      {selected && (
+        <motion.span
+          layoutId="filter-sort-pill"
+          className="absolute inset-0 z-0 rounded-[var(--radius-md)] bg-primary"
+          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+          aria-hidden
+        />
+      )}
+      <span className="relative z-10">{label}</span>
+    </motion.button>
   )
 }
 
@@ -283,9 +303,9 @@ export function FiltersDrawer({
   ]
 
   const sortOptions = [
-    { label: t('home.filtersDrawer.newestFirst'), value: 'newest' as const },
-    { label: t('home.filtersDrawer.oldestFirst'), value: 'oldest' as const },
-    { label: t('home.filtersDrawer.mostPopular'), value: 'popular' as const },
+    { label: t('home.filtersDrawer.newestFirstShort'), value: 'newest' as const },
+    { label: t('home.filtersDrawer.oldestFirstShort'), value: 'oldest' as const },
+    { label: t('home.filtersDrawer.mostPopularShort'), value: 'popular' as const },
   ]
 
   const [accordionOpen, setAccordionOpen] = useState<string | undefined>(undefined)
@@ -333,7 +353,7 @@ export function FiltersDrawer({
           
           {/* Сложность */}
           <FilterSection title={t('home.filtersDrawer.difficulty')}>
-            <div className="flex flex-wrap gap-2">
+            <div className="relative -mx-2 flex flex-wrap justify-start gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:px-0">
               {difficultyOptions.map((option) => (
                 <DifficultyChip
                   key={option.value}
@@ -349,7 +369,7 @@ export function FiltersDrawer({
 
           {/* Сортировка */}
           <FilterSection title={t('home.filtersDrawer.sortBy')}>
-            <div className="flex flex-wrap gap-2">
+            <div className="relative -mx-2 flex flex-wrap justify-start gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:px-0">
               {sortOptions.map((option) => (
                 <SortChip
                   key={option.value}
