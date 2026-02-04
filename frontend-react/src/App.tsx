@@ -44,6 +44,7 @@ import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
+import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -132,6 +133,7 @@ function App() {
         }}
       >
         <div className="flex min-h-screen flex-col">
+          <PreloaderDismiss />
           <SkipLink />
           <HotkeysListener />
           <main className="flex min-h-0 flex-1 flex-col">
