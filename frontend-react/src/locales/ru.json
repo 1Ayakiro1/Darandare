@@ -4020,6 +4020,7 @@
     "noAchievements": "Достижения не найдены",
     "noAchievementsDescription": "Попробуйте выбрать другую категорию.",
     "unlocked": "Разблокировано",
+    "inProgress": "В процессе",
     "locked": "Заблокировано",
     "xpReward": "Награда {xp} XP"
   },

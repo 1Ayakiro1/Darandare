@@ -4039,6 +4039,7 @@
     "noAchievements": "No achievements found",
     "noAchievementsDescription": "Try selecting a different category.",
     "unlocked": "Unlocked",
+    "inProgress": "In progress",
     "locked": "Locked",
     "xpReward": "{xp} XP reward"
   },

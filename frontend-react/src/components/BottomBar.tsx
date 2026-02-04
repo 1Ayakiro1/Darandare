@@ -294,30 +294,36 @@ export function BottomBar() {
 
   return (
     <>
-      <div className={cn('lg:hidden', compactMode ? 'h-12' : 'h-16')} />
+      <div
+        className={cn(
+          'lg:hidden',
+          compactMode
+            ? 'h-[calc(3rem+env(safe-area-inset-bottom))]'
+            : 'h-[calc(3.5rem+env(safe-area-inset-bottom))] sm:h-[calc(4rem+env(safe-area-inset-bottom))]'
+        )}
+      />
       <nav
         className={cn(
           'lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95',
+          'pb-[env(safe-area-inset-bottom)]',
           getBarBlur(),
           'supports-[backdrop-filter]:bg-background/60'
         )}
       >
-        <div className="safe-area-inset-bottom">
-          <div
-            className={cn(
-              'flex w-full items-stretch px-1 sm:px-2',
-              getBarHeight()
-            )}
-          >
-            {slotContents.map((content, index) => (
-              <div
-                key={index}
-                className="flex flex-1 min-w-0 justify-center items-center"
-              >
-                {content}
-              </div>
-            ))}
-          </div>
+        <div
+          className={cn(
+            'flex w-full items-stretch px-1 sm:px-2',
+            getBarHeight()
+          )}
+        >
+          {slotContents.map((content, index) => (
+            <div
+              key={index}
+              className="flex flex-1 min-w-0 justify-center items-center"
+            >
+              {content}
+            </div>
+          ))}
         </div>
       </nav>
     </>
