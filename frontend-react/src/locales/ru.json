@@ -4363,6 +4363,19 @@
       "placeholder": "Поиск друзей...",
       "inputPlaceholder": "Введите имя пользователя..."
     },
+    "sheet": {
+      "title": "Друзья",
+      "description": "Управляйте друзьями и настройками",
+      "incomingRequests": "Входящие запросы",
+      "myFriends": "Мои друзья",
+      "openFullPage": "Открыть страницу друзей",
+      "friendsSettings": "Настройки друзей",
+      "noFriends": "Нет друзей",
+      "noFriendsSearch": "Друзья не найдены",
+      "showAll": "Показать все",
+      "profile": "Профиль",
+      "message": "Сообщение"
+    },
     "empty": {
       "friends": {
         "title": "Друзья не найдены",
@@ -4839,7 +4852,8 @@
     "allFeatures": "Все функции",
     "mainFeatures": "Основные функции",
     "additionalFeatures": "Дополнительные функции",
-    "featuresInDevelopment": "В разработке"
+    "featuresInDevelopment": "В разработке",
+    "subscriptionBenefits": "Преимущества подписки"
   },
   "forumLanding": {
     "hero": {

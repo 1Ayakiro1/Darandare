@@ -117,18 +117,18 @@ export const ArticleCard = memo(function ArticleCard({
 
   return (
     <Card
-      className="group relative overflow-hidden border border-border/60 bg-muted/15 hover:border-primary/50 transition-all duration-300 cursor-pointer"
+      className="group relative overflow-hidden border border-border/60 bg-muted/15 transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >
       {!hidePreview && (
         <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/15">
-          <div className="relative aspect-video w-full">
+          <div className="relative aspect-video w-full overflow-hidden">
             {article.previewImage && (
               <img
                 src={article.previewImage}
                 alt=""
-                className={`h-full w-full object-cover ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
+                className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
                 loading="lazy"
                 onLoad={() => setPreviewLoaded(true)}
                 onError={() => setPreviewError(true)}
@@ -207,7 +207,7 @@ export const ArticleCard = memo(function ArticleCard({
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
+                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
                   style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                   onClick={(e) => {
                     e.stopPropagation()

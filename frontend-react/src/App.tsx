@@ -44,6 +44,7 @@ import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
+import { PricingPageSkeleton } from '@/pages/PricingPageSkeleton'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -145,7 +146,7 @@ function App() {
         >
           <Routes>
           <Route path="/" element={<ForumLandingPage />} />
-          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/pricing" element={<Suspense fallback={<PricingPageSkeleton />}><PricingPage /></Suspense>} />
           <Route path="/forum" element={<HomePage />} />
           <Route path="/explore" element={<InDevelopmentPage />} />
           <Route path="/explore/events/:id" element={<InDevelopmentPage />} />

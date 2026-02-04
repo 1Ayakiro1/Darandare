@@ -30,10 +30,10 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 const sheetVariants = {
   top: 'inset-x-0 top-0 border-b data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top',
   bottom:
-    'inset-x-0 bottom-0 border-t data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom',
-  left: 'inset-y-0 left-0 h-full w-3/4 border-r data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left sm:max-w-sm',
+    'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl border-t data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom pb-[env(safe-area-inset-bottom)]',
+  left: 'inset-y-0 left-0 h-full w-[min(100vw,400px)] border-r data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left',
   right:
-    'inset-y-0 right-0 h-full w-3/4 border-l data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right sm:max-w-sm',
+    'inset-y-0 right-0 h-full w-[min(100vw,400px)] border-l data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
 } as const
 
 type SheetSide = keyof typeof sheetVariants
@@ -50,7 +50,7 @@ const SheetContent = React.forwardRef<
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out !filter-none',
+        'fixed z-50 flex flex-col bg-background shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out !filter-none border-border/40',
         sheetVariants[side],
         className
       )}

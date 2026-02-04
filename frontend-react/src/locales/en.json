@@ -4382,6 +4382,19 @@
       "placeholder": "Search friends...",
       "inputPlaceholder": "Enter username..."
     },
+    "sheet": {
+      "title": "Friends",
+      "description": "Manage friends and settings",
+      "incomingRequests": "Incoming requests",
+      "myFriends": "My friends",
+      "openFullPage": "Open friends page",
+      "friendsSettings": "Friends settings",
+      "noFriends": "No friends",
+      "noFriendsSearch": "No friends found",
+      "showAll": "Show all",
+      "profile": "Profile",
+      "message": "Message"
+    },
     "empty": {
       "friends": {
         "title": "No friends found",
@@ -4858,7 +4871,8 @@
     "allFeatures": "All features",
     "mainFeatures": "Main features",
     "additionalFeatures": "Additional features",
-    "featuresInDevelopment": "In development"
+    "featuresInDevelopment": "In development",
+    "subscriptionBenefits": "Subscription benefits"
   },
   "forumLanding": {
     "hero": {

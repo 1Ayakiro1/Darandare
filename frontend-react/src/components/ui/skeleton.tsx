@@ -6,7 +6,7 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse bg-muted rounded-sm", className)}
+      className={cn("animate-pulse rounded-sm bg-muted dark:bg-muted-foreground/20", className)}
       style={{
         borderRadius: 'var(--radius-sm)',
       }}

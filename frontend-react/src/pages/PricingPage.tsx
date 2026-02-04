@@ -1,17 +1,23 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Sparkles, Rocket, Crown } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, Sparkles, Rocket, Crown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
+import { SplittingText } from '@/components/SplittingText'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { cn } from '@/lib/utils'
-import { motion } from 'motion/react'
+import { motion, AnimatePresence } from 'motion/react'
 
 type PlanId = 'free' | 'voyager' | 'architect'
 type BillingPeriod = 'month' | 'quarter' | 'year'
@@ -53,7 +59,12 @@ export default function PricingPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('month')
+  const [benefitsOpen, setBenefitsOpen] = useState<Record<string, boolean>>({})
   useDocumentTitle(t('pricing.pageTitle'))
+
+  const toggleBenefits = (planId: string) => {
+    setBenefitsOpen((prev) => ({ ...prev, [planId]: !prev[planId] }))
+  }
 
   const currency = t('pricing.currency')
 
@@ -115,45 +126,64 @@ export default function PricingPage() {
         </div>
       </header>
 
-      <main className="container px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8 md:px-6 lg:px-8 lg:pb-20 lg:pt-10">
+      <main className="container px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         {/* Hero */}
         <section className="mx-auto max-w-3xl space-y-4 text-center">
           <Badge variant="secondary" className="text-xs">
-            {t('pricing.chooseYourPath')}
+            <SplittingText split="words" staggerDelay={0.04} delayUntilInView={false}>
+              {t('pricing.chooseYourPath')}
+            </SplittingText>
           </Badge>
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-            {t('pricing.title')}{' '}
-            <span className="text-primary">{t('pricing.forEveryone')}</span>
+            <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
+              {t('pricing.title')}{' '}
+            </SplittingText>
+            <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false} className="text-primary">
+              {t('pricing.forEveryone')}
+            </SplittingText>
           </h2>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            {t('pricing.subtitle')}
-          </p>
 
-          {/* Billing period — компактные кнопки */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            {billingOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setBillingPeriod(opt.value)}
-                className={cn(
-                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  billingPeriod === opt.value
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/50 hover:text-foreground'
-                )}
-              >
-                <span>{opt.label}</span>
-                {opt.discount && (
-                  <span className="text-xs text-muted-foreground">({opt.discount})</span>
-                )}
-              </button>
-            ))}
+          {/* Billing period */}
+          <div className="relative flex flex-wrap items-center justify-center gap-2 pt-2">
+            <div className="flex gap-2 rounded-xl border border-border/60 bg-muted/20 p-1">
+              {billingOptions.map((opt) => (
+                <motion.button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setBillingPeriod(opt.value)}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.15 }}
+                  className={cn(
+                    'relative z-10 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    billingPeriod === opt.value
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {billingPeriod === opt.value && (
+                    <motion.span
+                      layoutId="billing-pill"
+                      className="absolute inset-0 z-0 rounded-lg bg-primary/15"
+                      transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                    />
+                  )}
+                  <span className="relative z-[1]">{opt.label}</span>
+                  {opt.discount && (
+                    <span className={cn(
+                      'relative z-[1] text-xs',
+                      billingPeriod === opt.value ? 'text-primary/80' : 'text-muted-foreground'
+                    )}>
+                      ({opt.discount})
+                    </span>
+                  )}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* Pricing cards */}
-        <section className="mt-10 sm:mt-14 lg:mt-16">
+        <section className="mt-8 sm:mt-10 lg:mt-12">
           <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {PLANS.map((plan, idx) => {
               const Icon = plan.icon
@@ -169,10 +199,10 @@ export default function PricingPage() {
                 >
                   <Card
                     className={cn(
-                      'relative flex h-full flex-col border-2 transition-shadow',
+                      'group/card relative flex h-full flex-col border-2 transition-all duration-300',
                       plan.popular
-                        ? 'border-primary/50 shadow-lg shadow-primary/5 lg:scale-[1.02]'
-                        : 'border-border/40'
+                        ? 'border-primary/50 shadow-lg shadow-primary/5 lg:scale-[1.02] hover:border-primary/70 hover:shadow-xl hover:shadow-primary/10 hover:bg-primary/5 hover:scale-[1.03]'
+                        : 'border-border/40 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:bg-muted/25 hover:scale-[1.02]'
                     )}
                   >
                     {badge && (
@@ -193,37 +223,53 @@ export default function PricingPage() {
                       </div>
                       <div>
                         <CardTitle className="text-lg font-bold sm:text-xl">
-                          {t(`pricing.plans.${plan.id}.name`)}
+                          <SplittingText
+                            as="span"
+                            split="chars"
+                            staggerDelay={0.04}
+                            delayUntilInView={true}
+                          >
+                            {t(`pricing.plans.${plan.id}.name`)}
+                          </SplittingText>
                         </CardTitle>
                         <CardDescription className="mt-0.5 text-sm">
                           {t(`pricing.plans.${plan.id}.description`)}
                         </CardDescription>
                       </div>
-                      <div className="flex items-baseline gap-1">
-                        <span
-                          className={cn(
-                            'text-2xl font-bold sm:text-3xl',
-                            plan.popular ? 'text-primary' : 'text-foreground'
-                          )}
-                        >
-                          {price}
-                        </span>
-                        <span className="text-sm text-muted-foreground">/{period}</span>
+                      <div className="flex items-baseline gap-1 overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          <motion.span
+                            key={`${plan.id}-price-${billingPeriod}`}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+                            className={cn(
+                              'inline-block text-2xl font-bold sm:text-3xl',
+                              plan.popular ? 'text-primary' : 'text-foreground'
+                            )}
+                          >
+                            {price}
+                            <span className="text-sm font-normal text-muted-foreground">/{period}</span>
+                          </motion.span>
+                        </AnimatePresence>
                       </div>
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col pt-0">
                       <Button
                         size="lg"
                         className={cn(
-                          'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12',
-                          plan.popular && 'bg-primary hover:bg-primary/90'
+                          'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]',
+                          plan.popular && 'bg-primary hover:bg-primary/90 hover:shadow-primary/30'
                         )}
                         onClick={() => navigate('/auth')}
                       >
                         {t(`pricing.plans.${plan.id}.cta`)}
                       </Button>
                       <Separator className="mb-4" />
-                      <div className="relative min-h-[140px]">
+
+                      {/* Desktop: benefits always visible */}
+                      <div className="relative min-h-[140px] hidden md:block">
                         {isPaid ? (
                           <>
                             <ul className="pointer-events-none select-none space-y-2 blur-md">
@@ -257,6 +303,70 @@ export default function PricingPage() {
                           </ul>
                         )}
                       </div>
+
+                      {/* Mobile: compact expandable benefits */}
+                      <div className="md:hidden">
+                        <button
+                          type="button"
+                          onClick={() => toggleBenefits(plan.id)}
+                          className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-border/50 bg-muted/30 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-expanded={benefitsOpen[plan.id]}
+                        >
+                          {t('pricing.subscriptionBenefits')}
+                          <ChevronDown
+                            className={cn(
+                              'h-3.5 w-3.5 transition-transform duration-200',
+                              benefitsOpen[plan.id] && 'rotate-180'
+                            )}
+                          />
+                        </button>
+                        <AnimatePresence>
+                          {benefitsOpen[plan.id] && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="relative min-h-[80px] pt-3">
+                                {isPaid ? (
+                                  <>
+                                    <ul className="pointer-events-none select-none space-y-2 blur-md">
+                                      {plan.mainFeatureKeys.slice(0, 4).map((key) => (
+                                        <li key={key} className="flex items-start gap-2">
+                                          <div className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-primary/10" />
+                                          <span className="text-sm text-foreground/70">
+                                            {t(`pricing.plans.${plan.id}.mainFeatures.${key}`)}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                    <div className="absolute inset-0 flex items-center justify-center pt-3">
+                                      <Badge variant="secondary" className="text-sm">
+                                        {t('pricing.featuresInDevelopment')}
+                                      </Badge>
+                                    </div>
+                                  </>
+                                ) : (
+                                  <ul className="space-y-2">
+                                    {plan.mainFeatureKeys.map((key) => (
+                                      <li key={key} className="flex items-start gap-2.5">
+                                        <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                          <Check className="h-3 w-3 text-primary" />
+                                        </div>
+                                        <span className="text-sm text-foreground/90">
+                                          {t(`pricing.plans.${plan.id}.mainFeatures.${key}`)}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -266,15 +376,13 @@ export default function PricingPage() {
         </section>
 
         {/* FAQ */}
-        <section className="mt-12 space-y-4 sm:mt-16 sm:space-y-6">
+        <section className="mt-10 space-y-4 sm:mt-12 lg:mt-14">
           <h2 className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-            {t('pricing.faq.title')}
+            <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={true}>
+              {t('pricing.faq.title')}
+            </SplittingText>
           </h2>
-          <Accordion
-            type="single"
-            collapsible
-            className="mx-auto max-w-2xl space-y-2 px-0 sm:px-4"
-          >
+          <Accordion type="single" collapsible className="mx-auto max-w-2xl space-y-2">
             {FAQ_KEYS.map((key) => (
               <AccordionItem
                 key={key}
@@ -292,32 +400,6 @@ export default function PricingPage() {
           </Accordion>
         </section>
 
-        {/* CTA */}
-        <section className="mt-12 rounded-2xl border border-border/40 bg-muted/10 px-4 py-8 text-center sm:mt-16 sm:px-6 sm:py-10 md:px-8">
-          <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-            {t('pricing.cta.title')}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            {t('pricing.cta.subtitle')}
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
-            <Button
-              size="lg"
-              className="min-h-[44px] w-full sm:w-auto sm:px-8"
-              onClick={() => navigate('/auth')}
-            >
-              {t('pricing.cta.startFree')}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="min-h-[44px] w-full sm:w-auto sm:px-8"
-              onClick={() => navigate('/forum')}
-            >
-              {t('pricing.cta.viewForum')}
-            </Button>
-          </div>
-        </section>
       </main>
     </div>
   )

@@ -143,7 +143,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
             <img
               src={article.previewImage}
               alt=""
-              className={`relative h-full w-full object-contain ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
+              className={`relative h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
               loading="lazy"
               onLoad={() => setPreviewLoaded(true)}
               onError={() => setPreviewError(true)}
@@ -191,7 +191,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
             <Badge
               key={tag}
               variant="secondary"
-              className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer transition-colors break-words overflow-wrap-anywhere"
+              className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
               style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
               onClick={(e) => {
                 e.stopPropagation()
@@ -213,7 +213,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
 
   return (
     <Card
-      className="group overflow-hidden border border-border/60 bg-muted/15 hover:border-primary/50 transition-all duration-300 cursor-pointer"
+      className="group overflow-hidden border border-border/60 bg-muted/15 transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >
