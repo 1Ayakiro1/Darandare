@@ -45,6 +45,7 @@ import { GamificationActivityTracker } from '@/components/GamificationActivityTr
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
+import { PwaPrefetch } from '@/components/PwaPrefetch'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -134,6 +135,7 @@ function App() {
       >
         <div className="flex min-h-screen flex-col">
           <PreloaderDismiss />
+          <PwaPrefetch />
           <SkipLink />
           <HotkeysListener />
           <main className="flex min-h-0 flex-1 flex-col">

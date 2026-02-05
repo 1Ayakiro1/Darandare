@@ -13,6 +13,9 @@ export default defineConfig({
       devOptions: { enabled: true },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api/, /\/sw\.js$/, /\/workbox-/, /\/manifest\.json$/],
       },
     }),
   ],
@@ -20,6 +23,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    dedupe: ["react", "react-dom", "react-dom/client"],
   },
   build: {
     rollupOptions: {
@@ -28,7 +32,7 @@ export default defineConfig({
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('react-router')) return 'react-vendor'
           if (id.includes('@tanstack/react-query')) return 'query'
           if (id.includes('@radix-ui') || id.includes('vaul') || id.includes('lucide-react')) return 'ui'
-          if (id.includes('@tiptap') || id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
+          // TipTap/editor kept in main bundle to avoid React.Children undefined (chunk load order)
         },
       },
     },
