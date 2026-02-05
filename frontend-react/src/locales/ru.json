@@ -3704,6 +3704,7 @@
     "loadingErrorDescription": "Не удалось загрузить профиль. Обновите страницу или попробуйте позже.",
     "unknownNickname": "Неизвестный пользователь",
     "memberSince": "Участник с {date}",
+    "statsLabel": "Статистика",
     "articlesCount": "статей",
     "likesCount": "лайков",
     "commentsCount": "комментариев",
