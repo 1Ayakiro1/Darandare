@@ -422,6 +422,11 @@ function applyThemePreferencesSync(state: ThemeState) {
   }
   
   root.style.setProperty('--radius', `${state.radius}rem`)
+
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', actualResolved === 'dark' ? '#141414' : '#f2f2f2')
+  }
   root.style.setProperty('--radius-xs', `min(${state.radius}rem, 0.375rem)`)
   root.style.setProperty('--radius-sm', `min(${state.radius}rem, 0.5rem)`)
   root.style.setProperty('--radius-md', `min(${state.radius}rem, 0.75rem)`)

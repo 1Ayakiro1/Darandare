@@ -1,0 +1,25 @@
+{
+  "name": "Aetheris",
+  "short_name": "Aetheris",
+  "description": "Aetheris IT Forum",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f2f2",
+  "theme_color": "#1a1a1a",
+  "icons": [
+    {
+      "src": "/aetheris_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/aetheris_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

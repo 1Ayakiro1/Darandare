@@ -67,7 +67,8 @@ import { RateLimitError } from '@/lib/errors'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
 import { Input } from '@/components/ui/input'
@@ -1628,7 +1629,7 @@ export default function ArticlePage() {
           )}
           <Card
             className={cn(
-              'border-none bg-muted/[0.06] shadow-none transition-all duration-[800ms] rounded-lg',
+              'border-none bg-muted/[0.06] shadow-none transition-all duration-700 rounded-lg',
               dimClass
             )}
           >
@@ -3162,7 +3163,7 @@ export default function ArticlePage() {
         </article>
       </main>
 
-      <Dialog
+      <ResponsiveModal
         open={isInfoOpen && !!infoComment}
         onOpenChange={(open) => {
           setIsInfoOpen(open)
@@ -3171,13 +3172,13 @@ export default function ArticlePage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader className="space-y-1.5">
-            <DialogTitle>{t('article.commentInfo')}</DialogTitle>
-            <DialogDescription>
+        <ResponsiveModal.Content className="sm:max-w-lg">
+          <ResponsiveModal.Header className="space-y-1.5">
+            <ResponsiveModal.Title>{t('article.commentInfo')}</ResponsiveModal.Title>
+            <ResponsiveModal.Description>
               {t('article.commentInfoDescription')}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
           {infoComment && (
             <div className="space-y-5">
               <div className="flex items-start gap-3 rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/30 p-3">
@@ -3256,15 +3257,15 @@ export default function ArticlePage() {
             </div>
           )}
 
-          <DialogFooter className="sm:justify-end">
+          <ResponsiveModal.Footer className="sm:justify-end">
             <Button variant="ghost" onClick={() => setIsInfoOpen(false)}>
               {t('common.close')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModal.Footer>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
 
-      <Dialog
+      <ResponsiveModal
         open={deletingCommentId !== null}
         onOpenChange={(open) => {
           if (!open) {
@@ -3272,14 +3273,14 @@ export default function ArticlePage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('article.deleteComment') || 'Удалить комментарий'}</DialogTitle>
-            <DialogDescription>
+        <ResponsiveModal.Content className="sm:max-w-md">
+          <ResponsiveModal.Header>
+            <ResponsiveModal.Title>{t('article.deleteComment') || 'Удалить комментарий'}</ResponsiveModal.Title>
+            <ResponsiveModal.Description>
               {t('article.deleteCommentDescription') || 'Вы уверены, что хотите удалить этот комментарий? Это действие нельзя отменить.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="sm:justify-end gap-2">
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
+          <ResponsiveModal.Footer className="sm:justify-end gap-2">
             <Button
               variant="outline"
               onClick={() => setDeletingCommentId(null)}
@@ -3296,11 +3297,11 @@ export default function ArticlePage() {
                 ? t('common.deleting') || 'Удаление...'
                 : t('common.delete') || 'Удалить'}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModal.Footer>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
 
-      <Dialog
+      <ResponsiveModal
         open={isShareOpen}
         onOpenChange={(open) => {
           setIsShareOpen(open)
@@ -3314,13 +3315,13 @@ export default function ArticlePage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-xl">{t('article.shareArticle')}</DialogTitle>
-            <DialogDescription className="text-base">
+        <ResponsiveModal.Content className="sm:max-w-lg">
+          <ResponsiveModal.Header>
+            <ResponsiveModal.Title className="text-xl">{t('article.shareArticle')}</ResponsiveModal.Title>
+            <ResponsiveModal.Description className="text-base">
               {t('article.shareArticleDescription', { title: article ? article.title : t('article.thisArticle') })}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
 
           <div className="space-y-6">
             {/* Share link section */}
@@ -3437,19 +3438,19 @@ export default function ArticlePage() {
               </div>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
 
       {/* Диалог подтверждения удаления статьи */}
-      <Dialog open={isDeleteArticleDialogOpen} onOpenChange={setIsDeleteArticleDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('article.deleteArticle') || 'Удалить статью'}</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isDeleteArticleDialogOpen} onOpenChange={setIsDeleteArticleDialogOpen}>
+        <ResponsiveModal.Content className="sm:max-w-md">
+          <ResponsiveModal.Header>
+            <ResponsiveModal.Title>{t('article.deleteArticle') || 'Удалить статью'}</ResponsiveModal.Title>
+            <ResponsiveModal.Description>
               {t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
+          <ResponsiveModal.Footer>
             <Button
               variant="outline"
               onClick={() => setIsDeleteArticleDialogOpen(false)}
@@ -3466,9 +3467,9 @@ export default function ArticlePage() {
                 ? t('common.deleting') || 'Удаление...'
                 : t('article.deleteArticle') || 'Удалить'}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModal.Footer>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
       <AuthRequiredDialog
         open={isAuthRequiredDialogOpen}
         onOpenChange={setIsAuthRequiredDialogOpen}

@@ -57,7 +57,10 @@
     "rateLimitExceeded": "Too many requests",
     "waitOneSecond": "Please wait 1 second before the next action",
     "waitSeconds": "Please wait {seconds} seconds before the next action",
-    "waitAMoment": "You are sending requests too frequently. Please wait a moment."
+    "waitAMoment": "You are sending requests too frequently. Please wait a moment.",
+    "pullToRefresh": "Pull to refresh",
+    "releaseToRefresh": "Release to refresh",
+    "deleting": "Deleting..."
   },
   "time": {
     "justNow": "just now",

@@ -31,14 +31,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -676,12 +669,12 @@ function CreateFeedbackDialog({ open, onOpenChange }: CreateFeedbackDialogProps)
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
-        <DialogHeader>
-          <DialogTitle className="text-base sm:text-lg">{t('feedback.createNew')}</DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm">{t('feedback.createDescription')}</DialogDescription>
-        </DialogHeader>
+    <ResponsiveModal open={open} onOpenChange={handleOpenChange}>
+      <ResponsiveModal.Content className="max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+        <ResponsiveModal.Header>
+          <ResponsiveModal.Title className="text-base sm:text-lg">{t('feedback.createNew')}</ResponsiveModal.Title>
+          <ResponsiveModal.Description className="text-xs sm:text-sm">{t('feedback.createDescription')}</ResponsiveModal.Description>
+        </ResponsiveModal.Header>
 
         <div className="space-y-3 sm:space-y-4">
           {/* Type Selection */}
@@ -823,16 +816,16 @@ function CreateFeedbackDialog({ open, onOpenChange }: CreateFeedbackDialogProps)
           </div>
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+        <ResponsiveModal.Footer className="flex-col sm:flex-row gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isSubmitting} className="h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto">
             {t('common.cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={!title.trim() || !description.trim() || isSubmitting} className="h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto">
             {isSubmitting ? t('common.loading') : type === 'bug' ? t('feedback.form.submitBug') : t('feedback.form.submitFeature')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ResponsiveModal.Footer>
+      </ResponsiveModal.Content>
+    </ResponsiveModal>
   )
 }
 

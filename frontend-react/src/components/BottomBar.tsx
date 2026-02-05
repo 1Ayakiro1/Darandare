@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useBottomBarStore, type TabId } from '@/stores/bottomBarStore'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useHaptic } from '@/hooks/useHaptic'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 
@@ -25,6 +26,7 @@ export function BottomBar() {
   const fabPosition = useBottomBarStore((state) => state.fabPosition)
   const fabSize = useBottomBarStore((state) => state.fabSize)
   const { t } = useTranslation()
+  const { trigger: haptic } = useHaptic()
   const [isCreatePressed, setIsCreatePressed] = useState(false)
   const [previousActiveId, setPreviousActiveId] = useState<TabId | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
@@ -265,7 +267,10 @@ export function BottomBar() {
           />
         )}
         <button
-          onClick={() => navigate(item.path)}
+          onClick={() => {
+            haptic()
+            navigate(item.path)
+          }}
           className={cn(
             'relative flex flex-col items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-[var(--radius-md)] min-w-0 w-full min-h-full',
             'active:scale-95 transition-all duration-200',
@@ -307,7 +312,10 @@ export function BottomBar() {
   const fabButton = showFab ? (
     <div key="fab" className="group/fab flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
       <button
-        onClick={handleCreate}
+        onClick={() => {
+          haptic()
+          handleCreate()
+        }}
         className={cn(
           'relative flex items-center justify-center -mt-5 sm:-mt-6 overflow-hidden',
           'w-14 h-14 sm:w-16 sm:h-16',

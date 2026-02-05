@@ -11,6 +11,7 @@ import {
   Plus,
   ChevronRight,
   ArrowUp,
+  Loader2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
@@ -50,6 +51,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 
@@ -197,6 +201,8 @@ export default function HomePage() {
   // )
   // const _upcomingCourses = useMemo(() => featuredCourses.length, []) // Unused, but may be needed in future
 
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+
   // Queries с оптимизированными настройками для высокой нагрузки
   const { data: articlesData, isLoading, error: articlesError } = useQuery({
     queryKey: [
@@ -257,6 +263,17 @@ export default function HomePage() {
       }
       return failureCount < 3
     },
+  })
+
+  const handlePullToRefresh = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['articles'] })
+    await queryClient.invalidateQueries({ queryKey: ['trending-articles-snapshot'] })
+    await queryClient.invalidateQueries({ queryKey: ['trending-authors-snapshot'] })
+  }, [queryClient])
+
+  const { pullDistance, isRefreshing } = usePullToRefresh({
+    onRefresh: handlePullToRefresh,
+    enabled: isMobile,
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
@@ -570,7 +587,23 @@ export default function HomePage() {
   // }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      {(pullDistance > 0 || isRefreshing) && isMobile && (
+        <div
+          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/40 transition-transform duration-150"
+          style={{ transform: `translateY(${Math.max(0, pullDistance - 14)}px)` }}
+          aria-live="polite"
+          aria-busy={isRefreshing}
+        >
+          {isRefreshing ? (
+            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              {pullDistance >= 80 ? t('common.releaseToRefresh') || 'Отпустите для обновления' : t('common.pullToRefresh') || 'Потяните для обновления'}
+            </span>
+          )}
+        </div>
+      )}
       <SiteHeader />
 
       <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">

@@ -10,6 +10,7 @@ import {
   Check,
   FileText,
   Eye,
+  Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,6 +20,9 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import type { NotificationCategory, NotificationType, Notification } from '@/types/notification'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
 import { logger } from '@/lib/logger'
@@ -128,6 +132,14 @@ export default function NotificationsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { toast } = useToast()
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+  const handlePullToRefresh = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['notifications'] })
+  }, [queryClient])
+  const { pullDistance, isRefreshing } = usePullToRefresh({
+    onRefresh: handlePullToRefresh,
+    enabled: isMobile,
+  })
 
   // Helper функция для обработки RateLimitError
   const handleRateLimitError = (error: any) => {
@@ -401,7 +413,23 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen app-surface">
+    <div className="min-h-screen app-surface relative">
+      {(pullDistance > 0 || isRefreshing) && isMobile && (
+        <div
+          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/40 transition-transform duration-150"
+          style={{ transform: `translateY(${Math.max(0, pullDistance - 14)}px)` }}
+          aria-live="polite"
+          aria-busy={isRefreshing}
+        >
+          {isRefreshing ? (
+            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              {pullDistance >= 80 ? t('common.releaseToRefresh') : t('common.pullToRefresh')}
+            </span>
+          )}
+        </div>
+      )}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">

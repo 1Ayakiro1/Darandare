@@ -16,13 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 
@@ -249,14 +243,14 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
       </div>
 
       {/* Модальное окно с соц.сетями */}
-      <Dialog open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('header.socialNetworks')}</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
+        <ResponsiveModal.Content className="sm:max-w-md">
+          <ResponsiveModal.Header>
+            <ResponsiveModal.Title>{t('header.socialNetworks')}</ResponsiveModal.Title>
+            <ResponsiveModal.Description>
               {t('header.socialNetworksDescription')}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
           <div className="flex items-center justify-center gap-4 py-4">
             {communityLinks.map((link) => {
               const Icon = link.icon
@@ -274,8 +268,8 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               )
             })}
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
     </header>
   )
 }

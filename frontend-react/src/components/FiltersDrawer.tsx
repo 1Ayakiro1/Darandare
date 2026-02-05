@@ -19,11 +19,12 @@ import {
   Tag,
 } from 'lucide-react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { ResponsiveSelect } from '@/components/ui/responsive-select'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
@@ -401,33 +402,29 @@ export function FiltersDrawer({
                 <div className="space-y-4 pt-2">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.category')}</Label>
-                    <Select value={localCategory} onValueChange={setLocalCategory}>
-                      <SelectTrigger className="h-10 bg-background border-input">
-                        <SelectValue placeholder={t('home.filtersDrawer.category')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categoryOptions.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {option === 'all' ? t('home.filtersDrawer.allCategories') : option}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ResponsiveSelect
+                      value={localCategory}
+                      onValueChange={setLocalCategory}
+                      options={categoryOptions.map((option) => ({
+                        value: option,
+                        label: option === 'all' ? t('home.filtersDrawer.allCategories') : option,
+                      }))}
+                      placeholder={t('home.filtersDrawer.category')}
+                      triggerClassName="h-10 bg-background border-input"
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{t('home.filtersDrawer.language')}</Label>
-                    <Select value={localLanguage} onValueChange={setLocalLanguage}>
-                      <SelectTrigger className="h-10 bg-background border-input">
-                        <SelectValue placeholder={t('home.filtersDrawer.language')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {languageOptions.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {option === 'all' ? t('home.filtersDrawer.allLanguages') : option.toUpperCase()}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ResponsiveSelect
+                      value={localLanguage}
+                      onValueChange={setLocalLanguage}
+                      options={languageOptions.map((option) => ({
+                        value: option,
+                        label: option === 'all' ? t('home.filtersDrawer.allLanguages') : option.toUpperCase(),
+                      }))}
+                      placeholder={t('home.filtersDrawer.language')}
+                      triggerClassName="h-10 bg-background border-input"
+                    />
                   </div>
                 </div>
               </AccordionContent>
@@ -706,14 +703,14 @@ export function FiltersDrawer({
     </div>
   )
 
-  // Render as Sheet with appropriate side based on device
+  // Render as Vaul Drawer (swipe-to-dismiss) on mobile, Sheet on desktop
   if (isMobile) {
     return (
-      <Sheet open={open} onOpenChange={handleClose}>
-        <SheetContent side="bottom" className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton>
+      <Drawer open={open} onOpenChange={handleClose} direction="bottom">
+        <Drawer.Content className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
           {content}
-        </SheetContent>
-      </Sheet>
+        </Drawer.Content>
+      </Drawer>
     )
   }
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { FileText, Trash2, Edit, Save, AlertCircle } from 'lucide-react'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
@@ -249,18 +249,18 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
   const timeAgo = savedAt ? getTimeAgo(savedAt) : null
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent
+    <ResponsiveModal open={true} onOpenChange={(open) => !open && onClose()}>
+      <ResponsiveModal.Content
         className="max-w-[min(500px,calc(100vw-2rem))] w-[calc(100vw-2rem)] sm:w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto gap-3 sm:gap-4"
         aria-describedby="draft-recovery-description"
       >
-        <DialogHeader className="flex flex-row items-start sm:items-center justify-start gap-2 sm:gap-3 pb-3 sm:pb-4 border-b border-border/60">
+        <ResponsiveModal.Header className="flex flex-row items-start sm:items-center justify-start gap-2 sm:gap-3 pb-3 sm:pb-4 border-b border-border/60">
           <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500 shrink-0 mt-0.5 sm:mt-0" aria-hidden />
-          <DialogTitle className="text-base sm:text-lg leading-tight text-left pr-10">
+          <ResponsiveModal.Title className="text-base sm:text-lg leading-tight text-left pr-10">
             {t('draftRecovery.title')}
-          </DialogTitle>
-        </DialogHeader>
-        <DialogDescription
+          </ResponsiveModal.Title>
+        </ResponsiveModal.Header>
+        <ResponsiveModal.Description
           id="draft-recovery-description"
           className="text-sm sm:text-base text-left pt-2 sm:pt-3 space-y-2"
         >
@@ -274,8 +274,8 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
               )}
             </div>
           </div>
-        </DialogDescription>
-        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-3 sm:pt-4">
+        </ResponsiveModal.Description>
+        <ResponsiveModal.Footer className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-3 sm:pt-4">
           <Button
             variant="outline"
             onClick={handleDelete}
@@ -302,9 +302,9 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
             <Save className="mr-2 h-4 w-4 shrink-0" aria-hidden />
             {isSaving ? t('common.loading') : t('draftRecovery.saveToDraft')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ResponsiveModal.Footer>
+      </ResponsiveModal.Content>
+    </ResponsiveModal>
   )
 }
 
