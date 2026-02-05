@@ -114,15 +114,17 @@ export default function ForumLandingPage() {
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 items-center">
             {/* Left: Text content — words split for perf (chars = 35+ spans, words = ~5) */}
             <div className="space-y-6 sm:space-y-6 max-w-xl">
-              <SplittingText
-                as="h1"
-                split="words"
-                staggerDelay={0.06}
-                delayUntilInView={false}
-                className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1]"
-              >
-                {t('forumLanding.hero.title')}
-              </SplittingText>
+              <h1 className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] animate-hero-title-subtle">
+                <SplittingText
+                  as="span"
+                  split="chars"
+                  staggerDelay={0.05}
+                  delayUntilInView={false}
+                  className="block"
+                >
+                  {t('forumLanding.hero.title')}
+                </SplittingText>
+              </h1>
 
               <SplittingText
                 as="p"
@@ -165,14 +167,20 @@ export default function ForumLandingPage() {
                 {/* Preview image placeholder - smaller */}
                 <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
                   <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
-                    <Code className="w-8 h-8 text-primary/30" />
+                    <img
+                      src="/aetheris_logo.svg"
+                      alt=""
+                      className="h-24 w-24 sm:h-28 sm:w-28 invert dark:invert-0 opacity-60"
+                      aria-hidden
+                    />
                   </div>
                 </div>
 
                 <div className="p-4 space-y-2.5">
                   <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug line-clamp-2">
                     {t('forumLanding.demoCard.title')}
-                    <span className="inline-block w-[2px] h-[1em] ml-0.5 bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
+                    <span className="inline-block w-[0.6ch] shrink-0" aria-hidden />
+                    <span className="inline-block w-[2px] h-[1em] bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
                   </h2>
 
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -244,15 +252,10 @@ export default function ForumLandingPage() {
                   <button
                     type="button"
                     onClick={() => setVideoPlaying(true)}
-                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted/10 hover:bg-muted/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-muted/10 hover:bg-muted/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label={t('forumLanding.features.playVideo')}
                   >
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary ring-4 ring-primary/10 transition-transform hover:scale-110">
-                      <Play className="h-8 w-8 ml-1 fill-current" strokeWidth={0} />
-                    </div>
-                    <span className="text-sm font-medium text-muted-foreground">
-                      {t('forumLanding.features.playToWatch')}
-                    </span>
+                    <Play className="h-14 w-14 sm:h-16 sm:w-16 ml-1 fill-current text-primary transition-transform hover:scale-110" strokeWidth={0} />
                   </button>
                 ) : videoError ? (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted/10 p-4">
@@ -339,8 +342,14 @@ export default function ForumLandingPage() {
         <div className="max-w-2xl">
           <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-foreground mb-3 sm:mb-4">
             <SplittingText split="words" staggerDelay={0.04}>
-              {t('forumLanding.finalCta.title')}{' '}
+              {t('forumLanding.finalCta.titlePrefix')}
             </SplittingText>
+            <span className="underline decoration-primary underline-offset-4 decoration-2">
+              <SplittingText split="words" staggerDelay={0.04}>
+                {t('forumLanding.finalCta.titleUnderline')}
+              </SplittingText>
+            </span>
+            {' '}
             <SplittingText split="words" staggerDelay={0.04} className="text-primary">
               {t('forumLanding.finalCta.titleHighlight')}
             </SplittingText>

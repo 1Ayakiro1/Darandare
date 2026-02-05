@@ -110,9 +110,17 @@ export function SiteFooter() {
               className="text-left w-full group"
               aria-label={t('footer.collapse')}
             >
-              <div>
-                <h3 className="text-xl font-semibold tracking-tight mb-2 group-hover:text-primary transition-colors">Aetheris</h3>
-                <Separator className="w-12" />
+              <div className="flex items-center gap-3">
+                <img
+                  src="/aetheris_logo.svg"
+                  alt=""
+                  className="h-9 w-9 shrink-0 invert dark:invert-0"
+                  aria-hidden
+                />
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">Aetheris</h3>
+                  <Separator className="w-12" />
+                </div>
               </div>
             </button>
             <p className="text-sm text-muted-foreground leading-relaxed">

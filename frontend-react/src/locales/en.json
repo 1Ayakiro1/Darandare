@@ -5059,7 +5059,8 @@
     },
     "finalCta": {
       "badge": "Start now",
-      "title": "So, are you in?",
+      "titlePrefix": "So, ",
+      "titleUnderline": "are you in?",
       "titleHighlight": "Registration in 10 seconds",
       "description": "Click the button, choose Google/GitHub/Discord, done. Welcome to Aetheris. Seriously, you don't even need to enter an email.",
       "registerFree": "Register free",

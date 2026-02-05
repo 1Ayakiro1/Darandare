@@ -64,10 +64,10 @@ const AppleIcon = () => (
   </svg>
 )
 
-const providers: Array<{ id: OAuthProvider; labelKey: string; icon: React.FC; className: string }> = [
+const providers: Array<{ id: OAuthProvider; labelKey: string; icon: React.FC; className: string; disabled?: boolean }> = [
   { id: 'google', labelKey: 'auth.continueWithGoogle', icon: GoogleIcon, className: 'bg-white text-[#1f1f1f] hover:bg-gray-50 border border-[#dadce0] dark:bg-white dark:text-[#1f1f1f] dark:hover:bg-gray-100 dark:border-gray-200' },
   { id: 'github', labelKey: 'auth.continueWithGitHub', icon: GitHubIcon, className: 'bg-[#24292e] text-white hover:bg-[#2f363d] border border-[#24292e] dark:bg-[#24292e] dark:text-white dark:hover:bg-[#2f363d] dark:border-[#24292e]' },
-  { id: 'apple', labelKey: 'auth.continueWithApple', icon: AppleIcon, className: 'bg-black text-white hover:bg-neutral-900 border border-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:border-white' },
+  { id: 'apple', labelKey: 'auth.continueWithApple', icon: AppleIcon, className: 'bg-black text-white hover:bg-neutral-900 border border-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:border-white', disabled: true },
   { id: 'discord', labelKey: 'auth.continueWithDiscord', icon: DiscordIcon, className: 'bg-[#5865F2] text-white hover:bg-[#4752c4] border border-[#5865F2] dark:bg-[#5865F2] dark:text-white dark:hover:bg-[#4752c4] dark:border-[#5865F2]' },
 ]
 
@@ -125,6 +125,7 @@ export default function AuthPage() {
 
   const handleOAuthLogin = async (provider: OAuthProvider) => {
     if (loadingProvider) return
+    if (provider === 'apple') return
     setLoadingProvider(provider)
     setErrorMessage(null)
     try {
@@ -150,25 +151,52 @@ export default function AuthPage() {
         </div>
       )}
       <div className="space-y-3">
-        {providers.map(({ id, labelKey, icon: Icon, className }) => (
-          <Button
-            key={id}
-            onClick={() => handleOAuthLogin(id)}
-            disabled={!!loadingProvider}
-            size="lg"
-            className={cn('h-11 w-full gap-3 text-sm font-medium min-h-[44px] sm:h-12 sm:text-base justify-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', className)}
-            aria-label={t(labelKey)}
-            aria-busy={loadingProvider === id}
-          >
-            {loadingProvider === id ? (
-              <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
-            ) : (
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon />
+        {providers.map(({ id, labelKey, icon: Icon, className, disabled: providerDisabled }) => (
+          <div key={id} className={cn(providerDisabled && 'group relative')}>
+            <Button
+              onClick={() => !providerDisabled && handleOAuthLogin(id)}
+              disabled={!!loadingProvider || !!providerDisabled}
+              size="lg"
+              className={cn(
+                'h-11 w-full gap-3 text-sm font-medium min-h-[44px] sm:h-12 sm:text-base justify-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 relative overflow-visible',
+                className,
+                providerDisabled && '[&:disabled]:!opacity-100 [&:disabled]:!cursor-not-allowed'
+              )}
+              aria-label={t(labelKey)}
+              aria-busy={loadingProvider === id}
+              aria-disabled={providerDisabled}
+            >
+              <span
+                className={cn(
+                  'flex flex-1 min-w-0 items-center gap-3',
+                  providerDisabled && 'transition-opacity duration-200 ease-out group-hover:opacity-0'
+                )}
+              >
+                {loadingProvider === id ? (
+                  <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
+                ) : (
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                    <Icon />
+                  </span>
+                )}
+                <span className="flex-1 text-left">{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
               </span>
-            )}
-            <span>{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
-          </Button>
+              {providerDisabled && (
+                <span
+                  className={cn(
+                    'absolute right-1.5 top-1.5 bottom-1.5 z-10 flex items-center justify-center',
+                    'rounded-[var(--radius-md)] px-2.5 py-1',
+                    'bg-white text-black dark:bg-black dark:text-white',
+                    'text-xs font-medium tracking-wide',
+                    'transition-all duration-300 ease-out',
+                    'group-hover:inset-0 group-hover:right-0 group-hover:top-0 group-hover:bottom-0 group-hover:w-full group-hover:px-0'
+                  )}
+                >
+                  {t('auth.soon')}
+                </span>
+              )}
+            </Button>
+          </div>
         ))}
       </div>
       <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
@@ -189,7 +217,7 @@ export default function AuthPage() {
   return (
     <div className={cn(
       'flex flex-col bg-background min-h-screen',
-      'max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden'
+      'max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
     )}>
       <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
@@ -209,26 +237,16 @@ export default function AuthPage() {
         'container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',
         'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'
       )}>
-        {(!mounted || isMobile) ? (
-          <div className="relative flex flex-1 flex-col items-center justify-center min-h-0">
-            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-              <DotGrid className="absolute inset-0" />
-            </div>
-            <div className="relative z-10 mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6">
-              {authForm}
-            </div>
-          </div>
-        ) : (
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-2 lg:gap-6">
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-2xl" aria-hidden>
-            <DotGrid className="absolute inset-0" />
+            <DotGrid className="absolute inset-0" strong />
           </div>
-          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-2xl border border-border/40 bg-muted/20 lg:block" aria-hidden>
+          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-2xl border border-border/40 bg-muted/30 lg:block" aria-hidden>
             {!panelGifError && (
               <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}
-            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 z-[3] w-1/2 backdrop-blur-lg bg-background/30 pointer-events-none" />
+            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-background/80 via-background/20 to-transparent pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 z-[3] w-1/2 backdrop-blur-sm bg-background/10 pointer-events-none" />
           </aside>
           <div className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex">
             <motion.div className="max-w-md space-y-4" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
@@ -251,7 +269,6 @@ export default function AuthPage() {
             </motion.div>
           </div>
         </div>
-        )}
       </main>
     </div>
   )

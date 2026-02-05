@@ -14,13 +14,11 @@ export function PreloaderDismiss() {
     const hide = () => {
       el.setAttribute('data-hidden', '')
       el.setAttribute('aria-hidden', 'true')
-      // Удаляем после завершения transition, чтобы не мешать кликам
       const done = () => {
         el.style.display = 'none'
         el.removeEventListener('transitionend', done)
       }
       el.addEventListener('transitionend', done)
-      // Fallback на случай если transitionend не сработает
       const t = parseFloat(getComputedStyle(el).transitionDuration) * 1000 || 350
       setTimeout(done, t + 50)
     }

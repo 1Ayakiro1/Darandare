@@ -66,7 +66,11 @@
     }
   }
 
-  html,
+  html {
+    min-height: 100%;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
   body {
     min-height: 100%;
   }
@@ -284,6 +288,30 @@
   .animate-mesh-orb-3 { animation: mesh-orb-3 7s ease-in-out infinite; }
   .animate-mesh-orb-4 { animation: mesh-orb-4 9s ease-in-out infinite; }
   .animate-mesh-orb-5 { animation: mesh-orb-5 11s ease-in-out infinite; }
+
+  /* Hero title — premium shimmer */
+  @keyframes hero-title-shimmer {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
+  .animate-hero-title-subtle {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--foreground)) 40%,
+      hsl(var(--foreground) / 0.7) 50%,
+      hsl(var(--foreground)) 60%,
+      hsl(var(--foreground)) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: hero-title-shimmer 6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-hero-title-subtle { animation: none; }
+  }
 
   /* Dot grid drift — мощное движение */
   @keyframes dot-grid-drift-1 {
