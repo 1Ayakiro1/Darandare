@@ -1975,7 +1975,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="flex items-center justify-between gap-2 border-t border-border/40 pl-4 pr-2 py-2">
+                  <div className="flex items-center justify-between gap-2 border-t border-border/50 pl-4 pr-2 py-2">
                     <span
                       className={cn(
                         "text-[10px] sm:text-xs tabular-nums",
@@ -2284,7 +2284,7 @@ export default function ArticlePage() {
       <ArticlePageHeader onBack={() => navigate(-1)} />
       {showProgress && (
         <motion.div
-          className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-muted/10 relative"
+          className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-surface-subtle relative"
           aria-hidden
           animate={{ opacity: smoothedProgress >= 100 ? 0 : 1 }}
           transition={{ duration: 0.25 }}
@@ -2303,7 +2303,7 @@ export default function ArticlePage() {
         <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
           {previewSrc && (
-            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/40 bg-muted/10">
+            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle">
               <div className={cn(
                 "relative",
                 previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
@@ -2526,7 +2526,7 @@ export default function ArticlePage() {
                     <button
                       type="button"
                       onClick={() => setArticleSettingsOpen(false)}
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-muted/60 transition-colors shrink-0"
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-surface-hover transition-colors shrink-0"
                       style={{ minWidth: 32, minHeight: 32 }}
                     >
                       <X className="h-4 w-4" />
@@ -3020,7 +3020,7 @@ export default function ArticlePage() {
                           <button
                             type="button"
                             className={cn(
-                              'rounded-full border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium transition hover:bg-muted hover:text-foreground',
+                              'rounded-full border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium transition hover:bg-surface-hover hover:text-foreground',
                               node.id === threadRootId && 'border-primary/40 text-primary'
                             )}
                             onClick={() => {
@@ -3079,7 +3079,7 @@ export default function ArticlePage() {
                       }
                     }}
                   />
-                  <div className="flex items-center justify-between gap-2 border-t border-border/40 pl-4 pr-2 py-2">
+                  <div className="flex items-center justify-between gap-2 border-t border-border/50 pl-4 pr-2 py-2">
                     <span
                       className={cn(
                         "text-xs tabular-nums",

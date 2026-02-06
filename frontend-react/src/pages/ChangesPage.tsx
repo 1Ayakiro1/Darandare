@@ -123,7 +123,7 @@ export default function ChangesPage() {
         {isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: pageSize }).map((_, i) => (
-              <Card key={i} className="border-border/60 bg-muted/10">
+              <Card key={i} className="border-border/60 bg-surface-subtle">
                 <Skeleton className="aspect-video w-full rounded-none" />
                 <div className="p-6 space-y-4">
                   <Skeleton className="h-7 w-3/4" />

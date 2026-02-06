@@ -128,7 +128,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
   )
 
   const imageBlock = (
-    <div className="relative w-full sm:w-28 sm:shrink-0 overflow-hidden rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none bg-muted/15 border-b sm:border-b-0 sm:border-r border-border/40 flex items-center justify-center">
+    <div className="relative w-full sm:w-28 sm:shrink-0 overflow-hidden rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none bg-surface-subtle border-b sm:border-b-0 sm:border-r border-border/50 flex items-center justify-center">
       <div className="relative aspect-video sm:aspect-[4/3] sm:h-full sm:min-h-[88px] w-full flex items-center justify-center overflow-hidden">
         {article.previewImage && (
           <>
@@ -213,7 +213,7 @@ export const ArticleCardLine = memo(function ArticleCardLine({
 
   return (
     <Card
-      className="group overflow-hidden border border-border/60 bg-muted/15 transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      className="group overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >

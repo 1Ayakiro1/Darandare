@@ -177,7 +177,7 @@ export function NotificationsSettings() {
       </SettingsSection>
 
       {/* Quiet Hours */}
-      <div className="flex items-start gap-3 rounded-lg border border-border/40 bg-muted/20 p-4">
+      <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-muted/20 p-4">
         <Clock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
         <div className="space-y-2 flex-1">
           <p className="text-sm font-medium">{t('settings.notifications.quietHours')}</p>

@@ -62,7 +62,7 @@ export const ProfilePreviewCard = memo(function ProfilePreviewCard({
   const colorClass = avatar ? 'bg-muted/60' : getAvatarColor(nickname)
 
   return (
-    <div className="relative w-12 h-12 overflow-hidden rounded-full shadow-sm shrink-0 border border-border/40">
+    <div className="relative w-12 h-12 overflow-hidden rounded-full shadow-sm shrink-0 border border-border/50">
       {avatar ? (
         <img src={avatar} alt={nickname} className="h-full w-full object-cover" />
       ) : (

@@ -162,11 +162,11 @@ export default function SettingsPage() {
                         onClick={() => handleSectionNavigate(item.id)}
                         className={cn(
                     'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors',
-                    'hover:bg-muted/60 active:bg-muted',
+                    'hover:bg-surface-hover active:bg-muted',
                     item.inDevelopment && 'opacity-40'
                   )}
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/50">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle">
                     <Icon className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <span className="flex-1 text-sm font-medium">{item.label}</span>

@@ -90,7 +90,7 @@ function DifficultyChip({
         'focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
           ? 'z-10 text-primary-foreground'
-          : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+          : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
       )}
     >
       {selected && (
@@ -126,7 +126,7 @@ function SortChip({
         'focus:outline-none focus:ring-2 focus:ring-primary/20',
         selected
           ? 'z-10 text-primary-foreground'
-          : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+          : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
       )}
     >
       {selected && (
@@ -342,7 +342,7 @@ export function FiltersDrawer({
         <button
           type="button"
           onClick={() => handleClose(false)}
-          className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-muted/60 transition-colors shrink-0"
+          className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-surface-hover transition-colors shrink-0"
           style={{ minWidth: 32, minHeight: 32 }}
         >
           <X className="h-4 w-4" />
@@ -386,7 +386,7 @@ export function FiltersDrawer({
           <Accordion type="single" value={accordionOpen} onValueChange={setAccordionOpen} collapsible className="space-y-3">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
+            <AccordionItem value="category-language" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -431,7 +431,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
+            <AccordionItem value="author" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -455,7 +455,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
+            <AccordionItem value="date" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-muted-foreground" />
@@ -520,7 +520,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
+            <AccordionItem value="metrics" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -596,7 +596,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
+            <AccordionItem value="tags" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />

@@ -190,7 +190,7 @@ export default function FeedbackPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <Card className="border-border/60 bg-muted/10 hover:border-primary/50 transition-all">
+            <Card className="border-border/60 bg-surface-subtle hover:border-primary/50 transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
@@ -203,7 +203,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/60 bg-muted/10 hover:border-primary/50 transition-all">
+            <Card className="border-border/60 bg-surface-subtle hover:border-primary/50 transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -216,7 +216,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/60 bg-muted/10 hover:border-primary/50 transition-all">
+            <Card className="border-border/60 bg-surface-subtle hover:border-primary/50 transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-green-500/10">
@@ -231,7 +231,7 @@ export default function FeedbackPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/60 bg-muted/10 hover:border-primary/50 transition-all">
+            <Card className="border-border/60 bg-surface-subtle hover:border-primary/50 transition-all">
               <CardContent className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-yellow-500/10">
@@ -267,14 +267,14 @@ export default function FeedbackPage() {
                 <TabsList className="inline-flex h-auto items-center justify-start rounded-lg bg-transparent p-0 w-auto border-0 gap-2">
                   <TabsTrigger 
                     value="bugs" 
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/80 gap-1.5 sm:gap-2"
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-surface-subtle data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-surface-hover gap-1.5 sm:gap-2"
                   >
                     <Bug className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                     <span className="truncate">{t('feedback.bugs')} ({mockBugs.length})</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="features" 
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted/80 gap-1.5 sm:gap-2"
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:bg-surface-subtle data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-surface-hover gap-1.5 sm:gap-2"
                   >
                     <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                     <span className="truncate">{t('feedback.features')} ({mockFeatures.length})</span>
@@ -301,7 +301,7 @@ export default function FeedbackPage() {
 
             {/* Filters Panel */}
             {showFilters && (
-              <Card className="border-border/60 bg-muted/10">
+              <Card className="border-border/60 bg-surface-subtle">
                 <CardContent className="p-3 sm:p-4">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-2">
                     <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as FeedbackStatus | 'all')}>
@@ -352,7 +352,7 @@ export default function FeedbackPage() {
 
           <TabsContent value="bugs" className="space-y-3 sm:space-y-4">
             {filteredFeedback.length === 0 ? (
-              <Card className="border-dashed border-border/40">
+              <Card className="border-dashed border-border/50">
                 <CardContent className="flex flex-col items-center justify-center py-10 sm:py-12 text-center px-4 sm:px-6">
                   <p className="text-base sm:text-lg font-medium">{t('feedback.noResults')}</p>
                   <p className="mt-2 text-xs sm:text-sm text-muted-foreground">{t('feedback.noResultsDescription')}</p>
@@ -371,7 +371,7 @@ export default function FeedbackPage() {
 
           <TabsContent value="features" className="space-y-3 sm:space-y-4">
             {filteredFeedback.length === 0 ? (
-              <Card className="border-dashed border-border/40">
+              <Card className="border-dashed border-border/50">
                 <CardContent className="flex flex-col items-center justify-center py-10 sm:py-12 text-center px-4 sm:px-6">
                   <p className="text-base sm:text-lg font-medium">{t('feedback.noResults')}</p>
                   <p className="mt-2 text-xs sm:text-sm text-muted-foreground">{t('feedback.noResultsDescription')}</p>
@@ -427,7 +427,7 @@ function FeedbackCard({ feedback, onReaction }: FeedbackCardProps) {
   const StatusIcon = statusConfig[feedback.status].icon
 
   return (
-    <Card className="group relative overflow-hidden border-border/60 bg-muted/10 hover:border-primary/50 transition-all duration-300">
+    <Card className="group relative overflow-hidden border-border/60 bg-surface-subtle hover:border-primary/50 transition-all duration-300">
       <CardHeader className="pb-2 sm:pb-3 p-4 sm:p-6">
         <div className="space-y-2 sm:space-y-3">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4">
@@ -461,7 +461,7 @@ function FeedbackCard({ feedback, onReaction }: FeedbackCardProps) {
       <CardContent className="space-y-3 sm:space-y-4 pt-0 px-4 sm:px-6 pb-4 sm:pb-6">
         {/* Steps to Reproduce (only for bugs) */}
         {feedback.type === 'bug' && feedback.stepsToReproduce && (
-          <div className="rounded-lg border border-border/40 bg-muted/10 p-3 sm:p-4 space-y-2 sm:space-y-2.5">
+          <div className="rounded-lg border border-border/50 bg-surface-subtle p-3 sm:p-4 space-y-2 sm:space-y-2.5">
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-foreground">
               <AlertCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary" />
               {t('feedback.stepsToReproduce')}
@@ -688,7 +688,7 @@ function CreateFeedbackDialog({ open, onOpenChange }: CreateFeedbackDialogProps)
                   'flex items-center gap-2 sm:gap-3 rounded-lg border-2 p-3 sm:p-4 text-left transition-all',
                   type === 'bug'
                     ? 'border-red-500/50 bg-red-500/10'
-                    : 'border-border hover:border-border/80 hover:bg-muted/50'
+                    : 'border-border hover:border-border/80 hover:bg-surface-hover'
                 )}
               >
                 <Bug className={cn('h-4 w-4 sm:h-5 sm:w-5 shrink-0', type === 'bug' ? 'text-red-600' : 'text-muted-foreground')} />
@@ -704,7 +704,7 @@ function CreateFeedbackDialog({ open, onOpenChange }: CreateFeedbackDialogProps)
                   'flex items-center gap-2 sm:gap-3 rounded-lg border-2 p-3 sm:p-4 text-left transition-all',
                   type === 'feature'
                     ? 'border-primary/50 bg-primary/10'
-                    : 'border-border hover:border-border/80 hover:bg-muted/50'
+                    : 'border-border hover:border-border/80 hover:bg-surface-hover'
                 )}
               >
                 <Sparkles className={cn('h-4 w-4 sm:h-5 sm:w-5 shrink-0', type === 'feature' ? 'text-primary' : 'text-muted-foreground')} />

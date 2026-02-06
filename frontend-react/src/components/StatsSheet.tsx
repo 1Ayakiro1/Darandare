@@ -75,7 +75,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
               <button
                 type="button"
                 onClick={() => user && navigate(`/profile/${user.uuid || user.id}`)}
-                className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user?.avatar ? (
@@ -99,7 +99,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
             </SheetClose>
 
             {/* XP Progress */}
-            <div className="mt-4 rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4">
+            <div className="mt-4 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('accountSheet.progressToNextLevel')}
@@ -115,7 +115,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
 
             {/* Stats grid */}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4">
+              <div className="rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('accountSheet.dailyStreak')}
                 </p>
@@ -129,7 +129,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
                     : t('accountSheet.streakDescription')}
                 </p>
               </div>
-              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4">
+              <div className="rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('accountSheet.notifications')}
                 </p>
@@ -151,7 +151,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
             </div>
 
             {/* Lifetime XP */}
-            <div className="mt-4 flex items-center justify-between rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4">
+            <div className="mt-4 flex items-center justify-between rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('accountSheet.lifetimeExperience')}
@@ -164,7 +164,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
             <SheetClose asChild>
               <Button
                 variant="outline"
-                className="mt-4 w-full gap-2 border-border/40"
+                className="mt-4 w-full gap-2 border-border/50"
                 onClick={() => navigate('/achievements')}
               >
                 <Sparkles className="h-4 w-4" />

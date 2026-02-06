@@ -186,11 +186,11 @@ export default function TrendingPage() {
       <main id="main" className="container space-y-10 pb-6 pt-6">
         {/* Hero */}
         {!isHeroDismissed && (
-          <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-muted/10 p-6 shadow-sm">
+          <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-surface-subtle p-6 shadow-sm">
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-3 top-3 h-8 w-8 rounded-full text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
+              className="absolute right-3 top-3 h-8 w-8 rounded-full text-muted-foreground transition hover:bg-surface-hover hover:text-foreground"
               onClick={() => setIsHeroDismissed(true)}
               aria-label={t('trending.dismissHero')}
             >
@@ -228,13 +228,13 @@ export default function TrendingPage() {
 
         {/* Top article + metrics */}
         {loadingArticles ? (
-          <section className="grid gap-6 rounded-3xl border border-border/70 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]">
+          <section className="grid gap-6 rounded-3xl border border-border/60 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]">
             <Skeleton className="h-64 w-full" />
             <Skeleton className="h-64 w-full" />
           </section>
         ) : (
           topArticle && (
-            <section className="grid gap-6 rounded-3xl border border-border/70 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]">
+            <section className="grid gap-6 rounded-3xl border border-border/60 bg-background/80 p-6 shadow-sm lg:grid-cols-[1.4fr_1fr]">
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">
                   <Flame className="h-4 w-4 text-primary" />
@@ -467,7 +467,7 @@ export default function TrendingPage() {
         </Card>
 
         {/* Таблица лидеров — статьи */}
-        <section className="space-y-6 rounded-3xl border border-border/70 bg-muted/5 p-6 shadow-sm">
+        <section className="space-y-6 rounded-3xl border border-border/60 bg-surface-subtle p-6 shadow-sm">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1">
               <CardTitle className="text-xl font-semibold">{t('trending.exploreLeaderboard')}</CardTitle>
@@ -510,7 +510,7 @@ export default function TrendingPage() {
                 return (
                   <div
                     key={article.id}
-                    className="grid gap-4 rounded-2xl border border-border/60 bg-background/80 px-4 py-4 shadow-sm transition hover:border-primary/50 hover:bg-muted/40 md:grid-cols-[auto_minmax(0,1fr)_auto]"
+                    className="grid gap-4 rounded-2xl border border-border/60 bg-background/80 px-4 py-4 shadow-sm transition hover:border-primary/50 hover:bg-surface-hover md:grid-cols-[auto_minmax(0,1fr)_auto]"
                   >
                     <div className="flex items-center justify-center">
                       <span
@@ -592,7 +592,7 @@ export default function TrendingPage() {
                       const id = author?.uuid || author?.id
                       if (id) navigate(`/profile/${id}`)
                     }}
-                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 px-4 py-2.5 transition hover:border-primary/50 hover:bg-muted/50"
+                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-surface-subtle px-4 py-2.5 transition hover:border-primary/50 hover:bg-surface-hover"
                   >
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={author?.avatar ?? undefined} />

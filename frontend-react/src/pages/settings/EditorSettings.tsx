@@ -42,7 +42,7 @@ export function EditorSettings() {
                   onClick={() => editorSettings.setToolbarPosition(pos)}
                   className={cn(
                     'flex flex-col items-center gap-1.5 px-4 py-3 rounded-lg border transition-all min-w-[70px]',
-                    'hover:border-primary/50 hover:bg-muted/50',
+                    'hover:border-primary/50 hover:bg-surface-hover',
                     isActive
                       ? 'border-primary bg-primary/5 shadow-sm'
                       : 'border-border/60'

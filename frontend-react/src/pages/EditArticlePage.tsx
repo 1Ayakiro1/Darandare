@@ -3345,7 +3345,7 @@ export default function EditArticlePage() {
             <CardContent className="space-y-4 sm:space-y-5 p-4 sm:p-6 pt-0">
               {croppedImageUrl ? (
                 <>
-                  <div className="relative overflow-hidden rounded-xl border border-border/70 bg-muted/20">
+                  <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/20">
                     <img
                       src={croppedImageUrl}
                       alt="Article preview"
@@ -3399,7 +3399,7 @@ export default function EditArticlePage() {
                   </p>
                 </>
               ) : (
-                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-muted/10 px-4 sm:px-6 py-12 sm:py-16 text-center">
+                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-surface-subtle px-4 sm:px-6 py-12 sm:py-16 text-center">
                         <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-muted/40">
                           <ImagePlus className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
                   </div>
@@ -3501,7 +3501,7 @@ export default function EditArticlePage() {
               <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300">
                 {/* Preview Image */}
                 {croppedImageUrl && (
-                  <div className="mb-6 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/40">
+                  <div className="mb-6 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/50">
                     <img
                       src={croppedImageUrl}
                       alt={title.trim() || 'Article preview'}

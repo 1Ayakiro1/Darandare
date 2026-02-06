@@ -599,7 +599,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-background relative">
       {(pullDistance > 0 || isRefreshing) && isMobile && (
         <div
-          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/40 transition-transform duration-150"
+          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/50 transition-transform duration-150"
           style={{ transform: `translateY(${Math.max(0, pullDistance - 14)}px)` }}
           aria-live="polite"
           aria-busy={isRefreshing}
@@ -619,11 +619,11 @@ export default function HomePage() {
         {/* HERO BLOCK DISABLED - Чтобы включить обратно, раскомментируйте код ниже и удалите этот комментарий */}
         {/* 
         {!isSpotlightDismissed && (
-        <section className="relative overflow-hidden rounded-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 p-6 sm:p-6 shadow-sm">
+        <section className="relative overflow-hidden rounded-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-6 sm:p-6 shadow-sm">
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-3 top-3 h-8 w-8 sm:h-8 sm:w-8 rounded-full text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
+            className="absolute right-3 top-3 h-8 w-8 sm:h-8 sm:w-8 rounded-full text-muted-foreground transition hover:bg-surface-hover hover:text-foreground"
             onClick={handleDismissSpotlight}
             aria-label={t('home.spotlight.dismiss')}
           >
@@ -649,7 +649,7 @@ export default function HomePage() {
                   <button
                     key={spotlight.id}
                     type="button"
-                    className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-muted/40"
+                    className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-surface-hover"
                     onClick={() => navigate(`/article/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
@@ -660,13 +660,13 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex w-full lg:max-w-xs flex-col gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-border/70 bg-background/80 p-4 sm:p-4 shadow-sm">
+            <div className="flex w-full lg:max-w-xs flex-col gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-border/60 bg-background/80 p-4 sm:p-4 shadow-sm">
               <p className="text-xs sm:text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">{t('home.quickDestinations.title')}</p>
               {quickDestinations.map((destination) => (
                 <button
                   key={destination.label}
                   type="button"
-                  className="flex items-center gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-muted/50"
+                  className="flex items-center gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-surface-hover"
                   onClick={destination.action}
                 >
                   <destination.icon className="h-5 w-5 sm:h-5 sm:w-5 text-primary shrink-0" />
@@ -707,7 +707,7 @@ export default function HomePage() {
                         setSearchQuery('')
                       }
                     }}
-                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-muted/15"
+                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-surface-subtle"
                   />
                   {showSearchResults && (
                     <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-[var(--radius-md)] shadow-lg max-h-[400px] overflow-y-auto">
@@ -733,7 +733,7 @@ export default function HomePage() {
                               key={article.id}
                               type="button"
                               onClick={() => handleSearchResultClick(article.id)}
-                              className="w-full px-4 py-3 text-left hover:bg-muted/50 transition-colors border-b border-border/50 last:border-b-0"
+                              className="w-full px-4 py-3 text-left hover:bg-surface-hover transition-colors border-b border-border/50 last:border-b-0"
                             >
                               <div className="flex items-start gap-3">
                                 {article.previewImage && (
@@ -773,7 +773,7 @@ export default function HomePage() {
                                 setShowSearchResults(false)
                                 setSearchInputFocused(false)
                               }}
-                              className="w-full px-4 py-3 text-sm font-medium text-primary hover:bg-muted/50 transition-colors border-t border-border"
+                              className="w-full px-4 py-3 text-sm font-medium text-primary hover:bg-surface-hover transition-colors border-t border-border"
                             >
                               {t('home.search.viewAll', { query: debouncedSearchQuery })}
                             </button>
@@ -784,11 +784,11 @@ export default function HomePage() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <div className="flex items-center border border-border/60 bg-muted/15 rounded-[var(--radius-sm)] h-10 overflow-hidden">
+                  <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-10 overflow-hidden">
                     <button
                       type="button"
                       onClick={handleToggleViewMode}
-                      className="flex items-center justify-center h-10 w-10 hover:bg-muted/50 transition-colors"
+                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
                       aria-label={t('home.viewModes.selectViewMode')}
                       title={(() => {
                         const currentOption = viewModeOptions.find((option) => option.id === viewMode)
@@ -805,7 +805,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setShowFilters(!showFilters)}
-                      className="flex items-center justify-center h-10 w-10 hover:bg-muted/50 transition-colors"
+                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
                       aria-label={t('home.filters.title')}
                     >
                       <SlidersHorizontal className="h-4 w-4" />
@@ -1048,7 +1048,7 @@ export default function HomePage() {
                   className="flex h-[13rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
                 >
                 {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
                   <div className="p-4 flex flex-col flex-1 min-h-0">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
@@ -1075,7 +1075,7 @@ export default function HomePage() {
                         ))}
                       </div>
                     ) : sortedTrending.length === 0 ? (
-                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
+                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle py-8 text-center">
                         <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                       </div>
                     ) : sortedTrending.slice(0, mobileTrendingLimit).length > 2 ? (
@@ -1085,7 +1085,7 @@ export default function HomePage() {
                             <button
                               key={article.id}
                               type="button"
-                              className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                              className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                               onClick={() => navigate(`/article/${article.id}`)}
                             >
                               <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
@@ -1104,7 +1104,7 @@ export default function HomePage() {
                           <button
                             key={article.id}
                             type="button"
-                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                             onClick={() => navigate(`/article/${article.id}`)}
                           >
                             <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
@@ -1122,7 +1122,7 @@ export default function HomePage() {
 
                 {/* Топ авторов - Mobile */}
                 {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
-                  <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                  <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
                     <div className="p-4 flex flex-col flex-1 min-h-0">
                       <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                         <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
@@ -1161,7 +1161,7 @@ export default function HomePage() {
                               <li key={id ?? idx}>
                                 <button
                                   type="button"
-                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
                                   onClick={() => id && navigate(`/profile/${id}`)}
                                 >
                                   {bannerSrc && (
@@ -1174,7 +1174,7 @@ export default function HomePage() {
                                   <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
                                     <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
                                       <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                      <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                      <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 min-w-0">
                                       <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
@@ -1203,7 +1203,7 @@ export default function HomePage() {
                               <li key={id ?? idx}>
                                 <button
                                   type="button"
-                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
                                   onClick={() => id && navigate(`/profile/${id}`)}
                                 >
                                   {bannerSrc && (
@@ -1216,7 +1216,7 @@ export default function HomePage() {
                                   <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
                                     <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
                                       <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                      <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                      <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 min-w-0">
                                       <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
@@ -1239,7 +1239,7 @@ export default function HomePage() {
                 )}
 
                 {/* Коллекции — карточка в скролле (мобильная) */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
                   <div className="p-4 flex flex-col flex-1 min-h-0">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
@@ -1290,7 +1290,7 @@ export default function HomePage() {
                           <li key={c.id}>
                             <button
                               type="button"
-                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
                               onClick={() => navigate(`/collections/${c.id}`)}
                             >
                               <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
@@ -1310,7 +1310,7 @@ export default function HomePage() {
                           <li key={c.id}>
                             <button
                               type="button"
-                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
                               onClick={() => navigate(`/collections/${c.id}`)}
                             >
                               <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
@@ -1328,7 +1328,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
                   <div className="p-4 flex flex-col flex-1 min-h-0 overflow-y-auto">
                     <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
@@ -1379,7 +1379,7 @@ export default function HomePage() {
             {/* Десктоп версия */}
             <div className="hidden lg:block space-y-3">
               {/* Trending Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
@@ -1399,7 +1399,7 @@ export default function HomePage() {
                       ))}
                     </div>
                   ) : sortedTrending.length === 0 ? (
-                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
+                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle py-8 text-center">
                       <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                     </div>
                   ) : (
@@ -1408,7 +1408,7 @@ export default function HomePage() {
                         <button
                           key={article.id}
                           type="button"
-                          className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                           onClick={() => navigate(`/article/${article.id}`)}
                         >
                           <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
@@ -1431,7 +1431,7 @@ export default function HomePage() {
 
               {/* Топ авторов — сайдбар */}
               {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
-                <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
+                <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                       <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
@@ -1469,7 +1469,7 @@ export default function HomePage() {
                             <li key={id ?? idx}>
                               <button
                                 type="button"
-                                className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
                                 onClick={() => id && navigate(`/profile/${id}`)}
                               >
                                 {bannerSrc && (
@@ -1482,7 +1482,7 @@ export default function HomePage() {
                                 <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
                                   <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
                                     <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                    <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                    <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
                                   </Avatar>
                                   <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
@@ -1505,7 +1505,7 @@ export default function HomePage() {
               )}
 
               {/* Collections Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
@@ -1537,7 +1537,7 @@ export default function HomePage() {
                         <li key={c.id}>
                           <button
                             type="button"
-                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
                             onClick={() => navigate(`/collections/${c.id}`)}
                           >
                             <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
@@ -1555,7 +1555,7 @@ export default function HomePage() {
               </div>
 
               {/* Popular Tags Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
                 <div className="p-4">
                   <div className="mb-3 pb-2 border-b border-border/50">
                     <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
@@ -1634,7 +1634,7 @@ export default function HomePage() {
           'rounded-[var(--radius-lg)]',
           'flex items-center justify-center',
           'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60',
-          'border border-border/40',
+          'border border-border/50',
           'shadow-md hover:shadow-lg hover:border-primary/30',
           'active:scale-95 transition-all duration-300',
           'lg:bottom-6',
@@ -1687,8 +1687,8 @@ export default function HomePage() {
 // Skeleton Components
 function ArticleCardSkeleton() {
   return (
-    <Card className="border border-border/60 bg-muted/15 overflow-hidden flex flex-col">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/40" />
+    <Card className="border border-border/60 bg-surface-subtle overflow-hidden flex flex-col">
+      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/50" />
       <div className="flex flex-1 flex-col min-h-0">
         <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-0 space-y-3 sm:space-y-4">
           <div className="space-y-2 sm:space-y-3">
@@ -1707,7 +1707,7 @@ function ArticleCardSkeleton() {
             <Skeleton className="h-6 w-14 rounded-[var(--radius-sm)]" />
           </div>
         </div>
-        <footer className="mt-2 px-4 sm:px-6 py-3 sm:py-4 border-t border-border/40 flex items-center justify-between shrink-0">
+        <footer className="mt-2 px-4 sm:px-6 py-3 sm:py-4 border-t border-border/50 flex items-center justify-between shrink-0">
           <Skeleton className="h-3.5 w-16 sm:w-20" />
           <Skeleton className="h-5 w-16 sm:w-20 rounded-[var(--radius-sm)]" />
         </footer>
@@ -1718,10 +1718,10 @@ function ArticleCardSkeleton() {
 
 function ArticleCardLineSkeleton() {
   return (
-    <Card className="border border-border/60 bg-muted/15 overflow-hidden flex flex-col sm:flex-row">
+    <Card className="border border-border/60 bg-surface-subtle overflow-hidden flex flex-col sm:flex-row">
       {/* Mobile: колонка — превью сверху, контент снизу */}
       <div className="flex flex-col sm:hidden">
-        <Skeleton className="aspect-video w-full rounded-t-[var(--radius-md)] sm:rounded-none shrink-0 border-b border-border/40" />
+        <Skeleton className="aspect-video w-full rounded-t-[var(--radius-md)] sm:rounded-none shrink-0 border-b border-border/50" />
         <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
           <Skeleton className="h-4 w-[90%] sm:h-5 sm:w-3/4" />
           <div className="flex items-center gap-2">
@@ -1739,7 +1739,7 @@ function ArticleCardLineSkeleton() {
       </div>
       {/* Desktop: строка — превью слева, контент справа */}
       <div className="hidden sm:flex sm:items-stretch w-full">
-        <div className="w-28 shrink-0 border-r border-border/40 rounded-l-lg overflow-hidden min-h-[88px]">
+        <div className="w-28 shrink-0 border-r border-border/50 rounded-l-lg overflow-hidden min-h-[88px]">
           <Skeleton className="w-full h-full min-h-[88px]" />
         </div>
         <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
@@ -1763,8 +1763,8 @@ function ArticleCardLineSkeleton() {
 
 function ArticleCardSquareSkeleton() {
   return (
-    <Card className="border border-border/60 bg-muted/15 h-full flex flex-col overflow-hidden">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/40" />
+    <Card className="border border-border/60 bg-surface-subtle h-full flex flex-col overflow-hidden">
+      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/50" />
       <div className="flex flex-1 flex-col min-h-0">
         <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-0 space-y-2 sm:space-y-3 flex-1 min-h-0">
           <div className="space-y-2">
@@ -1778,7 +1778,7 @@ function ArticleCardSquareSkeleton() {
             <Skeleton className="h-5 w-20 rounded-[var(--radius-sm)]" />
           </div>
         </div>
-        <footer className="mt-2 px-4 sm:px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">
+        <footer className="mt-2 px-4 sm:px-5 py-3 border-t border-border/50 flex items-center justify-between shrink-0">
           <Skeleton className="h-3 w-12 sm:w-16" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-3 w-14 sm:w-16" />

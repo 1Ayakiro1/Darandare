@@ -24,7 +24,7 @@ export function SettingsRow({
     <div
       className={cn(
         'flex items-start justify-between gap-3 py-3',
-        separator && 'border-b border-border/40'
+        separator && 'border-b border-border/50'
       )}
     >
       <div className="space-y-0.5 min-w-0 flex-1">

@@ -276,7 +276,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
     return (
       <Card
         ref={ref}
-        className="w-80 border border-border/70 bg-popover/95 shadow-lg backdrop-blur"
+        className="w-80 border border-border/60 bg-popover/95 shadow-lg backdrop-blur"
       >
         <CardContent className="p-4 text-sm text-muted-foreground">
           {t('editor.noMatchesFor', { query: props.query })}
@@ -288,7 +288,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
   return (
     <Card
       ref={ref}
-      className="w-80 border border-border/70 bg-popover/95 shadow-lg backdrop-blur"
+      className="w-80 border border-border/60 bg-popover/95 shadow-lg backdrop-blur"
     >
       <CardContent className="space-y-1 p-1.5">
         {items.map((item, index) => {
@@ -313,7 +313,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-md border transition-colors',
                   isDisabled
-                    ? 'border-border/40 bg-muted/40'
+                    ? 'border-border/50 bg-muted/40'
                     : isActive
                       ? 'border-primary/60 bg-primary/20 text-primary shadow-sm'
                       : 'border-border/80 bg-background/80'
@@ -361,7 +361,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
             </button>
           )
         })}
-        <div className="flex items-center justify-between rounded-md border border-dashed border-border/70 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <div className="flex items-center justify-between rounded-md border border-dashed border-border/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
           <span>{t('editor.slashHintKeys')}</span>
           <span>{t('editor.slashHintLabel')}</span>
         </div>
@@ -566,7 +566,7 @@ const EditorOutline = ({ editor }: { editor: Editor | null }) => {
                 'flex w-full items-center rounded px-2 py-1.5 text-left text-xs transition-colors',
                 isActive 
                   ? 'bg-primary/10 text-primary font-medium' 
-                  : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                  : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground'
               )}
               style={{ paddingLeft: `${(item.level - 1) * 10 + 8}px` }}
             >
@@ -2195,7 +2195,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
       >
         {/* Мобильная панель форматирования — внизу экрана, скрывается вниз */}
         {editor && (
-          <div className={cn('fixed bottom-0 left-0 right-0 z-40 flex flex-col border-t border-border/40 bg-muted/20 shadow-lg transition-all duration-200 md:hidden', isFormatPanelOpen ? 'max-h-[200px]' : 'max-h-14')}>
+          <div className={cn('fixed bottom-0 left-0 right-0 z-40 flex flex-col border-t border-border/50 bg-muted/20 shadow-lg transition-all duration-200 md:hidden', isFormatPanelOpen ? 'max-h-[200px]' : 'max-h-14')}>
             {isFormatPanelOpen ? (
               <>
                 <div className="flex flex-row gap-1 overflow-x-auto p-2">
@@ -2284,7 +2284,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                     <RemoveFormatting className="h-4 w-4" />
                   </button>
                 </div>
-                <button type="button" aria-label={t('editor.collapse')} className="flex h-9 items-center justify-center border-t border-border/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setFormatPanelOpen(false)}>
+                <button type="button" aria-label={t('editor.collapse')} className="flex h-9 items-center justify-center border-t border-border/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setFormatPanelOpen(false)}>
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </>
@@ -2308,7 +2308,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
         >
           {/* Верхняя панель: Undo Redo Columns | Полноэкранный режим */}
           <div className={cn(
-            "flex items-center justify-between border-b border-border/40 bg-muted/20 px-4 py-2",
+            "flex items-center justify-between border-b border-border/50 bg-muted/20 px-4 py-2",
             isFullscreen && "sticky top-0 z-10 bg-background/95 backdrop-blur-sm"
           )}>
             <div className="flex items-center gap-3">
@@ -2379,7 +2379,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
 
           {/* Нижняя панель — счётчики */}
           <div className={cn(
-            "flex items-center justify-end gap-4 border-t border-border/40 bg-muted/10 px-4 py-2 text-[11px] text-muted-foreground",
+            "flex items-center justify-end gap-4 border-t border-border/50 bg-surface-subtle px-4 py-2 text-[11px] text-muted-foreground",
             isFullscreen && "sticky bottom-0 z-10 bg-background/95 backdrop-blur-sm"
           )}>
             <span>{wordCount} {t('editor.words')}</span>
@@ -2529,7 +2529,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                           'rounded-md border border-transparent px-3 py-2 text-left text-sm transition-colors',
                           anchorId === option.id
                             ? 'border-primary bg-primary/10 text-primary'
-                            : 'bg-muted/30 hover:bg-muted/50'
+                            : 'bg-surface-subtle hover:bg-surface-hover'
                         )}
                       >
                         <span className="block font-medium">#{option.id}</span>

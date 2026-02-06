@@ -31,7 +31,12 @@
     --radius-xs: min(var(--radius), 0.375rem); /* Max 6px for very small elements */
     --radius-sm: min(var(--radius), 0.5rem); /* Max 8px for small elements */
     --radius-md: min(var(--radius), 0.75rem); /* Max 12px for medium elements */
-    --radius-lg: var(--radius); /* Full radius for large elements */ --sidebar-background: 0 0% 98%; --sidebar-foreground: 240 5.3% 26.1%; --sidebar-primary: 240 5.9% 10%; --sidebar-primary-foreground: 0 0% 98%; --sidebar-accent: 240 4.8% 95.9%; --sidebar-accent-foreground: 240 5.9% 10%; --sidebar-border: 220 13% 91%; --sidebar-ring: 217.2 91.2% 59.8%;
+    --radius-lg: var(--radius); /* Full radius for large elements */
+    /* Семантические поверхности в OKLCH (подставляются из themeStore; fallback для первого кадра) */
+    --surface-subtle: oklch(0.965 0.004 264);
+    --surface-hover: oklch(0.945 0.006 264);
+    /* Границы: border-border — база; border-border/50 — мягкие разделители; border-border/60 — карточки/панели. Акценты: primary для кнопок/ссылок, ring для focus. */
+    --sidebar-background: 0 0% 98%; --sidebar-foreground: 240 5.3% 26.1%; --sidebar-primary: 240 5.9% 10%; --sidebar-primary-foreground: 0 0% 98%; --sidebar-accent: 240 4.8% 95.9%; --sidebar-accent-foreground: 240 5.9% 10%; --sidebar-border: 220 13% 91%; --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   /* .dark rules removed - all theme values are now managed by JavaScript in themeStore.ts */
@@ -595,7 +600,7 @@
   }
 
   .tiptap hr {
-    @apply my-10 border-border/70;
+    @apply my-10 border-border/60;
   }
 
   .tiptap a {

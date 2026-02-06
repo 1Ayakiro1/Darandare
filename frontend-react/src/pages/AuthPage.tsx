@@ -241,7 +241,7 @@ export default function AuthPage() {
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[var(--radius-lg)]" aria-hidden>
             <DotGrid className="absolute inset-0" strong />
           </div>
-          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/40 bg-muted/30 lg:block" aria-hidden>
+          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 lg:block" aria-hidden>
             {!panelGifError && (
               <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}

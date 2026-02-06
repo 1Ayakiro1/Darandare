@@ -25,6 +25,8 @@ export interface PillsGroupProps<T extends string> {
   inline?: boolean
   /** Alignment: center (default) or start (left) */
   align?: 'center' | 'start'
+  /** Unselected pill style: default (bg-muted/50) or card (bg-surface-subtle, как карточки сайдбара) */
+  unselectedVariant?: 'default' | 'card'
 }
 
 export function PillsGroup<T extends string>({
@@ -36,13 +38,14 @@ export function PillsGroup<T extends string>({
   compact = false,
   inline = false,
   align = 'center',
+  unselectedVariant = 'default',
 }: PillsGroupProps<T>) {
   return (
     <div
       className={cn(
         inline
           ? 'flex flex-wrap gap-2'
-          : 'relative -mx-2 flex gap-2 overflow-x-auto px-2 pb-1 pt-2 scrollbar-hide sm:mx-0 sm:flex-wrap sm:px-0',
+          : 'relative -mx-2 flex gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:flex-wrap sm:px-0',
         !inline && (align === 'center' ? 'justify-center' : 'justify-start'),
         !inline && (compact ? 'mb-4 sm:mb-4' : 'mb-6 sm:mb-8'),
         className
@@ -60,7 +63,9 @@ export function PillsGroup<T extends string>({
             compact ? 'min-h-[36px]' : 'min-h-[40px]',
             value === opt.value
               ? 'z-10 text-primary-foreground'
-              : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+              : unselectedVariant === 'card'
+                ? 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
+                : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
           )}
         >
           {value === opt.value && (

@@ -263,7 +263,7 @@ export function EditProfileModal({
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -566,7 +566,7 @@ export function EditProfileModal({
         <DialogContent className="max-w-[min(90vw,400px)] p-0">
           <div className="p-4 space-y-4">
             <h3 className="font-semibold">{t('settings.profile.adjustAvatar')}</h3>
-            <div className="relative mx-auto overflow-hidden rounded-full border border-border/70 bg-muted/40 w-full aspect-square max-w-[280px]">
+            <div className="relative mx-auto overflow-hidden rounded-full border border-border/60 bg-muted/40 w-full aspect-square max-w-[280px]">
               {avatarCropSource && (
                 <Cropper
                   image={avatarCropSource}
@@ -612,7 +612,7 @@ export function EditProfileModal({
         <DialogContent className="max-w-[min(90vw,600px)] p-0">
           <div className="p-4 space-y-4">
             <h3 className="font-semibold">{t('settings.profile.adjustProfileCover')}</h3>
-            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/70 bg-muted/40">
+            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/60 bg-muted/40">
               {coverCropSource && (
                 <Cropper
                   image={coverCropSource}
@@ -666,7 +666,7 @@ export function EditProfileModal({
         <DialogContent className="max-w-lg p-0">
           <div className="p-6 space-y-4">
             <h3 className="font-semibold text-lg">{t('settings.profile.adjustAvatar')}</h3>
-            <div className="relative mx-auto overflow-hidden rounded-full border border-border/70 bg-muted/40 w-[300px] h-[300px]">
+            <div className="relative mx-auto overflow-hidden rounded-full border border-border/60 bg-muted/40 w-[300px] h-[300px]">
               {avatarCropSource && (
                 <Cropper
                   image={avatarCropSource}
@@ -712,7 +712,7 @@ export function EditProfileModal({
         <DialogContent className="max-w-2xl p-0">
           <div className="p-6 space-y-4">
             <h3 className="font-semibold text-lg">{t('settings.profile.adjustProfileCover')}</h3>
-            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/70 bg-muted/40">
+            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/60 bg-muted/40">
               {coverCropSource && (
                 <Cropper
                   image={coverCropSource}

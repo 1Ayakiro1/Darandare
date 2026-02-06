@@ -4243,7 +4243,7 @@ export function AppearanceSettings() {
         key={theme.id}
         className={cn(
           'relative flex flex-col overflow-hidden transition-all duration-200',
-          'hover:border-primary/50 hover:bg-muted/50',
+          'hover:border-primary/50 hover:bg-surface-hover',
           isActive && 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/40'
         )}
       >
@@ -4513,7 +4513,7 @@ export function AppearanceSettings() {
                 'flex-1 py-2 px-3 rounded-md border text-center transition-all text-xs font-medium flex items-center justify-center gap-1.5',
                 theme === option.value
                   ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border/60 hover:bg-muted/50 hover:border-border'
+                  : 'border-border/60 hover:bg-surface-hover hover:border-border'
               )}
             >
               <option.icon className="h-3.5 w-3.5" />
@@ -4529,7 +4529,7 @@ export function AppearanceSettings() {
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.appearance.currentTheme') || 'Current Theme'}</Label>
         
-        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/10">
+        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
           {/* Mini theme preview */}
           <div 
             className="relative w-12 h-12 overflow-hidden shadow-sm shrink-0"

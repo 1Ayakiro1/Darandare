@@ -364,7 +364,7 @@ export function BottomBar() {
         className={cn(
           'lg:hidden fixed bottom-0 left-0 right-0 z-[100] isolate touch-capture-bar',
           'transform-gpu will-change-transform',
-          'border-t border-border/40 bg-background/95',
+          'border-t border-border/50 bg-background/95',
           'pb-[env(safe-area-inset-bottom)]',
           'shadow-[0_-2px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.2)]',
           getBarBlur(),

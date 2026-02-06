@@ -172,7 +172,7 @@ function AchievementMedallion({ Icon, unlocked }: { Icon: LucideIcon; unlocked: 
     <div
       className={cn(
         'flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-border/60 sm:h-16 sm:w-16',
-        unlocked ? 'bg-primary/10 text-primary' : 'bg-muted/50 text-muted-foreground'
+        unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-subtle text-muted-foreground'
       )}
     >
       {unlocked ? (
@@ -273,11 +273,12 @@ export default function AchievementsPage() {
             value: opt.value,
             label: t(opt.labelKey),
           }))}
+          unselectedVariant="card"
         />
 
         {/* Grid of achievement cards — 2 cols mobile, 3–4 desktop */}
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-muted/5 py-16">
+          <div className="flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-surface-subtle py-16">
             <Trophy className="h-12 w-12 text-muted-foreground/40" />
             <p className="mt-3 text-sm font-medium text-muted-foreground">{t('achievements.noAchievements')}</p>
             <p className="mt-1 text-xs text-muted-foreground">{t('achievements.noAchievementsDescription')}</p>
@@ -293,8 +294,8 @@ export default function AchievementsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
                   className={cn(
-                    'flex flex-col items-center rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 p-4 text-center transition-colors',
-                    'hover:bg-muted/25 hover:border-border/80'
+                    'flex flex-col items-center rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4 text-center transition-colors',
+                    'hover:bg-surface-hover hover:border-border/80'
                   )}
                 >
                   <AchievementMedallion Icon={Icon} unlocked={!!a.unlocked} />

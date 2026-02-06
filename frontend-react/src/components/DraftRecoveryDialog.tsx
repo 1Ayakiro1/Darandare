@@ -265,7 +265,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
           className="text-sm sm:text-base text-left pt-2 sm:pt-3 space-y-2"
         >
           <p>{t('draftRecovery.description')}</p>
-          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground bg-muted/30 p-2.5 sm:p-2 rounded-lg border border-border/40">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground bg-muted/30 p-2.5 sm:p-2 rounded-lg border border-border/50">
             <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <div className="flex-1 min-w-0">
               <p className="font-medium text-foreground truncate">{draftTitle}</p>

@@ -416,7 +416,7 @@ export default function NotificationsPage() {
     <div className="min-h-screen app-surface relative">
       {(pullDistance > 0 || isRefreshing) && isMobile && (
         <div
-          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/40 transition-transform duration-150"
+          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/50 transition-transform duration-150"
           style={{ transform: `translateY(${Math.max(0, pullDistance - 14)}px)` }}
           aria-live="polite"
           aria-busy={isRefreshing}
@@ -470,7 +470,7 @@ export default function NotificationsPage() {
 
       <main id="main" className="container py-4 sm:py-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <section className="space-y-3 sm:space-y-4 md:space-y-6">
-          <Card className="border-border/70 bg-muted/30">
+          <Card className="border-border/60 bg-muted/30">
             <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 gap-2 sm:gap-0 p-3 sm:p-4 md:p-6">
               <div className="min-w-0 flex-1">
                 <CardTitle className="text-xs sm:text-sm md:text-base font-semibold">{t('notifications.inboxOverview')}</CardTitle>
@@ -613,7 +613,7 @@ function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
   return (
     <Card
       className={cn(
-        'border border-border/70 transition hover:border-primary/50 hover:shadow-sm relative',
+        'border border-border/60 transition hover:border-primary/50 hover:shadow-sm relative',
         !notification.isRead && 'border-primary/60 bg-primary/5',
         notification.isRead && 'opacity-75'
       )}

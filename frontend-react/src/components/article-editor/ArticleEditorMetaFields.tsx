@@ -111,6 +111,7 @@ export function ArticleEditorMetaFields({
               value: level,
               label: t(`createArticle.difficultyOptions.${level}`),
             }))}
+            unselectedVariant="card"
           />
         </CardContent>
       </Card>

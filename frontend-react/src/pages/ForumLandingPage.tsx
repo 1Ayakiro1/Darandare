@@ -163,9 +163,9 @@ export default function ForumLandingPage() {
               <div className="relative w-fit max-w-[320px]">
                 {/* Background glow — blur-2xl for perf; float disabled on mobile */}
                 <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" aria-hidden="true" />
-                <Card className="relative overflow-hidden border border-border/60 bg-muted/10 hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg max-lg:animate-none lg:animate-float-gentle">
+                <Card className="relative overflow-hidden border border-border/60 bg-surface-subtle hover:border-primary/50 transition-all duration-300 transform rotate-1 hover:rotate-0 shadow-lg max-lg:animate-none lg:animate-float-gentle">
                 {/* Preview image placeholder - smaller */}
-                <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/30">
+                <div className="relative w-full overflow-hidden border-b border-border/50 bg-muted/30">
                   <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
                     <img
                       src="/aetheris_logo.svg"
@@ -203,7 +203,7 @@ export default function ForumLandingPage() {
                     </Badge>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       <span>{t('forumLanding.demoCard.readTime')}</span>
@@ -223,7 +223,7 @@ export default function ForumLandingPage() {
       </section>
 
       {/* Tech Marquee */}
-      <section className="border-y border-border/40 bg-muted/20 overflow-hidden py-3 sm:py-5">
+      <section className="border-y border-border/50 bg-muted/20 overflow-hidden py-3 sm:py-5">
         <div className="flex animate-marquee gap-5 sm:gap-8 whitespace-nowrap">
           {[...techTagKeys, ...techTagKeys].map((key, i) => (
             <span
@@ -239,7 +239,7 @@ export default function ForumLandingPage() {
 
 
       {/* Features - Video demo section */}
-      <section className="relative bg-muted/10 border-y border-border/40 overflow-hidden">
+      <section className="relative bg-surface-subtle border-y border-border/50 overflow-hidden">
         {/* Glow — blur-2xl for perf */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" />
         
@@ -247,18 +247,18 @@ export default function ForumLandingPage() {
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
             {/* Left - Video: Play button until click, then load YouTube (zero requests until Play) */}
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
-              <div className="relative w-full aspect-video rounded-[var(--radius-md)] overflow-hidden border border-border/60 bg-muted/10 shadow-lg">
+              <div className="relative w-full aspect-video rounded-[var(--radius-md)] overflow-hidden border border-border/60 bg-surface-subtle shadow-lg">
                 {!videoPlaying ? (
                   <button
                     type="button"
                     onClick={() => setVideoPlaying(true)}
-                    className="absolute inset-0 z-10 flex items-center justify-center bg-muted/10 hover:bg-muted/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-surface-subtle hover:bg-surface-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label={t('forumLanding.features.playVideo')}
                   >
                     <Play className="h-14 w-14 sm:h-16 sm:w-16 ml-1 fill-current text-primary transition-transform hover:scale-110" strokeWidth={0} />
                   </button>
                 ) : videoError ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted/10 p-4">
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-surface-subtle p-4">
                     <p className="text-sm text-muted-foreground text-center">
                       {t('forumLanding.features.videoError')}
                     </p>
@@ -273,7 +273,7 @@ export default function ForumLandingPage() {
                     </button>
                   </div>
                 ) : !videoLoaded ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted/10">
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface-subtle">
                     <Loader2 className="h-10 w-10 animate-spin text-primary/60" aria-hidden />
                     <span className="text-sm font-medium text-muted-foreground">
                       {t('forumLanding.features.videoLoading')}
@@ -338,7 +338,7 @@ export default function ForumLandingPage() {
       </section>
 
       {/* Final CTA - left aligned */}
-      <section className="container px-6 py-16 sm:py-16 lg:py-20 border-t border-border/40">
+      <section className="container px-6 py-16 sm:py-16 lg:py-20 border-t border-border/50">
         <div className="max-w-2xl">
           <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-foreground mb-3 sm:mb-4">
             <SplittingText split="words" staggerDelay={0.04}>

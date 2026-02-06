@@ -115,14 +115,14 @@ export function AccountSheet() {
   }
 
   const navButtonClass =
-    'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+    'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
   return (
     <Sheet>
       <SheetTrigger asChild>
         <button
           className={cn(
-            'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+            'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
           )}
           aria-label={t('accountSheet.openMenu')}
         >
@@ -161,7 +161,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
-                className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user.avatar ? (
@@ -196,7 +196,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => setStatsSheetOpen(true)}
-                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <TrendingUp className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground">{xpProgress}%</span>
@@ -205,7 +205,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => setStatsSheetOpen(true)}
-                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <Flame className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground">{streakDays}</span>
@@ -215,7 +215,7 @@ export function AccountSheet() {
                 <button
                   type="button"
                   onClick={() => navigate('/notifications')}
-                  className="relative flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="relative flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   <Bell className="h-4 w-4 text-primary" />
                   <span className="text-sm font-semibold text-foreground">{unreadNotifications}</span>
@@ -232,7 +232,7 @@ export function AccountSheet() {
             <SheetClose asChild>
               <Button
                 variant="outline"
-                className="mt-3 w-full gap-2 border-border/40"
+                className="mt-3 w-full gap-2 border-border/50"
                 onClick={() => setStatsSheetOpen(true)}
               >
                 <TrendingUp className="h-4 w-4" />
@@ -328,8 +328,8 @@ export function AccountSheet() {
           </div>
 
           {/* Footer: extra bottom padding on mobile so bottom bar doesn't overlap */}
-          <div className="mt-auto shrink-0 border-t border-border/40 bg-muted/5 px-4 pt-4 pb-4 sm:px-6 max-md:pb-[calc(4rem+1rem+env(safe-area-inset-bottom,0px))]">
-            <Button variant="outline" className="w-full gap-2 border-border/40" onClick={handleLogout}>
+          <div className="mt-auto shrink-0 border-t border-border/50 bg-surface-subtle px-4 pt-4 pb-4 sm:px-6 max-md:pb-[calc(4rem+1rem+env(safe-area-inset-bottom,0px))]">
+            <Button variant="outline" className="w-full gap-2 border-border/50" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               {t('accountSheet.signOut')}
             </Button>

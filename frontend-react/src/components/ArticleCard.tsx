@@ -117,12 +117,12 @@ export const ArticleCard = memo(function ArticleCard({
 
   return (
     <Card
-      className="group relative overflow-hidden border border-border/60 bg-muted/15 transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      className="group relative overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >
       {!hidePreview && (
-        <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/15">
+        <div className="relative w-full overflow-hidden border-b border-border/50 bg-surface-subtle">
           <div className="relative aspect-video w-full overflow-hidden">
             {article.previewImage && (
               <img
@@ -227,7 +227,7 @@ export const ArticleCard = memo(function ArticleCard({
         </div>
 
         {/* Footer: smaller gap (mt-2) to reduce excess bottom space; py-4 keeps footer area comfortable */}
-        <footer className="mt-2 px-6 py-4 border-t border-border/40 flex items-center justify-between shrink-0">
+        <footer className="mt-2 px-6 py-4 border-t border-border/50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Eye className="h-4 w-4" />

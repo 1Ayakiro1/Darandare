@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   Bookmark,
   Calendar,
-  ChevronRight,
   Flame,
   Github,
   Globe,
@@ -65,7 +64,6 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
-import { MOCK_PROFILE_CLANS } from '@/data/mockProfileClans'
 
 const HEADER_CLASS =
   'sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
@@ -74,19 +72,19 @@ const HEADER_INNER =
 const BACK_BTN =
   'gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3'
 const CARD_BASE =
-  'rounded-[var(--radius-lg)] border-2 border-border/40 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:bg-muted/20'
-const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm'
+  'rounded-[var(--radius-lg)] border-2 border-border/50 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:bg-surface-hover'
+const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm'
 const EMPTY_STATE =
-  'flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-muted/5 py-16 px-4'
+  'flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-surface-subtle py-16 px-4'
 
 function ProfileSkeleton() {
   return (
-    <div className="space-y-6 sm:space-y-8 animate-pulse">
+    <div className="space-y-4 sm:space-y-6 animate-pulse">
       <section className="space-y-4">
-        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-muted/5">
-          <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-muted/50" />
+        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle">
+          <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-surface-subtle0" />
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
+        <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4 sm:p-5 md:p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 lg:gap-8">
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="h-14 w-14 rounded-[var(--radius-sm)] bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
@@ -113,7 +111,7 @@ function ProfileSkeleton() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden flex flex-col"
+              className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden flex flex-col"
             >
               <div className="p-4 flex flex-col flex-1">
                 <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
@@ -214,7 +212,7 @@ function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ 
           <ScrollableWithVerticalFade>
             <div className="space-y-1">
           {unlocked.map((a) => (
-            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
               <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
               <p className="text-xs font-medium line-clamp-1">{a.title}</p>
             </div>
@@ -229,7 +227,7 @@ function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ 
         ) : (
           <div className="space-y-1">
           {unlocked.map((a) => (
-            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
               <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
               <p className="text-xs font-medium line-clamp-1">{a.title}</p>
             </div>
@@ -355,7 +353,7 @@ function ActivityFeedCard({
           <ScrollableWithVerticalFade>
             <div className="space-y-1">
           {activities.slice(0, 5).map((a) => (
-              <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-muted/50">
+              <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-surface-hover">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-xs font-medium">{a.title}</p>
                   {a.xp != null && a.xp > 0 && (
@@ -374,7 +372,7 @@ function ActivityFeedCard({
         ) : (
           <div className="space-y-1">
           {activities.slice(0, 5).map((a) => (
-              <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-muted/50">
+              <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-surface-hover">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-xs font-medium">{a.title}</p>
                   {a.xp != null && a.xp > 0 && (
@@ -418,7 +416,7 @@ function StatsCard({
           <ScrollableWithVerticalFade>
             <div className="space-y-1">
           {items.map(({ icon: Icon, value, label }) => (
-            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
               <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
               <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
                 <span className="text-xs text-muted-foreground truncate">{label}</span>
@@ -431,7 +429,7 @@ function StatsCard({
         ) : (
           <div className="space-y-1">
           {items.map(({ icon: Icon, value, label }) => (
-            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
               <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
               <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
                 <span className="text-xs text-muted-foreground truncate">{label}</span>
@@ -843,7 +841,7 @@ export default function ProfilePage() {
             <AccountSheet />
           </div>
         </HeaderShell>
-        <main id="main" className="container space-y-6 sm:space-y-8 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <main id="main" className="container space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
           <ProfileSkeleton />
         </main>
       </div>
@@ -897,16 +895,17 @@ export default function ProfilePage() {
         </div>
       </HeaderShell>
 
-      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         {/* Profile Hero — X.com style: banner, avatar overlapping banner, name, bio, details, actions */}
         <section
-          className="overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-muted/10"
+          className="overflow-hidden rounded-[var(--radius-lg)] border border-border/60"
+          style={{ ['--profile-hero-bg' as string]: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))' }}
           aria-label={t('profile.pageTitle')}
         >
           {/* Wrapper: banner 4:1 (как в настройках — 1600×400), avatar at bottom */}
           <div className="relative w-full aspect-[4/1] min-h-[5rem] sm:min-h-[7rem]">
             {/* Banner */}
-            <div className="absolute inset-0 bg-muted/50">
+            <div className="absolute inset-0 bg-surface-subtle0">
               {coverSrc ? (
                 <img
                   src={coverSrc}
@@ -920,9 +919,7 @@ export default function ProfilePage() {
             <div className="absolute left-4 bottom-0 z-10 translate-y-1/2">
               <div
                 className="flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4"
-                style={{
-                  borderColor: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))',
-                }}
+                style={{ borderColor: 'var(--profile-hero-bg)' }}
               >
                 {avatarSrc ? (
                   <img
@@ -940,8 +937,8 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Content area — padding-top: overlap (half avatar) + gap same as left-4 (1rem) */}
-          <div className="px-4 pb-4 pt-14 sm:pt-16 md:pt-18">
+          {/* Content area — same bg as --profile-hero-bg; pt = half avatar + 1.5rem gap */}
+          <div className="px-4 pb-4 pt-16 sm:pt-18 md:pt-20 bg-[var(--profile-hero-bg)]">
             <div className="flex flex-row flex-nowrap items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -1040,16 +1037,21 @@ export default function ProfilePage() {
             </div>
 
             {profile.user.bio && (
-              <p className="mt-3 text-sm text-foreground/90 whitespace-pre-wrap break-words">{profile.user.bio}</p>
+              <div className="mt-4 border-l-2 border-muted-foreground/25 pl-3 sm:pl-4">
+                <p className="text-sm sm:text-base text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+                  {profile.user.bio}
+                </p>
+              </div>
             )}
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   {displayLocation}
                 </span>
               )}
+              {displayLocation && <span className="text-muted-foreground/50" aria-hidden>·</span>}
               {displayWebsite && displayWebsiteHref !== '#' && (
                 <a
                   href={displayWebsiteHref}
@@ -1061,13 +1063,14 @@ export default function ProfilePage() {
                   <span className="truncate max-w-[180px] sm:max-w-[240px]">{displayWebsite}</span>
                 </a>
               )}
+              {displayWebsite && displayWebsiteHref !== '#' && <span className="text-muted-foreground/50" aria-hidden>·</span>}
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {t('profile.memberSince', { date: formatDate(profile.user.memberSince) })}
               </span>
             </div>
 
-            <div className="mt-3 flex items-center gap-4 text-sm">
+            <div className="mt-4 flex items-center gap-4 text-sm">
               <span className="font-semibold text-foreground">
                 {profile.stats?.followers ?? 0}{' '}
                 <span className="font-normal text-muted-foreground">{t('profile.followersLabel')}</span>
@@ -1076,78 +1079,13 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Grid: main content (left) | sidebar (right) — clans + tabs слева, сайдбар справа */}
+        {/* Grid: main content (left) | sidebar (right) — табы слева, сайдбар справа */}
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
           {/* Main content — слева, на мобилке order-2 (после сайдбара) */}
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
-            {/* Clans — cards with logo/banner, 1 col mobile / 2 sm+ */}
-            <section className="space-y-4" aria-labelledby="profile-clans-heading">
-              <h2 id="profile-clans-heading" className="text-base font-semibold text-foreground">
-                {t('profile.clans')}
-              </h2>
-              {MOCK_PROFILE_CLANS.length > 0 ? (
-                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                  {MOCK_PROFILE_CLANS.map((clan) => (
-                    <li key={clan.id}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/explore?tab=clans&clan=${clan.id}`)}
-                        className={cn(
-                          CARD_BASE,
-                          'flex w-full flex-row overflow-hidden p-0 text-left min-h-[44px]',
-                          'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-                        )}
-                      >
-                        <div className="relative h-20 w-20 shrink-0 bg-muted/50 sm:h-24 sm:w-24">
-                          {clan.banner ? (
-                            <img
-                              src={clan.banner}
-                              alt=""
-                              className="absolute inset-0 h-full w-full object-cover"
-                            />
-                          ) : null}
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            {clan.logo ? (
-                              <img
-                                src={clan.logo}
-                                alt=""
-                                className="h-10 w-10 rounded-[var(--radius-md)] object-cover ring-2 ring-background/80 sm:h-12 sm:w-12"
-                              />
-                            ) : (
-                              <Users className="h-8 w-8 text-muted-foreground/50 sm:h-10 sm:w-10" />
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-3 pr-3 pl-3 sm:py-4 sm:pl-4 sm:pr-4">
-                          <span className="font-semibold text-foreground">
-                            {clan.name}
-                            {clan.tag ? ` ${clan.tag}` : ''}
-                          </span>
-                          {clan.description && (
-                            <p className="line-clamp-2 text-xs text-muted-foreground">{clan.description}</p>
-                          )}
-                          <span className="text-xs text-muted-foreground">
-                            {clan.totalMembers} {t('profile.clanMembers')}
-                          </span>
-                        </div>
-                        <span className="flex shrink-0 items-center pr-3 text-muted-foreground sm:pr-4">
-                          <ChevronRight className="h-4 w-4" aria-hidden />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={cn(EMPTY_STATE, 'py-10')}>
-                  <Users className="h-10 w-10 text-muted-foreground/40" aria-hidden />
-                  <p className="mt-2 text-sm text-muted-foreground">{t('profile.clansEmpty')}</p>
-                </div>
-              )}
-            </section>
-
-            {/* Pills + Tab content */}
-            <div className="space-y-4">
-              <PillsGroup layoutId="profile-tabs-pill" align="start" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} />
+            {/* Pills + Tab content: отступ пиллы → контент = gap-4 sm:gap-6 (как между колонкой и сайдбаром) */}
+            <div className="space-y-4 sm:space-y-6">
+              <PillsGroup layoutId="profile-tabs-pill" align="start" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} className="mb-0 sm:mb-0" unselectedVariant="card" />
               <div className="min-h-[240px]">
               <AnimatePresence mode="wait">
                 {activeTab === 'articles' && (

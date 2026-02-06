@@ -392,7 +392,7 @@ export function ThemesGallery({
           size="icon"
           className={cn(
             "h-10 w-10 shrink-0 relative",
-            !showFilters && "bg-muted/30 border-muted hover:bg-muted/50"
+            !showFilters && "bg-muted/30 border-muted hover:bg-surface-hover"
           )}
           onClick={() => setShowFilters(!showFilters)}
         >
@@ -733,7 +733,7 @@ export function ThemesGallery({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
               style={{ minWidth: 32, minHeight: 32 }}
             >
               <X className="h-4 w-4" />
@@ -755,7 +755,7 @@ export function ThemesGallery({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
             style={{ minWidth: 32, minHeight: 32 }}
           >
             <X className="h-4 w-4" />

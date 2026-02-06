@@ -80,7 +80,7 @@ export function ResponsiveSelect({
                     'w-full flex items-center gap-3 py-3 px-4 text-left rounded-[var(--radius-md)] transition-colors min-h-[44px]',
                     option.value === value
                       ? 'bg-accent text-accent-foreground font-medium'
-                      : 'hover:bg-muted/60'
+                      : 'hover:bg-surface-hover'
                   )}
                 >
                   {option.value === value && (

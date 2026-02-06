@@ -36,7 +36,7 @@ export function DevelopmentBanner({ storageKey, className = '' }: DevelopmentBan
   if (!isVisible) return null
 
   return (
-    <div className={`relative border-b border-dashed border-muted-foreground/30 bg-muted/10 py-1.5 ${className}`}>
+    <div className={`relative border-b border-dashed border-muted-foreground/30 bg-surface-subtle py-1.5 ${className}`}>
       <div className="container flex items-center justify-center gap-1.5 text-[10px] sm:text-xs text-muted-foreground">
         <Wrench className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
         <span>{t('settings.inDevelopment')}</span>

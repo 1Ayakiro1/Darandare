@@ -19,7 +19,7 @@ import type {
   TypographyScale,
 } from '@/types/theme'
 import { DEFAULT_CUSTOM_ACCENT } from '@/theme/constants'
-import { normalizeHex } from '@/theme/colorUtils'
+import { hslToOklchString, normalizeHex } from '@/theme/colorUtils'
 import { ACCENT_COLORS, generateDestructiveColor, getCustomAccentTones } from '@/theme/accentPresets'
 import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 
@@ -216,6 +216,28 @@ function lightenMuted(hsl: string, isLight: boolean): string {
     l = Math.min(100, l + 6)
   }
   return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
+}
+
+/**
+ * Смешивает два цвета в HSL (H, S%, L%). t=0 → a, t=1 → b.
+ * H берётся от b (muted), чтобы оттенок поверхностей был согласован с muted.
+ */
+function mixHSL(hslA: string, hslB: string, t: number): string {
+  const parse = (hsl: string) => {
+    const parts = hsl.trim().split(/\s+/)
+    if (parts.length !== 3) return null
+    const h = parseFloat(parts[0])
+    const s = parseFloat(parts[1].replace('%', ''))
+    const l = parseFloat(parts[2].replace('%', ''))
+    if (Number.isNaN(h) || Number.isNaN(s) || Number.isNaN(l)) return null
+    return { h, s, l }
+  }
+  const a = parse(hslA)
+  const b = parse(hslB)
+  if (!a || !b) return hslA
+  const s = a.s * (1 - t) + b.s * t
+  const l = a.l * (1 - t) + b.l * t
+  return `${b.h} ${Math.max(0, Math.min(100, s)).toFixed(1)}% ${Math.max(0, Math.min(100, l)).toFixed(1)}%`
 }
 
 /** Границы мягкие, но видимые — сбалансированная насыщенность. */
@@ -469,6 +491,11 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.style.setProperty('--popover-foreground', enhanceForeground(surfaceValues.popoverForeground, isLight))
   root.style.setProperty('--muted', lightenMuted(surfaceValues.muted, isLight))
   root.style.setProperty('--muted-foreground', surfaceValues.mutedForeground)
+  // Семантические поверхности в OKLCH для ровного воспринимаемого тона (как на shadcn.io/theme).
+  const surfaceSubtleHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.12 : 0.18)
+  const surfaceHoverHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.22 : 0.28)
+  root.style.setProperty('--surface-subtle', hslToOklchString(surfaceSubtleHsl))
+  root.style.setProperty('--surface-hover', hslToOklchString(surfaceHoverHsl))
   root.style.setProperty('--secondary', lightenSurface(surfaceValues.secondary, isLight))
   root.style.setProperty('--secondary-foreground', surfaceValues.secondaryForeground)
   root.style.setProperty('--border', dimBorder(surfaceValues.border, isLight))

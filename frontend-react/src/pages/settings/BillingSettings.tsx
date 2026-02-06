@@ -199,7 +199,7 @@ export function BillingSettings() {
         </div>
       </SettingsSection>
 
-      <div className="rounded-lg border border-border/40 bg-muted/20 p-4">
+      <div className="rounded-lg border border-border/50 bg-muted/20 p-4">
         <p className="text-sm font-medium">{t('settings.billing.needHelp')}</p>
         <p className="text-xs text-muted-foreground mt-1">{t('settings.billing.needHelpDescription')}</p>
       </div>

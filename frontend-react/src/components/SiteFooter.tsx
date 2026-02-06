@@ -72,8 +72,8 @@ export function SiteFooter() {
             onClick={() => setIsExpanded(true)}
             className={cn(
               'w-full flex items-center justify-between gap-3 sm:gap-4 py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg',
-              'border border-dashed border-border/50 bg-muted/15',
-              'transition-all hover:bg-muted/35 hover:border-border/70',
+              'border border-dashed border-border/50 bg-surface-subtle',
+              'transition-all hover:bg-surface-hover hover:border-border/60',
               'group cursor-pointer'
             )}
             aria-label={t('footer.expand')}
@@ -207,7 +207,7 @@ export function SiteFooter() {
               onClick={() => setIsExpanded(false)}
               className={cn(
                 'text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5',
-                'rounded-md px-2.5 py-1.5 hover:bg-muted/70 border border-transparent hover:border-border'
+                'rounded-md px-2.5 py-1.5 hover:bg-surface-hover border border-transparent hover:border-border'
               )}
               aria-label={t('footer.collapse')}
             >

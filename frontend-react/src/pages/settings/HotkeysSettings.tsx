@@ -79,7 +79,7 @@ export function HotkeysSettings() {
                 key={id}
                 className={cn(
                   'flex items-center justify-between gap-4 py-3',
-                  !isLast && 'border-b border-border/40'
+                  !isLast && 'border-b border-border/50'
                 )}
               >
                 <div className="space-y-0.5 min-w-0 flex-1">
@@ -109,7 +109,7 @@ export function HotkeysSettings() {
         </div>
       </SettingsSection>
 
-      <div className="space-y-3 rounded-lg border border-border/40 bg-muted/20 p-4">
+      <div className="space-y-3 rounded-lg border border-border/50 bg-muted/20 p-4">
         <p className="text-xs text-muted-foreground">{t('settings.hotkeys.hint')}</p>
         <p className="text-xs text-muted-foreground/80">{t('settings.hotkeys.browserNote')}</p>
       </div>

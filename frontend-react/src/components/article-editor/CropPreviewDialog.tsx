@@ -62,7 +62,7 @@ export function CropPreviewDialog({
 
         <div className="grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-muted/40">
+            <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40">
               {imageUrl ? (
                 <>
                   <Cropper
@@ -83,7 +83,7 @@ export function CropPreviewDialog({
                   {t('createArticle.waitingForImage')}
                 </div>
               )}
-              <div className="pointer-events-none absolute left-2 sm:left-4 top-2 sm:top-4 hidden items-center gap-1.5 sm:gap-2 rounded-full border border-border/40 bg-background/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-muted-foreground shadow-sm backdrop-blur md:flex">
+              <div className="pointer-events-none absolute left-2 sm:left-4 top-2 sm:top-4 hidden items-center gap-1.5 sm:gap-2 rounded-full border border-border/50 bg-background/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-muted-foreground shadow-sm backdrop-blur md:flex">
                 <Badge variant="secondary" className="rounded-sm px-1.5 sm:px-2 py-0.5 uppercase tracking-wide text-[9px] sm:text-[10px]">
                   16:9
                 </Badge>
@@ -91,7 +91,7 @@ export function CropPreviewDialog({
               </div>
             </div>
 
-            <div className="rounded-lg border border-border/70 bg-card/80 p-3 sm:p-4 shadow-sm">
+            <div className="rounded-lg border border-border/60 bg-card/80 p-3 sm:p-4 shadow-sm">
               <div className="flex items-center justify-between text-xs sm:text-sm font-medium">
                 <span>{t('createArticle.zoom')}</span>
                 <span className="text-muted-foreground">{zoom.toFixed(1)}×</span>

@@ -88,11 +88,11 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 
   return (
     <Card
-      className="group overflow-hidden border border-border/60 bg-muted/15 transition-all duration-300 cursor-pointer h-full flex flex-col hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      className="group overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-300 cursor-pointer h-full flex flex-col hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
     >
-      <div className="relative w-full overflow-hidden border-b border-border/40 bg-muted/15">
+      <div className="relative w-full overflow-hidden border-b border-border/50 bg-surface-subtle">
         <div className="relative aspect-video w-full overflow-hidden">
           {article.previewImage && (
             <img
@@ -167,7 +167,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
         </div>
 
         {/* Footer: слева автор • просмотры • время чтения; справа дата отдельно */}
-        <footer className="mt-2 px-5 py-3 border-t border-border/40 flex items-center justify-between gap-3 shrink-0">
+        <footer className="mt-2 px-5 py-3 border-t border-border/50 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 text-[10px] text-muted-foreground flex-wrap min-w-0">
             {authorName && (
               <>

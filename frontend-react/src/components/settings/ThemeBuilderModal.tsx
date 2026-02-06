@@ -427,7 +427,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+            className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
             style={{ minWidth: 32, minHeight: 32 }}
           >
             <X className="h-4 w-4" />
@@ -444,7 +444,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
             <button
               type="button"
               onClick={() => setIsAccentDropdownOpen(!isAccentDropdownOpen)}
-              className="w-full flex items-center justify-between px-3 py-2.5 border border-border/60 bg-muted/10 hover:bg-muted/20 transition-colors text-left rounded-lg"
+              className="w-full flex items-center justify-between px-3 py-2.5 border border-border/60 bg-surface-subtle hover:bg-surface-hover transition-colors text-left rounded-lg"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span className="block size-6 rounded-full shadow-sm ring-1 ring-border/40 shrink-0" style={{ background: `hsl(${activeAccent?.tone ?? '221.2 83.2% 53.3%'})` }} />
@@ -500,7 +500,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
             <button
               type="button"
               onClick={() => setIsSurfaceDropdownOpen(!isSurfaceDropdownOpen)}
-              className="w-full flex items-center justify-between px-3 py-2.5 border border-border/60 bg-muted/10 hover:bg-muted/20 transition-colors text-left rounded-lg"
+              className="w-full flex items-center justify-between px-3 py-2.5 border border-border/60 bg-surface-subtle hover:bg-surface-hover transition-colors text-left rounded-lg"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span className="block size-6 rounded-md shadow-sm ring-1 ring-border/40 shrink-0" style={{ backgroundColor: activeSurface ? `hsl(${activeSurface.tone.background})` : 'hsl(var(--background))' }} />
@@ -704,7 +704,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                 return (
                   <div
                     key={theme.id}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/10 transition-colors group"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle transition-colors group"
                   >
                     {/* Theme preview - matching AppearanceSettings style */}
                     <div

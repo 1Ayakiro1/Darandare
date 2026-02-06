@@ -155,6 +155,7 @@ export default function PricingPage() {
               label: opt.label,
               suffix: opt.discount ? `(${opt.discount})` : undefined,
             }))}
+            unselectedVariant="card"
           />
         </section>
 
@@ -179,7 +180,7 @@ export default function PricingPage() {
                       'group/card relative flex h-full flex-col border-2 transition-all duration-300',
                       plan.popular
                         ? 'border-primary/50 shadow-lg shadow-primary/5 lg:scale-[1.02] hover:border-primary/70 hover:shadow-xl hover:shadow-primary/10 hover:bg-primary/5 hover:scale-[1.03]'
-                        : 'border-border/40 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:bg-muted/25 hover:scale-[1.02]'
+                        : 'border-border/50 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:bg-surface-hover hover:scale-[1.02]'
                     )}
                   >
                     {(badge || cardDiscount) && (
@@ -303,7 +304,7 @@ export default function PricingPage() {
                         isPaid ? 'min-h-[100px]' : ''
                       )}>
                         {isPaid ? (
-                          <div className="flex min-h-[80px] flex-1 flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-border/50 bg-muted/10 px-4 py-4 md:min-h-[140px]">
+                          <div className="flex min-h-[80px] flex-1 flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle px-4 py-4 md:min-h-[140px]">
                             <p className="text-center text-sm font-medium text-muted-foreground">
                               {t('pricing.featuresInDevelopment')}
                             </p>
@@ -341,7 +342,7 @@ export default function PricingPage() {
               <AccordionItem
                 key={key}
                 value={key}
-                className="rounded-[var(--radius-lg)] border border-border/40 px-4"
+                className="rounded-[var(--radius-lg)] border border-border/50 px-4"
               >
                 <AccordionTrigger className="hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-border/60 [&[data-state=open]]:pb-3">
                   {t(`pricing.faq.${key}.question`)}

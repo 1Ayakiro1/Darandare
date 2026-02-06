@@ -340,7 +340,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                 </Button>
               </div>
               {showAddTabMenu && tabs.length < 4 && (
-                <div className="rounded-lg border border-border/50 bg-muted/5 overflow-hidden">
+                <div className="rounded-lg border border-border/50 bg-surface-subtle overflow-hidden">
                   <div className="max-h-48 overflow-y-auto p-1.5">
                     <div className="flex flex-col gap-0.5">
                       {availableTabs.map((tabId) => {
@@ -351,7 +351,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                             key={tabId}
                             type="button"
                             onClick={() => { addTab(tabId); if (availableTabs.length === 1) setShowAddTabMenu(false) }}
-                            className="flex items-center gap-2.5 w-full rounded-md px-2.5 py-2 text-left text-sm text-foreground hover:bg-muted/50 transition-colors min-w-0"
+                            className="flex items-center gap-2.5 w-full rounded-md px-2.5 py-2 text-left text-sm text-foreground hover:bg-surface-hover transition-colors min-w-0"
                           >
                             <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
                             <span className="min-w-0 truncate">{tabLabel}</span>
@@ -374,7 +374,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                       onDragOver={(e) => handleDragOver(e, index)}
                       onDragEnd={handleDragEnd}
                       className={cn(
-                        'flex items-center gap-2 py-2 px-2 rounded-md border border-transparent hover:border-border/50 hover:bg-muted/40 cursor-move transition-colors min-w-0',
+                        'flex items-center gap-2 py-2 px-2 rounded-md border border-transparent hover:border-border/50 hover:bg-surface-hover cursor-move transition-colors min-w-0',
                         draggedTab === index && 'opacity-50'
                       )}
                     >
@@ -421,7 +421,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
-                  className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+                  className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
                   style={{ minWidth: 32, minHeight: 32 }}
                 >
                   <X className="h-4 w-4" />
@@ -463,7 +463,7 @@ export function BottomBarSettings({ open, onOpenChange, isMobile = false }: Bott
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
                 style={{ minWidth: 32, minHeight: 32 }}
               >
                 <X className="h-4 w-4" />

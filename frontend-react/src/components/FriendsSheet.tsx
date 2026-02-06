@@ -64,7 +64,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
   const stats = mockFriendStats
 
   const navClass =
-    'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+    'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -81,7 +81,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
         </header>
 
         <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border/40 px-4 py-3 sm:px-6">
+          <div className="border-b border-border/50 px-4 py-3 sm:px-6">
             <p className="text-xs text-muted-foreground">{t('friends.sheet.description')}</p>
             <div className="mt-3 flex items-center gap-2 text-sm">
               <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -96,7 +96,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
             </div>
           </div>
 
-          <div className="border-b border-border/40 px-4 py-3 sm:px-6">
+          <div className="border-b border-border/50 px-4 py-3 sm:px-6">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -191,11 +191,11 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
             </section>
           </div>
 
-          <div className="shrink-0 space-y-2 border-t border-border/40 bg-muted/5 px-4 py-4 sm:px-6">
+          <div className="shrink-0 space-y-2 border-t border-border/50 bg-surface-subtle px-4 py-4 sm:px-6">
             <SheetClose asChild>
               <Button
                 variant="outline"
-                className="w-full gap-2 border-border/40"
+                className="w-full gap-2 border-border/50"
                 onClick={() => {
                   onOpenChange(false)
                   navigate('/friends')
@@ -252,7 +252,7 @@ function FriendItem({
   const friend = friendship.friend
 
   return (
-    <div className="group flex min-h-[52px] items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/50">
+    <div className="group flex min-h-[52px] items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-hover">
       <div className="relative shrink-0">
         <Avatar className="h-10 w-10">
           <AvatarFallback className="text-sm">{friend.username[0].toUpperCase()}</AvatarFallback>
@@ -285,7 +285,7 @@ function ReceivedRequestItem({ request, t }: { request: FriendRequest; t: (k: st
   const sender = request.sender
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/40 bg-muted/10 p-3">
+    <div className="flex items-center gap-3 rounded-lg border border-border/50 bg-surface-subtle p-3">
       <Avatar className="h-10 w-10 shrink-0">
         <AvatarFallback className="text-sm">{sender.username[0].toUpperCase()}</AvatarFallback>
       </Avatar>
