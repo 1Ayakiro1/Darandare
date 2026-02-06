@@ -3722,7 +3722,7 @@
     "loadingError": "Loading error",
     "loadingErrorDescription": "Failed to load profile. Refresh the page or try again later.",
     "unknownNickname": "Unknown user",
-    "memberSince": "Member since {date}",
+    "memberSince": "Arrived {date}",
     "statsLabel": "Stats",
     "articlesCount": "articles",
     "likesCount": "likes",

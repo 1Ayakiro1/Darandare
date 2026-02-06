@@ -3703,7 +3703,7 @@
     "loadingError": "Ошибка загрузки",
     "loadingErrorDescription": "Не удалось загрузить профиль. Обновите страницу или попробуйте позже.",
     "unknownNickname": "Неизвестный пользователь",
-    "memberSince": "Участник с {date}",
+    "memberSince": "Прибыл {date}",
     "statsLabel": "Статистика",
     "articlesCount": "статей",
     "likesCount": "лайков",

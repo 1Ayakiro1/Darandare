@@ -19,7 +19,7 @@ export function ScrollableWithVerticalFade({ children, className }: ScrollableWi
     const el = scrollRef.current
     if (!el) return
     const { scrollTop, scrollHeight, clientHeight } = el
-    const hasOverflow = scrollHeight > clientHeight
+    const hasOverflow = scrollHeight - clientHeight > 2
     const threshold = 4
     setFade({
       top: hasOverflow && scrollTop > threshold,

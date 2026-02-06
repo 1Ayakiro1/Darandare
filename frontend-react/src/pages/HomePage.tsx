@@ -57,12 +57,6 @@ import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
-import {
-  USE_MOCK_SIDEBAR_DATA,
-  MOCK_TRENDING_ARTICLES,
-  MOCK_TOP_AUTHORS,
-  MOCK_COLLECTIONS,
-} from '@/data/mockSidebarData'
 
 /** Отображаемое имя автора: tag → nickname → username. */
 function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
@@ -409,8 +403,8 @@ export default function HomePage() {
     return ranked.length ? ranked.slice(0, 12) : fallback
   }, [articles, trendingArticles])
 
-  /** Трендовые статьи уже отсортированы API (снимок или legacy). Для отображения берём slice(0, 4). */
-  const sortedTrending = USE_MOCK_SIDEBAR_DATA ? MOCK_TRENDING_ARTICLES : (trendingArticles ?? [])
+  /** Трендовые статьи. */
+  const sortedTrending = trendingArticles ?? []
 
   /** Топ авторов: из снимка API; при пустом снимке — fallback по трендовым статьям. */
   const topAuthorsFallback = useMemo(() => {
@@ -428,20 +422,15 @@ export default function HomePage() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
   }, [trendingArticles])
-  const topAuthors = USE_MOCK_SIDEBAR_DATA
-    ? MOCK_TOP_AUTHORS
-    : (trendingAuthorsData?.length ?? 0) > 0
-      ? trendingAuthorsData
-      : topAuthorsFallback
+  const topAuthors =
+    (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
 
-  /** Для мобильного сайдбара: мок или реальные данные. При моке — больше авторов для теста скролла. */
-  const sidebarTopAuthorsLimit = USE_MOCK_SIDEBAR_DATA ? 8 : 5
-  /** Мобильный Trending: 5 статей, вертикальный список. */
+  const sidebarTopAuthorsLimit = 5
   const mobileTrendingLimit = 5
-  const sidebarCollections = USE_MOCK_SIDEBAR_DATA ? { data: MOCK_COLLECTIONS } : collectionsData
-  const sidebarCollectionsLoading = USE_MOCK_SIDEBAR_DATA ? false : loadingCollections
-  const sidebarLoadingTrending = USE_MOCK_SIDEBAR_DATA ? false : loadingTrending
-  const sidebarLoadingTrendingAuthors = USE_MOCK_SIDEBAR_DATA ? false : loadingTrendingAuthors
+  const sidebarCollections = collectionsData
+  const sidebarCollectionsLoading = loadingCollections
+  const sidebarLoadingTrending = loadingTrending
+  const sidebarLoadingTrendingAuthors = loadingTrendingAuthors
 
   const rawTotalPages = Math.ceil(totalRecords / pageSize)
   const totalPages = Math.max(1, rawTotalPages || 1)
@@ -1072,9 +1061,8 @@ export default function HomePage() {
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
-                    <ScrollableWithVerticalFade>
                     {sidebarLoadingTrending ? (
-                      <div className="space-y-2">
+                      <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
                         {Array.from({ length: 4 }).map((_, i) => (
                           <div key={i} className="rounded-[var(--radius-md)] p-2.5 space-y-1.5">
                             <Skeleton className="h-4 w-full" />
@@ -1090,6 +1078,26 @@ export default function HomePage() {
                       <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
                         <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                       </div>
+                    ) : sortedTrending.slice(0, mobileTrendingLimit).length > 2 ? (
+                      <ScrollableWithVerticalFade>
+                        <div className="space-y-1">
+                          {sortedTrending.slice(0, mobileTrendingLimit).map((article) => (
+                            <button
+                              key={article.id}
+                              type="button"
+                              className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                              onClick={() => navigate(`/article/${article.id}`)}
+                            >
+                              <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
+                              <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                                <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
+                                <span className="text-border shrink-0">•</span>
+                                <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </ScrollableWithVerticalFade>
                     ) : (
                       <div className="space-y-1">
                         {sortedTrending.slice(0, mobileTrendingLimit).map((article) => (
@@ -1109,7 +1117,6 @@ export default function HomePage() {
                         ))}
                       </div>
                     )}
-                    </ScrollableWithVerticalFade>
                   </div>
                 </div>
 
@@ -1128,9 +1135,8 @@ export default function HomePage() {
                           <ChevronRight className="h-4 w-4" />
                         </Button>
                       </div>
-                      <ScrollableWithVerticalFade>
                       {sidebarLoadingTrending || sidebarLoadingTrendingAuthors ? (
-                        <div className="space-y-2">
+                        <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
                               <Skeleton className="h-8 w-8 rounded-full shrink-0" />
@@ -1143,6 +1149,49 @@ export default function HomePage() {
                         </div>
                       ) : topAuthors.length === 0 ? (
                         <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
+                      ) : topAuthors.slice(0, sidebarTopAuthorsLimit).length > 2 ? (
+                        <ScrollableWithVerticalFade>
+                        <ul className="space-y-1" role="list">
+                          {topAuthors.slice(0, sidebarTopAuthorsLimit).map(({ author, score }, idx) => {
+                            const id = author?.uuid ?? author?.id
+                            const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
+                            const bannerUrl = getAuthorBanner(author)
+                            const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
+                            return (
+                              <li key={id ?? idx}>
+                                <button
+                                  type="button"
+                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
+                                  onClick={() => id && navigate(`/profile/${id}`)}
+                                >
+                                  {bannerSrc && (
+                                    <span
+                                      className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
+                                      style={{ backgroundImage: `url(${bannerSrc})` }}
+                                      aria-hidden
+                                    />
+                                  )}
+                                  <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
+                                    <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
+                                      <AvatarImage src={author?.avatar ?? undefined} alt="" />
+                                      <AvatarFallback className="text-xs bg-muted/50">{initial}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                                        {authorDisplay(author)}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {score.toLocaleString()} {t('trending.topAuthors.points')}
+                                      </p>
+                                    </div>
+                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                                  </span>
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                        </ScrollableWithVerticalFade>
                       ) : (
                         <ul className="space-y-1" role="list">
                           {topAuthors.slice(0, sidebarTopAuthorsLimit).map(({ author, score }, idx) => {
@@ -1185,7 +1234,6 @@ export default function HomePage() {
                           })}
                         </ul>
                       )}
-                      </ScrollableWithVerticalFade>
                     </div>
                   </div>
                 )}
@@ -1204,9 +1252,8 @@ export default function HomePage() {
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
-                    <ScrollableWithVerticalFade>
                     {sidebarCollectionsLoading ? (
-                      <div className="space-y-2">
+                      <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
                         {[1, 2, 3].map((i) => (
                           <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2">
                             <Skeleton className="h-4 w-4 shrink-0" />
@@ -1218,7 +1265,7 @@ export default function HomePage() {
                         ))}
                       </div>
                     ) : !sidebarCollections?.data?.length ? (
-                      <div className="flex flex-col h-full min-h-0">
+                      <div className="flex flex-1 flex-col min-h-0">
                         <div className="flex-1 flex items-center justify-center py-2 min-h-0">
                           <p className="text-xs text-muted-foreground text-center px-1 line-clamp-2">
                             {t('home.collectionsPanel.emptyHint')}
@@ -1236,6 +1283,27 @@ export default function HomePage() {
                           </Button>
                         </div>
                       </div>
+                    ) : sidebarCollections.data.slice(0, 4).length > 2 ? (
+                      <ScrollableWithVerticalFade>
+                      <ul className="space-y-1" role="list">
+                        {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
+                          <li key={c.id}>
+                            <button
+                              type="button"
+                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-muted/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
+                              onClick={() => navigate(`/collections/${c.id}`)}
+                            >
+                              <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
+                                <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
+                              </div>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      </ScrollableWithVerticalFade>
                     ) : (
                       <ul className="space-y-1" role="list">
                         {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
@@ -1256,7 +1324,6 @@ export default function HomePage() {
                         ))}
                       </ul>
                     )}
-                    </ScrollableWithVerticalFade>
                   </div>
                 </div>
 

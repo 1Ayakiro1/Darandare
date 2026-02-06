@@ -683,8 +683,12 @@ export default function ProfilePage() {
     ? recentActivity.map((a) => ({ id: a.id, title: a.label, timestamp: a.at, icon: 'Zap', xp: a.xp }))
     : []
 
-  const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU', { month: 'long', year: 'numeric' })
+  const formatDate = (date: string) => {
+    const d = new Date(date)
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const year = d.getFullYear()
+    return `${month}.${year}`
+  }
 
   const normalizeRole = (v?: string | null) => {
     if (typeof v !== 'string' || !v.trim()) return undefined
@@ -939,18 +943,6 @@ export default function ProfilePage() {
                   {(displayUsername || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
-              {roleStyle && (
-                <TooltipProvider delayDuration={0}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className={cn('absolute -bottom-0.5 -right-0.5 h-5 w-5 rounded-full ring-2 ring-background flex items-center justify-center text-white', roleStyle.bg)}>
-                        <Zap className="h-2.5 w-2.5" />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="top"><p>{roleStyle.label}</p></TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-2 gap-y-0.5">
@@ -965,10 +957,6 @@ export default function ProfilePage() {
                     {roleStyle.label}
                   </Badge>
                 )}
-                <Badge className="shrink-0 gap-0.5 px-1.5 py-0 text-[10px] sm:text-xs">
-                  <Trophy className="h-2.5 w-2.5" />
-                  {t('profile.levelBadge', { level })}
-                </Badge>
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0 text-xs text-muted-foreground">
                 {displayTag && <span>@{displayTag}</span>}
@@ -978,7 +966,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Actions: md+ — в ряд; до md — под identity; Settings иконка до md */}
+          {/* Actions: md+ — в ряд; mobile — горизонтальный скролл без переноса */}
           <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-hide md:shrink-0 md:flex-wrap md:overflow-visible">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
