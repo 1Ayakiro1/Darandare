@@ -83,10 +83,10 @@ function ProfileSkeleton() {
   return (
     <div className="space-y-6 sm:space-y-8 animate-pulse">
       <section className="space-y-4">
-        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-muted/5">
           <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-muted/50" />
         </div>
-        <div className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
+        <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 lg:gap-8">
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="h-14 w-14 rounded-[var(--radius-sm)] bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
@@ -96,8 +96,8 @@ function ProfileSkeleton() {
             </div>
           </div>
           <div className="flex gap-2">
-            <div className="h-9 w-9 rounded-md bg-muted shrink-0" />
-            <div className="h-9 w-24 rounded-md bg-muted shrink-0" />
+            <div className="h-9 w-9 rounded-[var(--radius-sm)] bg-muted shrink-0" />
+            <div className="h-9 w-24 rounded-[var(--radius-sm)] bg-muted shrink-0" />
           </div>
         </div>
         </div>
@@ -918,7 +918,12 @@ export default function ProfilePage() {
             </div>
             {/* Avatar — anchored to bottom of banner, overlaps into content below */}
             <div className="absolute left-4 bottom-0 z-10 translate-y-1/2">
-              <div className="flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4 border-background shadow-md">
+              <div
+                className="flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4"
+                style={{
+                  borderColor: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))',
+                }}
+              >
                 {avatarSrc ? (
                   <img
                     src={avatarSrc}
@@ -935,8 +940,8 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Content area — padding-top leaves room for overlapping avatar */}
-          <div className="px-4 pb-4 pt-14 sm:pt-16 md:pt-20">
+          {/* Content area — padding-top: overlap (half avatar) + gap same as left-4 (1rem) */}
+          <div className="px-4 pb-4 pt-14 sm:pt-16 md:pt-18">
             <div className="flex flex-row flex-nowrap items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -957,7 +962,7 @@ export default function ProfilePage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                      className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={t('profile.additionalActions')}
                     >
                       <MoreVertical className="h-5 w-5" />
@@ -992,7 +997,7 @@ export default function ProfilePage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                        className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={t('profile.socialNetworks')}
                       >
                         <Globe className="h-5 w-5" />
@@ -1013,7 +1018,7 @@ export default function ProfilePage() {
                 {isOwnProfile ? (
                   <Button
                     size="sm"
-                    className="min-h-[44px] min-w-[44px] rounded-full p-0 sm:min-w-0 sm:px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-[44px] min-w-[44px] rounded-[var(--radius-sm)] p-0 sm:min-w-0 sm:px-4 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
@@ -1024,7 +1029,7 @@ export default function ProfilePage() {
                   <Button
                     size="sm"
                     variant={followStatus ? 'outline' : 'default'}
-                    className="min-h-[44px] rounded-full px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-[44px] rounded-[var(--radius-sm)] px-4 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())}
                     disabled={followMutation.isPending || unfollowMutation.isPending}
                   >

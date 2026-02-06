@@ -247,7 +247,7 @@ export default function ForumLandingPage() {
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
             {/* Left - Video: Play button until click, then load YouTube (zero requests until Play) */}
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border/60 bg-muted/10 shadow-lg">
+              <div className="relative w-full aspect-video rounded-[var(--radius-md)] overflow-hidden border border-border/60 bg-muted/10 shadow-lg">
                 {!videoPlaying ? (
                   <button
                     type="button"
@@ -265,7 +265,7 @@ export default function ForumLandingPage() {
                     <button
                       type="button"
                       onClick={handleVideoRetry}
-                      className="inline-flex items-center gap-2 rounded-md text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       aria-label={t('forumLanding.features.videoRetry')}
                     >
                       <RotateCcw className="h-4 w-4 shrink-0" />

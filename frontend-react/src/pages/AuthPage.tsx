@@ -146,7 +146,7 @@ export default function AuthPage() {
     <>
       <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('auth.minimalTitle')}</h2>
       {errorMessage && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+        <div className="rounded-[var(--radius-md)] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
           {errorMessage}
         </div>
       )}
@@ -238,10 +238,10 @@ export default function AuthPage() {
         'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'
       )}>
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-2 lg:gap-6">
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-2xl" aria-hidden>
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[var(--radius-lg)]" aria-hidden>
             <DotGrid className="absolute inset-0" strong />
           </div>
-          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-2xl border border-border/40 bg-muted/30 lg:block" aria-hidden>
+          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/40 bg-muted/30 lg:block" aria-hidden>
             {!panelGifError && (
               <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}

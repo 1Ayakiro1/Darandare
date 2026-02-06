@@ -144,7 +144,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                 return (
                   <DropdownMenuItem
                     key={item.path}
-                    className={`flex items-start gap-3 rounded-lg py-3 focus:bg-muted ${
+                    className={`flex items-start gap-3 rounded-[var(--radius-md)] py-3 focus:bg-muted ${
                       isInDevelopment ? 'opacity-20' : ''
                     }`}
                     onSelect={(event) => {
@@ -260,7 +260,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-2 p-4 rounded-lg border border-border hover:bg-accent transition-colors"
+                  className="flex flex-col items-center gap-2 p-4 rounded-[var(--radius-md)] border border-border hover:bg-accent transition-colors"
                 >
                   <Icon className="h-6 w-6" />
                   <span className="text-sm font-medium">{t(`header.${link.key}`)}</span>

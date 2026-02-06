@@ -30,7 +30,7 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 const sheetVariants = {
   top: 'inset-x-0 top-0 border-b data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top',
   bottom:
-    'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl border-t data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom pb-[env(safe-area-inset-bottom)]',
+    'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[var(--radius-lg)] border-t data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom pb-[env(safe-area-inset-bottom)]',
   left: 'inset-y-0 left-0 h-full w-[min(100vw,400px)] border-r data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left',
   right:
     'inset-y-0 right-0 h-full w-[min(100vw,400px)] border-l data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
@@ -64,10 +64,7 @@ const SheetContent = React.forwardRef<
       {children}
       {!hideCloseButton && (
         <SheetPrimitive.Close 
-          className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none rounded-xs"
-          style={{
-            borderRadius: 'var(--radius-xs)',
-          }}
+          className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none rounded-[var(--radius-xs)]"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>

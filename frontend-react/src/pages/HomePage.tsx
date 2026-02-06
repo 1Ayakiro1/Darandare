@@ -619,7 +619,7 @@ export default function HomePage() {
         {/* HERO BLOCK DISABLED - Чтобы включить обратно, раскомментируйте код ниже и удалите этот комментарий */}
         {/* 
         {!isSpotlightDismissed && (
-        <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/60 bg-muted/15 p-6 sm:p-6 shadow-sm">
+        <section className="relative overflow-hidden rounded-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 p-6 sm:p-6 shadow-sm">
           <Button
             variant="ghost"
             size="icon"
@@ -649,7 +649,7 @@ export default function HomePage() {
                   <button
                     key={spotlight.id}
                     type="button"
-                    className="flex flex-col gap-2 rounded-2xl sm:rounded-2xl border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-muted/40"
+                    className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-muted/40"
                     onClick={() => navigate(`/article/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
@@ -660,13 +660,13 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex w-full lg:max-w-xs flex-col gap-3 sm:gap-3 rounded-2xl sm:rounded-2xl border border-border/70 bg-background/80 p-4 sm:p-4 shadow-sm">
+            <div className="flex w-full lg:max-w-xs flex-col gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-border/70 bg-background/80 p-4 sm:p-4 shadow-sm">
               <p className="text-xs sm:text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">{t('home.quickDestinations.title')}</p>
               {quickDestinations.map((destination) => (
                 <button
                   key={destination.label}
                   type="button"
-                  className="flex items-center gap-3 sm:gap-3 rounded-xl sm:rounded-xl border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-muted/50"
+                  className="flex items-center gap-3 sm:gap-3 rounded-[var(--radius-lg)] border border-transparent px-4 sm:px-4 py-3 sm:py-3 text-left transition hover:border-border hover:bg-muted/50"
                   onClick={destination.action}
                 >
                   <destination.icon className="h-5 w-5 sm:h-5 sm:w-5 text-primary shrink-0" />
@@ -710,7 +710,7 @@ export default function HomePage() {
                     className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-muted/15"
                   />
                   {showSearchResults && (
-                    <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-lg shadow-lg max-h-[400px] overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-[var(--radius-md)] shadow-lg max-h-[400px] overflow-y-auto">
                       {isSearching ? (
                         <div className="flex items-center justify-center py-8">
                           <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -1341,7 +1341,7 @@ export default function HomePage() {
                             key={tag}
                             variant="secondary"
                             className={cn(
-                              'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors shrink-0',
+                              'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors shrink-0',
                               isActive 
                                 ? 'bg-primary text-primary-foreground shadow-sm' 
                                 : 'bg-primary/10 text-primary hover:bg-primary/15'
@@ -1568,7 +1568,7 @@ export default function HomePage() {
                           key={tag}
                           variant="secondary"
                           className={cn(
-                            'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                            'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                             isActive 
                               ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' 
                               : 'bg-primary/10 text-primary hover:bg-primary/15'
@@ -1702,14 +1702,14 @@ function ArticleCardSkeleton() {
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
           <div className="flex items-center gap-2 flex-wrap">
-            <Skeleton className="h-6 w-16 rounded-md" />
-            <Skeleton className="h-6 w-20 rounded-md" />
-            <Skeleton className="h-6 w-14 rounded-md" />
+            <Skeleton className="h-6 w-16 rounded-[var(--radius-sm)]" />
+            <Skeleton className="h-6 w-20 rounded-[var(--radius-sm)]" />
+            <Skeleton className="h-6 w-14 rounded-[var(--radius-sm)]" />
           </div>
         </div>
         <footer className="mt-2 px-4 sm:px-6 py-3 sm:py-4 border-t border-border/40 flex items-center justify-between shrink-0">
           <Skeleton className="h-3.5 w-16 sm:w-20" />
-          <Skeleton className="h-5 w-16 sm:w-20 rounded-md" />
+          <Skeleton className="h-5 w-16 sm:w-20 rounded-[var(--radius-sm)]" />
         </footer>
       </div>
     </Card>
@@ -1721,7 +1721,7 @@ function ArticleCardLineSkeleton() {
     <Card className="border border-border/60 bg-muted/15 overflow-hidden flex flex-col sm:flex-row">
       {/* Mobile: колонка — превью сверху, контент снизу */}
       <div className="flex flex-col sm:hidden">
-        <Skeleton className="aspect-video w-full rounded-t-lg sm:rounded-none shrink-0 border-b border-border/40" />
+        <Skeleton className="aspect-video w-full rounded-t-[var(--radius-md)] sm:rounded-none shrink-0 border-b border-border/40" />
         <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
           <Skeleton className="h-4 w-[90%] sm:h-5 sm:w-3/4" />
           <div className="flex items-center gap-2">
@@ -1732,8 +1732,8 @@ function ArticleCardLineSkeleton() {
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-5/6" />
           <div className="flex items-center gap-1.5">
-            <Skeleton className="h-5 w-14 rounded-md" />
-            <Skeleton className="h-5 w-16 rounded-md" />
+            <Skeleton className="h-5 w-14 rounded-[var(--radius-sm)]" />
+            <Skeleton className="h-5 w-16 rounded-[var(--radius-sm)]" />
           </div>
         </div>
       </div>
@@ -1752,8 +1752,8 @@ function ArticleCardLineSkeleton() {
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-5/6" />
           <div className="flex items-center gap-1.5">
-            <Skeleton className="h-5 w-14 rounded-md" />
-            <Skeleton className="h-5 w-16 rounded-md" />
+            <Skeleton className="h-5 w-14 rounded-[var(--radius-sm)]" />
+            <Skeleton className="h-5 w-16 rounded-[var(--radius-sm)]" />
           </div>
         </div>
       </div>
@@ -1774,8 +1774,8 @@ function ArticleCardSquareSkeleton() {
             <Skeleton className="h-3.5 sm:h-4 w-4/5" />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Skeleton className="h-5 w-14 sm:w-16 rounded-md" />
-            <Skeleton className="h-5 w-20 rounded-md" />
+            <Skeleton className="h-5 w-14 sm:w-16 rounded-[var(--radius-sm)]" />
+            <Skeleton className="h-5 w-20 rounded-[var(--radius-sm)]" />
           </div>
         </div>
         <footer className="mt-2 px-4 sm:px-5 py-3 border-t border-border/40 flex items-center justify-between shrink-0">

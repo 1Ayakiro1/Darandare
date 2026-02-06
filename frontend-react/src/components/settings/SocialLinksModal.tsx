@@ -194,7 +194,7 @@ export function SocialLinksModal({
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-muted/60 transition-colors shrink-0"
           aria-label="Close"
         >
           <X className="h-4 w-4" />

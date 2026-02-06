@@ -616,10 +616,10 @@ export default function DashboardPage() {
                     return (
                       <div
                         key={widget.id}
-                        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 border rounded-lg"
+                        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 border rounded-[var(--radius-lg)]"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-primary/10 shrink-0">
                             {widget.icon}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -904,7 +904,7 @@ function AchievementsWidget({ size, achievements, createSafeClickHandler }: { si
       <CardContent className="flex-1 flex flex-col gap-2 sm:gap-3 p-3 sm:p-6 overflow-y-auto">
         {achievements.slice(0, size === 'large' ? 3 : 2).map((achievement) => (
           <div key={achievement.id} className="flex items-center gap-2 sm:gap-3">
-            <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
+            <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-md)] bg-primary/10 shrink-0">
               <Trophy className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
@@ -951,7 +951,7 @@ function RecentArticlesWidget({ size, articles, createSafeClickHandler }: { size
         {articles.slice(0, size === 'large' ? 3 : 2).map((article) => (
           <button
             key={article.id}
-            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
+            className="text-left p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
             onClick={createSafeClickHandler(() => navigate(`/article/${article.id}`))}
           >
             <p className="font-medium text-xs sm:text-sm line-clamp-2 mb-1 sm:mb-2">{article.title}</p>
@@ -998,7 +998,7 @@ function QuickStatsWidget({ size, stats }: { size: WidgetSize; stats: any[] }) {
       </CardHeader>
       <CardContent className="flex-1 grid grid-cols-2 gap-2 sm:gap-3 p-3 sm:p-6 overflow-y-auto">
         {stats.map((stat, index) => (
-          <div key={index} className="p-2 sm:p-3 rounded-lg border border-border/40 bg-muted/20">
+          <div key={index} className="p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/40 bg-muted/20">
             <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
               <div className="text-primary shrink-0">{stat.icon}</div>
               <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1">{stat.label}</p>
@@ -1036,8 +1036,8 @@ function RecentActivityWidget({ size, activities }: { size: WidgetSize; activiti
       </CardHeader>
       <CardContent className="flex-1 flex flex-col gap-2 sm:gap-3 p-3 sm:p-6 overflow-y-auto">
         {activities.slice(0, size === 'large' ? 3 : 2).map((activity) => (
-          <div key={activity.id} className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg border border-border/40">
-            <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
+          <div key={activity.id} className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/40">
+            <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-[var(--radius-md)] bg-primary/10 shrink-0">
               <div className="h-3 w-3 sm:h-4 sm:w-4">{activity.icon}</div>
             </div>
             <div className="flex-1 min-w-0">
@@ -1076,7 +1076,7 @@ function UpcomingEventsWidget({ size, events, createSafeClickHandler }: { size: 
         {events.slice(0, size === 'large' ? 3 : 2).map((event) => (
           <button
             key={event.id}
-            className="text-left p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
+            className="text-left p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
             onClick={createSafeClickHandler(() => navigate(`/explore/events/${event.id}`))}
           >
             <p className="font-medium text-xs sm:text-sm mb-1">{event.title}</p>
@@ -1132,7 +1132,7 @@ function QuickLinksWidget({ size, createSafeClickHandler }: { size: WidgetSize; 
           return (
             <button
               key={link.path}
-              className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
+              className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/40 hover:border-primary/60 hover:bg-muted/40 transition-colors"
               onClick={createSafeClickHandler(() => navigate(link.path))}
             >
               <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />

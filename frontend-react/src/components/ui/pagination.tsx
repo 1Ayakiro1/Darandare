@@ -42,7 +42,7 @@ const PaginationLink = React.forwardRef<
     type="button"
     aria-current={isActive ? 'page' : undefined}
     className={cn(
-      'relative flex h-9 w-9 items-center justify-center rounded-md text-sm font-medium transition-all duration-200',
+      'relative flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-sm font-medium transition-all duration-200',
       'hover:bg-muted hover:text-foreground',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2',
       'disabled:pointer-events-none disabled:opacity-50',
@@ -64,7 +64,7 @@ const PaginationPrevious = ({
   <PaginationLink
     aria-label="Go to previous page"
     className={cn(
-      'gap-1.5 px-3 h-9 rounded-md bg-transparent',
+      'gap-1.5 px-3 h-9 rounded-[var(--radius-md)] bg-transparent',
       'hover:bg-transparent hover:text-primary',
       'disabled:opacity-50 disabled:pointer-events-none',
       className
@@ -85,7 +85,7 @@ const PaginationNext = ({
   <PaginationLink
     aria-label="Go to next page"
     className={cn(
-      'gap-1.5 px-3 h-9 rounded-md bg-transparent',
+      'gap-1.5 px-3 h-9 rounded-[var(--radius-md)] bg-transparent',
       'hover:bg-transparent hover:text-primary',
       'disabled:opacity-50 disabled:pointer-events-none',
       className

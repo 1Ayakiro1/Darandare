@@ -342,7 +342,7 @@ export function FiltersDrawer({
         <button
           type="button"
           onClick={() => handleClose(false)}
-          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+          className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-muted/60 transition-colors shrink-0"
           style={{ minWidth: 32, minHeight: 32 }}
         >
           <X className="h-4 w-4" />
@@ -386,7 +386,7 @@ export function FiltersDrawer({
           <Accordion type="single" value={accordionOpen} onValueChange={setAccordionOpen} collapsible className="space-y-3">
             
             {/* Категория и язык */}
-            <AccordionItem value="category-language" className="border border-border/60 rounded-lg px-4 bg-muted/15">
+            <AccordionItem value="category-language" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-muted-foreground" />
@@ -431,7 +431,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Автор */}
-            <AccordionItem value="author" className="border border-border/60 rounded-lg px-4 bg-muted/15">
+            <AccordionItem value="author" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -455,7 +455,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Дата публикации */}
-            <AccordionItem value="date" className="border border-border/60 rounded-lg px-4 bg-muted/15">
+            <AccordionItem value="date" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-muted-foreground" />
@@ -520,7 +520,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Метрики */}
-            <AccordionItem value="metrics" className="border border-border/60 rounded-lg px-4 bg-muted/15">
+            <AccordionItem value="metrics" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-muted-foreground" />
@@ -596,7 +596,7 @@ export function FiltersDrawer({
             </AccordionItem>
 
             {/* Теги */}
-            <AccordionItem value="tags" className="border border-border/60 rounded-lg px-4 bg-muted/15">
+            <AccordionItem value="tags" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-muted/15">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />
@@ -637,7 +637,7 @@ export function FiltersDrawer({
                         <Badge
                           key={tag}
                           variant="secondary"
-                          className="cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 pr-1.5 gap-1 transition-colors"
+                          className="cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 pr-1.5 gap-1 transition-colors"
                           onClick={() => handleRemoveTag(tag)}
                         >
                           {tag}
@@ -659,7 +659,7 @@ export function FiltersDrawer({
                               key={tag}
                               variant="secondary"
                               className={cn(
-                                'cursor-pointer rounded-md text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                                'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                                 isSelected
                                   ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
                                   : 'bg-primary/10 text-primary hover:bg-primary/15'

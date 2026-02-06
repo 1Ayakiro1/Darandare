@@ -115,7 +115,7 @@ export function AccountSheet() {
   }
 
   const navButtonClass =
-    'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+    'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
   return (
     <Sheet>
@@ -161,7 +161,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
-                className="flex w-full items-center gap-3 rounded-xl border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user.avatar ? (
@@ -196,7 +196,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => setStatsSheetOpen(true)}
-                className="flex flex-col items-center gap-1 rounded-lg border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <TrendingUp className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground">{xpProgress}%</span>
@@ -205,7 +205,7 @@ export function AccountSheet() {
               <button
                 type="button"
                 onClick={() => setStatsSheetOpen(true)}
-                className="flex flex-col items-center gap-1 rounded-lg border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <Flame className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground">{streakDays}</span>
@@ -215,7 +215,7 @@ export function AccountSheet() {
                 <button
                   type="button"
                   onClick={() => navigate('/notifications')}
-                  className="relative flex flex-col items-center gap-1 rounded-lg border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="relative flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/40 bg-muted/10 py-3 transition-colors hover:bg-muted/20 hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   <Bell className="h-4 w-4 text-primary" />
                   <span className="text-sm font-semibold text-foreground">{unreadNotifications}</span>

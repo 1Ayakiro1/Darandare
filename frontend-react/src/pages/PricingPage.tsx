@@ -219,7 +219,7 @@ export default function PricingPage() {
                     <CardHeader className="space-y-3 pb-3 pt-5 sm:pt-6 sm:pb-4">
                       <div
                         className={cn(
-                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11',
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] sm:h-11 sm:w-11',
                           plan.popular ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
                         )}
                       >
@@ -303,7 +303,7 @@ export default function PricingPage() {
                         isPaid ? 'min-h-[100px]' : ''
                       )}>
                         {isPaid ? (
-                          <div className="flex min-h-[80px] flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-border/50 bg-muted/10 px-4 py-4 md:min-h-[140px]">
+                          <div className="flex min-h-[80px] flex-1 flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-border/50 bg-muted/10 px-4 py-4 md:min-h-[140px]">
                             <p className="text-center text-sm font-medium text-muted-foreground">
                               {t('pricing.featuresInDevelopment')}
                             </p>
@@ -341,7 +341,7 @@ export default function PricingPage() {
               <AccordionItem
                 key={key}
                 value={key}
-                className="rounded-xl border border-border/40 px-4"
+                className="rounded-[var(--radius-lg)] border border-border/40 px-4"
               >
                 <AccordionTrigger className="hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-border/60 [&[data-state=open]]:pb-3">
                   {t(`pricing.faq.${key}.question`)}

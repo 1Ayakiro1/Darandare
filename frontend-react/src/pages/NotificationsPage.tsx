@@ -480,21 +480,21 @@ export default function NotificationsPage() {
                     : t('notifications.allCaughtUp')}
                 </CardDescription>
               </div>
-              <Badge variant={unreadCount > 0 ? 'default' : 'secondary'} className="rounded-md shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
+              <Badge variant={unreadCount > 0 ? 'default' : 'secondary'} className="rounded-[var(--radius-sm)] shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
                 {unreadCount > 0 ? t('notifications.new', { count: unreadCount }) : t('notifications.zeroNew')}
               </Badge>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-1.5 sm:gap-2 md:gap-3 text-xs p-3 sm:p-4 md:p-6 pt-0">
-              <Badge variant="secondary" className="rounded-md px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
+              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
                 {t('notifications.categories.comments')}
               </Badge>
-              <Badge variant="secondary" className="rounded-md px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
+              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
                 {t('notifications.categories.reactions')}
               </Badge>
-              <Badge variant="secondary" className="rounded-md px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
+              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
                 {t('notifications.categories.editorial')}
               </Badge>
-              <Badge variant="secondary" className="rounded-md px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
+              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
                 {t('notifications.categories.followers')}
               </Badge>
             </CardContent>
@@ -648,7 +648,7 @@ function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
               )}
             </div>
             {notification.comment?.text && (
-              <div className="mt-1 sm:mt-1.5 md:mt-2 rounded-md bg-muted/40 px-1.5 sm:px-2 md:px-3 py-1 sm:py-1.5 md:py-2">
+              <div className="mt-1 sm:mt-1.5 md:mt-2 rounded-[var(--radius-sm)] bg-muted/40 px-1.5 sm:px-2 md:px-3 py-1 sm:py-1.5 md:py-2">
                 <p className="text-[10px] sm:text-xs md:text-sm leading-relaxed text-muted-foreground line-clamp-2 break-words">
                   {notification.comment.text}
                 </p>

@@ -105,7 +105,7 @@ export function Calendar({
               onClick={() => handleSelect(date)}
               disabled={isDisabled}
               className={cn(
-                "h-8 w-8 p-0 font-normal text-sm rounded-md flex items-center justify-center transition-colors",
+                "h-8 w-8 p-0 font-normal text-sm rounded-[var(--radius-md)] flex items-center justify-center transition-colors",
                 isSelectedDay
                   ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground"
                   : "hover:bg-accent hover:text-accent-foreground",

@@ -57,7 +57,7 @@ const DrawerContent = React.forwardRef<
     <VaulDrawer.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-[110] flex flex-col bg-background border-t border-border/40 rounded-t-2xl max-h-[92dvh]',
+        'fixed inset-x-0 bottom-0 z-[110] flex flex-col bg-background border-t border-border/40 rounded-t-[var(--radius-lg)] max-h-[92dvh]',
         'pb-[env(safe-area-inset-bottom)]',
         className
       )}
@@ -69,8 +69,7 @@ const DrawerContent = React.forwardRef<
       {children}
       {!hideCloseButton && (
         <VaulDrawer.Close
-          className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xs"
-          style={{ borderRadius: 'var(--radius-xs)' }}
+          className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-xs)]"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>

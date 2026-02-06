@@ -1629,7 +1629,7 @@ export default function ArticlePage() {
           )}
           <Card
             className={cn(
-              'border-none bg-muted/[0.06] shadow-none transition-all duration-700 rounded-lg',
+              'border-none bg-muted/[0.06] shadow-none transition-all duration-700 rounded-[var(--radius-md)]',
               dimClass
             )}
           >
@@ -1717,7 +1717,7 @@ export default function ArticlePage() {
                           }}
                           maxLength={MAX_COMMENT_LENGTH}
                           className={cn(
-                            "w-full min-h-[80px] sm:min-h-[100px] rounded-lg border bg-background p-2 sm:p-3 text-xs sm:text-sm leading-relaxed break-words break-all whitespace-pre-wrap resize-none focus:outline-none focus:ring-2 focus:ring-ring",
+                            "w-full min-h-[80px] sm:min-h-[100px] rounded-[var(--radius-md)] border bg-background p-2 sm:p-3 text-xs sm:text-sm leading-relaxed break-words break-all whitespace-pre-wrap resize-none focus:outline-none focus:ring-2 focus:ring-ring",
                             editingText.length > MAX_COMMENT_LENGTH && "border-destructive focus:ring-destructive"
                           )}
                           placeholder={t('article.editComment') || 'Редактировать комментарий...'}
@@ -2303,7 +2303,7 @@ export default function ArticlePage() {
         <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
           {previewSrc && (
-            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/40 bg-muted/10">
+            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/40 bg-muted/10">
               <div className={cn(
                 "relative",
                 previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
@@ -2347,7 +2347,7 @@ export default function ArticlePage() {
                   e.stopPropagation()
                   setPreviewZoomOpen(true)
                 }}
-                className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 aria-label={t('article.viewPreview')}
               >
                 <ZoomIn className="h-4 w-4" />
@@ -2505,7 +2505,7 @@ export default function ArticlePage() {
                   <img
                     src={previewSrc}
                     alt={article.title}
-                    className="w-full h-auto max-h-[90vh] object-contain rounded-lg"
+                    className="w-full h-auto max-h-[90vh] object-contain rounded-[var(--radius-md)]"
                   />
                 </button>
               </DialogContent>
@@ -2526,7 +2526,7 @@ export default function ArticlePage() {
                     <button
                       type="button"
                       onClick={() => setArticleSettingsOpen(false)}
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-muted/60 transition-colors shrink-0"
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-muted/60 transition-colors shrink-0"
                       style={{ minWidth: 32, minHeight: 32 }}
                     >
                       <X className="h-4 w-4" />
@@ -2926,7 +2926,7 @@ export default function ArticlePage() {
               // Fallback на HTML для обратной совместимости
           <div className="prose prose-neutral dark:prose-invert max-w-none">
                 {import.meta.env.DEV && (
-                  <div className="mb-4 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-3 text-xs">
+                  <div className="mb-4 rounded-[var(--radius-md)] border border-yellow-500/50 bg-yellow-500/10 p-3 text-xs">
                     <p className="font-semibold text-yellow-600 dark:text-yellow-400">Debug Info:</p>
                     <p className="text-yellow-700 dark:text-yellow-300">
                       Content type: {typeof article.content === 'string' ? 'string' : 'object (Slate)'}
@@ -3040,7 +3040,7 @@ export default function ArticlePage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 rounded-full px-2 text-xs"
+                    className="h-7 rounded-[var(--radius-sm)] px-2 text-xs"
                     onClick={() => setThreadRootId(null)}
                   >
                     {t('article.exitFocus')}
@@ -3123,7 +3123,7 @@ export default function ArticlePage() {
                     {[1, 2, 3].map((i) => (
                       <div key={i} className="space-y-2 sm:space-y-3">
                         <div className="flex items-start gap-2 sm:gap-3">
-                          <Skeleton className="h-7 w-7 sm:h-9 sm:w-9 rounded-full shrink-0" />
+                          <Skeleton className="h-7 w-7 sm:h-9 sm:w-9 rounded-[var(--radius-sm)] shrink-0" />
                           <div className="flex-1 space-y-1.5 sm:space-y-2 min-w-0">
                             <div className="flex items-center gap-1.5 sm:gap-2">
                               <Skeleton className="h-3 sm:h-4 w-20 sm:w-24" />
@@ -3398,7 +3398,7 @@ export default function ArticlePage() {
                         className="h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
                       onClick={() => handleExternalShare(target.href)}
                     >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
                       <Icon className="h-4 w-4" />
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
@@ -3425,7 +3425,7 @@ export default function ArticlePage() {
                   className="w-full h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
                   onClick={handleNativeShare}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
                 <Share2 className="h-4 w-4" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
