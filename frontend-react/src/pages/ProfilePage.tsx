@@ -9,13 +9,18 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
-  Award,
   Bookmark,
+  Calendar,
+  ChevronRight,
   Flame,
   Github,
   Globe,
+  Heart,
+  Link2,
+  MapPin,
   MessageCircle,
   MessageSquare,
+  MoreVertical,
   NotebookPen,
   PenSquare,
   Send,
@@ -23,16 +28,10 @@ import {
   Trophy,
   Twitter,
   Users,
-  Heart,
-  Zap,
-  Activity,
-  MoreVertical,
-  Share2,
-  Flag,
   Copy,
   Check,
-  UserPlus,
-  UserMinus,
+  Flag,
+  Share2,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
@@ -40,17 +39,14 @@ import { getUserProfile } from '@/api/profile'
 import { followUser, unfollowUser, checkFollowStatus } from '@/api/follow'
 import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
-import { SplittingText } from '@/components/SplittingText'
-import { DotGrid } from '@/components/DotGrid'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { useGamificationStore } from '@/stores/gamificationStore'
@@ -69,6 +65,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { MOCK_PROFILE_CLANS } from '@/data/mockProfileClans'
 
 const HEADER_CLASS =
   'sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
@@ -78,7 +75,6 @@ const BACK_BTN =
   'gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3'
 const CARD_BASE =
   'rounded-[var(--radius-lg)] border-2 border-border/40 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:bg-muted/20'
-const CARD_POPULAR = 'border-primary/50 shadow-lg shadow-primary/5 hover:border-primary/70 hover:shadow-primary/10'
 const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm'
 const EMPTY_STATE =
   'flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-muted/5 py-16 px-4'
@@ -93,7 +89,7 @@ function ProfileSkeleton() {
         <div className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 lg:gap-8">
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-            <div className="h-14 w-14 rounded-full bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
+            <div className="h-14 w-14 rounded-[var(--radius-sm)] bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
             <div className="flex flex-1 flex-col gap-2">
               <div className="h-5 w-36 bg-muted rounded sm:w-44" />
               <div className="h-4 w-28 bg-muted/80 rounded" />
@@ -349,10 +345,6 @@ function ActivityFeedCard({
   const { t, language } = useTranslation()
   if (activities.length === 0) return null
 
-  const icons: Record<string, React.ComponentType<{ className?: string }>> = {
-    NotebookPen, MessageSquare, Heart, Bookmark, Zap,
-  }
-
   return (
     <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
       <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
@@ -362,9 +354,7 @@ function ActivityFeedCard({
         {fillHeight ? (
           <ScrollableWithVerticalFade>
             <div className="space-y-1">
-          {activities.slice(0, 5).map((a) => {
-            const Icon = icons[a.icon] || Activity
-            return (
+          {activities.slice(0, 5).map((a) => (
               <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-muted/50">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-xs font-medium">{a.title}</p>
@@ -378,15 +368,12 @@ function ActivityFeedCard({
                   })}
                 </p>
               </div>
-            )
-          })}
+          ))}
             </div>
           </ScrollableWithVerticalFade>
         ) : (
           <div className="space-y-1">
-          {activities.slice(0, 5).map((a) => {
-            const Icon = icons[a.icon] || Activity
-            return (
+          {activities.slice(0, 5).map((a) => (
               <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-muted/50">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-xs font-medium">{a.title}</p>
@@ -400,8 +387,7 @@ function ActivityFeedCard({
                   })}
                 </p>
               </div>
-            )
-          })}
+          ))}
         </div>
         )}
       </div>
@@ -409,20 +395,18 @@ function ActivityFeedCard({
   )
 }
 
-/** Карточка статистики — стиль как LevelCard/AchievementsCard */
+/** Карточка статистики — стиль как LevelCard/AchievementsCard (followers вынесены в блок профиля) */
 function StatsCard({
   articles,
   likes,
   comments,
-  followers,
   fillHeight,
-}: { articles: number; likes: number; comments: number; followers: number; fillHeight?: boolean }) {
+}: { articles: number; likes: number; comments: number; fillHeight?: boolean }) {
   const { t } = useTranslation()
   const items = [
     { icon: NotebookPen, value: articles, label: t('profile.articlesCount') },
     { icon: Heart, value: likes, label: t('profile.likesCount') },
     { icon: MessageSquare, value: comments, label: t('profile.commentsCount') },
-    { icon: Users, value: followers, label: t('profile.followersLabel') },
   ]
   return (
     <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
@@ -468,7 +452,7 @@ export default function ProfilePage() {
   const location = useLocation()
   const { user: currentUser } = useAuthStore()
   const { toast } = useToast()
-  const { t, language } = useTranslation()
+  const { t } = useTranslation()
 
   const handleRateLimitError = (error: unknown) => {
     if (error instanceof RateLimitError) {
@@ -593,6 +577,19 @@ export default function ProfilePage() {
   const displayUsername = isOwnProfile
     ? currentUser?.nickname ?? (currentUser as { username?: string })?.username ?? currentUser?.email?.split('@')[0] ?? 'User'
     : profile?.user.username || t('profile.unknownNickname')
+
+  const displayLocation = isOwnProfile
+    ? (profileDetails?.location ?? '').trim() || null
+    : ((profile?.user as { location?: string })?.location ?? '').trim() || null
+  const displayWebsiteRaw = isOwnProfile
+    ? (profileDetails?.website ?? '').trim() || null
+    : ((profile?.user as { website?: string })?.website ?? '').trim() || null
+  const displayWebsite = displayWebsiteRaw || null
+  const displayWebsiteHref = displayWebsite
+    ? displayWebsite.startsWith('http://') || displayWebsite.startsWith('https://')
+      ? displayWebsite
+      : `https://${displayWebsite}`
+    : '#'
 
   useEffect(() => {
     setAvatarError(false)
@@ -901,150 +898,249 @@ export default function ProfilePage() {
       </HeaderShell>
 
       <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        {/* Hero-группа: cover + profile (визуально сгруппированы, как на HomePage) */}
-        <section className="space-y-4">
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }}
-            className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5"
-          >
-            {coverSrc ? (
-            <div className="relative aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full">
-              <img src={coverSrc} alt="" className="h-full w-full object-cover" onError={() => setCoverError(true)} />
-            </div>
-          ) : (
-            <div className="relative aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent">
-              <DotGrid className="absolute inset-0 opacity-40" strong />
-            </div>
-          )}
-        </motion.section>
-
-        {/* Block 2 — Profile info: полноценный блок, отступы как у cover и grid */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.4, 0.25, 1] }}
-          className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6"
+        {/* Profile Hero — X.com style: banner, avatar overlapping banner, name, bio, details, actions */}
+        <section
+          className="overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-muted/10"
+          aria-label={t('profile.pageTitle')}
         >
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6 lg:gap-8">
-          {/* Identity: avatar + name + meta */}
-          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-            <div className="relative shrink-0">
-              {avatarSrc ? (
+          {/* Wrapper: banner 4:1 (как в настройках — 1600×400), avatar at bottom */}
+          <div className="relative w-full aspect-[4/1] min-h-[5rem] sm:min-h-[7rem]">
+            {/* Banner */}
+            <div className="absolute inset-0 bg-muted/50">
+              {coverSrc ? (
                 <img
-                  src={avatarSrc}
-                  alt={displayUsername}
-                  className="h-14 w-14 rounded-full object-cover ring-2 ring-border/40 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]"
-                  onError={() => setAvatarError(true)}
+                  src={coverSrc}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  onError={() => setCoverError(true)}
                 />
-              ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-lg font-bold text-primary ring-2 ring-border/40 sm:h-16 sm:w-16 sm:text-xl md:h-[4.5rem] md:w-[4.5rem] md:text-2xl">
-                  {(displayUsername || 'U').charAt(0).toUpperCase()}
-                </div>
-              )}
+              ) : null}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline gap-2 gap-y-0.5">
-                <h2 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg md:text-xl">
-                  <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={false}>
-                    {displayUsername}
-                  </SplittingText>
-                </h2>
-                {roleStyle && (
-                  <Badge variant="secondary" className="shrink-0 gap-0.5 px-1.5 py-0 text-[10px] sm:text-xs">
-                    <Zap className="h-2.5 w-2.5" />
-                    {roleStyle.label}
-                  </Badge>
+            {/* Avatar — anchored to bottom of banner, overlaps into content below */}
+            <div className="absolute left-4 bottom-0 z-10 translate-y-1/2">
+              <div className="flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4 border-background shadow-md">
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt={displayUsername}
+                    className="h-full w-full object-cover"
+                    onError={() => setAvatarError(true)}
+                  />
+                ) : (
+                <div className="flex h-full w-full items-center justify-center bg-primary/15 text-2xl font-bold text-primary sm:text-3xl">
+                  {(displayUsername || 'U').charAt(0)}
+                </div>
                 )}
-              </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0 text-xs text-muted-foreground">
-                {displayTag && <span>@{displayTag}</span>}
-                {displayTag && <span className="text-border">·</span>}
-                <span>{t('profile.memberSince', { date: formatDate(profile.user.memberSince) })}</span>
               </div>
             </div>
           </div>
 
-          {/* Actions: md+ — в ряд; mobile — горизонтальный скролл без переноса */}
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-hide md:shrink-0 md:flex-wrap md:overflow-visible">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={t('profile.additionalActions')}>
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onClick={handleShareProfile}>
-                  <Share2 className="mr-2 h-4 w-4" />
-                  {t('profile.shareProfile')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleCopyProfileLink}>
-                  {copied ? <><Check className="mr-2 h-4 w-4" />{t('profile.linkCopied')}</> : <><Copy className="mr-2 h-4 w-4" />{t('profile.copyLink')}</>}
-                </DropdownMenuItem>
-                {!isOwnProfile && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleReport} className="text-destructive focus:text-destructive">
-                      <Flag className="mr-2 h-4 w-4" />
-                      {t('profile.report')}
-                    </DropdownMenuItem>
-                  </>
+          {/* Content area — padding-top leaves room for overlapping avatar */}
+          <div className="px-4 pb-4 pt-14 sm:pt-16 md:pt-20">
+            <div className="flex flex-row flex-nowrap items-start justify-between gap-3 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-lg font-bold text-foreground sm:text-xl truncate">{displayUsername}</h1>
+                  {roleStyle && (
+                    <Badge className="shrink-0 text-[10px] sm:text-xs bg-primary text-primary-foreground border-0">
+                      {roleStyle.label}
+                    </Badge>
+                  )}
+                </div>
+                {displayTag && (
+                  <p className="mt-0.5 text-sm text-muted-foreground">@{displayTag}</p>
                 )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {socialEntries.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-9 gap-1.5 px-3">
-                    <Share2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{t('profile.socialNetworks')}</span>
+              </div>
+              <div className="flex flex-nowrap items-center gap-2 shrink-0">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={t('profile.additionalActions')}
+                    >
+                      <MoreVertical className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem onClick={handleShareProfile}>
+                      <Share2 className="mr-2 h-4 w-4" />
+                      {t('profile.shareProfile')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleCopyProfileLink}>
+                      {copied ? (
+                        <><Check className="mr-2 h-4 w-4" />{t('profile.linkCopied')}</>
+                      ) : (
+                        <><Copy className="mr-2 h-4 w-4" />{t('profile.copyLink')}</>
+                      )}
+                    </DropdownMenuItem>
+                    {!isOwnProfile && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleReport} className="text-destructive">
+                          <Flag className="mr-2 h-4 w-4" />
+                          {t('profile.report')}
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                {socialEntries.length > 0 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={t('profile.socialNetworks')}
+                      >
+                        <Globe className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      {socialEntries.map(({ k, href, Icon }) => (
+                        <DropdownMenuItem key={k} asChild>
+                          <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center">
+                            <Icon className="mr-2 h-4 w-4" />
+                            {k}
+                          </a>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+                {isOwnProfile ? (
+                  <Button
+                    size="sm"
+                    className="min-h-[44px] min-w-[44px] rounded-full p-0 sm:min-w-0 sm:px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}
+                    aria-label={t('profile.settings')}
+                  >
+                    <Settings className="h-4 w-4 mr-0 sm:mr-2 shrink-0" />
+                    <span className="hidden sm:inline">{t('profile.settings')}</span>
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="end" className="rounded-xl p-3">
-                  <div className="flex gap-2">
-                    {socialEntries.map(({ k, href, Icon }) => (
-                      <a key={k} href={href} target="_blank" rel="noopener noreferrer" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" aria-label={k}>
-                        <Icon className="h-4 w-4" />
-                      </a>
-                    ))}
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant={followStatus ? 'outline' : 'default'}
+                    className="min-h-[44px] rounded-full px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())}
+                    disabled={followMutation.isPending || unfollowMutation.isPending}
+                  >
+                    {followStatus ? t('profile.unsubscribe') : t('profile.subscribe')}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {profile.user.bio && (
+              <p className="mt-3 text-sm text-foreground/90 whitespace-pre-wrap break-words">{profile.user.bio}</p>
             )}
-            {isOwnProfile ? (
-                <Button size="sm" className="h-9 gap-2 px-3 md:px-4" onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })} title={t('profile.settings')}>
-                <Settings className="h-4 w-4 shrink-0" />
-                <span className="hidden md:inline">{t('profile.settings')}</span>
-              </Button>
-            ) : (
-              <Button size="sm" variant={followStatus ? 'outline' : 'default'} className="h-9 gap-2 px-4" onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())} disabled={followMutation.isPending || unfollowMutation.isPending}>
-                {followStatus ? <><UserMinus className="h-4 w-4" />{t('profile.unsubscribe')}</> : <><UserPlus className="h-4 w-4" />{t('profile.subscribe')}</>}
-              </Button>
-            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              {displayLocation && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {displayLocation}
+                </span>
+              )}
+              {displayWebsite && displayWebsiteHref !== '#' && (
+                <a
+                  href={displayWebsiteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-primary hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span className="truncate max-w-[180px] sm:max-w-[240px]">{displayWebsite}</span>
+                </a>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {t('profile.memberSince', { date: formatDate(profile.user.memberSince) })}
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-center gap-4 text-sm">
+              <span className="font-semibold text-foreground">
+                {profile.stats?.followers ?? 0}{' '}
+                <span className="font-normal text-muted-foreground">{t('profile.followersLabel')}</span>
+              </span>
+            </div>
           </div>
-          </div>
-        </motion.section>
         </section>
 
-        {/* Grid: main content (left) | sidebar (right) — как HomePage, на мобилке сайдбар первым */}
+        {/* Grid: main content (left) | sidebar (right) — clans + tabs слева, сайдбар справа */}
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
-          {/* Main content — слева, на мобилке order-2 (после сайдбара), группировка как HomePage */}
+          {/* Main content — слева, на мобилке order-2 (после сайдбара) */}
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
-            {profile.user.bio && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.1 }}
-                className={cn(SIDEBAR_CARD, 'p-4 sm:p-5')}
-              >
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-3 sm:line-clamp-none">
-                  {profile.user.bio}
-                </p>
-              </motion.div>
-            )}
+            {/* Clans — cards with logo/banner, 1 col mobile / 2 sm+ */}
+            <section className="space-y-4" aria-labelledby="profile-clans-heading">
+              <h2 id="profile-clans-heading" className="text-base font-semibold text-foreground">
+                {t('profile.clans')}
+              </h2>
+              {MOCK_PROFILE_CLANS.length > 0 ? (
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                  {MOCK_PROFILE_CLANS.map((clan) => (
+                    <li key={clan.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/explore?tab=clans&clan=${clan.id}`)}
+                        className={cn(
+                          CARD_BASE,
+                          'flex w-full flex-row overflow-hidden p-0 text-left min-h-[44px]',
+                          'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                        )}
+                      >
+                        <div className="relative h-20 w-20 shrink-0 bg-muted/50 sm:h-24 sm:w-24">
+                          {clan.banner ? (
+                            <img
+                              src={clan.banner}
+                              alt=""
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
+                          ) : null}
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            {clan.logo ? (
+                              <img
+                                src={clan.logo}
+                                alt=""
+                                className="h-10 w-10 rounded-[var(--radius-md)] object-cover ring-2 ring-background/80 sm:h-12 sm:w-12"
+                              />
+                            ) : (
+                              <Users className="h-8 w-8 text-muted-foreground/50 sm:h-10 sm:w-10" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-3 pr-3 pl-3 sm:py-4 sm:pl-4 sm:pr-4">
+                          <span className="font-semibold text-foreground">
+                            {clan.name}
+                            {clan.tag ? ` ${clan.tag}` : ''}
+                          </span>
+                          {clan.description && (
+                            <p className="line-clamp-2 text-xs text-muted-foreground">{clan.description}</p>
+                          )}
+                          <span className="text-xs text-muted-foreground">
+                            {clan.totalMembers} {t('profile.clanMembers')}
+                          </span>
+                        </div>
+                        <span className="flex shrink-0 items-center pr-3 text-muted-foreground sm:pr-4">
+                          <ChevronRight className="h-4 w-4" aria-hidden />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className={cn(EMPTY_STATE, 'py-10')}>
+                  <Users className="h-10 w-10 text-muted-foreground/40" aria-hidden />
+                  <p className="mt-2 text-sm text-muted-foreground">{t('profile.clansEmpty')}</p>
+                </div>
+              )}
+            </section>
 
-            {/* Pills + Tab content — сгруппированы */}
+            {/* Pills + Tab content */}
             <div className="space-y-4">
               <PillsGroup layoutId="profile-tabs-pill" align="start" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} />
               <div className="min-h-[240px]">
@@ -1144,7 +1240,6 @@ export default function ProfilePage() {
                       articles={profile.stats.publishedArticles}
                       likes={profile.stats.totalLikes}
                       comments={profile.stats.totalComments}
-                      followers={profile.stats.followers ?? 0}
                     />
                   </div>
                 </div>
@@ -1176,7 +1271,6 @@ export default function ProfilePage() {
                 articles={profile.stats.publishedArticles}
                 likes={profile.stats.totalLikes}
                 comments={profile.stats.totalComments}
-                followers={profile.stats.followers ?? 0}
               />
             </div>
           </aside>

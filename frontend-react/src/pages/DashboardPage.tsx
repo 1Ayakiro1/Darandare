@@ -825,7 +825,7 @@ function ProfileWidget({ size, user, level, createSafeClickHandler }: { size: Wi
     return (
       <Card className="h-full w-full flex flex-col cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate(`/profile/${user.uuid || user.id}`))}>
         <CardContent className="flex-1 flex items-center gap-3 sm:gap-4 p-3 sm:p-4 h-full">
-          <Avatar className="h-10 w-10 sm:h-12 sm:w-12 border-2 border-primary shrink-0">
+          <Avatar className="h-10 w-10 sm:h-12 sm:w-12 border-2 border-primary shrink-0 rounded-[var(--radius-md)]">
             <AvatarImage src={user.avatar} />
             <AvatarFallback className="text-xs sm:text-sm">{user.username?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
           </Avatar>
@@ -852,7 +852,7 @@ function ProfileWidget({ size, user, level, createSafeClickHandler }: { size: Wi
       </CardHeader>
       <CardContent className="flex-1 flex flex-col gap-3 sm:gap-4 p-3 sm:p-6 overflow-y-auto">
         <div className="flex items-center gap-3 sm:gap-4">
-          <Avatar className="h-12 w-12 sm:h-16 sm:w-16 border-2 border-primary shrink-0">
+          <Avatar className="h-12 w-12 sm:h-16 sm:w-16 border-2 border-primary shrink-0 rounded-[var(--radius-lg)]">
             <AvatarImage src={user.avatar} />
             <AvatarFallback className="text-sm sm:text-base">{user.username?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
           </Avatar>

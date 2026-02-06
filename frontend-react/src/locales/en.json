@@ -3757,6 +3757,11 @@
     "recentActivity": "Recent Activity",
     "creatorGoals": "Creator Goals",
     "pinnedCollections": "Pinned Collections",
+    "communities": "Communities",
+    "clans": "Clans",
+    "clansEmpty": "Join clans to see them here",
+    "clanMembers": "members",
+    "pinnedComingSoon": "Pinned articles coming soon",
     "linkCopiedDescription": "Profile link copied to clipboard",
     "copyError": "Failed to copy link",
     "shareTitle": "Check out {username}'s profile on Aetheris",
@@ -3766,7 +3771,9 @@
     "unsubscribe": "Unsubscribe",
     "subscribed": "Subscribed",
     "subscribedDescription": "You are now subscribed to this author",
-    "unsubscribeDescription": "Subscription removed"
+    "unsubscribeDescription": "Subscription removed",
+    "followError": "Failed to follow. Please try again.",
+    "unfollowError": "Failed to unfollow. Please try again."
   },
   "roles": {
     "owner": "Owner",

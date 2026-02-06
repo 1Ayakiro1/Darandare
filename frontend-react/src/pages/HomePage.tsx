@@ -740,7 +740,7 @@ export default function HomePage() {
                                   <img
                                     src={article.previewImage}
                                     alt={article.title}
-                                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover shrink-0"
+                                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-[var(--radius-md)] object-cover shrink-0"
                                   />
                                 )}
                                 <div className="flex-1 min-w-0 space-y-1">
@@ -1139,7 +1139,7 @@ export default function HomePage() {
                         <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
-                              <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+                              <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
                               <div className="flex-1 min-w-0 space-y-1">
                                 <Skeleton className="h-3 w-16" />
                                 <Skeleton className="h-2.5 w-10" />
@@ -1448,7 +1448,7 @@ export default function HomePage() {
                       <div className="space-y-2">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
-                            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+                            <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
                             <div className="flex-1 min-w-0 space-y-1">
                               <Skeleton className="h-3 w-16" />
                               <Skeleton className="h-2.5 w-10" />

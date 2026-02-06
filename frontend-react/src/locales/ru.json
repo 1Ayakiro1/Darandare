@@ -3738,6 +3738,11 @@
     "recentActivity": "Лента активности",
     "creatorGoals": "Цели создателя",
     "pinnedCollections": "Закрепленные коллекции",
+    "communities": "Сообщества",
+    "clans": "Кланы",
+    "clansEmpty": "Вступите в кланы, чтобы они отображались",
+    "clanMembers": "участников",
+    "pinnedComingSoon": "Закреплённые статьи скоро",
     "linkCopiedDescription": "Ссылка на профиль скопирована в буфер обмена",
     "copyError": "Не удалось скопировать ссылку",
     "shareTitle": "Посмотрите профиль {username} на Aetheris",
@@ -3747,7 +3752,9 @@
     "unsubscribe": "Отписаться",
     "subscribed": "Подписка оформлена",
     "subscribedDescription": "Вы подписались на этого автора",
-    "unsubscribeDescription": "Подписка отменена"
+    "unsubscribeDescription": "Подписка отменена",
+    "followError": "Не удалось подписаться. Попробуйте позже.",
+    "unfollowError": "Не удалось отписаться. Попробуйте позже."
   },
   "roles": {
     "owner": "Владелец",

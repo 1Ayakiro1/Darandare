@@ -77,7 +77,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
                 onClick={() => user && navigate(`/profile/${user.uuid || user.id}`)}
                 className="flex w-full items-center gap-3 rounded-xl border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user?.avatar ? (
                     <img
                       src={normalizeR2Url(user.avatar) || user.avatar}

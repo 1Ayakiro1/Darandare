@@ -121,7 +121,9 @@ export function AccountSheet() {
     <Sheet>
       <SheetTrigger asChild>
         <button
-          className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className={cn(
+            'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+          )}
           aria-label={t('accountSheet.openMenu')}
         >
           {user.avatar ? (
@@ -161,7 +163,7 @@ export function AccountSheet() {
                 onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
                 className="flex w-full items-center gap-3 rounded-xl border border-border/40 bg-muted/10 p-4 text-left transition-colors hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user.avatar ? (
                     <img
                       key={user.avatar}

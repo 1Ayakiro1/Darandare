@@ -46,6 +46,8 @@ export interface UserProfile {
     avatarUrl?: string | null
     coverImageUrl?: string | null
     role?: string
+    location?: string | null
+    website?: string | null
   }
   stats: ProfileStats
   highlights: ProfileHighlights
