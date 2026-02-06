@@ -110,6 +110,22 @@
     text-wrap: balance;
   }
 
+  /* Horizontal scroll fade — мягкий градиент для секций (HomePage, ProfilePage) */
+  .scroll-fade-right {
+    background: linear-gradient(to left, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 40%, hsl(var(--background) / 0.1) 70%, transparent 100%);
+  }
+  .scroll-fade-left {
+    background: linear-gradient(to right, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 40%, hsl(var(--background) / 0.1) 70%, transparent 100%);
+  }
+
+  /* Vertical scroll fade — все карточки, мягкий градиент */
+  .scroll-fade-vertical-top {
+    background: linear-gradient(to bottom, color-mix(in srgb, hsl(var(--muted)) 15%, hsl(var(--background))) 0%, color-mix(in srgb, hsl(var(--muted)) 15%, hsl(var(--background))) 15%, transparent 100%);
+  }
+  .scroll-fade-vertical-bottom {
+    background: linear-gradient(to top, color-mix(in srgb, hsl(var(--muted)) 15%, hsl(var(--background))) 0%, color-mix(in srgb, hsl(var(--muted)) 15%, hsl(var(--background))) 15%, transparent 100%);
+  }
+
   /* Hide scrollbar but allow scrolling */
   .scrollbar-hide {
     -ms-overflow-style: none;  /* IE and Edge */

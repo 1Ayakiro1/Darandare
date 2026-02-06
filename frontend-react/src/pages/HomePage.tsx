@@ -56,6 +56,13 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
+import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
+import {
+  USE_MOCK_SIDEBAR_DATA,
+  MOCK_TRENDING_ARTICLES,
+  MOCK_TOP_AUTHORS,
+  MOCK_COLLECTIONS,
+} from '@/data/mockSidebarData'
 
 /** Отображаемое имя автора: tag → nickname → username. */
 function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
@@ -308,7 +315,7 @@ export default function HomePage() {
     },
   })
 
-  const { data: collectionsData, error: collectionsError } = useQuery({
+  const { data: collectionsData, isLoading: loadingCollections, error: collectionsError } = useQuery({
     queryKey: ['collections-home', 3],
     queryFn: () => getCollections({ page: 1, pageSize: 3, sort: 'likes' }),
     staleTime: 5 * 60 * 1000,
@@ -403,7 +410,7 @@ export default function HomePage() {
   }, [articles, trendingArticles])
 
   /** Трендовые статьи уже отсортированы API (снимок или legacy). Для отображения берём slice(0, 4). */
-  const sortedTrending = trendingArticles ?? []
+  const sortedTrending = USE_MOCK_SIDEBAR_DATA ? MOCK_TRENDING_ARTICLES : (trendingArticles ?? [])
 
   /** Топ авторов: из снимка API; при пустом снимке — fallback по трендовым статьям. */
   const topAuthorsFallback = useMemo(() => {
@@ -421,7 +428,20 @@ export default function HomePage() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
   }, [trendingArticles])
-  const topAuthors = (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
+  const topAuthors = USE_MOCK_SIDEBAR_DATA
+    ? MOCK_TOP_AUTHORS
+    : (trendingAuthorsData?.length ?? 0) > 0
+      ? trendingAuthorsData
+      : topAuthorsFallback
+
+  /** Для мобильного сайдбара: мок или реальные данные. При моке — больше авторов для теста скролла. */
+  const sidebarTopAuthorsLimit = USE_MOCK_SIDEBAR_DATA ? 8 : 5
+  /** Мобильный Trending: 5 статей, вертикальный список. */
+  const mobileTrendingLimit = 5
+  const sidebarCollections = USE_MOCK_SIDEBAR_DATA ? { data: MOCK_COLLECTIONS } : collectionsData
+  const sidebarCollectionsLoading = USE_MOCK_SIDEBAR_DATA ? false : loadingCollections
+  const sidebarLoadingTrending = USE_MOCK_SIDEBAR_DATA ? false : loadingTrending
+  const sidebarLoadingTrendingAuthors = USE_MOCK_SIDEBAR_DATA ? false : loadingTrendingAuthors
 
   const rawTotalPages = Math.ceil(totalRecords / pageSize)
   const totalPages = Math.max(1, rawTotalPages || 1)
@@ -1036,12 +1056,12 @@ export default function HomePage() {
                 <div
                   ref={sidebarScrollRef}
                   onScroll={updateSidebarScrollFade}
-                  className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
+                  className="flex h-[13rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
                 >
                 {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                  <div className="p-4 flex flex-col flex-1 min-h-0">
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
                       <Button
                         variant="ghost"
@@ -1052,8 +1072,9 @@ export default function HomePage() {
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
-                    {loadingTrending ? (
-                      <div className="grid grid-cols-2 gap-2">
+                    <ScrollableWithVerticalFade>
+                    {sidebarLoadingTrending ? (
+                      <div className="space-y-2">
                         {Array.from({ length: 4 }).map((_, i) => (
                           <div key={i} className="rounded-[var(--radius-md)] p-2.5 space-y-1.5">
                             <Skeleton className="h-4 w-full" />
@@ -1065,31 +1086,13 @@ export default function HomePage() {
                           </div>
                         ))}
                       </div>
-                    ) : trendingArticles.length === 0 ? (
+                    ) : sortedTrending.length === 0 ? (
                       <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
                         <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                       </div>
-                    ) : sortedTrending.slice(0, 4).length > 2 ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        {sortedTrending.slice(0, 4).map((article) => (
-                          <button
-                            key={article.id}
-                            type="button"
-                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            onClick={() => navigate(`/article/${article.id}`)}
-                          >
-                            <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
-                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                              <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                              <span className="text-border shrink-0">•</span>
-                              <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
                     ) : (
                       <div className="space-y-1">
-                        {sortedTrending.slice(0, 4).map((article) => (
+                        {sortedTrending.slice(0, mobileTrendingLimit).map((article) => (
                           <button
                             key={article.id}
                             type="button"
@@ -1106,14 +1109,15 @@ export default function HomePage() {
                         ))}
                       </div>
                     )}
+                    </ScrollableWithVerticalFade>
                   </div>
                 </div>
 
                 {/* Топ авторов - Mobile */}
-                {(topAuthors.length > 0 || loadingTrending || loadingTrendingAuthors) && (
-                  <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
-                    <div className="p-4">
-                      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
+                  <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                    <div className="p-4 flex flex-col flex-1 min-h-0">
+                      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                         <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
                         <Button
                           variant="ghost"
@@ -1124,7 +1128,8 @@ export default function HomePage() {
                           <ChevronRight className="h-4 w-4" />
                         </Button>
                       </div>
-                      {loadingTrending || loadingTrendingAuthors ? (
+                      <ScrollableWithVerticalFade>
+                      {sidebarLoadingTrending || sidebarLoadingTrendingAuthors ? (
                         <div className="space-y-2">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
@@ -1140,7 +1145,7 @@ export default function HomePage() {
                         <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
                       ) : (
                         <ul className="space-y-1" role="list">
-                          {topAuthors.map(({ author, score }, idx) => {
+                          {topAuthors.slice(0, sidebarTopAuthorsLimit).map(({ author, score }, idx) => {
                             const id = author?.uuid ?? author?.id
                             const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
                             const bannerUrl = getAuthorBanner(author)
@@ -1180,12 +1185,13 @@ export default function HomePage() {
                           })}
                         </ul>
                       )}
+                      </ScrollableWithVerticalFade>
                     </div>
                   </div>
                 )}
 
                 {/* Коллекции — карточка в скролле (мобильная) */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
                   <div className="p-4 flex flex-col flex-1 min-h-0">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
@@ -1198,14 +1204,27 @@ export default function HomePage() {
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
-                    {!collectionsData?.data?.length ? (
-                      <div className="flex-1 flex flex-col min-h-0">
+                    <ScrollableWithVerticalFade>
+                    {sidebarCollectionsLoading ? (
+                      <div className="space-y-2">
+                        {[1, 2, 3].map((i) => (
+                          <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2">
+                            <Skeleton className="h-4 w-4 shrink-0" />
+                            <div className="flex-1 space-y-1">
+                              <Skeleton className="h-3 w-24" />
+                              <Skeleton className="h-2.5 w-12" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : !sidebarCollections?.data?.length ? (
+                      <div className="flex flex-col h-full min-h-0">
                         <div className="flex-1 flex items-center justify-center py-2 min-h-0">
                           <p className="text-xs text-muted-foreground text-center px-1 line-clamp-2">
                             {t('home.collectionsPanel.emptyHint')}
                           </p>
                         </div>
-                        <div className="mt-auto pt-3">
+                        <div className="mt-auto pt-3 shrink-0">
                           <Button
                             size="sm"
                             variant="default"
@@ -1219,7 +1238,7 @@ export default function HomePage() {
                       </div>
                     ) : (
                       <ul className="space-y-1" role="list">
-                        {collectionsData.data.slice(0, 3).map((c: Collection) => (
+                        {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
                           <li key={c.id}>
                             <button
                               type="button"
@@ -1237,12 +1256,13 @@ export default function HomePage() {
                         ))}
                       </ul>
                     )}
+                    </ScrollableWithVerticalFade>
                   </div>
                 </div>
 
                 {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col">
-                  <div className="p-4 flex flex-col">
+                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm flex flex-col min-h-0">
+                  <div className="p-4 flex flex-col flex-1 min-h-0 overflow-y-auto">
                     <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
                       <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
                     </div>
@@ -1270,20 +1290,22 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
-                {/* Подсказка справа: можно скроллить */}
-                {sidebarScrollFade.right && (
-                  <div
-                    className="absolute right-0 top-0 bottom-2 w-10 pointer-events-none bg-gradient-to-l from-background to-transparent"
-                    aria-hidden
-                  />
-                )}
-                {/* Подсказка слева: пролистали, есть контент слева */}
-                {sidebarScrollFade.left && (
-                  <div
-                    className="absolute left-0 top-0 bottom-2 w-10 pointer-events-none bg-gradient-to-r from-background to-transparent"
-                    aria-hidden
-                  />
-                )}
+                {/* Подсказка справа — z-20 выше вертикального fade в карточках */}
+                <div
+                  className={cn(
+                    'absolute right-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-right transition-opacity duration-300 z-20',
+                    sidebarScrollFade.right ? 'opacity-100' : 'opacity-0'
+                  )}
+                  aria-hidden
+                />
+                {/* Подсказка слева */}
+                <div
+                  className={cn(
+                    'absolute left-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-left transition-opacity duration-300 z-20',
+                    sidebarScrollFade.left ? 'opacity-100' : 'opacity-0'
+                  )}
+                  aria-hidden
+                />
               </div>
             </div>
 
@@ -1303,19 +1325,19 @@ export default function HomePage() {
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
-                  {loadingTrending ? (
+                  {sidebarLoadingTrending ? (
                     <div className="space-y-2">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <TrendingArticleSkeleton key={i} />
                       ))}
                     </div>
-                  ) : trendingArticles.length === 0 ? (
+                  ) : sortedTrending.length === 0 ? (
                     <div className="rounded-[var(--radius-md)] border border-dashed border-border/40 bg-muted/5 py-8 text-center">
                       <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      {sortedTrending.slice(0, 4).map((article) => (
+                      {sortedTrending.slice(0, 5).map((article) => (
                         <button
                           key={article.id}
                           type="button"
@@ -1341,7 +1363,7 @@ export default function HomePage() {
               </div>
 
               {/* Топ авторов — сайдбар */}
-              {(topAuthors.length > 0 || loadingTrending || loadingTrendingAuthors) && (
+              {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
                 <div className="rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden shadow-sm">
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
@@ -1355,7 +1377,7 @@ export default function HomePage() {
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
-                    {loadingTrending || loadingTrendingAuthors ? (
+                    {sidebarLoadingTrending || sidebarLoadingTrendingAuthors ? (
                       <div className="space-y-2">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
@@ -1430,7 +1452,7 @@ export default function HomePage() {
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
-                  {!collectionsData?.data?.length ? (
+                  {!sidebarCollections?.data?.length ? (
                     <div className="py-3">
                       <Button
                         size="sm"
@@ -1444,7 +1466,7 @@ export default function HomePage() {
                     </div>
                   ) : (
                     <ul className="space-y-1" role="list">
-                      {collectionsData.data.slice(0, 3).map((c: Collection) => (
+                      {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
                         <li key={c.id}>
                           <button
                             type="button"

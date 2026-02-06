@@ -3,7 +3,7 @@
  * Стиль: AuthPage, PricingPage, AchievementsPage, ForumLandingPage
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -51,6 +51,8 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { SplittingText } from '@/components/SplittingText'
 import { DotGrid } from '@/components/DotGrid'
+import { Skeleton } from '@/components/ui/skeleton'
+import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { shallow } from 'zustand/shallow'
 import { cn } from '@/lib/utils'
@@ -83,14 +85,13 @@ const EMPTY_STATE =
 
 function ProfileSkeleton() {
   return (
-    <div className="space-y-4 sm:space-y-5 animate-pulse">
-      {/* Cover block */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
-        <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-muted/50" />
-      </div>
-      {/* Profile info block — полноценная карточка */}
-      <div className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 md:gap-8">
+    <div className="space-y-6 sm:space-y-8 animate-pulse">
+      <section className="space-y-4">
+        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+          <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-muted/50" />
+        </div>
+        <div className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 lg:gap-8">
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="h-14 w-14 rounded-full bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
             <div className="flex flex-1 flex-col gap-2">
@@ -103,11 +104,35 @@ function ProfileSkeleton() {
             <div className="h-9 w-24 rounded-md bg-muted shrink-0" />
           </div>
         </div>
-      </div>
+        </div>
+      </section>
       <div className="relative flex gap-2 overflow-x-auto pb-1">
-        <div className="h-10 w-24 rounded-[var(--radius-md)] bg-muted shrink-0" />
-        <div className="h-10 w-28 rounded-[var(--radius-md)] bg-muted shrink-0" />
-        <div className="h-10 w-24 rounded-[var(--radius-md)] bg-muted shrink-0" />
+        <Skeleton className="h-10 w-24 rounded-[var(--radius-md)] shrink-0" />
+        <Skeleton className="h-10 w-28 rounded-[var(--radius-md)] shrink-0" />
+        <Skeleton className="h-10 w-24 rounded-[var(--radius-md)] shrink-0" />
+      </div>
+      {/* Мобильный сайдбар: горизонтальная прокрутка карточек — skeleton */}
+      <div className="lg:hidden overflow-hidden">
+        <div className="flex h-[12rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-muted/15 overflow-hidden flex flex-col"
+            >
+              <div className="p-4 flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                  <Skeleton className="h-4 w-20" />
+                </div>
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-2 w-3/4" />
+                  <Skeleton className="h-2 w-1/2" />
+                  <Skeleton className="h-2 w-2/3" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="space-y-4">
         <div className={cn(CARD_BASE, 'h-48')} />
@@ -123,21 +148,37 @@ function LevelCard({
   xpCurrent,
   xpRequired,
   streak,
+  fillHeight,
 }: {
   level: number
   xpProgress: number
   xpCurrent: number
   xpRequired: number
   streak: number
+  fillHeight?: boolean
 }) {
   const { t } = useTranslation()
   return (
-    <div className={SIDEBAR_CARD}>
-      <div className="p-4">
-        <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
+      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
+        <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
           <span className="text-sm font-semibold text-foreground">{t('profile.level', { level })}</span>
         </div>
-        <div className="space-y-2">
+        {fillHeight ? (
+          <ScrollableWithVerticalFade>
+            <div className="space-y-2">
+          <div className="flex justify-between text-xs">
+            <span className="text-muted-foreground">{t('profile.progress')}</span>
+            <span className="font-medium">{xpProgress}%</span>
+          </div>
+          <Progress value={xpProgress} className="h-1.5" />
+          <p className="text-[10px] text-muted-foreground">
+            {xpCurrent} / {xpRequired} {t('profile.xp')} · {t('profile.xpRemaining', { xp: Math.max(xpRequired - xpCurrent, 0) })}
+          </p>
+            </div>
+          </ScrollableWithVerticalFade>
+        ) : (
+          <div className="space-y-2">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">{t('profile.progress')}</span>
             <span className="font-medium">{xpProgress}%</span>
@@ -147,6 +188,7 @@ function LevelCard({
             {xpCurrent} / {xpRequired} {t('profile.xp')} · {t('profile.xpRemaining', { xp: Math.max(xpRequired - xpCurrent, 0) })}
           </p>
         </div>
+        )}
         {streak > 0 && (
           <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
             <Flame className="h-4 w-4 shrink-0 text-orange-500" />
@@ -161,18 +203,35 @@ function LevelCard({
   )
 }
 
-function AchievementsCard({ achievements }: { achievements: Array<{ id: string; title: string; unlocked: boolean }> }) {
+function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ id: string; title: string; unlocked: boolean }>; fillHeight?: boolean }) {
   const { t } = useTranslation()
   const unlocked = achievements.filter((a) => a.unlocked).slice(0, 3)
   if (unlocked.length === 0) return null
 
   return (
-    <div className={SIDEBAR_CARD}>
-      <div className="p-4">
-        <div className="mb-3 pb-2 border-b border-border/50">
+    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
+      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
           <span className="text-sm font-semibold text-foreground">{t('profile.achievements')}</span>
         </div>
-        <div className="space-y-1">
+        {fillHeight ? (
+          <ScrollableWithVerticalFade>
+            <div className="space-y-1">
+          {unlocked.map((a) => (
+            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <p className="text-xs font-medium line-clamp-1">{a.title}</p>
+            </div>
+          ))}
+          {achievements.filter((a) => a.unlocked).length > 3 && (
+            <p className="text-[10px] text-muted-foreground text-center pt-1">
+              {t('profile.moreAchievements', { count: achievements.filter((a) => a.unlocked).length - 3 })}
+            </p>
+          )}
+            </div>
+          </ScrollableWithVerticalFade>
+        ) : (
+          <div className="space-y-1">
           {unlocked.map((a) => (
             <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
               <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -185,6 +244,7 @@ function AchievementsCard({ achievements }: { achievements: Array<{ id: string; 
             </p>
           )}
         </div>
+        )}
       </div>
     </div>
   )
@@ -281,8 +341,10 @@ function BookmarksTab({
 
 function ActivityFeedCard({
   activities,
+  fillHeight,
 }: {
   activities: Array<{ id: string; title: string; timestamp: string; icon: string; xp?: number }>
+  fillHeight?: boolean
 }) {
   const { t, language } = useTranslation()
   if (activities.length === 0) return null
@@ -292,12 +354,36 @@ function ActivityFeedCard({
   }
 
   return (
-    <div className={SIDEBAR_CARD}>
-      <div className="p-4">
-        <div className="mb-3 pb-2 border-b border-border/50">
+    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
+      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
           <span className="text-sm font-semibold text-foreground">{t('profile.recentActivity')}</span>
         </div>
-        <div className="space-y-1">
+        {fillHeight ? (
+          <ScrollableWithVerticalFade>
+            <div className="space-y-1">
+          {activities.slice(0, 5).map((a) => {
+            const Icon = icons[a.icon] || Activity
+            return (
+              <div key={a.id} className="rounded-[var(--radius-md)] px-2 py-2 hover:bg-muted/50">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-xs font-medium">{a.title}</p>
+                  {a.xp != null && a.xp > 0 && (
+                    <span className="text-[10px] font-semibold text-primary">+{a.xp} XP</span>
+                  )}
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  {new Date(a.timestamp).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', {
+                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                  })}
+                </p>
+              </div>
+            )
+          })}
+            </div>
+          </ScrollableWithVerticalFade>
+        ) : (
+          <div className="space-y-1">
           {activities.slice(0, 5).map((a) => {
             const Icon = icons[a.icon] || Activity
             return (
@@ -317,6 +403,7 @@ function ActivityFeedCard({
             )
           })}
         </div>
+        )}
       </div>
     </div>
   )
@@ -328,7 +415,8 @@ function StatsCard({
   likes,
   comments,
   followers,
-}: { articles: number; likes: number; comments: number; followers: number }) {
+  fillHeight,
+}: { articles: number; likes: number; comments: number; followers: number; fillHeight?: boolean }) {
   const { t } = useTranslation()
   const items = [
     { icon: NotebookPen, value: articles, label: t('profile.articlesCount') },
@@ -337,20 +425,38 @@ function StatsCard({
     { icon: Users, value: followers, label: t('profile.followersLabel') },
   ]
   return (
-    <div className={SIDEBAR_CARD}>
-      <div className="p-4">
-        <div className="mb-3 pb-2 border-b border-border/50">
+    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
+      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
           <span className="text-sm font-semibold text-foreground">{t('profile.statsLabel')}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {fillHeight ? (
+          <ScrollableWithVerticalFade>
+            <div className="space-y-1">
           {items.map(({ icon: Icon, value, label }) => (
-            <span key={label} className="inline-flex items-center gap-1.5">
-              <Icon className="h-3.5 w-3.5 shrink-0 opacity-70" />
-              <span className="font-medium text-foreground">{value}</span>
-              <span>{label}</span>
-            </span>
+            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+              <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
+              <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
+                <span className="text-xs text-muted-foreground truncate">{label}</span>
+                <span className="text-xs font-semibold text-foreground shrink-0">{value}</span>
+              </div>
+            </div>
+          ))}
+            </div>
+          </ScrollableWithVerticalFade>
+        ) : (
+          <div className="space-y-1">
+          {items.map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-muted/50">
+              <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
+              <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
+                <span className="text-xs text-muted-foreground truncate">{label}</span>
+                <span className="text-xs font-semibold text-foreground shrink-0">{value}</span>
+              </div>
+            </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   )
@@ -384,6 +490,29 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'articles' | 'comments' | 'bookmarks'>('articles')
   const [avatarError, setAvatarError] = useState(false)
   const [coverError, setCoverError] = useState(false)
+
+  const sidebarScrollRef = useRef<HTMLDivElement>(null)
+  const [sidebarScrollFade, setSidebarScrollFade] = useState({ left: false, right: true })
+
+  const updateSidebarScrollFade = useCallback(() => {
+    const el = sidebarScrollRef.current
+    if (!el) return
+    const { scrollLeft, scrollWidth, clientWidth } = el
+    const threshold = 8
+    setSidebarScrollFade({
+      left: scrollLeft > threshold,
+      right: scrollLeft + clientWidth < scrollWidth - threshold,
+    })
+  }, [])
+
+  useEffect(() => {
+    const el = sidebarScrollRef.current
+    if (!el) return
+    updateSidebarScrollFade()
+    const ro = new ResizeObserver(updateSidebarScrollFade)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [updateSidebarScrollFade])
 
   const routeProfileId = id || undefined
   const profileId = routeProfileId || currentUser?.uuid
@@ -767,15 +896,16 @@ export default function ProfilePage() {
         </div>
       </HeaderShell>
 
-      <main id="main" className="container flex flex-col gap-6 sm:gap-8 lg:gap-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        {/* Block 1 — Cover (отдельный блок) */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }}
-          className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5"
-        >
-          {coverSrc ? (
+      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        {/* Hero-группа: cover + profile (визуально сгруппированы, как на HomePage) */}
+        <section className="space-y-4">
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }}
+            className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted/5"
+          >
+            {coverSrc ? (
             <div className="relative aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full">
               <img src={coverSrc} alt="" className="h-full w-full object-cover" onError={() => setCoverError(true)} />
             </div>
@@ -793,7 +923,7 @@ export default function ProfilePage() {
           transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.4, 0.25, 1] }}
           className="rounded-2xl border border-border/60 bg-muted/5 p-4 sm:p-5 md:p-6"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:gap-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6 lg:gap-8">
           {/* Identity: avatar + name + meta */}
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="relative shrink-0">
@@ -848,8 +978,8 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Actions: не переносятся рано; Settings — иконка на узких экранах (экономит место) */}
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-hide sm:shrink-0 sm:flex-wrap sm:overflow-visible">
+          {/* Actions: md+ — в ряд; до md — под identity; Settings иконка до md */}
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-hide md:shrink-0 md:flex-wrap md:overflow-visible">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={t('profile.additionalActions')}>
@@ -895,9 +1025,9 @@ export default function ProfilePage() {
               </DropdownMenu>
             )}
             {isOwnProfile ? (
-              <Button size="sm" className="h-9 gap-2 px-3 sm:px-4" onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })} title={t('profile.settings')}>
+                <Button size="sm" className="h-9 gap-2 px-3 md:px-4" onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })} title={t('profile.settings')}>
                 <Settings className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{t('profile.settings')}</span>
+                <span className="hidden md:inline">{t('profile.settings')}</span>
               </Button>
             ) : (
               <Button size="sm" variant={followStatus ? 'outline' : 'default'} className="h-9 gap-2 px-4" onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())} disabled={followMutation.isPending || unfollowMutation.isPending}>
@@ -907,12 +1037,12 @@ export default function ProfilePage() {
           </div>
           </div>
         </motion.section>
+        </section>
 
         {/* Grid: main content (left) | sidebar (right) — как HomePage, на мобилке сайдбар первым */}
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
-          {/* Main content — слева, на мобилке order-2 (после сайдбара) */}
+          {/* Main content — слева, на мобилке order-2 (после сайдбара), группировка как HomePage */}
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
-            {/* Bio */}
             {profile.user.bio && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -926,11 +1056,10 @@ export default function ProfilePage() {
               </motion.div>
             )}
 
-            {/* Pills */}
-            <PillsGroup layoutId="profile-tabs-pill" align="center" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} />
-
-            {/* Tab content */}
-            <div className="min-h-[240px]">
+            {/* Pills + Tab content — сгруппированы */}
+            <div className="space-y-4">
+              <PillsGroup layoutId="profile-tabs-pill" align="start" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} />
+              <div className="min-h-[240px]">
               <AnimatePresence mode="wait">
                 {activeTab === 'articles' && (
                   <motion.div
@@ -993,36 +1122,60 @@ export default function ProfilePage() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </div>
             </div>
 
           </div>
 
           {/* Sidebar — на мобилке order-1 (первым) с горизонтальной прокруткой, на десктопе справа */}
           <aside className="order-1 lg:order-2 min-w-0 max-w-full">
-            {/* Мобильная версия: горизонтальная прокрутка как на HomePage */}
+            {/* Мобильная версия: фиксированная высота = LevelCard, все карточки 100% */}
             <div className="lg:hidden overflow-hidden">
-              <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch">
-                <div className="snap-start shrink-0 w-[280px]">
-                  <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
-                </div>
-                {achievements.filter((a) => a.unlocked).length > 0 && (
-                  <div className="snap-start shrink-0 w-[280px]">
-                    <AchievementsCard achievements={achievements} />
+              <div className="relative">
+                <div
+                  ref={sidebarScrollRef}
+                  onScroll={updateSidebarScrollFade}
+                  className="flex h-[12rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide"
+                >
+                  <div className="snap-start shrink-0 w-[280px] h-full">
+                    <LevelCard fillHeight level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
                   </div>
-                )}
-                {isOwnProfile && activityFeed.length > 0 && (
-                  <div className="snap-start shrink-0 w-[280px]">
-                    <ActivityFeedCard activities={activityFeed} />
+                  {achievements.filter((a) => a.unlocked).length > 0 && (
+                    <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
+                      <AchievementsCard fillHeight achievements={achievements} />
+                    </div>
+                  )}
+                  {isOwnProfile && activityFeed.length > 0 && (
+                    <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
+                      <ActivityFeedCard fillHeight activities={activityFeed} />
+                    </div>
+                  )}
+                  <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
+                    <StatsCard
+                      fillHeight
+                      articles={profile.stats.publishedArticles}
+                      likes={profile.stats.totalLikes}
+                      comments={profile.stats.totalComments}
+                      followers={profile.stats.followers ?? 0}
+                    />
                   </div>
-                )}
-                <div className="snap-start shrink-0 w-[280px]">
-                  <StatsCard
-                    articles={profile.stats.publishedArticles}
-                    likes={profile.stats.totalLikes}
-                    comments={profile.stats.totalComments}
-                    followers={profile.stats.followers ?? 0}
-                  />
                 </div>
+                {/* Подсказка справа — z-20 выше вертикального fade в карточках */}
+                <div
+                  className={cn(
+                    'absolute right-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-right transition-opacity duration-300 z-20',
+                    sidebarScrollFade.right ? 'opacity-100' : 'opacity-0'
+                  )}
+                  aria-hidden
+                />
+                {/* Подсказка слева */}
+                <div
+                  className={cn(
+                    'absolute left-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-left transition-opacity duration-300 z-20',
+                    sidebarScrollFade.left ? 'opacity-100' : 'opacity-0'
+                  )}
+                  aria-hidden
+                />
               </div>
             </div>
 
