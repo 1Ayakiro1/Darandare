@@ -64,6 +64,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/use-toast'
 import { RateLimitError } from '@/lib/errors'
+import { sanitizeHtml } from '@/lib/sanitize'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
@@ -2960,8 +2961,8 @@ export default function ArticlePage() {
             {typeof article.content === 'string' ? (
               <div
                 className="text-foreground leading-relaxed break-words"
-              dangerouslySetInnerHTML={{ __html: article.content }}
-            />
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
+              />
             ) : (
               <div className="text-foreground leading-relaxed break-words">
                 <p className="text-muted-foreground text-sm">

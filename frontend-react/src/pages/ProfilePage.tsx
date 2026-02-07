@@ -511,8 +511,8 @@ export default function ProfilePage() {
     enabled: !!profileId,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
-    staleTime: 0,
-    gcTime: 0,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   })
 
   useDocumentTitle(profile?.user?.nickname || profile?.user?.username || t('accountSheet.profile'))

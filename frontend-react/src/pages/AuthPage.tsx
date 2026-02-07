@@ -84,7 +84,12 @@ export default function AuthPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [panelGifError, setPanelGifError] = useState(false)
   const [welcomeIndex] = useState(pickWelcomeIndex)
-  const redirectTarget = useMemo(() => searchParams.get('redirect') || '/forum', [searchParams])
+  // Validate redirect: must start with / and not contain // (open redirect protection)
+  const redirectTarget = useMemo(() => {
+    const raw = searchParams.get('redirect') || '/forum'
+    if (typeof raw !== 'string' || !raw.startsWith('/') || raw.includes('//')) return '/forum'
+    return raw
+  }, [searchParams])
 
   useEffect(() => {
     const err = searchParams.get('error')
@@ -129,7 +134,7 @@ export default function AuthPage() {
     setLoadingProvider(provider)
     setErrorMessage(null)
     try {
-      sessionStorage.setItem('auth_redirect', redirectTarget)
+      sessionStorage.setItem('auth_redirect', redirectTarget) // redirectTarget already validated above
       const result = await signInWithOAuth(provider)
       if (!result.success) {
         setErrorMessage(result.message || t('auth.signInError'))

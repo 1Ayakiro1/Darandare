@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
+import { sanitizeHtml } from '@/lib/sanitize'
 import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings, RotateCcw, X } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
@@ -4301,7 +4302,7 @@ export default function CreateArticlePage() {
                         ) : (
                           // Fallback на HTML
                           <div className="prose prose-neutral dark:prose-invert max-w-none">
-                          <div dangerouslySetInnerHTML={{ __html: content }} />
+                          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} />
                           </div>
                         )}
                         </div>

@@ -6,22 +6,23 @@ import { Toaster } from '@/components/ui/toaster'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
 import { Skeleton } from '@/components/ui/skeleton'
-import HomePage from '@/pages/HomePage'
-import ArticlePage from '@/pages/ArticlePage'
-import ProfilePage from '@/pages/ProfilePage'
-import AuthPage from '@/pages/AuthPage'
-import ReadingListPage from '@/pages/ReadingListPage'
 import InDevelopmentPage from '@/pages/InDevelopmentPage'
-import NotificationsPage from '@/pages/NotificationsPage'
-import DraftsPage from '@/pages/DraftsPage'
 import AuthCallbackPage from '@/pages/AuthCallbackPage'
-import TrendingPage from '@/pages/TrendingPage'
-import ForumLandingPage from '@/pages/ForumLandingPage'
-import PricingPage from '@/pages/PricingPage'
-import CollectionsPage from '@/pages/CollectionsPage'
-import CreateCollectionPage from '@/pages/CreateCollectionPage'
-import CollectionDetailPage from '@/pages/CollectionDetailPage'
-import CollectionJoinPage from '@/pages/CollectionJoinPage'
+
+const HomePage = lazy(() => import('@/pages/HomePage'))
+const ArticlePage = lazy(() => import('@/pages/ArticlePage'))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
+const AuthPage = lazy(() => import('@/pages/AuthPage'))
+const ReadingListPage = lazy(() => import('@/pages/ReadingListPage'))
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'))
+const DraftsPage = lazy(() => import('@/pages/DraftsPage'))
+const TrendingPage = lazy(() => import('@/pages/TrendingPage'))
+const ForumLandingPage = lazy(() => import('@/pages/ForumLandingPage'))
+const PricingPage = lazy(() => import('@/pages/PricingPage'))
+const CollectionsPage = lazy(() => import('@/pages/CollectionsPage'))
+const CreateCollectionPage = lazy(() => import('@/pages/CreateCollectionPage'))
+const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
+const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
 
 const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
 const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
@@ -46,6 +47,8 @@ import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -149,7 +152,8 @@ function App() {
                 </div>
               }
             >
-              <Routes>
+              <ErrorBoundary>
+                <Routes>
                 <Route path="/" element={<ForumLandingPage />} />
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/forum" element={<HomePage />} />
@@ -167,29 +171,30 @@ function App() {
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/create" element={<CreateArticlePage />} />
-                <Route path="/edit/:id" element={<EditArticlePage />} />
-                <Route path="/settings/*" element={<SettingsPage />} />
-                <Route path="/reading-list" element={<ReadingListPage />} />
+                <Route path="/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
+                <Route path="/edit/:id" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
+                <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />
                 <Route path="/collections" element={<CollectionsPage />} />
-                <Route path="/collections/create" element={<CreateCollectionPage />} />
+                <Route path="/collections/create" element={<ProtectedRoute><CreateCollectionPage /></ProtectedRoute>} />
                 <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
                 <Route path="/collections/:id" element={<CollectionDetailPage />} />
                 <Route path="/help" element={<InDevelopmentPage />} />
-                <Route path="/drafts" element={<DraftsPage />} />
-                <Route path="/notifications" element={<NotificationsPage />} />
-                <Route path="/achievements" element={<AchievementsPage />} />
+                <Route path="/drafts" element={<ProtectedRoute><DraftsPage /></ProtectedRoute>} />
+                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+                <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
                 <Route path="/friends" element={<InDevelopmentPage />} />
                 <Route path="/friends/*" element={<InDevelopmentPage />} />
                 <Route path="/feedback" element={<FeedbackPage />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
                 <Route path="/legal/terms" element={<TermsOfServicePage />} />
                 <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/news" element={<NewsPage />} />
                 <Route path="/changes" element={<ChangesPage />} />
                 <Route path="/rules" element={<RulesPage />} />
                 <Route path="/faq" element={<FAQPage />} />
-              </Routes>
+                </Routes>
+              </ErrorBoundary>
             </Suspense>
           </main>
           <DraftRecoveryProvider />

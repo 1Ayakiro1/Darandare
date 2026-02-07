@@ -10,13 +10,13 @@ export const logger = {
       console.log(...args)
     }
   },
-  error: (...args: any[]) => {
-    // Ошибки всегда логируем
-    console.error(...args)
+  error: (...args: unknown[]) => {
+    if (import.meta.env.DEV) console.error(...args)
+    // TODO: in PROD send to monitoring (e.g. Sentry)
   },
-  warn: (...args: any[]) => {
-    // Предупреждения всегда логируем
-    console.warn(...args)
+  warn: (...args: unknown[]) => {
+    if (import.meta.env.DEV) console.warn(...args)
+    // TODO: in PROD send to monitoring if needed
   },
   info: (...args: any[]) => {
     if (isDev) {
