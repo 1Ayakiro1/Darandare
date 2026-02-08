@@ -207,7 +207,7 @@ export const ArticleCard = memo(function ArticleCard({
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="rounded-full text-[10px] sm:text-xs px-2.5 py-0.5 font-medium bg-muted/40 text-muted-foreground cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/10 hover:text-primary hover:scale-105"
+                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
                   style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -218,10 +218,7 @@ export const ArticleCard = memo(function ArticleCard({
                 </Badge>
               ))}
               {article.tags.length > 4 && (
-                <Badge
-                  variant="secondary"
-                  className="rounded-full text-[10px] sm:text-xs px-2.5 py-0.5 font-medium bg-muted/40 text-muted-foreground border-transparent"
-                >
+                <Badge variant="outline" className="rounded-md text-xs font-normal">
                   +{article.tags.length - 4}
                 </Badge>
               )}
@@ -238,7 +235,7 @@ export const ArticleCard = memo(function ArticleCard({
             </div>
           </div>
           {article.difficulty && (
-            <Badge variant="secondary" className="rounded-full bg-muted/40 text-muted-foreground text-[10px] sm:text-xs px-2.5 py-0.5 font-medium capitalize border-none">
+            <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
               {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
             </Badge>
           )}

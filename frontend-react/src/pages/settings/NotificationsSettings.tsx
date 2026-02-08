@@ -169,7 +169,7 @@ export function NotificationsSettings() {
               onChange: handleToggle('securityAlerts'),
             }}
           >
-            <Badge variant="outline" className="text-[10px] border-primary/30 text-primary bg-primary/5">
+            <Badge variant="destructive" className="text-[10px]">
               {t('settings.privacy.recommended')}
             </Badge>
           </SettingsRow>

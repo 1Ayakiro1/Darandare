@@ -88,7 +88,7 @@ export function loadPreferences(): StoredPreferences {
       const isAccentValid = validateAccent(accent)
       const secondaryAccent = validateAccent(parsed.secondaryAccent) ? parsed.secondaryAccent : undefined
       const tertiaryAccent = validateAccent(parsed.tertiaryAccent) ? parsed.tertiaryAccent : undefined
-
+      
       return {
         theme: parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : DEFAULT_PREFERENCES.theme,
         accent: isAccentValid ? (accent as AccentColor) : DEFAULT_PREFERENCES.accent,
@@ -107,31 +107,31 @@ export function loadPreferences(): StoredPreferences {
         motion: (parsed.motion as MotionPreference) ?? DEFAULT_PREFERENCES.motion,
         presets: Array.isArray(parsed.presets)
           ? (parsed.presets as AppearancePreset[]).map((preset) => {
-            const settings = preset.settings ?? ({} as Partial<AppearancePresetSettings>)
-            const presetAccent = settings.accent
-            const presetAccentValid = validateAccent(presetAccent)
-            return {
-              ...preset,
-              settings: {
-                theme:
-                  settings.theme === 'light' || settings.theme === 'dark' || settings.theme === 'system'
-                    ? settings.theme
-                    : DEFAULT_PREFERENCES.theme,
-                accent: presetAccentValid ? (presetAccent as AccentColor) : DEFAULT_PREFERENCES.accent,
-                surface:
-                  typeof settings.surface === 'string' && SURFACE_STYLE_VALUES.includes(settings.surface as SurfaceStyle)
-                    ? (settings.surface as SurfaceStyle)
-                    : DEFAULT_PREFERENCES.surface,
-                customAccent: normalizeCustomAccent(settings.customAccent),
-                radius: clampRadius(settings.radius ?? DEFAULT_PREFERENCES.radius),
-                typography: (settings.typography as TypographyScale) ?? DEFAULT_PREFERENCES.typography,
-                contrast: (settings.contrast as ContrastMode) ?? DEFAULT_PREFERENCES.contrast,
-                density: typeof settings.density === 'number' ? settings.density : DEFAULT_PREFERENCES.density,
-                depth: (settings.depth as DepthStyle) ?? DEFAULT_PREFERENCES.depth,
-                motion: (settings.motion as MotionPreference) ?? DEFAULT_PREFERENCES.motion,
-              },
-            }
-          })
+              const settings = preset.settings ?? ({} as Partial<AppearancePresetSettings>)
+              const presetAccent = settings.accent
+              const presetAccentValid = validateAccent(presetAccent)
+              return {
+                ...preset,
+                settings: {
+                  theme:
+                    settings.theme === 'light' || settings.theme === 'dark' || settings.theme === 'system'
+                      ? settings.theme
+                      : DEFAULT_PREFERENCES.theme,
+                  accent: presetAccentValid ? (presetAccent as AccentColor) : DEFAULT_PREFERENCES.accent,
+                  surface:
+                    typeof settings.surface === 'string' && SURFACE_STYLE_VALUES.includes(settings.surface as SurfaceStyle)
+                      ? (settings.surface as SurfaceStyle)
+                      : DEFAULT_PREFERENCES.surface,
+                  customAccent: normalizeCustomAccent(settings.customAccent),
+                  radius: clampRadius(settings.radius ?? DEFAULT_PREFERENCES.radius),
+                  typography: (settings.typography as TypographyScale) ?? DEFAULT_PREFERENCES.typography,
+                  contrast: (settings.contrast as ContrastMode) ?? DEFAULT_PREFERENCES.contrast,
+                  density: typeof settings.density === 'number' ? settings.density : DEFAULT_PREFERENCES.density,
+                  depth: (settings.depth as DepthStyle) ?? DEFAULT_PREFERENCES.depth,
+                  motion: (settings.motion as MotionPreference) ?? DEFAULT_PREFERENCES.motion,
+                },
+              }
+            })
           : DEFAULT_PREFERENCES.presets,
         activeThemeId: typeof parsed.activeThemeId === 'string' ? parsed.activeThemeId : undefined,
       }
@@ -362,7 +362,7 @@ function applyBoldContrast(
 
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
-
+  
   // Use requestAnimationFrame to batch DOM updates and prevent blocking
   requestAnimationFrame(() => {
     applyThemePreferencesSync(state)
@@ -376,7 +376,7 @@ function applyThemePreferencesSync(state: ThemeState) {
     logger.error('❌ Invalid resolvedTheme:', actualResolved, 'Falling back to light')
     actualResolved = 'light'
   }
-
+  
   root.classList.toggle('dark', actualResolved === 'dark')
   root.dataset.theme = state.theme
   root.dataset.surface = state.surface
@@ -384,7 +384,7 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.dataset.depth = state.depth
   root.dataset.motion = state.motion
   root.dataset.typography = state.typography
-
+  
   logger.debug('🎨 Setting dataset attributes:', {
     theme: state.theme,
     surface: state.surface,
@@ -406,7 +406,7 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.style.setProperty('--ring', accentValues.ring)
   root.style.setProperty('--accent', accentValues.accent)
   root.style.setProperty('--accent-foreground', accentValues.accentForeground)
-
+  
   if (state.secondaryAccent) {
     const secondaryAccentValues =
       state.secondaryAccent === 'custom'
@@ -424,7 +424,7 @@ function applyThemePreferencesSync(state: ThemeState) {
     root.style.removeProperty('--accent-secondary-foreground')
     root.style.removeProperty('--ring-secondary')
   }
-
+  
   if (state.tertiaryAccent) {
     const tertiaryAccentValues =
       state.tertiaryAccent === 'custom'
@@ -442,7 +442,7 @@ function applyThemePreferencesSync(state: ThemeState) {
     root.style.removeProperty('--accent-tertiary-foreground')
     root.style.removeProperty('--ring-tertiary')
   }
-
+  
   root.style.setProperty('--radius', `${state.radius}rem`)
 
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
@@ -471,7 +471,7 @@ function applyThemePreferencesSync(state: ThemeState) {
     logger.warn('⚠️ Falling back to "' + fallbackMode + '" for surface "' + state.surface + '"')
     actualResolved = fallbackMode as ResolvedTheme
   }
-
+  
   let surfaceValues = surfacePreset.values[actualResolved]
   if (state.contrast === 'bold') {
     surfaceValues = applyBoldContrast(surfaceValues, actualResolved)
@@ -481,13 +481,8 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.style.setProperty('--background', surfaceValues.background)
   if (typeof window !== 'undefined') {
     window.localStorage.setItem('aetheris:preloader-bg', surfaceValues.background)
-    window.localStorage.setItem('aetheris:preloader-primary', accentValues.primary)
   }
-  const foregroundColor = enhanceForeground(surfaceValues.foreground, isLight)
-  root.style.setProperty('--foreground', foregroundColor)
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem('aetheris:preloader-color', foregroundColor)
-  }
+  root.style.setProperty('--foreground', enhanceForeground(surfaceValues.foreground, isLight))
   // Оживляем карточки и панели — светлые, с цветом
   const cardMuted = muteSurfaceForContrast(surfaceValues.card, isLight)
   root.style.setProperty('--card', cardMuted)
