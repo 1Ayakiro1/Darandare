@@ -31,6 +31,8 @@
           }
           var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
           r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%'));
+          var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
+          if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
           r.setAttribute('data-theme', resolved);
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#f2f2f2');
@@ -91,6 +93,15 @@
         flex-shrink: 0 !important;
         display: block !important;
         margin: 0 !important;
+        background-color: hsl(var(--primary, 222.2 47.4% 11.2%)) !important;
+        -webkit-mask-image: url(/aetheris_logo.svg);
+        mask-image: url(/aetheris_logo.svg);
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
         animation: preloader-pulse 2s ease-in-out infinite !important;
       }
       #app-preloader .preloader-text,
@@ -108,7 +119,7 @@
   </head>
   <body>
     <div id="app-preloader" aria-hidden="false" aria-label="Loading">
-      <img class="preloader-logo" src="/aetheris_logo.svg" alt="" width="100" height="100" />
+      <div class="preloader-logo"></div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
