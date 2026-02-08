@@ -167,7 +167,7 @@ export function SessionsSettings() {
           </p>
         </div>
         <Button
-          variant="destructive"
+          variant="secondary"
           size="sm"
           className="gap-2 shrink-0"
           onClick={handleSignOutOthers}

@@ -1,128 +1,160 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="preload" href="/aetheris_logo.svg" as="image" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f2f2f2" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Aetheris" />
-    <title>Aetheris</title>
-    <script>
-      (function(){
-        try {
-          var r = document.documentElement;
-          var raw = localStorage.getItem('aetheris:appearance');
-          var resolved = 'light';
-          if (raw) {
-            var pref = JSON.parse(raw);
-            var theme = pref.theme;
-            resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-            if (resolved === 'dark') {
-              r.style.setProperty('--background', '0 0% 8%');
-              r.style.setProperty('--foreground', '0 0% 96%');
-              r.style.setProperty('--card', '0 0% 10%');
-              r.style.setProperty('--muted', '0 0% 14%');
-              r.style.setProperty('--border', '0 0% 22%');
-            }
-          }
-          var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
-          r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%'));
-          var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
-          if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
-          r.setAttribute('data-theme', resolved);
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#f2f2f2');
-        } catch (_) {}
-      })();
-    </script>
-    <style>
-      html:has(#app-preloader:not([data-hidden])) {
-        overflow: hidden;
-      }
-      /* Preflight-equivalent: предотвращает сдвиг при загрузке Tailwind */
-      #app-preloader, #app-preloader * {
-        box-sizing: border-box !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      #app-preloader {
-        position: fixed !important;
-        inset: 0 !important;
-        z-index: 99999 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 0 !important; /* Reset main gap, control via margins/internal gaps */
-        background: hsl(var(--preloader-bg, 0 0% 93%)) !important;
-        transition: opacity 0.35s ease-out, visibility 0.35s ease-out !important;
-        contain: layout style paint !important;
-      }
-      #app-preloader[data-hidden] {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-      }
-      #app-preloader .preloader-brand {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: 0.75rem !important;
-        margin-bottom: 1.5rem !important;
-      }
-      #app-preloader .preloader-logo {
-        width: 80px !important;
-        height: 80px !important;
-        max-width: 80px !important;
-        min-width: 80px !important;
-        min-height: 80px !important;
-        flex-shrink: 0 !important;
-        display: block !important;
-        margin: 0 !important;
-      }
-      #app-preloader .preloader-logo {
-        width: 100px !important;
-        height: 100px !important;
-        max-width: 100px !important;
-        min-width: 100px !important;
-        min-height: 100px !important;
-        flex-shrink: 0 !important;
-        display: block !important;
-        margin: 0 !important;
-        background-color: hsl(var(--primary, 222.2 47.4% 11.2%)) !important;
-        -webkit-mask-image: url(/aetheris_logo.svg);
-        mask-image: url(/aetheris_logo.svg);
-        -webkit-mask-size: contain;
-        mask-size: contain;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-        -webkit-mask-position: center;
-        mask-position: center;
-        animation: preloader-pulse 2s ease-in-out infinite !important;
-      }
-      #app-preloader .preloader-text,
-      #app-preloader .preloader-spinner {
-        display: none !important;
-      }
-      @keyframes preloader-pulse {
-        0%, 100% { opacity: 0.6; transform: scale(0.95); }
-        50% { opacity: 1; transform: scale(1.05); }
-      }
-      @keyframes preloader-spin {
-        to { transform: rotate(360deg); }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="app-preloader" aria-hidden="false" aria-label="Loading">
-      <div class="preloader-logo"></div>
-    </div>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
 
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preload" href="/aetheris_logo.svg" as="image" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f2f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Aetheris" />
+  <title>Aetheris</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var raw = localStorage.getItem('aetheris:appearance');
+        var resolved = 'light';
+        if (raw) {
+          var pref = JSON.parse(raw);
+          var theme = pref.theme;
+          resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+          if (resolved === 'dark') {
+            r.style.setProperty('--background', '0 0% 8%');
+            r.style.setProperty('--foreground', '0 0% 96%');
+            r.style.setProperty('--card', '0 0% 10%');
+            r.style.setProperty('--muted', '0 0% 14%');
+            r.style.setProperty('--border', '0 0% 22%');
+          }
+        }
+        var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
+        r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%'));
+        var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
+        if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
+        var preloaderColor = localStorage.getItem('aetheris:preloader-color');
+        r.style.setProperty('--preloader-color', preloaderColor || (resolved === 'dark' ? '0 0% 98%' : '222.2 84% 4.9%'));
+        r.setAttribute('data-theme', resolved);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#f2f2f2');
+      } catch (_) { }
+    })();
+  </script>
+  <style>
+    html:has(#app-preloader:not([data-hidden])) {
+      overflow: hidden;
+    }
+
+    /* Preflight-equivalent: предотвращает сдвиг при загрузке Tailwind */
+    #app-preloader,
+    #app-preloader * {
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #app-preloader {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0 !important;
+      /* Reset main gap, control via margins/internal gaps */
+      background: hsl(var(--preloader-bg, 0 0% 93%)) !important;
+      transition: opacity 0.35s ease-out, visibility 0.35s ease-out !important;
+      contain: layout style paint !important;
+    }
+
+    #app-preloader[data-hidden] {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    #app-preloader .preloader-brand {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 0.75rem !important;
+      margin-bottom: 1.5rem !important;
+    }
+
+    #app-preloader .preloader-logo {
+      width: 80px !important;
+      height: 80px !important;
+      max-width: 80px !important;
+      min-width: 80px !important;
+      min-height: 80px !important;
+      flex-shrink: 0 !important;
+      display: block !important;
+      margin: 0 !important;
+    }
+
+    #app-preloader .preloader-logo {
+      width: 100px !important;
+      height: 100px !important;
+      max-width: 100px !important;
+      min-width: 100px !important;
+      min-height: 100px !important;
+      flex-shrink: 0 !important;
+      display: block !important;
+      margin: 0 !important;
+      margin: 0 !important;
+      margin: 0 !important;
+      background-color: hsl(var(--preloader-color)) !important;
+      -webkit-mask-image: url(/aetheris_logo.svg);
+      mask-image: url(/aetheris_logo.svg);
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      animation: preloader-enter 0.5s ease-out forwards !important;
+    }
+
+    #app-preloader .preloader-text,
+    #app-preloader .preloader-spinner {
+      display: none !important;
+    }
+
+    @keyframes preloader-enter {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes preloader-enter {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-preloader" aria-hidden="false" aria-label="Loading">
+    <div class="preloader-logo"></div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

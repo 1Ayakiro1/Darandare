@@ -37,22 +37,18 @@ import {
   Link2,
   Eye,
   ZoomIn,
-  Settings,
-  Maximize2,
-  ScanLine,
-  Crop,
-  Layers,
   RotateCcw,
   X,
+  Settings,
 } from 'lucide-react'
-import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
+import { getArticle, reactArticle, deleteArticle, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
-import { 
-  getArticleComments, 
-  createComment, 
-  updateComment, 
-  deleteComment, 
-  reactToComment 
+import {
+  getArticleComments,
+  createComment,
+  updateComment,
+  deleteComment,
+  reactToComment
 } from '@/api/comments'
 import type { Comment as RemoteComment } from '@/api/comments'
 import { useAuthStore } from '@/stores/authStore'
@@ -192,30 +188,33 @@ const STRIPE_CLASSNAMES = [
 function ArticlePageHeader({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation()
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
-      <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onBack}
-            className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-            aria-label={t('common.back')}
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <Separator orientation="vertical" className="h-5 hidden sm:block" />
-          <span className="text-base font-semibold truncate text-foreground">
-            {t('article.pageTitle')}
-          </span>
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onBack}
+              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+              aria-label={t('common.back')}
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t('common.back')}</span>
+            </Button>
+            <Separator orientation="vertical" className="h-5 hidden sm:block" />
+            <span className="text-base font-semibold truncate text-foreground">
+              {t('article.pageTitle')}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle />
+            <AccountSheet />
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ThemeToggle />
-          <AccountSheet />
-        </div>
-      </div>
-    </header>
+      </header>
+      <div className="h-14 sm:h-16 w-full" aria-hidden="true" />
+    </>
   )
 }
 
@@ -271,7 +270,7 @@ export default function ArticlePage() {
   }
 
   const [commentText, setCommentText] = useState('')
-  const [isCommentInputFocused, setIsCommentInputFocused] = useState(false)
+  const [, setIsCommentInputFocused] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [copySuccess, setCopySuccess] = useState(false)
@@ -449,6 +448,7 @@ export default function ArticlePage() {
     }
   }, [article?.id, user?.id])
 
+
   const authorName = useMemo(
     () =>
       article?.author?.username?.trim() ||
@@ -458,24 +458,6 @@ export default function ArticlePage() {
     [article?.author?.username, article?.id]
   )
 
-  // Засчитываем просмотр спустя 10 секунд пребывания на странице
-  useEffect(() => {
-    const articleId = article?.id
-    if (!articleId) {
-      return;
-    }
-
-    const viewUserId = user?.id ? String(user.id) : undefined
-
-    const timer = setTimeout(() => {
-      incrementArticleView(articleId, viewUserId).catch((error) => {
-        logger.warn('[ArticlePage] Failed to increment article view:', error);
-      })
-    }, 10_000)
-    return () => {
-      clearTimeout(timer);
-    }
-  }, [article?.id, user?.id])
 
   // Рефетчим статью и комментарии после загрузки пользователя, чтобы получить userReaction
   useEffect(() => {
@@ -484,7 +466,7 @@ export default function ArticlePage() {
       const timeoutId = setTimeout(() => {
         const articleData = queryClient.getQueryData(['article', id, user.id]) as any
         const commentsData = queryClient.getQueryData(['article-comments', id, user.id]) as any
-        
+
         // Рефетчим статью, если:
         // 1. Данных нет
         // 2. userReaction не определен (undefined) - значит данные были загружены до загрузки пользователя
@@ -492,22 +474,22 @@ export default function ArticlePage() {
         const articleDataWithoutUser = queryClient.getQueryData(['article', id]) as any
         // Проверяем, была ли статья загружена с userId - если нет, нужно рефетчить
         const wasLoadedWithUser = articleData && 'userReaction' in articleData
-        const needsArticleRefetch = !articleData || 
+        const needsArticleRefetch = !articleData ||
           !wasLoadedWithUser ||
           (!!articleDataWithoutUser && !articleData)
         const needsCommentsRefetch = !commentsData
-        
+
         if (needsArticleRefetch) {
           // Инвалидируем старый кеш без userId и рефетчим с userId
           queryClient.invalidateQueries({ queryKey: ['article', id] })
           queryClient.refetchQueries({ queryKey: ['article', id, user.id] })
         }
-        
+
         if (needsCommentsRefetch) {
           queryClient.refetchQueries({ queryKey: ['article-comments', id, user.id] })
         }
       }, 100) // Небольшая задержка для стабилизации
-      
+
       return () => clearTimeout(timeoutId)
     }
   }, [user?.id, id, queryClient])
@@ -528,15 +510,15 @@ export default function ArticlePage() {
 
       try {
         await navigator.clipboard.writeText(codeContent)
-        
+
         // Показываем иконку "галочка"
         const copyIcon = button.querySelector('.copy-icon')
         const checkIcon = button.querySelector('.check-icon')
-        
+
         if (copyIcon && checkIcon) {
           copyIcon.classList.add('hidden')
           checkIcon.classList.remove('hidden')
-          
+
           setTimeout(() => {
             copyIcon.classList.remove('hidden')
             checkIcon.classList.add('hidden')
@@ -558,9 +540,9 @@ export default function ArticlePage() {
           handleCopyCode(button as HTMLElement)
         }
         button.addEventListener('click', handler)
-        
-        // Сохраняем обработчик для последующего удаления
-        ;(button as any)._copyHandler = handler
+
+          // Сохраняем обработчик для последующего удаления
+          ; (button as any)._copyHandler = handler
       })
     }, 100)
 
@@ -782,7 +764,7 @@ export default function ArticlePage() {
         dislikes: updatedArticle.dislikes ?? currentArticle?.dislikes ?? 0,
       }
       queryClient.setQueryData(['article', id, user?.id], articleWithPreservedFields)
-      
+
       // Также обновляем кеш на главной странице, если статья там есть
       queryClient.setQueriesData<ArticlesResponse>(
         { queryKey: ['articles'], exact: false },
@@ -790,7 +772,7 @@ export default function ArticlePage() {
           if (!oldData?.articles) return oldData
           const articleIndex = oldData.articles.findIndex(a => a.id === id)
           if (articleIndex === -1) return oldData
-          
+
           const updatedArticles = [...oldData.articles]
           updatedArticles[articleIndex] = {
             ...updatedArticles[articleIndex],
@@ -798,7 +780,7 @@ export default function ArticlePage() {
             likes: updatedArticle.likes ?? 0,
             dislikes: updatedArticle.dislikes ?? 0,
           }
-          
+
           return {
             ...oldData,
             articles: updatedArticles,
@@ -877,13 +859,13 @@ export default function ArticlePage() {
       const newValue = context?.newValue ?? !variables.currentlySaved
 
       if (variables.currentlySaved === false) registerActivity('add_bookmark')
-      
+
       // Инвалидируем список закладок для обновления на странице ReadingList
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
-      
+
       // Устанавливаем новое значение в кеш для немедленного обновления UI
       queryClient.setQueryData(queryKey, newValue)
-      
+
       // Также обновляем кеш для конкретной статьи, если она есть
       const articleQueryKey = ['article', variables.articleId, user?.id]
       queryClient.invalidateQueries({ queryKey: articleQueryKey, refetchType: 'none' })
@@ -913,7 +895,7 @@ export default function ArticlePage() {
 
   // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Защита от спама - debounce и проверка isPending
   const bookmarkTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  
+
   // Очищаем таймер при размонтировании
   useEffect(() => {
     return () => {
@@ -922,7 +904,7 @@ export default function ArticlePage() {
       }
     }
   }, [])
-  
+
   const handleBookmark = useCallback(() => {
     // Если мутация уже выполняется, игнорируем клик
     if (bookmarkMutation.isPending) {
@@ -937,36 +919,36 @@ export default function ArticlePage() {
 
     // Debounce: ждем 300ms перед выполнением
     bookmarkTimeoutRef.current = setTimeout(() => {
-    if (!user) {
-      toast({
+      if (!user) {
+        toast({
           title: t('article.authRequired'),
           description: t('article.authRequiredToBookmark'),
-        variant: 'destructive',
-      })
+          variant: 'destructive',
+        })
         navigate('/auth')
-      return
-    }
+        return
+      }
 
       if (!article?.id) {
-    toast({
+        toast({
           title: t('article.wait'),
           description: t('article.waitDescription'),
-        variant: 'destructive',
-      })
-      return
-    }
+          variant: 'destructive',
+        })
+        return
+      }
 
       // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Сохраняем текущее состояние ДО optimistic update
-    const wasSaved = isSaved
+      const wasSaved = isSaved
 
       bookmarkMutation.mutate(
         { articleId: article.id, currentlySaved: wasSaved },
         {
           onSuccess: () => {
             // Используем сохраненное значение wasSaved для правильного toast
-    toast({
+            toast({
               title: wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater'),
-      description: wasSaved
+              description: wasSaved
                 ? t('article.removedFromReadingListDescription')
                 : t('article.savedForLaterDescription'),
             })
@@ -1007,7 +989,7 @@ export default function ArticlePage() {
     onSuccess: (_newComment, variables) => {
 
       registerActivity('add_comment')
-      
+
       // Очищаем текст только при успешном создании комментария
       if (variables.parentId) {
         // Это был ответ на комментарий
@@ -1017,10 +999,10 @@ export default function ArticlePage() {
         // Это был обычный комментарий
         setCommentText('')
       }
-      
+
       // Инвалидируем кэш для получения актуальных данных с сервера
       queryClient.invalidateQueries({ queryKey: ['article-comments', id, user?.id] })
-      
+
       toast({
         title: t('article.commentSaved'),
         description: t('article.commentSavedDescription'),
@@ -1445,12 +1427,12 @@ export default function ArticlePage() {
     dateDisplay === 'relative'
       ? formatRelativeTime(date)
       : new Date(date).toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
 
   const handleCommentReaction = (commentId: string, reaction: 'up' | 'down') => {
     if (!user) {
@@ -1576,8 +1558,8 @@ export default function ArticlePage() {
       const replyDescendants = descendantCountById.get(node.id) ?? node.replies.length
       const isOwnComment = user
         ? String(node.author.id) === String(user.id) ||
-          (node.author.uuid && String(node.author.uuid) === String(user.id)) ||
-          (node.author.username && node.author.username === user.nickname)
+        (node.author.uuid && String(node.author.uuid) === String(user.id)) ||
+        (node.author.username && node.author.username === user.nickname)
         : false
       const isDimmedByDepth =
         highlightDepth !== null &&
@@ -1594,33 +1576,33 @@ export default function ArticlePage() {
           {showConnectors && stripeCount > 0 && (
             <>
               <div aria-hidden className="pointer-events-auto absolute left-0 top-0 bottom-0 flex">
-              {Array.from({ length: stripeCount }).map((_, stripeIndex) => {
-                const stripeDepth = stripeIndex + 1
-                const stripeActive =
-                  highlightDepth !== null ? stripeDepth >= highlightDepth : true
+                {Array.from({ length: stripeCount }).map((_, stripeIndex) => {
+                  const stripeDepth = stripeIndex + 1
+                  const stripeActive =
+                    highlightDepth !== null ? stripeDepth >= highlightDepth : true
                   const isLastStripe = stripeIndex === stripeCount - 1
-                return (
-                  <span
-                    key={`stripe-${node.id}-${stripeIndex}`}
-                    className={cn(
-                      'h-full cursor-pointer rounded-[var(--radius-xs)] transition-colors',
-                      STRIPE_CLASSNAMES[stripeIndex % STRIPE_CLASSNAMES.length],
-                      stripeActive ? 'hover:bg-border/70' : 'opacity-50'
-                    )}
-                    style={{
-                      width: STRIPE_WIDTH,
+                  return (
+                    <span
+                      key={`stripe-${node.id}-${stripeIndex}`}
+                      className={cn(
+                        'h-full cursor-pointer rounded-[var(--radius-xs)] transition-colors',
+                        STRIPE_CLASSNAMES[stripeIndex % STRIPE_CLASSNAMES.length],
+                        stripeActive ? 'hover:bg-border/70' : 'opacity-50'
+                      )}
+                      style={{
+                        width: STRIPE_WIDTH,
                         marginRight: isLastStripe ? 0 : STRIPE_GAP,
-                    }}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      setHighlightDepth((prev) =>
-                        prev === stripeDepth ? null : stripeDepth
-                      )
-                    }}
-                  />
-                )
-              })}
-            </div>
+                      }}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setHighlightDepth((prev) =>
+                          prev === stripeDepth ? null : stripeDepth
+                        )
+                      }}
+                    />
+                  )
+                })}
+              </div>
             </>
           )}
           {overflowDepth > 0 && (
@@ -1641,11 +1623,11 @@ export default function ArticlePage() {
                   className="hover:opacity-80 transition-opacity shrink-0"
                 >
                   <Avatar className="h-7 w-7 sm:h-9 sm:w-9">
-                  {node.author.avatar ? (
-                    <AvatarImage src={node.author.avatar} alt={node.author.username} />
-                  ) : null}
+                    {node.author.avatar ? (
+                      <AvatarImage src={node.author.avatar} alt={node.author.username} />
+                    ) : null}
                     <AvatarFallback className="text-xs sm:text-sm">{initials}</AvatarFallback>
-                </Avatar>
+                  </Avatar>
                 </button>
                 <div className="flex-1 space-y-1.5 sm:space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -1730,7 +1712,7 @@ export default function ArticlePage() {
                                 "transition-colors",
                                 editingText.length > MAX_COMMENT_LENGTH ? "text-destructive font-medium" : "text-muted-foreground"
                               )}>
-                                {editingText.length > MAX_COMMENT_LENGTH 
+                                {editingText.length > MAX_COMMENT_LENGTH
                                   ? t('article.commentExceedsLimit') || `Превышен лимит на ${editingText.length - MAX_COMMENT_LENGTH} символов`
                                   : t('article.commentApproachingLimit') || `Осталось ${MAX_COMMENT_LENGTH - editingText.length} символов`}
                               </span>
@@ -1738,11 +1720,11 @@ export default function ArticlePage() {
                           </div>
                           <div className={cn(
                             "text-[10px] sm:text-xs transition-colors",
-                            editingText.length > MAX_COMMENT_LENGTH 
-                              ? "text-destructive font-medium" 
+                            editingText.length > MAX_COMMENT_LENGTH
+                              ? "text-destructive font-medium"
                               : editingText.length > MAX_COMMENT_LENGTH * 0.9
-                              ? "text-orange-500"
-                              : "text-muted-foreground"
+                                ? "text-orange-500"
+                                : "text-muted-foreground"
                           )}>
                             {editingText.length} / {MAX_COMMENT_LENGTH}
                           </div>
@@ -1772,8 +1754,8 @@ export default function ArticlePage() {
                     </div>
                   ) : (
                     <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
-                    {node.text}
-                  </p>
+                      {node.text}
+                    </p>
                   )}
                 </div>
               </div>
@@ -2049,12 +2031,12 @@ export default function ArticlePage() {
     if (typeof content === 'string') {
       return content
     }
-    
+
     // Если это объект Slate document
     if (content && typeof content === 'object') {
       // Проверяем формат Slate: { document: [...] }
       const document = content.document || content
-      
+
       if (Array.isArray(document)) {
         const extractText = (node: any): string => {
           if (typeof node === 'string') {
@@ -2074,7 +2056,7 @@ export default function ArticlePage() {
         return document.map(extractText).join(' ')
       }
     }
-    
+
     return ''
   }
 
@@ -2228,15 +2210,15 @@ export default function ArticlePage() {
                 {isNotFound
                   ? t('article.notFound')
                   : isRateLimit
-                  ? t('article.rateLimit') || 'Rate Limit Exceeded'
-                  : t('article.error') || 'Error'}
+                    ? t('article.rateLimit') || 'Rate Limit Exceeded'
+                    : t('article.error') || 'Error'}
               </h2>
               <p className="mt-2 text-sm sm:text-sm text-muted-foreground">
                 {isNotFound
                   ? t('article.notFoundDescription')
                   : isRateLimit
-                  ? t('article.rateLimitDescription') || 'Too many requests. Please try again later.'
-                  : t('article.errorDescription') || 'An error occurred while loading the article.'}
+                    ? t('article.rateLimitDescription') || 'Too many requests. Please try again later.'
+                    : t('article.errorDescription') || 'An error occurred while loading the article.'}
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-4">
                 {!isNotFound && (
@@ -2281,776 +2263,776 @@ export default function ArticlePage() {
 
   return (
     <TooltipProvider delayDuration={150}>
-    <div className="min-h-screen bg-background">
-      <ArticlePageHeader onBack={() => navigate(-1)} />
-      {showProgress && (
-        <motion.div
-          className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-surface-subtle relative"
-          aria-hidden
-          animate={{ opacity: smoothedProgress >= 100 ? 0 : 1 }}
-          transition={{ duration: 0.25 }}
-        >
+      <div className="min-h-screen bg-background">
+        <ArticlePageHeader onBack={() => navigate(-1)} />
+        {showProgress && (
           <motion.div
-            className="absolute inset-y-0 left-0 w-full bg-primary/35"
-            style={{ transformOrigin: 'left' }}
-            initial={false}
-            animate={{ scaleX: Math.max(0, smoothedProgress) / 100 }}
-            transition={{ type: 'spring', stiffness: 80, damping: 25 }}
-          />
-        </motion.div>
-      )}
+            className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-surface-subtle relative"
+            aria-hidden
+            animate={{ opacity: smoothedProgress >= 100 ? 0 : 1 }}
+            transition={{ duration: 0.25 }}
+          >
+            <motion.div
+              className="absolute inset-y-0 left-0 w-full bg-primary/35"
+              style={{ transformOrigin: 'left' }}
+              initial={false}
+              animate={{ scaleX: Math.max(0, smoothedProgress) / 100 }}
+              transition={{ type: 'spring', stiffness: 80, damping: 25 }}
+            />
+          </motion.div>
+        )}
 
-      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        <article className="w-full space-y-4 sm:space-y-6">
-          {/* Cover Image with Zoom button */}
-          {previewSrc && (
-            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle">
-              <div className={cn(
-                "relative",
-                previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
-              )}>
-                {/* Blur background for contain mode - creates seamless extension effect */}
-                {previewStyle === 'contain' && (
-                  <div className="absolute inset-0 overflow-hidden">
-                    <img
-                      src={previewSrc}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 w-full h-full object-cover blur-md scale-[2.5] brightness-110 saturate-[1.5] contrast-105"
-                    />
-                  </div>
-                )}
-                <img
-                  src={previewSrc}
-                  alt={article.title}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement
-                    target.style.display = 'none'
-                  }}
-                  className={cn(
-                    "w-full relative",
-                    previewStyle === 'original' && "h-auto object-contain",
-                    previewStyle === 'contain' && "h-auto max-h-[65vh] object-contain mx-auto",
-                    previewStyle === 'cover' && "h-[65vh] object-cover",
-                    previewStyle === 'fade' && "h-auto object-contain"
+        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+          <article className="w-full space-y-4 sm:space-y-6">
+            {/* Cover Image with Zoom button */}
+            {previewSrc && (
+              <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle">
+                <div className={cn(
+                  "relative",
+                  previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
+                )}>
+                  {/* Blur background for contain mode - creates seamless extension effect */}
+                  {previewStyle === 'contain' && (
+                    <div className="absolute inset-0 overflow-hidden">
+                      <img
+                        src={previewSrc}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover blur-md scale-[2.5] brightness-110 saturate-[1.5] contrast-105"
+                      />
+                    </div>
                   )}
-                />
-                {/* Fade gradient overlay */}
-                {previewStyle === 'fade' && (
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-muted/95 via-muted/60 to-transparent pointer-events-none" />
-                )}
-              </div>
-              
-              {/* Zoom button - appears on hover */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setPreviewZoomOpen(true)
-                }}
-                className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                aria-label={t('article.viewPreview')}
-              >
-                <ZoomIn className="h-4 w-4" />
-              </button>
+                  <img
+                    src={previewSrc}
+                    alt={article.title}
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement
+                      target.style.display = 'none'
+                    }}
+                    className={cn(
+                      "w-full relative",
+                      previewStyle === 'original' && "h-auto object-contain",
+                      previewStyle === 'contain' && "h-auto max-h-[65vh] object-contain mx-auto",
+                      previewStyle === 'cover' && "h-[65vh] object-cover",
+                      previewStyle === 'fade' && "h-auto object-contain"
+                    )}
+                  />
+                  {/* Fade gradient overlay */}
+                  {previewStyle === 'fade' && (
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-muted/95 via-muted/60 to-transparent pointer-events-none" />
+                  )}
+                </div>
 
-              {/* Overlay mode: info on image */}
-              {headerStyle === 'overlay' && (
-                <div className="absolute inset-x-0 bottom-0">
-                  {/* Gradient background */}
-                  <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-background/95 via-background/70 to-transparent pointer-events-none" />
-                  
-                  {/* Content */}
-                  <div className="relative pb-3 sm:pb-4 px-4 sm:px-6 pt-6 sm:pt-8">
-                    {/* Title */}
-                    <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight text-foreground mb-3 sm:mb-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                      {article.title}
-                    </h1>
+                {/* Zoom button - appears on hover */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setPreviewZoomOpen(true)
+                  }}
+                  className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  aria-label={t('article.viewPreview')}
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </button>
 
-                    {/* Meta Info */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
-                      {/* Author */}
-                      <button
-                        onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
-                        className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
-                      >
-                        <Avatar className="h-5 w-5 sm:h-6 sm:w-6 ring-2 ring-background">
-                          {article.author.avatar ? (
-                            <AvatarImage src={article.author.avatar} alt={authorName} />
-                          ) : null}
-                          <AvatarFallback className="text-[10px] sm:text-xs">
-                            {authorName
-                              .split(' ')
-                              .map((word: string) => (word ? word[0] : ''))
-                              .join('')
-                              .slice(0, 2)
-                              .toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
-                      </button>
+                {/* Overlay mode: info on image */}
+                {headerStyle === 'overlay' && (
+                  <div className="absolute inset-x-0 bottom-0">
+                    {/* Gradient background */}
+                    <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-background/95 via-background/70 to-transparent pointer-events-none" />
 
-                      <span className="text-muted-foreground/60">•</span>
+                    {/* Content */}
+                    <div className="relative pb-3 sm:pb-4 px-4 sm:px-6 pt-6 sm:pt-8">
+                      {/* Title */}
+                      <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight text-foreground mb-3 sm:mb-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                        {article.title}
+                      </h1>
 
-                      {/* Date */}
-                      {(() => {
-                        const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
-                        const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
-                        const isEdited = updated - created > 60_000
-                        
-                        if (!isEdited) {
-                          return (
-                            <div className="flex items-center gap-1.5">
-                              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                              <span>{formatDate(article.createdAt)}</span>
-                            </div>
-                          )
-                        }
-                        
-                        // Edited article - show based on editedStyle
-                        return editedStyle === 'underline' ? (
-                          <Tooltip>
-                            <TooltipTrigger>
-                              <div className="flex items-center gap-1.5 cursor-default">
+                      {/* Meta Info */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
+                        {/* Author */}
+                        <button
+                          onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                          className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
+                        >
+                          <Avatar className="h-5 w-5 sm:h-6 sm:w-6 ring-2 ring-background">
+                            {article.author.avatar ? (
+                              <AvatarImage src={article.author.avatar} alt={authorName} />
+                            ) : null}
+                            <AvatarFallback className="text-[10px] sm:text-xs">
+                              {authorName
+                                .split(' ')
+                                .map((word: string) => (word ? word[0] : ''))
+                                .join('')
+                                .slice(0, 2)
+                                .toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
+                        </button>
+
+                        <span className="text-muted-foreground/60">•</span>
+
+                        {/* Date */}
+                        {(() => {
+                          const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
+                          const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
+                          const isEdited = updated - created > 60_000
+
+                          if (!isEdited) {
+                            return (
+                              <div className="flex items-center gap-1.5">
                                 <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
-                                  {formatDate(article.createdAt)}
-                                </span>
+                                <span>{formatDate(article.createdAt)}</span>
                               </div>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                            <span>{formatDate(article.createdAt)}</span>
-                          </div>
-                        )
-                      })()}
+                            )
+                          }
 
-                      {/* Edited indicator: dot + pencil after date */}
-                      {(() => {
-                        const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
-                        if (!isEdited || editedStyle !== 'icon') return null
-                        return (
-                          <>
-                            <span className="text-muted-foreground/60">•</span>
+                          // Edited article - show based on editedStyle
+                          return editedStyle === 'underline' ? (
                             <Tooltip>
                               <TooltipTrigger>
-                                <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
-                                  <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
-                                </span>
+                                <div className="flex items-center gap-1.5 cursor-default">
+                                  <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                  <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
+                                    {formatDate(article.createdAt)}
+                                  </span>
+                                </div>
                               </TooltipTrigger>
                               <TooltipContent>
                                 <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
                               </TooltipContent>
                             </Tooltip>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                              <span>{formatDate(article.createdAt)}</span>
+                            </div>
+                          )
+                        })()}
+
+                        {/* Edited indicator: dot + pencil after date */}
+                        {(() => {
+                          const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
+                          if (!isEdited || editedStyle !== 'icon') return null
+                          return (
+                            <>
+                              <span className="text-muted-foreground/60">•</span>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
+                                    <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </>
+                          )
+                        })()}
+
+                        <span className="text-muted-foreground/60">•</span>
+
+                        {/* Read time */}
+                        <div className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+                        </div>
+
+                        <span className="text-muted-foreground/60">•</span>
+
+                        {/* Views */}
+                        {(() => {
+                          const viewsCount =
+                            article.views ??
+                            (article as any).views_count ??
+                            (article as any).view_count ??
+                            (article as any).viewsCount ??
+                            (article as any).stats?.views ??
+                            0
+                          return (
+                            <div className="flex items-center gap-1.5">
+                              <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                              <span>{viewsCount}</span>
+                            </div>
+                          )
+                        })()}
+
+                        {/* Difficulty badge */}
+                        {article.difficulty && (
+                          <>
+                            <span className="text-muted-foreground/60 hidden sm:inline">•</span>
+                            <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
+                              {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+                            </Badge>
                           </>
-                        )
-                      })()}
-
-                      <span className="text-muted-foreground/60">•</span>
-
-                      {/* Read time */}
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+                        )}
                       </div>
-
-                      <span className="text-muted-foreground/60">•</span>
-
-                      {/* Views */}
-                      {(() => {
-                        const viewsCount =
-                          article.views ??
-                          (article as any).views_count ??
-                          (article as any).view_count ??
-                          (article as any).viewsCount ??
-                          (article as any).stats?.views ??
-                          0
-                        return (
-                          <div className="flex items-center gap-1.5">
-                            <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                            <span>{viewsCount}</span>
-                          </div>
-                        )
-                      })()}
-
-                      {/* Difficulty badge */}
-                      {article.difficulty && (
-                        <>
-                          <span className="text-muted-foreground/60 hidden sm:inline">•</span>
-                          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
-                            {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
-                          </Badge>
-                        </>
-                      )}
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Preview Zoom Dialog */}
-          {previewSrc && (
-            <Dialog open={previewZoomOpen} onOpenChange={setPreviewZoomOpen}>
-              <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none">
-                <button
-                  type="button"
-                  onClick={() => setPreviewZoomOpen(false)}
-                  className="block w-full focus:outline-none focus:ring-0"
-                >
-                  <img
-                    src={previewSrc}
-                    alt={article.title}
-                    className="w-full h-auto max-h-[90vh] object-contain rounded-[var(--radius-md)]"
-                  />
-                </button>
-              </DialogContent>
-            </Dialog>
-          )}
-
-          {/* Article Display Settings: drawer on mobile, modal on desktop */}
-          {(() => {
-            const displaySettingsContent = (
-              <div className="flex flex-col max-h-[92vh] overflow-hidden">
-                <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
-                  <h2 className="text-lg font-semibold truncate min-w-0">{t('article.displaySettings')}</h2>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button variant="outline" size="sm" onClick={handleResetDisplaySettings} className="gap-1.5 h-8 shrink-0">
-                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-                      <span className="hidden sm:inline">{t('article.displaySettingsReset')}</span>
-                    </Button>
-                    <button
-                      type="button"
-                      onClick={() => setArticleSettingsOpen(false)}
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-surface-hover transition-colors shrink-0"
-                      style={{ minWidth: 32, minHeight: 32 }}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="overflow-y-auto overflow-x-hidden p-4 pb-6 max-h-[calc(92vh-5rem)] min-w-0">
-                {/* Rows with Select like BottomBarSettings: label left (wraps), control right (fixed width) */}
-                {(() => {
-                  const row = 'flex items-center justify-between gap-3 py-2.5 min-w-0'
-                  const labelClass = 'text-sm flex-1 min-w-0 pr-2'
-                  const controlClass = 'shrink-0 min-w-[160px] w-[160px] sm:w-[180px]'
-                  const selectClass = 'h-8 w-full min-w-0 text-sm'
-                  const SettingRow = ({ children, label, htmlFor }: { children: React.ReactNode; label: string; htmlFor?: string }) => (
-                    <div className={row}>
-                      <Label htmlFor={htmlFor} className={labelClass}>{label}</Label>
-                      <div className={controlClass}>{children}</div>
-                    </div>
-                  )
-                  return (
-                    <Accordion type="single" collapsible defaultValue="header-content" className="w-full min-w-0">
-                      <AccordionItem value="header-content" className="border-b border-border/60">
-                        <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
-                          {t('article.displaySettingsHeaderSection')}
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-3 pt-0">
-                          <div className="space-y-0 min-w-0">
-                            <SettingRow label={t('article.headerStyle')}>
-                              <Select value={headerStyle} onValueChange={(v) => setHeaderStyle(v as 'overlay' | 'classic')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="overlay">{t('article.headerOverlay')}</SelectItem>
-                                  <SelectItem value="classic">{t('article.headerClassic')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
-                            <SettingRow label={t('article.contentWidth')}>
-                              <Select value={contentWidth} onValueChange={(v) => setContentWidth(v as 'narrow' | 'standard' | 'wide')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="narrow">{t('article.widthNarrow')}</SelectItem>
-                                  <SelectItem value="standard">{t('article.widthStandard')}</SelectItem>
-                                  <SelectItem value="wide">{t('article.widthWide')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="display" className="border-b border-border/60">
-                        <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
-                          {t('article.displaySettingsDisplaySection')}
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-3 pt-0">
-                          <div className="space-y-0 min-w-0">
-                            <SettingRow label={t('article.editedIndicator')}>
-                              <Select value={editedStyle} onValueChange={(v) => setEditedStyle(v as 'underline' | 'icon')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="underline">{t('article.editedUnderline')}</SelectItem>
-                                  <SelectItem value="icon">{t('article.editedIcon')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
-                            <SettingRow label={t('article.showProgress')} htmlFor="display-progress">
-                              <Switch id="display-progress" checked={showProgress} onCheckedChange={setShowProgress} className="shrink-0" />
-                            </SettingRow>
-                            <SettingRow label={t('article.dateDisplay')}>
-                              <Select value={dateDisplay} onValueChange={(v) => setDateDisplay(v as 'relative' | 'absolute')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="relative">{t('article.dateRelative')}</SelectItem>
-                                  <SelectItem value="absolute">{t('article.dateAbsolute')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
-                            <SettingRow label={t('article.previewStyle')}>
-                              <Select value={previewStyle} onValueChange={(v) => setPreviewStyle(v as 'original' | 'contain' | 'cover' | 'fade')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="original">{t('article.previewStyleOriginal')}</SelectItem>
-                                  <SelectItem value="contain">{t('article.previewStyleContain')}</SelectItem>
-                                  <SelectItem value="cover">{t('article.previewStyleCover')}</SelectItem>
-                                  <SelectItem value="fade">{t('article.previewStyleFade')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
-                  )
-                })()}
-                </div>
+                )}
               </div>
-            )
+            )}
 
-            if (isDisplaySettingsMobile) {
-              return (
-                <Sheet open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
-                  <SheetContent side="bottom" className="max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
-                    <SheetHeader className="sr-only">
-                      <SheetTitle>{t('article.displaySettings')}</SheetTitle>
-                      <SheetDescription>{t('article.displaySettingsDescription')}</SheetDescription>
-                    </SheetHeader>
-                    {displaySettingsContent}
-                  </SheetContent>
-                </Sheet>
-              )
-            }
-            return (
-              <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
-                <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
-                  <DialogHeader className="sr-only">
-                    <DialogTitle>{t('article.displaySettings')}</DialogTitle>
-                    <DialogDescription>{t('article.displaySettingsDescription')}</DialogDescription>
-                  </DialogHeader>
-                  {displaySettingsContent}
+            {/* Preview Zoom Dialog */}
+            {previewSrc && (
+              <Dialog open={previewZoomOpen} onOpenChange={setPreviewZoomOpen}>
+                <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoomOpen(false)}
+                    className="block w-full focus:outline-none focus:ring-0"
+                  >
+                    <img
+                      src={previewSrc}
+                      alt={article.title}
+                      className="w-full h-auto max-h-[90vh] object-contain rounded-[var(--radius-md)]"
+                    />
+                  </button>
                 </DialogContent>
               </Dialog>
-            )
-          })()}
+            )}
 
-          {/* Classic mode OR no cover image: header below image */}
-          {(headerStyle === 'classic' || !previewSrc) && (
-            <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
-              {/* Title */}
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                {article.title}
-              </h1>
-
-              {/* Meta Info */}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
-                {/* Author */}
-                <button
-                  onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
-                  className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
-                >
-                  <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
-                    {article.author.avatar ? (
-                      <AvatarImage src={article.author.avatar} alt={authorName} />
-                    ) : null}
-                    <AvatarFallback className="text-[10px] sm:text-xs">
-                      {authorName
-                        .split(' ')
-                        .map((word: string) => (word ? word[0] : ''))
-                        .join('')
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
-                </button>
-
-                <span className="text-border">•</span>
-
-                {/* Date */}
-                {(() => {
-                  const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
-                  const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
-                  const isEdited = updated - created > 60_000
-                  
-                  if (!isEdited) {
-                    return (
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        <span>{formatDate(article.createdAt)}</span>
-                      </div>
-                    )
-                  }
-                  
-                  // Edited article - show based on editedStyle
-                  return editedStyle === 'underline' ? (
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <div className="flex items-center gap-1.5 cursor-default">
-                          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                          <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
-                            {formatDate(article.createdAt)}
-                          </span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span>{formatDate(article.createdAt)}</span>
+            {/* Article Display Settings: drawer on mobile, modal on desktop */}
+            {(() => {
+              const displaySettingsContent = (
+                <div className="flex flex-col max-h-[92vh] overflow-hidden">
+                  <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+                    <h2 className="text-lg font-semibold truncate min-w-0">{t('article.displaySettings')}</h2>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button variant="outline" size="sm" onClick={handleResetDisplaySettings} className="gap-1.5 h-8 shrink-0">
+                        <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                        <span className="hidden sm:inline">{t('article.displaySettingsReset')}</span>
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => setArticleSettingsOpen(false)}
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-surface-hover transition-colors shrink-0"
+                        style={{ minWidth: 32, minHeight: 32 }}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
                     </div>
-                  )
-                })()}
+                  </div>
+                  <div className="overflow-y-auto overflow-x-hidden p-4 pb-6 max-h-[calc(92vh-5rem)] min-w-0">
+                    {/* Rows with Select like BottomBarSettings: label left (wraps), control right (fixed width) */}
+                    {(() => {
+                      const row = 'flex items-center justify-between gap-3 py-2.5 min-w-0'
+                      const labelClass = 'text-sm flex-1 min-w-0 pr-2'
+                      const controlClass = 'shrink-0 min-w-[160px] w-[160px] sm:w-[180px]'
+                      const selectClass = 'h-8 w-full min-w-0 text-sm'
+                      const SettingRow = ({ children, label, htmlFor }: { children: React.ReactNode; label: string; htmlFor?: string }) => (
+                        <div className={row}>
+                          <Label htmlFor={htmlFor} className={labelClass}>{label}</Label>
+                          <div className={controlClass}>{children}</div>
+                        </div>
+                      )
+                      return (
+                        <Accordion type="single" collapsible defaultValue="header-content" className="w-full min-w-0">
+                          <AccordionItem value="header-content" className="border-b border-border/60">
+                            <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
+                              {t('article.displaySettingsHeaderSection')}
+                            </AccordionTrigger>
+                            <AccordionContent className="pb-3 pt-0">
+                              <div className="space-y-0 min-w-0">
+                                <SettingRow label={t('article.headerStyle')}>
+                                  <Select value={headerStyle} onValueChange={(v) => setHeaderStyle(v as 'overlay' | 'classic')}>
+                                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="overlay">{t('article.headerOverlay')}</SelectItem>
+                                      <SelectItem value="classic">{t('article.headerClassic')}</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </SettingRow>
+                                <SettingRow label={t('article.contentWidth')}>
+                                  <Select value={contentWidth} onValueChange={(v) => setContentWidth(v as 'narrow' | 'standard' | 'wide')}>
+                                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="narrow">{t('article.widthNarrow')}</SelectItem>
+                                      <SelectItem value="standard">{t('article.widthStandard')}</SelectItem>
+                                      <SelectItem value="wide">{t('article.widthWide')}</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </SettingRow>
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                          <AccordionItem value="display" className="border-b border-border/60">
+                            <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline min-w-0">
+                              {t('article.displaySettingsDisplaySection')}
+                            </AccordionTrigger>
+                            <AccordionContent className="pb-3 pt-0">
+                              <div className="space-y-0 min-w-0">
+                                <SettingRow label={t('article.editedIndicator')}>
+                                  <Select value={editedStyle} onValueChange={(v) => setEditedStyle(v as 'underline' | 'icon')}>
+                                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="underline">{t('article.editedUnderline')}</SelectItem>
+                                      <SelectItem value="icon">{t('article.editedIcon')}</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </SettingRow>
+                                <SettingRow label={t('article.showProgress')} htmlFor="display-progress">
+                                  <Switch id="display-progress" checked={showProgress} onCheckedChange={setShowProgress} className="shrink-0" />
+                                </SettingRow>
+                                <SettingRow label={t('article.dateDisplay')}>
+                                  <Select value={dateDisplay} onValueChange={(v) => setDateDisplay(v as 'relative' | 'absolute')}>
+                                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="relative">{t('article.dateRelative')}</SelectItem>
+                                      <SelectItem value="absolute">{t('article.dateAbsolute')}</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </SettingRow>
+                                <SettingRow label={t('article.previewStyle')}>
+                                  <Select value={previewStyle} onValueChange={(v) => setPreviewStyle(v as 'original' | 'contain' | 'cover' | 'fade')}>
+                                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="original">{t('article.previewStyleOriginal')}</SelectItem>
+                                      <SelectItem value="contain">{t('article.previewStyleContain')}</SelectItem>
+                                      <SelectItem value="cover">{t('article.previewStyleCover')}</SelectItem>
+                                      <SelectItem value="fade">{t('article.previewStyleFade')}</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </SettingRow>
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Accordion>
+                      )
+                    })()}
+                  </div>
+                </div>
+              )
 
-                {/* Edited indicator: dot + pencil after date */}
-                {(() => {
-                  const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
-                  if (!isEdited || editedStyle !== 'icon') return null
-                  return (
-                    <>
-                      <span className="text-border">•</span>
+              if (isDisplaySettingsMobile) {
+                return (
+                  <Sheet open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
+                    <SheetContent side="bottom" className="max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+                      <SheetHeader className="sr-only">
+                        <SheetTitle>{t('article.displaySettings')}</SheetTitle>
+                        <SheetDescription>{t('article.displaySettingsDescription')}</SheetDescription>
+                      </SheetHeader>
+                      {displaySettingsContent}
+                    </SheetContent>
+                  </Sheet>
+                )
+              }
+              return (
+                <Dialog open={articleSettingsOpen} onOpenChange={setArticleSettingsOpen}>
+                  <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md h-[90vh] max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+                    <DialogHeader className="sr-only">
+                      <DialogTitle>{t('article.displaySettings')}</DialogTitle>
+                      <DialogDescription>{t('article.displaySettingsDescription')}</DialogDescription>
+                    </DialogHeader>
+                    {displaySettingsContent}
+                  </DialogContent>
+                </Dialog>
+              )
+            })()}
+
+            {/* Classic mode OR no cover image: header below image */}
+            {(headerStyle === 'classic' || !previewSrc) && (
+              <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
+                {/* Title */}
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                  {article.title}
+                </h1>
+
+                {/* Meta Info */}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
+                  {/* Author */}
+                  <button
+                    onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                    className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
+                  >
+                    <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
+                      {article.author.avatar ? (
+                        <AvatarImage src={article.author.avatar} alt={authorName} />
+                      ) : null}
+                      <AvatarFallback className="text-[10px] sm:text-xs">
+                        {authorName
+                          .split(' ')
+                          .map((word: string) => (word ? word[0] : ''))
+                          .join('')
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium hover:underline text-xs sm:text-sm text-foreground">{authorName}</span>
+                  </button>
+
+                  <span className="text-border">•</span>
+
+                  {/* Date */}
+                  {(() => {
+                    const created = article.createdAt ? new Date(article.createdAt).getTime() : 0
+                    const updated = article.updatedAt ? new Date(article.updatedAt).getTime() : 0
+                    const isEdited = updated - created > 60_000
+
+                    if (!isEdited) {
+                      return (
+                        <div className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          <span>{formatDate(article.createdAt)}</span>
+                        </div>
+                      )
+                    }
+
+                    // Edited article - show based on editedStyle
+                    return editedStyle === 'underline' ? (
                       <Tooltip>
                         <TooltipTrigger>
-                          <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
-                            <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
-                          </span>
+                          <div className="flex items-center gap-1.5 cursor-default">
+                            <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
+                              {formatDate(article.createdAt)}
+                            </span>
+                          </div>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
                         </TooltipContent>
                       </Tooltip>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span>{formatDate(article.createdAt)}</span>
+                      </div>
+                    )
+                  })()}
+
+                  {/* Edited indicator: dot + pencil after date */}
+                  {(() => {
+                    const isEdited = article.updatedAt && article.updatedAt !== article.createdAt
+                    if (!isEdited || editedStyle !== 'icon') return null
+                    return (
+                      <>
+                        <span className="text-border">•</span>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
+                              <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{t('article.edited')}: {formatDate(article.updatedAt ?? '')}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </>
+                    )
+                  })()}
+
+                  <span className="text-border">•</span>
+
+                  {/* Read time */}
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+                  </div>
+
+                  <span className="text-border">•</span>
+
+                  {/* Views */}
+                  {(() => {
+                    const viewsCount =
+                      article.views ??
+                      (article as any).views_count ??
+                      (article as any).view_count ??
+                      (article as any).viewsCount ??
+                      (article as any).stats?.views ??
+                      0
+                    return (
+                      <div className="flex items-center gap-1.5">
+                        <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span>{viewsCount}</span>
+                      </div>
+                    )
+                  })()}
+
+                  {/* Difficulty badge */}
+                  {article.difficulty && (
+                    <>
+                      <span className="text-border hidden sm:inline">•</span>
+                      <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
+                        {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+                      </Badge>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Article Header - Actions */}
+            <div className="space-y-4 sm:space-y-6">
+              {/* Actions */}
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <Button
+                  variant={article.userReaction === 'like' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => handleReaction('like')}
+                  disabled={reactMutation.isPending}
+                  className={cn(
+                    "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
+                    article.userReaction === 'like' && "bg-primary hover:bg-primary/90"
+                  )}
+                  aria-pressed={article.userReaction === 'like'}
+                >
+                  <Heart
+                    className={cn(
+                      "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
+                      article.userReaction === 'like' && "fill-current text-primary-foreground"
+                    )}
+                  />
+                  <span>{article.likes || 0}</span>
+                </Button>
+                <Button
+                  variant={article.userReaction === 'dislike' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => handleReaction('dislike')}
+                  disabled={reactMutation.isPending}
+                  className={cn(
+                    "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
+                    article.userReaction === 'dislike' && "bg-primary hover:bg-primary/90"
+                  )}
+                  aria-pressed={article.userReaction === 'dislike'}
+                >
+                  <ThumbsDown
+                    className={cn(
+                      "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
+                      article.userReaction === 'dislike' && "fill-current text-primary-foreground"
+                    )}
+                  />
+                  <span>{article.dislikes || 0}</span>
+                </Button>
+                <Button
+                  variant={isSaved ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={handleBookmark}
+                  disabled={bookmarkMutation.isPending}
+                  className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
+                  aria-pressed={isSaved}
+                >
+                  <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isSaved ? 'fill-current' : ''}`} />
+                  <span className="hidden sm:inline">
+                    {isSaved ? t('article.saved') : t('article.readLater')}
+                  </span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleShare}
+                  className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
+                >
+                  <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">{t('article.share')}</span>
+                </Button>
+
+                {/* Display settings button */}
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setArticleSettingsOpen(true)}
+                      className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
+                    >
+                      <Settings className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t('article.displaySettings')}</TooltipContent>
+                </Tooltip>
+
+                {/* Кнопки редактирования/удаления для автора статьи */}
+                {(() => {
+                  if (!user || !article) {
+                    return null
+                  }
+
+                  const authorId = article.author?.id ? String(article.author.id) : null
+                  const userIdStr = user?.id ? String(user.id) : null
+                  const isAuthor =
+                    (authorId && userIdStr && authorId === userIdStr) ||
+                    (article.author.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
+                    (article.author.username && user.nickname && article.author.username === user.nickname)
+
+                  if (!isAuthor) {
+                    return null
+                  }
+
+                  return (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate(`/create?edit=${article.id}`)}
+                        className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
+                      >
+                        <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span className="hidden sm:inline">{t('article.edit') || 'Редактировать'}</span>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsDeleteArticleDialogOpen(true)}
+                        className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span className="hidden sm:inline">{t('article.deleteArticle') || 'Удалить'}</span>
+                      </Button>
                     </>
                   )
                 })()}
-
-                <span className="text-border">•</span>
-
-                {/* Read time */}
-                <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
-                </div>
-
-                <span className="text-border">•</span>
-
-                {/* Views */}
-                {(() => {
-                  const viewsCount =
-                    article.views ??
-                    (article as any).views_count ??
-                    (article as any).view_count ??
-                    (article as any).viewsCount ??
-                    (article as any).stats?.views ??
-                    0
-                  return (
-                    <div className="flex items-center gap-1.5">
-                      <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span>{viewsCount}</span>
-                    </div>
-                  )
-                })()}
-
-                {/* Difficulty badge */}
-                {article.difficulty && (
-                  <>
-                    <span className="text-border hidden sm:inline">•</span>
-                    <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
-                      {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
-                    </Badge>
-                  </>
-                )}
               </div>
             </div>
-          )}
 
-          {/* Article Header - Actions */}
-          <div className="space-y-4 sm:space-y-6">
-            {/* Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <Button
-                variant={article.userReaction === 'like' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleReaction('like')}
-                disabled={reactMutation.isPending}
-                className={cn(
-                  "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
-                  article.userReaction === 'like' && "bg-primary hover:bg-primary/90"
-                )}
-                aria-pressed={article.userReaction === 'like'}
-              >
-                <Heart
-                  className={cn(
-                    "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
-                    article.userReaction === 'like' && "fill-current text-primary-foreground"
-                  )}
-                />
-                <span>{article.likes || 0}</span>
-              </Button>
-              <Button
-                variant={article.userReaction === 'dislike' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleReaction('dislike')}
-                disabled={reactMutation.isPending}
-                className={cn(
-                  "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
-                  article.userReaction === 'dislike' && "bg-primary hover:bg-primary/90"
-                )}
-                aria-pressed={article.userReaction === 'dislike'}
-              >
-                <ThumbsDown
-                  className={cn(
-                    "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
-                    article.userReaction === 'dislike' && "fill-current text-primary-foreground"
-                  )}
-                />
-                <span>{article.dislikes || 0}</span>
-              </Button>
-              <Button
-                variant={isSaved ? 'default' : 'outline'}
-                size="sm"
-                onClick={handleBookmark}
-                disabled={bookmarkMutation.isPending}
-                className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-                aria-pressed={isSaved}
-              >
-                <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isSaved ? 'fill-current' : ''}`} />
-                <span className="hidden sm:inline">
-                  {isSaved ? t('article.saved') : t('article.readLater')}
-                </span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleShare}
-                className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-              >
-                <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('article.share')}</span>
-              </Button>
-              
-              {/* Display settings button */}
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setArticleSettingsOpen(true)}
-                    className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
-                  >
-                    <Settings className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t('article.displaySettings')}</TooltipContent>
-              </Tooltip>
+            <Separator className="my-8" />
 
-              {/* Кнопки редактирования/удаления для автора статьи */}
+            {/* Article Content */}
+            <div
+              ref={articleContentRef}
+              className={cn(
+                "mx-auto",
+                // Content width
+                contentWidth === 'narrow' && "max-w-2xl",
+                contentWidth === 'standard' && "max-w-4xl",
+                contentWidth === 'wide' && "max-w-none"
+              )}
+            >
               {(() => {
-                if (!user || !article) {
-                  return null
-                }
-
-                const authorId = article.author?.id ? String(article.author.id) : null
-                const userIdStr = user?.id ? String(user.id) : null
-                const isAuthor =
-                  (authorId && userIdStr && authorId === userIdStr) ||
-                  (article.author.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
-                  (article.author.username && user.nickname && article.author.username === user.nickname)
-
-                if (!isAuthor) {
-                  return null
-                }
-
-                return (
-                  <>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate(`/create?edit=${article.id}`)}
-                      className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-                    >
-                      <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="hidden sm:inline">{t('article.edit') || 'Редактировать'}</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsDeleteArticleDialogOpen(true)}
-                      className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="hidden sm:inline">{t('article.deleteArticle') || 'Удалить'}</span>
-                    </Button>
-                  </>
+                return article.contentJSON ? (
+                  // Используем TipTap для отображения (сохраняет все атрибуты узлов)
+                  <ArticleContent content={article.contentJSON} />
+                ) : (
+                  // Fallback на HTML для обратной совместимости
+                  <div className="prose prose-neutral dark:prose-invert max-w-none">
+                    {import.meta.env.DEV && (
+                      <div className="mb-4 rounded-[var(--radius-md)] border border-yellow-500/50 bg-yellow-500/10 p-3 text-xs">
+                        <p className="font-semibold text-yellow-600 dark:text-yellow-400">Debug Info:</p>
+                        <p className="text-yellow-700 dark:text-yellow-300">
+                          Content type: {typeof article.content === 'string' ? 'string' : 'object (Slate)'}
+                        </p>
+                        {typeof article.content === 'string' ? (
+                          <>
+                            <p className="text-yellow-700 dark:text-yellow-300">Content length: {article.content.length}</p>
+                            <p className="text-yellow-700 dark:text-yellow-300">Content preview: {article.content.substring(0, 200)}...</p>
+                            <details className="mt-2">
+                              <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full HTML</summary>
+                              <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
+                                {article.content}
+                              </pre>
+                            </details>
+                          </>
+                        ) : (
+                          <>
+                            <p className="text-yellow-700 dark:text-yellow-300">
+                              Content preview: {extractTextFromSlate(article.content).substring(0, 200)}...
+                            </p>
+                            <details className="mt-2">
+                              <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full Slate JSON</summary>
+                              <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
+                                {JSON.stringify(article.content, null, 2)}
+                              </pre>
+                            </details>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    {typeof article.content === 'string' ? (
+                      <div
+                        className="text-foreground leading-relaxed break-words"
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
+                      />
+                    ) : (
+                      <div className="text-foreground leading-relaxed break-words">
+                        <p className="text-muted-foreground text-sm">
+                          {t('article.contentNotAvailable') || 'Content is not available in HTML format. Please use contentJSON.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 )
               })()}
             </div>
-          </div>
 
-          <Separator className="my-8" />
-
-          {/* Article Content */}
-          <div 
-            ref={articleContentRef}
-            className={cn(
-              "mx-auto",
-              // Content width
-              contentWidth === 'narrow' && "max-w-2xl",
-              contentWidth === 'standard' && "max-w-4xl",
-              contentWidth === 'wide' && "max-w-none"
+            {/* Tags — below article content */}
+            {article.tags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
+                <span className="text-xs sm:text-sm text-muted-foreground font-medium shrink-0">
+                  {t('article.tagsLabel')}:
+                </span>
+                {article.tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 break-words overflow-wrap-anywhere"
+                    style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
             )}
-          >
-            {(() => {
-              return article.contentJSON ? (
-                // Используем TipTap для отображения (сохраняет все атрибуты узлов)
-                <ArticleContent content={article.contentJSON} />
-              ) : (
-              // Fallback на HTML для обратной совместимости
-          <div className="prose prose-neutral dark:prose-invert max-w-none">
-                {import.meta.env.DEV && (
-                  <div className="mb-4 rounded-[var(--radius-md)] border border-yellow-500/50 bg-yellow-500/10 p-3 text-xs">
-                    <p className="font-semibold text-yellow-600 dark:text-yellow-400">Debug Info:</p>
-                    <p className="text-yellow-700 dark:text-yellow-300">
-                      Content type: {typeof article.content === 'string' ? 'string' : 'object (Slate)'}
-                    </p>
-                    {typeof article.content === 'string' ? (
-                      <>
-                        <p className="text-yellow-700 dark:text-yellow-300">Content length: {article.content.length}</p>
-                        <p className="text-yellow-700 dark:text-yellow-300">Content preview: {article.content.substring(0, 200)}...</p>
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full HTML</summary>
-                          <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
-                            {article.content}
-                          </pre>
-                        </details>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-yellow-700 dark:text-yellow-300">
-                          Content preview: {extractTextFromSlate(article.content).substring(0, 200)}...
-                        </p>
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full Slate JSON</summary>
-                          <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
-                            {JSON.stringify(article.content, null, 2)}
-                          </pre>
-                        </details>
-                      </>
-                    )}
+
+            <Separator className="my-8" />
+
+            {/* Comments Section */}
+            <div className="space-y-3 sm:space-y-4">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                {t('article.comments', { count: combinedComments.length })}
+              </h2>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                {threadRootId && nodeLookup.has(threadRootId) && (
+                  <div className="flex flex-1 flex-wrap items-center justify-end gap-2 text-xs">
+                    <span className="text-muted-foreground">{t('article.threadFocus')}:</span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {(() => {
+                        const chain: CommentNode[] = []
+                        let cursor: string | null = threadRootId
+                        while (cursor) {
+                          const node = nodeLookup.get(cursor)
+                          if (!node) break
+                          chain.unshift(node)
+                          cursor = parentById.get(cursor) ?? null
+                        }
+                        return chain.map((node, index) => (
+                          <div key={`crumb-${node.id}`} className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              className={cn(
+                                'rounded-full border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium transition hover:bg-surface-hover hover:text-foreground',
+                                node.id === threadRootId && 'border-primary/40 text-primary'
+                              )}
+                              onClick={() => {
+                                setThreadRootId(node.id)
+                                navigate(`/profile/${node.author.id}`)
+                              }}
+                            >
+                              @{node.author.tag || node.author.username}
+                            </button>
+                            {index !== chain.length - 1 && (
+                              <span className="text-muted-foreground/60">/</span>
+                            )}
+                          </div>
+                        ))
+                      })()}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 rounded-[var(--radius-sm)] px-2 text-xs"
+                      onClick={() => setThreadRootId(null)}
+                    >
+                      {t('article.exitFocus')}
+                    </Button>
                   </div>
                 )}
-            {typeof article.content === 'string' ? (
-              <div
-                className="text-foreground leading-relaxed break-words"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
-              />
-            ) : (
-              <div className="text-foreground leading-relaxed break-words">
-                <p className="text-muted-foreground text-sm">
-                  {t('article.contentNotAvailable') || 'Content is not available in HTML format. Please use contentJSON.'}
-                </p>
               </div>
-            )}
-              </div>
-              )
-            })()}
-          </div>
 
-          {/* Tags — below article content */}
-          {article.tags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
-              <span className="text-xs sm:text-sm text-muted-foreground font-medium shrink-0">
-                {t('article.tagsLabel')}:
-              </span>
-              {article.tags.map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 break-words overflow-wrap-anywhere"
-                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          <Separator className="my-8" />
-
-          {/* Comments Section */}
-          <div className="space-y-3 sm:space-y-4">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                {t('article.comments', { count: combinedComments.length })}
-            </h2>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-              {threadRootId && nodeLookup.has(threadRootId) && (
-                <div className="flex flex-1 flex-wrap items-center justify-end gap-2 text-xs">
-                  <span className="text-muted-foreground">{t('article.threadFocus')}:</span>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {(() => {
-                      const chain: CommentNode[] = []
-                      let cursor: string | null = threadRootId
-                      while (cursor) {
-                        const node = nodeLookup.get(cursor)
-                        if (!node) break
-                        chain.unshift(node)
-                        cursor = parentById.get(cursor) ?? null
-                      }
-                      return chain.map((node, index) => (
-                        <div key={`crumb-${node.id}`} className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            className={cn(
-                              'rounded-full border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium transition hover:bg-surface-hover hover:text-foreground',
-                              node.id === threadRootId && 'border-primary/40 text-primary'
-                            )}
-                            onClick={() => {
-                              setThreadRootId(node.id)
-                              navigate(`/profile/${node.author.id}`)
-                            }}
-                          >
-                    @{node.author.tag || node.author.username}
-                          </button>
-                          {index !== chain.length - 1 && (
-                            <span className="text-muted-foreground/60">/</span>
-                          )}
-                        </div>
-                      ))
-                    })()}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 rounded-[var(--radius-sm)] px-2 text-xs"
-                    onClick={() => setThreadRootId(null)}
-                  >
-                    {t('article.exitFocus')}
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {/* Comment Input Form */}
                 <div
                   className={cn(
@@ -3118,8 +3100,8 @@ export default function ArticlePage() {
                 {/* Separator */}
                 <Separator />
 
-            {/* Comments List */}
-            {isCommentsLoading || isCommentsRefetching ? (
+                {/* Comments List */}
+                {isCommentsLoading || isCommentsRefetching ? (
                   <div className="space-y-3 sm:space-y-4">
                     {[1, 2, 3].map((i) => (
                       <div key={i} className="space-y-2 sm:space-y-3">
@@ -3141,340 +3123,340 @@ export default function ArticlePage() {
                       </div>
                     ))}
                   </div>
-              ) : combinedComments.length === 0 ? (
+                ) : combinedComments.length === 0 ? (
                   <div className="py-8 sm:py-12 text-center text-xs sm:text-sm text-muted-foreground">
-                  {t('article.noComments')} {t('article.beFirst')}
+                    {t('article.noComments')} {t('article.beFirst')}
                   </div>
-            ) : (
-              <div className="space-y-3 sm:space-y-4">
-                  {renderCommentThread(
-                    threadRootId && nodeLookup.has(threadRootId)
-                      ? [nodeLookup.get(threadRootId)!]
-                      : commentTree,
-                    0,
-                    {
+                ) : (
+                  <div className="space-y-3 sm:space-y-4">
+                    {renderCommentThread(
+                      threadRootId && nodeLookup.has(threadRootId)
+                        ? [nodeLookup.get(threadRootId)!]
+                        : commentTree,
+                      0,
+                      {
                         showConnectors: !(threadRootId && nodeLookup.has(threadRootId)),
-                      threadMode: !!(threadRootId && nodeLookup.has(threadRootId)),
-                    }
-                  )}
+                        threadMode: !!(threadRootId && nodeLookup.has(threadRootId)),
+                      }
+                    )}
+                  </div>
+                )}
               </div>
-            )}
             </div>
-          </div>
-        </article>
-      </main>
+          </article>
+        </main>
 
-      <ResponsiveModal
-        open={isInfoOpen && !!infoComment}
-        onOpenChange={(open) => {
-          setIsInfoOpen(open)
-          if (!open) {
-            setInfoComment(null)
-          }
-        }}
-      >
-        <ResponsiveModal.Content className="sm:max-w-lg">
-          <ResponsiveModal.Header className="space-y-1.5">
-            <ResponsiveModal.Title>{t('article.commentInfo')}</ResponsiveModal.Title>
-            <ResponsiveModal.Description>
-              {t('article.commentInfoDescription')}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-          {infoComment && (
-            <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/30 p-3">
-                <button
-                  onClick={() => navigate(`/profile/${infoComment.author.uuid || infoComment.author.id}`)}
-                  className="hover:opacity-80 transition-opacity"
-                >
-                <Avatar className="h-10 w-10">
-                  {infoComment.author.avatar ? (
-                    <AvatarImage src={infoComment.author.avatar} alt={infoComment.author.username} />
-                  ) : null}
-                  <AvatarFallback>
-                    {infoComment.author.username
-                      .split(' ')
-                      .map((word) => word[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                </button>
-                <div className="space-y-1">
+        <ResponsiveModal
+          open={isInfoOpen && !!infoComment}
+          onOpenChange={(open) => {
+            setIsInfoOpen(open)
+            if (!open) {
+              setInfoComment(null)
+            }
+          }}
+        >
+          <ResponsiveModal.Content className="sm:max-w-lg">
+            <ResponsiveModal.Header className="space-y-1.5">
+              <ResponsiveModal.Title>{t('article.commentInfo')}</ResponsiveModal.Title>
+              <ResponsiveModal.Description>
+                {t('article.commentInfoDescription')}
+              </ResponsiveModal.Description>
+            </ResponsiveModal.Header>
+            {infoComment && (
+              <div className="space-y-5">
+                <div className="flex items-start gap-3 rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/30 p-3">
                   <button
                     onClick={() => navigate(`/profile/${infoComment.author.uuid || infoComment.author.id}`)}
-                    className="text-sm font-semibold text-foreground hover:underline"
+                    className="hover:opacity-80 transition-opacity"
                   >
-                    @{infoComment.author.username}
+                    <Avatar className="h-10 w-10">
+                      {infoComment.author.avatar ? (
+                        <AvatarImage src={infoComment.author.avatar} alt={infoComment.author.username} />
+                      ) : null}
+                      <AvatarFallback>
+                        {infoComment.author.username
+                          .split(' ')
+                          .map((word) => word[0])
+                          .join('')
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                   </button>
-                  <p className="text-xs text-muted-foreground">
-                    {formatCommentTimestamp(infoComment.createdAt)} · ID {infoComment.id}
-                  </p>
-                  {infoParent && (
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span>{t('article.replyTo', { username: '' })}</span>
-                      <button
-                        onClick={() => navigate(`/profile/${infoParent.author.uuid || infoParent.author.id}`)}
-                        className="hover:underline"
-                      >
-                        {infoParent.author.username}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  {t('article.commentText')}
-                </p>
-                <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-background/70 p-3 text-sm leading-relaxed break-words" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
-                  {infoComment.text}
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
-                  <p className="text-xs text-muted-foreground">{t('article.source')}</p>
-                  <p className="text-sm font-medium text-foreground">
-                    {infoComment.source === 'local' ? t('article.localStorage') : t('article.source')}
-                  </p>
-                </div>
-                <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
-                  <p className="text-xs text-muted-foreground">{t('article.replies')}</p>
-                  <p className="text-sm font-medium text-foreground">{infoComment.replies.length}</p>
-                </div>
-                <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
-                  <p className="text-xs text-muted-foreground">{t('article.reactions')}</p>
-                  <p className="text-sm font-medium text-foreground">
-                    {infoReactions?.score ?? 0}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    +{infoReactions?.positive ?? 0} / -{infoReactions?.negative ?? 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <ResponsiveModal.Footer className="sm:justify-end">
-            <Button variant="ghost" onClick={() => setIsInfoOpen(false)}>
-              {t('common.close')}
-            </Button>
-          </ResponsiveModal.Footer>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
-
-      <ResponsiveModal
-        open={deletingCommentId !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDeletingCommentId(null)
-          }
-        }}
-      >
-        <ResponsiveModal.Content className="sm:max-w-md">
-          <ResponsiveModal.Header>
-            <ResponsiveModal.Title>{t('article.deleteComment') || 'Удалить комментарий'}</ResponsiveModal.Title>
-            <ResponsiveModal.Description>
-              {t('article.deleteCommentDescription') || 'Вы уверены, что хотите удалить этот комментарий? Это действие нельзя отменить.'}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-          <ResponsiveModal.Footer className="sm:justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setDeletingCommentId(null)}
-              disabled={deleteCommentMutation.isPending}
-            >
-              {t('common.cancel') || 'Отмена'}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmDelete}
-              disabled={deleteCommentMutation.isPending}
-            >
-              {deleteCommentMutation.isPending
-                ? t('common.deleting') || 'Удаление...'
-                : t('common.delete') || 'Удалить'}
-            </Button>
-          </ResponsiveModal.Footer>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
-
-      <ResponsiveModal
-        open={isShareOpen}
-        onOpenChange={(open) => {
-          setIsShareOpen(open)
-          if (!open) {
-            setCopySuccess(false)
-            setSharePage(0)
-            if (copyTimeoutRef.current) {
-              clearTimeout(copyTimeoutRef.current)
-              copyTimeoutRef.current = null
-            }
-          }
-        }}
-      >
-        <ResponsiveModal.Content className="sm:max-w-lg">
-          <ResponsiveModal.Header>
-            <ResponsiveModal.Title className="text-xl">{t('article.shareArticle')}</ResponsiveModal.Title>
-            <ResponsiveModal.Description className="text-base">
-              {t('article.shareArticleDescription', { title: article ? article.title : t('article.thisArticle') })}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-
-          <div className="space-y-6">
-            {/* Share link section */}
-            <div className="space-y-2.5">
-              <label className="text-sm font-semibold text-foreground">{t('article.shareLink')}</label>
-              <div className="relative flex items-center gap-2">
-                <Input
-                  value={shareUrl}
-                  readOnly
-                  className="pr-24 font-mono text-xs border-border focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
-                <Button
-                  size="sm"
-                  variant={copySuccess ? 'default' : 'outline'}
-                  className="absolute right-1.5 h-7 px-2.5 gap-1.5 shrink-0"
-                  onClick={handleCopyLink}
-                  disabled={!shareUrl}
-                >
-                  {copySuccess ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      <span className="text-xs">{t('article.copied')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      <span className="text-xs">{t('article.copyLink')}</span>
-                    </>
-                  )}
-                </Button>
-    </div>
-            </div>
-
-            {/* Social sharing buttons */}
-            {shareTargets.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold text-foreground">{t('article.shareOnSocial')}</label>
-                  {totalPages > 1 && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {sharePage + 1} / {totalPages}
-                      </span>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          onClick={() => setSharePage((prev) => Math.max(0, prev - 1))}
-                          disabled={sharePage === 0}
-                        >
-                          <ChevronLeft className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          onClick={() => setSharePage((prev) => Math.min(totalPages - 1, prev + 1))}
-                          disabled={sharePage === totalPages - 1}
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                  {currentPageItems.map((target) => {
-                  const Icon = target.icon
-                  return (
-                    <Button
-                      key={target.label}
-                        variant="outline"
-                        className="h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
-                      onClick={() => handleExternalShare(target.href)}
+                  <div className="space-y-1">
+                    <button
+                      onClick={() => navigate(`/profile/${infoComment.author.uuid || infoComment.author.id}`)}
+                      className="text-sm font-semibold text-foreground hover:underline"
                     >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
-                      <Icon className="h-4 w-4" />
-                        </div>
-                        <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
-                          <span className="text-sm font-medium leading-tight truncate w-full">
-                            {target.label}
-                      </span>
-                          <span className="text-xs text-muted-foreground leading-tight truncate w-full">
-                            {target.description}
-                          </span>
-                        </div>
-                    </Button>
-                  )
-                })}
+                      @{infoComment.author.username}
+                    </button>
+                    <p className="text-xs text-muted-foreground">
+                      {formatCommentTimestamp(infoComment.createdAt)} · ID {infoComment.id}
+                    </p>
+                    {infoParent && (
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <span>{t('article.replyTo', { username: '' })}</span>
+                        <button
+                          onClick={() => navigate(`/profile/${infoParent.author.uuid || infoParent.author.id}`)}
+                          className="hover:underline"
+                        >
+                          {infoParent.author.username}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {t('article.commentText')}
+                  </p>
+                  <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-background/70 p-3 text-sm leading-relaxed break-words" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
+                    {infoComment.text}
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
+                    <p className="text-xs text-muted-foreground">{t('article.source')}</p>
+                    <p className="text-sm font-medium text-foreground">
+                      {infoComment.source === 'local' ? t('article.localStorage') : t('article.source')}
+                    </p>
+                  </div>
+                  <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
+                    <p className="text-xs text-muted-foreground">{t('article.replies')}</p>
+                    <p className="text-sm font-medium text-foreground">{infoComment.replies.length}</p>
+                  </div>
+                  <div className="rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/25 p-3">
+                    <p className="text-xs text-muted-foreground">{t('article.reactions')}</p>
+                    <p className="text-sm font-medium text-foreground">
+                      {infoReactions?.score ?? 0}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      +{infoReactions?.positive ?? 0} / -{infoReactions?.negative ?? 0}
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* Native share button */}
-            {canUseNativeShare && (
-              <div className="space-y-2.5">
-                <label className="text-sm font-semibold text-foreground">{t('article.deviceSharing')}</label>
-                <Button
-                  variant="outline"
-                  className="w-full h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
-                  onClick={handleNativeShare}
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
-                <Share2 className="h-4 w-4" />
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
-                    <span className="text-sm font-medium leading-tight truncate w-full">{t('article.shareViaDevice')}</span>
-                    <span className="text-xs text-muted-foreground leading-tight truncate w-full">
-                      {t('article.useDeviceSharing')}
-                    </span>
-                  </div>
+            <ResponsiveModal.Footer className="sm:justify-end">
+              <Button variant="ghost" onClick={() => setIsInfoOpen(false)}>
+                {t('common.close')}
               </Button>
-              </div>
-            )}
-          </div>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
+            </ResponsiveModal.Footer>
+          </ResponsiveModal.Content>
+        </ResponsiveModal>
 
-      {/* Диалог подтверждения удаления статьи */}
-      <ResponsiveModal open={isDeleteArticleDialogOpen} onOpenChange={setIsDeleteArticleDialogOpen}>
-        <ResponsiveModal.Content className="sm:max-w-md">
-          <ResponsiveModal.Header>
-            <ResponsiveModal.Title>{t('article.deleteArticle') || 'Удалить статью'}</ResponsiveModal.Title>
-            <ResponsiveModal.Description>
-              {t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.'}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-          <ResponsiveModal.Footer>
-            <Button
-              variant="outline"
-              onClick={() => setIsDeleteArticleDialogOpen(false)}
-              disabled={deleteArticleMutation.isPending}
-            >
-              {t('common.cancel') || 'Отмена'}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteArticle}
-              disabled={deleteArticleMutation.isPending}
-            >
-              {deleteArticleMutation.isPending
-                ? t('common.deleting') || 'Удаление...'
-                : t('article.deleteArticle') || 'Удалить'}
-            </Button>
-          </ResponsiveModal.Footer>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
-      <AuthRequiredDialog
-        open={isAuthRequiredDialogOpen}
-        onOpenChange={setIsAuthRequiredDialogOpen}
-      />
+        <ResponsiveModal
+          open={deletingCommentId !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDeletingCommentId(null)
+            }
+          }}
+        >
+          <ResponsiveModal.Content className="sm:max-w-md">
+            <ResponsiveModal.Header>
+              <ResponsiveModal.Title>{t('article.deleteComment') || 'Удалить комментарий'}</ResponsiveModal.Title>
+              <ResponsiveModal.Description>
+                {t('article.deleteCommentDescription') || 'Вы уверены, что хотите удалить этот комментарий? Это действие нельзя отменить.'}
+              </ResponsiveModal.Description>
+            </ResponsiveModal.Header>
+            <ResponsiveModal.Footer className="sm:justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setDeletingCommentId(null)}
+                disabled={deleteCommentMutation.isPending}
+              >
+                {t('common.cancel') || 'Отмена'}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleConfirmDelete}
+                disabled={deleteCommentMutation.isPending}
+              >
+                {deleteCommentMutation.isPending
+                  ? t('common.deleting') || 'Удаление...'
+                  : t('common.delete') || 'Удалить'}
+              </Button>
+            </ResponsiveModal.Footer>
+          </ResponsiveModal.Content>
+        </ResponsiveModal>
+
+        <ResponsiveModal
+          open={isShareOpen}
+          onOpenChange={(open) => {
+            setIsShareOpen(open)
+            if (!open) {
+              setCopySuccess(false)
+              setSharePage(0)
+              if (copyTimeoutRef.current) {
+                clearTimeout(copyTimeoutRef.current)
+                copyTimeoutRef.current = null
+              }
+            }
+          }}
+        >
+          <ResponsiveModal.Content className="sm:max-w-lg">
+            <ResponsiveModal.Header>
+              <ResponsiveModal.Title className="text-xl">{t('article.shareArticle')}</ResponsiveModal.Title>
+              <ResponsiveModal.Description className="text-base">
+                {t('article.shareArticleDescription', { title: article ? article.title : t('article.thisArticle') })}
+              </ResponsiveModal.Description>
+            </ResponsiveModal.Header>
+
+            <div className="space-y-6">
+              {/* Share link section */}
+              <div className="space-y-2.5">
+                <label className="text-sm font-semibold text-foreground">{t('article.shareLink')}</label>
+                <div className="relative flex items-center gap-2">
+                  <Input
+                    value={shareUrl}
+                    readOnly
+                    className="pr-24 font-mono text-xs border-border focus-visible:ring-0 focus-visible:ring-offset-0"
+                  />
+                  <Button
+                    size="sm"
+                    variant={copySuccess ? 'default' : 'outline'}
+                    className="absolute right-1.5 h-7 px-2.5 gap-1.5 shrink-0"
+                    onClick={handleCopyLink}
+                    disabled={!shareUrl}
+                  >
+                    {copySuccess ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span className="text-xs">{t('article.copied')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span className="text-xs">{t('article.copyLink')}</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Social sharing buttons */}
+              {shareTargets.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm font-semibold text-foreground">{t('article.shareOnSocial')}</label>
+                    {totalPages > 1 && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">
+                          {sharePage + 1} / {totalPages}
+                        </span>
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            onClick={() => setSharePage((prev) => Math.max(0, prev - 1))}
+                            disabled={sharePage === 0}
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            onClick={() => setSharePage((prev) => Math.min(totalPages - 1, prev + 1))}
+                            disabled={sharePage === totalPages - 1}
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {currentPageItems.map((target) => {
+                      const Icon = target.icon
+                      return (
+                        <Button
+                          key={target.label}
+                          variant="outline"
+                          className="h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
+                          onClick={() => handleExternalShare(target.href)}
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
+                            <span className="text-sm font-medium leading-tight truncate w-full">
+                              {target.label}
+                            </span>
+                            <span className="text-xs text-muted-foreground leading-tight truncate w-full">
+                              {target.description}
+                            </span>
+                          </div>
+                        </Button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Native share button */}
+              {canUseNativeShare && (
+                <div className="space-y-2.5">
+                  <label className="text-sm font-semibold text-foreground">{t('article.deviceSharing')}</label>
+                  <Button
+                    variant="outline"
+                    className="w-full h-auto justify-start gap-3 p-3.5 hover:bg-accent/50 transition-colors overflow-hidden"
+                    onClick={handleNativeShare}
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
+                      <Share2 className="h-4 w-4" />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
+                      <span className="text-sm font-medium leading-tight truncate w-full">{t('article.shareViaDevice')}</span>
+                      <span className="text-xs text-muted-foreground leading-tight truncate w-full">
+                        {t('article.useDeviceSharing')}
+                      </span>
+                    </div>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </ResponsiveModal.Content>
+        </ResponsiveModal>
+
+        {/* Диалог подтверждения удаления статьи */}
+        <ResponsiveModal open={isDeleteArticleDialogOpen} onOpenChange={setIsDeleteArticleDialogOpen}>
+          <ResponsiveModal.Content className="sm:max-w-md">
+            <ResponsiveModal.Header>
+              <ResponsiveModal.Title>{t('article.deleteArticle') || 'Удалить статью'}</ResponsiveModal.Title>
+              <ResponsiveModal.Description>
+                {t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.'}
+              </ResponsiveModal.Description>
+            </ResponsiveModal.Header>
+            <ResponsiveModal.Footer>
+              <Button
+                variant="outline"
+                onClick={() => setIsDeleteArticleDialogOpen(false)}
+                disabled={deleteArticleMutation.isPending}
+              >
+                {t('common.cancel') || 'Отмена'}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleDeleteArticle}
+                disabled={deleteArticleMutation.isPending}
+              >
+                {deleteArticleMutation.isPending
+                  ? t('common.deleting') || 'Удаление...'
+                  : t('article.deleteArticle') || 'Удалить'}
+              </Button>
+            </ResponsiveModal.Footer>
+          </ResponsiveModal.Content>
+        </ResponsiveModal>
+        <AuthRequiredDialog
+          open={isAuthRequiredDialogOpen}
+          onOpenChange={setIsAuthRequiredDialogOpen}
+        />
       </div>
     </TooltipProvider>
   )

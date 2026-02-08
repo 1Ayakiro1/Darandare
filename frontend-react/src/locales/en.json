@@ -282,7 +282,7 @@
         "fabShapeCircle": "Circle",
         "fabShapeRoundedSquare": "Rounded Square",
         "fabShapeSquare": "Square",
-      "fabAnimation": "Create button press effect",
+        "fabAnimation": "Create button press effect",
         "fabAnimationScale": "Scale",
         "fabAnimationBounce": "Bounce",
         "fabAnimationRotate": "Rotate",
@@ -3601,16 +3601,46 @@
     "panelTitle": "Welcome back.",
     "panelSubtitle": "Join developers who share knowledge, discover insights, and build together.",
     "welcomeVariants": [
-      { "title": "Welcome back.", "subtitle": "Join developers who share knowledge, discover insights, and build together." },
-      { "title": "Good to see you.", "subtitle": "Write, read, and grow with a community of developers." },
-      { "title": "Hello again.", "subtitle": "Share ideas, learn from others, and ship great stuff." },
-      { "title": "Welcome.", "subtitle": "One place for devs to connect, create, and level up." },
-      { "title": "We're glad you're here.", "subtitle": "Connect with fellow builders. Share knowledge. Grow together." },
-      { "title": "Hey there.", "subtitle": "Your dev community awaits. Write, read, discuss." },
-      { "title": "Nice to have you.", "subtitle": "Share insights, get feedback, and grow with peers." },
-      { "title": "Welcome in.", "subtitle": "Where developers learn, share, and ship together." },
-      { "title": "Great to see you.", "subtitle": "One account for articles, discussions, and growth." },
-      { "title": "Come on in.", "subtitle": "Join the conversation. Build in public. Grow together." }
+      {
+        "title": "Welcome back.",
+        "subtitle": "Join developers who share knowledge, discover insights, and build together."
+      },
+      {
+        "title": "Good to see you.",
+        "subtitle": "Write, read, and grow with a community of developers."
+      },
+      {
+        "title": "Hello again.",
+        "subtitle": "Share ideas, learn from others, and ship great stuff."
+      },
+      {
+        "title": "Welcome.",
+        "subtitle": "One place for devs to connect, create, and level up."
+      },
+      {
+        "title": "We're glad you're here.",
+        "subtitle": "Connect with fellow builders. Share knowledge. Grow together."
+      },
+      {
+        "title": "Hey there.",
+        "subtitle": "Your dev community awaits. Write, read, discuss."
+      },
+      {
+        "title": "Nice to have you.",
+        "subtitle": "Share insights, get feedback, and grow with peers."
+      },
+      {
+        "title": "Welcome in.",
+        "subtitle": "Where developers learn, share, and ship together."
+      },
+      {
+        "title": "Great to see you.",
+        "subtitle": "One account for articles, discussions, and growth."
+      },
+      {
+        "title": "Come on in.",
+        "subtitle": "Join the conversation. Build in public. Grow together."
+      }
     ],
     "description": "Sign in to sync your reading list, publish stories, and keep track of your stats.",
     "accountTitle": "Aetheris Account",
@@ -3697,6 +3727,12 @@
     "unfollowed": "Unfollowed",
     "unfollowedDescription": "You will no longer see updates from this user",
     "edit": "Edit",
+    "recentActivity": "Recent Activity",
+    "activityLog": {
+      "publishedArticle": "Published article",
+      "commentedOn": "Commented on",
+      "bookmarked": "Bookmarked"
+    },
     "signedInAs": "Signed in as {email}",
     "workspaceHub": "Workspace hub",
     "workspaceDescription": "Review your profile at a glance, jump back into writing, and manage your account.",
@@ -3728,6 +3764,7 @@
     "likesCount": "likes",
     "commentsCount": "comments",
     "followersLabel": "followers",
+    "followingLabel": "following",
     "draftsCount": "drafts",
     "levelBadge": "Level {level}",
     "shareProfile": "Share profile",

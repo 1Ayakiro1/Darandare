@@ -1,0 +1,821 @@
+{
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/SiteHeader.tsx": [
+    {
+      "title": "t('common.inDevelopment')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/DraftRecoveryDialog.tsx": [
+    {
+      "title": "t('draftRecovery.deleted')",
+      "description": "t('draftRecovery.deletedDescription')"
+    },
+    {
+      "title": "t('draftRecovery.deleteError')",
+      "description": "t('draftRecovery.deleteErrorDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('draftRecovery.saved')",
+      "description": "t('draftRecovery.savedDescription')"
+    },
+    {
+      "title": "t('draftRecovery.saveError')",
+      "description": "error?.message || t('draftRecovery.saveErrorDescription')",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/RichTextEditor.tsx": [
+    {
+      "title": "t('settings.hotkeys.reassigned')",
+      "description": "t('settings.hotkeys.reassignedDescription', { other: t(`editor.hotkey${(prev[0] as string).charAt(0).toUpperCase() + (prev[0] as string).slice(1)}`)"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/FriendsSheet.tsx": [
+    {
+      "title": "t('common.inDevelopment')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/AccountSheet.tsx": [
+    {
+      "title": "t('common.inDevelopment')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/ui/use-toast.ts": [],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/settings/ThemeBuilderModal.tsx": [
+    {
+      "title": "t('settings.appearance.enterThemeName') || 'Enter a theme name'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.appearance.themeCreated') || 'Theme created'",
+      "description": "newTheme.name"
+    },
+    {
+      "title": "t('settings.appearance.themeDeleted') || 'Theme deleted'"
+    },
+    {
+      "title": "t('settings.appearance.themeApplied') || 'Theme applied'",
+      "description": "theme.name"
+    },
+    {
+      "title": "t('settings.appearance.themeImported') || 'Theme imported'"
+    },
+    {
+      "title": "t('settings.appearance.invalidJson') || 'Invalid JSON'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.appearance.themeExported') || 'Exported'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/collections/InviteCollaboratorsSheet.tsx": [
+    {
+      "title": "t('collections.memberAdded')"
+    },
+    {
+      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
+    },
+    {
+      "title": "t('collections.joinedByLink')"
+    },
+    {
+      "title": "t('collections.invalidInviteToken'), variant: 'destructive'"
+    },
+    {
+      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
+    },
+    {
+      "title": "t('collections.inviteLinkCopied')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CreateCollectionPage.tsx": [
+    {
+      "title": "t('collections.created')"
+    },
+    {
+      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
+    },
+    {
+      "title": "t('common.error'), description: t('collections.titleMin'), variant: 'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ProfilePage.tsx": [
+    {
+      "title": "t('common.rateLimitExceeded')",
+      "description": "error.waitTime > 0"
+    },
+    {
+      "title": "t('profile.followed'), description: t('profile.followedDescription')"
+    },
+    {
+      "title": "t('common.error')",
+      "description": "(err as { response?: { data?: { error?: { message?: string } } }"
+    },
+    {
+      "title": "t('profile.unfollowed'), description: t('profile.unfollowedDescription')"
+    },
+    {
+      "title": "t('common.error')",
+      "description": "(err as { response?: { data?: { error?: { message?: string } } }"
+    },
+    {
+      "title": "t('profile.linkCopied'), description: t('profile.linkCopiedDescription')"
+    },
+    {
+      "title": "t('common.error'), description: t('profile.copyError'), variant: 'destructive'"
+    },
+    {
+      "title": "t('profile.report'), description: t('profile.reportDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CollectionDetailPage.tsx": [
+    {
+      "title": "t('collections.deleted')"
+    },
+    {
+      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
+    },
+    {
+      "title": "t('collections.inviteLinkCopied')"
+    },
+    {
+      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/EditArticlePage.tsx": [
+    {
+      "title": "t('common.error') || 'Ошибка'",
+      "description": "t('createArticle.invalidImageUrl') || 'Укажите корректную ссылку (http/https)'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.maxTagsReached') || 'Maximum tags reached'",
+      "description": "t('createArticle.maxTagsReachedDescription', { max: MAX_TAGS"
+    },
+    {
+      "title": "t('createArticle.tagTooLong') || 'Tag too long'",
+      "description": "t('createArticle.tagTooLongDescription', { max: TAG_MAX_LENGTH"
+    },
+    {
+      "title": "t('createArticle.editNotAuthorized') || 'Not authorized'",
+      "description": "t('createArticle.editNotAuthorizedDescription') || 'You can only edit your own articles'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.articleNotFound') || 'Article not found'",
+      "description": "t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.loadError') || 'Error loading article'",
+      "description": "t('createArticle.loadErrorDescription') || 'Failed to load article for editing'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.authRequired')",
+      "description": "t('createArticle.authRequiredToSave')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.saveCooldown') || 'Please wait'",
+      "description": "t('createArticle.saveCooldownDescription', { seconds: remainingTime"
+    },
+    {
+      "title": "t('createArticle.addContentFirst')",
+      "description": "t('createArticle.addContentFirstDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.excerptRequired') || 'Excerpt required'",
+      "description": "t('createArticle.excerptRequiredDescription') || 'Please add a description for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageUploadFailed')",
+      "description": "t('createArticle.imageUploadFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.addContentFirst')",
+      "description": "t('createArticle.addContentFirstDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.draftSaved')",
+      "description": "t('createArticle.draftSavedDescription')"
+    },
+    {
+      "title": "t('createArticle.unableToSaveDraft')",
+      "description": "message || t('createArticle.unableToSaveDraftDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.unsupportedFile')",
+      "description": "t('createArticle.unsupportedFileDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.fileTooLarge') || 'File too large'",
+      "description": "t('createArticle.fileTooLargeDescription') || `Maximum file size is 2 MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)} MB.`",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageProcessingFailed')",
+      "description": "t('createArticle.imageProcessingFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.unableToLoadDraft')",
+      "description": "t('createArticle.unableToLoadDraftDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.authRequired')",
+      "description": "t('createArticle.authRequiredToPublish')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.titleRequired') || 'Title required'",
+      "description": "t('createArticle.titleRequiredDescription') || 'Please add a title for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.contentRequired') || 'Content required'",
+      "description": "t('createArticle.contentRequiredDescription') || 'Please add content to your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.excerptRequired') || 'Excerpt required'",
+      "description": "t('createArticle.excerptRequiredDescription') || 'Please add a description for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageUploadFailed')",
+      "description": "t('createArticle.imageUploadFailedPublishDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.editorNotReady')",
+      "description": "t('createArticle.editorNotReadyDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentFormat')",
+      "description": "t('createArticle.invalidContentFormatDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.missingInformation')",
+      "description": "t('createArticle.contentRequired')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentFormat')",
+      "description": "t('createArticle.invalidContentFormatDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentStructure')",
+      "description": "t('createArticle.invalidContentStructureDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.articleNotFound') || 'Article not found'",
+      "description": "t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "wasUpdated",
+      "description": "wasUpdated"
+    },
+    {
+      "title": "t('createArticle.publicationFailed')",
+      "description": "message",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/NotificationsPage.tsx": [
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "waitTime === 1"
+    },
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "t('common.waitAMoment') || 'Вы слишком часто отправляете запросы. Подождите немного.'",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CreateArticlePage.tsx": [
+    {
+      "title": "t('draftRecovery.saved')",
+      "description": "t('draftRecovery.savedDescription')"
+    },
+    {
+      "title": "t('draftRecovery.saveError')",
+      "description": "error?.message || t('draftRecovery.saveErrorDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('draftRecovery.saved')",
+      "description": "t('draftRecovery.savedDescription')"
+    },
+    {
+      "title": "t('draftRecovery.saveError')",
+      "description": "error?.message || t('draftRecovery.saveErrorDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('common.error') || 'Ошибка'",
+      "description": "t('createArticle.invalidImageUrl') || 'Укажите корректную ссылку (http/https)'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.maxTagsReached') || 'Maximum tags reached'",
+      "description": "t('createArticle.maxTagsReachedDescription', { max: MAX_TAGS"
+    },
+    {
+      "title": "t('createArticle.tagTooLong') || 'Tag too long'",
+      "description": "t('createArticle.tagTooLongDescription', { max: TAG_MAX_LENGTH"
+    },
+    {
+      "title": "t('createArticle.editNotAuthorized') || 'Not authorized'",
+      "description": "t('createArticle.editNotAuthorizedDescription') || 'You can only edit your own articles'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.articleNotFound') || 'Article not found'",
+      "description": "t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.loadError') || 'Error loading article'",
+      "description": "t('createArticle.loadErrorDescription') || 'Failed to load article for editing'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.authRequired')",
+      "description": "t('createArticle.authRequiredToSave')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.saveCooldown') || 'Please wait'",
+      "description": "t('createArticle.saveCooldownDescription', { seconds: remainingTime"
+    },
+    {
+      "title": "t('createArticle.addContentFirst')",
+      "description": "t('createArticle.addContentFirstDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.excerptRequired') || 'Excerpt required'",
+      "description": "t('createArticle.excerptRequiredDescription') || 'Please add a description for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageUploadFailed')",
+      "description": "t('createArticle.imageUploadFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.addContentFirst')",
+      "description": "t('createArticle.addContentFirstDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.draftSaved')",
+      "description": "t('createArticle.draftSavedDescription')"
+    },
+    {
+      "title": "t('createArticle.unableToSaveDraft')",
+      "description": "message || t('createArticle.unableToSaveDraftDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.unsupportedFile')",
+      "description": "t('createArticle.unsupportedFileDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.fileTooLarge') || 'File too large'",
+      "description": "t('createArticle.fileTooLargeDescription') || `Maximum file size is 2 MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)} MB.`",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageProcessingFailed')",
+      "description": "t('createArticle.imageProcessingFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.unableToLoadDraft')",
+      "description": "t('createArticle.unableToLoadDraftDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.authRequired')",
+      "description": "t('createArticle.authRequiredToPublish')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.titleRequired') || 'Title required'",
+      "description": "t('createArticle.titleRequiredDescription') || 'Please add a title for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.contentRequired') || 'Content required'",
+      "description": "t('createArticle.contentRequiredDescription') || 'Please add content to your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.excerptRequired') || 'Excerpt required'",
+      "description": "t('createArticle.excerptRequiredDescription') || 'Please add a description for your article'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.imageUploadFailed')",
+      "description": "t('createArticle.imageUploadFailedPublishDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.editorNotReady')",
+      "description": "t('createArticle.editorNotReadyDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentFormat')",
+      "description": "t('createArticle.invalidContentFormatDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.missingInformation')",
+      "description": "t('createArticle.contentRequired')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentFormat')",
+      "description": "t('createArticle.invalidContentFormatDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.invalidContentStructure')",
+      "description": "t('createArticle.invalidContentStructureDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('createArticle.articleNotFound') || 'Article not found'",
+      "description": "t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "wasUpdated",
+      "description": "wasUpdated"
+    },
+    {
+      "title": "t('createArticle.publicationFailed')",
+      "description": "message",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ReadingListPage.tsx": [
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "waitTime === 1"
+    },
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "t('common.waitAMoment') || 'Вы слишком часто отправляете запросы. Подождите немного.'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('readingList.remove')",
+      "description": "t('readingList.removedFromFavorites')"
+    },
+    {
+      "title": "t('common.error')",
+      "description": "t('readingList.removeError')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('readingList.clearAll')",
+      "description": "t('readingList.allRemoved')"
+    },
+    {
+      "title": "t('common.error')",
+      "description": "t('readingList.clearError')",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/DraftsPage.tsx": [
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "waitTime === 1"
+    },
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "t('common.waitAMoment') || 'Вы слишком часто отправляете запросы. Подождите немного.'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('drafts.deleted')",
+      "description": "t('drafts.deletedDescription')"
+    },
+    {
+      "title": "t('drafts.deleteError')",
+      "description": ""
+    },
+    {
+      "title": "t('drafts.draftNotFound')",
+      "description": "t('drafts.draftNotFoundDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('drafts.draftNotFound')",
+      "description": "error?.message || t('drafts.draftNotFoundDescription')",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/OnboardingPage.tsx": [
+    {
+      "title": "'Invalid avatar URL'",
+      "description": "'Use a full http/https link'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "'Invalid cover URL'",
+      "description": "'Use a full http/https link'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "'Fill required fields'",
+      "description": "'Nickname (>=3) and tag (3-24 letters/numbers/underscore) are required.'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "'Profile saved'",
+      "description": "'Welcome aboard!'"
+    },
+    {
+      "title": "'Failed to save profile'",
+      "description": "error?.message || 'Please try again'",
+      "variant": "'destructive'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/DashboardPage.tsx": [
+    {
+      "title": "t('dashboard.editMode')",
+      "description": "t('dashboard.editModeDescription')",
+      "variant": "'default'"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ArticlePage.tsx": [
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "waitTime === 1"
+    },
+    {
+      "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
+      "description": "t('common.waitAMoment') || 'Вы слишком часто отправляете запросы. Подождите немного.'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.reactionError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.reactionErrorDescription') || 'Не удалось поставить реакцию'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.wait')",
+      "description": "t('article.waitDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.authRequired')",
+      "description": "t('article.authRequiredToBookmark')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.wait')",
+      "description": "t('article.waitDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater')",
+      "description": "wasSaved"
+    },
+    {
+      "title": "t('common.error')",
+      "description": "t('article.bookmarkError')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentSaved')",
+      "description": "t('article.commentSavedDescription')"
+    },
+    {
+      "title": "t('article.commentError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.commentErrorDescription') || 'Не удалось создать комментарий'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentUpdated') || 'Комментарий обновлен'",
+      "description": "t('article.commentUpdatedDescription') || 'Комментарий успешно обновлен'"
+    },
+    {
+      "title": "t('article.commentError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.commentErrorDescription') || 'Не удалось обновить комментарий'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentDeleted') || 'Комментарий удален'",
+      "description": "t('article.commentDeletedDescription') || 'Комментарий успешно удален'"
+    },
+    {
+      "title": "t('article.commentError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.commentErrorDescription') || 'Не удалось удалить комментарий'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.deleted') || 'Статья удалена'",
+      "description": "t('article.deletedDescription') || 'Статья успешно удалена'",
+      "variant": "'default'"
+    },
+    {
+      "title": "t('article.articleError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.articleErrorDescription') || 'Не удалось удалить статью'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.reactionError') || 'Ошибка'",
+      "description": "error?.response?.data?.error?.message || t('article.reactionErrorDescription') || 'Не удалось поставить реакцию'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.emptyComment')",
+      "description": "t('article.emptyCommentDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentTooLong') || 'Комментарий слишком длинный'",
+      "description": "t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH"
+    },
+    {
+      "title": "t('article.emptyComment')",
+      "description": "t('article.emptyCommentDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentTooLong') || 'Комментарий слишком длинный'",
+      "description": "t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH"
+    },
+    {
+      "title": "t('article.shared')",
+      "description": "t('article.sharedDescription')"
+    },
+    {
+      "title": "t('article.shareFailed')",
+      "description": "t('article.shareFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.linkCopied')",
+      "description": "t('article.linkCopiedDescription')"
+    },
+    {
+      "title": "t('article.copyError')",
+      "description": "t('article.copyErrorDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.reportSubmitted')",
+      "description": "t('article.reportSubmittedDescription', { username: comment.author.username"
+    },
+    {
+      "title": "t('article.commentError') || 'Ошибка'",
+      "description": "t('article.commentEmpty') || 'Комментарий не может быть пустым'",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('article.commentTooLong') || 'Комментарий слишком длинный'",
+      "description": "t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/SessionsSettings.tsx": [
+    {
+      "title": "t('settings.sessions.sessionRevoked')",
+      "description": "t('settings.sessions.sessionRevokedDescription')"
+    },
+    {
+      "title": "t('settings.sessions.otherSessionsSignedOut')",
+      "description": "t('settings.sessions.otherSessionsSignedOutDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/PrivacySettings.tsx": [
+    {
+      "title": "t('settings.privacy.preferencesSaved')",
+      "description": "t('settings.privacy.preferencesSavedDescription')"
+    },
+    {
+      "title": "t('settings.privacy.requestSubmitted')",
+      "description": "t('settings.privacy.requestSubmittedDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/NotificationsSettings.tsx": [
+    {
+      "title": "t('settings.notifications.preferencesSaved')",
+      "description": "t('settings.notifications.preferencesSavedDescription')"
+    },
+    {
+      "title": "t('settings.notifications.quietHoursUpdated')",
+      "description": "t('settings.notifications.quietHoursUpdatedDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/BillingSettings.tsx": [
+    {
+      "title": "type === 'manage' ? t('settings.billing.subscriptionPortal') : t('settings.billing.paymentMethod')",
+      "description": "t('settings.billing.actionDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/HotkeysSettings.tsx": [
+    {
+      "title": "t('settings.hotkeys.reassigned')",
+      "description": "t('settings.hotkeys.reassignedDescription', { other: t('settings.hotkeys.' + prev[0])"
+    },
+    {
+      "title": "t('settings.hotkeys.resetDone')",
+      "description": "t('settings.hotkeys.resetDoneDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/ProfileSettings.tsx": [
+    {
+      "title": "t('settings.profile.nicknameTooShort')",
+      "description": "t('settings.profile.nicknameTooShortDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.profile.tagInvalid')",
+      "description": "t('settings.profile.tagInvalidDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.profile.bioTooLong')",
+      "description": "t('settings.profile.bioTooLongDescription', { limit: BIO_LIMIT"
+    },
+    {
+      "title": "t('settings.profile.profileUpdated')",
+      "description": "t('settings.profile.description')"
+    },
+    {
+      "title": "t('settings.profile.profileUpdateFailed')",
+      "description": "t('settings.profile.profileUpdateFailed')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.profile.contactDetailsSaved')",
+      "description": "t('settings.profile.description')"
+    },
+    {
+      "title": "t('settings.profile.professionalProfileSaved')",
+      "description": "t('settings.profile.description')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/AppearanceSettings.tsx": [
+    {
+      "title": "t('settings.appearance.themeRemovedFromFavorites')",
+      "description": "t('settings.appearance.themeRemovedFromFavoritesDescription')"
+    },
+    {
+      "title": "t('settings.appearance.themeAddedToFavorites')",
+      "description": "t('settings.appearance.themeAddedToFavoritesDescription')"
+    },
+    {
+      "title": "t('settings.appearance.themeNameRequired')",
+      "description": "t('settings.appearance.themeNameRequiredDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.appearance.themeCreated')",
+      "description": "t('settings.appearance.themeCreatedDescription', { name: newTheme.name"
+    },
+    {
+      "title": "t('settings.appearance.themeDeleted')",
+      "description": "t('settings.appearance.themeDeletedDescription')"
+    },
+    {
+      "title": "t('settings.appearance.themeImported')",
+      "description": "t('settings.appearance.themeImportedDescription')"
+    },
+    {
+      "title": "t('settings.appearance.importFailed')",
+      "description": "t('settings.appearance.importFailedDescription')",
+      "variant": "'destructive'"
+    },
+    {
+      "title": "t('settings.appearance.themeReset')",
+      "description": "t('settings.appearance.themeResetDescription')"
+    }
+  ],
+  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/LanguageSettings.tsx": [
+    {
+      "title": "t('settings.language.languageSaved')",
+      "description": "t('settings.language.languageDescription')"
+    }
+  ]
+}

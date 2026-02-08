@@ -483,7 +483,11 @@ function applyThemePreferencesSync(state: ThemeState) {
     window.localStorage.setItem('aetheris:preloader-bg', surfaceValues.background)
     window.localStorage.setItem('aetheris:preloader-primary', accentValues.primary)
   }
-  root.style.setProperty('--foreground', enhanceForeground(surfaceValues.foreground, isLight))
+  const foregroundColor = enhanceForeground(surfaceValues.foreground, isLight)
+  root.style.setProperty('--foreground', foregroundColor)
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem('aetheris:preloader-color', foregroundColor)
+  }
   // Оживляем карточки и панели — светлые, с цветом
   const cardMuted = muteSurfaceForContrast(surfaceValues.card, isLight)
   root.style.setProperty('--card', cardMuted)
