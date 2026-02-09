@@ -26,7 +26,7 @@ export const settingsNavItems: Array<{
   { id: 'editor', icon: Sliders },
   { id: 'privacy', icon: Shield, inDevelopment: true },
   { id: 'notifications', icon: Bell, inDevelopment: true },
-  { id: 'sessions', icon: Monitor, inDevelopment: true },
+  { id: 'sessions', icon: Monitor },
   { id: 'billing', icon: CreditCard, inDevelopment: true },
 ]
 

@@ -150,7 +150,7 @@ export default function FeedbackPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             <Button
@@ -171,6 +171,7 @@ export default function FeedbackPage() {
           </div>
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
       <DevelopmentBanner storageKey="feedback-dev-banner" />
       <main id="main" className="container space-y-4 sm:space-y-6 md:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         {/* Header */}

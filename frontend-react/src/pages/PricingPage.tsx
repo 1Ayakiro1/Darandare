@@ -108,7 +108,7 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button
@@ -132,6 +132,7 @@ export default function PricingPage() {
           </div>
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
 
       <main className="container px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         {/* Hero */}

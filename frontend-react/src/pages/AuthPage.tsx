@@ -271,7 +271,7 @@ export default function AuthPage() {
       'flex flex-col bg-background min-h-screen',
       'max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
     )}>
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 gap-1.5 px-2 sm:h-9 sm:gap-2 sm:px-3" aria-label={t('common.back')}>
@@ -284,6 +284,7 @@ export default function AuthPage() {
           <ThemeToggle />
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
 
       <main id="main" className={cn(
         'container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',

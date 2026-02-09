@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-4">
             <Button
@@ -38,6 +38,7 @@ export default function PrivacyPolicyPage() {
           </div>
         </div>
       </header>
+      <div className="h-16" />
 
       <div className="container mx-auto max-w-4xl px-4 py-8 sm:py-12">
 

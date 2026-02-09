@@ -3883,7 +3883,7 @@ export default function CreateArticlePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-1.5 sm:gap-4 min-w-0 flex-1">
             <Button
@@ -3917,6 +3917,7 @@ export default function CreateArticlePage() {
           </div>
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
 
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
         {/* Навигация по шагам — с настройками */}

@@ -66,7 +66,7 @@ import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 
 const HEADER_CLASS =
-  'sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
+  'fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
 const HEADER_INNER =
   'container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6'
 const BACK_BTN =
@@ -743,11 +743,14 @@ export default function ProfilePage() {
   })
 
   const HeaderShell = ({ children }: { children: React.ReactNode }) => (
-    <header className={HEADER_CLASS}>
-      <div className={HEADER_INNER}>
-        {children}
-      </div>
-    </header>
+    <>
+      <div className="h-14 sm:h-16" />
+      <header className={HEADER_CLASS}>
+        <div className={HEADER_INNER}>
+          {children}
+        </div>
+      </header>
+    </>
   )
 
   const pillsOptions: Array<{ value: 'articles' | 'comments' | 'bookmarks'; label: React.ReactNode }> = [

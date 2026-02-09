@@ -122,7 +122,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button
@@ -148,6 +148,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
 
       <div className="container py-4 sm:py-6 px-4 sm:px-6">
         {/* Mobile: Discord-style navigation */}

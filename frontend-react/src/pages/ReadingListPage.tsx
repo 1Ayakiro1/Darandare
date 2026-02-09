@@ -129,7 +129,7 @@ export default function ReadingListPage() {
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
               <Button
@@ -150,6 +150,7 @@ export default function ReadingListPage() {
             </div>
           </div>
         </header>
+        <div className="h-14 sm:h-16" />
 
         <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
@@ -170,7 +171,7 @@ export default function ReadingListPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
               <Button
@@ -191,6 +192,7 @@ export default function ReadingListPage() {
             </div>
           </div>
         </header>
+        <div className="h-14 sm:h-16" />
 
         <main id="main" className="container py-6 sm:py-8 px-4 sm:px-6">
           <Card>
@@ -205,7 +207,7 @@ export default function ReadingListPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-4">
             <Button
@@ -226,6 +228,7 @@ export default function ReadingListPage() {
           </div>
         </div>
       </header>
+      <div className="h-16" />
 
       <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         {sortedItems.length === 0 ? (

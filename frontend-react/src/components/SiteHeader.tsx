@@ -60,6 +60,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [transparent])
 
+
   // На лендинге (/) не показываем навигацию
   const isLandingPage = location.pathname === '/'
 
@@ -84,14 +85,17 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
 
   const headerClasses = transparent
     ? cn(
-        'sticky top-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur',
+        'fixed top-0 left-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur',
         isScrolled
           ? 'border-border bg-background/95 supports-[backdrop-filter]:bg-background/60'
           : 'border-transparent'
       )
-    : 'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
+    : 'fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
 
   return (
+    <>
+    {/* Spacer to compensate for fixed header (not needed in transparent/overlay mode) */}
+    {!transparent && <div className="h-14 sm:h-16" />}
     <header className={headerClasses}>
       <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -271,6 +275,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
         </ResponsiveModal.Content>
       </ResponsiveModal>
     </header>
+    </>
   )
 }
 

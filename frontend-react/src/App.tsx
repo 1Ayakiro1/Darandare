@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
+import { useSessionGuard } from '@/hooks/useSessionGuard'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -106,6 +107,7 @@ function App() {
   const initializeAuth = useAuthStore((state) => state.initialize)
   const initializeTheme = useThemeStore((state) => state.initialize)
   const initializeI18n = useI18nStore((state) => state.initialize)
+  useSessionGuard()
 
   useEffect(() => {
     initializeTheme()

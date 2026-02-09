@@ -508,7 +508,7 @@ export default function DashboardPage() {
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-16 items-center justify-between px-4">
             <div className="flex items-center gap-4">
               <Button
@@ -529,6 +529,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </header>
+        <div className="h-16" />
         <DevelopmentBanner storageKey="dashboard-dev-banner" />
         <main id="main" className="container flex min-h-[60vh] items-center justify-center pb-16 pt-6">
           <Card className="w-full max-w-md border-border/60">
@@ -544,7 +545,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-4">
             <Button
@@ -565,6 +566,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </header>
+      <div className="h-16" />
       <DevelopmentBanner storageKey="dashboard-dev-banner" />
       <main id="main" className="container space-y-4 sm:space-y-6 pb-6 pt-6 px-4 sm:px-6">
         {/* Header */}

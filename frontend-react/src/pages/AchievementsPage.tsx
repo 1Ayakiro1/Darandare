@@ -215,7 +215,7 @@ export default function AchievementsPage() {
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+        <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
           <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
               <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3" aria-label={t('common.back')}>
@@ -231,6 +231,7 @@ export default function AchievementsPage() {
             </div>
           </div>
         </header>
+        <div className="h-14 sm:h-16" />
         <main className="container flex min-h-[50vh] items-center justify-center px-4 py-12">
           <p className="text-sm text-muted-foreground">{t('auth.title')}</p>
         </main>
@@ -240,7 +241,7 @@ export default function AchievementsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3" aria-label={t('common.back')}>
@@ -256,6 +257,7 @@ export default function AchievementsPage() {
           </div>
         </div>
       </header>
+      <div className="h-14 sm:h-16" />
 
       <main className="container px-4 py-6 sm:px-6 sm:py-8">
         {/* Title — large, bold */}
