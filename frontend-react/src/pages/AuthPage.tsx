@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowLeft, Loader2 } from 'lucide-react'
+import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SplittingText } from '@/components/SplittingText'
 import { DotGrid } from '@/components/DotGrid'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
@@ -91,6 +93,11 @@ export default function AuthPage() {
     return raw
   }, [searchParams])
 
+  // Turnstile CAPTCHA
+  const turnstileRef = useRef<TurnstileInstance>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const pendingProviderRef = useRef<OAuthProvider | null>(null)
+
   useEffect(() => {
     const err = searchParams.get('error')
     if (err) {
@@ -128,24 +135,57 @@ export default function AuthPage() {
     }
   }, [mounted, isMobile])
 
-  const handleOAuthLogin = async (provider: OAuthProvider) => {
-    if (loadingProvider) return
-    if (provider === 'apple') return
-    setLoadingProvider(provider)
-    setErrorMessage(null)
+  const proceedWithOAuth = useCallback(async (provider: OAuthProvider, token: string) => {
     try {
       sessionStorage.setItem('auth_redirect', redirectTarget) // redirectTarget already validated above
-      const result = await signInWithOAuth(provider)
+      const result = await signInWithOAuth(provider, token)
       if (!result.success) {
         setErrorMessage(result.message || t('auth.signInError'))
         setLoadingProvider(null)
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
       }
     } catch (e) {
       logger.error(`OAuth ${provider}:`, e)
       setErrorMessage(e instanceof Error ? e.message : t('auth.signInError'))
       setLoadingProvider(null)
+      turnstileRef.current?.reset()
+      setCaptchaToken(null)
     }
-  }
+  }, [redirectTarget, t])
+
+  const handleCaptchaSuccess = useCallback((token: string) => {
+    setCaptchaToken(token)
+    // If a provider login was waiting for the token, fire it now
+    if (pendingProviderRef.current) {
+      const provider = pendingProviderRef.current
+      pendingProviderRef.current = null
+      void proceedWithOAuth(provider, token)
+    }
+  }, [proceedWithOAuth])
+
+  const handleCaptchaError = useCallback(() => {
+    setCaptchaToken(null)
+    setErrorMessage(t('auth.captchaError'))
+    setLoadingProvider(null)
+    pendingProviderRef.current = null
+  }, [t])
+
+  const handleOAuthLogin = useCallback(async (provider: OAuthProvider) => {
+    if (loadingProvider) return
+    if (provider === 'apple') return
+    setLoadingProvider(provider)
+    setErrorMessage(null)
+
+    // If captchaToken is already available, proceed immediately
+    if (captchaToken) {
+      void proceedWithOAuth(provider, captchaToken)
+      return
+    }
+
+    // No token yet — store pending provider; handleCaptchaSuccess will fire it
+    pendingProviderRef.current = provider
+  }, [loadingProvider, captchaToken, proceedWithOAuth])
 
   const authForm = (
     <>
@@ -204,6 +244,13 @@ export default function AuthPage() {
           </div>
         ))}
       </div>
+      <TurnstileWidget
+        ref={turnstileRef}
+        onSuccess={handleCaptchaSuccess}
+        onError={handleCaptchaError}
+        onExpire={() => setCaptchaToken(null)}
+        className="flex justify-center"
+      />
       <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
         {t('auth.termsAndPrivacyPrefix')}{' '}
         <Link to="/legal/terms" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">

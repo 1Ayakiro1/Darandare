@@ -64,7 +64,9 @@ const DrawerContent = React.forwardRef<
       {...props}
     >
       {showHandle && (
-        <div className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/30" />
+        <div className="sticky top-0 z-10 flex w-full items-center justify-center h-6 shrink-0 cursor-grab active:cursor-grabbing" aria-hidden>
+          <div className="h-1 w-8 rounded-full bg-muted-foreground/20" />
+        </div>
       )}
       {children}
       {!hideCloseButton && (

@@ -11,6 +11,7 @@ import {
   FileText,
   Eye,
   Loader2,
+  ArrowDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +21,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import type { NotificationCategory, NotificationType, Notification } from '@/types/notification'
@@ -414,22 +415,65 @@ export default function NotificationsPage() {
 
   return (
     <div className="min-h-screen app-surface relative">
-      {(pullDistance > 0 || isRefreshing) && isMobile && (
-        <div
-          className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-14 bg-background/95 backdrop-blur-sm border-b border-border/50 transition-transform duration-150"
-          style={{ transform: `translateY(${Math.max(0, pullDistance - 14)}px)` }}
-          aria-live="polite"
-          aria-busy={isRefreshing}
-        >
-          {isRefreshing ? (
-            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              {pullDistance >= 80 ? t('common.releaseToRefresh') : t('common.pullToRefresh')}
-            </span>
-          )}
-        </div>
-      )}
+      {(pullDistance > 0 || isRefreshing) && isMobile && (() => {
+        const progress = Math.min(pullDistance / PULL_THRESHOLD, 1)
+        const ready = pullDistance >= PULL_THRESHOLD
+        const circumference = 2 * Math.PI * 10
+        const strokeOffset = circumference * (1 - progress)
+        return (
+          <div
+            className="fixed left-0 right-0 top-0 z-[100] flex items-center justify-center pt-[env(safe-area-inset-top)] h-12 pointer-events-none will-change-transform"
+            style={{
+              transform: `translateY(${isRefreshing ? 4 : Math.min(pullDistance * 0.6, 56)}px)`,
+              opacity: isRefreshing ? 1 : Math.max(progress * 1.2, 0),
+              transition: pullDistance === 0 && !isRefreshing
+                ? 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease'
+                : 'none',
+            }}
+            aria-live="polite"
+            aria-busy={isRefreshing}
+          >
+            <div
+              className={cn(
+                'relative flex items-center justify-center rounded-full h-9 w-9 shadow-md border border-border/40',
+                'bg-background/95 backdrop-blur-md',
+                isRefreshing && 'animate-pulse'
+              )}
+              style={{
+                transform: `scale(${isRefreshing ? 1 : 0.7 + progress * 0.3})`,
+                transition: pullDistance === 0 && !isRefreshing
+                  ? 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)'
+                  : 'transform 0.08s ease-out',
+              }}
+            >
+              <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36" fill="none" aria-hidden>
+                <circle cx="18" cy="18" r="10" stroke="hsl(var(--primary) / 0.15)" strokeWidth="2" fill="none" />
+                {!isRefreshing && (
+                  <circle
+                    cx="18" cy="18" r="10"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="2"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeOffset}
+                    className="transition-[stroke-dashoffset] duration-100 ease-out"
+                  />
+                )}
+              </svg>
+              {isRefreshing ? (
+                <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
+              ) : (
+                <ArrowDown
+                  className="h-3.5 w-3.5 text-primary/80 transition-transform duration-200 ease-out"
+                  style={{ transform: ready ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                  aria-hidden
+                />
+              )}
+            </div>
+          </div>
+        )
+      })()}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">

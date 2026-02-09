@@ -1,10 +1,55 @@
 import * as React from 'react'
 import * as SheetPrimitive from '@radix-ui/react-dialog'
+import { Drawer as VaulDrawer } from 'vaul'
 import { X } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-const Sheet = SheetPrimitive.Root
+/* ------------------------------------------------------------------ */
+/*  Context: passes open/onOpenChange from Sheet root to SheetContent  */
+/* ------------------------------------------------------------------ */
+const SheetStateContext = React.createContext<{
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}>({})
+
+/* ------------------------------------------------------------------ */
+/*  Sheet root – wraps Radix Dialog and provides state context         */
+/*  Handles both controlled (open/onOpenChange props) and uncontrolled */
+/*  (SheetTrigger) modes so VaulDrawer always receives valid state.    */
+/* ------------------------------------------------------------------ */
+interface SheetRootProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Root> {
+  children: React.ReactNode
+}
+
+const Sheet = ({
+  children,
+  open: controlledOpen,
+  defaultOpen,
+  onOpenChange: controlledOnOpenChange,
+  ...props
+}: SheetRootProps) => {
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false)
+
+  const isControlled = controlledOpen !== undefined
+  const open = isControlled ? controlledOpen : internalOpen
+
+  const onOpenChange = React.useCallback(
+    (value: boolean) => {
+      if (!isControlled) setInternalOpen(value)
+      controlledOnOpenChange?.(value)
+    },
+    [isControlled, controlledOnOpenChange]
+  )
+
+  return (
+    <SheetStateContext.Provider value={{ open, onOpenChange }}>
+      <SheetPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
+        {children}
+      </SheetPrimitive.Root>
+    </SheetStateContext.Provider>
+  )
+}
 
 const SheetTrigger = SheetPrimitive.Trigger
 
@@ -38,41 +83,101 @@ const sheetVariants = {
 
 type SheetSide = keyof typeof sheetVariants
 
+/* ------------------------------------------------------------------ */
+/*  Bottom Vaul Drawer – used when side="bottom" for swipe-to-dismiss */
+/* ------------------------------------------------------------------ */
+const BottomDrawerContent = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & { hideCloseButton?: boolean }
+>(({ className, children, hideCloseButton, ...props }, ref) => {
+  const { open, onOpenChange } = React.useContext(SheetStateContext)
+
+  return (
+    <VaulDrawer.Root open={open} onOpenChange={onOpenChange} direction="bottom" dismissible>
+      <VaulDrawer.Portal>
+        <VaulDrawer.Overlay className="fixed inset-0 z-[110] bg-background/80 backdrop-blur-sm" />
+        <VaulDrawer.Content
+          ref={ref}
+          className={cn(
+            'fixed inset-x-0 bottom-0 z-[110] flex flex-col bg-background shadow-xl border-t border-border/50',
+            'max-h-[92dvh] rounded-t-[var(--radius-lg)] pb-[env(safe-area-inset-bottom)]',
+            className
+          )}
+          {...props}
+        >
+          {/* Swipe handle */}
+          <div className="sticky top-0 z-10 flex w-full items-center justify-center h-6 shrink-0 cursor-grab active:cursor-grabbing" aria-hidden>
+            <div className="h-1 w-8 rounded-full bg-muted-foreground/20" />
+          </div>
+          {children}
+          {!hideCloseButton && (
+            <VaulDrawer.Close className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-xs)]">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </VaulDrawer.Close>
+          )}
+        </VaulDrawer.Content>
+      </VaulDrawer.Portal>
+    </VaulDrawer.Root>
+  )
+})
+BottomDrawerContent.displayName = 'BottomDrawerContent'
+
+/* ------------------------------------------------------------------ */
+/*  SheetContent – auto-selects Vaul for bottom, Radix for others      */
+/* ------------------------------------------------------------------ */
 const SheetContent = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Content>,
+  HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
     side?: SheetSide
     hideCloseButton?: boolean
   }
->(({ side = 'right', className, children, hideCloseButton, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay className="!filter-none" />
-    <SheetPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed z-[110] flex flex-col bg-background shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out !filter-none border-border/50',
-        sheetVariants[side],
-        className
-      )}
-      style={{
-        filter: 'none',
-        isolation: 'isolate',
-        ...props.style,
-      }}
-      {...props}
-    >
-      {children}
-      {!hideCloseButton && (
-        <SheetPrimitive.Close 
-          className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none rounded-[var(--radius-xs)]"
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
-      )}
-    </SheetPrimitive.Content>
-  </SheetPortal>
-))
+>(({ side = 'right', className, children, hideCloseButton, ...props }, ref) => {
+  // Bottom sheets use Vaul Drawer for native swipe-to-dismiss
+  if (side === 'bottom') {
+    return (
+      <BottomDrawerContent
+        ref={ref}
+        className={className}
+        hideCloseButton={hideCloseButton}
+        {...(props as React.HTMLAttributes<HTMLDivElement>)}
+      >
+        {children}
+      </BottomDrawerContent>
+    )
+  }
+
+  // Non-bottom sheets use Radix Dialog
+  return (
+    <SheetPortal>
+      <SheetOverlay className="!filter-none" />
+      <SheetPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed z-[110] flex flex-col bg-background shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out !filter-none border-border/50',
+          sheetVariants[side],
+          className
+        )}
+        style={{
+          filter: 'none',
+          isolation: 'isolate',
+          ...props.style,
+        }}
+        {...props}
+      >
+        {children}
+        {!hideCloseButton && (
+          <SheetPrimitive.Close
+            className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none rounded-[var(--radius-xs)]"
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </SheetPrimitive.Close>
+        )}
+      </SheetPrimitive.Content>
+    </SheetPortal>
+  )
+})
 SheetContent.displayName = SheetPrimitive.Content.displayName
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
@@ -122,4 +227,3 @@ export {
   SheetTitle,
   SheetDescription,
 }
-

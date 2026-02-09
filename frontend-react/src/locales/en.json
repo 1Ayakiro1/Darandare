@@ -3619,6 +3619,7 @@
     "signingIn": "Signing in...",
     "signInError": "Sign in failed",
     "signInErrorDescription": "Failed to sign in. Please check your credentials and try again.",
+    "captchaError": "Security verification failed. Please try again.",
     "or": "or",
     "continueAsGuest": "Continue as guest",
     "guestDescription": "You can browse articles without signing in",
@@ -5237,5 +5238,10 @@
       "verified": "Verified",
       "avgRating": "Average rating"
     }
+  },
+  "pwa": {
+    "updateAvailable": "Update available",
+    "updateDescription": "A new version of Aetheris is ready. Reload to get the latest features.",
+    "reload": "Reload"
   }
 }

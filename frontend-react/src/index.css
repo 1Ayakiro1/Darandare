@@ -76,6 +76,10 @@
     min-height: 100%;
     overflow-y: auto;
     scrollbar-gutter: stable;
+    /* Prevent double-tap zoom on touch devices while keeping pinch-to-zoom */
+    touch-action: manipulation;
+    /* Disable native pull-to-refresh (Chrome/Safari) so custom PTR works cleanly */
+    overscroll-behavior-y: contain;
   }
   body {
     min-height: 100dvh;
@@ -373,8 +377,10 @@
     animation: marquee 40s linear infinite;
   }
 
-  .animate-marquee:hover {
-    animation-play-state: paused;
+  @media (hover: hover) {
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -388,8 +394,10 @@
     animation: marquee 8s linear infinite;
     will-change: transform;
   }
-  .animate-marquee-author:hover {
-    animation-play-state: paused;
+  @media (hover: hover) {
+    .animate-marquee-author:hover {
+      animation-play-state: paused;
+    }
   }
 
   /* Caret blink animation - sharp, no transitions */
@@ -733,8 +741,10 @@
   transition: opacity 0.2s, transform 0.1s;
 }
 
-.editor-image:hover {
-  opacity: 0.9;
+@media (hover: hover) {
+  .editor-image:hover {
+    opacity: 0.9;
+  }
 }
 
 .editor-image[data-align="left"] {
@@ -871,12 +881,14 @@
   display: flex;
 }
 
-.editor-drag-handle:hover {
-  opacity: 1;
-  background-color: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
-  border-color: hsl(var(--border));
-  transform: scale(1.05);
+@media (hover: hover) {
+  .editor-drag-handle:hover {
+    opacity: 1;
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+    border-color: hsl(var(--border));
+    transform: scale(1.05);
+  }
 }
 
 .editor-drag-handle:active {
@@ -937,12 +949,14 @@
     transition: border-color 0.2s ease;
   }
 
-  .prose .code-block-wrapper:hover,
-  .prose [class*="code-block-wrapper"]:hover,
-  .tiptap .code-block-wrapper:hover,
-  div.prose .code-block-wrapper:hover,
-  .prose-neutral .code-block-wrapper:hover {
-    border-color: hsl(var(--primary) / 0.3) !important;
+  @media (hover: hover) {
+    .prose .code-block-wrapper:hover,
+    .prose [class*="code-block-wrapper"]:hover,
+    .tiptap .code-block-wrapper:hover,
+    div.prose .code-block-wrapper:hover,
+    .prose-neutral .code-block-wrapper:hover {
+      border-color: hsl(var(--primary) / 0.3) !important;
+    }
   }
 
   .prose .code-block-wrapper .code-block-header,
@@ -1066,11 +1080,13 @@
     @apply transition-transform duration-150;
   }
 
-  .prose .code-block-copy-btn:hover svg,
-  .tiptap .code-block-header button:hover svg,
-  div.prose .code-block-copy-btn:hover svg,
-  .prose-neutral .code-block-copy-btn:hover svg {
-    @apply scale-105;
+  @media (hover: hover) {
+    .prose .code-block-copy-btn:hover svg,
+    .tiptap .code-block-header button:hover svg,
+    div.prose .code-block-copy-btn:hover svg,
+    .prose-neutral .code-block-copy-btn:hover svg {
+      @apply scale-105;
+    }
   }
 
   /* Подсветка синтаксиса для блоков кода (совпадает с .tiptap) */
@@ -1182,8 +1198,10 @@
     transition: border-color 0.2s ease;
   }
 
-  .prose .tiptap .code-block-wrapper:hover {
-    border-color: hsl(var(--primary) / 0.3);
+  @media (hover: hover) {
+    .prose .tiptap .code-block-wrapper:hover {
+      border-color: hsl(var(--primary) / 0.3);
+    }
   }
 
   .prose .tiptap .code-block-header,
@@ -1311,13 +1329,15 @@
     line-height: 1.5;
   }
 
-  .tiptap[contenteditable="true"] [data-block-id]:hover {
-    border-left-color: hsl(var(--primary) / 0.5);
-    background-color: hsl(var(--primary) / 0.05);
-  }
+  @media (hover: hover) {
+    .tiptap[contenteditable="true"] [data-block-id]:hover {
+      border-left-color: hsl(var(--primary) / 0.5);
+      background-color: hsl(var(--primary) / 0.05);
+    }
 
-  .tiptap[contenteditable="true"] [data-block-id]:hover::before {
-    opacity: 1;
+    .tiptap[contenteditable="true"] [data-block-id]:hover::before {
+      opacity: 1;
+    }
   }
 
   /* Стили для якорей в опубликованных статьях (.prose) */

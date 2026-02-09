@@ -199,11 +199,12 @@ export async function getCurrentUser(): Promise<User | null> {
 /**
  * Вход через email и пароль
  */
-export async function signIn(email: string, password: string): Promise<{ success: boolean; message?: string }> {
+export async function signIn(email: string, password: string, captchaToken?: string): Promise<{ success: boolean; message?: string }> {
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken },
     });
 
     if (error) {
@@ -239,7 +240,8 @@ export async function signIn(email: string, password: string): Promise<{ success
 export async function signUp(
   email: string,
   password: string,
-  username: string
+  username: string,
+  captchaToken?: string
 ): Promise<{ success: boolean; message?: string }> {
   try {
     // Регистрируем пользователя в Supabase Auth
@@ -250,6 +252,7 @@ export async function signUp(
         data: {
           username,
         },
+        captchaToken,
       },
     });
 
@@ -300,10 +303,11 @@ export async function signOut(): Promise<boolean> {
 /**
  * Сброс пароля
  */
-export async function resetPassword(email: string): Promise<{ success: boolean; message?: string }> {
+export async function resetPassword(email: string, captchaToken?: string): Promise<{ success: boolean; message?: string }> {
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
+      captchaToken,
     });
 
     if (error) {
@@ -360,13 +364,14 @@ export type OAuthProvider = 'google' | 'github' | 'discord' | 'gitlab' | 'apple'
 /**
  * Вход через OAuth провайдера (Google, GitHub, Discord и т.д.)
  */
-export async function signInWithOAuth(provider: OAuthProvider): Promise<{ success: boolean; message?: string }> {
+export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: string): Promise<{ success: boolean; message?: string }> {
   try {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
         scopes: provider === 'google' ? 'openid' : undefined,
+        captchaToken,
       },
     });
 
