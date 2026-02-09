@@ -39,6 +39,8 @@ import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { NotificationPopover } from '@/components/NotificationPopover'
 
 export function AccountSheet() {
   const { t } = useTranslation()
@@ -118,6 +120,9 @@ export function AccountSheet() {
     'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
   return (
+    <>
+    {/* Notification popover — hidden on mobile (bottom bar handles it), visible on lg+ */}
+    <NotificationPopover />
     <Sheet>
       <SheetTrigger asChild>
         <button
@@ -147,11 +152,14 @@ export function AccountSheet() {
           <h2 className="truncate text-base font-semibold text-foreground sm:text-lg">
             {t('accountSheet.workspaceHub')}
           </h2>
-          <SheetClose asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
-              <X className="h-4 w-4" />
-            </Button>
-          </SheetClose>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
+                <X className="h-4 w-4" />
+              </Button>
+            </SheetClose>
+          </div>
         </header>
 
         <div className="flex flex-1 flex-col overflow-y-auto">
@@ -339,5 +347,6 @@ export function AccountSheet() {
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
       <StatsSheet open={statsSheetOpen} onOpenChange={setStatsSheetOpen} />
     </Sheet>
+    </>
   )
 }

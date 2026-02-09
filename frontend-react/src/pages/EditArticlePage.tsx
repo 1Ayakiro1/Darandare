@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/use-toast'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { RichTextEditor, type RichTextEditorRef } from '@/components/RichTextEditor'
 import { ArticleContent } from '@/components/ArticleContent'
@@ -3136,8 +3136,7 @@ export default function EditArticlePage() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </div>

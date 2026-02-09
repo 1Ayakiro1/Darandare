@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -177,8 +177,7 @@ export default function TrendingPage() {
             <Separator orientation="vertical" className="h-6" />
             <h1 className="text-lg font-semibold">{t('trending.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <AccountSheet />
           </div>
         </div>

@@ -7,6 +7,8 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useHaptic } from '@/hooks/useHaptic'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { motion } from 'motion/react'
+import { useQuery } from '@tanstack/react-query'
+import { getUnreadCount } from '@/api/notifications'
 
 export function BottomBar() {
   const location = useLocation()
@@ -31,6 +33,16 @@ export function BottomBar() {
   const [previousActiveId, setPreviousActiveId] = useState<TabId | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const navRef = useRef<HTMLElement>(null)
+
+  // Unread notifications count for bottom bar badge
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ['notifications', 'unreadCount'],
+    queryFn: getUnreadCount,
+    enabled: !!user,
+    staleTime: 5_000,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+  })
 
   // Скрываем на лендинге, десктопе или если отключено
   const isLandingPage = location.pathname === '/'
@@ -283,13 +295,18 @@ export function BottomBar() {
             tabTransition === 'fade' && !item.active && 'opacity-60'
           )}
         >
-          <Icon
-            className={cn(
-              getIconSize(),
-              item.active && activeIndicator === 'scale' && getActiveStyles(true)
+          <span className="relative">
+            <Icon
+              className={cn(
+                getIconSize(),
+                item.active && activeIndicator === 'scale' && getActiveStyles(true)
+              )}
+              strokeWidth={item.active ? 2.5 : 2}
+            />
+            {item.id === 'notifications' && unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
             )}
-            strokeWidth={item.active ? 2.5 : 2}
-          />
+          </span>
           {showLabels && (
             <span
               className={cn(

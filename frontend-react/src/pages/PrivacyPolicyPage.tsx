@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore } from '@/stores/i18nStore'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 
 export default function PrivacyPolicyPage() {
@@ -32,8 +32,7 @@ export default function PrivacyPolicyPage() {
             <Separator orientation="vertical" className="h-6" />
             <h1 className="text-lg font-semibold">{t('legal.privacyPolicy.title')}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <AccountSheet />
           </div>
         </div>

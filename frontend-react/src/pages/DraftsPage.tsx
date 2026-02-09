@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { getDrafts, deleteDraft } from '@/api/drafts'
@@ -240,8 +240,7 @@ export default function DraftsPage() {
               <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
               <h1 className="text-sm sm:text-lg font-semibold truncate">{t('drafts.title')}</h1>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <AccountSheet />
             </div>
           </div>
@@ -281,7 +280,6 @@ export default function DraftsPage() {
               <PencilLine className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">{t('drafts.newDraft')}</span>
             </Button>
-            <ThemeToggle />
             <AccountSheet />
           </div>
         </div>

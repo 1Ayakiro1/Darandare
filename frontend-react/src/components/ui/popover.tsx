@@ -267,7 +267,7 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
         ...style,
       }}
       className={cn(
-        'border border-border/60 bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md rounded-[var(--radius-md)]',
+        'border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md rounded-[var(--radius-md)]',
         'animate-in fade-in-0 zoom-in-95',
         className,
       )}

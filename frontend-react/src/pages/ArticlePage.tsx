@@ -65,7 +65,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/use-toast'
 import { RateLimitError } from '@/lib/errors'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
@@ -213,7 +213,6 @@ function ArticlePageHeader({ onBack }: { onBack: () => void }) {
           </span>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ThemeToggle />
           <AccountSheet />
         </div>
       </div>

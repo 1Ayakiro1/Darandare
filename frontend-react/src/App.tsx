@@ -5,6 +5,7 @@ import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
 import { useSessionGuard } from '@/hooks/useSessionGuard'
+import { useNotificationRealtime } from '@/hooks/useNotificationRealtime'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -40,7 +41,7 @@ const NewsPage = lazy(() => import('@/pages/NewsPage'))
 const ChangesPage = lazy(() => import('@/pages/ChangesPage'))
 const RulesPage = lazy(() => import('@/pages/RulesPage'))
 import { useAuthStore } from '@/stores/authStore'
-import { getCurrentUser } from '@/api/auth'
+// getCurrentUser import removed — visibility-change logic moved to useSessionGuard
 import { useThemeStore } from '@/stores/themeStore'
 import { useI18nStore } from '@/stores/i18nStore'
 import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
@@ -103,6 +104,12 @@ if (typeof window !== 'undefined') {
   setupCachePersistence(queryClient)
 }
 
+/** Renders inside QueryClientProvider so useQueryClient is available */
+function NotificationRealtimeProvider() {
+  useNotificationRealtime()
+  return null
+}
+
 function App() {
   const initializeAuth = useAuthStore((state) => state.initialize)
   const initializeTheme = useThemeStore((state) => state.initialize)
@@ -121,15 +128,8 @@ function App() {
     void initializeAuth()
   }, [initializeAuth])
 
-  // При возврате в приложение (в т.ч. на мобильных) обновляем пользователя, чтобы аватар и данные были актуальны
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState !== 'visible') return
-      getCurrentUser().then((u) => { if (u) useAuthStore.getState().setUser(u) })
-    }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [])
+  // Visibility-change session validation is now handled by useSessionGuard()
+  // which calls refreshSession() and forces sign-out if the session was revoked.
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -141,6 +141,7 @@ function App() {
       >
         <div className="flex min-h-screen flex-col">
           <PreloaderDismiss />
+          <NotificationRealtimeProvider />
           <PwaPrefetch />
           <SkipLink />
           <HotkeysListener />

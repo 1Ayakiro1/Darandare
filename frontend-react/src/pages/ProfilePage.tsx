@@ -42,7 +42,7 @@ import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
@@ -810,8 +810,7 @@ export default function ProfilePage() {
             <Separator orientation="vertical" className="hidden h-5 sm:block" />
             <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </HeaderShell>
@@ -839,8 +838,7 @@ export default function ProfilePage() {
             <Separator orientation="vertical" className="hidden h-5 sm:block" />
             <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </HeaderShell>
@@ -861,8 +859,7 @@ export default function ProfilePage() {
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </HeaderShell>
@@ -892,8 +889,7 @@ export default function ProfilePage() {
           <Separator orientation="vertical" className="hidden h-5 sm:block" />
           <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
         </div>
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <ThemeToggle />
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <AccountSheet />
         </div>
       </HeaderShell>

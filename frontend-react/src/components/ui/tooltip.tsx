@@ -219,7 +219,7 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
         ...style,
       }}
       className={cn(
-        'border border-border/60 bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md rounded-[var(--radius-sm)]',
+        'border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md rounded-[var(--radius-sm)]',
         className,
       )}
       {...props}

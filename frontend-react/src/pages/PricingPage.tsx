@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Sparkles, Rocket, Crown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { SplittingText } from '@/components/SplittingText'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -126,8 +126,7 @@ export default function PricingPage() {
               {t('pricing.pageTitle')}
             </h1>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </div>

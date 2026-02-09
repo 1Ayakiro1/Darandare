@@ -25,7 +25,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -165,8 +165,7 @@ export default function FeedbackPage() {
             <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
             <h1 className="text-sm sm:text-lg font-semibold truncate">{t('feedback.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </div>

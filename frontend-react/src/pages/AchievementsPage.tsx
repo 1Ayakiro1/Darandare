@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { useGamificationStore, type GamificationAchievement } from '@/stores/gamificationStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -225,8 +225,7 @@ export default function AchievementsPage() {
               <Separator orientation="vertical" className="hidden h-5 sm:block" />
               <h1 className="truncate text-base font-semibold text-foreground">{t('achievements.pageTitle')}</h1>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <AccountSheet />
             </div>
           </div>
@@ -251,8 +250,7 @@ export default function AchievementsPage() {
             <Separator orientation="vertical" className="hidden h-5 sm:block" />
             <h1 className="truncate text-base font-semibold text-foreground">{t('achievements.pageTitle')}</h1>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <AccountSheet />
           </div>
         </div>

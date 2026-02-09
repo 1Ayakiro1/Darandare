@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
@@ -144,8 +144,8 @@ export default function ReadingListPage() {
               <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
               <h1 className="text-sm sm:text-lg font-semibold truncate">{t('readingList.title')}</h1>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
               <AccountSheet />
             </div>
           </div>
@@ -186,8 +186,8 @@ export default function ReadingListPage() {
               <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
               <h1 className="text-sm sm:text-lg font-semibold truncate">{t('readingList.title')}</h1>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
               <AccountSheet />
             </div>
           </div>
@@ -222,8 +222,7 @@ export default function ReadingListPage() {
             <Separator orientation="vertical" className="h-6" />
             <h1 className="text-lg font-semibold">{t('readingList.title')}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <AccountSheet />
           </div>
         </div>

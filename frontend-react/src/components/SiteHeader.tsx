@@ -1,8 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessageSquare, UsersRound, GraduationCap, Code2, PenSquare, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
+import { Compass, MessageSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -15,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
@@ -79,10 +77,6 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   })
   const ActiveIcon = activeDestination?.icon ?? Compass
 
-  const isLg = useMediaQuery('(min-width: 1024px)')
-  // Кнопка «Создать» в хедере только на десктопе (lg+); на мобильных она в bottom bar
-  const showCreateButton = location.pathname === '/forum' && user && isLg
-
   const headerClasses = transparent
     ? cn(
         'fixed top-0 left-0 z-50 w-full transition-all duration-700 ease-out border-b backdrop-blur supports-[backdrop-filter]:backdrop-blur',
@@ -133,7 +127,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                 <span className="hidden sm:inline">{activeDestination?.label ?? t('header.explore')}</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-72" align="start">
+            <DropdownMenuContent className="w-56" align="start">
               <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
                 {t('header.navigateToSection')}
               </DropdownMenuLabel>
@@ -144,11 +138,11 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               )
               .map((item) => {
                 const Icon = item.icon
-                const isInDevelopment = ['explore', 'networking', 'courses', 'developers'].includes(item.key)
+                const isInDevelopment = ['courses', 'developers'].includes(item.key)
                 return (
                   <DropdownMenuItem
                     key={item.path}
-                    className={`flex items-start gap-3 rounded-[var(--radius-md)] py-3 focus:bg-muted ${
+                    className={`flex items-center gap-3 rounded-[var(--radius-md)] ${
                       isInDevelopment ? 'opacity-20' : ''
                     }`}
                     onSelect={(event) => {
@@ -161,13 +155,8 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                       navigate(item.path)
                     }}
                   >
-                    <Icon className="mt-0.5 h-4 w-4 text-foreground" />
-                    <span className="flex flex-col gap-1">
-                      <span className="text-sm font-semibold leading-tight text-foreground">{item.label}</span>
-                      {item.description && (
-                      <span className="text-xs text-muted-foreground">{item.description}</span>
-                      )}
-                    </span>
+                    <Icon className="h-4 w-4 text-foreground" />
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
                   </DropdownMenuItem>
                 )
               })}
@@ -176,23 +165,23 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {!isLandingPage && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+                  className="gap-1.5 sm:gap-2 h-8 w-8 p-0 sm:h-9 sm:w-auto sm:px-3"
                   aria-label={t('header.community')}
                 >
                   <Share2 className="h-4 w-4 shrink-0" />
                   <span className="hidden sm:inline">{t('header.community')}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end">
+              <DropdownMenuContent className="w-52" align="end">
                 <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t('header.communityLinks')}
+                  {t('header.community')}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => setIsSocialModalOpen(true)} className="flex items-center gap-2 cursor-pointer">
@@ -230,18 +219,6 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               {t('header.pricing')}
             </Button>
           )}
-          {showCreateButton && (
-            <Button
-              size="sm"
-              onClick={() => navigate('/create')}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-            >
-              <PenSquare className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('header.create')}</span>
-            </Button>
-          )}
-          {!showCreateButton && <Separator orientation="vertical" className="h-5 hidden sm:flex" />}
-          <ThemeToggle />
           <AccountSheet />
         </div>
       </div>

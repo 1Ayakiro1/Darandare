@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
 import { AccountSheet } from '@/components/AccountSheet'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -62,12 +62,12 @@ function formatNotificationMessage(notification: Notification, t: (key: string, 
     case 'article_published':
       return t('notifications.messages.articlePublished', { actor: actorName }) || `${actorName} опубликовал новую статью`
     case 'article_like':
-      if (threshold === 1) {
+      if (!threshold || threshold === 1) {
         return t('notifications.messages.articleLikeFirst', { actor: actorName }) || `${actorName} лайкнул вашу статью`
       }
       return t('notifications.messages.articleLikeThreshold', { threshold }) || `Ваша статья набрала ${threshold} лайков`
     case 'comment_like':
-      if (threshold === 1) {
+      if (!threshold || threshold === 1) {
         return t('notifications.messages.commentLikeFirst', { actor: actorName }) || `${actorName} лайкнул ваш комментарий`
       }
       return t('notifications.messages.commentLikeThreshold', { threshold }) || `Ваш комментарий набрал ${threshold} лайков`
@@ -172,23 +172,21 @@ export default function NotificationsPage() {
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: ['notifications'],
     queryFn: () => getNotifications(0, 100),
-    staleTime: 2 * 60 * 1000, // 2 минуты - данные считаются свежими, затем могут быть обновлены
-    gcTime: 30 * 60 * 1000, // 30 минут - время хранения в кэше
-    refetchOnMount: true, // Рефетчить при монтировании, если данные устарели
-    refetchOnWindowFocus: true, // Рефетчить при фокусе окна, если данные устарели
-    refetchOnReconnect: true, // Рефетчить при переподключении, если данные устарели
-    refetchInterval: false, // Отключаем автоматический refetch по интервалу
+    staleTime: 5_000, // 5 секунд — данные считаются свежими, затем могут быть обновлены
+    gcTime: 30 * 60 * 1000, // 30 минут — время хранения в кэше
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   })
 
   // Fetch unread count
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ['notifications', 'unreadCount'],
     queryFn: getUnreadCount,
-    staleTime: 1 * 60 * 1000, // 1 минута - счетчик обновляется чаще, чем список уведомлений
-    refetchOnMount: true, // Рефетчить при монтировании, если данные устарели
-    refetchOnWindowFocus: true, // Рефетчить при фокусе окна, если данные устарели
-    refetchOnReconnect: true, // Рефетчить при переподключении, если данные устарели
-    refetchInterval: false, // Отключаем автоматический refetch по интервалу
+    staleTime: 5_000, // 5 секунд — счётчик должен обновляться часто
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   })
 
   // Mark as read mutation
@@ -396,8 +394,8 @@ export default function NotificationsPage() {
                 <h1 className="text-sm sm:text-lg font-semibold truncate">{t('notifications.title')}</h1>
               </div>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+  
               <AccountSheet />
             </div>
           </div>
@@ -507,7 +505,7 @@ export default function NotificationsPage() {
               <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">{t('notifications.markAllAsRead')}</span>
             </Button>
-            <ThemeToggle />
+
             <AccountSheet />
           </div>
         </div>

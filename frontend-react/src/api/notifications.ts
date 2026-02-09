@@ -6,6 +6,17 @@ import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import type { Notification, NotificationType } from '@/types/notification';
 
+/**
+ * Get current user from the local session cache.
+ * Unlike getUser(), getSession() does NOT make a network request —
+ * it reads from the in-memory/localStorage cache, making it safe
+ * for high-frequency polling (every 10s).
+ */
+async function getSessionUser() {
+  const { data: { session } } = await supabase.auth.getSession();
+  return session?.user ?? null;
+}
+
 function transformNotification(raw: any): Notification {
   const actor = typeof raw.actor === 'object' && raw.actor !== null
     ? raw.actor
@@ -43,7 +54,7 @@ function transformNotification(raw: any): Notification {
  */
 export async function getNotifications(skip: number = 0, take: number = 50): Promise<Notification[]> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     
     if (!user) {
       throw new Error('Not authenticated');
@@ -88,7 +99,7 @@ export async function getNotifications(skip: number = 0, take: number = 50): Pro
  */
 export async function getUnreadCount(): Promise<number> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     
     if (!user) {
       return 0;
@@ -117,7 +128,7 @@ export async function getUnreadCount(): Promise<number> {
  */
 export async function markAsRead(notificationId: string): Promise<{ id: string; isRead: boolean; readAt: string }> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     
     if (!user) {
       throw new Error('Not authenticated');
@@ -157,7 +168,7 @@ export async function markAsRead(notificationId: string): Promise<{ id: string; 
  */
 export async function markAllAsRead(): Promise<void> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     
     if (!user) {
       throw new Error('Not authenticated');
@@ -189,7 +200,7 @@ export async function markAllAsRead(): Promise<void> {
  */
 export async function deleteNotification(notificationId: string): Promise<boolean> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     
     if (!user) {
       throw new Error('Not authenticated');

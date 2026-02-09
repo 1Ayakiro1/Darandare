@@ -139,16 +139,36 @@ export function SessionsSettings() {
   } = useQuery({
     queryKey: ['sessions'],
     queryFn: fetchSessions,
-    staleTime: 30_000,
+    staleTime: 5_000, // 5 seconds — keeps list fresh
     gcTime: 60_000,
-    refetchOnWindowFocus: true,
+    refetchOnMount: 'always', // always refetch when page loads
+    refetchOnWindowFocus: 'always', // always refetch when tab regains focus
+    refetchInterval: 30_000, // light polling every 30s so new sessions appear
     enabled: isAuthenticated,
   })
 
   const revokeMutation = useMutation({
     mutationFn: revokeSession,
     retry: 1,
+    onMutate: async (sessionId) => {
+      // Cancel any outgoing refetches so they don't overwrite optimistic update
+      await queryClient.cancelQueries({ queryKey: ['sessions'] })
+
+      // Snapshot previous value for rollback
+      const previousSessions = queryClient.getQueryData<SessionInfo[]>(['sessions'])
+
+      // Optimistically remove the session from the list
+      if (previousSessions) {
+        queryClient.setQueryData<SessionInfo[]>(
+          ['sessions'],
+          previousSessions.filter((s) => s.id !== sessionId)
+        )
+      }
+
+      return { previousSessions }
+    },
     onSuccess: (_data, sessionId) => {
+      // Refetch to get the authoritative list from the server
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
       toast({
         title: t('settings.sessions.sessionRevoked'),
@@ -157,10 +177,13 @@ export function SessionsSettings() {
       // Broadcast so the revoked device signs out immediately
       void broadcastRevocation({ session_ids: [sessionId] })
     },
-    onError: () => {
+    onError: (_error, _sessionId, context) => {
+      // Rollback optimistic update
+      if (context?.previousSessions) {
+        queryClient.setQueryData(['sessions'], context.previousSessions)
+      }
       toast({
-        title: t('settings.sessions.sessionRevoked'),
-        description: t('settings.sessions.revokeError'),
+        title: t('settings.sessions.revokeError'),
         variant: 'destructive',
       })
     },
@@ -169,6 +192,20 @@ export function SessionsSettings() {
   const revokeOthersMutation = useMutation({
     mutationFn: revokeOtherSessions,
     retry: 1,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['sessions'] })
+      const previousSessions = queryClient.getQueryData<SessionInfo[]>(['sessions'])
+
+      // Optimistically keep only the current session
+      if (previousSessions) {
+        queryClient.setQueryData<SessionInfo[]>(
+          ['sessions'],
+          previousSessions.filter((s) => s.is_current)
+        )
+      }
+
+      return { previousSessions }
+    },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
       toast({
@@ -188,10 +225,13 @@ export function SessionsSettings() {
         // broadcast is best-effort
       }
     },
-    onError: () => {
+    onError: (_error, _variables, context) => {
+      // Rollback optimistic update
+      if (context?.previousSessions) {
+        queryClient.setQueryData(['sessions'], context.previousSessions)
+      }
       toast({
-        title: t('settings.sessions.otherSessionsSignedOut'),
-        description: t('settings.sessions.revokeError'),
+        title: t('settings.sessions.revokeError'),
         variant: 'destructive',
       })
     },

@@ -6,7 +6,8 @@ import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ThemeToggle } from '@/components/ThemeToggle'
+
+import { AccountSheet } from '@/components/AccountSheet'
 import { SplittingText } from '@/components/SplittingText'
 import { DotGrid } from '@/components/DotGrid'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
@@ -281,7 +282,7 @@ export default function AuthPage() {
             <Separator orientation="vertical" className="hidden h-5 sm:block" />
             <h1 className="truncate text-base font-semibold text-foreground">{t('auth.pageTitle')}</h1>
           </div>
-          <ThemeToggle />
+          <AccountSheet />
         </div>
       </header>
       <div className="h-14 sm:h-16" />
