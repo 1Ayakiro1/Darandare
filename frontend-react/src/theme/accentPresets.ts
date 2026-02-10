@@ -2748,19 +2748,70 @@ function getForegroundForLightness(lightness: number): string {
   return lightness > 60 ? FOREGROUND_DARK : FOREGROUND_LIGHT
 }
 
+/**
+ * Pick a destructive hue that harmonises with the accent palette while
+ * staying in the perceptual "danger" zone (warm reds / roses / deep oranges).
+ *
+ * The algorithm divides the colour wheel into regions and for each one
+ * chooses the variant of "red" that creates the best chromatic harmony:
+ *
+ *   Accent hue        → Destructive hue   Rationale
+ *   ─────────────────────────────────────────────────────────────
+ *   0 – 30   (red)    → 340  (rose)       shift away to avoid sameness
+ *   30 – 60  (orange) → 355  (cool red)   enough separation
+ *   60 – 120 (yellow  → 12   (warm red-   warm family stays cohesive
+ *             / lime)          orange)
+ *   120–180  (green   → 2    (classic     maximum contrast with
+ *             / teal)          red)        complementary greens
+ *   180–240  (cyan    → 350  (rose-red)   bridges blue ↔ red nicely
+ *             / blue)
+ *   240–300  (indigo  → 8    (red-orange) warm counterpoint to cool
+ *             / violet)
+ *   300–360  (magenta → 355  (deep red)   close family, small shift
+ *             / rose)
+ *
+ * Saturation is mixed: 75 % of the base destructive saturation +
+ * 25 % of the accent's own saturation → the destructive chip
+ * "belongs" to the palette without losing punch.
+ */
+function computeDestructiveHue(accentPrimary: string): { hue: number; blendedSaturation: number } {
+  const parts = accentPrimary.trim().split(/\s+/)
+  const accentHue = parseFloat(parts[0]) || 0
+  const accentSat = parseFloat((parts[1] || '0').replace('%', '')) || 0
+  const h = ((accentHue % 360) + 360) % 360
+
+  let hue: number
+  if (h < 30)       hue = 340
+  else if (h < 60)  hue = 355
+  else if (h < 120) hue = 12
+  else if (h < 180) hue = 2
+  else if (h < 240) hue = 350
+  else if (h < 300) hue = 8
+  else               hue = 355
+
+  // Blend saturation: keep destructive punchy but tinted by accent
+  const baseSat = 78          // slightly lower than the old 84 for refinement
+  const blendedSaturation = Math.round(baseSat * 0.75 + accentSat * 0.25)
+
+  return { hue, blendedSaturation: Math.min(100, Math.max(40, blendedSaturation)) }
+}
+
 function generateDestructiveColor(accentTone: AccentTone, mode: ResolvedTheme): { destructive: string; destructiveForeground: string } {
+  // Explicit per-accent override takes precedence
   if (accentTone.destructive && accentTone.destructiveForeground) {
     return {
       destructive: accentTone.destructive,
       destructiveForeground: accentTone.destructiveForeground,
     }
   }
-  const destructiveHue = 0
-  const destructiveLightness = mode === 'light' ? 60.2 : 30.6
-  const destructiveSaturation = mode === 'light' ? 84.2 : 62.8
+
+  const { hue, blendedSaturation } = computeDestructiveHue(accentTone.primary)
+  const lightness = mode === 'light' ? 48 : 42
+  const foreground = FOREGROUND_LIGHT
+
   return {
-    destructive: `${destructiveHue} ${destructiveSaturation}% ${destructiveLightness}%`,
-    destructiveForeground: FOREGROUND_LIGHT,
+    destructive: `${hue} ${blendedSaturation}% ${lightness}%`,
+    destructiveForeground: foreground,
   }
 }
 
@@ -2768,10 +2819,9 @@ function buildAccentToneFromHex(color: string, mode: ResolvedTheme): AccentTone 
   const base = hexToHsl(color, DEFAULT_CUSTOM_ACCENT.light)
   const primary = hslToString(base)
   const accent = hslToString(adjustLightness(base, mode === 'light' ? 0.12 : -0.12))
-  const destructiveHue = 0
-  const destructiveLightness = mode === 'light' ? 60.2 : 30.6
-  const destructiveSaturation = mode === 'light' ? 84.2 : 62.8
-  const destructive = `${destructiveHue} ${destructiveSaturation}% ${destructiveLightness}%`
+  const { hue, blendedSaturation } = computeDestructiveHue(primary)
+  const lightness = mode === 'light' ? 48 : 42
+  const destructive = `${hue} ${blendedSaturation}% ${lightness}%`
   return {
     primary,
     primaryForeground: getForegroundForLightness(base.l),
