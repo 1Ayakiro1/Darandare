@@ -51,7 +51,7 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 export default function EditArticlePage() {
   const navigate = useNavigate()
   const { toast } = useToast()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -3348,6 +3348,7 @@ export default function EditArticlePage() {
                 <>
                   <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/20">
                     <img
+                      loading="lazy"
                       src={croppedImageUrl}
                       alt="Article preview"
                       className="aspect-video w-full object-cover"
@@ -3504,6 +3505,7 @@ export default function EditArticlePage() {
                 {croppedImageUrl && (
                   <div className="mb-6 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/50">
                     <img
+                      loading="lazy"
                       src={croppedImageUrl}
                       alt={title.trim() || 'Article preview'}
                       className="w-full h-auto object-contain"

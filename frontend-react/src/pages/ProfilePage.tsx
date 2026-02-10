@@ -448,7 +448,7 @@ export default function ProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user: currentUser } = useAuthStore()
+  const currentUser = useAuthStore((s) => s.user)
   const { toast } = useToast()
   const { t } = useTranslation()
 
@@ -907,6 +907,7 @@ export default function ProfilePage() {
             <div className="absolute inset-0 bg-surface-subtle0">
               {coverSrc ? (
                 <img
+                  loading="lazy"
                   src={coverSrc}
                   alt=""
                   className="h-full w-full object-cover"
@@ -922,6 +923,7 @@ export default function ProfilePage() {
               >
                 {avatarSrc ? (
                   <img
+                    loading="lazy"
                     src={avatarSrc}
                     alt={displayUsername}
                     className="h-full w-full object-cover"

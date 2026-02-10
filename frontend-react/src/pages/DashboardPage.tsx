@@ -213,8 +213,9 @@ const availableWidgets: Array<{
 export default function DashboardPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuthStore()
-  const { level, achievements } = useGamificationStore()
+  const user = useAuthStore((s) => s.user)
+  const level = useGamificationStore((s) => s.level)
+  const achievements = useGamificationStore((s) => s.achievements)
   const gridContainerRef = useRef<HTMLDivElement>(null)
   // Инициализируем с примерной шириной, чтобы виджеты могли отрендериться сразу
   const [gridWidth, setGridWidth] = useState(() => {
@@ -805,7 +806,9 @@ export default function DashboardPage() {
 
 function ProfileWidget({ size, user, level, createSafeClickHandler }: { size: WidgetSize; user: any; level: number; createSafeClickHandler: (handler: () => void) => (e: React.MouseEvent) => void }) {
   const navigate = useNavigate()
-  const { experience, xpIntoLevel, xpForLevel } = useGamificationStore()
+  const experience = useGamificationStore((s) => s.experience)
+  const xpIntoLevel = useGamificationStore((s) => s.xpIntoLevel)
+  const xpForLevel = useGamificationStore((s) => s.xpForLevel)
   const progress = xpForLevel > 0 ? (xpIntoLevel / xpForLevel) * 100 : 0
 
   if (size === 'small') {
@@ -1146,7 +1149,9 @@ function QuickLinksWidget({ size, createSafeClickHandler }: { size: WidgetSize; 
 }
 
 function LevelProgressWidget({ size, level }: { size: WidgetSize; level: number }) {
-  const { experience, xpIntoLevel, xpForLevel } = useGamificationStore()
+  const experience = useGamificationStore((s) => s.experience)
+  const xpIntoLevel = useGamificationStore((s) => s.xpIntoLevel)
+  const xpForLevel = useGamificationStore((s) => s.xpForLevel)
   const progress = xpForLevel > 0 ? (xpIntoLevel / xpForLevel) * 100 : 0
   const isSmall = size === 'small'
 

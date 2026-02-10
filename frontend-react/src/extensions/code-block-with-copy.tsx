@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { cn } from '@/lib/utils'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { useState } from 'react'
-import hljs from 'highlight.js'
+import hljs from 'highlight.js/lib/core'
 import { logger } from '@/lib/logger'
 // Импортируем дополнительные языки для lowlight
 import javascript from 'highlight.js/lib/languages/javascript'

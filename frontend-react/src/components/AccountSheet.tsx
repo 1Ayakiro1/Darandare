@@ -58,6 +58,7 @@ export function AccountSheet() {
     queryFn: getUnreadCount,
     enabled: !!user,
     staleTime: 1 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })
@@ -133,6 +134,7 @@ export function AccountSheet() {
         >
           {user.avatar ? (
             <img
+              loading="lazy"
               key={user.avatar}
               src={(() => {
                 const u = normalizeR2Url(user.avatar) || user.avatar
@@ -171,9 +173,10 @@ export function AccountSheet() {
                 onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
                 className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user.avatar ? (
                     <img
+                      loading="lazy"
                       key={user.avatar}
                       src={(() => {
                         const u = normalizeR2Url(user.avatar) || user.avatar

@@ -137,6 +137,7 @@ export function NotificationPopover() {
     queryKey: ['notifications', 'unreadCount'],
     queryFn: getUnreadCount,
     staleTime: 5_000,
+    gcTime: 5 * 60 * 1000,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })

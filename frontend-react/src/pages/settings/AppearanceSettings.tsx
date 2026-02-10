@@ -87,6 +87,7 @@ import { useViewModeStore } from '@/stores/viewModeStore'
 import { useBottomBarStore } from '@/stores/bottomBarStore'
 import { BottomBarSettings } from '@/components/settings/BottomBarSettings'
 import { themeModeOptions } from './settingsConstants'
+import { PillsGroup } from '@/components/ui/pills-group'
 
 const viewModeOptions = (t: (key: string) => string): Array<{
   value: 'default' | 'line' | 'square'
@@ -303,7 +304,8 @@ export function AppearanceSettings() {
     applyTheme: state.applyTheme,
     activeThemeId: state.activeThemeId,
   }))
-  const { mode: viewMode, setMode: setViewMode } = useViewModeStore()
+  const viewMode = useViewModeStore((s) => s.mode)
+  const setViewMode = useViewModeStore((s) => s.setMode)
   
   // Themes Gallery state — lazy mount to avoid 238 cards in DOM when closed
   const [isThemesGalleryOpen, setIsThemesGalleryOpen] = useState(false)
@@ -313,19 +315,20 @@ export function AppearanceSettings() {
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
 
-  // Mount gallery on first open, delay unmount to preserve exit animation
-  useEffect(() => {
-    if (isThemesGalleryOpen) {
-      setIsGalleryMounted(true)
-    }
-  }, [isThemesGalleryOpen])
+  // Open gallery: set BOTH states synchronously (React 18 batches → single render)
+  const openGallery = useCallback(() => {
+    setIsGalleryMounted(true)
+    setIsThemesGalleryOpen(true)
+  }, [])
 
+  // Close gallery: start animation immediately, unmount after it completes
   const handleGalleryOpenChange = useCallback((open: boolean) => {
-    setIsThemesGalleryOpen(open)
-    if (!open) {
-      // Let the Dialog/Sheet closing animation finish before unmounting
-      const timer = setTimeout(() => setIsGalleryMounted(false), 400)
-      return () => clearTimeout(timer)
+    if (open) {
+      setIsGalleryMounted(true)
+      setIsThemesGalleryOpen(true)
+    } else {
+      setIsThemesGalleryOpen(false)
+      setTimeout(() => setIsGalleryMounted(false), 400)
     }
   }, [])
   
@@ -4582,27 +4585,27 @@ export function AppearanceSettings() {
       {/* Header */}
       <h2 className="text-lg font-semibold">{t('settings.appearance.title')}</h2>
 
-      {/* Section 1: Theme Mode - Simplified */}
+      {/* Section 1: Theme Mode */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>
-        <div className="flex gap-2">
-          {themeModeOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setTheme(option.value)}
-              className={cn(
-                'flex-1 py-2 px-3 rounded-md border text-center transition-all text-xs font-medium flex items-center justify-center gap-1.5',
-                theme === option.value
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border/60 hover:bg-surface-hover hover:border-border'
-              )}
-            >
-              <option.icon className="h-3.5 w-3.5" />
-              {t(`settings.appearance.${option.value}`)}
-            </button>
-          ))}
-        </div>
+        <PillsGroup
+          layoutId="theme-mode-pill"
+          value={theme}
+          onChange={setTheme}
+          options={themeModeOptions.map((opt) => ({
+            value: opt.value,
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <opt.icon className="h-3.5 w-3.5" />
+                {t(`settings.appearance.${opt.value}`)}
+              </span>
+            ),
+          }))}
+          align="start"
+          inline
+          compact
+          className="!mb-0"
+        />
       </section>
 
       <Separator />
@@ -4694,7 +4697,7 @@ export function AppearanceSettings() {
           
           {/* Buttons */}
           <div className="flex gap-2 shrink-0">
-            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={() => setIsThemesGalleryOpen(true)}>
+            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={openGallery}>
               <Palette className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t('settings.appearance.browseThemes') || 'Browse'}</span>
             </Button>

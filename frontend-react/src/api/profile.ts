@@ -192,12 +192,10 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
         id,
         text,
         created_at,
-        deleted_at,
         article:articles!comments_article_id_fkey (
           id,
           title,
           author_id,
-          deleted_at,
           published_at
         )
       `)
@@ -221,7 +219,6 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
           excerpt,
           preview_image,
           author_id,
-          deleted_at,
           published_at
         )
       `)

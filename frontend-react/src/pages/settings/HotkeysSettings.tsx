@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SettingsSection } from '@/components/settings/SettingsSection'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
@@ -64,55 +63,51 @@ export function HotkeysSettings() {
 
   return (
     <div className="space-y-6">
-      <SettingsSection
-        title={t('settings.hotkeys.title')}
-        description={t('settings.hotkeys.description')}
-      >
-        <div className="space-y-1">
-          {actions.map(({ id, labelKey, descKey }, index) => {
+      <h2 className="text-lg font-semibold">{t('settings.hotkeys.title')}</h2>
+
+      <section className="space-y-3">
+        <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
+          {actions.map(({ id, labelKey, descKey }) => {
             const combo = getKeybind(id)
             const isRecording = recording === id
-            const isLast = index === actions.length - 1
 
             return (
-              <div
+              <button
                 key={id}
+                type="button"
+                title={descKey ? t(descKey) : undefined}
+                onClick={() => setRecording(isRecording ? null : id)}
                 className={cn(
-                  'flex items-center justify-between gap-4 py-3',
-                  !isLast && 'border-b border-border/50'
+                  'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+                  isRecording && 'bg-primary/5'
                 )}
               >
-                <div className="space-y-0.5 min-w-0 flex-1">
-                  <p className="text-sm font-medium">{t(labelKey)}</p>
-                  {descKey && (
-                    <p className="text-xs text-muted-foreground">{t(descKey)}</p>
-                  )}
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
+                <span className="text-sm min-w-0 truncate">{t(labelKey)}</span>
+                <span
                   className={cn(
-                    'font-mono text-xs h-8 min-w-[100px] sm:min-w-[140px] justify-center shrink-0',
-                    isRecording && 'ring-2 ring-primary border-primary'
+                    'inline-flex items-center shrink-0 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-[11px] leading-tight transition-all',
+                    isRecording
+                      ? 'border-primary bg-primary/10 text-primary animate-pulse'
+                      : combo
+                        ? 'border-border/60 bg-muted/50 text-muted-foreground'
+                        : 'border-dashed border-border/40 text-muted-foreground/60'
                   )}
-                  onClick={() => setRecording(isRecording ? null : id)}
                 >
                   {isRecording
                     ? t('settings.hotkeys.pressKeys')
                     : combo
                       ? formatKeyCombo(combo)
-                      : t('settings.hotkeys.notSet')}
-                </Button>
-              </div>
+                      : '—'}
+                </span>
+              </button>
             )
           })}
         </div>
-      </SettingsSection>
+      </section>
 
-      <div className="space-y-3 rounded-lg border border-border/50 bg-muted/20 p-4">
-        <p className="text-xs text-muted-foreground">{t('settings.hotkeys.hint')}</p>
-        <p className="text-xs text-muted-foreground/80">{t('settings.hotkeys.browserNote')}</p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {t('settings.hotkeys.hint')} {t('settings.hotkeys.browserNote')}
+      </p>
 
       <Button variant="outline" size="sm" onClick={handleReset} className="gap-2">
         <RotateCcw className="h-3.5 w-3.5" />

@@ -1,4 +1,4 @@
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -596,7 +596,7 @@ interface NotificationRowProps {
   onMarkRead: (id: string) => void
 }
 
-function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
+const NotificationRow = memo(function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const navigate = useNavigate()
@@ -726,4 +726,4 @@ function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
       </div>
     </Card>
   )
-}
+})

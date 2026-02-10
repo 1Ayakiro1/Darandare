@@ -29,7 +29,7 @@ interface InviteCollaboratorsSheetProps {
 export function InviteCollaboratorsSheet({ open, onOpenChange, collectionId, onJoined }: InviteCollaboratorsSheetProps) {
   const { t } = useTranslation()
   const { toast } = useToast()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [tagQuery, setTagQuery] = useState('')
   const [inviteTokenInput, setInviteTokenInput] = useState('')

@@ -188,7 +188,7 @@ export default function AchievementsPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   useDocumentTitle(t('achievements.pageTitle'))
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const { achievements: storeAchievements } = useGamificationStore((s) => ({ achievements: s.achievements }))
 
   const [filter, setFilter] = useState<FilterValue>('all')

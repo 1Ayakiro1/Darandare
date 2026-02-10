@@ -18,7 +18,7 @@ interface DraftData {
 
 export function DraftRecoveryProvider() {
   const location = useLocation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const [recoveryDraft, setRecoveryDraft] = useState<{ data: DraftData; key: string } | null>(null)
   const recoveryDraftRef = useRef<{ data: DraftData; key: string } | null>(null)
   const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)

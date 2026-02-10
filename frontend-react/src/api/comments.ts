@@ -106,26 +106,27 @@ export async function getArticleComments(
       throw error;
     }
 
-    // Получаем реакции пользователя для каждого комментария
-    const commentsWithReactions = await Promise.all(
-      (data || []).map(async (comment: any) => {
-        if (!user) {
-          return { ...comment, user_reaction: null };
-        }
+    // Batch-fetch user reactions for all comments in ONE query (replaces N+1)
+    const comments_raw = data || [];
+    let reactionMap = new Map<string, string>();
 
-        const { data: reaction } = await supabase
-          .from('comment_reactions')
-          .select('reaction')
-          .eq('comment_id', comment.id)
-          .eq('user_id', user.id)
-          .single();
+    if (user && comments_raw.length > 0) {
+      const commentIds = comments_raw.map((c: any) => c.id);
+      const { data: reactions } = await supabase
+        .from('comment_reactions')
+        .select('comment_id, reaction')
+        .in('comment_id', commentIds)
+        .eq('user_id', user.id);
 
-        return {
-          ...comment,
-          user_reaction: reaction?.reaction || null,
-        };
-      })
-    );
+      if (reactions) {
+        reactionMap = new Map(reactions.map((r: any) => [r.comment_id, r.reaction]));
+      }
+    }
+
+    const commentsWithReactions = comments_raw.map((comment: any) => ({
+      ...comment,
+      user_reaction: reactionMap.get(comment.id) || null,
+    }));
 
     const comments = commentsWithReactions.map((c: any) => transformComment(c, user?.id));
 

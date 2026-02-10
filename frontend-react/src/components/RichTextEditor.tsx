@@ -67,6 +67,7 @@ import {
   AlignJustify,
   Underline as UnderlineIcon,
   CaseSensitive,
+  X,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -92,7 +93,14 @@ import { BlockAnchor, getBlockAnchors, type AnchorData } from '@/extensions/bloc
 import { DragHandle } from '@/extensions/drag-handle' // Используем кастомную реализацию
 import { ImageResize } from '@/extensions/image-resize'
 import { useEditorSettingsStore, type EditorHotkeyActionId, type ToolbarButtonId } from '@/stores/editorSettingsStore'
-import { Settings, FolderOpen } from 'lucide-react'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
+import { Switch } from '@/components/ui/switch'
+import { Separator } from '@/components/ui/separator'
+import { PillsGroup } from '@/components/ui/pills-group'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MOBILE_BREAKPOINT } from '@/lib/constants'
+import { Settings, FolderOpen, RotateCcw } from 'lucide-react'
 import { useToast } from '@/components/ui/use-toast'
 import { formatKeyCombo, keyEventToCombo } from '@/stores/hotkeysStore'
 
@@ -142,34 +150,39 @@ function EditorHotkeyItem({ id, labelKey }: { id: EditorHotkeyActionId; labelKey
   }, [recording, id, editorSettings, t, toast])
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
-      <div>
-        <p className="text-sm font-medium">{t(labelKey)}</p>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
+    <button
+      type="button"
+      onClick={() => setRecording(!recording)}
+      className={cn(
+        'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+        recording && 'bg-primary/5'
+      )}
+    >
+      <span className="text-sm min-w-0 truncate">{t(labelKey)}</span>
+      <span
         className={cn(
-          'font-mono text-xs sm:w-40 shrink-0 justify-center',
-          recording && 'ring-2 ring-primary'
+          'inline-flex items-center shrink-0 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-[11px] leading-tight transition-all',
+          recording
+            ? 'border-primary bg-primary/10 text-primary animate-pulse'
+            : combo
+              ? 'border-border/60 bg-muted/50 text-muted-foreground'
+              : 'border-dashed border-border/40 text-muted-foreground/60'
         )}
-        onClick={() => setRecording(!recording)}
       >
-        {recording ? t('settings.hotkeys.pressKeys') : (combo ? formatKeyCombo(combo) : t('settings.hotkeys.notSet'))}
-      </Button>
-    </div>
+        {recording ? t('settings.hotkeys.pressKeys') : (combo ? formatKeyCombo(combo) : '—')}
+      </span>
+    </button>
   )
 }
 
 // Компонент для секции настроек горячих клавиш
 function EditorHotkeySettings() {
   const { t } = useTranslation()
-  const editorSettings = useEditorSettingsStore()
 
   return (
     <div className="space-y-2">
-      <Label>{t('editor.hotkeys')}</Label>
-      <div className="space-y-3">
+      <Label className="text-sm font-medium">{t('editor.hotkeys')}</Label>
+      <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
         <EditorHotkeyItem id="bold" labelKey="editor.hotkeyBold" />
         <EditorHotkeyItem id="italic" labelKey="editor.hotkeyItalic" />
         <EditorHotkeyItem id="underline" labelKey="editor.hotkeyUnderline" />
@@ -185,17 +198,6 @@ function EditorHotkeySettings() {
         <EditorHotkeyItem id="orderedList" labelKey="editor.hotkeyOrderedList" />
         <EditorHotkeyItem id="blockquote" labelKey="editor.hotkeyBlockquote" />
       </div>
-      <div className="rounded-lg border border-dashed bg-muted/20 p-4 text-xs text-muted-foreground mt-4">
-        <p>{t('settings.hotkeys.hint')}</p>
-      </div>
-      <Button 
-        variant="outline" 
-        size="sm" 
-        onClick={() => editorSettings.resetSettings()}
-        className="mt-2"
-      >
-        {t('settings.hotkeys.resetToDefaults')}
-      </Button>
     </div>
   )
 }
@@ -624,6 +626,8 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   const [imageUrl, setImageUrl] = useState('')
   const [imageAlt, setImageAlt] = useState('')
   const [isEditorSettingsOpen, setIsEditorSettingsOpen] = useState(false)
+  const [editorSettingsAccordion, setEditorSettingsAccordion] = useState<string>('toolbar')
+  const isMobileEditor = useMediaQuery(`(max-width: ${MOBILE_BREAKPOINT}px)`)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [isAnchorDialogOpen, setIsAnchorDialogOpen] = useState(false)
@@ -704,6 +708,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
           levels: [1, 2, 3],
         },
         link: false, // Отключаем Link из StarterKit, используем свой
+        underline: false, // Отключаем — используем отдельный Underline ниже
       }),
       Placeholder.configure({
         placeholder,
@@ -2757,87 +2762,141 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
       )}
 
       {/* Диалог настроек редактора */}
-      <Dialog open={isEditorSettingsOpen} onOpenChange={setIsEditorSettingsOpen}>
-        <DialogContent 
-          className="max-w-2xl max-h-[90vh] overflow-y-auto"
-          container={isFullscreen ? editorWrapperRef.current : undefined}
-          style={isFullscreen ? { zIndex: 2147483647 } : undefined}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('editor.settings')}</DialogTitle>
-            <DialogDescription>{t('editor.settingsDescription')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-6 py-4">
-            {/* Расположение тулбара */}
-            <div className="space-y-2">
-              <Label>{t('editor.toolbarPosition')}</Label>
-              <div className="grid grid-cols-5 gap-2">
-                {(['left', 'right', 'top', 'bottom', 'floating'] as const).map((pos) => (
-                  <Button
-                    key={pos}
-                    type="button"
-                    variant={editorSettings.toolbarPosition === pos ? 'default' : 'outline'}
-                    onClick={() => editorSettings.setToolbarPosition(pos)}
-                    className="h-20 flex-col gap-2"
-                  >
-                    {pos === 'left' && <ChevronLeft className="h-5 w-5" />}
-                    {pos === 'right' && <ChevronRight className="h-5 w-5" />}
-                    {pos === 'top' && <ChevronUp className="h-5 w-5" />}
-                    {pos === 'bottom' && <ChevronDown className="h-5 w-5" />}
-                    {pos === 'floating' && <Settings className="h-5 w-5" />}
-                    <span className="text-xs">{t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}</span>
-                  </Button>
-                ))}
-              </div>
+      {(() => {
+        const editorSettingsContent = (
+          <div className="flex flex-col h-full max-h-full overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+              <h2 className="text-lg font-semibold truncate min-w-0">{t('editor.settings')}</h2>
+              <button
+                type="button"
+                onClick={() => setIsEditorSettingsOpen(false)}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* Привязка к краям */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between rounded-lg border p-2">
-                <Label htmlFor="toolbar-snap-to-edge" className="cursor-pointer flex-1">
-                  {t('editor.enableSnapToEdge')}
-                </Label>
-                <input
-                  id="toolbar-snap-to-edge"
-                  type="checkbox"
-                  checked={editorSettings.enableSnapToEdge}
-                  onChange={(e) => editorSettings.setEnableSnapToEdge(e.target.checked)}
-                  className="h-4 w-4"
-                />
-              </div>
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4 min-h-0">
+              <Accordion type="single" value={editorSettingsAccordion} onValueChange={setEditorSettingsAccordion} collapsible>
+                {/* Section 1: Toolbar */}
+                <AccordionItem value="toolbar">
+                  <AccordionTrigger>
+                    <Label className="text-sm font-semibold">{t('editor.toolbarPosition')} & {t('editor.enableSnapToEdge')}</Label>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="space-y-5 pt-1">
+                      <div className="space-y-3">
+                        <Label className="text-xs text-muted-foreground font-medium">{t('editor.toolbarPosition')}</Label>
+                        <PillsGroup
+                          layoutId="editor-modal-position-pill"
+                          value={editorSettings.toolbarPosition}
+                          onChange={(val) => editorSettings.setToolbarPosition(val)}
+                          options={(['left', 'right', 'top', 'bottom', 'floating'] as const).map((pos) => ({
+                            value: pos,
+                            label: (
+                              <span className="inline-flex items-center gap-1.5">
+                                {pos === 'left' && <ChevronLeft className="h-3.5 w-3.5" />}
+                                {pos === 'right' && <ChevronRight className="h-3.5 w-3.5" />}
+                                {pos === 'top' && <ChevronUp className="h-3.5 w-3.5" />}
+                                {pos === 'bottom' && <ChevronDown className="h-3.5 w-3.5" />}
+                                {pos === 'floating' && <Settings className="h-3.5 w-3.5" />}
+                                {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
+                              </span>
+                            ),
+                          }))}
+                          align="start"
+                          inline
+                          compact
+                          className="!mb-0"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium">{t('editor.enableSnapToEdge')}</Label>
+                        <Switch
+                          checked={editorSettings.enableSnapToEdge}
+                          onCheckedChange={(checked) => editorSettings.setEnableSnapToEdge(checked)}
+                        />
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <Separator />
+
+                {/* Section 2: Toolbar Buttons */}
+                <AccordionItem value="buttons">
+                  <AccordionTrigger>
+                    <Label className="text-sm font-semibold">{t('editor.toolbarButtons')}</Label>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {Object.entries(editorSettings.toolbarButtons).map(([id, visible]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => editorSettings.setToolbarButton(id as ToolbarButtonId, !visible)}
+                          className={cn(
+                            'rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-medium transition-all',
+                            visible
+                              ? 'border-primary/40 bg-primary/10 text-primary'
+                              : 'border-border/60 text-muted-foreground hover:border-border hover:text-foreground'
+                          )}
+                        >
+                          {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <Separator />
+
+                {/* Section 3: Hotkeys */}
+                <AccordionItem value="hotkeys">
+                  <AccordionTrigger>
+                    <Label className="text-sm font-semibold">{t('settings.hotkeys.title')}</Label>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="pt-1">
+                      <EditorHotkeySettings />
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </div>
 
-            {/* Видимость кнопок тулбара */}
-            <div className="space-y-2">
-              <Label>{t('editor.toolbarButtons')}</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {Object.entries(editorSettings.toolbarButtons).map(([id, visible]) => (
-                  <div key={id} className="flex items-center justify-between rounded-lg border p-2">
-                    <Label htmlFor={`toolbar-${id}`} className="cursor-pointer flex-1">
-                      {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
-                    </Label>
-                    <input
-                      id={`toolbar-${id}`}
-                      type="checkbox"
-                      checked={Boolean(visible)}
-                      onChange={(e) => editorSettings.setToolbarButton(id as ToolbarButtonId, e.target.checked)}
-                      className="h-4 w-4"
-                    />
-                  </div>
-                ))}
-              </div>
+            {/* Footer */}
+            <div className="flex gap-2 px-6 py-4 border-t shrink-0">
+              <Button variant="outline" size="sm" onClick={() => editorSettings.resetSettings()} className="gap-2">
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t('common.reset')}
+              </Button>
+              <div className="flex-1" />
+              <Button variant="ghost" onClick={() => setIsEditorSettingsOpen(false)}>
+                {t('common.close')}
+              </Button>
             </div>
-
-            {/* Настройки горячих клавиш */}
-            <EditorHotkeySettings />
           </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsEditorSettingsOpen(false)}>
-              {t('common.close')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        )
+
+        return isMobileEditor ? (
+          <Sheet open={isEditorSettingsOpen} onOpenChange={setIsEditorSettingsOpen}>
+            <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
+              {editorSettingsContent}
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={isEditorSettingsOpen} onOpenChange={setIsEditorSettingsOpen}>
+            <DialogContent className="max-w-lg h-[80vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+              {editorSettingsContent}
+            </DialogContent>
+          </Dialog>
+        )
+      })()}
     </>
   )
 })

@@ -16,7 +16,7 @@ import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
 export default function CreateCollectionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const { toast } = useToast()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')

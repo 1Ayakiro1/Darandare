@@ -40,6 +40,7 @@ export function BottomBar() {
     queryFn: getUnreadCount,
     enabled: !!user,
     staleTime: 5_000,
+    gcTime: 5 * 60 * 1000,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })

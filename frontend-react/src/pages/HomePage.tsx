@@ -84,7 +84,8 @@ export default function HomePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
-  const { mode: viewMode, setMode: setViewMode } = useViewModeStore()
+  const viewMode = useViewModeStore((s) => s.mode)
+  const setViewMode = useViewModeStore((s) => s.setMode)
 
   // Map old difficulty values to new ones for backward compatibility
   // const _getDifficultyKey = (difficulty: string | undefined): string => { // Unused, but may be needed in future
@@ -250,13 +251,10 @@ export default function HomePage() {
         throw error;
       }
     },
-    // Явно включаем запрос (переопределяем глобальный refetchOnMount: false)
     enabled: true,
-    refetchOnMount: 'always', // Всегда рефетчить при монтировании
-    refetchOnWindowFocus: false, // Не рефетчить при фокусе окна
-    // Кэшируем на 0 секунд (всегда запрашиваем свежие данные)
-    staleTime: 0,
-    // Храним в кэше 30 минут
+    refetchOnWindowFocus: false,
+    // Cache articles for 30s — users navigating back won't trigger redundant refetches
+    staleTime: 30_000,
     gcTime: 30 * 60 * 1000,
     // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {

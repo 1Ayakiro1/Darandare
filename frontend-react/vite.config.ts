@@ -32,7 +32,10 @@ export default defineConfig({
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('react-router')) return 'react-vendor'
           if (id.includes('@tanstack/react-query')) return 'query'
           if (id.includes('@radix-ui') || id.includes('vaul') || id.includes('lucide-react')) return 'ui'
-          // TipTap/editor kept in main bundle to avoid React.Children undefined (chunk load order)
+          if (id.includes('@supabase/')) return 'supabase'
+          // @tiptap/react depends on React.Children — must stay in main bundle
+          // Only split pure non-React editor deps into their own chunk
+          if (id.includes('prosemirror') || id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
         },
       },
     },

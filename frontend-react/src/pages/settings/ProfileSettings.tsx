@@ -505,7 +505,7 @@ export function ProfileSettings() {
           {/* Avatar preview */}
           <div className={cn('relative w-12 h-12 overflow-hidden rounded-full shadow-sm shrink-0 border border-border/50', !avatarPreview && colorClass)}>
             {avatarPreview ? (
-              <img src={avatarPreview} alt={nickname} className="h-full w-full object-cover" />
+              <img loading="lazy" src={avatarPreview} alt={nickname} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
                 {(nickname || user?.nickname || 'A').charAt(0).toUpperCase()}

@@ -27,8 +27,9 @@ export function CollectionCard({ collection, onClick, onLike, onSave, className 
       onClick={onClick}
     >
       <div className="aspect-[16/9] w-full bg-muted/30 relative">
-        {collection.coverImage ? (
+      {collection.coverImage ? (
           <img
+            loading="lazy"
             src={collection.coverImage}
             alt=""
             className="w-full h-full object-cover"

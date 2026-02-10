@@ -18,7 +18,7 @@ import { logger } from '@/lib/logger'
 export default function ReadingListPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const { toast } = useToast()
 

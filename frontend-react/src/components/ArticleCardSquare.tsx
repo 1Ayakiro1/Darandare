@@ -6,7 +6,6 @@ import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardSquareProps {
   article: Article
@@ -23,7 +22,6 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 }: ArticleCardSquareProps) {
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 770px)')
-  const [authorProfile, setAuthorProfile] = useState<{ username?: string; nickname?: string } | null>(null)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
@@ -36,16 +34,9 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
     }
   }, [article.previewImage])
 
-  useEffect(() => {
-    if (article.author?.id) {
-      getUserProfileMinimal(article.author.id).then(setAuthorProfile)
-    }
-  }, [article.author?.id])
-
+  // Author data already comes from Supabase JOIN — no extra API call needed
   const authorName =
     article.author?.username?.trim() ||
-    authorProfile?.username?.trim() ||
-    authorProfile?.nickname?.trim() ||
     article.author?.nickname?.trim() ||
     (article as any).author_username ||
     (article as any).username ||

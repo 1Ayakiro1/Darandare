@@ -2814,7 +2814,10 @@
     },
     "editor": {
       "title": "Editor Settings",
-      "description": "Customize the appearance and functionality of the article editor"
+      "description": "Customize the appearance and functionality of the article editor",
+      "buttonsEnabled": "enabled",
+      "noButtonsEnabled": "No buttons enabled",
+      "buttonsDescription": "Toggle which buttons appear on the editor toolbar"
     }
   },
   "header": {

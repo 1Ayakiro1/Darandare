@@ -19,7 +19,7 @@ import {
 export default function CollectionsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<'all' | 'my' | 'saved'>('all')
   const [search, setSearch] = useState('')

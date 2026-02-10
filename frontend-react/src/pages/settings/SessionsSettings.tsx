@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
 import {
   ArrowDown,
-  CalendarClock,
   Laptop,
   Loader2,
   LogOut,
@@ -14,9 +13,7 @@ import {
 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SettingsSection } from '@/components/settings/SettingsSection'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
@@ -69,25 +66,17 @@ function PlatformIcon({ platform }: { platform: SessionInfo['platform'] }) {
 /* ------------------------------------------------------------------ */
 function SessionSkeleton() {
   return (
-    <div className="space-y-3">
+    <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
       {[1, 2, 3].map((i) => (
-        <div
-          key={i}
-          className="flex flex-col gap-3 rounded-lg border border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="space-y-2 flex-1">
+        <div key={i} className="flex items-center gap-3 px-3 py-3">
+          <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+          <div className="flex-1 space-y-1.5">
             <div className="flex items-center gap-2">
-              <Skeleton className="h-4 w-4 rounded" />
               <Skeleton className="h-4 w-24" />
-              {i === 1 && <Skeleton className="h-5 w-28 rounded-full" />}
+              {i === 1 && <Skeleton className="h-4 w-20 rounded-full" />}
             </div>
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-3 w-32" />
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-3 w-16" />
-            </div>
+            <Skeleton className="h-3 w-40" />
           </div>
-          {i !== 1 && <Skeleton className="h-8 w-24 rounded-md" />}
         </div>
       ))}
     </div>
@@ -318,15 +307,14 @@ export function SessionsSettings() {
           </div>
         )
       })()}
-      <SettingsSection
-        title={t('settings.sessions.title')}
-        description={t('settings.sessions.description')}
-      >
+      <h2 className="text-lg font-semibold">{t('settings.sessions.title')}</h2>
+
+      <section className="space-y-3">
         {isLoading ? (
           <SessionSkeleton />
         ) : isError ? (
-          <div className="flex flex-col items-center gap-3 rounded-lg border border-border/60 p-6 text-center">
-            <Monitor className="h-8 w-8 text-muted-foreground" />
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <Monitor className="h-6 w-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{t('settings.sessions.loadError')}</p>
             <Button variant="outline" size="sm" className="gap-2" onClick={() => refetch()}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -334,81 +322,72 @@ export function SessionsSettings() {
             </Button>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
             {sessions.map((session) => (
               <div
                 key={session.id}
-                className="flex flex-col gap-3 rounded-lg border border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex items-center gap-3 px-3 py-3"
               >
-                <div className="space-y-2 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <PlatformIcon platform={session.platform} />
-                    <span className="text-sm font-medium">{session.device}</span>
-                    {session.is_current && (
-                      <Badge variant="secondary" className="text-[10px] gap-1">
-                        <ShieldCheck className="h-3 w-3" />
-                        {t('settings.sessions.currentSession')}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <LogOut className="h-3 w-3" />
-                      {session.browser}
-                    </span>
-                    <span className="flex items-center gap-1 font-mono">
-                      <Shield className="h-3 w-3" />
-                      {session.ip || '—'}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <CalendarClock className="h-3 w-3" />
-                      {session.is_current
-                        ? t('settings.sessions.activeNow')
-                        : formatRelativeTime(session.refreshed_at, t)}
-                    </span>
-                  </div>
+                {/* Platform icon */}
+                <div className={cn(
+                  'flex h-8 w-8 items-center justify-center rounded-full shrink-0',
+                  session.is_current ? 'bg-primary/10' : 'bg-muted/60'
+                )}>
+                  <PlatformIcon platform={session.platform} />
                 </div>
 
+                {/* Info */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium truncate">{session.device}</span>
+                    {session.is_current && (
+                      <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                        <ShieldCheck className="h-2.5 w-2.5" />
+                        {t('settings.sessions.currentSession')}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {session.browser} · {session.ip || '—'} · {session.is_current
+                      ? t('settings.sessions.activeNow')
+                      : formatRelativeTime(session.refreshed_at, t)}
+                  </p>
+                </div>
+
+                {/* Action */}
                 {!session.is_current && (
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="gap-2 w-full sm:w-auto"
+                    className="gap-1.5 shrink-0 text-muted-foreground hover:text-destructive h-8 px-2"
                     onClick={() => revokeMutation.mutate(session.id)}
                     disabled={isRevoking}
                   >
                     {revokeMutation.isPending && revokeMutation.variables === session.id ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        {t('settings.sessions.signingOut')}
-                      </>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <>
-                        <LogOut className="h-3.5 w-3.5" />
-                        {t('accountSheet.signOut')}
-                      </>
+                      <LogOut className="h-3.5 w-3.5" />
                     )}
+                    <span className="hidden sm:inline text-xs">
+                      {revokeMutation.isPending && revokeMutation.variables === session.id
+                        ? t('settings.sessions.signingOut')
+                        : t('accountSheet.signOut')}
+                    </span>
                   </Button>
                 )}
               </div>
             ))}
           </div>
         )}
-      </SettingsSection>
+      </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-border/50 bg-muted/20 p-4">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">{t('settings.sessions.secureAccount')}</p>
-          <p className="text-xs text-muted-foreground">
-            {t('settings.sessions.secureAccountDescription')}
-          </p>
-        </div>
+      {otherSessionsCount > 0 && (
         <Button
-          variant="destructive"
+          variant="outline"
           size="sm"
-          className="gap-2 shrink-0"
+          className="gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
           onClick={() => revokeOthersMutation.mutate()}
-          disabled={isRevoking || otherSessionsCount === 0}
+          disabled={isRevoking}
         >
           {revokeOthersMutation.isPending ? (
             <>
@@ -422,7 +401,7 @@ export function SessionsSettings() {
             </>
           )}
         </Button>
-      </div>
+      )}
     </div>
   )
 }

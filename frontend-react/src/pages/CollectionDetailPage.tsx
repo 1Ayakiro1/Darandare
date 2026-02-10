@@ -41,7 +41,7 @@ export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -130,7 +130,7 @@ export default function CollectionDetailPage() {
         <div className="rounded-xl overflow-hidden border border-border/60 bg-surface-subtle mb-8">
           <div className="aspect-[21/9] bg-muted/30 relative">
             {c.coverImage ? (
-              <img src={c.coverImage} alt="" className="w-full h-full object-cover" />
+              <img loading="lazy" src={c.coverImage} alt="" className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                 <FileText className="h-16 w-16" />

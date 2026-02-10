@@ -1,7 +1,16 @@
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Sliders, RotateCcw } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  Sliders,
+  RotateCcw,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SettingsSection } from '@/components/settings/SettingsSection'
+import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { PillsGroup } from '@/components/ui/pills-group'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useEditorSettingsStore, type ToolbarButtonId } from '@/stores/editorSettingsStore'
 import { cn } from '@/lib/utils'
@@ -16,72 +25,82 @@ const positionIcons: Record<ToolbarPosition, typeof ChevronLeft> = {
   floating: Sliders,
 }
 
+const positions: ToolbarPosition[] = ['left', 'right', 'top', 'bottom', 'floating']
+
 export function EditorSettings() {
   const { t } = useTranslation()
   const editorSettings = useEditorSettingsStore()
 
-  const positions: ToolbarPosition[] = ['left', 'right', 'top', 'bottom', 'floating']
-
   return (
     <div className="space-y-6">
-      <SettingsSection
-        title={t('settings.editor.title')}
-        description={t('settings.editor.description')}
-      >
-        {/* Toolbar Position */}
-        <div className="space-y-3">
-          <p className="text-sm font-medium">{t('editor.toolbarPosition')}</p>
-          <div className="flex flex-wrap gap-2">
-            {positions.map((pos) => {
-              const Icon = positionIcons[pos]
-              const isActive = editorSettings.toolbarPosition === pos
-              return (
-                <button
-                  key={pos}
-                  type="button"
-                  onClick={() => editorSettings.setToolbarPosition(pos)}
-                  className={cn(
-                    'flex flex-col items-center gap-1.5 px-4 py-3 rounded-lg border transition-all min-w-[70px]',
-                    'hover:border-primary/50 hover:bg-surface-hover',
-                    isActive
-                      ? 'border-primary bg-primary/5 shadow-sm'
-                      : 'border-border/60'
-                  )}
-                >
-                  <Icon className={cn('h-5 w-5', isActive ? 'text-primary' : 'text-muted-foreground')} />
-                  <span className={cn('text-xs', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-                    {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+      <h2 className="text-lg font-semibold">{t('settings.editor.title')}</h2>
 
-        {/* Toolbar Buttons */}
-        <div className="space-y-3 pt-2">
-          <p className="text-sm font-medium">{t('editor.toolbarButtons')}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {Object.entries(editorSettings.toolbarButtons).map(([id, visible]) => (
-              <div
-                key={id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border/60 px-3 py-2.5"
-              >
-                <span className="text-sm">
-                  {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
+      {/* Toolbar Position */}
+      <section className="space-y-3">
+        <Label className="text-sm font-semibold">{t('editor.toolbarPosition')}</Label>
+        <PillsGroup
+          layoutId="editor-position-pill"
+          value={editorSettings.toolbarPosition}
+          onChange={(val) => editorSettings.setToolbarPosition(val as ToolbarPosition)}
+          options={positions.map((pos) => {
+            const Icon = positionIcons[pos]
+            return {
+              value: pos,
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5" />
+                  {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
                 </span>
-                <Switch
-                  checked={Boolean(visible)}
-                  onCheckedChange={(checked) =>
-                    editorSettings.setToolbarButton(id as ToolbarButtonId, checked)
-                  }
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </SettingsSection>
+              ),
+            }
+          })}
+          align="start"
+          inline
+          compact
+          className="!mb-0"
+        />
+      </section>
 
+      <Separator />
+
+      {/* Snap to Edge */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-semibold">{t('editor.enableSnapToEdge')}</Label>
+          <Switch
+            checked={editorSettings.enableSnapToEdge}
+            onCheckedChange={(checked) => editorSettings.setEnableSnapToEdge(checked)}
+          />
+        </div>
+      </section>
+
+      <Separator />
+
+      {/* Toolbar Buttons */}
+      <section className="space-y-3">
+        <Label className="text-sm font-semibold">{t('editor.toolbarButtons')}</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(editorSettings.toolbarButtons).map(([id, visible]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => editorSettings.setToolbarButton(id as ToolbarButtonId, !visible)}
+              className={cn(
+                'rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-medium transition-all',
+                visible
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border/60 text-muted-foreground hover:border-border hover:text-foreground'
+              )}
+            >
+              {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <Separator />
+
+      {/* Reset */}
       <Button
         variant="outline"
         size="sm"

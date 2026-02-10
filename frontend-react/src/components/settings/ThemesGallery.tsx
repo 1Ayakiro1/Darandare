@@ -125,8 +125,31 @@ export function ThemesGallery({
   const [showLeftIndicator, setShowLeftIndicator] = useState(false)
   const [showRightIndicator, setShowRightIndicator] = useState(true)
 
+  // --- Deferred content: drawer opens instantly with skeletons, cards render after animation ---
+  const [isContentReady, setIsContentReady] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      // Wait two rAFs: one for the drawer to start animating, one for first paint
+      const raf1 = requestAnimationFrame(() => {
+        const raf2 = requestAnimationFrame(() => {
+          setIsContentReady(true)
+        })
+        // cleanup inner rAF if unmounted between frames
+        cleanupRef.current = () => cancelAnimationFrame(raf2)
+      })
+      return () => {
+        cancelAnimationFrame(raf1)
+        cleanupRef.current?.()
+      }
+    } else {
+      setIsContentReady(false)
+    }
+  }, [open])
+  const cleanupRef = useRef<(() => void) | null>(null)
+
   // --- Progressive rendering: only render BATCH_SIZE cards initially, load more on scroll ---
-  const BATCH_SIZE = 24
+  const BATCH_SIZE = 20
   const [renderCount, setRenderCount] = useState(BATCH_SIZE)
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
@@ -624,142 +647,157 @@ export function ThemesGallery({
 
       {/* Themes content */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-8 pb-4">
-        {/* Custom Themes section */}
-        {showSections && customThemes.length > 0 && (
-          <section className="px-1">
-            <SectionHeader 
-              icon={User} 
-              title={t('settings.appearance.themeGroups.yourThemes') || 'Your Themes'} 
-              count={customThemes.length}
-            />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
-              {customThemes.map((theme) => (
-                <AlertDialog key={theme.id}>
-                  <CompactThemeCard
-                    theme={theme}
-                    active={activeThemeId === theme.id}
-                    onSelect={() => handleApplyTheme(theme)}
-                    onApply={() => handleApplyTheme(theme)}
-                    resolvedTheme={resolvedTheme}
-                    isFavorite={favoriteThemeIds.has(theme.id)}
-                    onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(theme.id) : undefined}
-                    onDelete={onDeleteCustomTheme ? () => {
-                      const trigger = document.querySelector(`[data-theme-delete="${theme.id}"]`) as HTMLButtonElement
-                      trigger?.click()
-                    } : undefined}
-                    t={t}
-                  />
-                  {onDeleteCustomTheme && (
-                    <>
-                      <AlertDialogTrigger asChild>
-                        <button
-                          type="button"
-                          data-theme-delete={theme.id}
-                          className="hidden"
-                        />
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>{t('settings.appearance.deleteThemeTitle') || 'Delete theme?'}</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            {t('settings.appearance.deleteThemeDescription') || 'This action cannot be undone. This will permanently delete your custom theme.'} <strong>"{theme.name}"</strong>
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>{t('common.cancel') || 'Cancel'}</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => onDeleteCustomTheme(theme.id)}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                          >
-                            {t('common.delete') || 'Delete'}
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </>
-                  )}
-                </AlertDialog>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Favorites section */}
-        {showSections && favoriteThemes.length > 0 && (
-          <section className="px-1">
-            <SectionHeader 
-              icon={Star} 
-              title={t('settings.appearance.favorites') || 'Favorites'} 
-              count={favoriteThemes.length}
-            />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
-              {favoriteThemes.map(renderThemeCard)}
-            </div>
-          </section>
-        )}
-
-        {/* Recommended section */}
-        {showSections && recommendedThemes.length > 0 && (
-          <section className="px-1">
-            <SectionHeader 
-              icon={Sparkles} 
-              title={t('settings.appearance.recommended') || 'Recommended'} 
-            />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
-              {recommendedThemes.map(renderThemeCard)}
-            </div>
-          </section>
-        )}
-
-        {/* All themes / Filtered results */}
-        <section className="px-1">
-          {showSections && (
-            <SectionHeader 
-              icon={Palette} 
-              title={t('settings.appearance.allThemes') || 'All Themes'} 
-              count={themes.length}
-            />
-          )}
-          {!showSections && filteredThemes.length > 0 && (
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-sm text-muted-foreground">
-                {filteredThemes.length} {t('settings.appearance.themesFound') || 'themes found'}
-              </span>
-            </div>
-          )}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
-            {visibleThemes.map(renderThemeCard)}
-          </div>
-          {/* Progressive render sentinel — loads next batch when scrolled into view */}
-          {hasMoreThemes && (
-            <div ref={loadMoreRef} className="flex items-center justify-center py-4">
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-primary" />
-            </div>
-          )}
-          {filteredThemes.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
-                <Filter className="h-7 w-7 text-muted-foreground/50" />
+        {!isContentReady ? (
+          /* Skeleton placeholders — shown while drawer animates open */
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-1">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="flex flex-col overflow-hidden rounded-[10px] border border-muted/60">
+                <div className="h-6 bg-muted/30" />
+                <div className="h-16 sm:h-20 bg-muted/20 animate-pulse" />
+                <div className="h-8 bg-muted/30" />
               </div>
-              <p className="text-sm font-medium text-muted-foreground mb-1">
-                {t('settings.appearance.noThemesFound') || 'No themes found'}
-              </p>
-              <p className="text-xs text-muted-foreground/70 mb-4">
-                {t('settings.appearance.tryDifferentSearch') || 'Try a different search term'}
-              </p>
-              {searchQuery && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSearchQuery('')}
-                  className="gap-2"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  {t('common.clearSearch')}
-                </Button>
+            ))}
+          </div>
+        ) : (
+          <>
+            {/* Custom Themes section */}
+            {showSections && customThemes.length > 0 && (
+              <section className="px-1">
+                <SectionHeader 
+                  icon={User} 
+                  title={t('settings.appearance.themeGroups.yourThemes') || 'Your Themes'} 
+                  count={customThemes.length}
+                />
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
+                  {customThemes.map((theme) => (
+                    <AlertDialog key={theme.id}>
+                      <CompactThemeCard
+                        theme={theme}
+                        active={activeThemeId === theme.id}
+                        onSelect={() => handleApplyTheme(theme)}
+                        onApply={() => handleApplyTheme(theme)}
+                        resolvedTheme={resolvedTheme}
+                        isFavorite={favoriteThemeIds.has(theme.id)}
+                        onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(theme.id) : undefined}
+                        onDelete={onDeleteCustomTheme ? () => {
+                          const trigger = document.querySelector(`[data-theme-delete="${theme.id}"]`) as HTMLButtonElement
+                          trigger?.click()
+                        } : undefined}
+                        t={t}
+                      />
+                      {onDeleteCustomTheme && (
+                        <>
+                          <AlertDialogTrigger asChild>
+                            <button
+                              type="button"
+                              data-theme-delete={theme.id}
+                              className="hidden"
+                            />
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>{t('settings.appearance.deleteThemeTitle') || 'Delete theme?'}</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {t('settings.appearance.deleteThemeDescription') || 'This action cannot be undone. This will permanently delete your custom theme.'} <strong>"{theme.name}"</strong>
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>{t('common.cancel') || 'Cancel'}</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => onDeleteCustomTheme(theme.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                {t('common.delete') || 'Delete'}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </>
+                      )}
+                    </AlertDialog>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Favorites section */}
+            {showSections && favoriteThemes.length > 0 && (
+              <section className="px-1">
+                <SectionHeader 
+                  icon={Star} 
+                  title={t('settings.appearance.favorites') || 'Favorites'} 
+                  count={favoriteThemes.length}
+                />
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
+                  {favoriteThemes.map(renderThemeCard)}
+                </div>
+              </section>
+            )}
+
+            {/* Recommended section */}
+            {showSections && recommendedThemes.length > 0 && (
+              <section className="px-1">
+                <SectionHeader 
+                  icon={Sparkles} 
+                  title={t('settings.appearance.recommended') || 'Recommended'} 
+                />
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
+                  {recommendedThemes.map(renderThemeCard)}
+                </div>
+              </section>
+            )}
+
+            {/* All themes / Filtered results */}
+            <section className="px-1">
+              {showSections && (
+                <SectionHeader 
+                  icon={Palette} 
+                  title={t('settings.appearance.allThemes') || 'All Themes'} 
+                  count={themes.length}
+                />
               )}
-            </div>
-          )}
-        </section>
+              {!showSections && filteredThemes.length > 0 && (
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-sm text-muted-foreground">
+                    {filteredThemes.length} {t('settings.appearance.themesFound') || 'themes found'}
+                  </span>
+                </div>
+              )}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
+                {visibleThemes.map(renderThemeCard)}
+              </div>
+              {/* Progressive render sentinel — loads next batch when scrolled into view */}
+              {hasMoreThemes && (
+                <div ref={loadMoreRef} className="flex items-center justify-center py-4">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-primary" />
+                </div>
+              )}
+              {filteredThemes.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
+                    <Filter className="h-7 w-7 text-muted-foreground/50" />
+                  </div>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
+                    {t('settings.appearance.noThemesFound') || 'No themes found'}
+                  </p>
+                  <p className="text-xs text-muted-foreground/70 mb-4">
+                    {t('settings.appearance.tryDifferentSearch') || 'Try a different search term'}
+                  </p>
+                  {searchQuery && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSearchQuery('')}
+                      className="gap-2"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      {t('common.clearSearch')}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </div>
 
       {/* Shared info tooltip — 1 lightweight div replaces 238 Radix Popovers */}

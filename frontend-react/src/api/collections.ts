@@ -366,13 +366,16 @@ export async function reorderCollectionArticles(collectionId: string, articleIds
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  for (let i = 0; i < articleIds.length; i++) {
-    await supabase
-      .from('collection_articles')
-      .update({ position: i })
-      .eq('collection_id', cid)
-      .eq('article_id', articleIds[i]);
-  }
+  // Parallelize all position updates instead of sequential awaits
+  await Promise.all(
+    articleIds.map((articleId, i) =>
+      supabase
+        .from('collection_articles')
+        .update({ position: i })
+        .eq('collection_id', cid)
+        .eq('article_id', articleId)
+    )
+  );
 }
 
 // -----------------------------------------------------------------------------

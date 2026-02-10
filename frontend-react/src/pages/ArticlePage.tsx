@@ -240,7 +240,7 @@ export default function ArticlePage() {
     setReadingProgress(0)
     setSmoothedProgress(0)
   }, [id])
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { toast } = useToast()
   const { t, language } = useTranslation()
@@ -2315,6 +2315,7 @@ export default function ArticlePage() {
                 {previewStyle === 'contain' && (
                   <div className="absolute inset-0 overflow-hidden">
                     <img
+                      loading="lazy"
                       src={previewSrc}
                       alt=""
                       aria-hidden="true"
@@ -2323,6 +2324,7 @@ export default function ArticlePage() {
                   </div>
                 )}
                 <img
+                  loading="lazy"
                   src={previewSrc}
                   alt={article.title}
                   onError={(e) => {
@@ -2506,6 +2508,7 @@ export default function ArticlePage() {
                   className="block w-full focus:outline-none focus:ring-0"
                 >
                   <img
+                    loading="lazy"
                     src={previewSrc}
                     alt={article.title}
                     className="w-full h-auto max-h-[90vh] object-contain rounded-[var(--radius-md)]"

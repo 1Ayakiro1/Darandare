@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
 import { memo, useEffect, useRef, useState } from 'react'
-import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardProps {
   article: Article
@@ -23,7 +22,6 @@ export const ArticleCard = memo(function ArticleCard({
   hidePreview = false,
 }: ArticleCardProps) {
   const { t } = useTranslation()
-  const [authorProfile, setAuthorProfile] = useState<any>(null)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
@@ -37,23 +35,10 @@ export const ArticleCard = memo(function ArticleCard({
     }
   }, [article.previewImage])
 
-  // Получаем актуальный профиль автора по UID
-  useEffect(() => {
-    const fetchAuthorProfile = async () => {
-      if (article.author?.id) {
-        const profile = await getUserProfileMinimal(article.author.id)
-        setAuthorProfile(profile)
-      }
-    }
-    fetchAuthorProfile()
-  }, [article.author?.id])
-
-  // Приоритет: username из данных статьи > username из профиля > nickname из профиля > nickname из статьи
+  // Author data already comes from Supabase JOIN — no extra API call needed
   const authorName =
-    article.author.username?.trim() ||
-    authorProfile?.username?.trim() ||
-    authorProfile?.nickname?.trim() ||
-    article.author.nickname?.trim() ||
+    article.author?.username?.trim() ||
+    article.author?.nickname?.trim() ||
     (article as any).author_username ||
     (article as any).username ||
     ''

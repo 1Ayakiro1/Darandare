@@ -80,6 +80,7 @@ export function StatsSheet({ open, onOpenChange }: StatsSheetProps) {
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
                   {user?.avatar ? (
                     <img
+                      loading="lazy"
                       src={normalizeR2Url(user.avatar) || user.avatar}
                       alt={user.nickname}
                       className="h-full w-full object-cover"

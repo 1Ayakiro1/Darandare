@@ -76,7 +76,7 @@ function formatTimeAgo(date: Date): string {
 export default function FeedbackPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const [activeTab, setActiveTab] = useState<'bugs' | 'features'>('bugs')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<FeedbackStatus | 'all'>('all')
@@ -408,7 +408,7 @@ interface FeedbackCardProps {
 
 function FeedbackCard({ feedback, onReaction }: FeedbackCardProps) {
   const { t } = useTranslation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
 
   const statusConfig = {
     open: { label: t('feedback.status.open'), icon: Clock, color: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },

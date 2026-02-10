@@ -1,5 +1,6 @@
 import * as React from 'react'
 import * as SheetPrimitive from '@radix-ui/react-dialog'
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Drawer as VaulDrawer } from 'vaul'
 import { X } from 'lucide-react'
 
@@ -105,6 +106,10 @@ const BottomDrawerContent = React.forwardRef<
           )}
           {...props}
         >
+          {/* Fallback hidden title for a11y */}
+          <VisuallyHidden asChild>
+            <VaulDrawer.Title>Drawer</VaulDrawer.Title>
+          </VisuallyHidden>
           {/* Swipe handle */}
           <div className="sticky top-0 z-10 flex w-full items-center justify-center h-6 shrink-0 cursor-grab active:cursor-grabbing" aria-hidden>
             <div className="h-1 w-8 rounded-full bg-muted-foreground/20" />
@@ -153,6 +158,7 @@ const SheetContent = React.forwardRef<
       <SheetOverlay className="!filter-none" />
       <SheetPrimitive.Content
         ref={ref}
+        aria-describedby={props['aria-describedby'] ?? undefined}
         className={cn(
           'fixed z-[110] flex flex-col bg-background shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out !filter-none border-border/50',
           sheetVariants[side],
@@ -165,6 +171,10 @@ const SheetContent = React.forwardRef<
         }}
         {...props}
       >
+        {/* Fallback hidden title for a11y — consumers can override with their own SheetTitle */}
+        <VisuallyHidden asChild>
+          <SheetPrimitive.Title>Sheet</SheetPrimitive.Title>
+        </VisuallyHidden>
         {children}
         {!hideCloseButton && (
           <SheetPrimitive.Close

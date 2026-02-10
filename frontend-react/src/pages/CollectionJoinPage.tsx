@@ -13,7 +13,7 @@ export default function CollectionJoinPage() {
   const { token } = useParams<{ token: string }>()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const [showAuth, setShowAuth] = useState(false)
 
   const join = useMutation({

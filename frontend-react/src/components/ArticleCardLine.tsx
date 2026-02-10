@@ -3,10 +3,9 @@ import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
-import { memo, useMemo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { getUserProfileMinimal } from '@/api/profile'
 
 interface ArticleCardLineProps {
   article: Article
@@ -23,7 +22,6 @@ export const ArticleCardLine = memo(function ArticleCardLine({
 }: ArticleCardLineProps) {
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 770px)')
-  const [authorProfile, setAuthorProfile] = useState<any>(null)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
@@ -36,23 +34,13 @@ export const ArticleCardLine = memo(function ArticleCardLine({
     }
   }, [article.previewImage])
 
-  useEffect(() => {
-    if (article.author?.id) {
-      getUserProfileMinimal(article.author.id).then(setAuthorProfile)
-    }
-  }, [article.author?.id])
-
-  const authorName = useMemo(
-    () =>
-      article.author?.username?.trim() ||
-      authorProfile?.username?.trim() ||
-      authorProfile?.nickname?.trim() ||
-      article.author?.nickname?.trim() ||
-      (article as any).author_username ||
-      (article as any).username ||
-      '',
-    [authorProfile, article.author?.username, article.author?.nickname]
-  )
+  // Author data already comes from Supabase JOIN — no extra API call needed
+  const authorName =
+    article.author?.username?.trim() ||
+    article.author?.nickname?.trim() ||
+    (article as any).author_username ||
+    (article as any).username ||
+    ''
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
