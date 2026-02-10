@@ -152,6 +152,7 @@ export function ThemesGallery({
   const BATCH_SIZE = 20
   const [renderCount, setRenderCount] = useState(BATCH_SIZE)
   const loadMoreRef = useRef<HTMLDivElement>(null)
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   // --- Shared info tooltip: 1 lightweight div replaces 238 Radix Popovers ---
   const [infoTooltip, setInfoTooltip] = useState<{
@@ -198,21 +199,27 @@ export function ThemesGallery({
     setRenderCount(BATCH_SIZE)
   }, [searchQuery, selectedGroup, filters])
 
-  // IntersectionObserver: load more cards as user scrolls near the sentinel
+  // IntersectionObserver: load more cards as user scrolls near the sentinel.
+  // Root must be the scrollable container — viewport-based observer won't fire
+  // inside an overflow-y-auto drawer. Also depends on `isContentReady` because
+  // the sentinel is conditionally rendered and only appears in DOM after content
+  // is ready; without this dep the effect would early-return on null ref and
+  // never re-run.
   useEffect(() => {
     const sentinel = loadMoreRef.current
-    if (!sentinel) return
+    const root = scrollContainerRef.current
+    if (!sentinel || !root) return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setRenderCount((prev) => prev + BATCH_SIZE)
         }
       },
-      { rootMargin: '400px' }
+      { root, rootMargin: '400px' }
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [renderCount, BATCH_SIZE])
+  }, [renderCount, BATCH_SIZE, isContentReady])
 
   // --- Shared tooltip handler ---
   const showThemeInfo = useCallback(
@@ -646,7 +653,7 @@ export function ThemesGallery({
       </div>
 
       {/* Themes content */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-8 pb-4">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto overflow-x-hidden space-y-8 pb-4">
         {!isContentReady ? (
           /* Skeleton placeholders — shown while drawer animates open */
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-1">

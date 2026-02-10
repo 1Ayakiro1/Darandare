@@ -100,7 +100,7 @@ import { Separator } from '@/components/ui/separator'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
-import { Settings, FolderOpen, RotateCcw } from 'lucide-react'
+import { Settings, FolderOpen } from 'lucide-react'
 import { useToast } from '@/components/ui/use-toast'
 import { formatKeyCombo, keyEventToCombo } from '@/stores/hotkeysStore'
 
@@ -2781,41 +2781,38 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
             {/* Content */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4 min-h-0">
               <Accordion type="single" value={editorSettingsAccordion} onValueChange={setEditorSettingsAccordion} collapsible>
-                {/* Section 1: Toolbar */}
+                {/* Section 1: Toolbar Position & Snap */}
                 <AccordionItem value="toolbar">
                   <AccordionTrigger>
-                    <Label className="text-sm font-semibold">{t('editor.toolbarPosition')} & {t('editor.enableSnapToEdge')}</Label>
+                    <span className="text-sm font-semibold">{t('editor.toolbarPosition')}</span>
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-5 pt-1">
-                      <div className="space-y-3">
-                        <Label className="text-xs text-muted-foreground font-medium">{t('editor.toolbarPosition')}</Label>
-                        <PillsGroup
-                          layoutId="editor-modal-position-pill"
-                          value={editorSettings.toolbarPosition}
-                          onChange={(val) => editorSettings.setToolbarPosition(val)}
-                          options={(['left', 'right', 'top', 'bottom', 'floating'] as const).map((pos) => ({
-                            value: pos,
-                            label: (
-                              <span className="inline-flex items-center gap-1.5">
-                                {pos === 'left' && <ChevronLeft className="h-3.5 w-3.5" />}
-                                {pos === 'right' && <ChevronRight className="h-3.5 w-3.5" />}
-                                {pos === 'top' && <ChevronUp className="h-3.5 w-3.5" />}
-                                {pos === 'bottom' && <ChevronDown className="h-3.5 w-3.5" />}
-                                {pos === 'floating' && <Settings className="h-3.5 w-3.5" />}
-                                {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
-                              </span>
-                            ),
-                          }))}
-                          align="start"
-                          inline
-                          compact
-                          className="!mb-0"
-                        />
-                      </div>
+                      <PillsGroup
+                        layoutId="editor-modal-position-pill"
+                        value={editorSettings.toolbarPosition}
+                        onChange={(val) => editorSettings.setToolbarPosition(val)}
+                        options={(['left', 'right', 'top', 'bottom', 'floating'] as const).map((pos) => ({
+                          value: pos,
+                          label: (
+                            <span className="inline-flex items-center gap-1.5">
+                              {pos === 'left' && <ChevronLeft className="h-3.5 w-3.5" />}
+                              {pos === 'right' && <ChevronRight className="h-3.5 w-3.5" />}
+                              {pos === 'top' && <ChevronUp className="h-3.5 w-3.5" />}
+                              {pos === 'bottom' && <ChevronDown className="h-3.5 w-3.5" />}
+                              {pos === 'floating' && <Settings className="h-3.5 w-3.5" />}
+                              {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
+                            </span>
+                          ),
+                        }))}
+                        align="start"
+                        inline
+                        compact
+                        className="!mb-0"
+                      />
 
                       <div className="flex items-center justify-between">
-                        <Label className="text-sm font-medium">{t('editor.enableSnapToEdge')}</Label>
+                        <Label className="text-sm">{t('editor.enableSnapToEdge')}</Label>
                         <Switch
                           checked={editorSettings.enableSnapToEdge}
                           onCheckedChange={(checked) => editorSettings.setEnableSnapToEdge(checked)}
@@ -2830,24 +2827,22 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 {/* Section 2: Toolbar Buttons */}
                 <AccordionItem value="buttons">
                   <AccordionTrigger>
-                    <Label className="text-sm font-semibold">{t('editor.toolbarButtons')}</Label>
+                    <span className="text-sm font-semibold">{t('editor.toolbarButtons')}</span>
                   </AccordionTrigger>
                   <AccordionContent>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="divide-y divide-border/40 -mx-2 pt-1">
                       {Object.entries(editorSettings.toolbarButtons).map(([id, visible]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => editorSettings.setToolbarButton(id as ToolbarButtonId, !visible)}
-                          className={cn(
-                            'rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-medium transition-all',
-                            visible
-                              ? 'border-primary/40 bg-primary/10 text-primary'
-                              : 'border-border/60 text-muted-foreground hover:border-border hover:text-foreground'
-                          )}
-                        >
-                          {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
-                        </button>
+                        <div key={id} className="flex items-center justify-between px-2 py-2.5">
+                          <Label className="text-sm">
+                            {t(`editor.toolbarButton${id.charAt(0).toUpperCase() + id.slice(1)}`)}
+                          </Label>
+                          <Switch
+                            checked={visible}
+                            onCheckedChange={(checked) =>
+                              editorSettings.setToolbarButton(id as ToolbarButtonId, checked)
+                            }
+                          />
+                        </div>
                       ))}
                     </div>
                   </AccordionContent>
@@ -2858,7 +2853,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 {/* Section 3: Hotkeys */}
                 <AccordionItem value="hotkeys">
                   <AccordionTrigger>
-                    <Label className="text-sm font-semibold">{t('settings.hotkeys.title')}</Label>
+                    <span className="text-sm font-semibold">{t('settings.hotkeys.title')}</span>
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="pt-1">
@@ -2871,13 +2866,11 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
 
             {/* Footer */}
             <div className="flex gap-2 px-6 py-4 border-t shrink-0">
-              <Button variant="outline" size="sm" onClick={() => editorSettings.resetSettings()} className="gap-2">
-                <RotateCcw className="h-3.5 w-3.5" />
-                {t('common.reset')}
+              <Button variant="ghost" onClick={() => setIsEditorSettingsOpen(false)} className="flex-1">
+                {t('common.cancel')}
               </Button>
-              <div className="flex-1" />
-              <Button variant="ghost" onClick={() => setIsEditorSettingsOpen(false)}>
-                {t('common.close')}
+              <Button onClick={() => setIsEditorSettingsOpen(false)} className="flex-1">
+                {t('common.save')}
               </Button>
             </div>
           </div>

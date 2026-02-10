@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
@@ -63,7 +64,22 @@ export function HotkeysSettings() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold">{t('settings.hotkeys.title')}</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="text-lg font-semibold">{t('settings.hotkeys.title')}</h2>
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center h-6 w-6 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+            >
+              <Info className="h-3.5 w-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start" className="max-w-xs text-xs">
+            {t('settings.hotkeys.hint')} {t('settings.hotkeys.browserNote')}
+          </TooltipContent>
+        </Tooltip>
+      </div>
 
       <section className="space-y-3">
         <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
@@ -104,10 +120,6 @@ export function HotkeysSettings() {
           })}
         </div>
       </section>
-
-      <p className="text-xs text-muted-foreground">
-        {t('settings.hotkeys.hint')} {t('settings.hotkeys.browserNote')}
-      </p>
 
       <Button variant="outline" size="sm" onClick={handleReset} className="gap-2">
         <RotateCcw className="h-3.5 w-3.5" />
