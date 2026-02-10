@@ -16,6 +16,7 @@ import {
   DEFAULT_RADIUS as _DEFAULT_RADIUS,
   DEFAULT_CUSTOM_ACCENT_COLORS as _DEFAULT_CUSTOM_ACCENT_COLORS,
   TYPOGRAPHY_SCALES as _TYPOGRAPHY_SCALES,
+  MAX_PRESETS,
   resolveTheme,
   clampRadius,
   normalizeCustomAccent,
@@ -32,7 +33,7 @@ import {
 // by UI components that need them. This avoids pulling ~8KB of preset data through themeStore
 // into every consumer and gives Vite better code-splitting opportunities.
 export { buildCustomAccentOption } from '@/theme/accentPresets'
-export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES } from '@/theme/themeStoreUtils'
+export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES, MAX_PRESETS } from '@/theme/themeStoreUtils'
 
 // Re-export types for consumers that import from themeStore
 export type { ThemeMode, ThemeState, ResolvedTheme, TypographyScale, ContrastMode, DepthStyle, MotionPreference, SurfaceStyle, AccentColor, CustomAccentColors, AppearancePreset } from '@/types/theme'
@@ -245,6 +246,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   savePreset: (name) => {
     const trimmed = name.trim()
     if (!trimmed) return null
+    // Enforce preset limit to prevent localStorage bloat
+    if (useThemeStore.getState().presets.length >= MAX_PRESETS) return null
     // Flush any pending debounced save so preset captures latest state
     flushSavePreferences()
     let createdPreset: AppearancePreset | null = null

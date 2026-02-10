@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   Bell,
@@ -305,12 +305,29 @@ export function AppearanceSettings() {
   }))
   const { mode: viewMode, setMode: setViewMode } = useViewModeStore()
   
-  // Themes Gallery state
+  // Themes Gallery state — lazy mount to avoid 238 cards in DOM when closed
   const [isThemesGalleryOpen, setIsThemesGalleryOpen] = useState(false)
+  const [isGalleryMounted, setIsGalleryMounted] = useState(false)
   const [isThemeBuilderOpen, setIsThemeBuilderOpen] = useState(false)
   const [isMobileView, setIsMobileView] = useState(
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
+
+  // Mount gallery on first open, delay unmount to preserve exit animation
+  useEffect(() => {
+    if (isThemesGalleryOpen) {
+      setIsGalleryMounted(true)
+    }
+  }, [isThemesGalleryOpen])
+
+  const handleGalleryOpenChange = useCallback((open: boolean) => {
+    setIsThemesGalleryOpen(open)
+    if (!open) {
+      // Let the Dialog/Sheet closing animation finish before unmounting
+      const timer = setTimeout(() => setIsGalleryMounted(false), 400)
+      return () => clearTimeout(timer)
+    }
+  }, [])
   
   useEffect(() => {
     const handleResize = () => setIsMobileView(window.innerWidth < 768)
@@ -4498,6 +4515,68 @@ export function AppearanceSettings() {
     )
   }, [activeThemeData, accent, secondaryAccent, tertiaryAccent, surface, radius, typography, contrast, density, depth, motion])
 
+  // --- Memoized gallery props: avoid re-creating 16 .map() arrays on every render ---
+  const toThemeData = useCallback(
+    (t: (typeof allThemes)[number], official = true): ThemeData => ({
+      id: t.id,
+      name: t.name,
+      description: t.description,
+      accent: t.accent,
+      secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent,
+      tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent,
+      surface: t.surface,
+      radius: t.radius,
+      typography: t.typography,
+      contrast: t.contrast,
+      depth: t.depth,
+      motion: t.motion,
+      official,
+    }),
+    []
+  )
+
+  const galleryThemes = useMemo(
+    () => allThemes.map((t) => toThemeData(t)),
+    [allThemes, toThemeData]
+  )
+
+  const galleryThemeGroups = useMemo(
+    () => ({
+      basic: officialThemesGroups.basic.map((t) => toThemeData(t)),
+      games: officialThemesGroups.games.map((t) => toThemeData(t)),
+      anime: (officialThemesGroups.anime || []).map((t) => toThemeData(t)),
+      horror: (officialThemesGroups.horror || []).map((t) => toThemeData(t)),
+      cyberpunk: (officialThemesGroups.cyberpunk || []).map((t) => toThemeData(t)),
+      programming: (officialThemesGroups.programming || []).map((t) => toThemeData(t)),
+      extraordinary: officialThemesGroups.extraordinary.map((t) => toThemeData(t)),
+      nature: (officialThemesGroups.nature || []).map((t) => toThemeData(t)),
+      corporate: (officialThemesGroups.corporate || []).map((t) => toThemeData(t)),
+      retro: (officialThemesGroups.retro || []).map((t) => toThemeData(t)),
+      creative: (officialThemesGroups.creative || []).map((t) => toThemeData(t)),
+      professional: (officialThemesGroups.professional || []).map((t) => toThemeData(t)),
+      minimalist: (officialThemesGroups.minimalist || []).map((t) => toThemeData(t)),
+      vibrant: (officialThemesGroups.vibrant || []).map((t) => toThemeData(t)),
+      aesthetic: (officialThemesGroups.aesthetic || []).map((t) => toThemeData(t)),
+      custom: customThemes.map((t) => toThemeData(t, false)),
+    }),
+    [officialThemesGroups, customThemes, toThemeData]
+  )
+
+  const galleryCustomThemes = useMemo(
+    () => customThemes.map((t) => toThemeData(t, false)),
+    [customThemes, toThemeData]
+  )
+
+  const handleGalleryApplyTheme = useCallback(
+    (themeData: ThemeData) => {
+      const fullTheme = allThemes.find((t) => t.id === themeData.id)
+      if (fullTheme) {
+        applyTheme({ ...fullTheme, id: fullTheme.id })
+      }
+    },
+    [allThemes, applyTheme]
+  )
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -4687,57 +4766,23 @@ export function AppearanceSettings() {
         </DialogContent>
       </Dialog>
 
-      {/* Themes Gallery Modal */}
-      <ThemesGallery
-        open={isThemesGalleryOpen}
-        onOpenChange={setIsThemesGalleryOpen}
-        themes={allThemes.map((theme): ThemeData => ({
-          id: theme.id,
-          name: theme.name,
-          description: theme.description,
-          accent: theme.accent,
-          secondaryAccent: (theme as { secondaryAccent?: AccentColor }).secondaryAccent,
-          tertiaryAccent: (theme as { tertiaryAccent?: AccentColor }).tertiaryAccent,
-          surface: theme.surface,
-          radius: theme.radius,
-          typography: theme.typography,
-          contrast: theme.contrast,
-          depth: theme.depth,
-          motion: theme.motion,
-          official: theme.official,
-        }))}
-        themeGroups={{
-          basic: officialThemesGroups.basic.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          games: officialThemesGroups.games.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          anime: (officialThemesGroups.anime || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          horror: (officialThemesGroups.horror || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          cyberpunk: (officialThemesGroups.cyberpunk || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          programming: (officialThemesGroups.programming || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          extraordinary: officialThemesGroups.extraordinary.map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          nature: (officialThemesGroups.nature || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          corporate: (officialThemesGroups.corporate || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          retro: (officialThemesGroups.retro || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          creative: (officialThemesGroups.creative || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          professional: (officialThemesGroups.professional || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          minimalist: (officialThemesGroups.minimalist || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          vibrant: (officialThemesGroups.vibrant || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          aesthetic: (officialThemesGroups.aesthetic || []).map((t): ThemeData => ({ id: t.id, name: t.name, description: t.description, accent: t.accent, secondaryAccent: (t as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (t as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: t.surface, radius: t.radius, typography: t.typography, contrast: t.contrast, depth: t.depth, motion: t.motion, official: t.official })),
-          custom: customThemes.map((ct): ThemeData => ({ id: ct.id, name: ct.name, description: ct.description, accent: ct.accent, secondaryAccent: (ct as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (ct as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: ct.surface, radius: ct.radius, typography: ct.typography, contrast: ct.contrast, depth: ct.depth, motion: ct.motion, official: false })),
-        }}
-        activeThemeId={activeThemeId || null}
-        onApplyTheme={(themeData) => {
-          const fullTheme = allThemes.find(t => t.id === themeData.id)
-          if (fullTheme) {
-            applyTheme({ ...fullTheme, id: fullTheme.id })
-          }
-        }}
-        resolvedTheme={resolvedTheme}
-        isMobile={isMobileView}
-        favoriteThemeIds={favoriteThemeIds}
-        onToggleFavorite={toggleFavoriteTheme}
-        customThemes={customThemes.map((ct): ThemeData => ({ id: ct.id, name: ct.name, description: ct.description, accent: ct.accent, secondaryAccent: (ct as { secondaryAccent?: AccentColor }).secondaryAccent, tertiaryAccent: (ct as { tertiaryAccent?: AccentColor }).tertiaryAccent, surface: ct.surface, radius: ct.radius, typography: ct.typography, contrast: ct.contrast, depth: ct.depth, motion: ct.motion, official: false }))}
-        onDeleteCustomTheme={_handleDeleteTheme}
-      />
+      {/* Themes Gallery Modal — lazy mounted, memoized props */}
+      {isGalleryMounted && (
+        <ThemesGallery
+          open={isThemesGalleryOpen}
+          onOpenChange={handleGalleryOpenChange}
+          themes={galleryThemes}
+          themeGroups={galleryThemeGroups}
+          activeThemeId={activeThemeId || null}
+          onApplyTheme={handleGalleryApplyTheme}
+          resolvedTheme={resolvedTheme}
+          isMobile={isMobileView}
+          favoriteThemeIds={favoriteThemeIds}
+          onToggleFavorite={toggleFavoriteTheme}
+          customThemes={galleryCustomThemes}
+          onDeleteCustomTheme={_handleDeleteTheme}
+        />
+      )}
 
       {/* Theme Builder Modal */}
       <ThemeBuilderModal

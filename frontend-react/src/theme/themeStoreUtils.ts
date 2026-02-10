@@ -19,7 +19,7 @@ import type {
   TypographyScale,
 } from '@/types/theme'
 import { DEFAULT_CUSTOM_ACCENT } from '@/theme/constants'
-import { hslToOklchString, hslStringToHex, normalizeHex } from '@/theme/colorUtils'
+import { hslStringToHex, normalizeHex } from '@/theme/colorUtils'
 import { ACCENT_COLORS, generateDestructiveColor, getCustomAccentTones } from '@/theme/accentPresets'
 import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 
@@ -42,6 +42,9 @@ export const DEFAULT_PREFERENCES: StoredPreferences = {
 
 export const DEFAULT_RADIUS = DEFAULT_PREFERENCES.radius
 export const DEFAULT_CUSTOM_ACCENT_COLORS = DEFAULT_CUSTOM_ACCENT
+
+/** Maximum number of user-created appearance presets to prevent localStorage bloat. */
+export const MAX_PRESETS = 20
 
 export const TYPOGRAPHY_SCALES: Record<TypographyScale, { label: string; description: string; scale: number }> = {
   default: { label: 'Default', description: 'Balanced reading size', scale: 1 },
@@ -219,130 +222,27 @@ export function extractPreferences(state: ThemeState): StoredPreferences {
   }
 }
 
-/** Делает поверхности светлыми и живыми — добавляет насыщенность и оптимальную яркость. */
-function muteSurfaceForContrast(hsl: string, isLight: boolean): string {
-  const parts = hsl.trim().split(/\s+/)
-  if (parts.length !== 3) return hsl
-  const h = parts[0]
-  const sMatch = parts[1].match(/^([\d.]+)%?$/)
-  let s = sMatch ? parseFloat(sMatch[1]) : 0
-  const lMatch = parts[2].match(/^([\d.]+)%?$/)
-  if (!lMatch) return hsl
-  let l = parseFloat(lMatch[1])
-  if (Number.isNaN(l)) return hsl
-  // Добавляем чуть больше насыщенности для живости
-  s = Math.min(100, s * 1.15)
-  if (isLight) {
-    l = Math.min(100, l + 1.5) // чуть светлее и ярче
-  } else {
-    l = Math.min(100, l + 7) // в тёмной теме — заметно светлее
-  }
-  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
-}
-
-/** Осветляет и оживляет muted-поверхности с лёгкой насыщенностью. */
-function lightenMuted(hsl: string, isLight: boolean): string {
-  const parts = hsl.trim().split(/\s+/)
-  if (parts.length !== 3) return hsl
-  const h = parts[0]
-  const sMatch = parts[1].match(/^([\d.]+)%?$/)
-  let s = sMatch ? parseFloat(sMatch[1]) : 0
-  const lMatch = parts[2].match(/^([\d.]+)%?$/)
-  if (!lMatch) return hsl
-  let l = parseFloat(lMatch[1])
-  if (Number.isNaN(l)) return hsl
-  // Чуть больше цвета для жизни
-  s = Math.min(100, s * 1.12)
-  if (isLight) {
-    l = Math.min(100, l + 4)
-  } else {
-    l = Math.min(100, l + 6)
-  }
-  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
-}
-
+// ─── Unified HSL adjustment helper (DRY — replaces 5 separate functions) ──────
 /**
- * Смешивает два цвета в HSL (H, S%, L%). t=0 → a, t=1 → b.
- * H берётся от b (muted), чтобы оттенок поверхностей был согласован с muted.
+ * Tweaks an HSL component string ("H S% L%") by multiplying saturation and
+ * shifting lightness. Returns a new HSL component string.
+ *
+ * Replaces: muteSurfaceForContrast, lightenMuted, dimBorder,
+ *           lightenSurface, enhanceForeground.
  */
-function mixHSL(hslA: string, hslB: string, t: number): string {
-  const parse = (hsl: string) => {
-    const parts = hsl.trim().split(/\s+/)
-    if (parts.length !== 3) return null
-    const h = parseFloat(parts[0])
-    const s = parseFloat(parts[1].replace('%', ''))
-    const l = parseFloat(parts[2].replace('%', ''))
-    if (Number.isNaN(h) || Number.isNaN(s) || Number.isNaN(l)) return null
-    return { h, s, l }
-  }
-  const a = parse(hslA)
-  const b = parse(hslB)
-  if (!a || !b) return hslA
-  const s = a.s * (1 - t) + b.s * t
-  const l = a.l * (1 - t) + b.l * t
-  return `${b.h} ${Math.max(0, Math.min(100, s)).toFixed(1)}% ${Math.max(0, Math.min(100, l)).toFixed(1)}%`
-}
-
-/** Границы мягкие, но видимые — сбалансированная насыщенность. */
-function dimBorder(hsl: string, isLight: boolean): string {
+function tweakHSL(hsl: string, saturationFactor: number, lightnessShift: number): string {
   const parts = hsl.trim().split(/\s+/)
   if (parts.length !== 3) return hsl
   const h = parts[0]
   const sMatch = parts[1].match(/^([\d.]+)%?$/)
-  let s = sMatch ? parseFloat(sMatch[1]) : 0
+  const s = sMatch ? parseFloat(sMatch[1]) : 0
   const lMatch = parts[2].match(/^([\d.]+)%?$/)
   if (!lMatch) return hsl
-  let l = parseFloat(lMatch[1])
+  const l = parseFloat(lMatch[1])
   if (Number.isNaN(l)) return hsl
-  // Меньше обесцвечиваем — оставляем чуть больше цвета
-  s = Math.max(0, s * 0.75)
-  if (isLight) {
-    l = Math.min(100, l + 4) // чуть менее яркие, но видимые
-  } else {
-    l = Math.max(0, l - 3)
-  }
-  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
-}
-
-/** Вторичные поверхности с хорошей глубиной и насыщенностью. */
-function lightenSurface(hsl: string, isLight: boolean): string {
-  const parts = hsl.trim().split(/\s+/)
-  if (parts.length !== 3) return hsl
-  const h = parts[0]
-  const sMatch = parts[1].match(/^([\d.]+)%?$/)
-  let s = sMatch ? parseFloat(sMatch[1]) : 0
-  const lMatch = parts[2].match(/^([\d.]+)%?$/)
-  if (!lMatch) return hsl
-  let l = parseFloat(lMatch[1])
-  if (Number.isNaN(l)) return hsl
-  s = Math.min(100, s * 1.1)
-  if (isLight) {
-    l = Math.min(100, l + 2.5)
-  } else {
-    l = Math.min(100, l + 5)
-  }
-  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
-}
-
-/** Добавляет глубину и контраст foreground-тексту для читаемости. */
-function enhanceForeground(hsl: string, isLight: boolean): string {
-  const parts = hsl.trim().split(/\s+/)
-  if (parts.length !== 3) return hsl
-  const h = parts[0]
-  const sMatch = parts[1].match(/^([\d.]+)%?$/)
-  let s = sMatch ? parseFloat(sMatch[1]) : 0
-  const lMatch = parts[2].match(/^([\d.]+)%?$/)
-  if (!lMatch) return hsl
-  let l = parseFloat(lMatch[1])
-  if (Number.isNaN(l)) return hsl
-  // Чуть больше насыщенности текста
-  s = Math.min(100, s * 1.08)
-  if (isLight) {
-    l = Math.max(0, l - 2) // темнее для контраста
-  } else {
-    l = Math.min(100, l + 2) // ярче для читаемости
-  }
-  return `${h} ${s.toFixed(1)}% ${l.toFixed(1)}%`
+  const newS = Math.min(100, Math.max(0, s * saturationFactor))
+  const newL = Math.min(100, Math.max(0, l + lightnessShift))
+  return `${h} ${newS.toFixed(1)}% ${newL.toFixed(1)}%`
 }
 
 function applyBoldContrast(
@@ -408,10 +308,11 @@ let _transitionTimer: ReturnType<typeof setTimeout> | null = null
 const THEME_TRANSITION_MS = 300
 
 /**
- * Add a temporary attribute that enables smooth CSS transitions while the theme
- * switches, then remove it so normal interactions (hover, focus) aren't slowed.
+ * Legacy fallback: add a temporary attribute that enables CSS transitions while
+ * the theme switches, then remove it so hover/focus interactions stay instant.
+ * Used only when the View Transitions API is unavailable.
  */
-function enableThemeTransition() {
+function enableLegacyTransition() {
   const root = document.documentElement
   if (_transitionTimer) clearTimeout(_transitionTimer)
   root.setAttribute('data-theme-transitioning', '')
@@ -436,8 +337,21 @@ function resolveAccentValues(
 // ─── Public entry point ───────────────────────────────────────────────────────
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
-  // Use requestAnimationFrame to coalesce with any pending layout work
   requestAnimationFrame(() => {
+    // Prefer View Transitions API for a beautiful crossfade animation
+    // (Chromium 111+, Safari 18+, Firefox 135+)
+    if ('startViewTransition' in document) {
+      try {
+        ;(document as any).startViewTransition(() => {
+          applyThemePreferencesSync(state)
+        })
+        return
+      } catch {
+        // Fallback below if startViewTransition throws
+      }
+    }
+    // Legacy fallback: CSS transition via [data-theme-transitioning]
+    enableLegacyTransition()
     applyThemePreferencesSync(state)
   })
 }
@@ -450,8 +364,8 @@ function applyThemePreferencesSync(state: ThemeState) {
     actualResolved = 'light'
   }
 
-  // ── Enable smooth transition ──────────────────────────────────────────────
-  enableThemeTransition()
+  // Note: smooth transitions are handled by View Transitions API in applyThemePreferences().
+  // The legacy [data-theme-transitioning] fallback is also applied there, not here.
 
   // ── Data attributes & dark class ──────────────────────────────────────────
   root.classList.toggle('dark', actualResolved === 'dark')
@@ -491,11 +405,20 @@ function applyThemePreferencesSync(state: ThemeState) {
   }
 
   const isLight = actualResolved === 'light'
-  const fgEnhanced = enhanceForeground(surfaceValues.foreground, isLight)
-  const surfaceSubtleHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.12 : 0.18)
-  const surfaceHoverHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.22 : 0.28)
   const destructiveColors = generateDestructiveColor(accentValues, actualResolved)
   const typographyScale = TYPOGRAPHY_SCALES[state.typography]?.scale ?? 1
+
+  // ── tweakHSL shorthand aliases for readability ────────────────────────────
+  // muteSurface:      S×1.15, L +(1.5 light / 7 dark)   — vivid, lifted surfaces
+  // lightenMuted:     S×1.12, L +(4 light / 6 dark)     — brighter muted tones
+  // dimBorder:        S×0.75, L +(4 light / −3 dark)    — soft visible borders
+  // lightenSurface:   S×1.10, L +(2.5 light / 5 dark)   — secondary surfaces
+  // enhanceFg:        S×1.08, L −(2 light) / +(2 dark)  — higher-contrast text
+  const mS  = (v: string) => tweakHSL(v, 1.15, isLight ? 1.5 : 7)
+  const lM  = (v: string) => tweakHSL(v, 1.12, isLight ? 4 : 6)
+  const dB  = (v: string) => tweakHSL(v, 0.75, isLight ? 4 : -3)
+  const lS  = (v: string) => tweakHSL(v, 1.1,  isLight ? 2.5 : 5)
+  const eFg = (v: string) => tweakHSL(v, 1.08, isLight ? -2 : 2)
 
   // ── Build all CSS variables in a single Map, then apply in one pass ───────
   const vars = new Map<string, string>()
@@ -536,30 +459,30 @@ function applyThemePreferencesSync(state: ThemeState) {
   vars.set('--aetheris-font-scale', typographyScale.toString())
   vars.set('--aetheris-density', state.density.toString())
 
-  // Surface colors
+  // Surface colors (using tweakHSL aliases)
   vars.set('--background', surfaceValues.background)
-  vars.set('--foreground', fgEnhanced)
-  vars.set('--card', muteSurfaceForContrast(surfaceValues.card, isLight))
-  vars.set('--card-foreground', enhanceForeground(surfaceValues.cardForeground, isLight))
-  vars.set('--popover', muteSurfaceForContrast(surfaceValues.popover, isLight))
-  vars.set('--popover-foreground', enhanceForeground(surfaceValues.popoverForeground, isLight))
-  vars.set('--muted', lightenMuted(surfaceValues.muted, isLight))
+  vars.set('--foreground', eFg(surfaceValues.foreground))
+  vars.set('--card', mS(surfaceValues.card))
+  vars.set('--card-foreground', eFg(surfaceValues.cardForeground))
+  vars.set('--popover', mS(surfaceValues.popover))
+  vars.set('--popover-foreground', eFg(surfaceValues.popoverForeground))
+  vars.set('--muted', lM(surfaceValues.muted))
   vars.set('--muted-foreground', surfaceValues.mutedForeground)
-  vars.set('--surface-subtle', hslToOklchString(surfaceSubtleHsl))
-  vars.set('--surface-hover', hslToOklchString(surfaceHoverHsl))
-  vars.set('--secondary', lightenSurface(surfaceValues.secondary, isLight))
+  // --surface-subtle and --surface-hover are now computed in CSS via color-mix()
+  // from --background and --muted. See index.css for the rules.
+  vars.set('--secondary', lS(surfaceValues.secondary))
   vars.set('--secondary-foreground', surfaceValues.secondaryForeground)
-  vars.set('--border', dimBorder(surfaceValues.border, isLight))
-  vars.set('--input', lightenSurface(surfaceValues.input, isLight))
+  vars.set('--border', dB(surfaceValues.border))
+  vars.set('--input', lS(surfaceValues.input))
 
   // Sidebar
-  vars.set('--sidebar-background', lightenMuted(surfaceValues.muted, isLight))
-  vars.set('--sidebar-foreground', enhanceForeground(surfaceValues.foreground, isLight))
+  vars.set('--sidebar-background', lM(surfaceValues.muted))
+  vars.set('--sidebar-foreground', eFg(surfaceValues.foreground))
   vars.set('--sidebar-primary', accentValues.primary)
   vars.set('--sidebar-primary-foreground', accentValues.primaryForeground)
-  vars.set('--sidebar-accent', lightenSurface(surfaceValues.secondary, isLight))
+  vars.set('--sidebar-accent', lS(surfaceValues.secondary))
   vars.set('--sidebar-accent-foreground', surfaceValues.secondaryForeground)
-  vars.set('--sidebar-border', dimBorder(surfaceValues.border, isLight))
+  vars.set('--sidebar-border', dB(surfaceValues.border))
   vars.set('--sidebar-ring', accentValues.ring)
 
   // Destructive

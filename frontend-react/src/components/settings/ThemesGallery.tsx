@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { CompactThemeCard, type ThemeData } from './CompactThemeCard'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
-import type { TypographyScale, ContrastMode, DepthStyle, MotionPreference } from '@/stores/themeStore'
+import type { TypographyScale, ContrastMode, DepthStyle, MotionPreference } from '@/types/theme'
 
 export type ThemeGroup = 
   | 'basic' | 'games' | 'anime' | 'horror' | 'cyberpunk' 
@@ -125,6 +125,18 @@ export function ThemesGallery({
   const [showLeftIndicator, setShowLeftIndicator] = useState(false)
   const [showRightIndicator, setShowRightIndicator] = useState(true)
 
+  // --- Progressive rendering: only render BATCH_SIZE cards initially, load more on scroll ---
+  const BATCH_SIZE = 24
+  const [renderCount, setRenderCount] = useState(BATCH_SIZE)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
+
+  // --- Shared info tooltip: 1 lightweight div replaces 238 Radix Popovers ---
+  const [infoTooltip, setInfoTooltip] = useState<{
+    description: string
+    x: number
+    y: number
+  } | null>(null)
+
   // Update scroll indicators
   const updateScrollIndicators = useCallback(() => {
     const element = categoryScrollRef.current
@@ -156,6 +168,57 @@ export function ThemesGallery({
       resizeObserver.disconnect()
     }
   }, [updateScrollIndicators, availableGroups])
+
+  // --- Progressive rendering effects ---
+  // Reset render count when filters/search/group changes (new result set)
+  useEffect(() => {
+    setRenderCount(BATCH_SIZE)
+  }, [searchQuery, selectedGroup, filters])
+
+  // IntersectionObserver: load more cards as user scrolls near the sentinel
+  useEffect(() => {
+    const sentinel = loadMoreRef.current
+    if (!sentinel) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRenderCount((prev) => prev + BATCH_SIZE)
+        }
+      },
+      { rootMargin: '400px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [renderCount, BATCH_SIZE])
+
+  // --- Shared tooltip handler ---
+  const showThemeInfo = useCallback(
+    (theme: ThemeData, e: React.MouseEvent<HTMLButtonElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect()
+      setInfoTooltip((prev) =>
+        prev && prev.description === (theme.description || '') ? null : {
+          description: theme.description || t('settings.appearance.noDescription') || 'No description',
+          x: rect.left + rect.width / 2,
+          y: rect.top,
+        }
+      )
+    },
+    [t]
+  )
+
+  // Dismiss tooltip on any pointer down
+  useEffect(() => {
+    if (!infoTooltip) return
+    const hide = () => setInfoTooltip(null)
+    // Defer listener so the current click doesn't immediately dismiss
+    const raf = requestAnimationFrame(() => {
+      document.addEventListener('pointerdown', hide, { once: true })
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      document.removeEventListener('pointerdown', hide)
+    }
+  }, [infoTooltip])
 
   // Count active filters
   const activeFiltersCount = useMemo(() => {
@@ -351,18 +414,29 @@ export function ThemesGallery({
     })
   }, [onApplyTheme])
 
-  const renderThemeCard = (theme: ThemeData) => (
-    <CompactThemeCard
-      key={theme.id}
-      theme={theme}
-      active={activeThemeId === theme.id}
-      onSelect={() => handleApplyTheme(theme)}
-      onApply={() => handleApplyTheme(theme)}
-      resolvedTheme={resolvedTheme}
-      isFavorite={favoriteThemeIds.has(theme.id)}
-      onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(theme.id) : undefined}
-      t={t}
-    />
+  // Compute visible slice for progressive rendering
+  const visibleThemes = useMemo(
+    () => filteredThemes.slice(0, renderCount),
+    [filteredThemes, renderCount]
+  )
+  const hasMoreThemes = renderCount < filteredThemes.length
+
+  const renderThemeCard = useCallback(
+    (theme: ThemeData) => (
+      <CompactThemeCard
+        key={theme.id}
+        theme={theme}
+        active={activeThemeId === theme.id}
+        onSelect={() => handleApplyTheme(theme)}
+        onApply={() => handleApplyTheme(theme)}
+        resolvedTheme={resolvedTheme}
+        isFavorite={favoriteThemeIds.has(theme.id)}
+        onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(theme.id) : undefined}
+        onInfoClick={(e) => showThemeInfo(theme, e)}
+        t={t}
+      />
+    ),
+    [activeThemeId, resolvedTheme, favoriteThemeIds, onToggleFavorite, handleApplyTheme, showThemeInfo, t]
   )
 
   const content = (
@@ -653,8 +727,14 @@ export function ThemesGallery({
             </div>
           )}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
-            {filteredThemes.map(renderThemeCard)}
+            {visibleThemes.map(renderThemeCard)}
           </div>
+          {/* Progressive render sentinel — loads next batch when scrolled into view */}
+          {hasMoreThemes && (
+            <div ref={loadMoreRef} className="flex items-center justify-center py-4">
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-primary" />
+            </div>
+          )}
           {filteredThemes.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
@@ -681,6 +761,23 @@ export function ThemesGallery({
           )}
         </section>
       </div>
+
+      {/* Shared info tooltip — 1 lightweight div replaces 238 Radix Popovers */}
+      {infoTooltip && (
+        <div
+          className="fixed z-[100] max-w-[200px] rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 duration-100"
+          style={{
+            left: Math.min(
+              Math.max(8, infoTooltip.x),
+              typeof window !== 'undefined' ? window.innerWidth - 216 : 300
+            ),
+            top: Math.max(8, infoTooltip.y - 8),
+            transform: 'translateX(-50%) translateY(-100%)',
+          }}
+        >
+          {infoTooltip.description}
+        </div>
+      )}
 
       {/* Footer with current theme info and quick actions */}
       <div className="flex items-center justify-between gap-3 pt-4 border-t mt-auto shrink-0">

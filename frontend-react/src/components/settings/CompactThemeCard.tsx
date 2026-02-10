@@ -1,15 +1,10 @@
 import { memo } from 'react'
 import { Info, Star, Download, Check, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { AccentColor, SurfaceStyle, TypographyScale, ContrastMode } from '@/types/theme'
+import type { AccentColor, SurfaceStyle, TypographyScale, ContrastMode, DepthStyle, MotionPreference } from '@/types/theme'
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
 import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 
 export interface ThemeData {
   id: string
@@ -22,6 +17,8 @@ export interface ThemeData {
   radius?: number
   typography?: TypographyScale
   contrast?: ContrastMode
+  depth?: DepthStyle
+  motion?: MotionPreference
   official?: boolean
 }
 
@@ -33,12 +30,17 @@ export interface CompactThemeCardProps {
   isFavorite?: boolean
   onToggleFavorite?: () => void
   onDelete?: () => void
+  /** Shared info handler — replaces per-card Popover (238 Radix instances → 0) */
+  onInfoClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
   resolvedTheme: 'light' | 'dark'
   t?: (key: string) => string
 }
 
+// O(1) accent lookup via Map — replaces O(n) Array.find called ~714 times per render
+const ACCENT_MAP = new Map(ACCENT_COLOR_PRESETS.map((p) => [p.value, p]))
+
 function getAccentHsl(accentId: AccentColor, resolvedTheme: 'light' | 'dark'): string {
-  const preset = ACCENT_COLOR_PRESETS.find((p) => p.value === accentId)
+  const preset = ACCENT_MAP.get(accentId)
   if (!preset) return '220 90% 56%'
   return preset.values[resolvedTheme].primary
 }
@@ -73,6 +75,7 @@ export const CompactThemeCard = memo(function CompactThemeCard({
   isFavorite,
   onToggleFavorite,
   onDelete,
+  onInfoClick,
   resolvedTheme,
   t = (key) => key,
 }: CompactThemeCardProps) {
@@ -219,29 +222,18 @@ export const CompactThemeCard = memo(function CompactThemeCard({
               <Trash2 className="h-3 w-3" />
             </Button>
           ) : (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 shrink-0"
-                  style={{ color: `hsl(${surfaceColors.foreground} / 0.6)` }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Info className="h-3 w-3" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent 
-                side="top" 
-                align="start"
-                collisionPadding={8}
-                className="max-w-[200px] p-2"
-              >
-                <p className="text-xs">
-                  {theme.description || t('settings.appearance.noDescription') || 'No description available'}
-                </p>
-              </PopoverContent>
-            </Popover>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 shrink-0"
+              style={{ color: `hsl(${surfaceColors.foreground} / 0.6)` }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onInfoClick?.(e)
+              }}
+            >
+              <Info className="h-3 w-3" />
+            </Button>
           )}
 
           {/* Favorite button */}
