@@ -2711,6 +2711,7 @@
       "title": "Active sessions",
       "description": "Keep an eye on where you're signed in and revoke access you don't recognise.",
       "currentSession": "Current session",
+      "current": "Current",
       "signOut": "Sign out",
       "signingOut": "Signing out...",
       "secureAccount": "Secure your account",
@@ -2782,6 +2783,7 @@
       "description": "Choose the language in which the entire application interface will be displayed.",
       "russian": "Русский",
       "english": "English",
+      "comingSoon": "Coming soon",
       "languageSaved": "Interface language saved",
       "languageDescription": "Changes will take effect after page reload."
     },

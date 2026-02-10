@@ -542,6 +542,7 @@
 - https://motion.dev/examples/react-scramble-text-stagger-center?platform=react на лендинг
 - волт
 - Redis/KV или простой in-memory счётчикKV для рейт лимита мейби
+- Loc Str и Ses str чем отличаются
 
 
 

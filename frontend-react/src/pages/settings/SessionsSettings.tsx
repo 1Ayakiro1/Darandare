@@ -7,7 +7,6 @@ import {
   Monitor,
   RefreshCw,
   Shield,
-  ShieldCheck,
   Smartphone,
   Tablet,
 } from 'lucide-react'
@@ -66,14 +65,14 @@ function PlatformIcon({ platform }: { platform: SessionInfo['platform'] }) {
 /* ------------------------------------------------------------------ */
 function SessionSkeleton() {
   return (
-    <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
+    <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40 overflow-hidden">
       {[1, 2, 3].map((i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-3">
-          <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+          <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
           <div className="flex-1 space-y-1.5">
             <div className="flex items-center gap-2">
               <Skeleton className="h-4 w-24" />
-              {i === 1 && <Skeleton className="h-4 w-20 rounded-full" />}
+              {i === 1 && <Skeleton className="h-4 w-14 rounded-full" />}
             </div>
             <Skeleton className="h-3 w-40" />
           </div>
@@ -322,15 +321,18 @@ export function SessionsSettings() {
             </Button>
           </div>
         ) : (
-          <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
+          <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40 overflow-hidden">
             {sessions.map((session) => (
               <div
                 key={session.id}
-                className="flex items-center gap-3 px-3 py-3"
+                className={cn(
+                  'flex items-center gap-3 px-3 py-3',
+                  session.is_current && 'bg-primary/5'
+                )}
               >
                 {/* Platform icon */}
                 <div className={cn(
-                  'flex h-8 w-8 items-center justify-center rounded-full shrink-0',
+                  'flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] shrink-0',
                   session.is_current ? 'bg-primary/10' : 'bg-muted/60'
                 )}>
                   <PlatformIcon platform={session.platform} />
@@ -341,14 +343,13 @@ export function SessionsSettings() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium truncate">{session.device}</span>
                     {session.is_current && (
-                      <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                        <ShieldCheck className="h-2.5 w-2.5" />
-                        {t('settings.sessions.currentSession')}
+                      <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                        {t('settings.sessions.current')}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground truncate">
-                    {session.browser} · {session.ip || '—'} · {session.is_current
+                    {session.browser} · {session.is_current
                       ? t('settings.sessions.activeNow')
                       : formatRelativeTime(session.refreshed_at, t)}
                   </p>
