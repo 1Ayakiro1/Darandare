@@ -39,18 +39,10 @@
     --sidebar-background: 0 0% 98%; --sidebar-foreground: 240 5.3% 26.1%; --sidebar-primary: 240 5.9% 10%; --sidebar-primary-foreground: 0 0% 98%; --sidebar-accent: 240 4.8% 95.9%; --sidebar-accent-foreground: 240 5.9% 10%; --sidebar-border: 220 13% 91%; --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  /* .dark rules removed - all theme values are now managed by JavaScript in themeStore.ts */
-  /* This prevents CSS from overriding JavaScript-set CSS variables */
-  .dark {
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
+  /* .dark sidebar rules removed — all theme values including sidebar
+     are now managed by JavaScript in themeStore.ts via applyThemePreferencesSync().
+     Keeping this block empty caused a race condition where CSS sidebar vars
+     would override JS-set values on first paint. */
 }
 
 @layer base {
@@ -58,17 +50,19 @@
     @apply border-border;
   }
 
-  /* Brand text selection: inverted for light/dark */
+  /* Brand text selection: follows .dark class (set by JS), not prefers-color-scheme.
+     This ensures selection colors match the user-chosen theme, not the OS setting. */
   ::selection {
-    background: #000;
-    color: #fff;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
   }
 
-  @media (prefers-color-scheme: dark) {
-    ::selection {
-      background: #fff;
-      color: #000;
-    }
+  /* Smooth theme transitions — only active for 300ms while JS swaps CSS variables.
+     Scoped to [data-theme-transitioning] so hover/focus/normal interactions stay instant. */
+  [data-theme-transitioning] *,
+  [data-theme-transitioning] *::before,
+  [data-theme-transitioning] *::after {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
   }
 
   html {

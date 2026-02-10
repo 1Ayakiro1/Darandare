@@ -35,19 +35,22 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import {
   useThemeStore,
-  ACCENT_COLOR_PRESETS,
   buildCustomAccentOption,
   DEFAULT_RADIUS,
   DEFAULT_PREFERENCES,
   TYPOGRAPHY_SCALES,
-  SURFACE_PRESETS,
-  type TypographyScale,
-  type ContrastMode,
-  type DepthStyle,
-  type MotionPreference,
-  type SurfaceStyle,
-  type AccentColor,
 } from '@/stores/themeStore'
+import type {
+  TypographyScale,
+  ContrastMode,
+  DepthStyle,
+  MotionPreference,
+  SurfaceStyle,
+  AccentColor,
+} from '@/types/theme'
+// Import preset data directly — avoids pulling them through themeStore re-exports
+import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
+import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 
 // Helper functions
 const getAccentGroups = (t: (key: string) => string): Array<{ id: string; label: string; description: string; accents: AccentColor[] }> => [
@@ -169,33 +172,30 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   const { toast } = useToast()
   const { t } = useTranslation()
 
-  // Theme store
-  const {
-    accent,
-    setAccent,
-    secondaryAccent,
-    setSecondaryAccent,
-    tertiaryAccent,
-    setTertiaryAccent,
-    surface,
-    setSurface,
-    radius,
-    setRadius,
-    customAccent,
-    setCustomAccentColor,
-    typography,
-    setTypography,
-    contrast,
-    setContrast,
-    density,
-    setDensity,
-    depth,
-    setDepth,
-    motion,
-    setMotion,
-    resolvedTheme,
-    setActiveThemeId,
-  } = useThemeStore()
+  // Theme store — granular selectors to avoid full-store re-renders
+  const accent = useThemeStore((s) => s.accent)
+  const setAccent = useThemeStore((s) => s.setAccent)
+  const secondaryAccent = useThemeStore((s) => s.secondaryAccent)
+  const setSecondaryAccent = useThemeStore((s) => s.setSecondaryAccent)
+  const tertiaryAccent = useThemeStore((s) => s.tertiaryAccent)
+  const setTertiaryAccent = useThemeStore((s) => s.setTertiaryAccent)
+  const surface = useThemeStore((s) => s.surface)
+  const setSurface = useThemeStore((s) => s.setSurface)
+  const radius = useThemeStore((s) => s.radius)
+  const setRadius = useThemeStore((s) => s.setRadius)
+  const customAccent = useThemeStore((s) => s.customAccent)
+  const setCustomAccentColor = useThemeStore((s) => s.setCustomAccentColor)
+  const typography = useThemeStore((s) => s.typography)
+  const setTypography = useThemeStore((s) => s.setTypography)
+  const contrast = useThemeStore((s) => s.contrast)
+  const setContrast = useThemeStore((s) => s.setContrast)
+  const density = useThemeStore((s) => s.density)
+  const setDensity = useThemeStore((s) => s.setDensity)
+  const depth = useThemeStore((s) => s.depth)
+  const setDepth = useThemeStore((s) => s.setDepth)
+  const motion = useThemeStore((s) => s.motion)
+  const setMotion = useThemeStore((s) => s.setMotion)
+  const resolvedTheme = useThemeStore((s) => s.resolvedTheme)
 
   // Local state
   const [isAccentDropdownOpen, setIsAccentDropdownOpen] = useState(false)
@@ -372,18 +372,20 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
     }
   }
 
+  const applyTheme = useThemeStore((s) => s.applyTheme)
   const handleApplyCustomTheme = (theme: CustomTheme) => {
-    setAccent(theme.accent)
-    setSecondaryAccent(theme.secondaryAccent || null)
-    setTertiaryAccent(theme.tertiaryAccent || null)
-    setSurface(theme.surface)
-    setRadius(theme.radius)
-    setTypography(theme.typography)
-    setContrast(theme.contrast)
-    setDensity(theme.density)
-    setDepth(theme.depth)
-    setMotion(theme.motion)
-    setActiveThemeId(theme.id) // Set active theme ID
+    applyTheme({
+      id: theme.id,
+      accent: theme.accent,
+      secondaryAccent: theme.secondaryAccent,
+      tertiaryAccent: theme.tertiaryAccent,
+      surface: theme.surface,
+      radius: theme.radius,
+      typography: theme.typography,
+      contrast: theme.contrast,
+      depth: theme.depth,
+      motion: theme.motion,
+    })
     toast({
       title: t('settings.appearance.themeApplied') || 'Theme applied',
       description: theme.name,

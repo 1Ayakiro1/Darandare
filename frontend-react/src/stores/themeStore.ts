@@ -21,19 +21,38 @@ import {
   normalizeCustomAccent,
   loadPreferences,
   savePreferences,
+  savePreferencesImmediate,
+  flushSavePreferences,
   extractPreferences,
   applyThemePreferences,
 } from '@/theme/themeStoreUtils'
 
-// Re-export from theme modules for consumers
-export { ACCENT_COLOR_PRESETS, buildCustomAccentOption } from '@/theme/accentPresets'
-export { SURFACE_PRESETS } from '@/theme/surfacePresets'
+// Re-export lightweight helpers only. Heavy preset data (ACCENT_COLOR_PRESETS, SURFACE_PRESETS)
+// should be imported directly from '@/theme/accentPresets' and '@/theme/surfacePresets'
+// by UI components that need them. This avoids pulling ~8KB of preset data through themeStore
+// into every consumer and gives Vite better code-splitting opportunities.
+export { buildCustomAccentOption } from '@/theme/accentPresets'
 export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES } from '@/theme/themeStoreUtils'
 
 // Re-export types for consumers that import from themeStore
 export type { ThemeMode, ThemeState, ResolvedTheme, TypographyScale, ContrastMode, DepthStyle, MotionPreference, SurfaceStyle, AccentColor, CustomAccentColors, AppearancePreset } from '@/types/theme'
 
 let isInitialized = false
+// Keep references to clean up the system-theme listener on re-init / HMR
+let _mediaQuery: MediaQueryList | null = null
+let _mediaHandler: ((e: MediaQueryListEvent) => void) | null = null
+
+function cleanupMediaListener() {
+  if (_mediaQuery && _mediaHandler) {
+    if (typeof _mediaQuery.removeEventListener === 'function') {
+      _mediaQuery.removeEventListener('change', _mediaHandler)
+    } else if (typeof (_mediaQuery as any).removeListener === 'function') {
+      ;(_mediaQuery as any).removeListener(_mediaHandler)
+    }
+  }
+  _mediaQuery = null
+  _mediaHandler = null
+}
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
   ...DEFAULT_PREFERENCES,
@@ -42,6 +61,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   initialize: () => {
     if (isInitialized || typeof window === 'undefined') return
     isInitialized = true
+
+    // Clean up any previous listener (HMR safety)
+    cleanupMediaListener()
+
     const preferences = loadPreferences()
     const resolved = resolveTheme(preferences.theme)
     set((state) => {
@@ -49,8 +72,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
       applyThemePreferences(nextState)
       return { ...preferences, resolvedTheme: resolved }
     })
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = (event: MediaQueryListEvent) => {
+
+    // Listen for OS dark-mode changes (only matters when theme === 'system')
+    _mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    _mediaHandler = (event: MediaQueryListEvent) => {
       if (get().theme === 'system') {
         const newResolved: ResolvedTheme = event.matches ? 'dark' : 'light'
         set((state) => {
@@ -60,10 +85,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
         })
       }
     }
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleChange)
-    } else if (typeof mediaQuery.addListener === 'function') {
-      mediaQuery.addListener(handleChange)
+    if (typeof _mediaQuery.addEventListener === 'function') {
+      _mediaQuery.addEventListener('change', _mediaHandler)
+    } else if (typeof (_mediaQuery as any).addListener === 'function') {
+      ;(_mediaQuery as any).addListener(_mediaHandler)
     }
   },
   
@@ -72,7 +97,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
       const resolved = resolveTheme(mode)
       const nextState = { ...state, theme: mode, resolvedTheme: resolved }
       applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
+      // Theme mode is a critical, one-shot change — save immediately
+      savePreferencesImmediate(extractPreferences(nextState))
       return { theme: mode, resolvedTheme: resolved }
     })
   },
@@ -199,7 +225,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
         return state
       }
       applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
+      // Applying a full theme preset is a critical action — save immediately
+      savePreferencesImmediate(extractPreferences(nextState))
       return {
         accent: params.accent,
         secondaryAccent: params.secondaryAccent,
@@ -218,6 +245,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   savePreset: (name) => {
     const trimmed = name.trim()
     if (!trimmed) return null
+    // Flush any pending debounced save so preset captures latest state
+    flushSavePreferences()
     let createdPreset: AppearancePreset | null = null
     set((state) => {
       const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `preset-${Date.now()}-${Math.floor(Math.random() * 1e4)}`
@@ -241,7 +270,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
       createdPreset = preset
       const presets = [...state.presets, preset]
       const nextState = { ...state, presets }
-      savePreferences(extractPreferences(nextState))
+      savePreferencesImmediate(extractPreferences(nextState))
       return { presets }
     })
     return createdPreset
@@ -251,7 +280,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     set((state) => {
       const presets = state.presets.filter((p) => p.id !== id)
       const nextState = { ...state, presets }
-      savePreferences(extractPreferences(nextState))
+      savePreferencesImmediate(extractPreferences(nextState))
       return { presets }
     })
   },
@@ -269,7 +298,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
         resolvedTheme: resolved,
       }
       applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
+      savePreferencesImmediate(extractPreferences(nextState))
       return {
         ...preset.settings,
         resolvedTheme: resolved,

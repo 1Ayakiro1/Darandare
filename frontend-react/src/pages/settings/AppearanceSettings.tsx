@@ -68,18 +68,21 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import {
   useThemeStore,
-  ACCENT_COLOR_PRESETS,
   buildCustomAccentOption,
   DEFAULT_RADIUS,
   TYPOGRAPHY_SCALES,
-  SURFACE_PRESETS,
-  type TypographyScale,
-  type ContrastMode,
-  type DepthStyle,
-  type MotionPreference,
-  type SurfaceStyle,
-  type AccentColor,
 } from '@/stores/themeStore'
+import type {
+  TypographyScale,
+  ContrastMode,
+  DepthStyle,
+  MotionPreference,
+  SurfaceStyle,
+  AccentColor,
+} from '@/types/theme'
+// Import preset data directly — avoids pulling them through themeStore re-exports
+import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
+import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { useViewModeStore } from '@/stores/viewModeStore'
 import { useBottomBarStore } from '@/stores/bottomBarStore'
 import { BottomBarSettings } from '@/components/settings/BottomBarSettings'

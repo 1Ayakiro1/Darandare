@@ -19,7 +19,7 @@ import type {
   TypographyScale,
 } from '@/types/theme'
 import { DEFAULT_CUSTOM_ACCENT } from '@/theme/constants'
-import { hslToOklchString, normalizeHex } from '@/theme/colorUtils'
+import { hslToOklchString, hslStringToHex, normalizeHex } from '@/theme/colorUtils'
 import { ACCENT_COLORS, generateDestructiveColor, getCustomAccentTones } from '@/theme/accentPresets'
 import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 
@@ -140,21 +140,64 @@ export function loadPreferences(): StoredPreferences {
     }
   }
 
+  // Migrate legacy 'theme' key — read once, then remove
   const legacyTheme = window.localStorage.getItem('theme')
   if (legacyTheme === 'dark' || legacyTheme === 'light') {
-    return {
-      ...DEFAULT_PREFERENCES,
-      theme: legacyTheme,
-    }
+    window.localStorage.removeItem('theme')
+    const migrated = { ...DEFAULT_PREFERENCES, theme: legacyTheme as ThemeMode }
+    // Persist migrated preferences so the legacy key is never read again
+    savePreferencesImmediate(migrated)
+    return migrated
   }
 
   return { ...DEFAULT_PREFERENCES }
 }
 
-export function savePreferences(preferences: StoredPreferences) {
+/**
+ * Immediately saves preferences to localStorage.
+ * Used internally by the debounced wrapper and for critical saves (presets, theme mode).
+ */
+export function savePreferencesImmediate(preferences: StoredPreferences) {
   if (typeof window === 'undefined') return
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences))
-  window.localStorage.setItem('theme', preferences.theme)
+
+  // Cache preloader colors for FOUC script on next page load.
+  // Written only here (not on every applyThemePreferencesSync) to avoid excessive
+  // localStorage writes during slider drags and other frequent updates.
+  const resolved = resolveTheme(preferences.theme)
+  const surfacePreset = SURFACE_PRESETS[preferences.surface]
+  if (surfacePreset?.values?.[resolved]) {
+    const vals = surfacePreset.values[resolved]
+    window.localStorage.setItem('aetheris:preloader-bg', vals.background)
+    window.localStorage.setItem('aetheris:preloader-color', vals.foreground)
+  }
+}
+
+let _saveTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * Debounced save — waits 250ms before writing to localStorage.
+ * Prevents excessive writes when dragging sliders (radius, density).
+ * Call savePreferencesImmediate() for critical, one-shot saves (preset, theme mode).
+ */
+export function savePreferences(preferences: StoredPreferences) {
+  if (typeof window === 'undefined') return
+  if (_saveTimer) clearTimeout(_saveTimer)
+  _saveTimer = setTimeout(() => {
+    _saveTimer = null
+    savePreferencesImmediate(preferences)
+  }, 250)
+}
+
+/**
+ * Flush any pending debounced save immediately.
+ * Useful before page unload or when saving presets.
+ */
+export function flushSavePreferences() {
+  if (_saveTimer) {
+    clearTimeout(_saveTimer)
+    _saveTimer = null
+  }
 }
 
 export function extractPreferences(state: ThemeState): StoredPreferences {
@@ -360,10 +403,40 @@ function applyBoldContrast(
   }
 }
 
+// ─── Theme transition helpers ─────────────────────────────────────────────────
+let _transitionTimer: ReturnType<typeof setTimeout> | null = null
+const THEME_TRANSITION_MS = 300
+
+/**
+ * Add a temporary attribute that enables smooth CSS transitions while the theme
+ * switches, then remove it so normal interactions (hover, focus) aren't slowed.
+ */
+function enableThemeTransition() {
+  const root = document.documentElement
+  if (_transitionTimer) clearTimeout(_transitionTimer)
+  root.setAttribute('data-theme-transitioning', '')
+  _transitionTimer = setTimeout(() => {
+    root.removeAttribute('data-theme-transitioning')
+    _transitionTimer = null
+  }, THEME_TRANSITION_MS)
+}
+
+// ─── Accent-layer helper (DRY for primary / secondary / tertiary) ─────────────
+function resolveAccentValues(
+  accentKey: AccentColor | undefined,
+  customAccent: ThemeState['customAccent'],
+  resolved: ResolvedTheme
+) {
+  if (!accentKey) return null
+  return accentKey === 'custom'
+    ? getCustomAccentTones(customAccent)[resolved]
+    : ACCENT_COLORS[accentKey as Exclude<AccentColor, 'custom'>].values[resolved]
+}
+
+// ─── Public entry point ───────────────────────────────────────────────────────
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
-  
-  // Use requestAnimationFrame to batch DOM updates and prevent blocking
+  // Use requestAnimationFrame to coalesce with any pending layout work
   requestAnimationFrame(() => {
     applyThemePreferencesSync(state)
   })
@@ -376,7 +449,11 @@ function applyThemePreferencesSync(state: ThemeState) {
     logger.error('❌ Invalid resolvedTheme:', actualResolved, 'Falling back to light')
     actualResolved = 'light'
   }
-  
+
+  // ── Enable smooth transition ──────────────────────────────────────────────
+  enableThemeTransition()
+
+  // ── Data attributes & dark class ──────────────────────────────────────────
   root.classList.toggle('dark', actualResolved === 'dark')
   root.dataset.theme = state.theme
   root.dataset.surface = state.surface
@@ -384,83 +461,19 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.dataset.depth = state.depth
   root.dataset.motion = state.motion
   root.dataset.typography = state.typography
-  
+
   logger.debug('🎨 Setting dataset attributes:', {
-    theme: state.theme,
-    surface: state.surface,
-    contrast: state.contrast,
-    depth: state.depth,
-    motion: state.motion,
-    typography: state.typography,
-    resolved: actualResolved,
-    hasDarkClass: root.classList.contains('dark'),
+    theme: state.theme, surface: state.surface, contrast: state.contrast,
+    depth: state.depth, motion: state.motion, typography: state.typography,
+    resolved: actualResolved, hasDarkClass: root.classList.contains('dark'),
   })
 
-  const accentValues =
-    state.accent === 'custom'
-      ? getCustomAccentTones(state.customAccent)[actualResolved]
-      : ACCENT_COLORS[state.accent as Exclude<AccentColor, 'custom'>].values[actualResolved]
+  // ── Resolve accent values ─────────────────────────────────────────────────
+  const accentValues = resolveAccentValues(state.accent, state.customAccent, actualResolved)!
+  const secondaryAccentValues = resolveAccentValues(state.secondaryAccent, state.customAccent, actualResolved)
+  const tertiaryAccentValues = resolveAccentValues(state.tertiaryAccent, state.customAccent, actualResolved)
 
-  root.style.setProperty('--primary', accentValues.primary)
-  root.style.setProperty('--primary-foreground', accentValues.primaryForeground)
-  root.style.setProperty('--ring', accentValues.ring)
-  root.style.setProperty('--accent', accentValues.accent)
-  root.style.setProperty('--accent-foreground', accentValues.accentForeground)
-  
-  if (state.secondaryAccent) {
-    const secondaryAccentValues =
-      state.secondaryAccent === 'custom'
-        ? getCustomAccentTones(state.customAccent)[actualResolved]
-        : ACCENT_COLORS[state.secondaryAccent as Exclude<AccentColor, 'custom'>].values[actualResolved]
-    root.style.setProperty('--primary-secondary', secondaryAccentValues.primary)
-    root.style.setProperty('--primary-secondary-foreground', secondaryAccentValues.primaryForeground)
-    root.style.setProperty('--accent-secondary', secondaryAccentValues.accent)
-    root.style.setProperty('--accent-secondary-foreground', secondaryAccentValues.accentForeground)
-    root.style.setProperty('--ring-secondary', secondaryAccentValues.ring)
-  } else {
-    root.style.removeProperty('--primary-secondary')
-    root.style.removeProperty('--primary-secondary-foreground')
-    root.style.removeProperty('--accent-secondary')
-    root.style.removeProperty('--accent-secondary-foreground')
-    root.style.removeProperty('--ring-secondary')
-  }
-  
-  if (state.tertiaryAccent) {
-    const tertiaryAccentValues =
-      state.tertiaryAccent === 'custom'
-        ? getCustomAccentTones(state.customAccent)[actualResolved]
-        : ACCENT_COLORS[state.tertiaryAccent as Exclude<AccentColor, 'custom'>].values[actualResolved]
-    root.style.setProperty('--primary-tertiary', tertiaryAccentValues.primary)
-    root.style.setProperty('--primary-tertiary-foreground', tertiaryAccentValues.primaryForeground)
-    root.style.setProperty('--accent-tertiary', tertiaryAccentValues.accent)
-    root.style.setProperty('--accent-tertiary-foreground', tertiaryAccentValues.accentForeground)
-    root.style.setProperty('--ring-tertiary', tertiaryAccentValues.ring)
-  } else {
-    root.style.removeProperty('--primary-tertiary')
-    root.style.removeProperty('--primary-tertiary-foreground')
-    root.style.removeProperty('--accent-tertiary')
-    root.style.removeProperty('--accent-tertiary-foreground')
-    root.style.removeProperty('--ring-tertiary')
-  }
-  
-  root.style.setProperty('--radius', `${state.radius}rem`)
-
-  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', actualResolved === 'dark' ? '#141414' : '#f2f2f2')
-  }
-  root.style.setProperty('--radius-xs', `min(${state.radius}rem, 0.375rem)`)
-  root.style.setProperty('--radius-sm', `min(${state.radius}rem, 0.5rem)`)
-  root.style.setProperty('--radius-md', `min(${state.radius}rem, 0.75rem)`)
-  root.style.setProperty('--radius-lg', `${state.radius}rem`)
-  const typographyScale = TYPOGRAPHY_SCALES[state.typography]?.scale ?? 1
-  root.style.setProperty('--aetheris-font-scale', typographyScale.toString())
-  root.style.setProperty('--aetheris-density', state.density.toString())
-
-  root.style.removeProperty('--aetheris-surface')
-  root.style.removeProperty('--aetheris-surface-flat')
-  root.style.removeProperty('--aetheris-surface-gradient')
-
+  // ── Resolve surface values ────────────────────────────────────────────────
   const surfacePreset = SURFACE_PRESETS[state.surface]
   if (!surfacePreset) {
     logger.error('❌ Surface "' + state.surface + '" not found in SURFACE_PRESETS')
@@ -471,53 +484,116 @@ function applyThemePreferencesSync(state: ThemeState) {
     logger.warn('⚠️ Falling back to "' + fallbackMode + '" for surface "' + state.surface + '"')
     actualResolved = fallbackMode as ResolvedTheme
   }
-  
+
   let surfaceValues = surfacePreset.values[actualResolved]
   if (state.contrast === 'bold') {
     surfaceValues = applyBoldContrast(surfaceValues, actualResolved)
   }
 
   const isLight = actualResolved === 'light'
-  root.style.setProperty('--background', surfaceValues.background)
-  const enhancedForeground = enhanceForeground(surfaceValues.foreground, isLight)
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem('aetheris:preloader-bg', surfaceValues.background)
-    window.localStorage.setItem('aetheris:preloader-color', enhancedForeground)
-  }
-  root.style.setProperty('--foreground', enhancedForeground)
-  // Оживляем карточки и панели — светлые, с цветом
-  const cardMuted = muteSurfaceForContrast(surfaceValues.card, isLight)
-  root.style.setProperty('--card', cardMuted)
-  root.style.setProperty('--card-foreground', enhanceForeground(surfaceValues.cardForeground, isLight))
-  root.style.setProperty('--popover', muteSurfaceForContrast(surfaceValues.popover, isLight))
-  root.style.setProperty('--popover-foreground', enhanceForeground(surfaceValues.popoverForeground, isLight))
-  root.style.setProperty('--muted', lightenMuted(surfaceValues.muted, isLight))
-  root.style.setProperty('--muted-foreground', surfaceValues.mutedForeground)
-  // Семантические поверхности в OKLCH для ровного воспринимаемого тона (как на shadcn.io/theme).
+  const fgEnhanced = enhanceForeground(surfaceValues.foreground, isLight)
   const surfaceSubtleHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.12 : 0.18)
   const surfaceHoverHsl = mixHSL(surfaceValues.background, surfaceValues.muted, isLight ? 0.22 : 0.28)
-  root.style.setProperty('--surface-subtle', hslToOklchString(surfaceSubtleHsl))
-  root.style.setProperty('--surface-hover', hslToOklchString(surfaceHoverHsl))
-  root.style.setProperty('--secondary', lightenSurface(surfaceValues.secondary, isLight))
-  root.style.setProperty('--secondary-foreground', surfaceValues.secondaryForeground)
-  root.style.setProperty('--border', dimBorder(surfaceValues.border, isLight))
-  root.style.setProperty('--input', lightenSurface(surfaceValues.input, isLight))
+  const destructiveColors = generateDestructiveColor(accentValues, actualResolved)
+  const typographyScale = TYPOGRAPHY_SCALES[state.typography]?.scale ?? 1
 
-  // Сайдбар с живыми цветами
-  root.style.setProperty('--sidebar-background', lightenMuted(surfaceValues.muted, isLight))
-  root.style.setProperty('--sidebar-foreground', enhanceForeground(surfaceValues.foreground, isLight))
-  root.style.setProperty('--sidebar-primary', accentValues.primary)
-  root.style.setProperty('--sidebar-primary-foreground', accentValues.primaryForeground)
-  root.style.setProperty('--sidebar-accent', lightenSurface(surfaceValues.secondary, isLight))
-  root.style.setProperty('--sidebar-accent-foreground', surfaceValues.secondaryForeground)
-  root.style.setProperty('--sidebar-border', dimBorder(surfaceValues.border, isLight))
-  root.style.setProperty('--sidebar-ring', accentValues.ring)
+  // ── Build all CSS variables in a single Map, then apply in one pass ───────
+  const vars = new Map<string, string>()
 
-  if (typeof document !== 'undefined' && document.body) {
+  // Accent (primary)
+  vars.set('--primary', accentValues.primary)
+  vars.set('--primary-foreground', accentValues.primaryForeground)
+  vars.set('--ring', accentValues.ring)
+  vars.set('--accent', accentValues.accent)
+  vars.set('--accent-foreground', accentValues.accentForeground)
+
+  // Secondary accent
+  if (secondaryAccentValues) {
+    vars.set('--primary-secondary', secondaryAccentValues.primary)
+    vars.set('--primary-secondary-foreground', secondaryAccentValues.primaryForeground)
+    vars.set('--accent-secondary', secondaryAccentValues.accent)
+    vars.set('--accent-secondary-foreground', secondaryAccentValues.accentForeground)
+    vars.set('--ring-secondary', secondaryAccentValues.ring)
+  }
+
+  // Tertiary accent
+  if (tertiaryAccentValues) {
+    vars.set('--primary-tertiary', tertiaryAccentValues.primary)
+    vars.set('--primary-tertiary-foreground', tertiaryAccentValues.primaryForeground)
+    vars.set('--accent-tertiary', tertiaryAccentValues.accent)
+    vars.set('--accent-tertiary-foreground', tertiaryAccentValues.accentForeground)
+    vars.set('--ring-tertiary', tertiaryAccentValues.ring)
+  }
+
+  // Radius
+  vars.set('--radius', `${state.radius}rem`)
+  vars.set('--radius-xs', `min(${state.radius}rem, 0.375rem)`)
+  vars.set('--radius-sm', `min(${state.radius}rem, 0.5rem)`)
+  vars.set('--radius-md', `min(${state.radius}rem, 0.75rem)`)
+  vars.set('--radius-lg', `${state.radius}rem`)
+
+  // Typography & density
+  vars.set('--aetheris-font-scale', typographyScale.toString())
+  vars.set('--aetheris-density', state.density.toString())
+
+  // Surface colors
+  vars.set('--background', surfaceValues.background)
+  vars.set('--foreground', fgEnhanced)
+  vars.set('--card', muteSurfaceForContrast(surfaceValues.card, isLight))
+  vars.set('--card-foreground', enhanceForeground(surfaceValues.cardForeground, isLight))
+  vars.set('--popover', muteSurfaceForContrast(surfaceValues.popover, isLight))
+  vars.set('--popover-foreground', enhanceForeground(surfaceValues.popoverForeground, isLight))
+  vars.set('--muted', lightenMuted(surfaceValues.muted, isLight))
+  vars.set('--muted-foreground', surfaceValues.mutedForeground)
+  vars.set('--surface-subtle', hslToOklchString(surfaceSubtleHsl))
+  vars.set('--surface-hover', hslToOklchString(surfaceHoverHsl))
+  vars.set('--secondary', lightenSurface(surfaceValues.secondary, isLight))
+  vars.set('--secondary-foreground', surfaceValues.secondaryForeground)
+  vars.set('--border', dimBorder(surfaceValues.border, isLight))
+  vars.set('--input', lightenSurface(surfaceValues.input, isLight))
+
+  // Sidebar
+  vars.set('--sidebar-background', lightenMuted(surfaceValues.muted, isLight))
+  vars.set('--sidebar-foreground', enhanceForeground(surfaceValues.foreground, isLight))
+  vars.set('--sidebar-primary', accentValues.primary)
+  vars.set('--sidebar-primary-foreground', accentValues.primaryForeground)
+  vars.set('--sidebar-accent', lightenSurface(surfaceValues.secondary, isLight))
+  vars.set('--sidebar-accent-foreground', surfaceValues.secondaryForeground)
+  vars.set('--sidebar-border', dimBorder(surfaceValues.border, isLight))
+  vars.set('--sidebar-ring', accentValues.ring)
+
+  // Destructive
+  vars.set('--destructive', destructiveColors.destructive)
+  vars.set('--destructive-foreground', destructiveColors.destructiveForeground)
+
+  // ── Single-pass DOM write ─────────────────────────────────────────────────
+  // Remove stale optional accent layers first
+  const optionalSecondary = ['--primary-secondary', '--primary-secondary-foreground', '--accent-secondary', '--accent-secondary-foreground', '--ring-secondary']
+  const optionalTertiary = ['--primary-tertiary', '--primary-tertiary-foreground', '--accent-tertiary', '--accent-tertiary-foreground', '--ring-tertiary']
+  if (!secondaryAccentValues) optionalSecondary.forEach((k) => root.style.removeProperty(k))
+  if (!tertiaryAccentValues) optionalTertiary.forEach((k) => root.style.removeProperty(k))
+
+  // Remove legacy surface properties
+  root.style.removeProperty('--aetheris-surface')
+  root.style.removeProperty('--aetheris-surface-flat')
+  root.style.removeProperty('--aetheris-surface-gradient')
+
+  // Apply all variables in one batch
+  vars.forEach((value, key) => {
+    root.style.setProperty(key, value)
+  })
+
+  // Body background (needed for overscroll areas)
+  if (document.body) {
     document.body.style.backgroundColor = `hsl(${surfaceValues.background})`
   }
 
-  const destructiveColors = generateDestructiveColor(accentValues, actualResolved)
-  root.style.setProperty('--destructive', destructiveColors.destructive)
-  root.style.setProperty('--destructive-foreground', destructiveColors.destructiveForeground)
+  // ── Meta theme-color from actual surface background (M5) ──────────────────
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', hslStringToHex(surfaceValues.background))
+  }
+
+  // Preloader bg/color are intentionally NOT written here — they are only needed
+  // during the initial page load (FOUC script) and are set once during initialize().
 }
