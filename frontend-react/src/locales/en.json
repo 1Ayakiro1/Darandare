@@ -63,6 +63,7 @@
     "waitOneSecond": "Please wait 1 second before the next action",
     "waitSeconds": "Please wait {seconds} seconds before the next action",
     "waitAMoment": "You are sending requests too frequently. Please wait a moment.",
+    "processing": "Processing...",
     "pullToRefresh": "Pull to refresh",
     "releaseToRefresh": "Release to refresh",
     "deleting": "Deleting...",
@@ -5477,5 +5478,47 @@
     "updateAvailable": "Update available",
     "updateDescription": "A new version of Aetheris is ready. Reload to get the latest features.",
     "reload": "Reload"
+  },
+  "admin": {
+    "subscriptions": {
+      "pageTitle": "Subscription Management",
+      "totalLabel": "{count} total",
+      "searchPlaceholder": "Search by username...",
+      "searchButton": "Search",
+      "colUser": "User",
+      "colPlan": "Plan",
+      "colPeriod": "Period",
+      "colStatus": "Status",
+      "colExpires": "Expires",
+      "colActions": "Actions",
+      "statusActive": "Active",
+      "statusExpired": "Expired",
+      "statusCancelled": "Cancelled",
+      "statusCancelling": "Cancelling",
+      "period": {
+        "month": "Monthly",
+        "quarter": "Quarterly",
+        "year": "Yearly"
+      },
+      "extend": "Extend",
+      "cancel": "Cancel",
+      "expire": "Force expire",
+      "extendTitle": "Extend Subscription",
+      "cancelTitle": "Cancel Subscription",
+      "expireTitle": "Force Expire Subscription",
+      "targetUser": "User",
+      "daysLabel": "Days to extend",
+      "cancelDescription": "The subscription will be set to not renew at the end of the current period.",
+      "expireDescription": "This will immediately deactivate the subscription. This action cannot be undone.",
+      "extendSuccess": "Subscription extended by {days} days",
+      "cancelSuccess": "Subscription set to cancel",
+      "expireSuccess": "Subscription expired",
+      "actionError": "Action failed",
+      "invalidDays": "Enter a number between 1 and 365",
+      "error": "Failed to load subscriptions",
+      "noResults": "No subscriptions match your search",
+      "empty": "No subscriptions yet",
+      "pageInfo": "Page {page} of {total}"
+    }
   }
 }

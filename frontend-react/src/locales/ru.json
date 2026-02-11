@@ -69,6 +69,7 @@
     "waitOneSecond": "Подождите 1 секунду перед следующим действием",
     "waitSeconds": "Подождите {seconds} секунд перед следующим действием",
     "waitAMoment": "Вы слишком часто отправляете запросы. Подождите немного.",
+    "processing": "Обработка...",
     "pullToRefresh": "Потяните для обновления",
     "releaseToRefresh": "Отпустите для обновления",
     "deleting": "Удаление...",
@@ -5458,5 +5459,47 @@
     "updateAvailable": "Доступно обновление",
     "updateDescription": "Новая версия Aetheris готова. Перезагрузите, чтобы получить последние улучшения.",
     "reload": "Перезагрузить"
+  },
+  "admin": {
+    "subscriptions": {
+      "pageTitle": "Управление подписками",
+      "totalLabel": "{count} всего",
+      "searchPlaceholder": "Поиск по имени пользователя...",
+      "searchButton": "Найти",
+      "colUser": "Пользователь",
+      "colPlan": "План",
+      "colPeriod": "Период",
+      "colStatus": "Статус",
+      "colExpires": "Истекает",
+      "colActions": "Действия",
+      "statusActive": "Активна",
+      "statusExpired": "Истекла",
+      "statusCancelled": "Отменена",
+      "statusCancelling": "Отменяется",
+      "period": {
+        "month": "Месячная",
+        "quarter": "Квартальная",
+        "year": "Годовая"
+      },
+      "extend": "Продлить",
+      "cancel": "Отменить",
+      "expire": "Деактивировать",
+      "extendTitle": "Продлить подписку",
+      "cancelTitle": "Отменить подписку",
+      "expireTitle": "Деактивировать подписку",
+      "targetUser": "Пользователь",
+      "daysLabel": "Количество дней",
+      "cancelDescription": "Подписка будет отменена в конце текущего периода.",
+      "expireDescription": "Подписка будет деактивирована немедленно. Это действие нельзя отменить.",
+      "extendSuccess": "Подписка продлена на {days} дней",
+      "cancelSuccess": "Подписка помечена к отмене",
+      "expireSuccess": "Подписка деактивирована",
+      "actionError": "Ошибка выполнения",
+      "invalidDays": "Введите число от 1 до 365",
+      "error": "Не удалось загрузить подписки",
+      "noResults": "Подписки не найдены",
+      "empty": "Подписок пока нет",
+      "pageInfo": "Страница {page} из {total}"
+    }
   }
 }

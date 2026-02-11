@@ -15,8 +15,8 @@ interface SubscriptionState {
   /** Days remaining on the current subscription period */
   daysLeft: () => number
 
-  /** Fetch subscription data from server */
-  fetchSubscription: () => Promise<void>
+  /** Fetch subscription data from server. Optionally verify a pending payment via YooKassa API. */
+  fetchSubscription: (verifyPaymentId?: string) => Promise<void>
 
   /** Update subscription locally (e.g. after payment) */
   setSubscription: (subscription: Subscription | null) => void
@@ -46,12 +46,12 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
   },
 
-  fetchSubscription: async () => {
+  fetchSubscription: async (verifyPaymentId?: string) => {
     if (get().loading) return
 
     set({ loading: true, error: null })
     try {
-      const data = await getSubscription()
+      const data = await getSubscription(verifyPaymentId)
       set({
         subscription: data.subscription,
         payments: data.payments,

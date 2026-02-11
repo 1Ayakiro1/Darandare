@@ -46,6 +46,7 @@ const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'))
 const NewsPage = lazy(() => import('@/pages/NewsPage'))
 const ChangesPage = lazy(() => import('@/pages/ChangesPage'))
 const RulesPage = lazy(() => import('@/pages/RulesPage'))
+const AdminSubscriptionsPage = lazy(() => import('@/pages/admin/AdminSubscriptionsPage'))
 import { useAuthStore } from '@/stores/authStore'
 // getCurrentUser import removed — visibility-change logic moved to useSessionGuard
 import { useThemeStore } from '@/stores/themeStore'
@@ -57,6 +58,7 @@ import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { AdminProtectedRoute } from '@/components/AdminProtectedRoute'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 /**
@@ -222,6 +224,8 @@ function App() {
                 <Route path="/changes" element={<ChangesPage />} />
                 <Route path="/rules" element={<RulesPage />} />
                 <Route path="/faq" element={<FAQPage />} />
+                {/* Admin routes */}
+                <Route path="/admin/subscriptions" element={<AdminProtectedRoute><AdminSubscriptionsPage /></AdminProtectedRoute>} />
                 </Routes>
               </ErrorBoundary>
             </Suspense>

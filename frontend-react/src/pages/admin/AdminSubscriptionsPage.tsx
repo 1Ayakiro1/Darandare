@@ -1,0 +1,447 @@
+import { useCallback, useEffect, useState } from 'react'
+import { ArrowLeft, Search, Clock, XCircle, Loader2, CalendarPlus, Ban, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Separator } from '@/components/ui/separator'
+import { useToast } from '@/components/ui/use-toast'
+import { useTranslation } from '@/hooks/useTranslation'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import {
+  listSubscriptions,
+  adminExtendSubscription,
+  adminCancelSubscription,
+  adminExpireSubscription,
+} from '@/api/admin'
+import type { AdminSubscription } from '@/api/admin'
+
+type ModalAction = {
+  type: 'extend' | 'cancel' | 'expire'
+  subscription: AdminSubscription
+} | null
+
+export default function AdminSubscriptionsPage() {
+  const navigate = useNavigate()
+  const { t } = useTranslation()
+  const { toast } = useToast()
+  useDocumentTitle(t('admin.subscriptions.pageTitle'))
+
+  const [subscriptions, setSubscriptions] = useState<AdminSubscription[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [actionLoading, setActionLoading] = useState(false)
+  const [modal, setModal] = useState<ModalAction>(null)
+  const [extendDays, setExtendDays] = useState('30')
+
+  const limit = 20
+
+  const fetchData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const data = await listSubscriptions(page, search, limit)
+      setSubscriptions(data.subscriptions)
+      setTotal(data.total)
+    } catch (error) {
+      toast({
+        title: t('admin.subscriptions.error'),
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      })
+    } finally {
+      setLoading(false)
+    }
+  }, [page, search, limit, toast, t])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
+
+  const handleSearch = () => {
+    setPage(1)
+    setSearch(searchInput)
+  }
+
+  const handleAction = async () => {
+    if (!modal) return
+    setActionLoading(true)
+
+    try {
+      switch (modal.type) {
+        case 'extend': {
+          const days = parseInt(extendDays, 10)
+          if (!days || days < 1 || days > 365) {
+            toast({
+              title: t('admin.subscriptions.invalidDays'),
+              variant: 'destructive',
+            })
+            setActionLoading(false)
+            return
+          }
+          await adminExtendSubscription(modal.subscription.id, days)
+          toast({ title: t('admin.subscriptions.extendSuccess', { days: String(days) }) })
+          break
+        }
+        case 'cancel':
+          await adminCancelSubscription(modal.subscription.id)
+          toast({ title: t('admin.subscriptions.cancelSuccess') })
+          break
+        case 'expire':
+          await adminExpireSubscription(modal.subscription.id)
+          toast({ title: t('admin.subscriptions.expireSuccess') })
+          break
+      }
+
+      setModal(null)
+      await fetchData()
+    } catch (error) {
+      toast({
+        title: t('admin.subscriptions.actionError'),
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+
+  const statusBadge = (status: string, cancelAtPeriodEnd: boolean) => {
+    if (status === 'active' && cancelAtPeriodEnd) {
+      return (
+        <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-yellow-600 dark:text-yellow-400">
+          {t('admin.subscriptions.statusCancelling')}
+        </Badge>
+      )
+    }
+
+    switch (status) {
+      case 'active':
+        return (
+          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide text-green-700 dark:text-green-400">
+            {t('admin.subscriptions.statusActive')}
+          </Badge>
+        )
+      case 'expired':
+        return (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            {t('admin.subscriptions.statusExpired')}
+          </Badge>
+        )
+      case 'cancelled':
+        return (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-destructive">
+            {t('admin.subscriptions.statusCancelled')}
+          </Badge>
+        )
+      default:
+        return <Badge variant="outline">{status}</Badge>
+    }
+  }
+
+  const totalPages = Math.ceil(total / limit)
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(-1)}
+              className="gap-1.5 h-8 sm:h-9 px-2 sm:px-3"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t('common.back')}</span>
+            </Button>
+            <Separator orientation="vertical" className="hidden h-5 sm:block" />
+            <h1 className="truncate text-base font-semibold text-foreground">
+              {t('admin.subscriptions.pageTitle')}
+            </h1>
+          </div>
+          <Badge variant="outline" className="text-xs">
+            {t('admin.subscriptions.totalLabel', { count: String(total) })}
+          </Badge>
+        </div>
+      </header>
+      <div className="h-14 sm:h-16" />
+
+      <main className="container px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {/* Search */}
+        <div className="mb-6 flex gap-2">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder={t('admin.subscriptions.searchPlaceholder')}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              className="pl-9"
+            />
+          </div>
+          <Button variant="secondary" onClick={handleSearch}>
+            {t('admin.subscriptions.searchButton')}
+          </Button>
+          {search && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setSearchInput('')
+                setSearch('')
+                setPage(1)
+              }}
+            >
+              <XCircle className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+
+        {/* Table */}
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('admin.subscriptions.colUser')}</TableHead>
+                <TableHead>{t('admin.subscriptions.colPlan')}</TableHead>
+                <TableHead>{t('admin.subscriptions.colPeriod')}</TableHead>
+                <TableHead>{t('admin.subscriptions.colStatus')}</TableHead>
+                <TableHead>{t('admin.subscriptions.colExpires')}</TableHead>
+                <TableHead className="text-right">{t('admin.subscriptions.colActions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
+                  </TableCell>
+                </TableRow>
+              ) : subscriptions.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                    {search
+                      ? t('admin.subscriptions.noResults')
+                      : t('admin.subscriptions.empty')}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                subscriptions.map((sub) => (
+                  <TableRow key={sub.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        {sub.profiles?.avatar_url ? (
+                          <img
+                            src={sub.profiles.avatar_url}
+                            alt=""
+                            className="h-7 w-7 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="h-7 w-7 rounded-full bg-muted" />
+                        )}
+                        <span className="text-sm font-medium truncate max-w-[140px]">
+                          {sub.profiles?.username || sub.user_id.slice(0, 8)}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-sm capitalize">{sub.plan}</span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-sm">{t(`admin.subscriptions.period.${sub.billing_period}`)}</span>
+                    </TableCell>
+                    <TableCell>
+                      {statusBadge(sub.status, sub.cancel_at_period_end)}
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-sm text-muted-foreground">
+                        {formatDate(sub.current_period_end)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title={t('admin.subscriptions.extend')}
+                          onClick={() => {
+                            setExtendDays('30')
+                            setModal({ type: 'extend', subscription: sub })
+                          }}
+                        >
+                          <CalendarPlus className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title={t('admin.subscriptions.cancel')}
+                          onClick={() => setModal({ type: 'cancel', subscription: sub })}
+                          disabled={sub.status !== 'active'}
+                        >
+                          <Ban className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          title={t('admin.subscriptions.expire')}
+                          onClick={() => setModal({ type: 'expire', subscription: sub })}
+                          disabled={sub.status === 'expired'}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between mt-4">
+            <p className="text-sm text-muted-foreground">
+              {t('admin.subscriptions.pageInfo', {
+                page: String(page),
+                total: String(totalPages),
+              })}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                {t('common.previous')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                {t('common.next')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Action Confirmation Dialog */}
+      <Dialog open={!!modal} onOpenChange={(open) => !open && setModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {modal?.type === 'extend' && t('admin.subscriptions.extendTitle')}
+              {modal?.type === 'cancel' && t('admin.subscriptions.cancelTitle')}
+              {modal?.type === 'expire' && t('admin.subscriptions.expireTitle')}
+            </DialogTitle>
+            <DialogDescription>
+              {modal && (
+                <>
+                  {t('admin.subscriptions.targetUser')}: <strong>{modal.subscription.profiles?.username || modal.subscription.user_id.slice(0, 8)}</strong>
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          {modal?.type === 'extend' && (
+            <div className="space-y-3 py-2">
+              <label className="text-sm font-medium" htmlFor="extend-days">
+                {t('admin.subscriptions.daysLabel')}
+              </label>
+              <div className="flex gap-2">
+                <Input
+                  id="extend-days"
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={extendDays}
+                  onChange={(e) => setExtendDays(e.target.value)}
+                  className="w-24"
+                />
+                <div className="flex gap-1">
+                  {[7, 30, 90, 365].map((d) => (
+                    <Button
+                      key={d}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => setExtendDays(String(d))}
+                    >
+                      {d}d
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {modal?.type === 'cancel' && (
+            <p className="text-sm text-muted-foreground py-2">
+              {t('admin.subscriptions.cancelDescription')}
+            </p>
+          )}
+
+          {modal?.type === 'expire' && (
+            <p className="text-sm text-destructive py-2">
+              {t('admin.subscriptions.expireDescription')}
+            </p>
+          )}
+
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setModal(null)} disabled={actionLoading}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant={modal?.type === 'expire' ? 'destructive' : 'default'}
+              onClick={handleAction}
+              disabled={actionLoading}
+            >
+              {actionLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('common.processing')}
+                </>
+              ) : (
+                t('common.confirm')
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

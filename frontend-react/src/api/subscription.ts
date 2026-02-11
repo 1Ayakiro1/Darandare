@@ -93,9 +93,14 @@ export async function createPayment(
 
 /**
  * Get current subscription and payment history.
+ * Optionally verify a specific payment via YooKassa API fallback
+ * (for cases when webhook hasn't arrived yet).
  */
-export async function getSubscription(): Promise<SubscriptionWithPayments> {
-  const data = await invokeEdgeFunction('get-subscription', 'GET')
+export async function getSubscription(
+  verifyPaymentId?: string
+): Promise<SubscriptionWithPayments> {
+  const params = verifyPaymentId ? { verify_payment: verifyPaymentId } : undefined
+  const data = await invokeEdgeFunction('get-subscription', 'GET', undefined, params)
   return data as SubscriptionWithPayments
 }
 

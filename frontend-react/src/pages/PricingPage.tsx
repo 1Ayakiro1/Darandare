@@ -101,9 +101,15 @@ export default function PricingPage() {
   useEffect(() => {
     if (paymentStatus === 'pending' && paymentId) {
       setAwaitingPayment(true)
+      let pollCount = 0
       // Poll every 3 seconds to check if payment succeeded
+      // Uses verify_payment fallback to check YooKassa API directly
+      // if the webhook hasn't arrived yet
       pollingRef.current = setInterval(async () => {
-        await fetchSubscription()
+        pollCount++
+        // On every 3rd poll (every ~9 seconds), use fallback verification
+        const shouldVerify = pollCount % 3 === 0
+        await fetchSubscription(shouldVerify ? paymentId : undefined)
         const sub = useSubscriptionStore.getState().subscription
         if (sub && sub.status === 'active') {
           stopPolling()
