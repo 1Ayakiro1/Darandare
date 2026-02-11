@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
@@ -13,6 +13,7 @@ import {
   ArrowUp,
   ArrowDown,
   Loader2,
+  MessageSquare,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
@@ -80,8 +81,9 @@ function getAuthorBanner(author: Article['author'] | null | undefined): string |
 
 export default function HomePage() {
   const { t } = useTranslation()
-  useDocumentTitle(t('header.forum'))
+  useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const viewMode = useViewModeStore((s) => s.mode)
@@ -1426,6 +1428,50 @@ export default function HomePage() {
 
             {/* Десктоп версия */}
             <div className="hidden lg:block space-y-3">
+              {/* Sections Navigation */}
+              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
+                    <span className="text-sm font-semibold text-foreground">{t('home.sections.title')}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      className={cn(
+                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
+                        location.pathname === '/forum' && 'bg-surface-hover border-border/50'
+                      )}
+                      onClick={() => navigate('/forum')}
+                    >
+                      <Rows className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.articles')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={cn(
+                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
+                        location.pathname === '/community' && 'bg-surface-hover border-border/50'
+                      )}
+                      onClick={() => navigate('/community')}
+                    >
+                      <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.posts')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={cn(
+                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
+                        location.pathname.startsWith('/community') && location.pathname !== '/community' && 'bg-surface-hover border-border/50'
+                      )}
+                      onClick={() => navigate('/community?tab=discussions')}
+                    >
+                      <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.discussions')}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               {/* Trending Section */}
               <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
                 <div className="p-4">

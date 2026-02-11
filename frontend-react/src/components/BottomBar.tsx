@@ -51,13 +51,13 @@ export function BottomBar() {
 
   // Формируем navItems и currentActiveId до useEffect (нужны для зависимостей)
   const allTabsData: Record<TabId, { icon: typeof Home; label: string; path: string; isActive: () => boolean }> = {
-    home: { icon: Home, label: t('bottomBar.home'), path: '/forum', isActive: () => location.pathname === '/forum' || location.pathname.startsWith('/article/') },
+    home: { icon: Home, label: t('bottomBar.home'), path: '/forum', isActive: () => location.pathname === '/forum' || location.pathname.startsWith('/article/') || location.pathname === '/community' || location.pathname.startsWith('/community') || location.pathname.startsWith('/post/') || location.pathname.startsWith('/discussion/') },
     explore: { icon: Search, label: t('bottomBar.explore'), path: '/explore', isActive: () => location.pathname === '/explore' },
     notifications: { icon: Bell, label: t('bottomBar.notifications'), path: '/notifications', isActive: () => location.pathname === '/notifications' },
     profile: { icon: User, label: t('bottomBar.profile'), path: user ? `/profile/${user.id}` : '/auth', isActive: () => location.pathname.startsWith('/profile/') || location.pathname === '/settings' },
     bookmarks: { icon: Bookmark, label: t('bottomBar.bookmarks'), path: '/bookmarks', isActive: () => location.pathname === '/bookmarks' },
     messages: { icon: MessageSquare, label: t('bottomBar.messages'), path: '/messages', isActive: () => location.pathname === '/messages' || location.pathname.startsWith('/messages/') },
-    communities: { icon: Users, label: t('bottomBar.communities'), path: '/community', isActive: () => location.pathname === '/community' || location.pathname.startsWith('/community') || location.pathname.startsWith('/post/') || location.pathname.startsWith('/discussion/') },
+    communities: { icon: Users, label: t('bottomBar.communities'), path: '/communities', isActive: () => location.pathname === '/communities' || location.pathname.startsWith('/communities/') },
     events: { icon: Calendar, label: t('bottomBar.events'), path: '/events', isActive: () => location.pathname === '/events' || location.pathname.startsWith('/event/') },
     leaderboard: { icon: Trophy, label: t('bottomBar.leaderboard'), path: '/leaderboard', isActive: () => location.pathname === '/leaderboard' },
     achievements: { icon: Award, label: t('bottomBar.achievements'), path: '/achievements', isActive: () => location.pathname === '/achievements' },

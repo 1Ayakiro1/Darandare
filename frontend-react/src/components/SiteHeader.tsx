@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessageSquare, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
+import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -20,12 +20,11 @@ import { cn } from '@/lib/utils'
 
 // destinations будут динамическими через useTranslation
 const destinationKeys = [
-  { key: 'forum', icon: MessageSquare, path: '/forum' },
-  { key: 'community', icon: MessagesSquare, path: '/community' },
-  { key: 'explore', icon: Swords, path: '/explore' },
-  { key: 'networking', icon: UsersRound, path: '/networking' },
-  { key: 'courses', icon: GraduationCap, path: '/courses' },
-  { key: 'developers', icon: Code2, path: '/developers' },
+  { key: 'community', icon: MessagesSquare, path: '/forum', extraPaths: ['/community', '/post/', '/discussion/'] },
+  { key: 'explore', icon: Swords, path: '/explore', extraPaths: [] as string[] },
+  { key: 'networking', icon: UsersRound, path: '/networking', extraPaths: [] as string[] },
+  { key: 'courses', icon: GraduationCap, path: '/courses', extraPaths: [] as string[] },
+  { key: 'developers', icon: Code2, path: '/developers', extraPaths: [] as string[] },
 ]
 
 const communityLinks = [
@@ -74,7 +73,8 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   }))
 
   const activeDestination = destinations.find((item) => {
-    return location.pathname.startsWith(item.path)
+    if (location.pathname.startsWith(item.path)) return true
+    return item.extraPaths?.some((ep: string) => location.pathname.startsWith(ep)) ?? false
   })
   const ActiveIcon = activeDestination?.icon ?? Compass
 
@@ -174,15 +174,15 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                   variant="ghost"
                   size="sm"
                   className="gap-1.5 sm:gap-2 h-8 w-8 p-0 sm:h-9 sm:w-auto sm:px-3"
-                  aria-label={t('header.community')}
+                  aria-label={t('header.more')}
                 >
                   <Share2 className="h-4 w-4 shrink-0" />
-                  <span className="hidden sm:inline">{t('header.community')}</span>
+                  <span className="hidden sm:inline">{t('header.more')}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-52" align="end">
                 <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t('header.community')}
+                  {t('header.more')}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => setIsSocialModalOpen(true)} className="flex items-center gap-2 cursor-pointer">

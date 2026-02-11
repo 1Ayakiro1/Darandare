@@ -2844,8 +2844,9 @@
     "networkingDescription": "Opportunities, mentors, and verified partner teams.",
     "coursesDescription": "Guided tracks, workshops, and cohort-based learning.",
     "developersDescription": "Toolkits, changelog, and integration playbooks.",
-    "communityDescription": "Posts, discussions, Q&A, and polls from the community.",
+    "communityDescription": "Articles, posts, discussions, and Q&A from the community.",
     "community": "Community",
+    "more": "More",
     "communityLinks": "Community links",
     "discord": "Discord",
     "telegram": "Telegram",
@@ -3037,6 +3038,12 @@
     "tags": {
       "title": "Popular Tags",
       "description": "Select a tag to filter your feed."
+    },
+    "sections": {
+      "title": "Sections",
+      "articles": "Articles",
+      "posts": "Posts",
+      "discussions": "Discussions"
     },
     "collectionsPanel": {
       "title": "Collections",

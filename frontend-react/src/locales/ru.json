@@ -2831,8 +2831,9 @@
     "networkingDescription": "Возможности, менторы и проверенные команды-партнеры.",
     "coursesDescription": "Руководящие треки, воркшопы и обучение в когортах.",
     "developersDescription": "Инструменты, журнал изменений и плейбуки интеграции.",
-    "communityDescription": "Посты, обсуждения, вопросы и опросы от сообщества.",
+    "communityDescription": "Статьи, посты, обсуждения и вопросы от сообщества.",
     "community": "Сообщество",
+    "more": "Ещё",
     "communityLinks": "Ссылки сообщества",
     "discord": "Discord",
     "telegram": "Telegram",
@@ -3018,6 +3019,12 @@
     "tags": {
       "title": "Популярные теги",
       "description": "Выберите тег для фильтрации ленты."
+    },
+    "sections": {
+      "title": "Разделы",
+      "articles": "Статьи",
+      "posts": "Посты",
+      "discussions": "Дискуссии"
     },
     "collectionsPanel": {
       "title": "Коллекции",
