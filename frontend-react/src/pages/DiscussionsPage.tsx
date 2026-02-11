@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, SlidersHorizontal, Menu } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,31 +22,19 @@ import {
 import { DiscussionCard } from '@/components/community/DiscussionCard';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
+import { MobileHorizontalSidebar } from '@/components/community/MobileHorizontalSidebar';
 import { SidebarUnanswered } from '@/components/community/sidebar/SidebarUnanswered';
 import { SidebarHotDiscussions } from '@/components/community/sidebar/SidebarHotDiscussions';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
+import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFiltersDrawer';
+import { DiscussionChannelsDrawer } from '@/components/community/DiscussionChannelsDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { getDiscussions } from '@/api/discussions';
-import { cn } from '@/lib/utils';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
-
-const TYPE_FILTERS: { value: DiscussionType | 'all'; labelKey: string }[] = [
-  { value: 'all', labelKey: 'discussions.filter.all' },
-  { value: 'question', labelKey: 'discussions.filter.questions' },
-  { value: 'discussion', labelKey: 'discussions.filter.discussions' },
-  { value: 'poll', labelKey: 'discussions.filter.polls' },
-];
-
-const SORT_OPTIONS: { value: DiscussionSortOption; labelKey: string }[] = [
-  { value: 'newest', labelKey: 'discussions.sort.newest' },
-  { value: 'active', labelKey: 'discussions.sort.active' },
-  { value: 'popular', labelKey: 'discussions.sort.popular' },
-  { value: 'unanswered', labelKey: 'discussions.sort.unanswered' },
-];
 
 export default function DiscussionsPage() {
   const { t } = useTranslation();
@@ -62,6 +50,8 @@ export default function DiscussionsPage() {
   const [sort, setSort] = useState<DiscussionSortOption>(
     (searchParams.get('sort') as DiscussionSortOption) || 'newest'
   );
+  const [showFilters, setShowFilters] = useState(false);
+  const [showChannels, setShowChannels] = useState(false);
   const [typeFilter, setTypeFilter] = useState<DiscussionType | 'all'>(
     (searchParams.get('type') as DiscussionType) || 'all'
   );
@@ -200,16 +190,35 @@ export default function DiscussionsPage() {
     </>
   );
 
+  const mobileSidebar = (
+    <MobileHorizontalSidebar
+      tags={popularTags}
+      selectedTags={tagFilter ? [tagFilter] : []}
+      onTagClick={handleTagClick}
+    />
+  );
+
   return (
     <CommunityLayout
       activeSection="discussions"
       leftPanel={leftPanel}
       sidebarBlocks={sidebarBlocks}
+      mobileSidebar={mobileSidebar}
     >
       <div className="space-y-5">
-        {/* Toolbar */}
+        {/* Toolbar: channels drawer button + search + filter button + create */}
         <div className="space-y-3">
           <div className="flex items-center gap-3">
+            {/* Channels drawer trigger (hidden on lg where left panel is visible) */}
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle lg:hidden"
+              onClick={() => setShowChannels(true)}
+            >
+              <Menu className="h-4 w-4" />
+            </Button>
+
             {/* Search */}
             <form onSubmit={handleSearch} className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
@@ -221,6 +230,16 @@ export default function DiscussionsPage() {
                 className="pl-10 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-surface-subtle"
               />
             </form>
+
+            {/* Filter button */}
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle"
+              onClick={() => setShowFilters(true)}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </Button>
 
             {/* New discussion */}
             {user && (
@@ -235,48 +254,27 @@ export default function DiscussionsPage() {
             )}
           </div>
 
-          {/* Type + Sort filters */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Type filter */}
-            <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-8 overflow-hidden">
-              {TYPE_FILTERS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={cn(
-                    'h-8 px-2.5 text-xs font-medium transition-colors hover:bg-surface-hover',
-                    typeFilter === opt.value && 'bg-surface-hover text-primary'
-                  )}
-                  onClick={() => handleTypeChange(opt.value)}
-                >
-                  {t(opt.labelKey)}
-                </button>
-              ))}
-            </div>
-
-            <div className="h-4 w-px bg-border hidden sm:block" />
-
-            {/* Sort */}
-            <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-8 overflow-hidden">
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={cn(
-                    'h-8 px-2.5 text-xs font-medium transition-colors hover:bg-surface-hover',
-                    sort === opt.value && 'bg-surface-hover text-primary'
-                  )}
-                  onClick={() => handleSortChange(opt.value)}
-                >
-                  {t(opt.labelKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Active filters */}
-          {(tagFilter || categorySlug) && (
+          {(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest') && (
             <div className="flex items-center gap-2 flex-wrap">
+              {typeFilter !== 'all' && (
+                <Badge
+                  variant="secondary"
+                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  onClick={() => handleTypeChange('all')}
+                >
+                  {t(`discussions.filter.${typeFilter === 'question' ? 'questions' : typeFilter === 'poll' ? 'polls' : 'discussions'}`)} &times;
+                </Badge>
+              )}
+              {sort !== 'newest' && (
+                <Badge
+                  variant="secondary"
+                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  onClick={() => handleSortChange('newest')}
+                >
+                  {t(`discussions.sort.${sort}`)} &times;
+                </Badge>
+              )}
               {categorySlug && (
                 <Badge
                   variant="secondary"
@@ -306,6 +304,32 @@ export default function DiscussionsPage() {
             </div>
           )}
         </div>
+
+        {/* Filters drawer */}
+        <DiscussionsFiltersDrawer
+          open={showFilters}
+          onOpenChange={setShowFilters}
+          sort={sort}
+          typeFilter={typeFilter}
+          selectedTag={tagFilter}
+          allTags={popularTags}
+          onApply={({ sort: newSort, type: newType, tag }) => {
+            handleSortChange(newSort);
+            handleTypeChange(newType);
+            if (tag !== tagFilter) {
+              handleTagClick(tag || '');
+            }
+          }}
+          onClear={handleClearFilters}
+        />
+
+        {/* Channels drawer (mobile/tablet) */}
+        <DiscussionChannelsDrawer
+          open={showChannels}
+          onOpenChange={setShowChannels}
+          activeCategorySlug={categorySlug}
+          onCategorySelect={handleCategorySelect}
+        />
 
         {/* Discussions feed */}
         {isLoading ? (

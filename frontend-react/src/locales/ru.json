@@ -75,7 +75,10 @@
     "viewAll": "Смотреть все",
     "notFound": "Не найдено",
     "send": "Отправить",
-    "signIn": "Войти"
+    "signIn": "Войти",
+    "filters": "Фильтры",
+    "sortBy": "Сортировка",
+    "clearAll": "Очистить все"
   },
   "time": {
     "justNow": "только что",
@@ -5369,8 +5372,50 @@
     "emptyDescription": "Начните новую тему, чтобы запустить обсуждение!",
     "error": "Не удалось загрузить дискуссии. Попробуйте ещё раз.",
     "clearFilters": "Сбросить фильтры",
+    "filters": {
+      "type": "Тип"
+    },
     "channels": {
+      "title": "Каналы",
       "all": "Все дискуссии"
+    },
+    "categoryGroups": {
+      "General": "Общее",
+      "Development": "Разработка",
+      "Career": "Карьера",
+      "Projects": "Проекты",
+      "Support": "Поддержка",
+      "Learning": "Обучение"
+    },
+    "categories": {
+      "free-talk": "Свободное общение",
+      "introductions": "Знакомства",
+      "off-topic": "Оффтоп",
+      "news-trends": "Новости и тренды",
+      "frontend": "Фронтенд",
+      "backend": "Бэкенд",
+      "devops": "DevOps",
+      "mobile": "Мобильная разработка",
+      "databases": "Базы данных",
+      "ai-ml": "AI / ML",
+      "security": "Безопасность",
+      "game-dev": "Геймдев",
+      "open-source": "Open Source",
+      "job-search": "Поиск работы",
+      "interviews": "Собеседования",
+      "freelance": "Фриланс",
+      "remote-work": "Удалённая работа",
+      "mentorship": "Менторство",
+      "showcase": "Витрина проектов",
+      "code-review": "Ревью кода",
+      "looking-for-team": "Поиск команды",
+      "hackathons": "Хакатоны",
+      "beginner-questions": "Вопросы новичков",
+      "bug-reports": "Баг-репорты",
+      "suggestions": "Предложения",
+      "tutorials": "Туториалы",
+      "books-resources": "Книги и ресурсы",
+      "certifications": "Сертификации"
     },
     "sidebar": {
       "unanswered": "Вопросы без ответа",

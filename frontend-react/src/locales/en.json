@@ -69,7 +69,10 @@
     "viewAll": "View all",
     "notFound": "Not found",
     "send": "Send",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "filters": "Filters",
+    "sortBy": "Sort by",
+    "clearAll": "Clear all"
   },
   "time": {
     "justNow": "just now",
@@ -5388,8 +5391,50 @@
     "emptyDescription": "Start a new topic to get the conversation going!",
     "error": "Failed to load discussions. Please try again.",
     "clearFilters": "Clear filters",
+    "filters": {
+      "type": "Type"
+    },
     "channels": {
+      "title": "Channels",
       "all": "All Discussions"
+    },
+    "categoryGroups": {
+      "General": "General",
+      "Development": "Development",
+      "Career": "Career",
+      "Projects": "Projects",
+      "Support": "Support",
+      "Learning": "Learning"
+    },
+    "categories": {
+      "free-talk": "Free talk",
+      "introductions": "Introductions",
+      "off-topic": "Off-topic",
+      "news-trends": "News & Trends",
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "devops": "DevOps",
+      "mobile": "Mobile",
+      "databases": "Databases",
+      "ai-ml": "AI / ML",
+      "security": "Security",
+      "game-dev": "Game Dev",
+      "open-source": "Open Source",
+      "job-search": "Job search",
+      "interviews": "Interviews",
+      "freelance": "Freelance",
+      "remote-work": "Remote work",
+      "mentorship": "Mentorship",
+      "showcase": "Showcase",
+      "code-review": "Code review",
+      "looking-for-team": "Looking for team",
+      "hackathons": "Hackathons",
+      "beginner-questions": "Beginner questions",
+      "bug-reports": "Bug reports",
+      "suggestions": "Suggestions",
+      "tutorials": "Tutorials",
+      "books-resources": "Books & Resources",
+      "certifications": "Certifications"
     },
     "sidebar": {
       "unanswered": "Unanswered Questions",

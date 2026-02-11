@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,23 +22,18 @@ import {
 import { PostCard } from '@/components/community/PostCard';
 import { PostEditor } from '@/components/community/PostEditor';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
+import { MobileHorizontalSidebar } from '@/components/community/MobileHorizontalSidebar';
 import { SidebarPopularPosts } from '@/components/community/sidebar/SidebarPopularPosts';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
 import { SidebarCommunityStats } from '@/components/community/sidebar/SidebarCommunityStats';
+import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
-import { cn } from '@/lib/utils';
 import type { PostSortOption } from '@/types/post';
 
 const PAGE_SIZE = 20;
-
-const SORT_OPTIONS: { value: PostSortOption; labelKey: string }[] = [
-  { value: 'newest', labelKey: 'posts.sort.newest' },
-  { value: 'popular', labelKey: 'posts.sort.popular' },
-  { value: 'discussed', labelKey: 'posts.sort.discussed' },
-];
 
 export default function PostsPage() {
   const { t } = useTranslation();
@@ -53,6 +48,7 @@ export default function PostsPage() {
   const [sort, setSort] = useState<PostSortOption>(
     (searchParams.get('sort') as PostSortOption) || 'newest'
   );
+  const [showFilters, setShowFilters] = useState(false);
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
 
@@ -145,13 +141,21 @@ export default function PostsPage() {
     </>
   );
 
+  const mobileSidebar = (
+    <MobileHorizontalSidebar
+      tags={popularTags}
+      selectedTags={tagFilter ? [tagFilter] : []}
+      onTagClick={handleTagClick}
+    />
+  );
+
   return (
-    <CommunityLayout activeSection="posts" sidebarBlocks={sidebarBlocks}>
+    <CommunityLayout activeSection="posts" sidebarBlocks={sidebarBlocks} mobileSidebar={mobileSidebar}>
       <div className="space-y-5">
         {/* Post editor */}
         {user && <PostEditor onPostCreated={handlePostCreated} />}
 
-        {/* Toolbar */}
+        {/* Toolbar: search + filter button */}
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             {/* Search */}
@@ -166,34 +170,38 @@ export default function PostsPage() {
               />
             </form>
 
-            {/* Sort buttons */}
-            <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-10 overflow-hidden shrink-0">
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={cn(
-                    'h-10 px-3 text-xs font-medium transition-colors hover:bg-surface-hover',
-                    sort === opt.value && 'bg-surface-hover text-primary'
-                  )}
-                  onClick={() => handleSortChange(opt.value)}
-                >
-                  {t(opt.labelKey)}
-                </button>
-              ))}
-            </div>
+            {/* Filter button */}
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle"
+              onClick={() => setShowFilters(true)}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </Button>
           </div>
 
           {/* Active filters */}
-          {tagFilter && (
+          {(tagFilter || sort !== 'newest') && (
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge
-                variant="secondary"
-                className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
-                onClick={() => handleTagClick(tagFilter)}
-              >
-                #{tagFilter} &times;
-              </Badge>
+              {sort !== 'newest' && (
+                <Badge
+                  variant="secondary"
+                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  onClick={() => handleSortChange('newest')}
+                >
+                  {t(`posts.sort.${sort}`)} &times;
+                </Badge>
+              )}
+              {tagFilter && (
+                <Badge
+                  variant="secondary"
+                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  onClick={() => handleTagClick(tagFilter)}
+                >
+                  #{tagFilter} &times;
+                </Badge>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -205,6 +213,22 @@ export default function PostsPage() {
             </div>
           )}
         </div>
+
+        {/* Filters drawer */}
+        <PostsFiltersDrawer
+          open={showFilters}
+          onOpenChange={setShowFilters}
+          sort={sort}
+          selectedTag={tagFilter}
+          allTags={popularTags}
+          onApply={({ sort: newSort, tag }) => {
+            handleSortChange(newSort);
+            if (tag !== tagFilter) {
+              handleTagClick(tag || '');
+            }
+          }}
+          onClear={handleClearFilters}
+        />
 
         {/* Posts feed */}
         {isLoading ? (

@@ -13,7 +13,6 @@ import {
   ArrowUp,
   ArrowDown,
   Loader2,
-  MessageSquare,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
@@ -735,36 +734,6 @@ export default function HomePage() {
         </section>
         )}
         */}
-
-        {/* Mobile section tabs */}
-        <div className="lg:hidden">
-          <div className="flex items-center gap-1 p-1 rounded-[var(--radius-md)] bg-surface-subtle border border-border/60">
-            {[
-              { id: 'articles' as const, icon: Rows, path: '/community/articles', labelKey: 'home.sections.articles' },
-              { id: 'posts' as const, icon: LayoutGrid, path: '/community/posts', labelKey: 'home.sections.posts' },
-              { id: 'discussions' as const, icon: MessageSquare, path: '/community/discussions', labelKey: 'home.sections.discussions' },
-            ].map((tab) => {
-              const Icon = tab.icon
-              const isActive = tab.id === 'articles'
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={cn(
-                    'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-[var(--radius-sm)] text-xs font-medium transition-colors',
-                    isActive
-                      ? 'bg-background text-foreground shadow-sm border border-border/60'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                  onClick={() => navigate(tab.path)}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{t(tab.labelKey)}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
 
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
           <div className="space-y-6 order-2 lg:order-1 min-w-0">

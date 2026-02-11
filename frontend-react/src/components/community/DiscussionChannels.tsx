@@ -90,7 +90,9 @@ export function DiscussionChannels({
                 <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
               )}
               <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground group-hover:text-foreground">
-                {group.group_name}
+                {t(`discussions.categoryGroups.${group.group_name}`) !== `discussions.categoryGroups.${group.group_name}`
+                  ? t(`discussions.categoryGroups.${group.group_name}`)
+                  : group.group_name}
               </span>
             </button>
 
@@ -119,7 +121,9 @@ export function DiscussionChannels({
                             : 'text-muted-foreground group-hover:text-foreground'
                         )}
                       >
-                        {cat.name}
+                        {t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
+                          ? t(`discussions.categories.${cat.slug}`)
+                          : cat.name}
                       </span>
                     </button>
                   );

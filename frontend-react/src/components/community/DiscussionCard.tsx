@@ -1,12 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import {
   MessageSquare,
-  HelpCircle,
-  BarChart3,
   CheckCircle2,
   Lock,
   Eye,
-  Clock,
   Pin,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,12 +17,6 @@ import type { Discussion } from '@/types/discussion';
 interface DiscussionCardProps {
   discussion: Discussion;
 }
-
-const typeIcons = {
-  discussion: MessageSquare,
-  question: HelpCircle,
-  poll: BarChart3,
-} as const;
 
 const statusConfig = {
   open: { color: 'bg-primary/10 text-primary', label: 'discussion.statusOpen' },
@@ -48,9 +39,11 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const TypeIcon = typeIcons[discussion.type] || MessageSquare;
   const status = statusConfig[discussion.status] || statusConfig.open;
-  const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
+  // Use site nickname (tag > nickname) — not the Google OAuth display name
+  const authorName =
+    discussion.author.tag || discussion.author.nickname || 'User';
+  const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   const contentPreview =
     discussion.content.length > 150
@@ -64,26 +57,37 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
     >
       <CardContent className="p-4">
         <div className="flex gap-3">
-          {/* Type icon */}
-          <div className="flex flex-col items-center gap-1 pt-0.5">
-            <div
-              className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-lg',
-                discussion.type === 'question' && 'bg-primary/10 text-primary',
-                discussion.type === 'poll' && 'bg-primary/5 text-primary/80',
-                discussion.type === 'discussion' && 'bg-primary/10 text-primary'
-              )}
-            >
-              <TypeIcon className="h-4.5 w-4.5" />
-            </div>
+          {/* Author avatar */}
+          <div className="flex flex-col items-center gap-1 pt-0.5 shrink-0">
+            <Avatar className="h-9 w-9">
+              <AvatarImage
+                src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
+                alt={authorName}
+              />
+              <AvatarFallback className="text-xs bg-surface-hover">
+                {authorInitial}
+              </AvatarFallback>
+            </Avatar>
           </div>
 
           {/* Content */}
           <div className="min-w-0 flex-1">
+            {/* Author + time */}
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-medium text-foreground truncate">
+                {authorName}
+              </span>
+              <span className="text-[11px] text-muted-foreground shrink-0">
+                {timeAgo(discussion.created_at, t)}
+              </span>
+            </div>
+
             {/* Title + status */}
             <div className="mb-1 flex items-start gap-2">
               <h3 className="flex-1 text-sm font-semibold leading-snug group-hover:underline">
-                {discussion.is_pinned && <Pin className="mr-1 inline h-3.5 w-3.5 text-primary" />}
+                {discussion.is_pinned && (
+                  <Pin className="mr-1 inline h-3.5 w-3.5 text-primary" />
+                )}
                 {discussion.title}
               </h3>
               <Badge
@@ -105,16 +109,32 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
               {contentPreview}
             </p>
 
-            {/* Tags */}
+            {/* Tags — matching ArticleCard style but scaled down */}
             {discussion.tags.length > 0 && (
-              <div className="mb-2 flex flex-wrap gap-1">
+              <div className="mb-2 flex items-start gap-1.5 flex-wrap">
                 {discussion.tags.slice(0, 4).map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-[10px]">
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="rounded-[var(--radius-xs)] text-[10px] px-2 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 hover:bg-primary/20 hover:ring-1 hover:ring-primary/30"
+                    style={{
+                      wordBreak: 'break-word',
+                      overflowWrap: 'anywhere',
+                      maxWidth: '100%',
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/community/discussions?tag=${encodeURIComponent(tag)}`);
+                    }}
+                  >
                     #{tag}
                   </Badge>
                 ))}
                 {discussion.tags.length > 4 && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge
+                    variant="secondary"
+                    className="rounded-[var(--radius-xs)] text-[10px] px-2 py-0.5 font-semibold bg-surface-hover text-muted-foreground"
+                  >
                     +{discussion.tags.length - 4}
                   </Badge>
                 )}
@@ -123,18 +143,6 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
 
             {/* Meta row */}
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <Avatar className="h-4 w-4">
-                  <AvatarImage
-                    src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
-                    alt={discussion.author.nickname}
-                  />
-                  <AvatarFallback className="text-[8px]">{authorInitial}</AvatarFallback>
-                </Avatar>
-                <span className="truncate">
-                  {discussion.author.nickname || discussion.author.tag || 'User'}
-                </span>
-              </div>
               <span className="flex items-center gap-0.5">
                 <MessageSquare className="h-3 w-3" />
                 {discussion.replies_count}
@@ -143,12 +151,6 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
                 <Eye className="h-3 w-3" />
                 {discussion.views}
               </span>
-              {discussion.last_reply_at && (
-                <span className="flex items-center gap-0.5">
-                  <Clock className="h-3 w-3" />
-                  {timeAgo(discussion.last_reply_at, t)}
-                </span>
-              )}
             </div>
           </div>
         </div>
