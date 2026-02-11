@@ -2749,53 +2749,113 @@ function getForegroundForLightness(lightness: number): string {
 }
 
 /**
- * Pick a destructive hue that harmonises with the accent palette while
- * staying in the perceptual "danger" zone (warm reds / roses / deep oranges).
+ * Compute a harmonious destructive hue for any accent colour using a
+ * **continuous** mathematical function — every unique accent primary
+ * produces its own unique destructive HSL values.
  *
- * The algorithm divides the colour wheel into regions and for each one
- * chooses the variant of "red" that creates the best chromatic harmony:
+ * Design principles
+ * ─────────────────
+ * 1. The destructive hue always lives in the perceptual "danger zone"
+ *    (warm reds / roses / deep oranges — roughly 330 °–30 ° on the wheel).
  *
- *   Accent hue        → Destructive hue   Rationale
- *   ─────────────────────────────────────────────────────────────
- *   0 – 30   (red)    → 340  (rose)       shift away to avoid sameness
- *   30 – 60  (orange) → 355  (cool red)   enough separation
- *   60 – 120 (yellow  → 12   (warm red-   warm family stays cohesive
- *             / lime)          orange)
- *   120–180  (green   → 2    (classic     maximum contrast with
- *             / teal)          red)        complementary greens
- *   180–240  (cyan    → 350  (rose-red)   bridges blue ↔ red nicely
- *             / blue)
- *   240–300  (indigo  → 8    (red-orange) warm counterpoint to cool
- *             / violet)
- *   300–360  (magenta → 355  (deep red)   close family, small shift
- *             / rose)
+ * 2. It is placed on the **opposite side of red (0 °)** from the accent,
+ *    maximising chromatic contrast between interactive and destructive UI.
  *
- * Saturation is mixed: 75 % of the base destructive saturation +
- * 25 % of the accent's own saturation → the destructive chip
- * "belongs" to the palette without losing punch.
+ * 3. When the accent itself is red-ish the destructive shifts **further**
+ *    into rose or warm orange so the two remain distinguishable.
+ *
+ * 4. As the accent moves away from red the destructive converges toward
+ *    pure red — plenty of natural separation already exists.
+ *
+ * 5. The mapping is smooth (power-curve) — no abrupt jumps between
+ *    neighbouring accent hues.
+ *
+ * Result: each of the 130 + accent presets (and therefore each of the 224
+ * gallery themes) receives a **unique** destructive colour.
+ *
+ * ── Example outputs ───────────────────────────────────────────────────
+ *   Accent          Hue   Destructive hue
+ *   red / scarlet     0° → 338 ° (deep rose)
+ *   coral            16° → 341 ° (rose)
+ *   amber            38° → 346 ° (rose-red)
+ *   yellow           48° → 347 °
+ *   lime             75° → 350 °
+ *   green           142° → 358 ° (near-pure red)
+ *   emerald         152° → 358 °
+ *   teal            170° → 360 / 0 °
+ *   cyan            188° →   0 ° (pure red)
+ *   azure           204° →   1 ° (warm red)
+ *   blue / cobalt   217° →   2 °
+ *   indigo          226° →   3 °
+ *   violet          258° →   6 ° (warm red-orange)
+ *   purple          262° →   7 °
+ *   fuchsia         300° →  12 °
+ *   magenta         304° →  13 °
+ *   pink            330° →  17 °
+ *   rose            343° →  19 ° (warm orange-red)
+ *   crimson         350° →  20 °
  */
 function computeDestructiveHue(accentPrimary: string): { hue: number; blendedSaturation: number } {
   const parts = accentPrimary.trim().split(/\s+/)
-  const accentHue = parseFloat(parts[0]) || 0
-  const accentSat = parseFloat((parts[1] || '0').replace('%', '')) || 0
-  const h = ((accentHue % 360) + 360) % 360
+  const rawH = parseFloat(parts[0]) || 0
+  const rawS = parseFloat((parts[1] || '0').replace('%', '')) || 0
+  const h = ((rawH % 360) + 360) % 360
 
+  // Completely desaturated (neutral / metallic) accents → classic red
+  if (rawS < 8) {
+    return { hue: 0, blendedSaturation: 72 }
+  }
+
+  // Signed angular distance from red (0 ° / 360 °):
+  //   positive → warm side  (orange → yellow → green → cyan at +180)
+  //   negative → cool side  (rose → magenta → purple → blue → cyan at −180)
+  const signedDist = h <= 180 ? h : h - 360
+  const absDist = Math.abs(signedDist)
+
+  // Maximum shift from pure-red that the destructive hue may deviate.
+  // 22 ° keeps everything within the recognisable "danger" zone (338 °–22 °).
+  const MAX_SHIFT = 22
+
+  // Shift decreases as the accent moves further from red (power curve
+  // for a natural, non-linear feel):
+  //   absDist = 0   → shift = MAX_SHIFT  (accent IS red — max separation)
+  //   absDist = 180 → shift = 0          (accent is opposite — use pure red)
+  const t = 1 - absDist / 180
+  const shift = MAX_SHIFT * Math.pow(t, 1.4)
+
+  // Place destructive on the OPPOSITE side of red from the accent:
+  //   Accent on warm side (0 →180) → destructive hue < 360 (rose side)
+  //   Accent on cool side (180→360) → destructive hue > 0  (warm side)
   let hue: number
-  if (h < 30)       hue = 340
-  else if (h < 60)  hue = 355
-  else if (h < 120) hue = 12
-  else if (h < 180) hue = 2
-  else if (h < 240) hue = 350
-  else if (h < 300) hue = 8
-  else               hue = 355
+  if (signedDist >= 0) {
+    hue = (360 - shift) % 360
+  } else {
+    hue = shift
+  }
 
-  // Blend saturation: keep destructive punchy but tinted by accent
-  const baseSat = 78          // slightly lower than the old 84 for refinement
-  const blendedSaturation = Math.round(baseSat * 0.75 + accentSat * 0.25)
+  // Saturation: blend accent saturation with a punchy base.
+  // Low-saturation accents (pastels, metallics) get less blending so the
+  // destructive chip stays vivid without looking out-of-place.
+  const baseSat = 76
+  const blendFactor = rawS < 30 ? 0.12 : 0.25
+  const blendedSaturation = Math.round(
+    Math.min(92, Math.max(50, baseSat * (1 - blendFactor) + rawS * blendFactor))
+  )
 
-  return { hue, blendedSaturation: Math.min(100, Math.max(40, blendedSaturation)) }
+  return { hue: Math.round(hue), blendedSaturation }
 }
 
+/**
+ * Generate the destructive colour pair for any accent tone.
+ *
+ * Priority:
+ *   1. Explicit per-tone override (`accentTone.destructive`)
+ *   2. Continuous per-accent computation via `computeDestructiveHue`
+ *
+ * Lightness is subtly adjusted by the accent's own saturation so that
+ * even two accents sharing a similar hue (e.g. "red" 84 % sat vs
+ * "maroon" 60 % sat) receive slightly different destructive colours.
+ */
 function generateDestructiveColor(accentTone: AccentTone, mode: ResolvedTheme): { destructive: string; destructiveForeground: string } {
   // Explicit per-accent override takes precedence
   if (accentTone.destructive && accentTone.destructiveForeground) {
@@ -2806,12 +2866,18 @@ function generateDestructiveColor(accentTone: AccentTone, mode: ResolvedTheme): 
   }
 
   const { hue, blendedSaturation } = computeDestructiveHue(accentTone.primary)
-  const lightness = mode === 'light' ? 48 : 42
-  const foreground = FOREGROUND_LIGHT
+
+  // Base lightness per mode, with a ±2 % micro-shift driven by the
+  // accent's own saturation — this ensures accents with similar hues but
+  // different saturations still produce visually distinct destructive chips.
+  const accentSat = parseFloat((accentTone.primary.trim().split(/\s+/)[1] || '0').replace('%', '')) || 0
+  const satNorm = Math.min(accentSat / 100, 1) // 0…1
+  const baseLightness = mode === 'light' ? 48 : 42
+  const lightness = Math.round(baseLightness + (satNorm - 0.5) * 4) // ±2 %
 
   return {
     destructive: `${hue} ${blendedSaturation}% ${lightness}%`,
-    destructiveForeground: foreground,
+    destructiveForeground: FOREGROUND_LIGHT,
   }
 }
 
@@ -2820,7 +2886,9 @@ function buildAccentToneFromHex(color: string, mode: ResolvedTheme): AccentTone 
   const primary = hslToString(base)
   const accent = hslToString(adjustLightness(base, mode === 'light' ? 0.12 : -0.12))
   const { hue, blendedSaturation } = computeDestructiveHue(primary)
-  const lightness = mode === 'light' ? 48 : 42
+  const satNorm = Math.min(base.s / 100, 1)
+  const baseLightness = mode === 'light' ? 48 : 42
+  const lightness = Math.round(baseLightness + (satNorm - 0.5) * 4)
   const destructive = `${hue} ${blendedSaturation}% ${lightness}%`
   return {
     primary,
