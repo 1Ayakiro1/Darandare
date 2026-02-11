@@ -32,11 +32,12 @@ function transformDiscussion(raw: unknown): Discussion {
       ? {
           id: String(authorRaw.id),
           nickname: String(authorRaw.nickname || ''),
+          username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
     title: String(r.title || ''),
     content: String(r.content || ''),
     tags: (r.tags as string[]) || [],
@@ -70,11 +71,12 @@ function transformReply(raw: unknown): DiscussionReply {
       ? {
           id: String(authorRaw.id),
           nickname: String(authorRaw.nickname || ''),
+          username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
     content: String(r.content || ''),
     parent_id: (r.parent_id as string) || null,
     is_accepted: Boolean(r.is_accepted),
@@ -147,7 +149,7 @@ export async function getDiscussion(discussionId: string): Promise<Discussion> {
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -284,7 +286,7 @@ export async function createDiscussion(input: CreateDiscussionInput): Promise<Di
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -357,7 +359,7 @@ export async function updateDiscussion(
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -409,7 +411,7 @@ export async function getDiscussionReplies(discussionId: string): Promise<Discus
         `
         *,
         author:profiles!discussion_replies_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -472,7 +474,7 @@ export async function createReply(
         `
         *,
         author:profiles!discussion_replies_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )

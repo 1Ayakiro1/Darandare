@@ -22,6 +22,7 @@ export interface DiscussionCategoryGroup {
 export interface DiscussionAuthor {
   id: string;
   nickname: string;
+  username: string;
   tag: string | null;
   avatar_url: string | null;
   role: string;

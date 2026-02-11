@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { motion, AnimatePresence } from 'motion/react'
 import {
   Search,
   SlidersHorizontal,
@@ -10,6 +11,7 @@ import {
   FolderOpen,
   Plus,
   ChevronRight,
+  ChevronUp,
   ArrowUp,
   ArrowDown,
   Loader2,
@@ -133,7 +135,9 @@ export default function HomePage() {
   const [isMobileView, setIsMobileView] = useState(
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
-  // Убрали isViewModeExpanded - теперь переключаем форматы по клику
+  // < lg means bottom bar is visible — force grid view and show sidebar toggle
+  const hasBottomBar = useMediaQuery('(max-width: 1023px)')
+  const [isMobileSidebarVisible, setIsMobileSidebarVisible] = useState(true)
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<ArticleDifficulty | 'all'>('all')
   const [sortOption, setSortOption] = useState<ArticleSortOption>('newest')
@@ -580,6 +584,9 @@ export default function HomePage() {
   }
 
 
+  // On mobile (bottom bar visible), force grid view; otherwise use user's preference
+  const effectiveViewMode = hasBottomBar ? 'square' : viewMode
+
   // Функция для циклического переключения форматов отображения
   const handleToggleViewMode = () => {
     const currentIndex = viewModeOptions.findIndex((option) => option.id === viewMode)
@@ -833,22 +840,34 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-10 overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={handleToggleViewMode}
-                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
-                      aria-label={t('home.viewModes.selectViewMode')}
-                      title={(() => {
-                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                        return currentOption?.label || t('home.viewModes.selectViewMode')
-                      })()}
-                    >
-                      {(() => {
-                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                        const Icon = currentOption?.icon
-                        return Icon ? <Icon className="h-4 w-4" /> : null
-                      })()}
-                    </button>
+                    {/* Desktop: view mode toggle; Mobile (bottom bar visible): sidebar toggle */}
+                    {hasBottomBar ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileSidebarVisible((prev) => !prev)}
+                        className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
+                        aria-label={isMobileSidebarVisible ? t('common.hide') : t('common.show')}
+                      >
+                        <ChevronUp className={cn('h-4 w-4 transition-transform duration-200', !isMobileSidebarVisible && 'rotate-180')} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleToggleViewMode}
+                        className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
+                        aria-label={t('home.viewModes.selectViewMode')}
+                        title={(() => {
+                          const currentOption = viewModeOptions.find((option) => option.id === viewMode)
+                          return currentOption?.label || t('home.viewModes.selectViewMode')
+                        })()}
+                      >
+                        {(() => {
+                          const currentOption = viewModeOptions.find((option) => option.id === viewMode)
+                          const Icon = currentOption?.icon
+                          return Icon ? <Icon className="h-4 w-4" /> : null
+                        })()}
+                      </button>
+                    )}
                     <div className="h-4 w-px bg-border" />
                     <button
                       type="button"
@@ -939,12 +958,12 @@ export default function HomePage() {
 
             <div data-main-feed>
             {isLoading ? (
-              <div className={viewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
+              <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                 {Array.from({ length: pageSize }).map((_, i) => {
-                  if (viewMode === 'line') {
+                  if (effectiveViewMode === 'line') {
                     return <ArticleCardLineSkeleton key={i} />
                   }
-                  if (viewMode === 'square') {
+                  if (effectiveViewMode === 'square') {
                     return <ArticleCardSquareSkeleton key={i} />
                   }
                   return <ArticleCardSkeleton key={i} />
@@ -982,9 +1001,9 @@ export default function HomePage() {
               </Card>
             ) : (
               <>
-                <div className={viewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
+                <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                   {articles.map((article) => {
-                    if (viewMode === 'line') {
+                    if (effectiveViewMode === 'line') {
                       return (
                         <ArticleCardLine
                           key={article.id}
@@ -994,7 +1013,7 @@ export default function HomePage() {
                         />
                       )
                     }
-                    if (viewMode === 'square') {
+                    if (effectiveViewMode === 'square') {
                       return (
                         <ArticleCardSquare
                           key={article.id}
@@ -1089,6 +1108,15 @@ export default function HomePage() {
           <aside className="order-1 lg:order-2 min-w-0 max-w-full">
             {/* Мобильная версия: горизонтальная прокрутка с подсказками по краям */}
             <div className="lg:hidden overflow-hidden">
+              <AnimatePresence initial={false}>
+                {isMobileSidebarVisible && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                    className="overflow-hidden"
+                  >
               <div className="relative">
                 <div
                   ref={sidebarScrollRef}
@@ -1422,6 +1450,9 @@ export default function HomePage() {
                   aria-hidden
                 />
               </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Десктоп версия — shared sidebar components */}

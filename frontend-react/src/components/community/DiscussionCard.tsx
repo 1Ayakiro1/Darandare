@@ -40,9 +40,9 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
   const navigate = useNavigate();
 
   const status = statusConfig[discussion.status] || statusConfig.open;
-  // Use site nickname (tag > nickname) — not the Google OAuth display name
+  // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
   const authorName =
-    discussion.author.tag || discussion.author.nickname || 'User';
+    discussion.author.username || discussion.author.nickname || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   const contentPreview =

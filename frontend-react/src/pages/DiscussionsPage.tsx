@@ -348,15 +348,15 @@ export default function DiscussionsPage() {
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
 
-            {/* New discussion */}
+            {/* New discussion — hidden when bottom bar is visible (< lg) */}
             {user && (
               <Button
                 size="sm"
-                className="h-10 gap-1.5 shrink-0"
+                className="h-10 gap-1.5 shrink-0 hidden lg:inline-flex"
                 onClick={() => navigate('/community/discussions/create')}
               >
                 <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('discussions.create')}</span>
+                <span>{t('discussions.create')}</span>
               </Button>
             )}
           </div>

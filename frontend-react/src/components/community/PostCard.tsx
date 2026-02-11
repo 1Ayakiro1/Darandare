@@ -75,8 +75,8 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
     }
   };
 
-  // Site nickname: prefer tag (site-chosen name), fallback to nickname (may be from Google)
-  const authorName = localPost.author.tag || localPost.author.nickname || 'User';
+  // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
+  const authorName = localPost.author.username || localPost.author.nickname || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   return (

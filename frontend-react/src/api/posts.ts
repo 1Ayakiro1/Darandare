@@ -29,11 +29,12 @@ function transformPost(raw: unknown): Post {
       ? {
           id: String(authorRaw.id),
           nickname: String(authorRaw.nickname || ''),
+          username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
     content: String(r.content || ''),
     title: (r.title as string) || null,
     image_url: (r.image_url as string) || null,
@@ -62,11 +63,12 @@ function transformPostComment(raw: unknown): PostComment {
       ? {
           id: String(authorRaw.id),
           nickname: String(authorRaw.nickname || ''),
+          username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
     content: String(r.content || ''),
     parent_id: (r.parent_id as string) || null,
     likes_count: Number(r.likes_count) || 0,
@@ -134,7 +136,7 @@ export async function getPost(postId: string): Promise<Post> {
         `
         *,
         author:profiles!posts_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -190,7 +192,7 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
         `
         *,
         author:profiles!posts_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -226,7 +228,7 @@ export async function updatePost(postId: string, input: UpdatePostInput): Promis
         `
         *,
         author:profiles!posts_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -311,7 +313,7 @@ export async function getPostComments(postId: string): Promise<PostComment[]> {
         `
         *,
         author:profiles!post_comments_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )
@@ -375,7 +377,7 @@ export async function createPostComment(
         `
         *,
         author:profiles!post_comments_author_id_fkey (
-          id, nickname, tag, avatar_url, role
+          id, nickname, username, tag, avatar_url, role
         )
       `
       )

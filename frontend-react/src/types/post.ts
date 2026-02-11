@@ -3,6 +3,7 @@
 export interface PostAuthor {
   id: string;
   nickname: string;
+  username: string;
   tag: string | null;
   avatar_url: string | null;
   role: string;

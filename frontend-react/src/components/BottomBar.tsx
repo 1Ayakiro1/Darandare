@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Home, Search, PenSquare, Bell, User, Bookmark, MessageSquare, Users, Calendar, Trophy, Award, Settings as SettingsIcon } from 'lucide-react'
+import { Home, Search, PenSquare, Bell, User, Bookmark, MessageSquare, Users, Calendar, Trophy, Award, Settings as SettingsIcon, FileText, Rows, MessageSquareText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useBottomBarStore, type TabId } from '@/stores/bottomBarStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useHaptic } from '@/hooks/useHaptic'
-import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
 import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 
@@ -30,9 +30,11 @@ export function BottomBar() {
   const { t } = useTranslation()
   const { trigger: haptic } = useHaptic()
   const [isCreatePressed, setIsCreatePressed] = useState(false)
+  const [showCreateMenu, setShowCreateMenu] = useState(false)
   const [previousActiveId, setPreviousActiveId] = useState<TabId | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const navRef = useRef<HTMLElement>(null)
+  const createMenuRef = useRef<HTMLDivElement>(null)
 
   // Unread notifications count for bottom bar badge
   const { data: unreadCount = 0 } = useQuery({
@@ -239,8 +241,27 @@ export function BottomBar() {
     }
     setIsCreatePressed(true)
     setTimeout(() => setIsCreatePressed(false), 200)
-    navigate('/community/articles/create')
+    setShowCreateMenu((prev) => !prev)
   }
+
+  const handleCreateOption = (path: string) => {
+    setShowCreateMenu(false)
+    navigate(path)
+  }
+
+  // Close create menu when clicking outside
+  const handleClickOutsideCreateMenu = useCallback((e: MouseEvent) => {
+    if (createMenuRef.current && !createMenuRef.current.contains(e.target as Node)) {
+      setShowCreateMenu(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (showCreateMenu) {
+      document.addEventListener('mousedown', handleClickOutsideCreateMenu)
+      return () => document.removeEventListener('mousedown', handleClickOutsideCreateMenu)
+    }
+  }, [showCreateMenu, handleClickOutsideCreateMenu])
 
   // Определяем позицию для вставки FAB
   const fabIndex = fabPosition === 'center' ? Math.floor(navItems.length / 2) : navItems.length
@@ -347,8 +368,55 @@ export function BottomBar() {
   const rightItems = navItems.slice(fabIndex)
   const showFab = fabPosition !== 'hidden'
 
+  const createMenuItems = [
+    {
+      icon: FileText,
+      label: t('bottomBar.createArticle'),
+      path: '/community/articles/create',
+    },
+    {
+      icon: Rows,
+      label: t('bottomBar.createPost'),
+      path: '/community/posts/create',
+    },
+    {
+      icon: MessageSquareText,
+      label: t('bottomBar.createDiscussion'),
+      path: '/community/discussions/create',
+    },
+  ]
+
   const fabButton = showFab ? (
-    <div key="fab" className="group/fab flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+    <div key="fab" ref={createMenuRef} className="group/fab relative flex flex-1 min-w-0 justify-center items-center touch-capture-bar">
+      {/* Create menu popover */}
+      <AnimatePresence>
+        {showCreateMenu && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            className="absolute bottom-[calc(100%+0.5rem)] left-1/2 -translate-x-1/2 z-50"
+          >
+            <div className="flex flex-col gap-1.5 rounded-[var(--radius-lg)] border border-border/60 bg-background/95 backdrop-blur-md shadow-xl p-2 min-w-[180px]">
+              {createMenuItems.map((item) => (
+                <button
+                  key={item.path}
+                  onClick={() => {
+                    haptic()
+                    handleCreateOption(item.path)
+                  }}
+                  className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover active:scale-[0.98]"
+                >
+                  <item.icon className="h-4 w-4 text-muted-foreground" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <button
         onClick={() => {
           haptic()

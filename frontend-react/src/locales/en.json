@@ -11,7 +11,10 @@
     "events": "Events",
     "leaderboard": "Leaderboard",
     "achievements": "Achievements",
-    "settings": "Settings"
+    "settings": "Settings",
+    "createArticle": "Article",
+    "createPost": "Post",
+    "createDiscussion": "Discussion"
   },
   "common": {
     "on": "On",
@@ -23,6 +26,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "create": "Create",
+    "hide": "Hide",
+    "show": "Show",
     "search": "Search",
     "filter": "Filter",
     "close": "Close",
