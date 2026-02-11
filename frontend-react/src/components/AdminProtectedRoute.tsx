@@ -2,8 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import { getRoleByUuid } from '@/config/admins'
 
-const ADMIN_ROLES = ['admin', 'super_admin']
-const ADMIN_OVERRIDE_ROLES = ['owner', 'main_admin', 'admin', 'super_admin']
+const ADMIN_ROLES = ['owner', 'main_admin', 'admin', 'super_admin']
 
 /**
  * Wraps routes that require admin access.
@@ -20,12 +19,10 @@ export function AdminProtectedRoute({ children }: { children: React.ReactNode })
     return <Navigate to={`/auth?${search.toString()}`} replace state={{ from: location }} />
   }
 
-  // Check DB role
+  // Check DB role or UUID-based override from config/admins.ts
   const hasAdminRole = ADMIN_ROLES.includes(user.role)
-
-  // Check UUID-based override from config/admins.ts
   const overrideRole = getRoleByUuid(user.uuid)
-  const hasOverrideAdmin = overrideRole ? ADMIN_OVERRIDE_ROLES.includes(overrideRole) : false
+  const hasOverrideAdmin = overrideRole ? ADMIN_ROLES.includes(overrideRole) : false
 
   if (!hasAdminRole && !hasOverrideAdmin) {
     return <Navigate to="/" replace />

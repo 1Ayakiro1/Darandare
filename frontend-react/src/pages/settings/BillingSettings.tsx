@@ -8,7 +8,6 @@ import {
   Sparkles,
   XCircle,
   RotateCcw,
-  ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -28,7 +27,7 @@ export function BillingSettings() {
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
 
-  // Fetch subscription on mount (in case auth init missed it due to timing/VPN)
+  // Fetch subscription on mount — uses staleTime cache (5 min) to avoid unnecessary requests
   useEffect(() => {
     fetchSubscription()
   }, [fetchSubscription])
@@ -37,7 +36,7 @@ export function BillingSettings() {
     setProcessingAction('cancel')
     try {
       await cancelSubscription()
-      await fetchSubscription()
+      await fetchSubscription(undefined, true) // force refresh after action
       toast({
         title: t('settings.billing.cancelSuccess'),
         description: t('settings.billing.cancelSuccessDescription'),
@@ -57,7 +56,7 @@ export function BillingSettings() {
     setProcessingAction('reactivate')
     try {
       await reactivateSubscription()
-      await fetchSubscription()
+      await fetchSubscription(undefined, true) // force refresh after action
       toast({
         title: t('settings.billing.reactivateSuccess'),
         description: t('settings.billing.reactivateSuccessDescription'),
@@ -238,15 +237,6 @@ export function BillingSettings() {
                       )}
                     </Button>
                   )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={() => navigate('/pricing')}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    {t('settings.billing.renewEarly')}
-                  </Button>
                 </>
               ) : (
                 <Button

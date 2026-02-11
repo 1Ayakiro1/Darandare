@@ -43,19 +43,16 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 /* ================================================================== */
 type BillingPeriod = "month" | "quarter" | "year";
 
+// Fixed day periods (not calendar months) for predictable billing
+const PERIOD_DAYS: Record<BillingPeriod, number> = {
+  month: 30,
+  quarter: 90,
+  year: 365,
+};
+
 function calculatePeriodEnd(from: Date, period: BillingPeriod): Date {
   const end = new Date(from);
-  switch (period) {
-    case "month":
-      end.setMonth(end.getMonth() + 1);
-      break;
-    case "quarter":
-      end.setMonth(end.getMonth() + 3);
-      break;
-    case "year":
-      end.setFullYear(end.getFullYear() + 1);
-      break;
-  }
+  end.setDate(end.getDate() + PERIOD_DAYS[period]);
   return end;
 }
 

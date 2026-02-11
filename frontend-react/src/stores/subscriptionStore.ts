@@ -3,11 +3,16 @@ import type { Subscription, Payment } from '@/types/subscription'
 import { getSubscription } from '@/api/subscription'
 import { logger } from '@/lib/logger'
 
+/** How long cached subscription data is considered fresh (ms) */
+const STALE_TIME_MS = 5 * 60 * 1000 // 5 minutes
+
 interface SubscriptionState {
   subscription: Subscription | null
   payments: Payment[]
   loading: boolean
   error: string | null
+  /** Timestamp of last successful fetch */
+  lastFetchedAt: number | null
 
   /** Whether the user has an active Voyager subscription */
   isVoyager: () => boolean
@@ -15,8 +20,12 @@ interface SubscriptionState {
   /** Days remaining on the current subscription period */
   daysLeft: () => number
 
-  /** Fetch subscription data from server. Optionally verify a pending payment via YooKassa API. */
-  fetchSubscription: (verifyPaymentId?: string) => Promise<void>
+  /**
+   * Fetch subscription data from server.
+   * Skips fetch if data was loaded less than STALE_TIME_MS ago (unless force=true).
+   * Optionally verify a pending payment via YooKassa API.
+   */
+  fetchSubscription: (verifyPaymentId?: string, force?: boolean) => Promise<void>
 
   /** Update subscription locally (e.g. after payment) */
   setSubscription: (subscription: Subscription | null) => void
@@ -30,6 +39,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   payments: [],
   loading: false,
   error: null,
+  lastFetchedAt: null,
 
   isVoyager: () => {
     const sub = get().subscription
@@ -46,8 +56,17 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
   },
 
-  fetchSubscription: async (verifyPaymentId?: string) => {
+  fetchSubscription: async (verifyPaymentId?: string, force?: boolean) => {
     if (get().loading) return
+
+    // Skip refetch if data is still fresh (unless forced or verifying a payment)
+    const { lastFetchedAt } = get()
+    if (!force && !verifyPaymentId && lastFetchedAt) {
+      const age = Date.now() - lastFetchedAt
+      if (age < STALE_TIME_MS) {
+        return
+      }
+    }
 
     set({ loading: true, error: null })
     try {
@@ -56,6 +75,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
         subscription: data.subscription,
         payments: data.payments,
         loading: false,
+        lastFetchedAt: Date.now(),
       })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to fetch subscription'
@@ -69,6 +89,6 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   },
 
   clear: () => {
-    set({ subscription: null, payments: [], loading: false, error: null })
+    set({ subscription: null, payments: [], loading: false, error: null, lastFetchedAt: null })
   },
 }))

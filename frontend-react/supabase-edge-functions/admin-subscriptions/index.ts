@@ -52,7 +52,7 @@ function getAdminClient() {
 /* ================================================================== */
 /*  Admin authorization check                                          */
 /* ================================================================== */
-const ADMIN_ROLES = ["admin", "super_admin"];
+const ADMIN_ROLES = ["owner", "main_admin", "admin", "super_admin"];
 
 // Hardcoded admin UUIDs as fallback (mirrors frontend config/admins.ts)
 const ADMIN_UUIDS: Record<string, string> = {
