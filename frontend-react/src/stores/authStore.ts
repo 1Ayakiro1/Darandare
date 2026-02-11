@@ -3,6 +3,7 @@ import { cancelAllRequests, deleteTokenCookie, getTokenFromCookie } from '@/lib/
 import { getCurrentUser, signOut } from '@/api/auth'
 import type { User } from '@/types/user'
 import { useGamificationStore } from '@/stores/gamificationStore'
+import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { logger } from '@/lib/logger'
 
 interface AuthState {
@@ -81,6 +82,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (user) {
         logger.debug('🔐 Setting user:', user.nickname)
         get().setUser(user)
+        // Fetch subscription data in background (non-blocking)
+        useSubscriptionStore.getState().fetchSubscription().catch((err) => {
+          logger.warn('Failed to fetch subscription during auth init:', err)
+        })
       } else {
         logger.warn('🔐 No user returned from getCurrentUser - session invalid')
         // Сессия невалидна - очищаем состояние
@@ -124,6 +129,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     persistUser(null)
     set({ user: null, isAuthenticated: false })
     useGamificationStore.getState().hydrateFromUser(null)
+    useSubscriptionStore.getState().clear()
   },
 }))
 

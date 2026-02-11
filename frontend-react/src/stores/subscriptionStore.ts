@@ -1,0 +1,74 @@
+import { create } from 'zustand'
+import type { Subscription, Payment } from '@/types/subscription'
+import { getSubscription } from '@/api/subscription'
+import { logger } from '@/lib/logger'
+
+interface SubscriptionState {
+  subscription: Subscription | null
+  payments: Payment[]
+  loading: boolean
+  error: string | null
+
+  /** Whether the user has an active Voyager subscription */
+  isVoyager: () => boolean
+
+  /** Days remaining on the current subscription period */
+  daysLeft: () => number
+
+  /** Fetch subscription data from server */
+  fetchSubscription: () => Promise<void>
+
+  /** Update subscription locally (e.g. after payment) */
+  setSubscription: (subscription: Subscription | null) => void
+
+  /** Clear subscription state (e.g. on logout) */
+  clear: () => void
+}
+
+export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
+  subscription: null,
+  payments: [],
+  loading: false,
+  error: null,
+
+  isVoyager: () => {
+    const sub = get().subscription
+    if (!sub) return false
+    return sub.status === 'active' && new Date(sub.current_period_end) > new Date()
+  },
+
+  daysLeft: () => {
+    const sub = get().subscription
+    if (!sub || sub.status !== 'active') return 0
+    const end = new Date(sub.current_period_end)
+    const now = new Date()
+    const diff = end.getTime() - now.getTime()
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
+  },
+
+  fetchSubscription: async () => {
+    if (get().loading) return
+
+    set({ loading: true, error: null })
+    try {
+      const data = await getSubscription()
+      set({
+        subscription: data.subscription,
+        payments: data.payments,
+        loading: false,
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to fetch subscription'
+      logger.warn('Failed to fetch subscription:', message)
+      set({ loading: false, error: message })
+    }
+  },
+
+  setSubscription: (subscription) => {
+    set({ subscription })
+  },
+
+  clear: () => {
+    set({ subscription: null, payments: [], loading: false, error: null })
+  },
+}))

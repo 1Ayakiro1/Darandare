@@ -139,6 +139,20 @@ export function BottomBar() {
     }
   }, [])
 
+  // Close create menu when clicking outside (must be before early return to respect Rules of Hooks)
+  const handleClickOutsideCreateMenu = useCallback((e: MouseEvent) => {
+    if (createMenuRef.current && !createMenuRef.current.contains(e.target as Node)) {
+      setShowCreateMenu(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (showCreateMenu) {
+      document.addEventListener('mousedown', handleClickOutsideCreateMenu)
+      return () => document.removeEventListener('mousedown', handleClickOutsideCreateMenu)
+    }
+  }, [showCreateMenu, handleClickOutsideCreateMenu])
+
   if (!isVisible) return null
 
   // Полный маппинг вкладок для рендера (allTabsData уже объявлен выше)
@@ -248,20 +262,6 @@ export function BottomBar() {
     setShowCreateMenu(false)
     navigate(path)
   }
-
-  // Close create menu when clicking outside
-  const handleClickOutsideCreateMenu = useCallback((e: MouseEvent) => {
-    if (createMenuRef.current && !createMenuRef.current.contains(e.target as Node)) {
-      setShowCreateMenu(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (showCreateMenu) {
-      document.addEventListener('mousedown', handleClickOutsideCreateMenu)
-      return () => document.removeEventListener('mousedown', handleClickOutsideCreateMenu)
-    }
-  }, [showCreateMenu, handleClickOutsideCreateMenu])
 
   // Определяем позицию для вставки FAB
   const fabIndex = fabPosition === 'center' ? Math.floor(navItems.length / 2) : navItems.length

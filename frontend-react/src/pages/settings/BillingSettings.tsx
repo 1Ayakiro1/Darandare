@@ -1,207 +1,295 @@
-import { useMemo, useState } from 'react'
-import { Crown, CalendarClock, ShieldCheck, CreditCard, Loader2, Wallet, Download } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Crown,
+  CalendarClock,
+  Loader2,
+  Rocket,
+  Sparkles,
+  XCircle,
+  RotateCcw,
+  ExternalLink,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useSubscription } from '@/hooks/useSubscription'
+import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
+import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { cn } from '@/lib/utils'
-
-type Invoice = {
-  id: string
-  period: string
-  amount: string
-  status: 'Paid' | 'Refunded' | 'Pending'
-  downloadUrl: string
-}
 
 export function BillingSettings() {
   const { t } = useTranslation()
   const { toast } = useToast()
-  const [processingAction, setProcessingAction] = useState<'manage' | 'payment' | null>(null)
+  const navigate = useNavigate()
+  const { subscription, payments, isVoyager, daysLeft, isLoading, fetchSubscription } =
+    useSubscription()
+  const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
 
-  const invoices: Invoice[] = useMemo(
-    () => {
-      const monthMap: Record<string, string> = {
-        November: t('settings.billing.months.november'),
-        October: t('settings.billing.months.october'),
-        September: t('settings.billing.months.september'),
-        December: t('settings.billing.months.december'),
-      }
-      return [
-        {
-          id: 'INV-2025-003',
-          period: `${monthMap['November']} 2025`,
-          amount: '$18.00',
-          status: 'Paid',
-          downloadUrl: '#',
-        },
-        {
-          id: 'INV-2025-002',
-          period: `${monthMap['October']} 2025`,
-          amount: '$18.00',
-          status: 'Paid',
-          downloadUrl: '#',
-        },
-        {
-          id: 'INV-2025-001',
-          period: `${monthMap['September']} 2025`,
-          amount: '$12.00',
-          status: 'Refunded',
-          downloadUrl: '#',
-        },
-      ]
-    },
-    [t]
-  )
+  const handleCancel = async () => {
+    setProcessingAction('cancel')
+    try {
+      await cancelSubscription()
+      await fetchSubscription()
+      toast({
+        title: t('settings.billing.cancelSuccess'),
+        description: t('settings.billing.cancelSuccessDescription'),
+      })
+    } catch (error) {
+      toast({
+        title: t('settings.billing.error'),
+        description: error instanceof Error ? error.message : t('settings.billing.errorGeneric'),
+        variant: 'destructive',
+      })
+    } finally {
+      setProcessingAction(null)
+    }
+  }
 
-  const handlePlanAction = async (type: 'manage' | 'payment') => {
-    setProcessingAction(type)
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    setProcessingAction(null)
-    toast({
-      title: type === 'manage' ? t('settings.billing.subscriptionPortal') : t('settings.billing.paymentMethod'),
-      description: t('settings.billing.actionDescription'),
+  const handleReactivate = async () => {
+    setProcessingAction('reactivate')
+    try {
+      await reactivateSubscription()
+      await fetchSubscription()
+      toast({
+        title: t('settings.billing.reactivateSuccess'),
+        description: t('settings.billing.reactivateSuccessDescription'),
+      })
+    } catch (error) {
+      toast({
+        title: t('settings.billing.error'),
+        description: error instanceof Error ? error.message : t('settings.billing.errorGeneric'),
+        variant: 'destructive',
+      })
+    } finally {
+      setProcessingAction(null)
+    }
+  }
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     })
+  }
+
+  const formatAmount = (amount: number, currency: string) => {
+    return `${amount.toLocaleString()} ${currency === 'RUB' ? '\u20BD' : currency}`
+  }
+
+  const billingPeriodLabel = (period: string) => {
+    switch (period) {
+      case 'month':
+        return t('settings.billing.periodMonth')
+      case 'quarter':
+        return t('settings.billing.periodQuarter')
+      case 'year':
+        return t('settings.billing.periodYear')
+      default:
+        return period
+    }
+  }
+
+  const paymentStatusBadge = (status: string) => {
+    switch (status) {
+      case 'succeeded':
+        return (
+          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+            {t('settings.billing.status.paid')}
+          </Badge>
+        )
+      case 'refunded':
+        return (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            {t('settings.billing.status.refunded')}
+          </Badge>
+        )
+      case 'pending':
+        return (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-yellow-600 dark:text-yellow-400">
+            {t('settings.billing.status.pending')}
+          </Badge>
+        )
+      case 'canceled':
+        return (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            {t('settings.billing.status.canceled')}
+          </Badge>
+        )
+      default:
+        return null
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      {/* Subscription Info */}
+      {/* Current Plan */}
       <SettingsSection
         title={t('settings.billing.title')}
         description={t('settings.billing.description')}
       >
         <div className="space-y-4">
-          {/* Current Plan */}
           <div className="rounded-lg border border-border/60 p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <Crown className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm font-semibold">{t('settings.billing.creatorPro')}</span>
+                  {isVoyager ? (
+                    <Rocket className="h-4 w-4 text-primary shrink-0" />
+                  ) : (
+                    <Sparkles className="h-4 w-4 text-muted-foreground shrink-0" />
+                  )}
+                  <span className="text-sm font-semibold">
+                    {isVoyager
+                      ? t('settings.billing.planVoyager')
+                      : t('settings.billing.planFree')}
+                  </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {t('settings.billing.creatorProDescription')}
+                  {isVoyager
+                    ? t('settings.billing.planVoyagerDescription')
+                    : t('settings.billing.planFreeDescription')}
                 </p>
               </div>
-              <Badge variant="secondary" className="text-xs shrink-0">
-                {t('settings.billing.active', { amount: '$18' })}
-              </Badge>
+              {isVoyager && (
+                <Badge variant="secondary" className="text-xs shrink-0">
+                  {t('settings.billing.active')}
+                </Badge>
+              )}
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <CalendarClock className="h-3 w-3 shrink-0" />
-                {t('settings.billing.nextInvoice', { date: `${t('settings.billing.months.december')} 10, 2025` })}
-              </span>
-              <span className="flex items-center gap-1 text-primary">
-                <ShieldCheck className="h-3 w-3 shrink-0" />
-                {t('settings.billing.trialCreditsApplied')}
-              </span>
-            </div>
-            <div className="pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                onClick={() => handlePlanAction('manage')}
-                disabled={processingAction !== null}
-              >
-                {processingAction === 'manage' ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    {t('settings.billing.openingPortal')}
-                  </>
-                ) : (
-                  <>
-                    <Crown className="h-3.5 w-3.5" />
-                    {t('settings.billing.manageSubscription')}
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
 
-          {/* Payment Method */}
-          <div className="rounded-lg border border-border/60 p-4 space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <CreditCard className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="text-sm font-medium">{t('settings.billing.paymentMethod')}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {t('settings.billing.paymentMethodDescription')}
-                </p>
+            {isVoyager && subscription && (
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <CalendarClock className="h-3 w-3 shrink-0" />
+                  {t('settings.billing.expiresOn', {
+                    date: formatDate(subscription.current_period_end),
+                  })}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Crown className="h-3 w-3 shrink-0" />
+                  {billingPeriodLabel(subscription.billing_period)}
+                </span>
+                {subscription.cancel_at_period_end && (
+                  <span className="flex items-center gap-1 text-destructive">
+                    <XCircle className="h-3 w-3 shrink-0" />
+                    {t('settings.billing.willNotRenew')}
+                  </span>
+                )}
               </div>
-              <Badge variant="outline" className="text-[10px] uppercase tracking-wide shrink-0">
-                {t('settings.billing.primary')}
-              </Badge>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2"
-              onClick={() => handlePlanAction('payment')}
-              disabled={processingAction !== null}
-            >
-              {processingAction === 'payment' ? (
+            )}
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              {isVoyager ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  {t('settings.billing.updating')}
+                  {subscription?.cancel_at_period_end ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      onClick={handleReactivate}
+                      disabled={processingAction !== null}
+                    >
+                      {processingAction === 'reactivate' ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {t('settings.billing.processing')}
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          {t('settings.billing.reactivate')}
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-2 text-destructive hover:text-destructive"
+                      onClick={handleCancel}
+                      disabled={processingAction !== null}
+                    >
+                      {processingAction === 'cancel' ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {t('settings.billing.processing')}
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-3.5 w-3.5" />
+                          {t('settings.billing.cancelSubscription')}
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => navigate('/pricing')}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {t('settings.billing.renewEarly')}
+                  </Button>
                 </>
               ) : (
-                <>
-                  <Wallet className="h-3.5 w-3.5" />
-                  {t('settings.billing.updatePaymentMethod')}
-                </>
+                <Button
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => navigate('/pricing')}
+                >
+                  <Rocket className="h-3.5 w-3.5" />
+                  {t('settings.billing.upgrade')}
+                </Button>
               )}
-            </Button>
+            </div>
           </div>
         </div>
       </SettingsSection>
 
-      {/* Invoices */}
-      <SettingsSection title={t('settings.billing.invoices')}>
-        <div className="flex items-center justify-between mb-3">
-          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
-            {t('settings.billing.latest12Months')}
-          </Badge>
-        </div>
-        <div className="space-y-2">
-          {invoices.map((invoice) => (
-            <div
-              key={invoice.id}
-              className="flex flex-col gap-2 rounded-lg border border-border/60 p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="space-y-1 min-w-0 flex-1">
-                <div className="text-sm font-medium">{invoice.period}</div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span>{invoice.id}</span>
-                  <span className="font-medium text-foreground">{invoice.amount}</span>
-                  <Badge
-                    variant={invoice.status === 'Paid' ? 'secondary' : 'outline'}
-                    className={cn(
-                      'text-[10px] uppercase tracking-wide',
-                      invoice.status === 'Refunded' && 'text-muted-foreground'
-                    )}
-                  >
-                    {t(`settings.billing.status.${invoice.status.toLowerCase()}`)}
-                  </Badge>
+      {/* Payment History */}
+      {payments.length > 0 && (
+        <SettingsSection title={t('settings.billing.paymentHistory')}>
+          <div className="space-y-2">
+            {payments.map((payment) => (
+              <div
+                key={payment.id}
+                className="flex flex-col gap-2 rounded-lg border border-border/60 p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="text-sm font-medium">
+                    {payment.description || billingPeriodLabel(payment.billing_period)}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span>{formatDate(payment.created_at)}</span>
+                    <span className="font-medium text-foreground">
+                      {formatAmount(payment.amount, payment.currency)}
+                    </span>
+                    {paymentStatusBadge(payment.status)}
+                  </div>
                 </div>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto">
-                <Download className="h-3.5 w-3.5" />
-                {t('settings.billing.downloadPDF')}
-              </Button>
-            </div>
-          ))}
-        </div>
-      </SettingsSection>
+            ))}
+          </div>
+        </SettingsSection>
+      )}
 
       <div className="rounded-lg border border-border/50 bg-muted/20 p-4">
         <p className="text-sm font-medium">{t('settings.billing.needHelp')}</p>
-        <p className="text-xs text-muted-foreground mt-1">{t('settings.billing.needHelpDescription')}</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {t('settings.billing.needHelpDescription')}
+        </p>
       </div>
     </div>
   )

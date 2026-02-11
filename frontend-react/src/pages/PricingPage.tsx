@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Sparkles, Rocket, Crown } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Sparkles, Rocket, Check, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 
@@ -19,9 +19,14 @@ import {
 import { cn } from '@/lib/utils'
 import { motion, AnimatePresence } from 'motion/react'
 import { PillsGroup } from '@/components/ui/pills-group'
+import { useAuthStore } from '@/stores/authStore'
+import { useSubscription } from '@/hooks/useSubscription'
+import { createPayment } from '@/api/subscription'
+import { useSubscriptionStore } from '@/stores/subscriptionStore'
+import { useToast } from '@/components/ui/use-toast'
+import type { BillingPeriod } from '@/types/subscription'
 
-type PlanId = 'free' | 'voyager' | 'architect'
-type BillingPeriod = 'month' | 'quarter' | 'year'
+type PlanId = 'free' | 'voyager'
 
 const PLANS: Array<{
   id: PlanId
@@ -33,20 +38,30 @@ const PLANS: Array<{
   {
     id: 'free',
     icon: Sparkles,
-    mainFeatureKeys: ['forum', 'achievements', 'articlesCreate', 'stats', 'clans', 'reading'],
+    mainFeatureKeys: [
+      'forum',
+      'achievements',
+      'articlesCreate',
+      'stats',
+      'clans',
+      'reading',
+    ],
   },
   {
     id: 'voyager',
     icon: Rocket,
-    mainFeatureKeys: ['allFree', 'unlimited', 'analytics', 'support', 'exclusive', 'early', 'monetization', 'themes'],
+    mainFeatureKeys: [
+      'allFree',
+      'unlimited',
+      'analytics',
+      'support',
+      'exclusive',
+      'early',
+      'monetization',
+      'themes',
+    ],
     popular: true,
     badgeKey: 'pricing.plans.voyager.badge',
-  },
-  {
-    id: 'architect',
-    icon: Crown,
-    mainFeatureKeys: ['allVoyager', 'privateClans', 'advanced', 'manager', 'events', 'api', 'badges', 'whitelabel'],
-    badgeKey: 'pricing.plans.architect.badge',
   },
 ]
 
@@ -58,12 +73,64 @@ function formatPrice(amount: number, currency: string): string {
 
 export default function PricingPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { t } = useTranslation()
+  const { toast } = useToast()
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('month')
+  const [purchasing, setPurchasing] = useState(false)
+  const [awaitingPayment, setAwaitingPayment] = useState(false)
   useDocumentTitle(t('pricing.pageTitle'))
+
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const { isVoyager, subscription, fetchSubscription, daysLeft } = useSubscription()
 
   const currency = t('pricing.currency')
 
+  // --- Handle return from YooKassa ---
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const paymentStatus = searchParams.get('payment_status')
+  const paymentId = searchParams.get('payment_id')
+
+  const stopPolling = useCallback(() => {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current)
+      pollingRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (paymentStatus === 'pending' && paymentId) {
+      setAwaitingPayment(true)
+      // Poll every 3 seconds to check if payment succeeded
+      pollingRef.current = setInterval(async () => {
+        await fetchSubscription()
+        const sub = useSubscriptionStore.getState().subscription
+        if (sub && sub.status === 'active') {
+          stopPolling()
+          setAwaitingPayment(false)
+          // Clean URL params
+          setSearchParams({}, { replace: true })
+          toast({
+            title: t('pricing.paymentSuccess'),
+            description: t('pricing.subscriptionActivated'),
+          })
+        }
+      }, 3000)
+
+      // Stop polling after 2 minutes
+      const timeout = setTimeout(() => {
+        stopPolling()
+        setAwaitingPayment(false)
+      }, 120_000)
+
+      return () => {
+        stopPolling()
+        clearTimeout(timeout)
+      }
+    }
+  }, [paymentStatus, paymentId, fetchSubscription, stopPolling, setSearchParams, toast, t])
+
+  // --- Price calculations ---
   const getDiscountForPlan = (planId: PlanId): string | null => {
     if (planId === 'free') return null
     if (billingPeriod === 'quarter') return t('pricing.billing.discountQuarter')
@@ -71,7 +138,9 @@ export default function PricingPage() {
     return null
   }
 
-  const getPriceDisplay = (planId: PlanId): { price: string; period: string; originalPrice?: string } => {
+  const getPriceDisplay = (
+    planId: PlanId
+  ): { price: string; period: string; originalPrice?: string } => {
     if (planId === 'free') {
       return { price: formatPrice(0, currency), period: t('pricing.plans.free.period') }
     }
@@ -102,9 +171,62 @@ export default function PricingPage() {
 
   const billingOptions: Array<{ value: BillingPeriod; label: string; discount?: string }> = [
     { value: 'month', label: t('pricing.billing.periodMonth') },
-    { value: 'quarter', label: t('pricing.billing.periodQuarter'), discount: t('pricing.billing.discountQuarter') },
-    { value: 'year', label: t('pricing.billing.periodYear'), discount: t('pricing.billing.discountYear') },
+    {
+      value: 'quarter',
+      label: t('pricing.billing.periodQuarter'),
+      discount: t('pricing.billing.discountQuarter'),
+    },
+    {
+      value: 'year',
+      label: t('pricing.billing.periodYear'),
+      discount: t('pricing.billing.discountYear'),
+    },
   ]
+
+  // --- CTA handler ---
+  const handleCta = async (planId: PlanId) => {
+    if (planId === 'free') {
+      navigate('/forum')
+      return
+    }
+
+    // Must be authenticated to purchase
+    if (!isAuthenticated) {
+      navigate(`/auth?redirect=${encodeURIComponent('/pricing')}`)
+      return
+    }
+
+    // Already subscribed
+    if (isVoyager) {
+      navigate('/settings/billing')
+      return
+    }
+
+    // Create payment
+    setPurchasing(true)
+    try {
+      const returnUrl = `${window.location.origin}/pricing`
+      const result = await createPayment('voyager', billingPeriod, returnUrl)
+      // Redirect to YooKassa payment page
+      window.location.href = result.confirmation_url
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Payment error'
+      toast({
+        title: t('pricing.paymentError'),
+        description: message,
+        variant: 'destructive',
+      })
+      setPurchasing(false)
+    }
+  }
+
+  // --- CTA label ---
+  const getCtaLabel = (planId: PlanId): string => {
+    if (planId === 'free') return t('pricing.plans.free.cta')
+    if (isVoyager) return t('pricing.currentPlan')
+    if (purchasing) return t('pricing.processing')
+    return t('pricing.plans.voyager.cta')
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -134,18 +256,60 @@ export default function PricingPage() {
       <div className="h-14 sm:h-16" />
 
       <main className="container px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        {/* Payment awaiting banner */}
+        {awaitingPayment && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mx-auto mb-6 flex max-w-xl items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4"
+          >
+            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
+            <div>
+              <p className="text-sm font-medium text-foreground">{t('pricing.awaitingPayment')}</p>
+              <p className="text-xs text-muted-foreground">{t('pricing.awaitingPaymentDescription')}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Active subscription banner */}
+        {isVoyager && !awaitingPayment && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mx-auto mb-6 flex max-w-xl items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4"
+          >
+            <Check className="h-5 w-5 shrink-0 text-primary" />
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {t('pricing.activeSubscription')}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('pricing.expiresIn', { days: String(daysLeft) })}
+                {subscription?.cancel_at_period_end &&
+                  ` \u00b7 ${t('pricing.willNotRenew')}`}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
         {/* Hero */}
         <section className="mx-auto max-w-3xl space-y-4 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
             <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
               {t('pricing.title')}{' '}
             </SplittingText>
-            <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false} className="text-primary">
+            <SplittingText
+              as="span"
+              split="words"
+              staggerDelay={0.05}
+              delayUntilInView={false}
+              className="text-primary"
+            >
               {t('pricing.forEveryone')}
             </SplittingText>
           </h2>
 
-          {/* Billing period — unified pills with animated indicator */}
+          {/* Billing period */}
           <PillsGroup
             layoutId="billing-pill"
             value={billingPeriod}
@@ -161,25 +325,29 @@ export default function PricingPage() {
 
         {/* Pricing cards */}
         <section className="mt-8 sm:mt-10 lg:mt-12">
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          <div className="mx-auto grid max-w-3xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
             {PLANS.map((plan, idx) => {
               const Icon = plan.icon
               const badge = plan.badgeKey ? t(plan.badgeKey) : null
               const { price, period, originalPrice } = getPriceDisplay(plan.id)
-              const isPaid = plan.id !== 'free'
               const cardDiscount = getDiscountForPlan(plan.id)
+              const isCurrentPlan = plan.id === 'voyager' && isVoyager
               return (
                 <motion.div
                   key={plan.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: idx * 0.08, ease: [0.25, 0.4, 0.25, 1] }}
+                  transition={{
+                    duration: 0.35,
+                    delay: idx * 0.08,
+                    ease: [0.25, 0.4, 0.25, 1],
+                  }}
                 >
                   <Card
                     className={cn(
                       'group/card relative flex h-full flex-col border-2 transition-all duration-300',
                       plan.popular
-                        ? 'border-primary/50 shadow-lg shadow-primary/5 lg:scale-[1.02] hover:border-primary/70 hover:shadow-xl hover:shadow-primary/10 hover:bg-primary/5 hover:scale-[1.03]'
+                        ? 'border-primary/50 shadow-lg shadow-primary/5 hover:border-primary/70 hover:shadow-xl hover:shadow-primary/10 hover:bg-primary/5 hover:scale-[1.02]'
                         : 'border-border/50 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:bg-surface-hover hover:scale-[1.02]'
                     )}
                   >
@@ -190,7 +358,11 @@ export default function PricingPage() {
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                       >
                         {badge && (
-                          <motion.div layout="position" transition={{ type: 'spring', stiffness: 400, damping: 30 }} className="shrink-0">
+                          <motion.div
+                            layout="position"
+                            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                            className="shrink-0"
+                          >
                             <Badge className="flex h-7 items-center justify-center bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
                               {badge}
                             </Badge>
@@ -206,11 +378,14 @@ export default function PricingPage() {
                               type: 'spring',
                               stiffness: 500,
                               damping: 18,
-                              delay: 0.12 + (idx - 1) * 0.045,
+                              delay: 0.12 + idx * 0.045,
                             }}
                             className="shrink-0 origin-center"
                           >
-                            <Badge variant="secondary" className="flex h-7 items-center justify-center px-2.5 py-1.5 text-xs font-semibold">
+                            <Badge
+                              variant="secondary"
+                              className="flex h-7 items-center justify-center px-2.5 py-1.5 text-xs font-semibold"
+                            >
                               {cardDiscount}
                             </Badge>
                           </motion.div>
@@ -221,7 +396,9 @@ export default function PricingPage() {
                       <div
                         className={cn(
                           'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] sm:h-11 sm:w-11',
-                          plan.popular ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
+                          plan.popular
+                            ? 'bg-primary/20 text-primary'
+                            : 'bg-muted text-muted-foreground'
                         )}
                       >
                         <Icon className="h-5 w-5 sm:h-5 sm:w-5" />
@@ -250,7 +427,9 @@ export default function PricingPage() {
                             )}
                           >
                             {price}
-                            <span className="text-sm font-normal text-muted-foreground">/{period}</span>
+                            <span className="text-sm font-normal text-muted-foreground">
+                              /{period}
+                            </span>
                           </span>
                         </div>
                       ) : (
@@ -263,7 +442,7 @@ export default function PricingPage() {
                             transition={{
                               duration: 0.3,
                               ease: [0.25, 0.4, 0.25, 1],
-                              delay: (idx - 1) * 0.045,
+                              delay: idx * 0.045,
                             }}
                             className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 overflow-hidden"
                           >
@@ -279,7 +458,9 @@ export default function PricingPage() {
                               )}
                             >
                               {price}
-                              <span className="text-sm font-normal text-muted-foreground">/{period}</span>
+                              <span className="text-sm font-normal text-muted-foreground">
+                                /{period}
+                              </span>
                             </span>
                           </motion.div>
                         </AnimatePresence>
@@ -290,37 +471,44 @@ export default function PricingPage() {
                         size="lg"
                         className={cn(
                           'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]',
-                          plan.popular && 'bg-primary hover:bg-primary/90 hover:shadow-primary/30'
+                          plan.popular && !isCurrentPlan &&
+                            'bg-primary hover:bg-primary/90 hover:shadow-primary/30',
+                          isCurrentPlan && 'bg-primary/20 text-primary hover:bg-primary/30'
                         )}
-                        onClick={() => navigate('/auth')}
+                        onClick={() => handleCta(plan.id)}
+                        disabled={purchasing || awaitingPayment || isCurrentPlan}
                       >
-                        {t(`pricing.plans.${plan.id}.cta`)}
+                        {purchasing && plan.id === 'voyager' ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t('pricing.processing')}
+                          </>
+                        ) : isCurrentPlan ? (
+                          <>
+                            <Check className="mr-2 h-4 w-4" />
+                            {t('pricing.currentPlan')}
+                          </>
+                        ) : (
+                          getCtaLabel(plan.id)
+                        )}
                       </Button>
                       <Separator className="mb-4" />
 
-                      {/* Benefits — desktop: always visible; mobile: always visible (no expand) */}
-                      <div className={cn(
-                        'relative flex flex-1 flex-col',
-                        isPaid ? 'min-h-[100px]' : ''
-                      )}>
-                        {isPaid ? (
-                          <div className="flex min-h-[80px] flex-1 flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle px-4 py-4 md:min-h-[140px]">
-                            <p className="text-center text-sm font-medium text-muted-foreground">
-                              {t('pricing.featuresInDevelopment')}
-                            </p>
-                          </div>
-                        ) : (
-                          <ul className="space-y-2">
-                            {plan.mainFeatureKeys.map((key) => (
-                              <li key={key} className="flex items-center gap-3">
-                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
-                                <span className="text-sm text-foreground/90">
-                                  {t(`pricing.plans.${plan.id}.mainFeatures.${key}`)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                      {/* Features list */}
+                      <div className="relative flex flex-1 flex-col">
+                        <ul className="space-y-2">
+                          {plan.mainFeatureKeys.map((key) => (
+                            <li key={key} className="flex items-center gap-3">
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70"
+                                aria-hidden
+                              />
+                              <span className="text-sm text-foreground/90">
+                                {t(`pricing.plans.${plan.id}.mainFeatures.${key}`)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </CardContent>
                   </Card>
@@ -354,7 +542,6 @@ export default function PricingPage() {
             ))}
           </Accordion>
         </section>
-
       </main>
     </div>
   )
