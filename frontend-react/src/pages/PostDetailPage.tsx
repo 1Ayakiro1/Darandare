@@ -1,0 +1,379 @@
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  ThumbsUp,
+  ThumbsDown,
+  MessageCircle,
+  Share2,
+  ArrowLeft,
+  Trash2,
+  Send,
+  Loader2,
+} from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { useTranslation } from '@/hooks/useTranslation';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAuthStore } from '@/stores/authStore';
+import { getPost, reactToPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
+import { normalizeR2Url } from '@/lib/r2-url-helper';
+import type { Post } from '@/types/post';
+
+function timeAgo(dateStr: string, t: (key: string) => string): string {
+  const now = Date.now();
+  const then = new Date(dateStr).getTime();
+  const diff = Math.floor((now - then) / 1000);
+  if (diff < 60) return t('common.justNow');
+  if (diff < 3600) return `${Math.floor(diff / 60)}${t('common.minuteShort')}`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}${t('common.hourShort')}`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}${t('common.dayShort')}`;
+  return new Date(dateStr).toLocaleDateString();
+}
+
+export default function PostDetailPage() {
+  const { t } = useTranslation();
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+
+  const [commentText, setCommentText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReacting, setIsReacting] = useState(false);
+
+  const postQuery = useQuery({
+    queryKey: ['post', id],
+    queryFn: () => getPost(id!),
+    enabled: !!id,
+  });
+
+  const commentsQuery = useQuery({
+    queryKey: ['post-comments', id],
+    queryFn: () => getPostComments(id!),
+    enabled: !!id,
+  });
+
+  useDocumentTitle(
+    postQuery.data?.title || postQuery.data?.content?.slice(0, 50) || t('community.post')
+  );
+
+  const post = postQuery.data;
+  const comments = commentsQuery.data || [];
+
+  const handleReaction = async (reaction: 'like' | 'dislike') => {
+    if (!user || !post || isReacting) return;
+    setIsReacting(true);
+    try {
+      const result = await reactToPost(post.id, reaction);
+      queryClient.setQueryData(['post', id], (old: Post | undefined) => {
+        if (!old) return old;
+        return {
+          ...old,
+          likes_count: result.likes_count,
+          dislikes_count: result.dislikes_count,
+          user_reaction: result.action === 'removed' ? null : reaction,
+        };
+      });
+    } catch {
+      // silently fail
+    } finally {
+      setIsReacting(false);
+    }
+  };
+
+  const handleComment = async () => {
+    if (!commentText.trim() || !user || !id || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await createPostComment(id, commentText.trim());
+      setCommentText('');
+      queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
+    } catch {
+      // silently fail
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    try {
+      await deletePostComment(commentId);
+      queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
+    } catch {
+      // silently fail
+    }
+  };
+
+  if (postQuery.isLoading) {
+    return (
+      <>
+        <SiteHeader />
+        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+          <Skeleton className="mb-4 h-8 w-48" />
+          <Card>
+            <CardContent className="space-y-4 p-6">
+              <div className="flex gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-24 w-full" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
+
+  if (!post) {
+    return (
+      <>
+        <SiteHeader />
+        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+          <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
+        </div>
+      </>
+    );
+  }
+
+  const authorInitial = (post.author.nickname || '?')[0]?.toUpperCase();
+
+  return (
+    <>
+      <SiteHeader />
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        {/* Back button */}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mb-4 gap-1.5"
+          onClick={() => navigate('/community')}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t('community.backToCommunity')}
+        </Button>
+
+        {/* Post */}
+        <Card>
+          <CardContent className="p-6">
+            {/* Author */}
+            <div className="mb-4 flex items-center gap-3">
+              <Avatar
+                className="h-10 w-10 cursor-pointer"
+                onClick={() => navigate(`/profile/${post.author.id}`)}
+              >
+                <AvatarImage
+                  src={normalizeR2Url(post.author.avatar_url || '') ?? undefined}
+                  alt={post.author.nickname}
+                />
+                <AvatarFallback>{authorInitial}</AvatarFallback>
+              </Avatar>
+              <div>
+                <button
+                  className="text-sm font-medium hover:underline"
+                  onClick={() => navigate(`/profile/${post.author.id}`)}
+                >
+                  {post.author.nickname || post.author.tag || 'User'}
+                </button>
+                <p className="text-xs text-muted-foreground">
+                  {timeAgo(post.published_at, t)}
+                </p>
+              </div>
+            </div>
+
+            {/* Title */}
+            {post.title && (
+              <h1 className="mb-3 text-xl font-bold">{post.title}</h1>
+            )}
+
+            {/* Content */}
+            <div className="mb-4 whitespace-pre-wrap text-sm leading-relaxed">
+              {post.content}
+            </div>
+
+            {/* Image */}
+            {post.image_url && (
+              <div className="mb-4 overflow-hidden rounded-lg">
+                <img
+                  src={normalizeR2Url(post.image_url || '') ?? undefined}
+                  alt=""
+                  className="max-h-96 w-full object-cover"
+                />
+              </div>
+            )}
+
+            {/* Tags */}
+            {post.tags.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="cursor-pointer text-xs"
+                    onClick={() => navigate(`/community?tag=${tag}`)}
+                  >
+                    #{tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex items-center gap-1 border-t pt-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  'gap-1.5',
+                  post.user_reaction === 'like' && 'text-primary'
+                )}
+                onClick={() => handleReaction('like')}
+                disabled={!user || isReacting}
+              >
+                <ThumbsUp className="h-4 w-4" />
+                {post.likes_count}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  'gap-1.5',
+                  post.user_reaction === 'dislike' && 'text-destructive'
+                )}
+                onClick={() => handleReaction('dislike')}
+                disabled={!user || isReacting}
+              >
+                <ThumbsDown className="h-4 w-4" />
+                {post.dislikes_count}
+              </Button>
+              <Button variant="ghost" size="sm" className="gap-1.5">
+                <MessageCircle className="h-4 w-4" />
+                {comments.length}
+              </Button>
+              <div className="flex-1" />
+              <Button variant="ghost" size="sm" className="gap-1.5">
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Comments */}
+        <div className="mt-6">
+          <h2 className="mb-4 text-lg font-semibold">
+            {t('community.comments')} ({comments.length})
+          </h2>
+
+          {/* Comment form */}
+          {user ? (
+            <Card className="mb-4">
+              <CardContent className="p-4">
+                <div className="flex gap-3">
+                  <Avatar className="h-8 w-8 shrink-0">
+                    <AvatarImage
+                      src={normalizeR2Url(
+                        ((user as unknown as Record<string, unknown>).avatar_url as string) || ''
+                      ) ?? undefined}
+                    />
+                    <AvatarFallback className="text-xs">
+                      {(((user as unknown as Record<string, unknown>).nickname as string) || '?')[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <textarea
+                      className="w-full resize-none border-0 bg-transparent text-sm placeholder:text-muted-foreground/60 focus:outline-none"
+                      placeholder={t('community.writeComment')}
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      rows={2}
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        size="sm"
+                        className="h-7 gap-1 px-2.5 text-xs"
+                        disabled={!commentText.trim() || isSubmitting}
+                        onClick={handleComment}
+                      >
+                        {isSubmitting ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Send className="h-3 w-3" />
+                        )}
+                        {t('common.send')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="mb-4 border-dashed">
+              <CardContent className="flex items-center justify-center py-6">
+                <Button variant="outline" size="sm" onClick={() => navigate('/auth')}>
+                  {t('community.loginToComment')}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Comments list */}
+          <div className="space-y-3">
+            {comments.map((comment) => {
+              const cAuthorInitial = (comment.author.nickname || '?')[0]?.toUpperCase();
+              const isOwn = user && String((user as unknown as Record<string, unknown>).id) === comment.author_id;
+              return (
+                <Card key={comment.id}>
+                  <CardContent className="p-4">
+                    <div className="flex gap-3">
+                      <Avatar
+                        className="h-7 w-7 cursor-pointer"
+                        onClick={() => navigate(`/profile/${comment.author.id}`)}
+                      >
+                        <AvatarImage
+                          src={normalizeR2Url(comment.author.avatar_url || '') ?? undefined}
+                          alt={comment.author.nickname}
+                        />
+                        <AvatarFallback className="text-[10px]">{cAuthorInitial}</AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex items-center gap-2">
+                          <button
+                            className="text-xs font-medium hover:underline"
+                            onClick={() => navigate(`/profile/${comment.author.id}`)}
+                          >
+                            {comment.author.nickname || 'User'}
+                          </button>
+                          <span className="text-xs text-muted-foreground">
+                            {timeAgo(comment.created_at, t)}
+                          </span>
+                          {isOwn && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="ml-auto h-6 w-6"
+                              onClick={() => handleDeleteComment(comment.id)}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          )}
+                        </div>
+                        <p className="whitespace-pre-wrap text-sm">{comment.content}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

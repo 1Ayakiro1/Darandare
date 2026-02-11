@@ -57,7 +57,7 @@ export function BottomBar() {
     profile: { icon: User, label: t('bottomBar.profile'), path: user ? `/profile/${user.id}` : '/auth', isActive: () => location.pathname.startsWith('/profile/') || location.pathname === '/settings' },
     bookmarks: { icon: Bookmark, label: t('bottomBar.bookmarks'), path: '/bookmarks', isActive: () => location.pathname === '/bookmarks' },
     messages: { icon: MessageSquare, label: t('bottomBar.messages'), path: '/messages', isActive: () => location.pathname === '/messages' || location.pathname.startsWith('/messages/') },
-    communities: { icon: Users, label: t('bottomBar.communities'), path: '/communities', isActive: () => location.pathname === '/communities' || location.pathname.startsWith('/community/') },
+    communities: { icon: Users, label: t('bottomBar.communities'), path: '/community', isActive: () => location.pathname === '/community' || location.pathname.startsWith('/community') || location.pathname.startsWith('/post/') || location.pathname.startsWith('/discussion/') },
     events: { icon: Calendar, label: t('bottomBar.events'), path: '/events', isActive: () => location.pathname === '/events' || location.pathname.startsWith('/event/') },
     leaderboard: { icon: Trophy, label: t('bottomBar.leaderboard'), path: '/leaderboard', isActive: () => location.pathname === '/leaderboard' },
     achievements: { icon: Award, label: t('bottomBar.achievements'), path: '/achievements', isActive: () => location.pathname === '/achievements' },

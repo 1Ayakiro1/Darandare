@@ -5,6 +5,12 @@ export type NotificationType =
   | 'article_published' 
   | 'article_like' 
   | 'comment_like'
+  | 'post_comment'
+  | 'post_reaction'
+  | 'discussion_reply'
+  | 'discussion_reply_accepted'
+  | 'discussion_mention'
+  | 'poll_ended'
 
 export type NotificationCategory = 'today' | 'this-week' | 'earlier'
 
@@ -23,6 +29,15 @@ export interface Notification {
   comment?: {
     id: string
     text: string
+  } | null
+  post?: {
+    id: string
+    title?: string
+    content?: string
+  } | null
+  discussion?: {
+    id: string
+    title: string
   } | null
   isRead: boolean
   readAt?: string | null

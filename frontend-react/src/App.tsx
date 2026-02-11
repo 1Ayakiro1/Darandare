@@ -27,6 +27,10 @@ const CreateCollectionPage = lazy(() => import('@/pages/CreateCollectionPage'))
 const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
 const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
 
+const CommunityPage = lazy(() => import('@/pages/CommunityPage'))
+const PostDetailPage = lazy(() => import('@/pages/PostDetailPage'))
+const DiscussionDetailPage = lazy(() => import('@/pages/DiscussionDetailPage'))
+const CreateDiscussionPage = lazy(() => import('@/pages/CreateDiscussionPage'))
 const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
 const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
@@ -169,6 +173,10 @@ function App() {
                 <Route path="/courses/:slug" element={<InDevelopmentPage />} />
                 <Route path="/developers" element={<InDevelopmentPage />} />
                 <Route path="/trending" element={<TrendingPage />} />
+                <Route path="/community" element={<CommunityPage />} />
+                <Route path="/post/:id" element={<PostDetailPage />} />
+                <Route path="/discussion/:id" element={<DiscussionDetailPage />} />
+                <Route path="/create/discussion" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
                 <Route path="/article/:id" element={<ArticlePage />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/auth" element={<AuthPage />} />

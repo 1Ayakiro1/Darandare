@@ -1,0 +1,604 @@
+/**
+ * Discussions API using Supabase REST API
+ * Discussion threads, Q&A, and polls for the Community section
+ */
+import { supabase } from '@/lib/supabase';
+import { logger } from '@/lib/logger';
+import type {
+  Discussion,
+  DiscussionReply,
+  DiscussionsResponse,
+  DiscussionsQueryParams,
+  CreateDiscussionInput,
+  UpdateDiscussionInput,
+  CreateReplyInput,
+  Poll,
+  PollOption,
+} from '@/types/discussion';
+
+// Re-export types
+export type { DiscussionSortOption, DiscussionsQueryParams } from '@/types/discussion';
+
+// --- Helpers ---
+
+function transformDiscussion(raw: unknown): Discussion {
+  const r = raw as Record<string, unknown>;
+  const authorRaw = r.author as Record<string, unknown> | null;
+
+  return {
+    id: String(r.id),
+    author_id: String(r.author_id),
+    author: authorRaw
+      ? {
+          id: String(authorRaw.id),
+          nickname: String(authorRaw.nickname || ''),
+          tag: (authorRaw.tag as string) || null,
+          avatar_url: (authorRaw.avatar_url as string) || null,
+          role: String(authorRaw.role || 'user'),
+        }
+      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+    title: String(r.title || ''),
+    content: String(r.content || ''),
+    tags: (r.tags as string[]) || [],
+    type: (r.type as Discussion['type']) || 'discussion',
+    status: (r.status as Discussion['status']) || 'open',
+    accepted_reply_id: (r.accepted_reply_id as string) || null,
+    is_pinned: Boolean(r.is_pinned),
+    likes_count: Number(r.likes_count) || 0,
+    dislikes_count: Number(r.dislikes_count) || 0,
+    replies_count: Number(r.replies_count) || 0,
+    views: Number(r.views) || 0,
+    last_reply_at: (r.last_reply_at as string) || null,
+    published_at: String(r.published_at || r.created_at),
+    created_at: String(r.created_at),
+    updated_at: String(r.updated_at || r.created_at),
+    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+    poll: null,
+  };
+}
+
+function transformReply(raw: unknown): DiscussionReply {
+  const r = raw as Record<string, unknown>;
+  const authorRaw = r.author as Record<string, unknown> | null;
+
+  return {
+    id: String(r.id),
+    discussion_id: String(r.discussion_id),
+    author_id: String(r.author_id),
+    author: authorRaw
+      ? {
+          id: String(authorRaw.id),
+          nickname: String(authorRaw.nickname || ''),
+          tag: (authorRaw.tag as string) || null,
+          avatar_url: (authorRaw.avatar_url as string) || null,
+          role: String(authorRaw.role || 'user'),
+        }
+      : { id: String(r.author_id), nickname: '', tag: null, avatar_url: null, role: 'user' },
+    content: String(r.content || ''),
+    parent_id: (r.parent_id as string) || null,
+    is_accepted: Boolean(r.is_accepted),
+    likes_count: Number(r.likes_count) || 0,
+    dislikes_count: Number(r.dislikes_count) || 0,
+    created_at: String(r.created_at),
+    updated_at: String(r.updated_at || r.created_at),
+    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+  };
+}
+
+// --- Discussions CRUD ---
+
+/**
+ * Fetch paginated discussions with filters
+ */
+export async function getDiscussions(
+  params: DiscussionsQueryParams = {}
+): Promise<DiscussionsResponse> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const page = params.page || 1;
+    const limit = params.limit || 20;
+    const skip = (page - 1) * limit;
+
+    const { data, error } = await supabase.rpc('search_discussions', {
+      p_search: params.search || null,
+      p_tags: params.tags?.length ? params.tags : null,
+      p_type: params.type || null,
+      p_status: params.status || null,
+      p_sort: params.sort || 'newest',
+      p_skip: skip,
+      p_take: limit,
+      p_user_id: user?.id || null,
+    });
+
+    if (error) {
+      logger.error('[discussions] Error fetching discussions:', error);
+      throw error;
+    }
+
+    const rows = (data as unknown[]) || [];
+    const total = rows.length > 0 ? Number((rows[0] as Record<string, unknown>).total_count) : 0;
+
+    return {
+      discussions: rows.map(transformDiscussion),
+      total,
+    };
+  } catch (err) {
+    logger.error('[discussions] getDiscussions failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Fetch a single discussion with its poll (if any)
+ */
+export async function getDiscussion(discussionId: string): Promise<Discussion> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data, error } = await supabase
+      .from('discussions')
+      .select(
+        `
+        *,
+        author:profiles!discussions_author_id_fkey (
+          id, nickname, tag, avatar_url, role
+        )
+      `
+      )
+      .eq('id', discussionId)
+      .single();
+
+    if (error) {
+      logger.error('[discussions] Error fetching discussion:', error);
+      throw error;
+    }
+
+    const discussion = transformDiscussion(data);
+
+    // Fetch user reaction if authenticated
+    if (user) {
+      const { data: reactionData } = await supabase
+        .from('post_reactions')
+        .select('reaction')
+        .eq('post_id', discussionId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      discussion.user_reaction = (reactionData?.reaction as 'like' | 'dislike') || null;
+    }
+
+    // Fetch poll if type is 'poll'
+    if (discussion.type === 'poll') {
+      discussion.poll = await getDiscussionPoll(discussionId, user?.id);
+    }
+
+    // Increment views
+    await supabase
+      .from('discussions')
+      .update({ views: (discussion.views || 0) + 1 })
+      .eq('id', discussionId);
+
+    return discussion;
+  } catch (err) {
+    logger.error('[discussions] getDiscussion failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Fetch poll data for a discussion
+ */
+async function getDiscussionPoll(
+  discussionId: string,
+  userId?: string
+): Promise<Poll | null> {
+  try {
+    const { data: pollData, error } = await supabase
+      .from('polls')
+      .select('*')
+      .eq('discussion_id', discussionId)
+      .maybeSingle();
+
+    if (error || !pollData) return null;
+
+    // Fetch options
+    const { data: optionsData } = await supabase
+      .from('poll_options')
+      .select('*')
+      .eq('poll_id', pollData.id)
+      .order('position', { ascending: true });
+
+    const options: PollOption[] = (optionsData || []).map((o) => ({
+      id: String(o.id),
+      text: String(o.text),
+      votes_count: Number(o.votes_count) || 0,
+      position: Number(o.position) || 0,
+      voted: false,
+    }));
+
+    // Check if current user voted
+    let userVoted = false;
+    if (userId) {
+      const { data: votes } = await supabase
+        .from('poll_votes')
+        .select('option_id')
+        .eq('poll_id', pollData.id)
+        .eq('user_id', userId);
+
+      if (votes && votes.length > 0) {
+        userVoted = true;
+        const votedOptionIds = new Set(votes.map((v) => v.option_id));
+        options.forEach((o) => {
+          o.voted = votedOptionIds.has(o.id);
+        });
+      }
+    }
+
+    const totalVotes = options.reduce((sum, o) => sum + o.votes_count, 0);
+
+    return {
+      id: String(pollData.id),
+      discussion_id: discussionId,
+      multiple_choice: Boolean(pollData.multiple_choice),
+      expires_at: pollData.expires_at || null,
+      created_at: String(pollData.created_at),
+      options,
+      total_votes: totalVotes,
+      user_voted: userVoted,
+    };
+  } catch (err) {
+    logger.error('[discussions] getDiscussionPoll failed:', err);
+    return null;
+  }
+}
+
+/**
+ * Create a new discussion (optionally with poll)
+ */
+export async function createDiscussion(input: CreateDiscussionInput): Promise<Discussion> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const type = input.type || 'discussion';
+
+    // Create discussion
+    const { data, error } = await supabase
+      .from('discussions')
+      .insert({
+        author_id: user.id,
+        title: input.title,
+        content: input.content,
+        tags: input.tags || [],
+        type,
+      })
+      .select(
+        `
+        *,
+        author:profiles!discussions_author_id_fkey (
+          id, nickname, tag, avatar_url, role
+        )
+      `
+      )
+      .single();
+
+    if (error) {
+      logger.error('[discussions] Error creating discussion:', error);
+      throw error;
+    }
+
+    const discussion = transformDiscussion(data);
+
+    // Create poll if type is 'poll'
+    if (type === 'poll' && input.poll_options?.length) {
+      const { data: pollData, error: pollError } = await supabase
+        .from('polls')
+        .insert({
+          discussion_id: discussion.id,
+          multiple_choice: input.poll_multiple_choice || false,
+          expires_at: input.poll_expires_at || null,
+        })
+        .select()
+        .single();
+
+      if (pollError) {
+        logger.error('[discussions] Error creating poll:', pollError);
+      } else if (pollData) {
+        // Create poll options
+        const optionInserts = input.poll_options.map((text, idx) => ({
+          poll_id: pollData.id,
+          text,
+          position: idx,
+        }));
+
+        const { error: optionsError } = await supabase
+          .from('poll_options')
+          .insert(optionInserts);
+
+        if (optionsError) {
+          logger.error('[discussions] Error creating poll options:', optionsError);
+        }
+      }
+    }
+
+    return discussion;
+  } catch (err) {
+    logger.error('[discussions] createDiscussion failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Update a discussion
+ */
+export async function updateDiscussion(
+  discussionId: string,
+  input: UpdateDiscussionInput
+): Promise<Discussion> {
+  try {
+    const { data, error } = await supabase
+      .from('discussions')
+      .update({
+        ...(input.title !== undefined && { title: input.title }),
+        ...(input.content !== undefined && { content: input.content }),
+        ...(input.tags !== undefined && { tags: input.tags }),
+        ...(input.status !== undefined && { status: input.status }),
+      })
+      .eq('id', discussionId)
+      .select(
+        `
+        *,
+        author:profiles!discussions_author_id_fkey (
+          id, nickname, tag, avatar_url, role
+        )
+      `
+      )
+      .single();
+
+    if (error) {
+      logger.error('[discussions] Error updating discussion:', error);
+      throw error;
+    }
+
+    return transformDiscussion(data);
+  } catch (err) {
+    logger.error('[discussions] updateDiscussion failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Delete a discussion
+ */
+export async function deleteDiscussion(discussionId: string): Promise<void> {
+  try {
+    const { error } = await supabase.from('discussions').delete().eq('id', discussionId);
+
+    if (error) {
+      logger.error('[discussions] Error deleting discussion:', error);
+      throw error;
+    }
+  } catch (err) {
+    logger.error('[discussions] deleteDiscussion failed:', err);
+    throw err;
+  }
+}
+
+// --- Discussion Replies ---
+
+/**
+ * Fetch replies for a discussion
+ */
+export async function getDiscussionReplies(discussionId: string): Promise<DiscussionReply[]> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data, error } = await supabase
+      .from('discussion_replies')
+      .select(
+        `
+        *,
+        author:profiles!discussion_replies_author_id_fkey (
+          id, nickname, tag, avatar_url, role
+        )
+      `
+      )
+      .eq('discussion_id', discussionId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      logger.error('[discussions] Error fetching replies:', error);
+      throw error;
+    }
+
+    const replies = (data || []).map(transformReply);
+
+    // Batch-fetch user reactions (avoid N+1)
+    if (user && replies.length > 0) {
+      const replyIds = replies.map((r) => r.id);
+      const { data: reactions } = await supabase
+        .from('discussion_reply_reactions')
+        .select('reply_id, reaction')
+        .in('reply_id', replyIds)
+        .eq('user_id', user.id);
+
+      if (reactions) {
+        const reactionMap = new Map(reactions.map((r) => [r.reply_id, r.reaction]));
+        replies.forEach((r) => {
+          r.user_reaction = (reactionMap.get(r.id) as 'like' | 'dislike') || null;
+        });
+      }
+    }
+
+    return replies;
+  } catch (err) {
+    logger.error('[discussions] getDiscussionReplies failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Create a reply in a discussion
+ */
+export async function createReply(
+  discussionId: string,
+  input: CreateReplyInput
+): Promise<DiscussionReply> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase
+      .from('discussion_replies')
+      .insert({
+        discussion_id: discussionId,
+        author_id: user.id,
+        content: input.content,
+        parent_id: input.parent_id || null,
+      })
+      .select(
+        `
+        *,
+        author:profiles!discussion_replies_author_id_fkey (
+          id, nickname, tag, avatar_url, role
+        )
+      `
+      )
+      .single();
+
+    if (error) {
+      logger.error('[discussions] Error creating reply:', error);
+      throw error;
+    }
+
+    return transformReply(data);
+  } catch (err) {
+    logger.error('[discussions] createReply failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Delete a discussion reply
+ */
+export async function deleteReply(replyId: string): Promise<void> {
+  try {
+    const { error } = await supabase.from('discussion_replies').delete().eq('id', replyId);
+
+    if (error) {
+      logger.error('[discussions] Error deleting reply:', error);
+      throw error;
+    }
+  } catch (err) {
+    logger.error('[discussions] deleteReply failed:', err);
+    throw err;
+  }
+}
+
+// --- Reactions ---
+
+/**
+ * Toggle reaction on a discussion reply
+ */
+export async function reactToReply(
+  replyId: string,
+  reaction: 'like' | 'dislike'
+): Promise<{ likes_count: number; dislikes_count: number; action: string }> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase.rpc('toggle_discussion_reply_reaction', {
+      p_reply_id: replyId,
+      p_user_id: user.id,
+      p_reaction: reaction,
+    });
+
+    if (error) {
+      logger.error('[discussions] Error reacting to reply:', error);
+      throw error;
+    }
+
+    return data as { likes_count: number; dislikes_count: number; action: string };
+  } catch (err) {
+    logger.error('[discussions] reactToReply failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Accept a reply as the solution (Q&A)
+ */
+export async function acceptReply(
+  discussionId: string,
+  replyId: string
+): Promise<{ action: string; reply_id: string }> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase.rpc('accept_discussion_reply', {
+      p_discussion_id: discussionId,
+      p_reply_id: replyId,
+      p_user_id: user.id,
+    });
+
+    if (error) {
+      logger.error('[discussions] Error accepting reply:', error);
+      throw error;
+    }
+
+    return data as { action: string; reply_id: string };
+  } catch (err) {
+    logger.error('[discussions] acceptReply failed:', err);
+    throw err;
+  }
+}
+
+// --- Polls ---
+
+/**
+ * Vote on a poll option
+ */
+export async function votePoll(
+  pollId: string,
+  optionId: string
+): Promise<{ action: string; option_id: string }> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase.rpc('vote_poll', {
+      p_poll_id: pollId,
+      p_option_id: optionId,
+      p_user_id: user.id,
+    });
+
+    if (error) {
+      logger.error('[discussions] Error voting on poll:', error);
+      throw error;
+    }
+
+    return data as { action: string; option_id: string };
+  } catch (err) {
+    logger.error('[discussions] votePoll failed:', err);
+    throw err;
+  }
+}

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessageSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
+import { Compass, MessageSquare, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 // destinations будут динамическими через useTranslation
 const destinationKeys = [
   { key: 'forum', icon: MessageSquare, path: '/forum' },
+  { key: 'community', icon: MessagesSquare, path: '/community' },
   { key: 'explore', icon: Swords, path: '/explore' },
   { key: 'networking', icon: UsersRound, path: '/networking' },
   { key: 'courses', icon: GraduationCap, path: '/courses' },
