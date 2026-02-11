@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Crown,
@@ -27,6 +27,11 @@ export function BillingSettings() {
   const { subscription, payments, isVoyager, daysLeft, isLoading, fetchSubscription } =
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
+
+  // Fetch subscription on mount (in case auth init missed it due to timing/VPN)
+  useEffect(() => {
+    fetchSubscription()
+  }, [fetchSubscription])
 
   const handleCancel = async () => {
     setProcessingAction('cancel')
