@@ -265,14 +265,14 @@ export default function TrendingPage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={() => navigate(`/article/${topArticle.id}`)}>
+                  <Button size="sm" onClick={() => navigate(`/community/articles/${topArticle.id}`)}>
                     {t('trending.readArticle')}
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="gap-2"
-                    onClick={() => navigate(`/article/${topArticle.id}`)}
+                    onClick={() => navigate(`/community/articles/${topArticle.id}`)}
                   >
                     {t('trending.saveForLater')}
                     <CornerDownRight className="h-4 w-4" />
@@ -399,7 +399,7 @@ export default function TrendingPage() {
                     variant="outline"
                     size="sm"
                     className="w-full gap-2"
-                    onClick={() => navigate(`/article/${topCommentData.article.id}`)}
+                    onClick={() => navigate(`/community/articles/${topCommentData.article.id}`)}
                   >
                     {t('trending.commentOfThePeriod.viewArticle')}
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -526,7 +526,7 @@ export default function TrendingPage() {
                       <button
                         type="button"
                         className="text-left text-sm font-semibold text-foreground leading-tight hover:text-primary"
-                        onClick={() => navigate(`/article/${article.id}`)}
+                        onClick={() => navigate(`/community/articles/${article.id}`)}
                       >
                         {article.title}
                       </button>
@@ -561,7 +561,7 @@ export default function TrendingPage() {
                         variant="ghost"
                         size="sm"
                         className="px-2 text-xs"
-                        onClick={() => navigate(`/article/${article.id}`)}
+                        onClick={() => navigate(`/community/articles/${article.id}`)}
                       >
                         {t('trending.openArticle')}
                       </Button>
@@ -620,7 +620,7 @@ export default function TrendingPage() {
               <CardTitle className="text-xl font-semibold">{t('trending.wantToTrend')}</CardTitle>
               <CardDescription>{t('trending.wantToTrendDescription')}</CardDescription>
             </div>
-            <Button size="sm" className="gap-2 shrink-0" onClick={() => navigate('/create')}>
+            <Button size="sm" className="gap-2 shrink-0" onClick={() => navigate('/community/articles/create')}>
               {t('trending.publishNewArticle')}
             </Button>
           </div>

@@ -49,8 +49,8 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
 }
 
 const statusConfig = {
-  open: { color: 'bg-green-500/10 text-green-600 dark:text-green-400', label: 'discussion.statusOpen' },
-  resolved: { color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', label: 'discussion.statusResolved' },
+  open: { color: 'bg-primary/10 text-primary', label: 'discussion.statusOpen' },
+  resolved: { color: 'bg-primary/15 text-primary', label: 'discussion.statusResolved' },
   closed: { color: 'bg-muted text-muted-foreground', label: 'discussion.statusClosed' },
 } as const;
 
@@ -198,7 +198,7 @@ export default function DiscussionDetailPage() {
           variant="ghost"
           size="sm"
           className="mb-4 gap-1.5"
-          onClick={() => navigate('/community?tab=discussions')}
+          onClick={() => navigate('/community/discussions')}
         >
           <ArrowLeft className="h-4 w-4" />
           {t('community.backToCommunity')}
@@ -212,10 +212,8 @@ export default function DiscussionDetailPage() {
               <div
                 className={cn(
                   'flex h-7 w-7 items-center justify-center rounded-md',
-                  discussion.type === 'question' &&
-                    'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                  discussion.type === 'poll' &&
-                    'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+                  discussion.type === 'question' && 'bg-primary/10 text-primary',
+                  discussion.type === 'poll' && 'bg-primary/5 text-primary/80',
                   discussion.type === 'discussion' && 'bg-primary/10 text-primary'
                 )}
               >
@@ -279,7 +277,7 @@ export default function DiscussionDetailPage() {
                     key={tag}
                     variant="secondary"
                     className="cursor-pointer text-xs"
-                    onClick={() => navigate(`/community?tag=${tag}`)}
+                    onClick={() => navigate(`/community/discussions?tag=${tag}`)}
                   >
                     #{tag}
                   </Badge>
@@ -359,11 +357,11 @@ export default function DiscussionDetailPage() {
               return (
                 <Card
                   key={reply.id}
-                  className={cn(reply.is_accepted && 'border-green-500/50 bg-green-500/5')}
+                  className={cn(reply.is_accepted && 'border-primary/50 bg-primary/5')}
                 >
                   <CardContent className="p-4">
                     {reply.is_accepted && (
-                      <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-400">
+                      <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-primary">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {t('discussion.acceptedAnswer')}
                       </div>
@@ -426,7 +424,7 @@ export default function DiscussionDetailPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 gap-1 px-1.5 text-xs text-green-600 hover:text-green-700 dark:text-green-400"
+                                className="h-7 gap-1 px-1.5 text-xs text-primary hover:text-primary/80"
                                 onClick={() => handleAcceptReply(reply.id)}
                               >
                                 <CheckCircle2 className="h-3 w-3" />

@@ -89,8 +89,8 @@ export default function AuthPage() {
   const [welcomeIndex] = useState(pickWelcomeIndex)
   // Validate redirect: must start with / and not contain // (open redirect protection)
   const redirectTarget = useMemo(() => {
-    const raw = searchParams.get('redirect') || '/forum'
-    if (typeof raw !== 'string' || !raw.startsWith('/') || raw.includes('//')) return '/forum'
+    const raw = searchParams.get('redirect') || '/community/articles'
+    if (typeof raw !== 'string' || !raw.startsWith('/') || raw.includes('//')) return '/community/articles'
     return raw
   }, [searchParams])
 

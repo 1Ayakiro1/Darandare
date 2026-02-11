@@ -20,7 +20,12 @@ import { cn } from '@/lib/utils'
 
 // destinations будут динамическими через useTranslation
 const destinationKeys = [
-  { key: 'community', icon: MessagesSquare, path: '/forum', extraPaths: ['/community', '/post/', '/discussion/'] },
+  {
+    key: 'community',
+    icon: MessagesSquare,
+    path: '/community/articles',
+    extraPaths: ['/community/articles', '/community/posts', '/community/discussions'],
+  },
   { key: 'explore', icon: Swords, path: '/explore', extraPaths: [] as string[] },
   { key: 'networking', icon: UsersRound, path: '/networking', extraPaths: [] as string[] },
   { key: 'courses', icon: GraduationCap, path: '/courses', extraPaths: [] as string[] },
@@ -97,7 +102,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
           <button
             type="button"
             className="text-lg sm:text-xl font-semibold tracking-tight shrink-0"
-            onClick={() => navigate(user ? '/forum' : '/')}
+            onClick={() => navigate(user ? '/community/articles' : '/')}
             aria-label="Go to Aetheris home"
           >
             Aetheris

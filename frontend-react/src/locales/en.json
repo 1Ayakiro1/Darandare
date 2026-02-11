@@ -5343,6 +5343,84 @@
     "endsInDays": "Ends in {days} days",
     "endsInHours": "Ends in {hours} hours"
   },
+  "posts": {
+    "title": "Posts",
+    "search": {
+      "placeholder": "Search posts..."
+    },
+    "sort": {
+      "newest": "Newest",
+      "popular": "Popular",
+      "discussed": "Discussed"
+    },
+    "empty": "No posts yet",
+    "emptyDescription": "Be the first to share something with the community!",
+    "error": "Failed to load posts. Please try again.",
+    "clearFilters": "Clear filters",
+    "sidebar": {
+      "popular": "Popular Posts",
+      "noPopular": "No popular posts yet",
+      "communityStats": "Community Stats",
+      "postsToday": "posts today",
+      "commentsToday": "comments today",
+      "discussionsToday": "discussions today"
+    }
+  },
+  "discussions": {
+    "title": "Discussions",
+    "search": {
+      "placeholder": "Search discussions..."
+    },
+    "create": "New Discussion",
+    "filter": {
+      "all": "All",
+      "questions": "Questions",
+      "discussions": "Discussions",
+      "polls": "Polls"
+    },
+    "sort": {
+      "newest": "Newest",
+      "active": "Active",
+      "popular": "Popular",
+      "unanswered": "Unanswered"
+    },
+    "empty": "No discussions yet",
+    "emptyDescription": "Start a new topic to get the conversation going!",
+    "error": "Failed to load discussions. Please try again.",
+    "clearFilters": "Clear filters",
+    "channels": {
+      "all": "All Discussions"
+    },
+    "sidebar": {
+      "unanswered": "Unanswered Questions",
+      "allAnswered": "All questions have been answered!",
+      "hot": "Hot Discussions",
+      "noHot": "No hot discussions right now"
+    }
+  },
+  "communityHub": {
+    "title": "Community",
+    "subtitle": "Explore all sections of the community",
+    "quickAccess": "Quick Access",
+    "channels": "Discussion Channels",
+    "articles": {
+      "title": "Articles",
+      "description": "In-depth articles and tutorials"
+    },
+    "posts": {
+      "title": "Posts",
+      "description": "Short-form updates and thoughts"
+    },
+    "discussions": {
+      "title": "Discussions",
+      "description": "Q&A, topics, and polls"
+    },
+    "quick": {
+      "trending": "Trending",
+      "bookmarks": "Bookmarks",
+      "active": "Active Discussions"
+    }
+  },
   "pwa": {
     "updateAvailable": "Update available",
     "updateDescription": "A new version of Aetheris is ready. Reload to get the latest features.",

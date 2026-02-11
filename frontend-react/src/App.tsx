@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
@@ -27,7 +27,9 @@ const CreateCollectionPage = lazy(() => import('@/pages/CreateCollectionPage'))
 const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
 const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
 
-const CommunityPage = lazy(() => import('@/pages/CommunityPage'))
+const CommunityHubPage = lazy(() => import('@/pages/CommunityHubPage'))
+const PostsPage = lazy(() => import('@/pages/PostsPage'))
+const DiscussionsPage = lazy(() => import('@/pages/DiscussionsPage'))
 const PostDetailPage = lazy(() => import('@/pages/PostDetailPage'))
 const DiscussionDetailPage = lazy(() => import('@/pages/DiscussionDetailPage'))
 const CreateDiscussionPage = lazy(() => import('@/pages/CreateDiscussionPage'))
@@ -164,7 +166,29 @@ function App() {
                 <Routes>
                 <Route path="/" element={<ForumLandingPage />} />
                 <Route path="/pricing" element={<PricingPage />} />
-                <Route path="/forum" element={<HomePage />} />
+                {/* Community section */}
+                <Route path="/community" element={<CommunityHubPage />} />
+                <Route path="/community/articles" element={<HomePage />} />
+                <Route path="/community/articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
+                <Route path="/community/articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
+                <Route path="/community/articles/:id" element={<ArticlePage />} />
+                <Route path="/community/posts" element={<PostsPage />} />
+                <Route path="/community/posts/:id" element={<PostDetailPage />} />
+                <Route path="/community/discussions" element={<DiscussionsPage />} />
+                <Route path="/community/discussions/create" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
+                <Route path="/community/discussions/:id" element={<DiscussionDetailPage />} />
+
+                {/* Old route redirects (static paths) */}
+                <Route path="/forum" element={<Navigate to="/community/articles" replace />} />
+                <Route path="/create" element={<Navigate to="/community/articles/create" replace />} />
+                <Route path="/create/discussion" element={<Navigate to="/community/discussions/create" replace />} />
+                {/* Old route redirects (with params — keep original components as fallback) */}
+                <Route path="/article/:id" element={<ArticlePage />} />
+                <Route path="/edit/:id" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
+                <Route path="/post/:id" element={<PostDetailPage />} />
+                <Route path="/discussion/:id" element={<DiscussionDetailPage />} />
+
+                {/* Other sections */}
                 <Route path="/explore" element={<InDevelopmentPage />} />
                 <Route path="/explore/events/:id" element={<InDevelopmentPage />} />
                 <Route path="/explore/achievements" element={<InDevelopmentPage />} />
@@ -173,18 +197,11 @@ function App() {
                 <Route path="/courses/:slug" element={<InDevelopmentPage />} />
                 <Route path="/developers" element={<InDevelopmentPage />} />
                 <Route path="/trending" element={<TrendingPage />} />
-                <Route path="/community" element={<CommunityPage />} />
-                <Route path="/post/:id" element={<PostDetailPage />} />
-                <Route path="/discussion/:id" element={<DiscussionDetailPage />} />
-                <Route path="/create/discussion" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
-                <Route path="/article/:id" element={<ArticlePage />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
-                <Route path="/edit/:id" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
                 <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />
                 <Route path="/collections" element={<CollectionsPage />} />

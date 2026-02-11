@@ -245,7 +245,7 @@ export default function CollectionDetailPage() {
                   <button
                     type="button"
                     className="min-w-0 flex-1 text-left hover:opacity-80"
-                    onClick={() => ca.article && navigate(`/article/${ca.article.id}`)}
+                    onClick={() => ca.article && navigate(`/community/articles/${ca.article.id}`)}
                   >
                     {ca.article ? (
                       <>

@@ -1,0 +1,134 @@
+/**
+ * Discord-style discussion channels left panel.
+ * Shows categories with collapsible channel groups.
+ */
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, Hash, LayoutList } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from '@/hooks/useTranslation';
+import { cn } from '@/lib/utils';
+import { getDiscussionCategories } from '@/api/discussionCategories';
+
+interface DiscussionChannelsProps {
+  activeCategorySlug?: string | null;
+  onCategorySelect: (slug: string | null) => void;
+}
+
+export function DiscussionChannels({
+  activeCategorySlug,
+  onCategorySelect,
+}: DiscussionChannelsProps) {
+  const { t } = useTranslation();
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+
+  const { data: groups = [], isLoading } = useQuery({
+    queryKey: ['discussion-categories'],
+    queryFn: getDiscussionCategories,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+
+  const toggleGroup = (groupName: string) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupName)) {
+        next.delete(groupName);
+      } else {
+        next.add(groupName);
+      }
+      return next;
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-full" />
+            <Skeleton className="h-7 w-full" />
+            <Skeleton className="h-7 w-full" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      {/* All discussions */}
+      <button
+        type="button"
+        className={cn(
+          'group w-full flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+          !activeCategorySlug && 'bg-primary/10 text-primary'
+        )}
+        onClick={() => onCategorySelect(null)}
+      >
+        <LayoutList className="h-4 w-4 shrink-0" />
+        <span className="text-sm font-medium">{t('discussions.channels.all')}</span>
+      </button>
+
+      <div className="h-px bg-border/50 my-2" />
+
+      {/* Category groups */}
+      {groups.map((group) => {
+        const isCollapsed = collapsedGroups.has(group.group_name);
+        return (
+          <div key={group.group_name} className="mb-1">
+            {/* Group header */}
+            <button
+              type="button"
+              className="group w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:text-foreground transition-colors focus:outline-none"
+              onClick={() => toggleGroup(group.group_name)}
+            >
+              {isCollapsed ? (
+                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+              ) : (
+                <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+              )}
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground group-hover:text-foreground">
+                {group.group_name}
+              </span>
+            </button>
+
+            {/* Channels */}
+            {!isCollapsed && (
+              <div className="ml-1 space-y-0.5">
+                {group.categories.map((cat) => {
+                  const isActive = activeCategorySlug === cat.slug;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={cn(
+                        'group w-full flex items-center gap-2 rounded-[var(--radius-sm)] px-3 py-1.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                        isActive && 'bg-primary/10 text-primary'
+                      )}
+                      onClick={() => onCategorySelect(cat.slug)}
+                      title={cat.description ?? undefined}
+                    >
+                      <Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
+                      <span
+                        className={cn(
+                          'text-sm truncate',
+                          isActive
+                            ? 'font-medium text-primary'
+                            : 'text-muted-foreground group-hover:text-foreground'
+                        )}
+                      >
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

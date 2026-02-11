@@ -103,7 +103,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
     
     // Небольшая задержка перед переходом, чтобы состояние успело обновиться
     setTimeout(() => {
-      navigate(`/create?${params.toString()}`)
+      navigate(`/community/articles/create?${params.toString()}`)
       onClose()
     }, 100)
   }

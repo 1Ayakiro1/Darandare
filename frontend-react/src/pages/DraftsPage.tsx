@@ -190,7 +190,7 @@ export default function DraftsPage() {
   )
 
   const handleCreateDraft = () => {
-    navigate('/create')
+    navigate('/community/articles/create')
   }
 
   const handleContinueDraft = async (draftId: string | number) => {
@@ -210,7 +210,7 @@ export default function DraftsPage() {
         return
       }
       
-      navigate(`/create?draft=${draftId}`)
+      navigate(`/community/articles/create?draft=${draftId}`)
     } catch (error: any) {
       logger.error('[DraftsPage] Failed to verify draft before continuing:', error)
       toast({

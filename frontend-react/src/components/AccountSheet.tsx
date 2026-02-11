@@ -264,7 +264,11 @@ export function AccountSheet() {
                   </Button>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/create')}>
+                  <Button
+                    variant="ghost"
+                    className={cn(navButtonClass, 'justify-start')}
+                    onClick={() => navigate('/community/articles/create')}
+                  >
                     <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
                     {t('accountSheet.writeStory')}
                   </Button>

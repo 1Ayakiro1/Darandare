@@ -435,7 +435,7 @@ export const mockFriendActivity: FriendActivity[] = [
     type: 'article_published',
     title: 'Published "Advanced React Patterns"',
     description: 'A deep dive into advanced React patterns and best practices',
-    link: '/article/123',
+    link: '/community/articles/123',
     timestamp: new Date(Date.now() - 1800000).toISOString(), // 30 min ago
   },
   {
@@ -469,7 +469,7 @@ export const mockFriendActivity: FriendActivity[] = [
     type: 'article_published',
     title: 'Published "Docker Best Practices"',
     description: 'Essential Docker practices for production environments',
-    link: '/article/456',
+    link: '/community/articles/456',
     timestamp: new Date(Date.now() - 21600000).toISOString(), // 6 hours ago
   },
   {
@@ -478,7 +478,7 @@ export const mockFriendActivity: FriendActivity[] = [
     type: 'article_published',
     title: 'Published "JavaScript ES2024 Features"',
     description: 'Exploring the latest JavaScript features',
-    link: '/article/789',
+    link: '/community/articles/789',
     timestamp: new Date(Date.now() - 43200000).toISOString(), // 12 hours ago
   },
 ]

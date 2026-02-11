@@ -79,19 +79,19 @@ function getNotificationNavigationPath(notification: Notification): string {
     case 'comment':
     case 'comment_reply':
       if (notification.article?.id && notification.comment?.id) {
-        return `/article/${notification.article.id}#comment-${notification.comment.id}`
+        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
-      if (notification.article?.id) return `/article/${notification.article.id}`
+      if (notification.article?.id) return `/community/articles/${notification.article.id}`
       return '/'
     case 'article_like':
     case 'article_published':
-      if (notification.article?.id) return `/article/${notification.article.id}`
+      if (notification.article?.id) return `/community/articles/${notification.article.id}`
       return '/'
     case 'comment_like':
       if (notification.article?.id && notification.comment?.id) {
-        return `/article/${notification.article.id}#comment-${notification.comment.id}`
+        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
-      if (notification.article?.id) return `/article/${notification.article.id}`
+      if (notification.article?.id) return `/community/articles/${notification.article.id}`
       return '/'
     case 'follow':
       if (notification.actor?.id) return `/profile/${notification.actor.id}`

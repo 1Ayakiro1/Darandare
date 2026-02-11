@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
@@ -59,6 +59,11 @@ import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
+import { SidebarSections } from '@/components/community/sidebar/SidebarSections'
+import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
+import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
+import { SidebarCollections } from '@/components/community/sidebar/SidebarCollections'
+import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 
 /** Отображаемое имя автора: tag → nickname → username. */
 function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
@@ -83,7 +88,6 @@ export default function HomePage() {
   const { t } = useTranslation()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
-  const location = useLocation()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const viewMode = useViewModeStore((s) => s.mode)
@@ -551,11 +555,11 @@ export default function HomePage() {
   const handleSearchResultClick = (articleId: string) => {
     setShowSearchResults(false)
     setSearchInputFocused(false)
-    navigate(`/article/${articleId}`)
+    navigate(`/community/articles/${articleId}`)
   }
   
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/article/${articleId}`)
+    navigate(`/community/articles/${articleId}`)
   }, [navigate])
 
   const handleTagClick = (tag: string) => {
@@ -700,7 +704,7 @@ export default function HomePage() {
                     key={spotlight.id}
                     type="button"
                     className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-surface-hover"
-                    onClick={() => navigate(`/article/${spotlight.id}`)}
+                    onClick={() => navigate(`/community/articles/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
                     <span className="text-xs sm:text-xs text-muted-foreground line-clamp-2">{spotlight.summary}</span>
@@ -731,6 +735,36 @@ export default function HomePage() {
         </section>
         )}
         */}
+
+        {/* Mobile section tabs */}
+        <div className="lg:hidden">
+          <div className="flex items-center gap-1 p-1 rounded-[var(--radius-md)] bg-surface-subtle border border-border/60">
+            {[
+              { id: 'articles' as const, icon: Rows, path: '/community/articles', labelKey: 'home.sections.articles' },
+              { id: 'posts' as const, icon: LayoutGrid, path: '/community/posts', labelKey: 'home.sections.posts' },
+              { id: 'discussions' as const, icon: MessageSquare, path: '/community/discussions', labelKey: 'home.sections.discussions' },
+            ].map((tab) => {
+              const Icon = tab.icon
+              const isActive = tab.id === 'articles'
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={cn(
+                    'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-[var(--radius-sm)] text-xs font-medium transition-colors',
+                    isActive
+                      ? 'bg-background text-foreground shadow-sm border border-border/60'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  onClick={() => navigate(tab.path)}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{t(tab.labelKey)}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
@@ -1136,7 +1170,7 @@ export default function HomePage() {
                               key={article.id}
                               type="button"
                               className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                              onClick={() => navigate(`/article/${article.id}`)}
+                              onClick={() => navigate(`/community/articles/${article.id}`)}
                             >
                               <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
                               <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
@@ -1155,7 +1189,7 @@ export default function HomePage() {
                             key={article.id}
                             type="button"
                             className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            onClick={() => navigate(`/article/${article.id}`)}
+                            onClick={() => navigate(`/community/articles/${article.id}`)}
                           >
                             <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
                             <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
@@ -1426,257 +1460,17 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Десктоп версия */}
-            <div className="hidden lg:block space-y-3">
-              {/* Sections Navigation */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                    <span className="text-sm font-semibold text-foreground">{t('home.sections.title')}</span>
-                  </div>
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      className={cn(
-                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
-                        location.pathname === '/forum' && 'bg-surface-hover border-border/50'
-                      )}
-                      onClick={() => navigate('/forum')}
-                    >
-                      <Rows className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.articles')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={cn(
-                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
-                        location.pathname === '/community' && 'bg-surface-hover border-border/50'
-                      )}
-                      onClick={() => navigate('/community')}
-                    >
-                      <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.posts')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={cn(
-                        'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
-                        location.pathname.startsWith('/community') && location.pathname !== '/community' && 'bg-surface-hover border-border/50'
-                      )}
-                      onClick={() => navigate('/community?tab=discussions')}
-                    >
-                      <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                      <span className="text-sm font-medium text-foreground group-hover:text-primary">{t('home.sections.discussions')}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Trending Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                    <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                      onClick={() => navigate('/trending')}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  {sidebarLoadingTrending ? (
-                    <div className="space-y-2">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <TrendingArticleSkeleton key={i} />
-                      ))}
-                    </div>
-                  ) : sortedTrending.length === 0 ? (
-                    <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle py-8 text-center">
-                      <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      {sortedTrending.slice(0, 5).map((article) => (
-                        <button
-                          key={article.id}
-                          type="button"
-                          className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                          onClick={() => navigate(`/article/${article.id}`)}
-                        >
-                          <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                            {article.title}
-                          </p>
-                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                            <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                            <span className="text-border shrink-0">•</span>
-                            <span className="shrink-0">
-                              {article.views?.toLocaleString?.() ?? 0}
-                              <span className="hidden sm:inline"> {t('home.trending.views')}</span>
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Топ авторов — сайдбар */}
-              {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
-                <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                      <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                        onClick={() => navigate('/trending')}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    {sidebarLoadingTrending || sidebarLoadingTrendingAuthors ? (
-                      <div className="space-y-2">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
-                            <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <Skeleton className="h-3 w-16" />
-                              <Skeleton className="h-2.5 w-10" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : topAuthors.length === 0 ? (
-                      <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
-                    ) : (
-                      <ul className="space-y-1" role="list">
-                        {topAuthors.map(({ author, score }, idx) => {
-                          const id = author?.uuid ?? author?.id
-                          const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
-                          const bannerUrl = getAuthorBanner(author)
-                          const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
-                          return (
-                            <li key={id ?? idx}>
-                              <button
-                                type="button"
-                                className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
-                                onClick={() => id && navigate(`/profile/${id}`)}
-                              >
-                                {bannerSrc && (
-                                  <span
-                                    className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
-                                    style={{ backgroundImage: `url(${bannerSrc})` }}
-                                    aria-hidden
-                                  />
-                                )}
-                                <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
-                                  <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
-                                    <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                    <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
-                                  </Avatar>
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                                      {authorDisplay(author)}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                      {score.toLocaleString()} {t('trending.topAuthors.points')}
-                                    </p>
-                                  </div>
-                                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
-                                </span>
-                              </button>
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Collections Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                    <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                      onClick={() => navigate('/collections')}
-                      aria-label={t('home.collectionsPanel.title')}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  {!sidebarCollections?.data?.length ? (
-                    <div className="py-3">
-                      <Button
-                        size="sm"
-                        variant="default"
-                        className="w-full h-8 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
-                        onClick={() => navigate('/collections/create')}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        {t('home.collectionsPanel.create')}
-                      </Button>
-                    </div>
-                  ) : (
-                    <ul className="space-y-1" role="list">
-                      {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
-                        <li key={c.id}>
-                          <button
-                            type="button"
-                            className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
-                            onClick={() => navigate(`/collections/${c.id}`)}
-                          >
-                            <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
-                              <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
-                            </div>
-                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-
-              {/* Popular Tags Section */}
-              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm">
-                <div className="p-4">
-                  <div className="mb-3 pb-2 border-b border-border/50">
-                    <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {computedPopularTags.map((tag) => {
-                      const isActive = selectedTags.includes(tag)
-                      return (
-                        <Badge
-                          key={tag}
-                          variant="secondary"
-                          className={cn(
-                            'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
-                            isActive 
-                              ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' 
-                              : 'bg-primary/10 text-primary hover:bg-primary/15'
-                          )}
-                          onClick={() => handleTagClick(tag)}
-                          aria-pressed={isActive}
-                        >
-                          {tag}
-                        </Badge>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
+            {/* Десктоп версия — shared sidebar components */}
+            <div className="hidden lg:block space-y-3 sticky top-20">
+              <SidebarSections activeSection="articles" />
+              <SidebarTrending />
+              <SidebarTopAuthors />
+              <SidebarCollections />
+              <SidebarPopularTags
+                tags={computedPopularTags}
+                selectedTags={selectedTags}
+                onTagClick={handleTagClick}
+              />
             </div>
           </aside>
         </section>
@@ -1884,18 +1678,3 @@ function ArticleCardSquareSkeleton() {
   )
 }
 
-function TrendingArticleSkeleton() {
-  return (
-    <div className="w-full rounded-[var(--radius-md)] px-3 py-2.5">
-      <div className="flex-1 space-y-1.5 min-w-0">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-4/5" />
-        <div className="flex items-center gap-2 pt-0.5">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-3 w-3 rounded-full shrink-0" />
-          <Skeleton className="h-3 w-12" />
-        </div>
-      </div>
-    </div>
-  )
-}

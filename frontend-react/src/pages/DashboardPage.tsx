@@ -930,7 +930,7 @@ function RecentArticlesWidget({ size, articles, createSafeClickHandler }: { size
 
   if (isSmall) {
     return (
-      <Card className="h-full w-full flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/forum'))}>
+      <Card className="h-full w-full flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/community/articles'))}>
         <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-primary mb-1 sm:mb-2" />
         <p className="font-semibold text-xs sm:text-sm px-1">Статьи</p>
       </Card>
@@ -945,7 +945,7 @@ function RecentArticlesWidget({ size, articles, createSafeClickHandler }: { size
             <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
             Последние статьи
           </CardTitle>
-          <Button variant="ghost" size="sm" className="text-xs sm:text-sm h-8 sm:h-9 shrink-0" onClick={createSafeClickHandler(() => navigate('/forum'))}>
+          <Button variant="ghost" size="sm" className="text-xs sm:text-sm h-8 sm:h-9 shrink-0" onClick={createSafeClickHandler(() => navigate('/community/articles'))}>
             Все <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 ml-1" />
           </Button>
         </div>
@@ -955,7 +955,7 @@ function RecentArticlesWidget({ size, articles, createSafeClickHandler }: { size
           <button
             key={article.id}
             className="text-left p-2 sm:p-3 rounded-[var(--radius-md)] border border-border/50 hover:border-primary/60 hover:bg-surface-hover transition-colors"
-            onClick={createSafeClickHandler(() => navigate(`/article/${article.id}`))}
+            onClick={createSafeClickHandler(() => navigate(`/community/articles/${article.id}`))}
           >
             <p className="font-medium text-xs sm:text-sm line-clamp-2 mb-1 sm:mb-2">{article.title}</p>
             <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground">
@@ -1104,7 +1104,7 @@ function QuickLinksWidget({ size, createSafeClickHandler }: { size: WidgetSize; 
   const isSmall = size === 'small'
 
   const links = [
-    { label: 'Форум', path: '/forum', icon: MessageSquare },
+    { label: 'Форум', path: '/community/articles', icon: MessageSquare },
     { label: 'Создать', path: '/create-article', icon: FileText },
     { label: 'Исследовать', path: '/explore', icon: Compass },
     { label: 'Тренды', path: '/trending', icon: TrendingUp },
@@ -1197,7 +1197,7 @@ function ForumWidget({ size, createSafeClickHandler }: { size: WidgetSize; creat
 
   if (isSmall) {
     return (
-      <Card className="h-full w-full flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/forum'))}>
+      <Card className="h-full w-full flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/community/articles'))}>
         <MessageSquare className="h-6 w-6 sm:h-8 sm:w-8 text-primary mb-1 sm:mb-2" />
         <p className="font-semibold text-xs sm:text-sm px-1">Форум</p>
       </Card>
@@ -1205,7 +1205,7 @@ function ForumWidget({ size, createSafeClickHandler }: { size: WidgetSize; creat
   }
 
   return (
-    <Card className="h-full w-full flex flex-col cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/forum'))}>
+    <Card className="h-full w-full flex flex-col cursor-pointer hover:border-primary/50 transition-colors overflow-hidden" onClick={createSafeClickHandler(() => navigate('/community/articles'))}>
       <CardHeader className="pb-2 sm:pb-3 flex-shrink-0">
         <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
           <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
@@ -1213,7 +1213,7 @@ function ForumWidget({ size, createSafeClickHandler }: { size: WidgetSize; creat
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1 flex items-center justify-center p-3 sm:p-6">
-        <Button size="sm" className="text-xs sm:text-sm h-8 sm:h-9" onClick={createSafeClickHandler(() => navigate('/forum'))}>
+        <Button size="sm" className="text-xs sm:text-sm h-8 sm:h-9" onClick={createSafeClickHandler(() => navigate('/community/articles'))}>
           Открыть форум
         </Button>
       </CardContent>

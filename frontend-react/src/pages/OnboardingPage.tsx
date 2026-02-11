@@ -220,7 +220,7 @@ export default function OnboardingPage() {
         title: 'Profile saved',
         description: 'Welcome aboard!',
       })
-      navigate('/forum', { replace: true })
+      navigate('/community/articles', { replace: true })
     } catch (error: any) {
       logger.error('Onboarding submit failed', error)
       toast({

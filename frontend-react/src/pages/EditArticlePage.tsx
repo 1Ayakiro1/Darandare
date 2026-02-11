@@ -286,7 +286,7 @@ export default function EditArticlePage() {
                 description: t('createArticle.editNotAuthorizedDescription') || 'You can only edit your own articles',
                 variant: 'destructive',
               })
-              navigate('/forum')
+              navigate('/community/articles')
               return
             }
             
@@ -384,7 +384,7 @@ export default function EditArticlePage() {
               description: t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist',
               variant: 'destructive',
             })
-            navigate('/forum')
+            navigate('/community/articles')
           }
         })
         .catch((error) => {
@@ -394,7 +394,7 @@ export default function EditArticlePage() {
             description: t('createArticle.loadErrorDescription') || 'Failed to load article for editing',
             variant: 'destructive',
           })
-          navigate('/forum')
+          navigate('/community/articles')
         })
         .finally(() => {
           setIsLoadingArticle(false)
@@ -3012,7 +3012,7 @@ export default function EditArticlePage() {
         logger.warn('[EditArticlePage] Failed to clear localStorage after publish:', e)
       }
       
-      navigate(`/article/${articleId}`, { replace: true })
+      navigate(`/community/articles/${articleId}`, { replace: true })
     } catch (error: unknown) {
       // Логируем полную информацию об ошибке
       logger.error('[CreateArticlePage] Failed to publish article:', {

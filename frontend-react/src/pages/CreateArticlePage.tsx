@@ -268,8 +268,8 @@ export default function CreateArticlePage() {
     } else {
       allowNavigationRef.current = true
       if (typeof to === 'number') {
-        // Для кнопки Back всегда переходим на /forum (страницу статей)
-        navigate('/forum')
+        // Для кнопки Back всегда переходим на /community/articles (страницу статей)
+        navigate('/community/articles')
       } else {
         navigate(to)
       }
@@ -504,8 +504,8 @@ export default function CreateArticlePage() {
     if (pendingNavigationUrl !== null) {
       allowNavigationRef.current = true
       if (typeof pendingNavigationUrl === 'number') {
-        // Для кнопки Back всегда переходим на /forum (страницу статей)
-        navigate('/forum')
+        // Для кнопки Back всегда переходим на /community/articles (страницу статей)
+        navigate('/community/articles')
       } else {
         navigate(pendingNavigationUrl)
       }
@@ -614,8 +614,8 @@ export default function CreateArticlePage() {
       if (pendingNavigationUrl !== null) {
         allowNavigationRef.current = true
         if (typeof pendingNavigationUrl === 'number') {
-          // Для кнопки Back всегда переходим на /forum (страницу статей)
-          navigate('/forum')
+          // Для кнопки Back всегда переходим на /community/articles (страницу статей)
+          navigate('/community/articles')
         } else {
           navigate(pendingNavigationUrl)
         }
@@ -787,7 +787,7 @@ export default function CreateArticlePage() {
                 description: t('createArticle.editNotAuthorizedDescription') || 'You can only edit your own articles',
                 variant: 'destructive',
               })
-              navigate('/forum')
+              navigate('/community/articles')
               return
             }
             
@@ -890,7 +890,7 @@ export default function CreateArticlePage() {
               description: t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist',
               variant: 'destructive',
             })
-            navigate('/forum')
+            navigate('/community/articles')
           }
         })
         .catch((error) => {
@@ -900,7 +900,7 @@ export default function CreateArticlePage() {
             description: t('createArticle.loadErrorDescription') || 'Failed to load article for editing',
             variant: 'destructive',
           })
-          navigate('/forum')
+          navigate('/community/articles')
         })
         .finally(() => {
           setIsLoadingArticle(false)
@@ -3767,7 +3767,7 @@ export default function CreateArticlePage() {
         logger.warn('[CreateArticlePage] Failed to clear localStorage after publish:', e)
       }
       
-      navigate(`/article/${articleId}`, { replace: true })
+      navigate(`/community/articles/${articleId}`, { replace: true })
     } catch (error: unknown) {
       // Логируем полную информацию об ошибке
       logger.error('[CreateArticlePage] Failed to publish article:', {

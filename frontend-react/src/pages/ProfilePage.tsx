@@ -831,7 +831,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-background">
         <HeaderShell>
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/forum')} className={BACK_BTN} aria-label={t('common.back')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
@@ -854,7 +854,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-background">
         <HeaderShell>
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/forum')} className={BACK_BTN} aria-label={t('common.back')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
@@ -869,7 +869,7 @@ export default function ProfilePage() {
             <h2 className="mt-3 text-xl font-bold">{t('profile.loadingError')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('profile.loadingErrorDescription')}</p>
             <div className="mt-4 flex justify-center gap-2">
-              <Button variant="outline" onClick={() => navigate('/forum')}>{t('common.back')}</Button>
+              <Button variant="outline" onClick={() => navigate('/community/articles')}>{t('common.back')}</Button>
               <Button onClick={() => navigate('/')}>{t('common.back')}</Button>
             </div>
           </div>
@@ -882,7 +882,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-background">
       <HeaderShell>
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/forum')} className={BACK_BTN} aria-label={t('common.back')}>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">{t('common.back')}</span>
           </Button>
@@ -1105,7 +1105,7 @@ export default function ProfilePage() {
                           {isOwnProfile ? t('profile.noArticlesOwn') : t('profile.noArticlesOther')}
                         </p>
                         {isOwnProfile && (
-                          <Button className="mt-4 gap-2 h-11" onClick={() => navigate('/create')}>
+                          <Button className="mt-4 gap-2 h-11" onClick={() => navigate('/community/articles/create')}>
                             <PenSquare className="h-4 w-4" />
                             {t('profile.createArticle')}
                           </Button>
@@ -1122,18 +1122,18 @@ export default function ProfilePage() {
                           >
                             <ArticleCard
                               article={art}
-                              onArticleClick={(aid) => navigate(`/article/${aid}`)}
-                              onTagClick={(tag) => navigate(`/forum?tag=${encodeURIComponent(tag)}`)}
+                              onArticleClick={(aid) => navigate(`/community/articles/${aid}`)}
+                              onTagClick={(tag) => navigate(`/community/articles?tag=${encodeURIComponent(tag)}`)}
                             />
                           </motion.div>
                         ))}
                         {displayedArticles.slice(12).map((art) => (
-                          <ArticleCard
-                            key={art.id}
-                            article={art}
-                            onArticleClick={(aid) => navigate(`/article/${aid}`)}
-                            onTagClick={(tag) => navigate(`/forum?tag=${encodeURIComponent(tag)}`)}
-                          />
+                            <ArticleCard
+                              key={art.id}
+                              article={art}
+                              onArticleClick={(aid) => navigate(`/community/articles/${aid}`)}
+                              onTagClick={(tag) => navigate(`/community/articles?tag=${encodeURIComponent(tag)}`)}
+                            />
                         ))}
                       </div>
                     )}
@@ -1141,12 +1141,12 @@ export default function ProfilePage() {
                 )}
                 {activeTab === 'comments' && (
                   <motion.div key="comments" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <CommentsTab comments={comments} onArticleClick={(id) => navigate(`/article/${id}`)} />
+                    <CommentsTab comments={comments} onArticleClick={(id) => navigate(`/community/articles/${id}`)} />
                   </motion.div>
                 )}
                 {activeTab === 'bookmarks' && (
                   <motion.div key="bookmarks" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`/article/${id}`)} />
+                    <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`/community/articles/${id}`)} />
                   </motion.div>
                 )}
               </AnimatePresence>

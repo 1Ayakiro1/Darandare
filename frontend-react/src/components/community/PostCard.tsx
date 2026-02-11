@@ -78,7 +78,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
   const authorInitial = (localPost.author.nickname || '?')[0]?.toUpperCase();
 
   return (
-    <Card className="group border-border/50 transition-colors hover:border-border">
+    <Card className="group border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <CardContent className="p-4">
         {/* Author row */}
         <div className="mb-3 flex items-center gap-3">
@@ -118,7 +118,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
         {localPost.title && (
           <h3
             className="mb-2 cursor-pointer text-base font-semibold leading-snug hover:underline"
-            onClick={() => navigate(`/post/${localPost.id}`)}
+            onClick={() => navigate(`/community/posts/${localPost.id}`)}
           >
             {localPost.title}
           </h3>
@@ -127,7 +127,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
         {/* Content */}
         <div
           className="cursor-pointer text-sm leading-relaxed text-foreground/90"
-          onClick={() => navigate(`/post/${localPost.id}`)}
+          onClick={() => navigate(`/community/posts/${localPost.id}`)}
         >
           <p className="whitespace-pre-wrap">{displayContent}</p>
           {needsTruncation && !expanded && (
@@ -163,7 +163,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
                 key={tag}
                 variant="secondary"
                 className="cursor-pointer text-xs"
-                onClick={() => navigate(`/community?tag=${tag}`)}
+                onClick={() => navigate(`/community/posts?tag=${tag}`)}
               >
                 #{tag}
               </Badge>
@@ -203,7 +203,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
             variant="ghost"
             size="sm"
             className="h-8 gap-1.5 px-2 text-xs"
-            onClick={() => navigate(`/post/${localPost.id}`)}
+            onClick={() => navigate(`/community/posts/${localPost.id}`)}
           >
             <MessageCircle className="h-3.5 w-3.5" />
             {localPost.comments_count > 0 && localPost.comments_count}

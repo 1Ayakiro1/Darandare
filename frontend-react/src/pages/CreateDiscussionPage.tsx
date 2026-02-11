@@ -87,7 +87,7 @@ export default function CreateDiscussionPage() {
         poll_options: type === 'poll' ? pollOptions.filter((o) => o.trim()) : undefined,
         poll_multiple_choice: type === 'poll' ? pollMultipleChoice : undefined,
       });
-      navigate(`/discussion/${discussion.id}`);
+      navigate(`/community/discussions/${discussion.id}`);
     } catch {
       // Error handling in API layer
     } finally {
@@ -109,7 +109,7 @@ export default function CreateDiscussionPage() {
           variant="ghost"
           size="sm"
           className="mb-4 gap-1.5"
-          onClick={() => navigate('/community')}
+          onClick={() => navigate('/community/discussions')}
         >
           <ArrowLeft className="h-4 w-4" />
           {t('community.backToCommunity')}
@@ -267,7 +267,7 @@ export default function CreateDiscussionPage() {
 
           {/* Submit */}
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => navigate('/community')}>
+            <Button variant="outline" onClick={() => navigate('/community/discussions')}>
               {t('common.cancel')}
             </Button>
             <Button

@@ -154,7 +154,7 @@ export default function PostDetailPage() {
           variant="ghost"
           size="sm"
           className="mb-4 gap-1.5"
-          onClick={() => navigate('/community')}
+          onClick={() => navigate('/community/posts')}
         >
           <ArrowLeft className="h-4 w-4" />
           {t('community.backToCommunity')}
@@ -217,7 +217,7 @@ export default function PostDetailPage() {
                     key={tag}
                     variant="secondary"
                     className="cursor-pointer text-xs"
-                    onClick={() => navigate(`/community?tag=${tag}`)}
+                    onClick={() => navigate(`/community/posts?tag=${tag}`)}
                   >
                     #{tag}
                   </Badge>

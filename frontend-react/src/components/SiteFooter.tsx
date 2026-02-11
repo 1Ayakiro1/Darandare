@@ -33,11 +33,11 @@ export function SiteFooter() {
   const showFooterOnMobile =
     location.pathname === '/' ||
     location.pathname === '/pricing' ||
-    location.pathname === '/forum'
+    location.pathname === '/community/articles'
   if (isMobile && bottomBarEnabled && !showFooterOnMobile) return null
 
   const navItems = [
-    { icon: MessageSquare, label: t('header.forum'), path: '/forum' },
+    { icon: MessageSquare, label: t('header.forum'), path: '/community/articles' },
     { icon: UsersRound, label: t('header.networking'), path: '/networking' },
     { icon: GraduationCap, label: t('header.courses'), path: '/courses' },
     { icon: Code2, label: t('header.developers'), path: '/developers' },

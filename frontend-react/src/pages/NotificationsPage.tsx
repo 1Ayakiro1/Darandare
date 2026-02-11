@@ -97,25 +97,25 @@ function getNotificationNavigationPath(notification: Notification): string {
     case 'comment_reply':
       // Для комментариев переходим к конкретному комментарию
       if (notification.article?.id && notification.comment?.id) {
-        return `/article/${notification.article.id}#comment-${notification.comment.id}`
+        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
       if (notification.article?.id) {
-        return `/article/${notification.article.id}`
+        return `/community/articles/${notification.article.id}`
       }
       return '/'
     case 'article_like':
     case 'article_published':
       if (notification.article?.id) {
-        return `/article/${notification.article.id}`
+        return `/community/articles/${notification.article.id}`
       }
       return '/'
     case 'comment_like':
       // Для лайков комментариев переходим к конкретному комментарию
       if (notification.article?.id && notification.comment?.id) {
-        return `/article/${notification.article.id}#comment-${notification.comment.id}`
+        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
       if (notification.article?.id) {
-        return `/article/${notification.article.id}`
+        return `/community/articles/${notification.article.id}`
       }
       return '/'
     case 'follow':

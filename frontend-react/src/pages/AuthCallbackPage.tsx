@@ -98,7 +98,7 @@ export default function AuthCallbackPage() {
         const savedRedirect = sessionStorage.getItem('auth_redirect')
         logger.debug('🔍 Checking auth_redirect from sessionStorage:', savedRedirect)
         
-        const redirect = savedRedirect || '/forum'
+        const redirect = savedRedirect || '/community/articles'
         logger.debug('🚀 Navigating to:', redirect)
         sessionStorage.removeItem('auth_redirect')
         navigate(redirect, { replace: true })

@@ -28,8 +28,8 @@ const typeIcons = {
 } as const;
 
 const statusConfig = {
-  open: { color: 'bg-green-500/10 text-green-600 dark:text-green-400', label: 'discussion.statusOpen' },
-  resolved: { color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', label: 'discussion.statusResolved' },
+  open: { color: 'bg-primary/10 text-primary', label: 'discussion.statusOpen' },
+  resolved: { color: 'bg-primary/15 text-primary', label: 'discussion.statusResolved' },
   closed: { color: 'bg-muted text-muted-foreground', label: 'discussion.statusClosed' },
 } as const;
 
@@ -59,8 +59,8 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
 
   return (
     <Card
-      className="group cursor-pointer border-border/50 transition-colors hover:border-border"
-      onClick={() => navigate(`/discussion/${discussion.id}`)}
+      className="group cursor-pointer border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      onClick={() => navigate(`/community/discussions/${discussion.id}`)}
     >
       <CardContent className="p-4">
         <div className="flex gap-3">
@@ -69,8 +69,8 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
             <div
               className={cn(
                 'flex h-9 w-9 items-center justify-center rounded-lg',
-                discussion.type === 'question' && 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                discussion.type === 'poll' && 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+                discussion.type === 'question' && 'bg-primary/10 text-primary',
+                discussion.type === 'poll' && 'bg-primary/5 text-primary/80',
                 discussion.type === 'discussion' && 'bg-primary/10 text-primary'
               )}
             >

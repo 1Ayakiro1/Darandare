@@ -114,7 +114,7 @@ export default function ReadingListPage() {
   )
 
   const handleOpenArticle = (articleId: string) => {
-    navigate(`/article/${articleId}`)
+    navigate(`/community/articles/${articleId}`)
   }
 
   const handleRemove = async (articleId: string) => {

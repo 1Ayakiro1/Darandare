@@ -43,6 +43,7 @@ function transformDiscussion(raw: unknown): Discussion {
     type: (r.type as Discussion['type']) || 'discussion',
     status: (r.status as Discussion['status']) || 'open',
     accepted_reply_id: (r.accepted_reply_id as string) || null,
+    category_id: (r.category_id as string) || null,
     is_pinned: Boolean(r.is_pinned),
     likes_count: Number(r.likes_count) || 0,
     dislikes_count: Number(r.dislikes_count) || 0,

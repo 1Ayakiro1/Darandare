@@ -51,7 +51,22 @@ export function BottomBar() {
 
   // Формируем navItems и currentActiveId до useEffect (нужны для зависимостей)
   const allTabsData: Record<TabId, { icon: typeof Home; label: string; path: string; isActive: () => boolean }> = {
-    home: { icon: Home, label: t('bottomBar.home'), path: '/forum', isActive: () => location.pathname === '/forum' || location.pathname.startsWith('/article/') || location.pathname === '/community' || location.pathname.startsWith('/community') || location.pathname.startsWith('/post/') || location.pathname.startsWith('/discussion/') },
+    home: {
+      icon: Home,
+      label: t('bottomBar.home'),
+      path: '/community',
+      isActive: () =>
+        location.pathname === '/community' ||
+        location.pathname === '/community/articles' ||
+        location.pathname === '/community/articles/' ||
+        location.pathname === '/community/posts' ||
+        location.pathname === '/community/posts/' ||
+        location.pathname === '/community/discussions' ||
+        location.pathname === '/community/discussions/' ||
+        location.pathname.startsWith('/community/articles/') ||
+        location.pathname.startsWith('/community/posts/') ||
+        location.pathname.startsWith('/community/discussions/'),
+    },
     explore: { icon: Search, label: t('bottomBar.explore'), path: '/explore', isActive: () => location.pathname === '/explore' },
     notifications: { icon: Bell, label: t('bottomBar.notifications'), path: '/notifications', isActive: () => location.pathname === '/notifications' },
     profile: { icon: User, label: t('bottomBar.profile'), path: user ? `/profile/${user.id}` : '/auth', isActive: () => location.pathname.startsWith('/profile/') || location.pathname === '/settings' },
@@ -62,7 +77,12 @@ export function BottomBar() {
     leaderboard: { icon: Trophy, label: t('bottomBar.leaderboard'), path: '/leaderboard', isActive: () => location.pathname === '/leaderboard' },
     achievements: { icon: Award, label: t('bottomBar.achievements'), path: '/achievements', isActive: () => location.pathname === '/achievements' },
     settings: { icon: SettingsIcon, label: t('bottomBar.settings'), path: '/settings', isActive: () => location.pathname.startsWith('/settings') },
-    create: { icon: PenSquare, label: t('bottomBar.create'), path: '/create', isActive: () => location.pathname === '/create' },
+    create: {
+      icon: PenSquare,
+      label: t('bottomBar.create'),
+      path: '/community/articles/create',
+      isActive: () => location.pathname === '/community/articles/create',
+    },
   }
   const allNavItemsForEffect = isVisible
     ? tabs.map(tab => {
@@ -219,7 +239,7 @@ export function BottomBar() {
     }
     setIsCreatePressed(true)
     setTimeout(() => setIsCreatePressed(false), 200)
-    navigate('/create')
+    navigate('/community/articles/create')
   }
 
   // Определяем позицию для вставки FAB

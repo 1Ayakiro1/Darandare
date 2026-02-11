@@ -3,6 +3,22 @@
 export type DiscussionType = 'discussion' | 'question' | 'poll';
 export type DiscussionStatus = 'open' | 'closed' | 'resolved';
 
+export interface DiscussionCategory {
+  id: string;
+  group_name: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  icon: string;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface DiscussionCategoryGroup {
+  group_name: string;
+  categories: DiscussionCategory[];
+}
+
 export interface DiscussionAuthor {
   id: string;
   nickname: string;
@@ -30,6 +46,7 @@ export interface Discussion {
   published_at: string;
   created_at: string;
   updated_at: string;
+  category_id: string | null;
   user_reaction?: 'like' | 'dislike' | null;
   poll?: Poll | null;
 }
@@ -79,6 +96,7 @@ export interface CreateDiscussionInput {
   content: string;
   tags?: string[];
   type?: DiscussionType;
+  category_id?: string;
   // For polls
   poll_options?: string[];
   poll_multiple_choice?: boolean;
@@ -105,6 +123,7 @@ export interface DiscussionsQueryParams {
   type?: DiscussionType;
   status?: DiscussionStatus;
   sort?: DiscussionSortOption;
+  category_id?: string;
   page?: number;
   limit?: number;
 }

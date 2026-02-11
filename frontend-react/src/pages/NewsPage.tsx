@@ -91,7 +91,7 @@ export default function NewsPage() {
   }, [totalPages, page])
 
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/article/${articleId}`)
+    navigate(`/community/articles/${articleId}`)
   }, [navigate])
 
   const handleTagClick = (_tag: string) => {
@@ -99,7 +99,7 @@ export default function NewsPage() {
   }
 
   const handleCreateArticle = () => {
-    navigate('/create?category=news')
+    navigate('/community/articles/create?category=news')
   }
 
   return (

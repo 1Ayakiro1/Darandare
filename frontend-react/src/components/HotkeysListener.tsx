@@ -30,10 +30,10 @@ export function HotkeysListener() {
         e.stopPropagation()
         switch (action) {
           case 'createPost':
-            navigate('/create')
+            navigate('/community/articles/create')
             break
           case 'goToForum':
-            navigate('/forum')
+            navigate('/community/articles')
             break
           case 'goToNotifications':
             navigate('/notifications')

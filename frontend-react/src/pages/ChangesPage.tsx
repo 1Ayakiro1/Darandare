@@ -89,7 +89,7 @@ export default function ChangesPage() {
   }, [totalPages, page])
 
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/article/${articleId}`)
+    navigate(`/community/articles/${articleId}`)
   }, [navigate])
 
   const handleTagClick = (_tag: string) => {
@@ -97,7 +97,7 @@ export default function ChangesPage() {
   }
 
   const handleCreateArticle = () => {
-    navigate('/create?category=changes')
+    navigate('/community/articles/create?category=changes')
   }
 
   return (

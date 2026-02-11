@@ -71,7 +71,7 @@ export function DraftRecoveryProvider() {
   // Функция проверки localStorage
   const checkLocalStorage = () => {
     // Если мы на странице создания или редактирования статьи, не показываем модальное окно
-    if (location.pathname === '/create' || location.pathname.startsWith('/edit/')) {
+    if (location.pathname === '/community/articles/create' || location.pathname.startsWith('/community/articles/')) {
       setRecoveryDraft(null)
       return
     }
@@ -182,8 +182,8 @@ export function DraftRecoveryProvider() {
 
   // Основной эффект для постоянной проверки
   useEffect(() => {
-    // Сбрасываем черновик при смене страницы на /create или /edit/*
-    if (location.pathname === '/create' || location.pathname.startsWith('/edit/')) {
+    // Сбрасываем черновик при смене страницы на /community/articles/create или /community/articles/*
+    if (location.pathname === '/community/articles/create' || location.pathname.startsWith('/community/articles/')) {
       setRecoveryDraft(null)
       return
     }
@@ -238,7 +238,7 @@ export function DraftRecoveryProvider() {
     // Постоянная периодическая проверка каждые 2 секунды
     // Это обеспечивает обнаружение черновиков на любой странице
     checkIntervalRef.current = setInterval(() => {
-      if (location.pathname !== '/create' && !location.pathname.startsWith('/edit/') && user) {
+      if (location.pathname !== '/community/articles/create' && !location.pathname.startsWith('/community/articles/') && user) {
         checkLocalStorage()
       }
     }, 2000)
@@ -272,7 +272,7 @@ export function DraftRecoveryProvider() {
   }
 
   // Не показываем диалог, если мы на странице создания/редактирования статьи или нет черновика
-  if (!recoveryDraft || location.pathname === '/create' || location.pathname.startsWith('/edit/') || !user) {
+  if (!recoveryDraft || location.pathname === '/community/articles/create' || location.pathname.startsWith('/community/articles/') || !user) {
     return null
   }
 
