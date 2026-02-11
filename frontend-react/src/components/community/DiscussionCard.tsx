@@ -72,15 +72,22 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
 
           {/* Content */}
           <div className="min-w-0 flex-1">
-            {/* Author + time */}
-            <div className="flex items-center gap-2 mb-1">
+            {/* Author name · time */}
+            <div className="flex items-center gap-1.5 mb-0.5">
               <span className="text-xs font-medium text-foreground truncate">
                 {authorName}
               </span>
+              <span className="text-[11px] text-muted-foreground shrink-0">·</span>
               <span className="text-[11px] text-muted-foreground shrink-0">
                 {timeAgo(discussion.created_at, t)}
               </span>
             </div>
+            {/* @tag */}
+            {discussion.author.tag && (
+              <div className="mb-1">
+                <span className="text-[11px] text-muted-foreground">@{discussion.author.tag}</span>
+              </div>
+            )}
 
             {/* Title + status */}
             <div className="mb-1 flex items-start gap-2">

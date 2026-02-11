@@ -256,10 +256,9 @@ export default function HomePage() {
         throw error;
       }
     },
-    enabled: true,
     refetchOnWindowFocus: false,
-    // Cache articles for 30s — users navigating back won't trigger redundant refetches
-    staleTime: 30_000,
+    // Keep articles fresh for 5 minutes — switching sections won't trigger refetch
+    staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {
@@ -284,8 +283,6 @@ export default function HomePage() {
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
     queryKey: ['trending-articles-snapshot', 'week', user?.id],
     queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
-    enabled: true,
-    refetchOnMount: true,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: (failureCount, error: unknown) => {
@@ -300,8 +297,6 @@ export default function HomePage() {
   const { data: trendingAuthorsData = [], isLoading: loadingTrendingAuthors } = useQuery({
     queryKey: ['trending-authors-snapshot', 'week'],
     queryFn: () => getTrendingAuthors('week', 5),
-    enabled: true,
-    refetchOnMount: true,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: (failureCount, error: unknown) => {

@@ -20,6 +20,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { MOBILE_BREAKPOINT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 import type { PostSortOption } from '@/types/post';
@@ -30,7 +32,6 @@ interface PostsFiltersDrawerProps {
   sort: PostSortOption;
   selectedTag: string | null;
   allTags: string[];
-  isMobile?: boolean;
   onApply: (filters: { sort: PostSortOption; tag: string | null }) => void;
   onClear: () => void;
 }
@@ -105,11 +106,11 @@ export function PostsFiltersDrawer({
   sort: initialSort,
   selectedTag: initialTag,
   allTags,
-  isMobile = false,
   onApply,
   onClear,
 }: PostsFiltersDrawerProps) {
   const { t } = useTranslation();
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
 
   const [localSort, setLocalSort] = useState<PostSortOption>(initialSort);
   const [localTags, setLocalTags] = useState<string[]>(initialTag ? [initialTag] : []);

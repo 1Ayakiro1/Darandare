@@ -64,7 +64,7 @@ export default function PostsPage() {
         page,
         limit: PAGE_SIZE,
       }),
-    staleTime: 30_000,
+    staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
 
@@ -190,8 +190,7 @@ export default function PostsPage() {
       </MobileSidebarCard>
 
       {/* Popular Tags card */}
-      {popularTags.length > 0 && (
-        <MobileSidebarCard>
+      <MobileSidebarCard>
           <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
             <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
           </div>
@@ -217,7 +216,6 @@ export default function PostsPage() {
             })}
           </div>
         </MobileSidebarCard>
-      )}
     </MobileHorizontalSidebar>
   );
 

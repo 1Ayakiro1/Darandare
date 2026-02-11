@@ -20,6 +20,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { MOBILE_BREAKPOINT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 import type { DiscussionType, DiscussionSortOption } from '@/types/discussion';
@@ -31,7 +33,6 @@ interface DiscussionsFiltersDrawerProps {
   typeFilter: DiscussionType | 'all';
   selectedTag: string | null;
   allTags: string[];
-  isMobile?: boolean;
   onApply: (filters: {
     sort: DiscussionSortOption;
     type: DiscussionType | 'all';
@@ -113,11 +114,11 @@ export function DiscussionsFiltersDrawer({
   typeFilter: initialType,
   selectedTag: initialTag,
   allTags,
-  isMobile = false,
   onApply,
   onClear,
 }: DiscussionsFiltersDrawerProps) {
   const { t } = useTranslation();
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
 
   const [localSort, setLocalSort] = useState<DiscussionSortOption>(initialSort);
   const [localType, setLocalType] = useState<DiscussionType | 'all'>(initialType);

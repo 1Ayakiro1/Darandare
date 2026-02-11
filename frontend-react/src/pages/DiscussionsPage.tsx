@@ -87,7 +87,7 @@ export default function DiscussionsPage() {
         page,
         limit: PAGE_SIZE,
       }),
-    staleTime: 30_000,
+    staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
 

@@ -75,41 +75,48 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
     }
   };
 
-  const authorInitial = (localPost.author.nickname || '?')[0]?.toUpperCase();
+  // Site nickname: prefer tag (site-chosen name), fallback to nickname (may be from Google)
+  const authorName = localPost.author.tag || localPost.author.nickname || 'User';
+  const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   return (
     <Card className="group border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <CardContent className="p-4">
         {/* Author row */}
-        <div className="mb-3 flex items-center gap-3">
+        <div className="mb-3 flex items-start gap-3">
           <Avatar
-            className="h-9 w-9 cursor-pointer"
+            className="h-9 w-9 cursor-pointer shrink-0"
             onClick={() => navigate(`/profile/${localPost.author.id}`)}
           >
             <AvatarImage
               src={normalizeR2Url(localPost.author.avatar_url || '') ?? undefined}
-              alt={localPost.author.nickname}
+              alt={authorName}
             />
             <AvatarFallback className="text-xs">{authorInitial}</AvatarFallback>
           </Avatar>
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <button
-              className="truncate text-sm font-medium hover:underline"
-              onClick={() => navigate(`/profile/${localPost.author.id}`)}
-            >
-              {localPost.author.nickname || localPost.author.tag || 'User'}
-            </button>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {/* First line: name · time */}
+            <div className="flex items-center gap-1.5">
+              <button
+                className="truncate text-sm font-medium hover:underline"
+                onClick={() => navigate(`/profile/${localPost.author.id}`)}
+              >
+                {authorName}
+              </button>
+              <span className="text-xs text-muted-foreground shrink-0">·</span>
+              <span className="text-xs text-muted-foreground shrink-0">
+                {timeAgo(localPost.published_at, t)}
+              </span>
+            </div>
+            {/* Second line: @tag */}
             {localPost.author.tag && (
               <span className="text-xs text-muted-foreground">@{localPost.author.tag}</span>
             )}
-            <span className="text-xs text-muted-foreground">
-              {timeAgo(localPost.published_at, t)}
-            </span>
           </div>
           {localPost.is_pinned && (
-            <Pin className="h-3.5 w-3.5 text-primary" />
+            <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
           )}
-          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
+          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 shrink-0">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </div>
