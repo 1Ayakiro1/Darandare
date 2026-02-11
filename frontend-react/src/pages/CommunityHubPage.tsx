@@ -1,9 +1,8 @@
 /**
- * Community Hub Page — mobile entry point for the Community section.
+ * Community Hub Page — central entry point for the Community section.
  * Shows section cards, quick access links, and discussion channels.
- * On desktop, redirects to /community/articles.
+ * Works on both mobile and desktop.
  */
-import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Rows, LayoutGrid, MessageSquare, TrendingUp, Bookmark, Users } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,7 +10,6 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 
 const sections = [
@@ -47,16 +45,8 @@ const quickLinks = [
 export default function CommunityHubPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   useDocumentTitle(t('communityHub.title'));
-
-  // On desktop, redirect to articles
-  useEffect(() => {
-    if (isDesktop) {
-      navigate('/community/articles', { replace: true });
-    }
-  }, [isDesktop, navigate]);
 
   const handleChannelSelect = (slug: string | null) => {
     if (slug) {
@@ -70,7 +60,7 @@ export default function CommunityHubPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24">
+      <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24 max-w-4xl mx-auto">
         {/* Page title */}
         <div>
           <h1 className="text-xl font-bold text-foreground">{t('communityHub.title')}</h1>

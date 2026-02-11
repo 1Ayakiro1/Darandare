@@ -3,9 +3,9 @@
  * 2-column layout matching the Articles page style.
  */
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,21 +22,22 @@ import {
 import { PostCard } from '@/components/community/PostCard';
 import { PostEditor } from '@/components/community/PostEditor';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
-import { MobileHorizontalSidebar } from '@/components/community/MobileHorizontalSidebar';
+import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { SidebarPopularPosts } from '@/components/community/sidebar/SidebarPopularPosts';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
-import { SidebarCommunityStats } from '@/components/community/sidebar/SidebarCommunityStats';
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
+import { cn } from '@/lib/utils';
 import type { PostSortOption } from '@/types/post';
 
 const PAGE_SIZE = 20;
 
 export default function PostsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -137,16 +138,87 @@ export default function PostsPage() {
         selectedTags={tagFilter ? [tagFilter] : []}
         onTagClick={handleTagClick}
       />
-      <SidebarCommunityStats />
     </>
   );
 
+  // Data for mobile sidebar: popular posts (shared with SidebarPopularPosts via query key)
+  const { data: popularPostsData } = useQuery({
+    queryKey: ['sidebar-popular-posts'],
+    queryFn: () => getPosts({ sort: 'popular', limit: 5 }),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  const popularPostsList = popularPostsData?.posts ?? [];
+
   const mobileSidebar = (
-    <MobileHorizontalSidebar
-      tags={popularTags}
-      selectedTags={tagFilter ? [tagFilter] : []}
-      onTagClick={handleTagClick}
-    />
+    <MobileHorizontalSidebar>
+      {/* Popular Posts card */}
+      <MobileSidebarCard>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+          <span className="text-sm font-semibold text-foreground">{t('posts.sidebar.popular')}</span>
+        </div>
+        {popularPostsList.length === 0 ? (
+          <p className="text-xs text-muted-foreground py-4 text-center">
+            {t('posts.sidebar.noPopular')}
+          </p>
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-1">
+            {popularPostsList.slice(0, 5).map((post) => (
+              <button
+                key={post.id}
+                type="button"
+                className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                onClick={() => navigate(`/community/posts/${post.id}`)}
+              >
+                <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                  {post.content.slice(0, 100)}
+                </p>
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                  <span className="truncate max-w-[100px]">
+                    {post.author.nickname || post.author.tag}
+                  </span>
+                  <span className="text-border shrink-0">&bull;</span>
+                  <span className="flex items-center gap-0.5">
+                    <ThumbsUp className="h-3 w-3" />
+                    {post.likes_count}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </MobileSidebarCard>
+
+      {/* Popular Tags card */}
+      {popularTags.length > 0 && (
+        <MobileSidebarCard>
+          <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+            <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {popularTags.map((tag) => {
+              const isActive = tagFilter === tag;
+              return (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className={cn(
+                    'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                    isActive
+                      ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                      : 'bg-primary/10 text-primary hover:bg-primary/15'
+                  )}
+                  onClick={() => handleTagClick(tag)}
+                  aria-pressed={isActive}
+                >
+                  {tag}
+                </Badge>
+              );
+            })}
+          </div>
+        </MobileSidebarCard>
+      )}
+    </MobileHorizontalSidebar>
   );
 
   return (

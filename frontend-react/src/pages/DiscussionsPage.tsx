@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Plus, SlidersHorizontal, Menu } from 'lucide-react';
+import { Search, Plus, SlidersHorizontal, Menu, HelpCircle, Flame } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,7 +22,7 @@ import {
 import { DiscussionCard } from '@/components/community/DiscussionCard';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
-import { MobileHorizontalSidebar } from '@/components/community/MobileHorizontalSidebar';
+import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { SidebarUnanswered } from '@/components/community/sidebar/SidebarUnanswered';
 import { SidebarHotDiscussions } from '@/components/community/sidebar/SidebarHotDiscussions';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
@@ -32,6 +32,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { getDiscussions } from '@/api/discussions';
+import { cn } from '@/lib/utils';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
@@ -190,12 +191,118 @@ export default function DiscussionsPage() {
     </>
   );
 
+  // Data for mobile sidebar
+  const { data: unansweredData } = useQuery({
+    queryKey: ['sidebar-unanswered'],
+    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5 }),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  const unansweredList = unansweredData?.discussions ?? [];
+
+  const { data: hotData } = useQuery({
+    queryKey: ['sidebar-hot-discussions'],
+    queryFn: () => getDiscussions({ sort: 'active', limit: 5 }),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  const hotList = hotData?.discussions ?? [];
+
   const mobileSidebar = (
-    <MobileHorizontalSidebar
-      tags={popularTags}
-      selectedTags={tagFilter ? [tagFilter] : []}
-      onTagClick={handleTagClick}
-    />
+    <MobileHorizontalSidebar>
+      {/* Unanswered Questions card */}
+      <MobileSidebarCard>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+          <span className="text-sm font-semibold text-foreground">{t('discussions.sidebar.unanswered')}</span>
+        </div>
+        {unansweredList.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <HelpCircle className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+              <p className="text-xs text-muted-foreground">{t('discussions.sidebar.allAnswered')}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-1">
+            {unansweredList.slice(0, 5).map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                onClick={() => navigate(`/community/discussions/${q.id}`)}
+              >
+                <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                  {q.title}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                  {q.author.nickname || q.author.tag}
+                </p>
+              </button>
+            ))}
+          </div>
+        )}
+      </MobileSidebarCard>
+
+      {/* Hot Discussions card */}
+      <MobileSidebarCard>
+        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+          <span className="text-sm font-semibold text-foreground">{t('discussions.sidebar.hot')}</span>
+        </div>
+        {hotList.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <Flame className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+              <p className="text-xs text-muted-foreground">{t('discussions.sidebar.noHot')}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-1">
+            {hotList.slice(0, 5).map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                onClick={() => navigate(`/community/discussions/${d.id}`)}
+              >
+                <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                  {d.title}
+                </p>
+              </button>
+            ))}
+          </div>
+        )}
+      </MobileSidebarCard>
+
+      {/* Popular Tags card */}
+      {popularTags.length > 0 && (
+        <MobileSidebarCard>
+          <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+            <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {popularTags.map((tag) => {
+              const isActive = tagFilter === tag;
+              return (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className={cn(
+                    'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                    isActive
+                      ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                      : 'bg-primary/10 text-primary hover:bg-primary/15'
+                  )}
+                  onClick={() => handleTagClick(tag)}
+                  aria-pressed={isActive}
+                >
+                  {tag}
+                </Badge>
+              );
+            })}
+          </div>
+        </MobileSidebarCard>
+      )}
+    </MobileHorizontalSidebar>
   );
 
   return (

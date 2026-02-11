@@ -14,7 +14,7 @@ interface CommunityLayoutProps {
   leftPanel?: React.ReactNode;
   children: React.ReactNode;
   sidebarBlocks?: React.ReactNode;
-  /** Mobile horizontal sidebar cards (extracted from HomePage pattern) */
+  /** Mobile horizontal sidebar cards — rendered above the grid on mobile */
   mobileSidebar?: React.ReactNode;
 }
 
@@ -35,6 +35,13 @@ export function CommunityLayout({
         id="main"
         className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6"
       >
+        {/* Mobile horizontal sidebar — always at the top on mobile */}
+        {mobileSidebar && (
+          <div className="lg:hidden overflow-hidden">
+            {mobileSidebar}
+          </div>
+        )}
+
         {/* Main grid */}
         <section
           className={cn(
@@ -61,20 +68,19 @@ export function CommunityLayout({
             {children}
           </div>
 
-          {/* Right sidebar */}
-          <div className={hasLeftPanel ? 'order-3' : 'order-1 lg:order-2'}>
-            {/* Mobile horizontal sidebar */}
-            {mobileSidebar && (
-              <div className="lg:hidden overflow-hidden">
-                {mobileSidebar}
-              </div>
+          {/* Right sidebar (hidden on mobile, visible on lg) */}
+          <aside
+            className={cn(
+              'min-w-0 max-w-full',
+              hasLeftPanel ? 'order-3 hidden lg:block' : 'order-1 lg:order-2'
             )}
+          >
             <div className="sticky top-20">
               <CommunitySidebar activeSection={activeSection}>
                 {sidebarBlocks}
               </CommunitySidebar>
             </div>
-          </div>
+          </aside>
         </section>
       </main>
     </div>

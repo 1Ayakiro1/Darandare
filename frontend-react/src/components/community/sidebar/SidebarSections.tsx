@@ -3,7 +3,8 @@
  * Renders Articles / Posts / Discussions buttons with active state.
  */
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Rows, LayoutGrid, MessageSquare } from 'lucide-react';
+import { Rows, LayoutGrid, MessageSquare, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
@@ -32,7 +33,19 @@ export function SidebarSections({ activeSection }: SidebarSectionsProps) {
 
   return (
     <SidebarCard>
-      <SidebarCardHeader title={t('home.sections.title')} />
+      <SidebarCardHeader
+        title={t('home.sections.title')}
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+            onClick={() => navigate('/community')}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        }
+      />
       <div className="space-y-1">
         {sections.map((section) => {
           const Icon = section.icon;
