@@ -126,10 +126,10 @@ export default function AdminUsersPage() {
   const totalPages = Math.ceil(total / 20);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('admin.users.title')}</h1>
-        <p className="text-muted-foreground">{t('admin.users.description')}</p>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.users.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('admin.users.description')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">

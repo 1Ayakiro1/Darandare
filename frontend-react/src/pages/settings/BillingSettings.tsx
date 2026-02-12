@@ -16,14 +16,11 @@ import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useSubscription } from '@/hooks/useSubscription'
 import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
-import { useSubscriptionStore } from '@/stores/subscriptionStore'
-import { cn } from '@/lib/utils'
-
 export function BillingSettings() {
   const { t } = useTranslation()
   const { toast } = useToast()
   const navigate = useNavigate()
-  const { subscription, payments, isVoyager, daysLeft, isLoading, fetchSubscription } =
+  const { subscription, payments, isVoyager, isLoading, fetchSubscription } =
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
 
@@ -190,7 +187,7 @@ export function BillingSettings() {
                     {t('settings.billing.willNotRenew')}
                   </span>
                 )}
-                {(subscription as any).source === 'admin_grant' && (
+                {subscription.source === 'admin_grant' && (
                   <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
                     {t('settings.billing.grantedByAdmin')}
                   </span>

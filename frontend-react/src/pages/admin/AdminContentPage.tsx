@@ -45,17 +45,25 @@ function getContentUrl(type: ContentType, item: AdminContentItem): string {
   }
 }
 
-function getStatusBadge(status: string | undefined) {
-  if (!status || status === 'approved') {
-    return <Badge className="text-xs bg-primary/15 text-primary border-0">approved</Badge>;
+function getStatusBadgeLabel(status: string | undefined): { label: string; variant: 'approved' | 'pending' | 'rejected' | 'other' } {
+  if (!status || status === 'approved') return { label: status || 'approved', variant: 'approved' };
+  if (status === 'pending_review') return { label: status, variant: 'pending' };
+  if (status === 'rejected') return { label: status, variant: 'rejected' };
+  return { label: status, variant: 'other' };
+}
+
+function ContentStatusBadge({ status, t }: { status: string | undefined; t: (key: string) => string }) {
+  const info = getStatusBadgeLabel(status);
+  switch (info.variant) {
+    case 'approved':
+      return <Badge className="text-xs bg-primary/15 text-primary border-0">{t('admin.content.statusApproved')}</Badge>;
+    case 'pending':
+      return <Badge className="text-xs bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-0">{t('admin.content.statusPending')}</Badge>;
+    case 'rejected':
+      return <Badge variant="destructive" className="text-xs">{t('admin.content.statusRejected')}</Badge>;
+    default:
+      return <Badge variant="outline" className="text-xs">{status}</Badge>;
   }
-  if (status === 'pending_review') {
-    return <Badge className="text-xs bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-0">pending</Badge>;
-  }
-  if (status === 'rejected') {
-    return <Badge variant="destructive" className="text-xs">rejected</Badge>;
-  }
-  return <Badge variant="outline" className="text-xs">{status}</Badge>;
 }
 
 export default function AdminContentPage() {
@@ -112,10 +120,10 @@ export default function AdminContentPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('admin.content.title')}</h1>
-        <p className="text-muted-foreground">{t('admin.content.description')}</p>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.content.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('admin.content.description')}</p>
       </div>
 
       <Tabs value={tab} onValueChange={(v) => { setTab(v as ContentType); setPage(1); setSearch(''); }}>
@@ -191,7 +199,7 @@ export default function AdminContentPage() {
                         <TableCell className="max-w-xs truncate text-sm">{getTitle(item)}</TableCell>
                         {tab !== 'comments' && (
                           <TableCell>
-                            {getStatusBadge(item.moderation_status)}
+                            <ContentStatusBadge status={item.moderation_status} t={t} />
                           </TableCell>
                         )}
                         <TableCell className="text-sm text-muted-foreground">

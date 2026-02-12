@@ -37,10 +37,10 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('admin.settings.title')}</h1>
-          <p className="text-muted-foreground">{t('admin.settings.description')}</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.settings.title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('admin.settings.description')}</p>
         </div>
         <Card><CardContent className="pt-6"><Skeleton className="h-20 w-full" /></CardContent></Card>
       </div>
@@ -48,10 +48,10 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('admin.settings.title')}</h1>
-        <p className="text-muted-foreground">{t('admin.settings.description')}</p>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.settings.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('admin.settings.description')}</p>
       </div>
 
       <Card>

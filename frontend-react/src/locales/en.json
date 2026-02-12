@@ -5618,6 +5618,7 @@
       "create": "Create Subscription",
       "createDescription": "Manually assign a subscription to a user",
       "createSuccess": "Subscription created",
+      "duplicateSubscription": "User already has an active subscription",
       "searchUserPlaceholder": "Search user by name...",
       "durationDays": "Duration (days)",
       "noResults": "No subscriptions match your search",
@@ -5658,7 +5659,10 @@
       "deleteTitle": "Delete Content",
       "deleteDescription": "This action cannot be undone. The content will be permanently deleted.",
       "confirmDelete": "Delete",
-      "viewContent": "View content"
+      "viewContent": "View content",
+      "statusApproved": "Approved",
+      "statusPending": "Pending",
+      "statusRejected": "Rejected"
     },
     "reports": {
       "title": "Reports",
@@ -5768,7 +5772,26 @@
       "createdAt": "Created",
       "created": "Task created",
       "deleted": "Task deleted",
-      "statusUpdated": "Status updated"
+      "statusUpdated": "Status updated",
+      "statuses": {
+        "todo": "To Do",
+        "in_progress": "In Progress",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "labels": {
+        "bug": "Bug",
+        "feature": "Feature",
+        "documentation": "Documentation",
+        "improvement": "Improvement",
+        "other": "Other"
+      }
     }
   },
   "report": {

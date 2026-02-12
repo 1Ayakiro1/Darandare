@@ -36,10 +36,10 @@ export default function AdminAuditPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('admin.audit.title')}</h1>
-        <p className="text-muted-foreground">{t('admin.audit.description')}</p>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.audit.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('admin.audit.description')}</p>
       </div>
 
       <Card>

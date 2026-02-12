@@ -63,21 +63,21 @@ function StatCard({
 }) {
   return (
     <Card
-      className={`transition-all duration-200 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-primary/30' : ''}`}
+      className={`transition-all duration-200 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-primary/30 active:scale-[0.98]' : ''}`}
       onClick={onClick}
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <div className="rounded-md bg-muted/50 p-2">
-          <Icon className="h-4 w-4 text-muted-foreground" />
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-3 sm:p-6">
+        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <div className="rounded-md bg-muted/50 p-1.5 sm:p-2">
+          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold tracking-tight">{value}</div>
-        <div className="flex items-center gap-1 mt-1">
+      <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+        <div className="text-lg sm:text-2xl font-bold tracking-tight">{value}</div>
+        <div className="flex items-center gap-1 mt-0.5 sm:mt-1">
           {trend && (
             <span
-              className={`inline-flex items-center gap-0.5 text-xs font-medium ${
+              className={`inline-flex items-center gap-0.5 text-[10px] sm:text-xs font-medium ${
                 trendDirection === 'up'
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : trendDirection === 'down'
@@ -94,7 +94,7 @@ function StatCard({
             </span>
           )}
           {description && (
-            <span className="text-xs text-muted-foreground">{description}</span>
+            <span className="text-[10px] sm:text-xs text-muted-foreground">{description}</span>
           )}
         </div>
       </CardContent>
@@ -148,10 +148,10 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-          <p className="text-muted-foreground">{t('admin.dashboard.description')}</p>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('admin.dashboard.description')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -180,17 +180,15 @@ export default function AdminDashboardPage() {
     new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(amount);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-          <p className="text-muted-foreground">{t('admin.dashboard.description')}</p>
-        </div>
+      <div>
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('admin.dashboard.description')}</p>
       </div>
 
       {/* Stat cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t('admin.dashboard.totalUsers')}
           value={stats.totalUsers.toLocaleString()}
@@ -244,7 +242,7 @@ export default function AdminDashboardPage() {
 
       {/* Charts */}
       {isAdmin && chartData.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-7">
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-7">
           {/* Revenue chart -- owner only, spans 4 cols */}
           {isOwner && (
             <Card className="lg:col-span-4">

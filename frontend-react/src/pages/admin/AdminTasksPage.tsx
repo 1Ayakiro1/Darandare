@@ -40,15 +40,7 @@ const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
 const STATUSES = ['todo', 'in_progress', 'done', 'cancelled'] as const;
 const LABELS = ['bug', 'feature', 'documentation', 'improvement', 'other'] as const;
 
-const STATUS_OPTIONS = STATUSES.map((status) => ({
-  label: status.replace('_', ' '),
-  value: status,
-}));
-
-const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({
-  label: priority,
-  value: priority,
-}));
+// Localized options are built inside the component to use t()
 
 export default function AdminTasksPage() {
   const { t } = useTranslation();
@@ -58,6 +50,16 @@ export default function AdminTasksPage() {
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', description: '', priority: 'medium', label: '', status: 'todo' });
+
+  const STATUS_OPTIONS = useMemo(() => STATUSES.map((status) => ({
+    label: t(`admin.tasks.statuses.${status}`) || status.replace('_', ' '),
+    value: status,
+  })), [t]);
+
+  const PRIORITY_OPTIONS = useMemo(() => PRIORITIES.map((priority) => ({
+    label: t(`admin.tasks.priorities.${priority}`) || priority,
+    value: priority,
+  })), [t]);
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
@@ -160,7 +162,7 @@ export default function AdminTasksPage() {
           const status = row.getValue<string>('status');
           return (
             <span className="text-xs capitalize">
-              {status.replace('_', ' ')}
+              {t(`admin.tasks.statuses.${status}`) || status.replace('_', ' ')}
             </span>
           );
         },
@@ -181,7 +183,7 @@ export default function AdminTasksPage() {
           const priority = row.getValue<string>('priority');
           return (
             <Badge variant={priorityColors[priority] as any} className="text-xs">
-              {priority}
+              {t(`admin.tasks.priorities.${priority}`) || priority}
             </Badge>
           );
         },
@@ -202,7 +204,7 @@ export default function AdminTasksPage() {
           const label = row.getValue<string | undefined>('label');
           return label ? (
             <Badge variant="outline" className="text-xs">
-              {label}
+              {t(`admin.tasks.labels.${label}`) || label}
             </Badge>
           ) : (
             '—'
@@ -266,7 +268,7 @@ export default function AdminTasksPage() {
                         <Check className="h-3.5 w-3.5 text-primary" />
                       )}
                       <span className="capitalize">
-                        {status.replace('_', ' ')}
+                        {t(`admin.tasks.statuses.${status}`) || status.replace('_', ' ')}
                       </span>
                     </DropdownMenuItem>
                   ))}
@@ -292,11 +294,11 @@ export default function AdminTasksPage() {
   const totalPages = Math.ceil(total / 50);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('admin.tasks.title')}</h1>
-          <p className="text-muted-foreground">{t('admin.tasks.description')}</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.tasks.title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('admin.tasks.description')}</p>
         </div>
         <Button onClick={() => setCreateDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -401,7 +403,7 @@ export default function AdminTasksPage() {
                   <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {PRIORITIES.map((p) => (
-                      <SelectItem key={p} value={p}>{p}</SelectItem>
+                      <SelectItem key={p} value={p}>{t(`admin.tasks.priorities.${p}`) || p}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -413,7 +415,7 @@ export default function AdminTasksPage() {
                   <SelectContent>
                     <SelectItem value="none">—</SelectItem>
                     {LABELS.map((l) => (
-                      <SelectItem key={l} value={l}>{l}</SelectItem>
+                      <SelectItem key={l} value={l}>{t(`admin.tasks.labels.${l}`) || l}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

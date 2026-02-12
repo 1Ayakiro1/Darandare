@@ -200,6 +200,19 @@ export default function AdminSubscriptionsPage() {
 
   const handleCreateSubscription = async () => {
     if (!selectedUserId) return
+
+    // Frontend pre-check: see if user already has active subscription in loaded data
+    const alreadyHasSub = subscriptions.some(
+      (s) => s.user_id === selectedUserId && s.status === 'active'
+    )
+    if (alreadyHasSub) {
+      toast({
+        title: t('admin.subscriptions.duplicateSubscription'),
+        variant: 'destructive',
+      })
+      return
+    }
+
     setCreateLoading(true)
     try {
       await adminPanelApi('subscriptions.create', {
@@ -213,10 +226,16 @@ export default function AdminSubscriptionsPage() {
       setCreateUserSearch('')
       setCreateUsers([])
       await fetchData()
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : String(error)
+      // Backend also returns duplicate error — show localized version
+      const isDuplicate = message.toLowerCase().includes('already has an active subscription')
       toast({
-        title: t('common.error'),
-        description: error.message,
+        title: isDuplicate
+          ? t('admin.subscriptions.duplicateSubscription')
+          : t('common.error'),
+        description: isDuplicate ? undefined : message,
         variant: 'destructive',
       })
     } finally {
@@ -227,18 +246,19 @@ export default function AdminSubscriptionsPage() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('admin.subscriptions.pageTitle')}</h1>
-          <p className="text-muted-foreground">{t('admin.subscriptions.description')}</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.subscriptions.pageTitle')}</h1>
+          <p className="text-sm text-muted-foreground">{t('admin.subscriptions.description')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
             <Plus className="h-4 w-4 mr-1.5" />
-            {t('admin.subscriptions.create')}
+            <span className="hidden sm:inline">{t('admin.subscriptions.create')}</span>
+            <span className="sm:hidden">{t('common.create')}</span>
           </Button>
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="outline" className="text-xs shrink-0">
             {t('admin.subscriptions.totalLabel', { count: String(total) })}
           </Badge>
         </div>
@@ -276,7 +296,7 @@ export default function AdminSubscriptionsPage() {
         </div>
 
         {/* Table */}
-        <div className="rounded-lg border">
+        <div className="rounded-lg border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -551,9 +571,9 @@ export default function AdminSubscriptionsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="monthly">{t('pricing.plans.monthly')}</SelectItem>
-                  <SelectItem value="quarterly">{t('pricing.plans.quarterly')}</SelectItem>
-                  <SelectItem value="annual">{t('pricing.plans.annual')}</SelectItem>
+                  <SelectItem value="monthly">{t('admin.subscriptions.period.month')}</SelectItem>
+                  <SelectItem value="quarterly">{t('admin.subscriptions.period.quarter')}</SelectItem>
+                  <SelectItem value="annual">{t('admin.subscriptions.period.year')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

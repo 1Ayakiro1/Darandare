@@ -35,7 +35,7 @@ export default function AdminUserDetailPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -57,13 +57,13 @@ export default function AdminUserDetailPage() {
   const profile = data.profile;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate('/admin/users')}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{profile.username}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{profile.username}</h1>
           <p className="text-muted-foreground text-sm">{profile.id}</p>
         </div>
       </div>

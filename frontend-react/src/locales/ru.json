@@ -5599,6 +5599,7 @@
       "create": "Создать подписку",
       "createDescription": "Назначить подписку пользователю вручную",
       "createSuccess": "Подписка создана",
+      "duplicateSubscription": "У пользователя уже есть активная подписка",
       "searchUserPlaceholder": "Поиск пользователя по имени...",
       "durationDays": "Продолжительность (дни)",
       "noResults": "Подписки не найдены",
@@ -5639,7 +5640,10 @@
       "deleteTitle": "Удалить контент",
       "deleteDescription": "Это действие нельзя отменить. Контент будет удалён навсегда.",
       "confirmDelete": "Удалить",
-      "viewContent": "Перейти к контенту"
+      "viewContent": "Перейти к контенту",
+      "statusApproved": "Одобрено",
+      "statusPending": "На проверке",
+      "statusRejected": "Отклонено"
     },
     "reports": {
       "title": "Жалобы",
@@ -5749,7 +5753,26 @@
       "createdAt": "Создано",
       "created": "Задача создана",
       "deleted": "Задача удалена",
-      "statusUpdated": "Статус обновлён"
+      "statusUpdated": "Статус обновлён",
+      "statuses": {
+        "todo": "К выполнению",
+        "in_progress": "В работе",
+        "done": "Готово",
+        "cancelled": "Отменено"
+      },
+      "priorities": {
+        "low": "Низкий",
+        "medium": "Средний",
+        "high": "Высокий",
+        "urgent": "Срочный"
+      },
+      "labels": {
+        "bug": "Баг",
+        "feature": "Функция",
+        "documentation": "Документация",
+        "improvement": "Улучшение",
+        "other": "Другое"
+      }
     }
   },
   "report": {

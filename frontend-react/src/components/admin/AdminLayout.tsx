@@ -13,7 +13,6 @@ export function AdminLayout() {
   const [reportsCount, setReportsCount] = useState(0);
 
   useEffect(() => {
-    // Fetch sidebar badge counts
     const fetchCounts = () => {
       adminPanelApi<DashboardStats>('dashboard.stats')
         .then((stats) => {
@@ -24,8 +23,6 @@ export function AdminLayout() {
     };
 
     fetchCounts();
-
-    // Refresh counts every 60 seconds
     const interval = setInterval(fetchCounts, 60_000);
     return () => clearInterval(interval);
   }, []);
@@ -33,20 +30,16 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      {/* Sidebar sits below the header by using a wrapper with top offset */}
-      <div
-        className="flex flex-1"
-        style={{ '--admin-header-h': '3.5rem' } as React.CSSProperties}
-      >
+      <div className="flex flex-1">
         <SidebarProvider defaultOpen={true}>
           <AdminSidebar pendingCount={pendingCount} reportsCount={reportsCount} />
-          <SidebarInset>
-            <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/40 px-4">
-              <SidebarTrigger className="-ml-1" />
-              <Separator orientation="vertical" className="mr-2 h-4" />
+          <SidebarInset className="flex flex-col min-w-0">
+            <header className="flex h-10 sm:h-12 shrink-0 items-center gap-2 border-b border-border/40 px-3 sm:px-4">
+              <SidebarTrigger className="-ml-1 h-7 w-7 sm:h-8 sm:w-8" />
+              <Separator orientation="vertical" className="mr-1.5 sm:mr-2 h-4" />
               <AdminBreadcrumb />
             </header>
-            <main className="flex-1 overflow-auto p-4 md:p-6">
+            <main className="flex-1 overflow-auto p-3 sm:p-4 md:p-6">
               <Outlet />
             </main>
           </SidebarInset>
