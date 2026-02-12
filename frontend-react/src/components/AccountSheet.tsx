@@ -16,6 +16,7 @@ import {
   MessageSquare,
   TrendingUp,
   Sparkles,
+  ShieldCheck,
   X,
 } from 'lucide-react'
 import { logger } from '@/lib/logger'
@@ -37,6 +38,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -47,6 +49,7 @@ export function AccountSheet() {
   const navigate = useNavigate()
   const location = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
+  const { isModerator } = useAdminRole()
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const [statsSheetOpen, setStatsSheetOpen] = useState(false)
   const { user, logout } = useAuthStore((state) => ({
@@ -285,6 +288,14 @@ export function AccountSheet() {
                     {t('accountSheet.settings')}
                   </Button>
                 </SheetClose>
+                {isModerator && (
+                  <SheetClose asChild>
+                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/admin')}>
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+                      {t('admin.title')}
+                    </Button>
+                  </SheetClose>
+                )}
                 <SheetClose asChild>
                   <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/achievements')}>
                     <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Search, Clock, XCircle, Loader2, CalendarPlus, Ban, Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Search, XCircle, Loader2, CalendarPlus, Ban, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -20,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
+
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -38,7 +37,6 @@ type ModalAction = {
 } | null
 
 export default function AdminSubscriptionsPage() {
-  const navigate = useNavigate()
   const { t } = useTranslation()
   const { toast } = useToast()
   useDocumentTitle(t('admin.subscriptions.pageTitle'))
@@ -167,33 +165,18 @@ export default function AdminSubscriptionsPage() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-1.5 h-8 sm:h-9 px-2 sm:px-3"
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">
-              {t('admin.subscriptions.pageTitle')}
-            </h1>
-          </div>
-          <Badge variant="outline" className="text-xs">
-            {t('admin.subscriptions.totalLabel', { count: String(total) })}
-          </Badge>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('admin.subscriptions.pageTitle')}</h1>
+          <p className="text-muted-foreground">{t('admin.subscriptions.description')}</p>
         </div>
-      </header>
-      <div className="h-14 sm:h-16" />
+        <Badge variant="outline" className="text-xs">
+          {t('admin.subscriptions.totalLabel', { count: String(total) })}
+        </Badge>
+      </div>
 
-      <main className="container px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div>
         {/* Search */}
         <div className="mb-6 flex gap-2">
           <div className="relative flex-1 max-w-sm">
@@ -357,7 +340,7 @@ export default function AdminSubscriptionsPage() {
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Action Confirmation Dialog */}
       <Dialog open={!!modal} onOpenChange={(open) => !open && setModal(null)}>

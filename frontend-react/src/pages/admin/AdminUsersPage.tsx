@@ -1,0 +1,290 @@
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Ban, ShieldOff } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/components/ui/use-toast';
+import { adminPanelApi } from '@/api/adminPanel';
+import { useTranslation } from '@/hooks/useTranslation';
+import type { AdminUser } from '@/types/admin';
+
+export default function AdminUsersPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [banDialogOpen, setBanDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
+  const [banReason, setBanReason] = useState('');
+  const [banDuration, setBanDuration] = useState('24h');
+  const [processing, setProcessing] = useState(false);
+
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await adminPanelApi<{ users: AdminUser[]; total: number }>('users.list', { page, search, limit: 20 });
+      setUsers(data.users);
+      setTotal(data.total);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, search]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const openBanDialog = (user: AdminUser) => {
+    setSelectedUser(user);
+    setBanReason('');
+    setBanDuration('24h');
+    setBanDialogOpen(true);
+  };
+
+  const handleBan = async () => {
+    if (!selectedUser || !banReason.trim()) return;
+    setProcessing(true);
+    try {
+      await adminPanelApi('users.ban', {
+        user_id: selectedUser.id,
+        reason: banReason,
+        duration: banDuration,
+      });
+      toast({ title: t('admin.users.banSuccess') });
+      setBanDialogOpen(false);
+      fetchUsers();
+    } catch (e: any) {
+      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleUnban = async (userId: string) => {
+    try {
+      await adminPanelApi('users.unban', { user_id: userId });
+      toast({ title: t('admin.users.unbanSuccess') });
+      fetchUsers();
+    } catch (e: any) {
+      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+    }
+  };
+
+  const totalPages = Math.ceil(total / 20);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">{t('admin.users.title')}</h1>
+        <p className="text-muted-foreground">{t('admin.users.description')}</p>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('admin.users.searchPlaceholder')}
+            className="pl-9"
+            value={search}
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+        </div>
+        <span className="text-sm text-muted-foreground">
+          {t('admin.common.total')}: {total}
+        </span>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('admin.users.user')}</TableHead>
+                <TableHead>{t('admin.users.role')}</TableHead>
+                <TableHead>{t('admin.users.joined')}</TableHead>
+                <TableHead>{t('admin.users.status')}</TableHead>
+                <TableHead className="text-right">{t('admin.common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-8 w-32" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : users.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                    {t('admin.common.noResults')}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                users.map((user) => (
+                  <TableRow
+                    key={user.id}
+                    className="cursor-pointer hover:bg-accent/50"
+                    onClick={() => navigate(`/admin/users/${user.id}`)}
+                  >
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={user.avatar_url || undefined} />
+                          <AvatarFallback>{user.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium text-sm">{user.username}</p>
+                          {user.nickname && <p className="text-xs text-muted-foreground">{user.nickname}</p>}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">{user.role}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {new Date(user.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      {user.blocked ? (
+                        <Badge variant="destructive">{t('admin.users.banned')}</Badge>
+                      ) : (
+                        <Badge variant="secondary">{t('admin.users.active')}</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                      {user.blocked ? (
+                        <Button size="sm" variant="outline" onClick={() => handleUnban(user.id)}>
+                          <ShieldOff className="h-3.5 w-3.5 mr-1" />
+                          {t('admin.users.unban')}
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="destructive" onClick={() => openBanDialog(user)}>
+                          <Ban className="h-3.5 w-3.5 mr-1" />
+                          {t('admin.users.ban')}
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            {t('admin.common.prev')}
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            {page} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            {t('admin.common.next')}
+          </Button>
+        </div>
+      )}
+
+      {/* Ban Dialog */}
+      <Dialog open={banDialogOpen} onOpenChange={setBanDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('admin.users.banTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('admin.users.banDescription', { username: selectedUser?.username || '' })}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label>{t('admin.users.banDuration')}</Label>
+              <Select value={banDuration} onValueChange={setBanDuration}>
+                <SelectTrigger className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1h">1 {t('admin.users.hour')}</SelectItem>
+                  <SelectItem value="24h">24 {t('admin.users.hours')}</SelectItem>
+                  <SelectItem value="7d">7 {t('admin.users.days')}</SelectItem>
+                  <SelectItem value="30d">30 {t('admin.users.days')}</SelectItem>
+                  <SelectItem value="permanent">{t('admin.users.permanent')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>{t('admin.users.banReason')}</Label>
+              <Textarea
+                className="mt-1.5"
+                placeholder={t('admin.users.banReasonPlaceholder')}
+                value={banReason}
+                onChange={(e) => setBanReason(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBanDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="destructive" onClick={handleBan} disabled={processing || !banReason.trim()}>
+              {processing ? t('common.processing') : t('admin.users.confirmBan')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

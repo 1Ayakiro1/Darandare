@@ -1,0 +1,219 @@
+import { useEffect, useState, useCallback } from 'react';
+import { CheckCircle, XCircle, FileText, MessageSquare } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/use-toast';
+import { adminPanelApi } from '@/api/adminPanel';
+import { useTranslation } from '@/hooks/useTranslation';
+import type { AdminContentItem } from '@/types/admin';
+
+export default function AdminModerationQueuePage() {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<'articles' | 'posts'>('articles');
+  const [items, setItems] = useState<AdminContentItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<AdminContentItem | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [processing, setProcessing] = useState<string | null>(null);
+
+  const fetchQueue = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await adminPanelApi<{ items: AdminContentItem[]; total: number }>(
+        'moderation.queue',
+        { content_type: tab }
+      );
+      setItems(data.items);
+      setTotal(data.total);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [tab]);
+
+  useEffect(() => {
+    fetchQueue();
+  }, [fetchQueue]);
+
+  const handleApprove = async (item: AdminContentItem) => {
+    setProcessing(item.id);
+    try {
+      const contentType = tab === 'articles' ? 'article' : 'post';
+      await adminPanelApi('moderation.approve', { content_type: contentType, content_id: item.id });
+      toast({ title: t('admin.moderation.approved') });
+      fetchQueue();
+    } catch (e: any) {
+      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const openRejectDialog = (item: AdminContentItem) => {
+    setSelectedItem(item);
+    setRejectReason('');
+    setRejectDialogOpen(true);
+  };
+
+  const handleReject = async () => {
+    if (!selectedItem) return;
+    setProcessing(selectedItem.id);
+    try {
+      const contentType = tab === 'articles' ? 'article' : 'post';
+      await adminPanelApi('moderation.reject', {
+        content_type: contentType,
+        content_id: selectedItem.id,
+        reason: rejectReason,
+      });
+      toast({ title: t('admin.moderation.rejected') });
+      setRejectDialogOpen(false);
+      fetchQueue();
+    } catch (e: any) {
+      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">{t('admin.moderation.title')}</h1>
+        <p className="text-muted-foreground">{t('admin.moderation.description')}</p>
+      </div>
+
+      <Tabs value={tab} onValueChange={(v) => setTab(v as 'articles' | 'posts')}>
+        <TabsList>
+          <TabsTrigger value="articles" className="gap-2">
+            <FileText className="h-4 w-4" />
+            {t('admin.moderation.articles')}
+          </TabsTrigger>
+          <TabsTrigger value="posts" className="gap-2">
+            <MessageSquare className="h-4 w-4" />
+            {t('admin.moderation.posts')}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={tab} className="space-y-4">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i}>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-4">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-5 w-48" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-2/3" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : items.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center text-muted-foreground">
+                <CheckCircle className="h-12 w-12 mx-auto mb-4 text-green-500/50" />
+                <p className="text-lg font-medium">{t('admin.moderation.allClear')}</p>
+                <p className="text-sm">{t('admin.moderation.noPending')}</p>
+              </CardContent>
+            </Card>
+          ) : (
+            items.map((item) => (
+              <Card key={item.id}>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-4">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={item.profiles?.avatar_url || undefined} />
+                      <AvatarFallback>{item.profiles?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-medium text-sm">{item.profiles?.username}</p>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(item.created_at).toLocaleString()}
+                        </span>
+                        <Badge variant="outline" className="text-xs">
+                          {t('admin.moderation.pendingReview')}
+                        </Badge>
+                      </div>
+                      <h3 className="font-semibold mb-1">{item.title || t('admin.moderation.untitled')}</h3>
+                      <p className="text-sm text-muted-foreground line-clamp-3">
+                        {item.excerpt || item.content || ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => handleApprove(item)}
+                        disabled={processing === item.id}
+                      >
+                        <CheckCircle className="h-4 w-4 mr-1" />
+                        {t('admin.moderation.approve')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => openRejectDialog(item)}
+                        disabled={processing === item.id}
+                      >
+                        <XCircle className="h-4 w-4 mr-1" />
+                        {t('admin.moderation.reject')}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+
+          {total > 0 && (
+            <p className="text-sm text-muted-foreground text-center">
+              {t('admin.common.total')}: {total}
+            </p>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      {/* Reject dialog */}
+      <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('admin.moderation.rejectTitle')}</DialogTitle>
+            <DialogDescription>{t('admin.moderation.rejectDescription')}</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            placeholder={t('admin.moderation.rejectReasonPlaceholder')}
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="destructive" onClick={handleReject} disabled={!!processing}>
+              {t('admin.moderation.confirmReject')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

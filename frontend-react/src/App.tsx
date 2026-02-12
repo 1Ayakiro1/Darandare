@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
@@ -47,6 +47,19 @@ const NewsPage = lazy(() => import('@/pages/NewsPage'))
 const ChangesPage = lazy(() => import('@/pages/ChangesPage'))
 const RulesPage = lazy(() => import('@/pages/RulesPage'))
 const AdminSubscriptionsPage = lazy(() => import('@/pages/admin/AdminSubscriptionsPage'))
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'))
+const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
+const AdminUserDetailPage = lazy(() => import('@/pages/admin/AdminUserDetailPage'))
+const AdminModerationQueuePage = lazy(() => import('@/pages/admin/AdminModerationQueuePage'))
+const AdminContentPage = lazy(() => import('@/pages/admin/AdminContentPage'))
+const AdminReportsPage = lazy(() => import('@/pages/admin/AdminReportsPage'))
+const AdminFinancePage = lazy(() => import('@/pages/admin/AdminFinancePage'))
+const AdminAuditPage = lazy(() => import('@/pages/admin/AdminAuditPage'))
+const AdminNewsPage = lazy(() => import('@/pages/admin/AdminNewsPage'))
+const AdminNotificationsPage = lazy(() => import('@/pages/admin/AdminNotificationsPage'))
+const AdminFeedbackPage = lazy(() => import('@/pages/admin/AdminFeedbackPage'))
+const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
+const AdminTasksPage = lazy(() => import('@/pages/admin/AdminTasksPage'))
 import { useAuthStore } from '@/stores/authStore'
 // getCurrentUser import removed — visibility-change logic moved to useSessionGuard
 import { useThemeStore } from '@/stores/themeStore'
@@ -59,6 +72,7 @@ import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { AdminProtectedRoute } from '@/components/AdminProtectedRoute'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 /**
@@ -110,6 +124,18 @@ const queryClient = new QueryClient({
 // Настраиваем персистентное кэширование
 if (typeof window !== 'undefined') {
   setupCachePersistence(queryClient)
+}
+
+/** Hides footer and bottom bar on admin pages */
+function ConditionalFooter() {
+  const location = useLocation()
+  if (location.pathname.startsWith('/admin')) return null
+  return (
+    <>
+      <SiteFooter />
+      <BottomBar />
+    </>
+  )
 }
 
 /** Renders inside QueryClientProvider so useQueryClient is available */
@@ -224,16 +250,31 @@ function App() {
                 <Route path="/changes" element={<ChangesPage />} />
                 <Route path="/rules" element={<RulesPage />} />
                 <Route path="/faq" element={<FAQPage />} />
-                {/* Admin routes */}
-                <Route path="/admin/subscriptions" element={<AdminProtectedRoute><AdminSubscriptionsPage /></AdminProtectedRoute>} />
+                {/* Admin routes — nested layout with sidebar */}
+                <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
+                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboardPage />} />
+                  <Route path="users" element={<AdminUsersPage />} />
+                  <Route path="users/:id" element={<AdminUserDetailPage />} />
+                  <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
+                  <Route path="moderation" element={<AdminModerationQueuePage />} />
+                  <Route path="content" element={<AdminContentPage />} />
+                  <Route path="reports" element={<AdminReportsPage />} />
+                  <Route path="finance" element={<AdminFinancePage />} />
+                  <Route path="audit" element={<AdminAuditPage />} />
+                  <Route path="news" element={<AdminNewsPage />} />
+                  <Route path="notifications" element={<AdminNotificationsPage />} />
+                  <Route path="feedback" element={<AdminFeedbackPage />} />
+                  <Route path="settings" element={<AdminSettingsPage />} />
+                  <Route path="tasks" element={<AdminTasksPage />} />
+                </Route>
                 </Routes>
               </ErrorBoundary>
             </Suspense>
           </main>
           <DraftRecoveryProvider />
           <GamificationActivityTracker />
-          <SiteFooter />
-          <BottomBar />
+          <ConditionalFooter />
           <Toaster />
           <ReloadPrompt />
         </div>
