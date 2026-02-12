@@ -3,6 +3,7 @@ import { Search, XCircle, Loader2, CalendarPlus, Ban, Trash2, Plus } from 'lucid
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
   SelectContent,
@@ -70,6 +71,26 @@ export default function AdminSubscriptionsPage() {
   const [createPlan, setCreatePlan] = useState('monthly')
   const [createDuration, setCreateDuration] = useState('30')
   const [createLoading, setCreateLoading] = useState(false)
+  const [selectedSubs, setSelectedSubs] = useState<Set<string>>(new Set())
+
+  const toggleSelect = (id: string) => {
+    setSelectedSubs((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = () => {
+    if (selectedSubs.size === subscriptions.length) {
+      setSelectedSubs(new Set())
+    } else {
+      setSelectedSubs(new Set(subscriptions.map((s) => s.id)))
+    }
+  }
+
+  const isAllSelected = subscriptions.length > 0 && selectedSubs.size === subscriptions.length
 
   const limit = 20
 
@@ -79,6 +100,7 @@ export default function AdminSubscriptionsPage() {
       const data = await listSubscriptions(page, search, limit)
       setSubscriptions(data.subscriptions)
       setTotal(data.total)
+      setSelectedSubs(new Set())
     } catch (error) {
       toast({
         title: t('admin.subscriptions.error'),
@@ -130,6 +152,7 @@ export default function AdminSubscriptionsPage() {
       }
 
       setModal(null)
+      setSelectedSubs(new Set())
       await fetchData()
     } catch (error) {
       toast({
@@ -152,7 +175,7 @@ export default function AdminSubscriptionsPage() {
   const statusBadge = (status: string, cancelAtPeriodEnd: boolean) => {
     if (status === 'active' && cancelAtPeriodEnd) {
       return (
-        <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-yellow-600 dark:text-yellow-400">
+        <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
           {t('admin.subscriptions.statusCancelling')}
         </Badge>
       )
@@ -161,7 +184,7 @@ export default function AdminSubscriptionsPage() {
     switch (status) {
       case 'active':
         return (
-          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide text-green-700 dark:text-green-400">
+          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
             {t('admin.subscriptions.statusActive')}
           </Badge>
         )
@@ -250,7 +273,6 @@ export default function AdminSubscriptionsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.subscriptions.pageTitle')}</h1>
-          <p className="text-sm text-muted-foreground">{t('admin.subscriptions.description')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
@@ -295,11 +317,38 @@ export default function AdminSubscriptionsPage() {
           )}
         </div>
 
+        {selectedSubs.size > 0 && (
+          <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 mb-4">
+            <span className="text-sm font-medium">{t('common.selected', { count: selectedSubs.size })}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                toast({ title: 'Not implemented yet' })
+                setSelectedSubs(new Set())
+              }}
+            >
+              {t('admin.subscriptions.cancelSelected')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                toast({ title: 'Not implemented yet' })
+                setSelectedSubs(new Set())
+              }}
+            >
+              {t('admin.subscriptions.expireSelected')}
+            </Button>
+          </div>
+        )}
+
         {/* Table */}
         <div className="rounded-lg border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10"></TableHead>
                 <TableHead>{t('admin.subscriptions.colUser')}</TableHead>
                 <TableHead>{t('admin.subscriptions.colPlan')}</TableHead>
                 <TableHead>{t('admin.subscriptions.colPeriod')}</TableHead>
@@ -311,13 +360,13 @@ export default function AdminSubscriptionsPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12">
+                  <TableCell colSpan={7} className="text-center py-12">
                     <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
                   </TableCell>
                 </TableRow>
               ) : subscriptions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                     {search
                       ? t('admin.subscriptions.noResults')
                       : t('admin.subscriptions.empty')}
@@ -326,6 +375,13 @@ export default function AdminSubscriptionsPage() {
               ) : (
                 subscriptions.map((sub) => (
                   <TableRow key={sub.id}>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedSubs.has(sub.id)}
+                        onCheckedChange={() => toggleSelect(sub.id)}
+                        aria-label={t('common.selected', { count: 1 })}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         {sub.profiles?.avatar_url ? (
@@ -352,7 +408,7 @@ export default function AdminSubscriptionsPage() {
                       <div className="flex items-center gap-1.5">
                         {statusBadge(sub.status, sub.cancel_at_period_end)}
                         {sub.source === 'admin_grant' && (
-                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-700">
+                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
                             {t('admin.subscriptions.adminGrant')}
                           </Badge>
                         )}

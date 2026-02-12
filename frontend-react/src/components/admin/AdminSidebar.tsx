@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Users,
   CreditCard,
-  ShieldCheck,
   FileText,
   AlertTriangle,
   DollarSign,
@@ -109,26 +108,23 @@ export function AdminSidebar({ pendingCount = 0, reportsCount = 0 }: { pendingCo
       collapsible="icon"
       className="border-r border-border/40 !top-[3.5rem] !h-[calc(100svh-3.5rem)] sm:!top-[4rem] sm:!h-[calc(100svh-4rem)]"
     >
-      <SidebarHeader className="px-3 py-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
-        <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-          <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-          {sidebarState === 'expanded' && (
-            <span className="font-semibold text-sm tracking-tight">{t('admin.title')}</span>
-          )}
-        </div>
+      <SidebarHeader className="px-3 py-3">
+        {sidebarState === 'expanded' && (
+          <span className="font-semibold text-sm tracking-tight">{t('admin.title')}</span>
+        )}
       </SidebarHeader>
 
       <Separator className="mx-3 w-auto group-data-[collapsible=icon]:mx-2" />
 
-      <SidebarContent className="px-1 py-2 group-data-[collapsible=icon]:px-0">
+      <SidebarContent className="px-3 py-2">
         {navGroups.map((group) => {
           if (!canAccess(group.level)) return null;
           const visibleItems = group.items.filter((item) => canAccess(item.level));
           if (visibleItems.length === 0) return null;
 
           return (
-            <SidebarGroup key={group.label} className="py-1">
-              <SidebarGroupLabel className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 px-3 mb-0.5">
+            <SidebarGroup key={group.label} className="py-1 px-0">
+              <SidebarGroupLabel className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-0.5">
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>

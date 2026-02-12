@@ -159,7 +159,7 @@ Deno.serve(async (req: Request) => {
           `
           id, user_id, plan, billing_period, status,
           current_period_start, current_period_end,
-          cancel_at_period_end, created_at, updated_at,
+          cancel_at_period_end, created_at, updated_at, source,
           profiles!inner(username, avatar_url, role)
         `,
           { count: "exact" }

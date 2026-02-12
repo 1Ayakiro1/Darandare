@@ -298,7 +298,6 @@ export default function AdminTasksPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.tasks.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('admin.tasks.description')}</p>
         </div>
         <Button onClick={() => setCreateDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -307,21 +306,6 @@ export default function AdminTasksPage() {
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-1 items-center gap-2">
-            <Input
-              placeholder={t('admin.tasks.searchPlaceholder')}
-              className="h-8 w-full max-w-xs"
-              onChange={() => {
-                // Title column filter is handled via DataTable's internal state
-              }}
-            />
-            <span className="text-sm text-muted-foreground">
-              {t('admin.common.total')}: {total}
-            </span>
-          </div>
-        </div>
-
         {!loading && tasks.length === 0 ? (
           <div className="rounded-md border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
             {t('admin.common.noResults')}
@@ -362,6 +346,9 @@ export default function AdminTasksPage() {
                       {t('common.clear')}
                     </Button>
                   )}
+                  <span className="text-sm text-muted-foreground shrink-0">
+                    {t('admin.common.total')}: {total}
+                  </span>
                 </div>
               </div>
             )}

@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Ban, ShieldOff, Filter } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -54,6 +54,26 @@ export default function AdminUsersPage() {
   const [banDuration, setBanDuration] = useState('24h');
   const [customHours, setCustomHours] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set());
+
+  const toggleSelect = (id: string) => {
+    setSelectedUsers((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedUsers.size === users.length) {
+      setSelectedUsers(new Set());
+    } else {
+      setSelectedUsers(new Set(users.map((u) => u.id)));
+    }
+  };
+
+  const isAllSelected = users.length > 0 && selectedUsers.size === users.length;
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -66,6 +86,7 @@ export default function AdminUsersPage() {
       });
       setUsers(data.users);
       setTotal(data.total);
+      setSelectedUsers(new Set());
     } catch (e) {
       console.error(e);
     } finally {
@@ -105,6 +126,7 @@ export default function AdminUsersPage() {
       await adminPanelApi('users.ban', params);
       toast({ title: t('admin.users.banSuccess') });
       setBanDialogOpen(false);
+      setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
       toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
@@ -117,6 +139,7 @@ export default function AdminUsersPage() {
     try {
       await adminPanelApi('users.unban', { user_id: userId });
       toast({ title: t('admin.users.unbanSuccess') });
+      setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
       toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
@@ -129,7 +152,6 @@ export default function AdminUsersPage() {
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.users.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('admin.users.description')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -160,11 +182,37 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
+      {selectedUsers.size > 0 && (
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2">
+          <span className="text-sm font-medium">{t('common.selected', { count: selectedUsers.size })}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast({ title: 'Not implemented yet' });
+              setSelectedUsers(new Set());
+            }}
+          >
+            {t('admin.users.banSelected')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast({ title: 'Not implemented yet' });
+              setSelectedUsers(new Set());
+            }}
+          >
+            {t('admin.users.unbanSelected')}
+          </Button>
+        </div>
+      )}
+
+      <div className="rounded-lg border overflow-x-auto">
+        <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10"></TableHead>
                 <TableHead>{t('admin.users.user')}</TableHead>
                 <TableHead>{t('admin.users.role')}</TableHead>
                 <TableHead>{t('admin.users.joined')}</TableHead>
@@ -176,6 +224,7 @@ export default function AdminUsersPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
+                    <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                     <TableCell><Skeleton className="h-8 w-32" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-16" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-20" /></TableCell>
@@ -185,7 +234,7 @@ export default function AdminUsersPage() {
                 ))
               ) : users.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                     {t('admin.common.noResults')}
                   </TableCell>
                 </TableRow>
@@ -196,6 +245,13 @@ export default function AdminUsersPage() {
                     className="cursor-pointer hover:bg-accent/50"
                     onClick={() => navigate(`/admin/users/${user.id}`)}
                   >
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedUsers.has(user.id)}
+                        onCheckedChange={() => toggleSelect(user.id)}
+                        aria-label={t('common.selected', { count: 1 })}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
@@ -247,8 +303,7 @@ export default function AdminUsersPage() {
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
 
       {/* Pagination */}
       {totalPages > 1 && (

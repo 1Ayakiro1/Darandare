@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { CheckCircle, XCircle, Filter } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -44,6 +44,26 @@ export default function AdminReportsPage() {
   const [selectedReport, setSelectedReport] = useState<AdminReport | null>(null);
   const [adminNote, setAdminNote] = useState('');
   const [resolveAction, setResolveAction] = useState<'resolved' | 'dismissed'>('resolved');
+  const [selectedReports, setSelectedReports] = useState<Set<string>>(new Set());
+
+  const toggleSelect = (id: string) => {
+    setSelectedReports((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedReports.size === reports.length) {
+      setSelectedReports(new Set());
+    } else {
+      setSelectedReports(new Set(reports.map((r) => r.id)));
+    }
+  };
+
+  const isAllSelected = reports.length > 0 && selectedReports.size === reports.length;
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
@@ -54,6 +74,7 @@ export default function AdminReportsPage() {
       );
       setReports(data.reports);
       setTotal(data.total);
+      setSelectedReports(new Set());
     } catch (e) {
       console.error(e);
     } finally {
@@ -82,6 +103,7 @@ export default function AdminReportsPage() {
       });
       toast({ title: resolveAction === 'resolved' ? t('admin.reports.resolved') : t('admin.reports.dismissed') });
       setResolveDialogOpen(false);
+      setSelectedReports(new Set());
       fetchReports();
     } catch (e: any) {
       toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
@@ -101,7 +123,6 @@ export default function AdminReportsPage() {
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.reports.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('admin.reports.description')}</p>
       </div>
 
       <div className="flex items-center gap-4">
@@ -123,11 +144,37 @@ export default function AdminReportsPage() {
         </span>
       </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
+      {selectedReports.size > 0 && (
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2">
+          <span className="text-sm font-medium">{t('common.selected', { count: selectedReports.size })}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast({ title: 'Not implemented yet' });
+              setSelectedReports(new Set());
+            }}
+          >
+            {t('admin.reports.dismissSelected')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast({ title: 'Not implemented yet' });
+              setSelectedReports(new Set());
+            }}
+          >
+            {t('admin.reports.resolveSelected')}
+          </Button>
+        </div>
+      )}
+
+      <div className="rounded-lg border overflow-x-auto">
+        <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10"></TableHead>
                 <TableHead>{t('admin.reports.reporter')}</TableHead>
                 <TableHead>{t('admin.reports.targetType')}</TableHead>
                 <TableHead>{t('admin.reports.reason')}</TableHead>
@@ -140,20 +187,27 @@ export default function AdminReportsPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
-                    {Array.from({ length: 6 }).map((__, j) => (
+                    {Array.from({ length: 7 }).map((__, j) => (
                       <TableCell key={j}><Skeleton className="h-4 w-20" /></TableCell>
                     ))}
                   </TableRow>
                 ))
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                     {t('admin.common.noResults')}
                   </TableCell>
                 </TableRow>
               ) : (
                 reports.map((report) => (
                   <TableRow key={report.id}>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedReports.has(report.id)}
+                        onCheckedChange={() => toggleSelect(report.id)}
+                        aria-label={t('common.selected', { count: 1 })}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Avatar className="h-6 w-6">
@@ -194,8 +248,7 @@ export default function AdminReportsPage() {
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">

@@ -78,7 +78,8 @@
     "signIn": "Sign in",
     "filters": "Filters",
     "sortBy": "Sort by",
-    "clearAll": "Clear all"
+    "clearAll": "Clear all",
+    "selected": "{count} selected"
   },
   "time": {
     "justNow": "just now",
@@ -5571,6 +5572,8 @@
       "noSubscription": "No active subscription",
       "banHistory": "Ban History",
       "noBans": "No ban history",
+      "banSelected": "Ban Selected",
+      "unbanSelected": "Unban Selected",
       "activeBan": "Active",
       "expired": "Expired",
       "expiresAt": "Expires",
@@ -5623,7 +5626,9 @@
       "durationDays": "Duration (days)",
       "noResults": "No subscriptions match your search",
       "empty": "No subscriptions yet",
-      "pageInfo": "Page {page} of {total}"
+      "pageInfo": "Page {page} of {total}",
+      "cancelSelected": "Cancel Selected",
+      "expireSelected": "Expire Selected"
     },
     "moderation": {
       "title": "Moderation Queue",
@@ -5662,7 +5667,10 @@
       "viewContent": "View content",
       "statusApproved": "Approved",
       "statusPending": "Pending",
-      "statusRejected": "Rejected"
+      "statusRejected": "Rejected",
+      "approveSelected": "Approve Selected",
+      "rejectSelected": "Reject Selected",
+      "deleteSelected": "Delete Selected"
     },
     "reports": {
       "title": "Reports",
@@ -5684,7 +5692,9 @@
       "dismissed": "Report dismissed",
       "resolveTitle": "Resolve Report",
       "dismissTitle": "Dismiss Report",
-      "adminNotePlaceholder": "Add a note (optional)..."
+      "adminNotePlaceholder": "Add a note (optional)...",
+      "dismissSelected": "Dismiss Selected",
+      "resolveSelected": "Resolve Selected"
     },
     "finance": {
       "title": "Finance & Payments",
@@ -5713,7 +5723,7 @@
       "viewPublished": "View Published News"
     },
     "notifications": {
-      "title": "Notifications Broadcast",
+      "title": "Notifications",
       "description": "Send announcements to all or selected users",
       "newBroadcast": "New Broadcast",
       "broadcastDesc": "Send a notification to all users or a specific audience",
@@ -5727,7 +5737,21 @@
       "send": "Send Broadcast",
       "sent": "Broadcast sent",
       "sentTo": "Sent to",
-      "users": "users"
+      "users": "users",
+      "searchPlaceholder": "Search notifications...",
+      "filterAll": "All types",
+      "filterSystem": "System announcements",
+      "filterLike": "Likes",
+      "filterComment": "Comments",
+      "filterFollow": "Follows",
+      "filterMention": "Mentions",
+      "type": "Type",
+      "recipient": "Recipient",
+      "content": "Content",
+      "readStatus": "Read",
+      "date": "Date",
+      "read": "Read",
+      "unread": "Unread"
     },
     "feedback": {
       "title": "Feedback",
@@ -5822,5 +5846,30 @@
     "redirecting": "Redirecting",
     "goToLogin": "Go to login page",
     "banExpired": "Ban expired"
+  },
+  "nav": {
+    "create_article": "Create Article",
+    "my_articles": "My Articles"
+  },
+  "editor": {
+    "title_placeholder": "Article Title",
+    "tags_placeholder": "Add tags...",
+    "difficulty": "Difficulty",
+    "excerpt_placeholder": "Short description...",
+    "publish": "Publish",
+    "save_draft": "Save Draft",
+    "uploading": "Uploading...",
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    }
+  },
+  "dashboard": {
+    "all": "All",
+    "drafts": "Drafts",
+    "pending": "Pending",
+    "published": "Published",
+    "empty": "No articles found"
   }
 }

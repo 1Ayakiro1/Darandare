@@ -36,6 +36,8 @@ const DiscussionDetailPage = lazy(() => import('@/pages/DiscussionDetailPage'))
 const CreateDiscussionPage = lazy(() => import('@/pages/CreateDiscussionPage'))
 const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
 const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
+const NewArticlePage = lazy(() => import('@/pages/editor/NewArticlePage'))
+const MyArticlesPage = lazy(() => import('@/pages/dashboard/MyArticlesPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
@@ -199,6 +201,8 @@ function App() {
                 <Route path="/community" element={<CommunityHubPage />} />
                 <Route path="/community/articles" element={<HomePage />} />
                 <Route path="/community/articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
+                <Route path="/editor/new" element={<ProtectedRoute><NewArticlePage /></ProtectedRoute>} />
+                <Route path="/my-articles" element={<ProtectedRoute><MyArticlesPage /></ProtectedRoute>} />
                 <Route path="/community/articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
                 <Route path="/community/articles/:id" element={<ArticlePage />} />
                 <Route path="/community/posts" element={<PostsPage />} />

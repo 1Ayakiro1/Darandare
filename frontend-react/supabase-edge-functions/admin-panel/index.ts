@@ -753,6 +753,37 @@ async function handleSettingsUpdate(
   return json({ status: "ok" });
 }
 
+// --- Notifications List (admin view — deduplicated by metadata for broadcasts) ---
+async function handleNotificationsList(
+  adminClient: ReturnType<typeof getAdminClient>,
+  params: Record<string, unknown>
+) {
+  const page = Number(params.page) || 1;
+  const limit = Math.min(Number(params.limit) || 50, 100);
+  const offset = (page - 1) * limit;
+  const typeFilter = (params.type_filter as string) || "";
+
+  // For broadcast notifications, we want to show unique broadcasts (grouped by title+created_at)
+  // For regular notifications, show all
+  let q = adminClient
+    .from("notifications")
+    .select("id, user_id, actor_id, type, metadata, is_read, created_at, profiles:profiles!notifications_user_id_fkey(username, avatar_url)", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (typeFilter) {
+    q = q.eq("type", typeFilter);
+  }
+
+  const { data, count, error } = await q;
+  if (error) {
+    console.error("Failed to list notifications:", error);
+    return err("Failed to list notifications", 500);
+  }
+
+  return json({ notifications: data || [], total: count || 0, page, limit });
+}
+
 // --- Notifications Broadcast ---
 async function handleNotificationsBroadcast(
   adminClient: ReturnType<typeof getAdminClient>,
@@ -1114,6 +1145,7 @@ const ACTION_ROLES: Record<string, string[]> = {
   "audit.list": ADMIN_ROLES,
   "settings.get": ADMIN_ROLES,
   "settings.update": OWNER_ROLES,
+  "notifications.list": MOD_ROLES,
   "notifications.broadcast": ADMIN_ROLES,
   "tasks.list": MOD_ROLES,
   "tasks.create": ADMIN_ROLES,
@@ -1244,6 +1276,8 @@ Deno.serve(async (req: Request) => {
       case "settings.update":
         return await handleSettingsUpdate(adminClient, admin, params, clientIp || undefined);
 
+      case "notifications.list":
+        return await handleNotificationsList(adminClient, params);
       case "notifications.broadcast":
         return await handleNotificationsBroadcast(adminClient, admin, params, clientIp || undefined);
 

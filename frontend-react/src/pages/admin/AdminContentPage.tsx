@@ -1,13 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Trash2, FileText, MessageSquare, MessageCircle, Hash, ExternalLink } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PillsGroup } from '@/components/ui/pills-group';
 import {
   Table,
   TableBody,
@@ -56,9 +56,9 @@ function ContentStatusBadge({ status, t }: { status: string | undefined; t: (key
   const info = getStatusBadgeLabel(status);
   switch (info.variant) {
     case 'approved':
-      return <Badge className="text-xs bg-primary/15 text-primary border-0">{t('admin.content.statusApproved')}</Badge>;
+      return <Badge variant="secondary" className="text-xs">{t('admin.content.statusApproved')}</Badge>;
     case 'pending':
-      return <Badge className="text-xs bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-0">{t('admin.content.statusPending')}</Badge>;
+      return <Badge variant="outline" className="text-xs">{t('admin.content.statusPending')}</Badge>;
     case 'rejected':
       return <Badge variant="destructive" className="text-xs">{t('admin.content.statusRejected')}</Badge>;
     default:
@@ -75,6 +75,17 @@ export default function AdminContentPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+
+  const toggleSelect = (id: string) => {
+    setSelectedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
 
   const fetchContent = useCallback(async () => {
     setLoading(true);
@@ -85,6 +96,7 @@ export default function AdminContentPage() {
       );
       setItems(data.items);
       setTotal(data.total);
+      setSelectedItems(new Set());
     } catch (e) {
       console.error(e);
     } finally {
@@ -101,6 +113,7 @@ export default function AdminContentPage() {
       const singularType = contentType.replace(/s$/, '');
       await adminPanelApi('content.delete', { content_type: singularType, content_id: contentId });
       toast({ title: t('admin.content.deleted') });
+      setSelectedItems(new Set());
       fetchContent();
     } catch (e: any) {
       toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
@@ -123,23 +136,34 @@ export default function AdminContentPage() {
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.content.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('admin.content.description')}</p>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => { setTab(v as ContentType); setPage(1); setSearch(''); }}>
-        <TabsList>
-          {CONTENT_TYPES.map((ct) => {
-            const Icon = icons[ct];
-            return (
-              <TabsTrigger key={ct} value={ct} className="gap-2">
-                <Icon className="h-4 w-4" />
-                {t(`admin.content.${ct}`)}
-              </TabsTrigger>
-            );
+      <div className="space-y-4">
+        <PillsGroup
+          layoutId="admin-content-type-pill"
+          value={tab}
+          onChange={(v) => {
+            setTab(v as ContentType)
+            setPage(1)
+            setSearch('')
+            setSelectedItems(new Set())
+          }}
+          options={CONTENT_TYPES.map((ct) => {
+            const Icon = icons[ct]
+            return {
+              value: ct,
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5" />
+                  {t(`admin.content.${ct}`)}
+                </span>
+              ),
+            }
           })}
-        </TabsList>
+          align="start"
+        />
 
-        <div className="flex items-center gap-4 mt-4">
+        <div className="flex items-center gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -154,12 +178,48 @@ export default function AdminContentPage() {
           </span>
         </div>
 
-        <TabsContent value={tab}>
-          <Card>
-            <CardContent className="p-0">
-              <Table>
+        <div>
+          {selectedItems.size > 0 && (
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 mb-4">
+              <span className="text-sm font-medium">{t('common.selected', { count: selectedItems.size })}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  toast({ title: 'Not implemented yet' });
+                  setSelectedItems(new Set());
+                }}
+              >
+                {t('admin.content.approveSelected')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  toast({ title: 'Not implemented yet' });
+                  setSelectedItems(new Set());
+                }}
+              >
+                {t('admin.content.rejectSelected')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  toast({ title: 'Not implemented yet' });
+                  setSelectedItems(new Set());
+                }}
+              >
+                {t('admin.content.deleteSelected')}
+              </Button>
+            </div>
+          )}
+
+          <div className="rounded-lg border overflow-x-auto">
+            <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10"></TableHead>
                     <TableHead>{t('admin.content.author')}</TableHead>
                     <TableHead>{t('admin.content.contentTitle')}</TableHead>
                     {tab !== 'comments' && <TableHead>{t('admin.content.moderationStatus')}</TableHead>}
@@ -171,22 +231,30 @@ export default function AdminContentPage() {
                   {loading ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={i}>
+                        <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                         <TableCell><Skeleton className="h-8 w-24" /></TableCell>
                         <TableCell><Skeleton className="h-4 w-48" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                        {tab !== 'comments' && <TableCell><Skeleton className="h-5 w-16" /></TableCell>}
                         <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                         <TableCell><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                       </TableRow>
                     ))
                   ) : items.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                      <TableCell colSpan={tab === 'comments' ? 5 : 6} className="text-center text-muted-foreground py-8">
                         {t('admin.common.noResults')}
                       </TableCell>
                     </TableRow>
                   ) : (
                     items.map((item) => (
                       <TableRow key={item.id}>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <Checkbox
+                            checked={selectedItems.has(item.id)}
+                            onCheckedChange={() => toggleSelect(item.id)}
+                            aria-label={t('common.selected', { count: 1 })}
+                          />
+                        </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Avatar className="h-6 w-6">
@@ -245,8 +313,7 @@ export default function AdminContentPage() {
                   )}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
+            </div>
 
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-4">
@@ -259,8 +326,8 @@ export default function AdminContentPage() {
               </Button>
             </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
     </div>
   );
 }

@@ -84,7 +84,8 @@
     "signIn": "Войти",
     "filters": "Фильтры",
     "sortBy": "Сортировка",
-    "clearAll": "Очистить все"
+    "clearAll": "Очистить все",
+    "selected": "Выбрано: {count}"
   },
   "time": {
     "justNow": "только что",
@@ -5552,6 +5553,8 @@
       "noSubscription": "Нет активной подписки",
       "banHistory": "История блокировок",
       "noBans": "Блокировок нет",
+      "banSelected": "Заблокировать выбранных",
+      "unbanSelected": "Разблокировать выбранных",
       "activeBan": "Активна",
       "expired": "Истекла",
       "expiresAt": "Истекает",
@@ -5604,7 +5607,9 @@
       "durationDays": "Продолжительность (дни)",
       "noResults": "Подписки не найдены",
       "empty": "Подписок пока нет",
-      "pageInfo": "Страница {page} из {total}"
+      "pageInfo": "Страница {page} из {total}",
+      "cancelSelected": "Отменить выбранные",
+      "expireSelected": "Истечь выбранные"
     },
     "moderation": {
       "title": "Очередь модерации",
@@ -5643,7 +5648,10 @@
       "viewContent": "Перейти к контенту",
       "statusApproved": "Одобрено",
       "statusPending": "На проверке",
-      "statusRejected": "Отклонено"
+      "statusRejected": "Отклонено",
+      "approveSelected": "Одобрить выбранные",
+      "rejectSelected": "Отклонить выбранные",
+      "deleteSelected": "Удалить выбранные"
     },
     "reports": {
       "title": "Жалобы",
@@ -5665,7 +5673,9 @@
       "dismissed": "Жалоба отклонена",
       "resolveTitle": "Решить жалобу",
       "dismissTitle": "Отклонить жалобу",
-      "adminNotePlaceholder": "Добавить заметку (необязательно)..."
+      "adminNotePlaceholder": "Добавить заметку (необязательно)...",
+      "dismissSelected": "Отклонить выбранные",
+      "resolveSelected": "Решить выбранные"
     },
     "finance": {
       "title": "Финансы и платежи",
@@ -5694,7 +5704,7 @@
       "viewPublished": "Посмотреть новости"
     },
     "notifications": {
-      "title": "Рассылка уведомлений",
+      "title": "Уведомления",
       "description": "Отправка объявлений пользователям",
       "newBroadcast": "Новая рассылка",
       "broadcastDesc": "Отправить уведомление всем или выбранной аудитории",
@@ -5708,7 +5718,21 @@
       "send": "Отправить рассылку",
       "sent": "Рассылка отправлена",
       "sentTo": "Отправлено",
-      "users": "пользователям"
+      "users": "пользователям",
+      "searchPlaceholder": "Поиск уведомлений...",
+      "filterAll": "Все типы",
+      "filterSystem": "Системные",
+      "filterLike": "Лайки",
+      "filterComment": "Комментарии",
+      "filterFollow": "Подписки",
+      "filterMention": "Упоминания",
+      "type": "Тип",
+      "recipient": "Получатель",
+      "content": "Содержание",
+      "readStatus": "Статус",
+      "date": "Дата",
+      "read": "Прочитано",
+      "unread": "Не прочитано"
     },
     "feedback": {
       "title": "Обратная связь",
@@ -5803,5 +5827,30 @@
     "redirecting": "Перенаправление",
     "goToLogin": "Перейти на страницу входа",
     "banExpired": "Бан истёк"
+  },
+  "nav": {
+    "create_article": "Создать статью",
+    "my_articles": "Мои статьи"
+  },
+  "editor": {
+    "title_placeholder": "Заголовок статьи",
+    "tags_placeholder": "Добавить теги...",
+    "difficulty": "Сложность",
+    "excerpt_placeholder": "Краткое описание...",
+    "publish": "Опубликовать",
+    "save_draft": "Сохранить черновик",
+    "uploading": "Загрузка...",
+    "levels": {
+      "easy": "Легко",
+      "medium": "Средне",
+      "hard": "Сложно"
+    }
+  },
+  "dashboard": {
+    "all": "Все",
+    "drafts": "Черновики",
+    "pending": "На модерации",
+    "published": "Опубликовано",
+    "empty": "Статей не найдено"
   }
 }

@@ -151,7 +151,6 @@ export default function AdminDashboardPage() {
       <div className="space-y-4 sm:space-y-6">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('admin.dashboard.description')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -184,7 +183,6 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div>
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('admin.dashboard.description')}</p>
       </div>
 
       {/* Stat cards */}
