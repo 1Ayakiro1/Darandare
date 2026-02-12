@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -179,9 +180,11 @@ export default function SettingsPage() {
 
         {/* Mobile: Section content */}
         {isMobile && mobileActiveSection && (
-          <div className="space-y-6">
-            <SettingsContent section={mobileActiveSection} />
+          <TooltipProvider delayDuration={150}>
+            <div className="space-y-6">
+              <SettingsContent section={mobileActiveSection} />
             </div>
+          </TooltipProvider>
         )}
 
         {/* Desktop: Side-by-side layout */}
@@ -213,9 +216,11 @@ export default function SettingsPage() {
           </aside>
 
             {/* Content */}
-            <main id="main" className="min-w-0 space-y-6">
-              <SettingsContent section={currentSection} />
-            </main>
+            <TooltipProvider delayDuration={150}>
+              <main id="main" className="min-w-0 space-y-6">
+                <SettingsContent section={currentSection} />
+              </main>
+            </TooltipProvider>
                 </div>
               )}
             </div>

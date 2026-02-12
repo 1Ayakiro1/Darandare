@@ -12,6 +12,7 @@ import {
   Eye,
   Loader2,
   ArrowDown,
+  Megaphone,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,6 +44,8 @@ function getNotificationIcon(type: NotificationType) {
       return Users
     case 'article_published':
       return FileText
+    case 'system_announcement':
+      return Megaphone
     default:
       return Bell
   }
@@ -71,6 +74,11 @@ function formatNotificationMessage(notification: Notification, t: (key: string, 
         return t('notifications.messages.commentLikeFirst', { actor: actorName }) || `${actorName} лайкнул ваш комментарий`
       }
       return t('notifications.messages.commentLikeThreshold', { threshold }) || `Ваш комментарий набрал ${threshold} лайков`
+    case 'system_announcement': {
+      const title = notification.metadata?.title || ''
+      const message = notification.metadata?.message || ''
+      return title ? `${title}${message ? ` — ${message}` : ''}` : (message || t('notifications.messages.systemAnnouncement') || 'Объявление от платформы')
+    }
     default:
       return t('notifications.messages.unknown') || 'Новое уведомление'
   }
@@ -123,6 +131,8 @@ function getNotificationNavigationPath(notification: Notification): string {
         return `/profile/${notification.actor.id}`
       }
       return '/'
+    case 'system_announcement':
+      return '/notifications'
     default:
       return '/'
   }
@@ -600,6 +610,7 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const navigate = useNavigate()
+  const isSystemAnnouncement = notification.type === 'system_announcement'
   const handleMarkRead = useCallback(() => {
     if (notification.isRead) return
     onMarkRead(notification.id)
@@ -664,15 +675,31 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
     >
       <CardContent className="flex flex-col gap-1.5 sm:gap-2 md:gap-3 px-2.5 sm:px-3 md:px-4 py-2.5 sm:py-3 md:py-4 pr-12 sm:pr-16 md:pr-20">
         <div className="flex flex-1 items-start gap-2 sm:gap-3 md:gap-4">
-          <Avatar className="h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 shrink-0">
-            <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} />
-            <AvatarFallback className="bg-primary/10 text-primary">
-            <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
-            </AvatarFallback>
-          </Avatar>
+          {isSystemAnnouncement ? (
+            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 shrink-0">
+              <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" />
+              <AvatarFallback className="bg-primary/10 text-primary">
+                <Megaphone className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
+              </AvatarFallback>
+            </Avatar>
+          ) : (
+            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 shrink-0">
+              <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} />
+              <AvatarFallback className="bg-primary/10 text-primary">
+                <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
+              </AvatarFallback>
+            </Avatar>
+          )}
           <div className="space-y-1 sm:space-y-1.5 flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-x-1 sm:gap-x-1.5 sm:gap-x-2 gap-y-0.5 sm:gap-y-1">
-              <span className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground">{notification.actor.username}</span>
+              <span className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground">
+                {isSystemAnnouncement ? 'Aetheris' : notification.actor.username}
+              </span>
+              {isSystemAnnouncement && (
+                <Badge variant="outline" className="text-[8px] sm:text-[10px] px-1 py-0 h-3.5 sm:h-4 border-primary/30 text-primary">
+                  {t('notifications.platform') || 'Платформа'}
+                </Badge>
+              )}
               <span className="text-[10px] sm:text-xs text-muted-foreground/60">·</span>
               <span className="text-[10px] sm:text-xs text-muted-foreground/60">
                 {new Date(notification.createdAt).toLocaleString(undefined, {

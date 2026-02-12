@@ -20,7 +20,7 @@ async function getSessionUser() {
 function transformNotification(raw: any): Notification {
   const actor = typeof raw.actor === 'object' && raw.actor !== null
     ? raw.actor
-    : { id: raw.actor_id, username: '', avatar: null };
+    : { id: raw.actor_id, username: '', avatar_url: null };
 
   return {
     id: String(raw.id),
@@ -28,7 +28,7 @@ function transformNotification(raw: any): Notification {
     actor: {
       id: String(actor.id || raw.actor_id),
       username: actor.username || '',
-      avatar: actor.avatar || undefined,
+      avatar: actor.avatar_url || undefined,
     },
     article: raw.article
       ? {
@@ -67,7 +67,7 @@ export async function getNotifications(skip: number = 0, take: number = 50): Pro
         actor:profiles!notifications_actor_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         ),
         article:articles!notifications_article_id_fkey (
           id,

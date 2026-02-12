@@ -73,6 +73,7 @@ export interface AdminSubscription {
   cancel_at_period_end: boolean
   created_at: string
   updated_at: string
+  source?: string
   profiles: {
     username: string
     avatar_url: string | null

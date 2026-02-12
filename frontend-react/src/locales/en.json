@@ -2767,6 +2767,7 @@
       "periodQuarter": "Quarterly",
       "periodYear": "Annual",
       "willNotRenew": "Will not renew",
+      "grantedByAdmin": "Granted by admin",
       "cancelSubscription": "Cancel subscription",
       "reactivate": "Reactivate subscription",
       "renewEarly": "Renew early",
@@ -4191,6 +4192,7 @@
       "daysAgo": "{count}d ago"
     },
     "browseArticles": "Browse articles",
+    "platform": "Platform",
     "view": "View",
     "markAsRead": "Mark notification as read",
     "alreadyRead": "Notification already read",
@@ -5527,7 +5529,12 @@
       "recentUsersDesc": "Newest registered users",
       "revenueChart": "Revenue",
       "registrationsChart": "Activity",
-      "last30Days": "Last 30 days"
+      "last30Days": "Last 30 days",
+      "viewAll": "View all",
+      "revenueLabel": "Revenue",
+      "usersLabel": "Users",
+      "articlesLabel": "Articles",
+      "postsLabel": "Posts"
     },
     "users": {
       "title": "User Management",
@@ -5586,6 +5593,7 @@
       "statusExpired": "Expired",
       "statusCancelled": "Cancelled",
       "statusCancelling": "Cancelling",
+      "adminGrant": "Admin Grant",
       "period": {
         "month": "Monthly",
         "quarter": "Quarterly",

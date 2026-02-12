@@ -9,11 +9,14 @@ import {
   ClipboardCheck,
   DollarSign,
   TrendingUp,
+  TrendingDown,
+  ArrowUpRight,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAdminRole } from '@/hooks/useAdminRole';
@@ -26,8 +29,9 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   ResponsiveContainer,
+  Legend,
 } from 'recharts';
 
 interface ChartDataPoint {
@@ -38,12 +42,15 @@ interface ChartDataPoint {
   posts: number;
 }
 
+/* ── Stat Card ─────────────────────────────────────────────────── */
+
 function StatCard({
   title,
   value,
   icon: Icon,
   description,
   trend,
+  trendDirection,
   onClick,
 }: {
   title: string;
@@ -51,36 +58,76 @@ function StatCard({
   icon: React.ElementType;
   description?: string;
   trend?: string;
+  trendDirection?: 'up' | 'down' | 'neutral';
   onClick?: () => void;
 }) {
   return (
     <Card
-      className={`border border-border/60 bg-surface-subtle shadow-sm ${onClick ? 'cursor-pointer hover:border-primary/40 hover:shadow-primary/5 transition-all' : ''}`}
+      className={`transition-all duration-200 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-primary/30' : ''}`}
       onClick={onClick}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <div className="rounded-md bg-muted/50 p-2">
+          <Icon className="h-4 w-4 text-muted-foreground" />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
-        {trend && (
-          <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
-            <TrendingUp className="h-3 w-3" /> {trend}
-          </p>
-        )}
+        <div className="text-2xl font-bold tracking-tight">{value}</div>
+        <div className="flex items-center gap-1 mt-1">
+          {trend && (
+            <span
+              className={`inline-flex items-center gap-0.5 text-xs font-medium ${
+                trendDirection === 'up'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : trendDirection === 'down'
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-muted-foreground'
+              }`}
+            >
+              {trendDirection === 'up' ? (
+                <TrendingUp className="h-3 w-3" />
+              ) : trendDirection === 'down' ? (
+                <TrendingDown className="h-3 w-3" />
+              ) : null}
+              {trend}
+            </span>
+          )}
+          {description && (
+            <span className="text-xs text-muted-foreground">{description}</span>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
 }
 
+/* ── Custom Recharts Tooltip ───────────────────────────────────── */
+
+function ChartTooltipContent({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border bg-background px-3 py-2 shadow-md">
+      <p className="text-xs font-medium text-muted-foreground mb-1">
+        {new Date(label).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+      </p>
+      {payload.map((entry: any, idx: number) => (
+        <div key={idx} className="flex items-center gap-2 text-xs">
+          <div className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+          <span className="capitalize text-muted-foreground">{entry.name}:</span>
+          <span className="font-medium">{entry.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ── Main Dashboard ────────────────────────────────────────────── */
+
 export default function AdminDashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isAdmin } = useAdminRole();
+  const { isAdmin, isOwner } = useAdminRole();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -103,21 +150,25 @@ export default function AdminDashboardPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h1>
+          <h2 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
           <p className="text-muted-foreground">{t('admin.dashboard.description')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
               <CardHeader className="pb-2">
                 <Skeleton className="h-4 w-24" />
               </CardHeader>
               <CardContent>
                 <Skeleton className="h-8 w-16" />
-                <Skeleton className="mt-1 h-3 w-32" />
+                <Skeleton className="mt-2 h-3 w-32" />
               </CardContent>
             </Card>
           ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
+          <Card><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
         </div>
       </div>
     );
@@ -130,31 +181,36 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h1>
-        <p className="text-muted-foreground">{t('admin.dashboard.description')}</p>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
+          <p className="text-muted-foreground">{t('admin.dashboard.description')}</p>
+        </div>
       </div>
 
-      {/* Stats grid */}
+      {/* Stat cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t('admin.dashboard.totalUsers')}
-          value={stats.totalUsers}
+          value={stats.totalUsers.toLocaleString()}
           icon={Users}
           onClick={() => navigate('/admin/users')}
         />
         <StatCard
           title={t('admin.dashboard.activeSubscriptions')}
-          value={stats.activeSubscriptions}
+          value={stats.activeSubscriptions.toLocaleString()}
           icon={CreditCard}
           onClick={() => navigate('/admin/subscriptions')}
         />
-        <StatCard
-          title={t('admin.dashboard.totalRevenue')}
-          value={formatRevenue(stats.totalRevenue)}
-          icon={DollarSign}
-          onClick={() => navigate('/admin/finance')}
-        />
+        {isOwner && (
+          <StatCard
+            title={t('admin.dashboard.totalRevenue')}
+            value={formatRevenue(stats.totalRevenue)}
+            icon={DollarSign}
+            onClick={() => navigate('/admin/finance')}
+          />
+        )}
         <StatCard
           title={t('admin.dashboard.openReports')}
           value={stats.openReports}
@@ -163,19 +219,19 @@ export default function AdminDashboardPage() {
         />
         <StatCard
           title={t('admin.dashboard.totalArticles')}
-          value={stats.totalArticles}
+          value={stats.totalArticles.toLocaleString()}
           icon={FileText}
           onClick={() => navigate('/admin/content')}
         />
         <StatCard
           title={t('admin.dashboard.totalPosts')}
-          value={stats.totalPosts}
+          value={stats.totalPosts.toLocaleString()}
           icon={MessageSquare}
           onClick={() => navigate('/admin/content')}
         />
         <StatCard
           title={t('admin.dashboard.totalDiscussions')}
-          value={stats.totalDiscussions}
+          value={stats.totalDiscussions.toLocaleString()}
           icon={MessageSquare}
         />
         <StatCard
@@ -188,81 +244,113 @@ export default function AdminDashboardPage() {
 
       {/* Charts */}
       {isAdmin && chartData.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {/* Revenue chart */}
-          <Card className="border border-border/60 bg-surface-subtle shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">{t('admin.dashboard.revenueChart')}</CardTitle>
-              <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={240}>
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11 }}
-                    tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    stroke="hsl(var(--muted-foreground))"
-                  />
-                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: 'var(--radius)',
-                      fontSize: 12,
-                    }}
-                    labelFormatter={(v) => new Date(v).toLocaleDateString()}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="hsl(var(--primary))"
-                    fillOpacity={1}
-                    fill="url(#colorRevenue)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
+        <div className="grid gap-4 lg:grid-cols-7">
+          {/* Revenue chart -- owner only, spans 4 cols */}
+          {isOwner && (
+            <Card className="lg:col-span-4">
+              <CardHeader>
+                <CardTitle className="text-base">{t('admin.dashboard.revenueChart')}</CardTitle>
+                <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
+              </CardHeader>
+              <CardContent className="pl-2">
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={chartData}>
+                    <defs>
+                      <linearGradient id="gradientRevenue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="hsl(var(--border))"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      stroke="hsl(var(--muted-foreground))"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11 }}
+                      stroke="hsl(var(--muted-foreground))"
+                      tickLine={false}
+                      axisLine={false}
+                      width={60}
+                    />
+                    <RechartsTooltip content={<ChartTooltipContent />} />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      name={t('admin.dashboard.revenueLabel') || 'Revenue'}
+                      stroke="hsl(var(--primary))"
+                      fillOpacity={1}
+                      fill="url(#gradientRevenue)"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          )}
 
-          {/* User registrations chart */}
-          <Card className="border border-border/60 bg-surface-subtle shadow-sm">
+          {/* Activity chart -- spans 3 cols (or full width if no revenue chart) */}
+          <Card className={isOwner ? 'lg:col-span-3' : 'lg:col-span-7'}>
             <CardHeader>
-              <CardTitle className="text-lg">{t('admin.dashboard.registrationsChart')}</CardTitle>
+              <CardTitle className="text-base">{t('admin.dashboard.registrationsChart')}</CardTitle>
               <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={240}>
+            <CardContent className="pl-2">
+              <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="hsl(var(--border))"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="date"
                     tick={{ fontSize: 11 }}
                     tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     stroke="hsl(var(--muted-foreground))"
+                    tickLine={false}
+                    axisLine={false}
                   />
-                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: 'var(--radius)',
-                      fontSize: 12,
-                    }}
-                    labelFormatter={(v) => new Date(v).toLocaleDateString()}
+                  <YAxis
+                    tick={{ fontSize: 11 }}
+                    stroke="hsl(var(--muted-foreground))"
+                    allowDecimals={false}
+                    tickLine={false}
+                    axisLine={false}
+                    width={30}
                   />
-                  <Bar dataKey="users" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="articles" fill="hsl(var(--primary) / 0.5)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="posts" fill="hsl(var(--primary) / 0.3)" radius={[4, 4, 0, 0]} />
+                  <RechartsTooltip content={<ChartTooltipContent />} />
+                  <Legend
+                    iconType="circle"
+                    iconSize={8}
+                    wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
+                  />
+                  <Bar
+                    dataKey="users"
+                    name={t('admin.dashboard.usersLabel') || 'Users'}
+                    fill="hsl(var(--primary))"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="articles"
+                    name={t('admin.dashboard.articlesLabel') || 'Articles'}
+                    fill="hsl(var(--primary) / 0.5)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="posts"
+                    name={t('admin.dashboard.postsLabel') || 'Posts'}
+                    fill="hsl(var(--primary) / 0.25)"
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -271,22 +359,33 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Recent users */}
-      <Card className="border border-border/60 bg-surface-subtle shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-lg">{t('admin.dashboard.recentUsers')}</CardTitle>
-          <CardDescription>{t('admin.dashboard.recentUsersDesc')}</CardDescription>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-base">{t('admin.dashboard.recentUsers')}</CardTitle>
+            <CardDescription>{t('admin.dashboard.recentUsersDesc')}</CardDescription>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => navigate('/admin/users')}
+          >
+            {t('admin.dashboard.viewAll') || 'View all'}
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             {stats.recentUsers.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center gap-3 cursor-pointer hover:bg-accent/50 rounded-lg p-2 -m-2 transition-colors"
+                className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded-lg p-2 -mx-2 transition-colors"
                 onClick={() => navigate(`/admin/users/${user.id}`)}
               >
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={user.avatar_url || undefined} />
-                  <AvatarFallback>{user.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                  <AvatarFallback className="text-xs">{user.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{user.username}</p>
@@ -294,7 +393,7 @@ export default function AdminDashboardPage() {
                     {new Date(user.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <Badge variant="outline" className="text-xs">
+                <Badge variant="outline" className="text-[10px] font-normal">
                   {user.role}
                 </Badge>
               </div>

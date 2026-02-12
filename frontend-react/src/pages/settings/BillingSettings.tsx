@@ -190,6 +190,11 @@ export function BillingSettings() {
                     {t('settings.billing.willNotRenew')}
                   </span>
                 )}
+                {(subscription as any).source === 'admin_grant' && (
+                  <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                    {t('settings.billing.grantedByAdmin')}
+                  </span>
+                )}
               </div>
             )}
 

@@ -329,7 +329,14 @@ export default function AdminSubscriptionsPage() {
                       <span className="text-sm">{t(`admin.subscriptions.period.${sub.billing_period}`)}</span>
                     </TableCell>
                     <TableCell>
-                      {statusBadge(sub.status, sub.cancel_at_period_end)}
+                      <div className="flex items-center gap-1.5">
+                        {statusBadge(sub.status, sub.cancel_at_period_end)}
+                        {sub.source === 'admin_grant' && (
+                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-700">
+                            {t('admin.subscriptions.adminGrant')}
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <span className="text-sm text-muted-foreground">

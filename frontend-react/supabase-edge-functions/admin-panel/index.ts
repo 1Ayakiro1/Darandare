@@ -392,48 +392,48 @@ async function handleContentList(
   if (contentType === "articles") {
     let q = adminClient
       .from("articles")
-      .select("id, title, author_id, created_at, views, likes_count, moderation_status, category, profiles(username, avatar_url)", { count: "exact" })
+      .select("id, title, author_id, created_at, views, likes_count, moderation_status, category, profiles!articles_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("title", `%${search}%`);
     const { data, count, error } = await q;
-    if (error) return err("Failed to list articles", 500);
+    if (error) { console.error("articles error:", error); return err("Failed to list articles", 500); }
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
   if (contentType === "posts") {
     let q = adminClient
       .from("posts")
-      .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles(username, avatar_url)", { count: "exact" })
+      .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles!posts_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("content", `%${search}%`);
     const { data, count, error } = await q;
-    if (error) return err("Failed to list posts", 500);
+    if (error) { console.error("posts error:", error); return err("Failed to list posts", 500); }
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
   if (contentType === "discussions") {
     let q = adminClient
       .from("discussions")
-      .select("id, title, author_id, created_at, views, likes_count, status, type, profiles(username, avatar_url)", { count: "exact" })
+      .select("id, title, author_id, created_at, views, likes_count, status, type, profiles!discussions_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("title", `%${search}%`);
     const { data, count, error } = await q;
-    if (error) return err("Failed to list discussions", 500);
+    if (error) { console.error("discussions error:", error); return err("Failed to list discussions", 500); }
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
   if (contentType === "comments") {
     let q = adminClient
       .from("comments")
-      .select("id, content, author_id, article_id, created_at, likes_count, profiles(username, avatar_url)", { count: "exact" })
+      .select("id, content, author_id, article_id, created_at, likes_count, profiles!comments_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("content", `%${search}%`);
     const { data, count, error } = await q;
-    if (error) return err("Failed to list comments", 500);
+    if (error) { console.error("comments error:", error); return err("Failed to list comments", 500); }
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
@@ -996,12 +996,13 @@ async function handleSubscriptionsCreate(
 
   if (!userId) return err("Missing user_id");
 
-  const plans: Record<string, string> = {
-    monthly: "monthly",
-    quarterly: "quarterly",
-    annual: "annual",
+  // Map plan param to billing_period column value
+  const billingPeriodMap: Record<string, string> = {
+    monthly: "month",
+    quarterly: "quarter",
+    annual: "year",
   };
-  const planId = plans[plan] || "monthly";
+  const billingPeriod = billingPeriodMap[plan] || "month";
 
   const startDate = new Date();
   const endDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
@@ -1020,11 +1021,13 @@ async function handleSubscriptionsCreate(
 
   const { error } = await adminClient.from("subscriptions").insert({
     user_id: userId,
-    plan_id: planId,
+    plan: "voyager",
+    billing_period: billingPeriod,
     status: "active",
     current_period_start: startDate.toISOString(),
     current_period_end: endDate.toISOString(),
     cancel_at_period_end: false,
+    source: "admin_grant",
   });
 
   if (error) {
@@ -1032,7 +1035,7 @@ async function handleSubscriptionsCreate(
     return err("Failed to create subscription", 500);
   }
 
-  await auditLog(adminClient, admin.id, "subscription.create", "subscription", userId, { plan: planId, duration_days: durationDays }, ip);
+  await auditLog(adminClient, admin.id, "subscription.create", "subscription", userId, { plan: "voyager", billing_period: billingPeriod, duration_days: durationDays, source: "admin_grant" }, ip);
   return json({ status: "ok" });
 }
 

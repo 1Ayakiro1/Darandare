@@ -2754,6 +2754,7 @@
       "periodQuarter": "Квартальная",
       "periodYear": "Годовая",
       "willNotRenew": "Не будет продлена",
+      "grantedByAdmin": "Выдана администрацией",
       "cancelSubscription": "Отменить подписку",
       "reactivate": "Возобновить подписку",
       "renewEarly": "Продлить досрочно",
@@ -4172,6 +4173,7 @@
       "daysAgo": "{count} д назад"
     },
     "browseArticles": "Просмотреть статьи",
+    "platform": "Платформа",
     "view": "Посмотреть",
     "markAsRead": "Отметить уведомление как прочитанное",
     "alreadyRead": "Уведомление уже прочитано",
@@ -5508,7 +5510,12 @@
       "recentUsersDesc": "Последние зарегистрированные",
       "revenueChart": "Выручка",
       "registrationsChart": "Активность",
-      "last30Days": "За последние 30 дней"
+      "last30Days": "За последние 30 дней",
+      "viewAll": "Все пользователи",
+      "revenueLabel": "Выручка",
+      "usersLabel": "Пользователи",
+      "articlesLabel": "Статьи",
+      "postsLabel": "Посты"
     },
     "users": {
       "title": "Управление пользователями",
@@ -5567,6 +5574,7 @@
       "statusExpired": "Истекла",
       "statusCancelled": "Отменена",
       "statusCancelling": "Отменяется",
+      "adminGrant": "Выдана вручную",
       "period": {
         "month": "Месячная",
         "quarter": "Квартальная",
