@@ -12,6 +12,7 @@ import {
   Users,
   FileText,
   Loader2,
+  Megaphone,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -38,6 +39,8 @@ function getNotificationIcon(type: NotificationType) {
       return Users
     case 'article_published':
       return FileText
+    case 'system_announcement':
+      return Megaphone
     default:
       return Bell
   }
@@ -69,6 +72,11 @@ function formatNotificationMessage(
         return t('notifications.messages.commentLikeFirst', { actor: actorName })
       }
       return t('notifications.messages.commentLikeThreshold', { threshold })
+    case 'system_announcement': {
+      const title = notification.metadata?.title as string || ''
+      const message = notification.metadata?.message as string || ''
+      return title ? `${title}${message ? ': ' + message : ''}` : (message || t('notifications.messages.systemAnnouncement'))
+    }
     default:
       return t('notifications.messages.unknown')
   }
@@ -96,6 +104,8 @@ function getNotificationNavigationPath(notification: Notification): string {
     case 'follow':
       if (notification.actor?.id) return `/profile/${notification.actor.id}`
       return '/'
+    case 'system_announcement':
+      return '/notifications'
     default:
       return '/'
   }
@@ -373,6 +383,7 @@ function NotificationRow({ notification, t, onClick, onMarkRead, isLast }: Notif
   const Icon = getNotificationIcon(notification.type)
   const message = formatNotificationMessage(notification, t)
   const ago = timeAgo(notification.createdAt, t)
+  const isSystemAnnouncement = notification.type === 'system_announcement'
 
   const truncateTitle = (title: string, max = 35) =>
     title.length <= max ? title : title.slice(0, max) + '…'
@@ -396,24 +407,46 @@ function NotificationRow({ notification, t, onClick, onMarkRead, isLast }: Notif
       <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-primary" />
 
       {/* Avatar */}
-      <Avatar className="mt-0.5 h-8 w-8 shrink-0">
-        <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} />
-        <AvatarFallback className="bg-primary/10 text-primary text-xs">
-          <Icon className="h-3.5 w-3.5" />
-        </AvatarFallback>
-      </Avatar>
+      {isSystemAnnouncement ? (
+        <Avatar className="mt-0.5 h-8 w-8 shrink-0">
+          <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" />
+          <AvatarFallback className="bg-primary/10 text-primary text-xs">
+            <Megaphone className="h-3.5 w-3.5" />
+          </AvatarFallback>
+        </Avatar>
+      ) : (
+        <Avatar className="mt-0.5 h-8 w-8 shrink-0">
+          <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} />
+          <AvatarFallback className="bg-primary/10 text-primary text-xs">
+            <Icon className="h-3.5 w-3.5" />
+          </AvatarFallback>
+        </Avatar>
+      )}
 
       {/* Content */}
       <div className="flex-1 min-w-0 space-y-0.5">
         <p className="text-[13px] leading-snug text-foreground/90">
-          <span className="font-semibold">{notification.actor.username}</span>{' '}
-          <span className="text-muted-foreground">
-            {message.replace(notification.actor.username, '').trim()}
-          </span>
-          {showArticleTitle && notification.article?.title && (
-            <span className="ml-1 font-medium text-foreground/80">
-              "{truncateTitle(notification.article.title)}"
-            </span>
+          {isSystemAnnouncement ? (
+            <>
+              <span className="font-semibold">Aetheris</span>
+              <span className="ml-1.5 inline-flex items-center rounded-full bg-primary/15 text-primary px-1.5 py-0 text-[9px] font-bold uppercase tracking-wider">
+                {t('notifications.official')}
+              </span>
+              <br />
+              <span className="text-foreground/80">{message}</span>
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">{notification.actor.username}</span>{' '}
+              <span className="text-muted-foreground">
+                {message.replace(notification.actor.username, '').trim()}
+              </span>
+              {showArticleTitle && notification.article?.title && (
+                <span className="ml-1 font-medium text-foreground/80">
+                  "{truncateTitle(notification.article.title)}"
+                </span>
+              )}
+            </>
           )}
         </p>
         <p className="text-[11px] text-muted-foreground/70">{ago}</p>

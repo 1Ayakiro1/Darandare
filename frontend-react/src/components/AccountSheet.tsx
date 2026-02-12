@@ -291,7 +291,7 @@ export function AccountSheet() {
                 {isModerator && (
                   <SheetClose asChild>
                     <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/admin')}>
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('admin.title')}
                     </Button>
                   </SheetClose>

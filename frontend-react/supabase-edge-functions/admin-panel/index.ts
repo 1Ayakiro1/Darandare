@@ -190,6 +190,7 @@ async function handleUsersList(
   const page = Number(params.page) || 1;
   const limit = Math.min(Number(params.limit) || 20, 100);
   const search = (params.search as string) || "";
+  const filter = (params.filter as string) || "all";
   const offset = (page - 1) * limit;
 
   let query = adminClient
@@ -202,10 +203,37 @@ async function handleUsersList(
     query = query.or(`username.ilike.%${search}%,nickname.ilike.%${search}%`);
   }
 
+  if (filter === "banned") {
+    query = query.eq("blocked", true);
+  } else if (filter === "active") {
+    query = query.eq("blocked", false);
+  }
+
   const { data, count, error } = await query;
   if (error) return err("Failed to list users", 500);
 
-  return json({ users: data || [], total: count || 0, page, limit });
+  // Attach active ban expiry info for blocked users
+  const users = data || [];
+  const blockedIds = users.filter((u: any) => u.blocked).map((u: any) => u.id);
+
+  if (blockedIds.length > 0) {
+    const { data: bans } = await adminClient
+      .from("user_bans")
+      .select("user_id, expires_at")
+      .in("user_id", blockedIds)
+      .eq("is_active", true);
+
+    if (bans) {
+      const banMap = new Map(bans.map((b: any) => [b.user_id, b.expires_at]));
+      for (const u of users as any[]) {
+        if (u.blocked && banMap.has(u.id)) {
+          u.ban_expires_at = banMap.get(u.id);
+        }
+      }
+    }
+  }
+
+  return json({ users, total: count || 0, page, limit });
 }
 
 async function handleUsersView(
@@ -255,12 +283,21 @@ async function handleUsersBan(
   if (duration === "permanent") {
     banDuration = "876000h"; // ~100 years
     expiresAt = null;
+  } else if (duration === "custom") {
+    const hours = Number(params.custom_hours) || 24;
+    banDuration = `${hours}h`;
+    expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
   } else {
     const durations: Record<string, { hours: number; label: string }> = {
       "1h": { hours: 1, label: "1h" },
+      "6h": { hours: 6, label: "6h" },
+      "12h": { hours: 12, label: "12h" },
       "24h": { hours: 24, label: "24h" },
+      "3d": { hours: 72, label: "72h" },
       "7d": { hours: 168, label: "168h" },
+      "14d": { hours: 336, label: "336h" },
       "30d": { hours: 720, label: "720h" },
+      "90d": { hours: 2160, label: "2160h" },
     };
     const d = durations[duration] || durations["24h"];
     banDuration = d.label;
@@ -288,6 +325,19 @@ async function handleUsersBan(
 
   // Update profile blocked status
   await adminClient.from("profiles").update({ blocked: true }).eq("id", userId);
+
+  // Instantly terminate all user sessions via Realtime broadcast
+  try {
+    const channel = adminClient.channel(`session-guard:${userId}`);
+    await channel.send({
+      type: "broadcast",
+      event: "session-revoked",
+      payload: { scope: "all", reason: "banned" },
+    });
+    adminClient.removeChannel(channel);
+  } catch (e) {
+    console.error("Failed to broadcast session revocation:", e);
+  }
 
   await auditLog(adminClient, admin.id, "user.ban", "user", userId, { reason, duration, expires_at: expiresAt }, ip);
 
@@ -342,7 +392,7 @@ async function handleContentList(
   if (contentType === "articles") {
     let q = adminClient
       .from("articles")
-      .select("id, title, author_id, created_at, views, likes_count, moderation_status, category, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, title, author_id, created_at, views, likes_count, moderation_status, category, profiles(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("title", `%${search}%`);
@@ -354,7 +404,7 @@ async function handleContentList(
   if (contentType === "posts") {
     let q = adminClient
       .from("posts")
-      .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("content", `%${search}%`);
@@ -366,7 +416,7 @@ async function handleContentList(
   if (contentType === "discussions") {
     let q = adminClient
       .from("discussions")
-      .select("id, title, author_id, created_at, views, likes_count, status, type, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, title, author_id, created_at, views, likes_count, status, type, profiles(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
     if (search) q = q.ilike("title", `%${search}%`);
@@ -376,11 +426,13 @@ async function handleContentList(
   }
 
   if (contentType === "comments") {
-    const { data, count, error } = await adminClient
+    let q = adminClient
       .from("comments")
-      .select("id, content, text, author_id, article_id, created_at, likes_count, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, content, author_id, article_id, created_at, likes_count, profiles(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
+    if (search) q = q.ilike("content", `%${search}%`);
+    const { data, count, error } = await q;
     if (error) return err("Failed to list comments", 500);
     return json({ items: data || [], total: count || 0, page, limit });
   }
@@ -732,7 +784,8 @@ async function handleNotificationsBroadcast(
   const notifications = userIds.map((uid) => ({
     user_id: uid,
     type: "system_announcement",
-    metadata: { title, message, from: "admin" },
+    actor_id: null,
+    metadata: { title, message, is_system: true, from: "Aetheris" },
   }));
 
   // Insert in chunks of 100
@@ -873,11 +926,174 @@ async function handleFeedbackUpdate(
   return json({ status: "ok" });
 }
 
+// --- Dashboard chart data ---
+async function handleDashboardChartData(
+  adminClient: ReturnType<typeof getAdminClient>
+) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  // Fetch raw data for last 30 days
+  const [
+    { data: payments },
+    { data: users },
+    { data: articles },
+    { data: posts },
+  ] = await Promise.all([
+    adminClient.from("payments").select("amount, created_at").eq("status", "succeeded").gte("created_at", thirtyDaysAgo),
+    adminClient.from("profiles").select("created_at").gte("created_at", thirtyDaysAgo),
+    adminClient.from("articles").select("created_at").gte("created_at", thirtyDaysAgo),
+    adminClient.from("posts").select("created_at").gte("created_at", thirtyDaysAgo),
+  ]);
+
+  // Aggregate by day
+  const dayMap = new Map<string, { revenue: number; users: number; articles: number; posts: number }>();
+
+  // Initialize last 30 days
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+    const key = d.toISOString().split("T")[0];
+    dayMap.set(key, { revenue: 0, users: 0, articles: 0, posts: 0 });
+  }
+
+  for (const p of payments || []) {
+    const key = new Date(p.created_at).toISOString().split("T")[0];
+    const entry = dayMap.get(key);
+    if (entry) entry.revenue += Number(p.amount);
+  }
+  for (const u of users || []) {
+    const key = new Date(u.created_at).toISOString().split("T")[0];
+    const entry = dayMap.get(key);
+    if (entry) entry.users += 1;
+  }
+  for (const a of articles || []) {
+    const key = new Date(a.created_at).toISOString().split("T")[0];
+    const entry = dayMap.get(key);
+    if (entry) entry.articles += 1;
+  }
+  for (const p of posts || []) {
+    const key = new Date(p.created_at).toISOString().split("T")[0];
+    const entry = dayMap.get(key);
+    if (entry) entry.posts += 1;
+  }
+
+  const chartData = Array.from(dayMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, data]) => ({ date, ...data }));
+
+  return json({ chartData });
+}
+
+// --- Admin subscription creation ---
+async function handleSubscriptionsCreate(
+  adminClient: ReturnType<typeof getAdminClient>,
+  admin: AdminUser,
+  params: Record<string, unknown>,
+  ip?: string
+) {
+  const userId = params.user_id as string;
+  const plan = (params.plan as string) || "monthly";
+  const durationDays = Number(params.duration_days) || 30;
+
+  if (!userId) return err("Missing user_id");
+
+  const plans: Record<string, string> = {
+    monthly: "monthly",
+    quarterly: "quarterly",
+    annual: "annual",
+  };
+  const planId = plans[plan] || "monthly";
+
+  const startDate = new Date();
+  const endDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+
+  // Check if user already has active subscription
+  const { data: existing } = await adminClient
+    .from("subscriptions")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    return err("User already has an active subscription");
+  }
+
+  const { error } = await adminClient.from("subscriptions").insert({
+    user_id: userId,
+    plan_id: planId,
+    status: "active",
+    current_period_start: startDate.toISOString(),
+    current_period_end: endDate.toISOString(),
+    cancel_at_period_end: false,
+  });
+
+  if (error) {
+    console.error("Failed to create subscription:", error);
+    return err("Failed to create subscription", 500);
+  }
+
+  await auditLog(adminClient, admin.id, "subscription.create", "subscription", userId, { plan: planId, duration_days: durationDays }, ip);
+  return json({ status: "ok" });
+}
+
+// --- User-level: create report (any authenticated user) ---
+async function handleReportsCreate(
+  adminClient: ReturnType<typeof getAdminClient>,
+  userId: string,
+  params: Record<string, unknown>
+) {
+  const targetType = params.target_type as string;
+  const targetId = params.target_id as string;
+  const reason = params.reason as string;
+  const description = (params.description as string) || null;
+
+  if (!targetType || !targetId || !reason) {
+    return err("Missing target_type, target_id, or reason");
+  }
+
+  const validTypes = ["user", "article", "post", "discussion", "comment", "post_comment", "discussion_reply"];
+  if (!validTypes.includes(targetType)) return err("Invalid target_type");
+
+  const validReasons = ["spam", "harassment", "inappropriate", "misinformation", "other"];
+  if (!validReasons.includes(reason)) return err("Invalid reason");
+
+  // Prevent duplicate reports from same user on same target
+  const { data: existing } = await adminClient
+    .from("reports")
+    .select("id")
+    .eq("reporter_id", userId)
+    .eq("target_type", targetType)
+    .eq("target_id", targetId)
+    .eq("status", "open")
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    return err("You have already reported this content");
+  }
+
+  const { error } = await adminClient.from("reports").insert({
+    reporter_id: userId,
+    target_type: targetType,
+    target_id: targetId,
+    reason,
+    description,
+    status: "open",
+  });
+
+  if (error) {
+    console.error("Failed to create report:", error);
+    return err("Failed to submit report", 500);
+  }
+
+  return json({ status: "ok" });
+}
+
 /* ================================================================== */
 /*  Action → Role mapping                                              */
 /* ================================================================== */
 const ACTION_ROLES: Record<string, string[]> = {
   "dashboard.stats": MOD_ROLES,
+  "dashboard.chart_data": ADMIN_ROLES,
   "users.list": MOD_ROLES,
   "users.view": MOD_ROLES,
   "users.ban": MOD_ROLES,
@@ -902,6 +1118,7 @@ const ACTION_ROLES: Record<string, string[]> = {
   "tasks.delete": ADMIN_ROLES,
   "feedback.list": MOD_ROLES,
   "feedback.update": ADMIN_ROLES,
+  "subscriptions.create": ADMIN_ROLES,
 };
 
 /* ================================================================== */
@@ -924,6 +1141,35 @@ Deno.serve(async (req: Request) => {
 
     const adminClient = getAdminClient();
 
+    // Parse body first to check for user-level actions
+    let body: { action: string; params?: Record<string, unknown> };
+    try {
+      body = await req.json();
+    } catch {
+      return err("Invalid JSON body");
+    }
+
+    const { action, params = {} } = body;
+    if (!action) return err("Missing action");
+
+    // --- User-level actions (any authenticated user, no admin role required) ---
+    if (action === "reports.create") {
+      const payload = decodeJwtPayload(token);
+      const userId = payload?.sub;
+      if (!userId) return err("Invalid token", 401);
+
+      // Rate limit for regular users
+      const { data: rateLimitOk } = await adminClient.rpc("rate_limit_check", {
+        p_key: `report:${userId}`,
+        p_max_requests: 10,
+        p_window_seconds: 60,
+      });
+      if (rateLimitOk === false) return err("Too many requests", 429);
+
+      return await handleReportsCreate(adminClient, userId, params);
+    }
+
+    // --- Admin-level actions below ---
     // Verify admin
     const admin = await verifyAdminUser(token, adminClient);
     if (!admin) return err("Forbidden: admin access required", 403);
@@ -935,17 +1181,6 @@ Deno.serve(async (req: Request) => {
       p_window_seconds: 60,
     });
     if (rateLimitOk === false) return err("Too many requests", 429);
-
-    // Parse body
-    let body: { action: string; params?: Record<string, unknown> };
-    try {
-      body = await req.json();
-    } catch {
-      return err("Invalid JSON body");
-    }
-
-    const { action, params = {} } = body;
-    if (!action) return err("Missing action");
 
     // Check action-level role permissions
     const allowedRoles = ACTION_ROLES[action];
@@ -964,6 +1199,8 @@ Deno.serve(async (req: Request) => {
     switch (action) {
       case "dashboard.stats":
         return await handleDashboardStats(adminClient);
+      case "dashboard.chart_data":
+        return await handleDashboardChartData(adminClient);
 
       case "users.list":
         return await handleUsersList(adminClient, params);
@@ -1020,6 +1257,9 @@ Deno.serve(async (req: Request) => {
         return await handleFeedbackList(adminClient, params);
       case "feedback.update":
         return await handleFeedbackUpdate(adminClient, admin, params, clientIp || undefined);
+
+      case "subscriptions.create":
+        return await handleSubscriptionsCreate(adminClient, admin, params, clientIp || undefined);
 
       default:
         return err(`Unknown action: ${action}`);

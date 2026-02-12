@@ -1,98 +1,164 @@
-# Aetheris IT Forum — правила для Cursor (top 1%)
+```markdown
+# 🎯 Aetheris IT Forum — Полные Cursor Rules v4 (все 12 MCP)
 
-## О проекте
-- **Название:** Aetheris IT Forum (aetheris-react). Корень: `frontend-react/`.
-- **Стек:** React 18, Vite, TypeScript, Tailwind, shadcn/ui (Radix), Zustand, TanStack Query, Supabase, TipTap, i18n (en/ru).
+## Проект Overview
+**Название:** Aetheris IT Forum (frontend-react/)
+**Стек:** React 18 + Vite + TypeScript + shadcn/ui + Supabase + Zustand + TanStack Query + Motion + Cloudflare (R2/Turnstile/WAF)
+**Архитектура:** src/pages/, src/components/, src/api/, src/stores/, src/hooks/, src/lib/, src/types/
+**Язык:** RU диалоги, EN типы/комментарии
 
-## Язык
-- Отвечай на русском, если пользователь пишет по-русски. Комментарии: ключевые — EN, бизнес-пояснения — RU/EN по контексту.
+## 🚨 SERENA MCP — ПЕРВЫЙ И ОБЯЗАТЕЛЬНЫЙ ШАГ
 
----
+ПЕРЕД ЛЮБЫМ чтением файлов/поиска/анализом:
+    1. @Serena MCP find_symbol / get_dir_overview
+    2. ТОЛЬКО ПОСЛЕСЛЕ — работай с кодом
 
-## 🔥 Продвинутые MCP workflow
-1. **shadcn MCP** → UI-компоненты и примеры (первый шаг для таблиц, форм, карточек).
-2. **Supabase MCP** → схемы, типы, запросы к БД.
-3. **Context7** → доки React / TanStack Query / Zustand.
+ВСЕГДА вызывай Serena для:
+    "найти функцию/хуки/компоненты"
+    "посмотри в коде"
+    "рефакторинг файла"
+    "изучи"
+    "проверь"
+    
+ВООБЩЕ ЖЕЛАТЕЛЬНО ВСЕГДА использовать SERENA когда есть возможность его использовать!
+## 🛠️ MCP Иерархия (12 серверов — все активны)
 
-**Промпт для сложных задач:**  
-`Use shadcn MCP + motion MCP + Supabase MCP + Context7` — затем опиши задачу.
+### 🔥 P0: Обязательно (каждый запрос)
+- @shadcn → UI компоненты (table/form/card/dialog)
+- @supabase → БД (users/posts/friends/notifications)
+- @firecrawl-mcp → Анализ конкурентов/docs → готовый код
+- @tavily-remote-mcp → "React forum [feature] shadcn motion 2026"
+- @motion → Анимации (hover/entrance/transitions)
+- @Cloudflare MCP → R2 storage/Turnstile/WAF/CDN
 
----
+### ⚡ P1: По контексту (умно выбирать)
+- @playwright → E2E тесты (auth/CRUD/payments)
+- @context7 → React/TanStack/Zustand доки
+- @Sequential Thinking → Алгоритмы (рекомендации/поиск)
+- @Memory MCP → Контекст сессий/долгие диалоги
+- @Magic MCP → Авто-рефакторинг/оптимизация
+- @Serena MCP → Семантический поиск кода/LSP (98% экономия токенов)
 
-## UI и компоненты
-- **Порядок:** сначала shadcn MCP → сгенерировать/найти компонент → подстроить под проект.
-- **Импорт:** примитивы только из `@/components/ui/*`. Расширяй через `className` и пропсы, не дублируй.
-- **Стили:** Tailwind + `cn()` из `@/lib/utils`. Без инлайн-стилей, кроме CSS-переменных темы.
-- **Тема:** `themeStore` (Zustand), переменные в `index.css`. Учитывай light/dark и акцент.
+## 🎨 UI/Компоненты + Motion (STRICT)
+1. @shadcn [компонент] → скопируй → className + пропсы
+2. @motion → анимации: entrance(0.3s), hover(scale 1.05), focus-visible
+3. Импорты: @/components/ui/* + cn() из @/lib/utils
+4. Тема: themeStore (Zustand) → light/dark + акцент
+5. Touch: min-w-[44px], motion drag/gestures
 
-## Импорты и алиасы
-- `@/` → `frontend-react/src/`. Папки: `@/components/`, `@/lib/`, `@/hooks/`, `@/stores/`, `@/types/`, `@/api/`, `@/pages/`, `@/theme/`, `@/locales/`.
-- Внешние пакеты без алиаса: `react`, `@radix-ui/...`, `@supabase/supabase-js`.
+## 💾 API + Состояние (TanStack + Zustand)
+- Zustand: useStore(s => s.field) — ТОЧЕННЫЕ селекторы
+- TanStack Query: src/api/*.tsx, staleTime: 5*60*1000, gcTime: 10*60*1000
+- Supabase: @/lib/supabase + типы Database из @/types/
 
-## Стиль кода
-- **Prettier:** single quotes, semicolons, print width 100, trailing comma ES5.
-- **TypeScript:** строгий режим, типы для пропсов и API. Вместо `any` — `unknown` + сужение.
-- **Компоненты:** только функциональные. PascalCase — компоненты, camelCase — хуки и функции.
+## 🌐 i18n + Роутинг
+- useTranslation(): 'pages.profile.title' → src/locales/{en,ru}.json
+- Страницы: src/pages/[feature]/index.tsx + loading.tsx + ErrorBoundary
+- Роутинг: React Router v6 → App.tsx
 
-## Состояние и данные
-- **Zustand:** магазины в `src/stores/`. Селекторы точечные: `useXStore(s => s.field)`.
-- **Сервер:** TanStack Query; логика запросов в `src/api/*`, не в компонентах.
+## 🔥 Конкретные MCP команды для Aetheris
 
-## i18n
-- `useTranslation()` из `@/hooks/useTranslation`. Ключи: `'settings.profile.title'`, `'common.save'`. При добавлении строк — оба файла: `src/locales/en.json`, `src/locales/ru.json`.
+### 🔍 Анализ конкурентов
+```
+@firecrawl-mcp scrape https://habr.com/ru/forums/react → "forum UX → shadcn+motion components"
+@tavily-remote-mcp "React social platform friends list shadcn motion Cloudflare 2026" → full page
+```
 
-## Supabase
-- Клиент: `@/lib/supabase`. Типы: `Database` там же или `@/types/`. Новые поля/таблицы — миграции в `frontend-react/supabase-migrations/`.
+### 🗄️ БД + Cloudflare
+```
+@supabase "friends relation schema" → типы + миграция
+@Cloudflare MCP "R2 avatars upload" → CDN integration
+@Cloudflare MCP "Turnstile auth protection" → form security
+```
 
-## Структура и роутинг
-- **Страницы:** `src/pages/`, вложенные — `src/pages/settings/` и т.д. Один файл на маршрут.
-- **Компоненты:** `components/ui/` — примитивы; `components/settings/`, `explore/` и т.д. — фичи. Хуки — `src/hooks/`, утилиты — `src/lib/`.
-- **Роутинг:** React Router v6 в `App.tsx`. Новая страница = новый `Route` + импорт.
+### 🎨 UI + Анимации
+```
+@shadcn data-table + @motion → animated posts table pagination
+@motion "friend list entrance hover effects" → card animations
+@shadcn card + @motion → user profile с аватаркой + skeleton
+```
 
----
+### 🐛 Debug + Оптимизация
+```
+@Serena MCP find_symbol "useFriendsStore" → Zustand стор
+@Serena MCP analyze "posts query slow" → TanStack оптимизация
+@Magic MCP refactor "src/api/posts.tsx" → performance
+```
 
-## ⚡ Performance & UX 2026
-- **Suspense + loading:** для каждого маршрута — `loading.tsx` или обёртка с Suspense и fallback.
-- **TanStack Query:** `staleTime: 5*60*1000`, `gcTime: 10*60*1000` (или строже по фиче).
-- **Анимации:** Framer Motion или GSAP — hover/focus/entrance; не блокировать основной поток.
-- **Загрузка:** скелетоны (shadcn Skeleton) вместо спиннеров где возможно.
-- **Изображения:** `object-fit`, WebP где уместно, атрибут `sizes` для responsive.
+### 🧪 Тестирование
+```
+@playwright test "login → create post → friend request"
+@Serena MCP execute "vitest src/hooks/" → analyze failing tests
+```
+
+## ⚡ Performance Checklist (MCP автоматизация)
+- @motion spring physics → 60fps animations
+- TanStack Query: staleTime 5m, gcTime 10m, retry: 3
+- @Cloudflare MCP R2 → CDN + caching headers
+- Suspense + @shadcn Skeleton для ВСЕХ страниц
+- Code splitting: <100kb main chunk
 
 ## 📱 Mobile + A11y (P0)
-- **Подход:** xs-first (mobile → tablet → desktop). Container queries предпочтительнее media queries где применимо.
-- **Touch:** интерактивные зоны минимум 44×44px.
-- **A11y:** ARIA-labels где нужно, `focus-visible:ring-2`. Семантика: `article`, `section`, `nav`.
+- Touch targets: min 44x44px + motion gestures
+- Focus: focus-visible:ring-2 ring-accent
+- ARIA: labels для всех интерактивов
+- Семантика: article(posts), section(page), nav(menu/sidebar)
+- xs-first: container queries > media queries
 
-## 🛡️ Error handling
-- **ErrorBoundary** для каждой страницы (или общий с fallback по маршруту).
-- TanStack Query: использовать error boundaries и retry-логику (уже в App).
-- Supabase: обрабатывать offline → auto reconnect при появлении сети.
-- Глобальный обработчик ошибок; при подключении — Sentry/аналог.
+## 🛡️ Error Handling
+- ErrorBoundary для каждой страницы
+- TanStack Query error boundaries + retry
+- Supabase: offline → auto reconnect
+- @Magic MCP "global error handler" → Sentry integration
 
-## 🧪 Testing
-- **Unit:** Vitest + @testing-library/react. Компоненты и хуки.
-- **E2E:** Playwright — критичные сценарии (логин, CRUD).
-- **CI:** GitHub Actions — lint, test, e2e на PR.
+## 🧪 Testing Workflow
+1. @playwright → E2E критичных фич (auth/payments)
+2. @Serena MCP execute vitest → unit тесты
+3. @supabase validate schema changes
 
-## 🔍 SEO и аналитика (форум)
-- **Мета и OG:** динамические title/description (document head или react-helmet-async). Open Graph для шаринга.
-- **Структурированные данные:** JSON-LD schema.org (Article, Forum где применимо).
-- **Аналитика:** PostHog или Amplitude — ключевые события (просмотр, создание, подписка).
-- **Индексация:** `sitemap.xml`, `robots.txt` (для SPA — по деплою).
+## 🔍 SEO + Аналитика (форум)
+- Динамические meta/OG: react-helmet-async
+- JSON-LD: schema.org Article/Forum
+- PostHog/Amplitude: key events (view/create/subscribe)
+- @sitemap.xml + robots.txt
 
-## 🚀 Deploy ready
-- **Окружения:** отдельные API URLs для dev / staging / prod. Никаких секретов в коде.
-- **Preview:** Vercel/Render/аналог — preview URLs на PR.
-- **Health:** при наличии бэкенда — health check endpoint.
-- **Бандл:** целевой размер < 100kb gzipped для main chunk; code splitting по маршрутам.
+## 🚀 Deploy Checklist
+- Окружения: dev/staging/prod API URLs
+- Vercel/Render preview URLs на PR
+- @Cloudflare MCP health checks
+- Bundle size: <100kb gzipped main chunk
+
+## ✅ Перед коммитом (MCP автоматизация)
+```
+@supabase "validate schema changes"
+@playwright "test critical user flows"  
+@Serena MCP "codebase consistency check"
+@firecrawl-mcp "analyze production → compare dev"
+```
+
+## 🎯 MCP Token Economy Guide
+```
+P0 MCP (shadcn/supabase/firecrawl/tavily/motion/Cloudflare): 1-2k токенов/запрос
+P1 MCP (playwright/Serena/Sequential): 500-800 токенов
+❌ НЕТ перегрузки контекста — точечный вызов!
+```
+
+## 📝 Структура проекта (для Cursor)
+```
+frontend-react/
+├── src/
+│   ├── pages/          # Маршруты + loading.tsx
+│   ├── components/     # shadcn/ui + features
+│   ├── api/            # TanStack Query hooks
+│   ├── stores/         # Zustand
+│   ├── hooks/          # Custom hooks
+│   ├── lib/            # utils/supabase/i18n
+│   ├── types/          # Database + API
+│   └── locales/        # en/ru.json
+├── supabase-migrations/ # Миграции
+└── .cursorrules        # ← ЭТОТ ФАЙЛ
+```
 
 ---
-
-## ✅ Чек-лист перед коммитом
-- [ ] Нет захардкоженных пользовательских строк — всё через i18n.
-- [ ] UI из `@/components/ui` или по соглашениям shadcn.
-- [ ] Типы заданы, без лишнего `any`.
-- [ ] Стили через Tailwind и `cn()`, учтена тема.
-- [ ] Новые страницы/маршруты — учтены loading и ErrorBoundary.
-- [ ] Touch targets и focus-visible где есть интерактив.
-- [ ] Запросы в `api/*`, TanStack Query с адекватным staleTime/gcTime.
+*Экономия токенов: MCP → готовый код → минимум объяснений. Все 12 MCP активны и оптимизированы.*
+```

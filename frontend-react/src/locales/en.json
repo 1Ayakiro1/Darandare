@@ -4203,8 +4203,10 @@
       "articleLikeThreshold": "Your article reached {threshold} likes",
       "commentLikeFirst": "{actor} liked your comment",
       "commentLikeThreshold": "Your comment reached {threshold} likes",
-      "unknown": "New notification"
-    }
+      "unknown": "New notification",
+      "systemAnnouncement": "Platform announcement"
+    },
+    "official": "Platform"
   },
   "accountSheet": {
     "openMenu": "Open account menu",
@@ -5522,7 +5524,10 @@
       "totalDiscussions": "Discussions",
       "pendingModeration": "Pending Moderation",
       "recentUsers": "Recent Users",
-      "recentUsersDesc": "Newest registered users"
+      "recentUsersDesc": "Newest registered users",
+      "revenueChart": "Revenue",
+      "registrationsChart": "Activity",
+      "last30Days": "Last 30 days"
     },
     "users": {
       "title": "User Management",
@@ -5548,6 +5553,11 @@
       "hours": "hours",
       "days": "days",
       "permanent": "Permanent",
+      "customDuration": "Custom",
+      "customHoursPlaceholder": "Hours",
+      "filterAll": "All",
+      "filterActive": "Active",
+      "filterBanned": "Banned",
       "subscription": "Subscription",
       "plan": "Plan",
       "periodEnd": "Period End",
@@ -5597,6 +5607,11 @@
       "actionError": "Action failed",
       "invalidDays": "Enter a number between 1 and 365",
       "error": "Failed to load subscriptions",
+      "create": "Create Subscription",
+      "createDescription": "Manually assign a subscription to a user",
+      "createSuccess": "Subscription created",
+      "searchUserPlaceholder": "Search user by name...",
+      "durationDays": "Duration (days)",
       "noResults": "No subscriptions match your search",
       "empty": "No subscriptions yet",
       "pageInfo": "Page {page} of {total}"
@@ -5634,7 +5649,8 @@
       "deleted": "Content deleted",
       "deleteTitle": "Delete Content",
       "deleteDescription": "This action cannot be undone. The content will be permanently deleted.",
-      "confirmDelete": "Delete"
+      "confirmDelete": "Delete",
+      "viewContent": "View content"
     },
     "reports": {
       "title": "Reports",
@@ -5736,12 +5752,44 @@
       "allStatuses": "All statuses",
       "taskTitle": "Title",
       "taskDescription": "Description",
+      "searchPlaceholder": "Search tasks...",
       "status": "Status",
       "priority": "Priority",
       "label": "Label",
       "assignee": "Assignee",
+      "createdAt": "Created",
       "created": "Task created",
-      "deleted": "Task deleted"
+      "deleted": "Task deleted",
+      "statusUpdated": "Status updated"
     }
+  },
+  "report": {
+    "title": "Report",
+    "description": "Describe the reason for your report",
+    "descriptionWithTarget": "Report \"{target}\"",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment / Bullying",
+      "inappropriate": "Inappropriate Content",
+      "misinformation": "Misinformation",
+      "other": "Other"
+    },
+    "details": "Details",
+    "detailsPlaceholder": "Describe the issue in more detail (optional)",
+    "submit": "Submit Report",
+    "submitted": "Report Submitted",
+    "submittedDescription": "We will review your report shortly.",
+    "loginRequired": "You need to be logged in to submit a report"
+  },
+  "banned": {
+    "title": "Account Suspended",
+    "description": "Your account has been suspended by platform administration.",
+    "reason": "Reason",
+    "duration": "Time remaining",
+    "until": "Until",
+    "redirecting": "Redirecting",
+    "goToLogin": "Go to login page",
+    "banExpired": "Ban expired"
   }
 }

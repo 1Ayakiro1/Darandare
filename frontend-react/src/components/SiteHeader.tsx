@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft } from 'lucide-react'
+import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Separator } from '@/components/ui/separator'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
@@ -77,11 +76,13 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
     description: t(`header.${item.key}Description`),
   }))
 
+  const isAdminRoute = location.pathname.startsWith('/admin')
+
   const activeDestination = destinations.find((item) => {
     if (location.pathname.startsWith(item.path)) return true
     return item.extraPaths?.some((ep: string) => location.pathname.startsWith(ep)) ?? false
   })
-  const ActiveIcon = activeDestination?.icon ?? Compass
+  const ActiveIcon = isAdminRoute ? ShieldCheck : (activeDestination?.icon ?? Compass)
 
   const headerClasses = transparent
     ? cn(
@@ -130,7 +131,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                 aria-label="Select section"
               >
                 <ActiveIcon className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{activeDestination?.label ?? t('header.explore')}</span>
+                <span className="hidden sm:inline">{isAdminRoute ? t('admin.title') : (activeDestination?.label ?? t('header.explore'))}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="start">

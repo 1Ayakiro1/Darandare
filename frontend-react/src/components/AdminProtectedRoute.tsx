@@ -2,10 +2,11 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import { getRoleByUuid } from '@/config/admins'
 
-const ADMIN_ROLES = ['owner', 'main_admin', 'admin', 'super_admin']
+// Roles that can access the admin panel (matches Edge Function MOD_ROLES)
+const ALLOWED_ROLES = ['owner', 'main_admin', 'admin', 'super_admin', 'moderator']
 
 /**
- * Wraps routes that require admin access.
+ * Wraps routes that require admin/moderator access.
  * Checks user.role from DB + getRoleByUuid fallback from config/admins.ts.
  * Redirects unauthenticated users to /auth, non-admins to /.
  */
@@ -20,11 +21,11 @@ export function AdminProtectedRoute({ children }: { children: React.ReactNode })
   }
 
   // Check DB role or UUID-based override from config/admins.ts
-  const hasAdminRole = ADMIN_ROLES.includes(user.role)
+  const hasAllowedRole = ALLOWED_ROLES.includes(user.role)
   const overrideRole = getRoleByUuid(user.uuid)
-  const hasOverrideAdmin = overrideRole ? ADMIN_ROLES.includes(overrideRole) : false
+  const hasOverride = overrideRole ? ALLOWED_ROLES.includes(overrideRole) : false
 
-  if (!hasAdminRole && !hasOverrideAdmin) {
+  if (!hasAllowedRole && !hasOverride) {
     return <Navigate to="/" replace />
   }
 

@@ -16,7 +16,27 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAdminRole } from '@/hooks/useAdminRole';
 import type { DashboardStats } from '@/types/admin';
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+
+interface ChartDataPoint {
+  date: string;
+  revenue: number;
+  users: number;
+  articles: number;
+  posts: number;
+}
 
 function StatCard({
   title,
@@ -35,7 +55,7 @@ function StatCard({
 }) {
   return (
     <Card
-      className={onClick ? 'cursor-pointer hover:bg-accent/50 transition-colors' : ''}
+      className={`border border-border/60 bg-surface-subtle shadow-sm ${onClick ? 'cursor-pointer hover:border-primary/40 hover:shadow-primary/5 transition-all' : ''}`}
       onClick={onClick}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -60,7 +80,9 @@ function StatCard({
 export default function AdminDashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isAdmin } = useAdminRole();
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,7 +90,14 @@ export default function AdminDashboardPage() {
       .then(setStats)
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+
+    // Fetch chart data (admin+ only)
+    if (isAdmin) {
+      adminPanelApi<{ chartData: ChartDataPoint[] }>('dashboard.chart_data')
+        .then((res) => setChartData(res.chartData || []))
+        .catch(console.error);
+    }
+  }, [isAdmin]);
 
   if (loading) {
     return (
@@ -157,8 +186,92 @@ export default function AdminDashboardPage() {
         />
       </div>
 
+      {/* Charts */}
+      {isAdmin && chartData.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Revenue chart */}
+          <Card className="border border-border/60 bg-surface-subtle shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg">{t('admin.dashboard.revenueChart')}</CardTitle>
+              <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 11 }}
+                    tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    stroke="hsl(var(--muted-foreground))"
+                  />
+                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: 'var(--radius)',
+                      fontSize: 12,
+                    }}
+                    labelFormatter={(v) => new Date(v).toLocaleDateString()}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="hsl(var(--primary))"
+                    fillOpacity={1}
+                    fill="url(#colorRevenue)"
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* User registrations chart */}
+          <Card className="border border-border/60 bg-surface-subtle shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg">{t('admin.dashboard.registrationsChart')}</CardTitle>
+              <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 11 }}
+                    tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    stroke="hsl(var(--muted-foreground))"
+                  />
+                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: 'var(--radius)',
+                      fontSize: 12,
+                    }}
+                    labelFormatter={(v) => new Date(v).toLocaleDateString()}
+                  />
+                  <Bar dataKey="users" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="articles" fill="hsl(var(--primary) / 0.5)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="posts" fill="hsl(var(--primary) / 0.3)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Recent users */}
-      <Card>
+      <Card className="border border-border/60 bg-surface-subtle shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">{t('admin.dashboard.recentUsers')}</CardTitle>
           <CardDescription>{t('admin.dashboard.recentUsersDesc')}</CardDescription>

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Search, Trash2, FileText, MessageSquare, MessageCircle, Hash } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Trash2, FileText, MessageSquare, MessageCircle, Hash, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -34,8 +35,32 @@ import type { AdminContentItem } from '@/types/admin';
 const CONTENT_TYPES = ['articles', 'posts', 'discussions', 'comments'] as const;
 type ContentType = typeof CONTENT_TYPES[number];
 
+function getContentUrl(type: ContentType, item: AdminContentItem): string {
+  switch (type) {
+    case 'articles': return `/community/articles/${item.id}`;
+    case 'posts': return `/community/posts/${item.id}`;
+    case 'discussions': return `/community/discussions/${item.id}`;
+    case 'comments': return item.article_id ? `/community/articles/${item.article_id}#comment-${item.id}` : '#';
+    default: return '#';
+  }
+}
+
+function getStatusBadge(status: string | undefined) {
+  if (!status || status === 'approved') {
+    return <Badge className="text-xs bg-primary/15 text-primary border-0">approved</Badge>;
+  }
+  if (status === 'pending_review') {
+    return <Badge className="text-xs bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-0">pending</Badge>;
+  }
+  if (status === 'rejected') {
+    return <Badge variant="destructive" className="text-xs">rejected</Badge>;
+  }
+  return <Badge variant="outline" className="text-xs">{status}</Badge>;
+}
+
 export default function AdminContentPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<ContentType>('articles');
   const [items, setItems] = useState<AdminContentItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -166,18 +191,23 @@ export default function AdminContentPage() {
                         <TableCell className="max-w-xs truncate text-sm">{getTitle(item)}</TableCell>
                         {tab !== 'comments' && (
                           <TableCell>
-                            <Badge
-                              variant={item.moderation_status === 'approved' ? 'secondary' : item.moderation_status === 'pending_review' ? 'outline' : 'destructive'}
-                              className="text-xs"
-                            >
-                              {item.moderation_status || 'approved'}
-                            </Badge>
+                            {getStatusBadge(item.moderation_status)}
                           </TableCell>
                         )}
                         <TableCell className="text-sm text-muted-foreground">
                           {new Date(item.created_at).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-8 w-8"
+                              onClick={() => navigate(getContentUrl(tab, item))}
+                              title={t('admin.content.viewContent')}
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
@@ -200,6 +230,7 @@ export default function AdminContentPage() {
                               </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))

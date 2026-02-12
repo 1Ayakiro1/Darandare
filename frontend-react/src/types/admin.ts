@@ -156,7 +156,7 @@ export interface FinanceStats {
 }
 
 export type AdminAction =
-  | 'dashboard.stats'
+  | 'dashboard.stats' | 'dashboard.chart_data'
   | 'users.list' | 'users.view' | 'users.ban' | 'users.unban'
   | 'content.list' | 'content.delete' | 'content.hide'
   | 'moderation.queue' | 'moderation.approve' | 'moderation.reject'
@@ -166,4 +166,5 @@ export type AdminAction =
   | 'settings.get' | 'settings.update'
   | 'notifications.broadcast'
   | 'tasks.list' | 'tasks.create' | 'tasks.update' | 'tasks.delete'
-  | 'feedback.list' | 'feedback.update';
+  | 'feedback.list' | 'feedback.update'
+  | 'subscriptions.create';

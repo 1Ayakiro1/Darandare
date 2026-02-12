@@ -1,20 +1,11 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Plus, Trash2, Filter } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import { Plus, Trash2, MoreHorizontal, Check } from 'lucide-react';
+import type { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +20,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { DataTable } from '@/components/ui/data-table/data-table';
+import { DataTableColumnHeader } from '@/components/ui/data-table/data-table-column-header';
+import { DataTableFacetedFilter } from '@/components/ui/data-table/data-table-faceted-filter';
 import { toast } from '@/components/ui/use-toast';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -38,12 +40,21 @@ const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
 const STATUSES = ['todo', 'in_progress', 'done', 'cancelled'] as const;
 const LABELS = ['bug', 'feature', 'documentation', 'improvement', 'other'] as const;
 
+const STATUS_OPTIONS = STATUSES.map((status) => ({
+  label: status.replace('_', ' '),
+  value: status,
+}));
+
+const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({
+  label: priority,
+  value: priority,
+}));
+
 export default function AdminTasksPage() {
   const { t } = useTranslation();
   const [tasks, setTasks] = useState<AdminTask[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', description: '', priority: 'medium', label: '', status: 'todo' });
@@ -53,7 +64,7 @@ export default function AdminTasksPage() {
     try {
       const data = await adminPanelApi<{ tasks: AdminTask[]; total: number }>(
         'tasks.list',
-        { page, status: statusFilter, limit: 50 }
+        { page, limit: 50 }
       );
       setTasks(data.tasks);
       setTotal(data.total);
@@ -62,7 +73,7 @@ export default function AdminTasksPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter]);
+  }, [page]);
 
   useEffect(() => {
     fetchTasks();
@@ -113,6 +124,171 @@ export default function AdminTasksPage() {
     urgent: 'destructive',
   };
 
+  const columns: ColumnDef<AdminTask>[] = useMemo(
+    () => [
+      {
+        accessorKey: 'title',
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t('admin.tasks.taskTitle')}
+          />
+        ),
+        cell: ({ row }) => {
+          const task = row.original;
+          return (
+            <div>
+              <p className="font-medium text-sm">{task.title}</p>
+              {task.description && (
+                <p className="text-xs text-muted-foreground truncate max-w-xs">
+                  {task.description}
+                </p>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: 'status',
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t('admin.tasks.status')}
+          />
+        ),
+        cell: ({ row }) => {
+          const status = row.getValue<string>('status');
+          return (
+            <span className="text-xs capitalize">
+              {status.replace('_', ' ')}
+            </span>
+          );
+        },
+        filterFn: (row, id, value: string[]) => {
+          if (!value?.length) return true;
+          return value.includes(row.getValue(id) as string);
+        },
+      },
+      {
+        accessorKey: 'priority',
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t('admin.tasks.priority')}
+          />
+        ),
+        cell: ({ row }) => {
+          const priority = row.getValue<string>('priority');
+          return (
+            <Badge variant={priorityColors[priority] as any} className="text-xs">
+              {priority}
+            </Badge>
+          );
+        },
+        filterFn: (row, id, value: string[]) => {
+          if (!value?.length) return true;
+          return value.includes(row.getValue(id) as string);
+        },
+      },
+      {
+        accessorKey: 'label',
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t('admin.tasks.label')}
+          />
+        ),
+        cell: ({ row }) => {
+          const label = row.getValue<string | undefined>('label');
+          return label ? (
+            <Badge variant="outline" className="text-xs">
+              {label}
+            </Badge>
+          ) : (
+            '—'
+          );
+        },
+        enableSorting: false,
+      },
+      {
+        accessorKey: 'created_at',
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t('admin.tasks.createdAt')}
+          />
+        ),
+        cell: ({ row }) => {
+          const value = row.getValue<string>('created_at');
+          const date = value ? new Date(value) : null;
+          return (
+            <span className="text-xs text-muted-foreground">
+              {date ? date.toLocaleString() : '—'}
+            </span>
+          );
+        },
+      },
+      {
+        id: 'actions',
+        header: () => (
+          <span className="sr-only">{t('admin.common.actions')}</span>
+        ),
+        cell: ({ row }) => {
+          const task = row.original;
+
+          return (
+            <div className="flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={t('admin.common.actions')}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>
+                    {t('admin.common.actions')}
+                  </DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">
+                    {t('admin.tasks.status')}
+                  </DropdownMenuLabel>
+                  {STATUSES.map((status) => (
+                    <DropdownMenuItem
+                      key={status}
+                      className="flex items-center gap-2 text-sm"
+                      onClick={() => handleStatusChange(task.id, status)}
+                    >
+                      {task.status === status && (
+                        <Check className="h-3.5 w-3.5 text-primary" />
+                      )}
+                      <span className="capitalize">
+                        {status.replace('_', ' ')}
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => handleDelete(task.id)}
+                    className="flex items-center gap-2 px-2 py-2 text-sm text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>{t('common.delete')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t]
+  );
+
   const totalPages = Math.ceil(total / 50);
 
   return (
@@ -128,96 +304,68 @@ export default function AdminTasksPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
-          <SelectTrigger className="w-40">
-            <Filter className="h-4 w-4 mr-2" />
-            <SelectValue placeholder={t('admin.tasks.allStatuses')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('admin.tasks.allStatuses')}</SelectItem>
-            {STATUSES.map((s) => (
-              <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span className="text-sm text-muted-foreground">{t('admin.common.total')}: {total}</span>
-      </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-1 items-center gap-2">
+            <Input
+              placeholder={t('admin.tasks.searchPlaceholder')}
+              className="h-8 w-full max-w-xs"
+              onChange={() => {
+                // Title column filter is handled via DataTable's internal state
+              }}
+            />
+            <span className="text-sm text-muted-foreground">
+              {t('admin.common.total')}: {total}
+            </span>
+          </div>
+        </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('admin.tasks.taskTitle')}</TableHead>
-                <TableHead>{t('admin.tasks.status')}</TableHead>
-                <TableHead>{t('admin.tasks.priority')}</TableHead>
-                <TableHead>{t('admin.tasks.label')}</TableHead>
-                <TableHead>{t('admin.tasks.assignee')}</TableHead>
-                <TableHead className="text-right">{t('admin.common.actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    {Array.from({ length: 6 }).map((__, j) => (
-                      <TableCell key={j}><Skeleton className="h-4 w-20" /></TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : tasks.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                    {t('admin.common.noResults')}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                tasks.map((task) => (
-                  <TableRow key={task.id}>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium text-sm">{task.title}</p>
-                        {task.description && (
-                          <p className="text-xs text-muted-foreground truncate max-w-xs">{task.description}</p>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Select value={task.status} onValueChange={(v) => handleStatusChange(task.id, v)}>
-                        <SelectTrigger className="h-7 w-28 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {STATUSES.map((s) => (
-                            <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={priorityColors[task.priority] as any} className="text-xs">
-                        {task.priority}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {task.label ? <Badge variant="outline" className="text-xs">{task.label}</Badge> : '—'}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {task.profiles_assigned?.username || '—'}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => handleDelete(task.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+        {!loading && tasks.length === 0 ? (
+          <div className="rounded-md border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
+            {t('admin.common.noResults')}
+          </div>
+        ) : (
+          <DataTable<AdminTask, unknown>
+            columns={columns}
+            data={tasks}
+            pagination={false}
+            toolbar={(table) => (
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-1 items-center gap-2">
+                  <Input
+                    placeholder={t('admin.tasks.searchPlaceholder')}
+                    className="h-8 w-full max-w-xs"
+                    value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
+                    onChange={(event) =>
+                      table.getColumn('title')?.setFilterValue(event.target.value)
+                    }
+                  />
+                  <DataTableFacetedFilter
+                    column={table.getColumn('status')}
+                    title={t('admin.tasks.status')}
+                    options={STATUS_OPTIONS}
+                  />
+                  <DataTableFacetedFilter
+                    column={table.getColumn('priority')}
+                    title={t('admin.tasks.priority')}
+                    options={PRIORITY_OPTIONS}
+                  />
+                  {table.getState().columnFilters.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => table.resetColumnFilters()}
+                    >
+                      {t('common.clear')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          />
+        )}
+      </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">

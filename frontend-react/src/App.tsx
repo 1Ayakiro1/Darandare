@@ -16,6 +16,7 @@ const HomePage = lazy(() => import('@/pages/HomePage'))
 const ArticlePage = lazy(() => import('@/pages/ArticlePage'))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 const AuthPage = lazy(() => import('@/pages/AuthPage'))
+const BannedPage = lazy(() => import('@/pages/BannedPage'))
 const ReadingListPage = lazy(() => import('@/pages/ReadingListPage'))
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'))
 const DraftsPage = lazy(() => import('@/pages/DraftsPage'))
@@ -227,6 +228,7 @@ function App() {
                 <Route path="/trending" element={<TrendingPage />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/auth" element={<AuthPage />} />
+                <Route path="/banned" element={<BannedPage />} />
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route path="/onboarding" element={<OnboardingPage />} />

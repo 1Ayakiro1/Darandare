@@ -48,6 +48,7 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
+import { ReportDialog } from '@/components/ReportDialog'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { shallow } from 'zustand/shallow'
 import { cn } from '@/lib/utils'
@@ -472,6 +473,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'articles' | 'comments' | 'bookmarks'>('articles')
   const [avatarError, setAvatarError] = useState(false)
   const [coverError, setCoverError] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const sidebarScrollRef = useRef<HTMLDivElement>(null)
   const [sidebarScrollFade, setSidebarScrollFade] = useState({ left: false, right: true })
@@ -669,7 +671,7 @@ export default function ProfilePage() {
   }
 
   const handleReport = () => {
-    toast({ title: t('profile.report'), description: t('profile.reportDescription') })
+    setReportOpen(true)
   }
 
   const comments = profile?.comments || []
@@ -1220,6 +1222,13 @@ export default function ProfilePage() {
           </aside>
         </section>
       </main>
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        targetType="user"
+        targetId={String(profile.user.uuid || profile.user.id)}
+        targetLabel={profile.user.username || displayUsername}
+      />
     </div>
   )
 }

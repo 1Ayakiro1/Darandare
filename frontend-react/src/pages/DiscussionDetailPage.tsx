@@ -14,6 +14,7 @@ import {
   Loader2,
   Trash2,
   Eye,
+  Flag,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -36,6 +37,7 @@ import {
 import { PollWidget } from '@/components/community/PollWidget';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import type { DiscussionReply } from '@/types/discussion';
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
   const now = Date.now();
@@ -63,6 +65,12 @@ export default function DiscussionDetailPage() {
 
   const [replyText, setReplyText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    type: ReportTargetType;
+    id: string;
+    label?: string;
+  } | null>(null);
 
   const discussionQuery = useQuery({
     queryKey: ['discussion', id],
@@ -292,6 +300,23 @@ export default function DiscussionDetailPage() {
                 {discussion.replies_count} {t('community.replies')}
               </span>
               <div className="flex-1" />
+              {user && !isAuthor && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-destructive"
+                  onClick={() => {
+                    setReportTarget({
+                      type: 'discussion',
+                      id: discussion.id,
+                      label: discussion.title,
+                    });
+                    setReportOpen(true);
+                  }}
+                >
+                  <Flag className="h-4 w-4" />
+                </Button>
+              )}
               <Button variant="ghost" size="sm" className="gap-1.5">
                 <Share2 className="h-4 w-4" />
               </Button>
@@ -452,6 +477,20 @@ export default function DiscussionDetailPage() {
           </div>
         </div>
       </div>
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={(open) => {
+            setReportOpen(open);
+            if (!open) {
+              setReportTarget(null);
+            }
+          }}
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          targetLabel={reportTarget.label}
+        />
+      )}
     </>
   );
 }

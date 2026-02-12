@@ -102,7 +102,10 @@ export function AdminSidebar({ pendingCount = 0, reportsCount = 0 }: { pendingCo
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/50">
+    <Sidebar
+      collapsible="icon"
+      className="border-r border-border/50 !top-[3.5rem] !h-[calc(100svh-3.5rem)] sm:!top-[4rem] sm:!h-[calc(100svh-4rem)]"
+    >
       <SidebarHeader className="px-4 py-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
@@ -128,11 +131,12 @@ export function AdminSidebar({ pendingCount = 0, reportsCount = 0 }: { pendingCo
                         onClick={() => navigate(item.path)}
                         isActive={isActive(item.path)}
                         tooltip={item.label}
+                        className={isActive(item.path) ? 'bg-primary/10 text-primary hover:bg-primary/15' : 'hover:bg-surface-hover'}
                       >
                         <item.icon className="h-4 w-4" />
                         <span>{item.label}</span>
                         {item.badge ? (
-                          <Badge variant="destructive" className="ml-auto h-5 min-w-[20px] px-1 text-xs">
+                          <Badge className="ml-auto h-5 min-w-[20px] px-1.5 text-[10px] font-semibold bg-primary/15 text-primary border-0">
                             {item.badge}
                           </Badge>
                         ) : null}

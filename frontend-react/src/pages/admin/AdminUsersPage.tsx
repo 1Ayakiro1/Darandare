@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Ban, ShieldOff } from 'lucide-react';
+import { Search, Ban, ShieldOff, Filter } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,8 @@ import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminUser } from '@/types/admin';
 
+type StatusFilter = 'all' | 'active' | 'banned';
+
 export default function AdminUsersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -44,17 +46,24 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [loading, setLoading] = useState(true);
   const [banDialogOpen, setBanDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [banReason, setBanReason] = useState('');
   const [banDuration, setBanDuration] = useState('24h');
+  const [customHours, setCustomHours] = useState('');
   const [processing, setProcessing] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await adminPanelApi<{ users: AdminUser[]; total: number }>('users.list', { page, search, limit: 20 });
+      const data = await adminPanelApi<{ users: AdminUser[]; total: number }>('users.list', {
+        page,
+        search,
+        filter: statusFilter,
+        limit: 20,
+      });
       setUsers(data.users);
       setTotal(data.total);
     } catch (e) {
@@ -62,7 +71,7 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search]);
+  }, [page, search, statusFilter]);
 
   useEffect(() => {
     fetchUsers();
@@ -77,6 +86,7 @@ export default function AdminUsersPage() {
     setSelectedUser(user);
     setBanReason('');
     setBanDuration('24h');
+    setCustomHours('');
     setBanDialogOpen(true);
   };
 
@@ -84,11 +94,15 @@ export default function AdminUsersPage() {
     if (!selectedUser || !banReason.trim()) return;
     setProcessing(true);
     try {
-      await adminPanelApi('users.ban', {
+      const params: Record<string, unknown> = {
         user_id: selectedUser.id,
         reason: banReason,
         duration: banDuration,
-      });
+      };
+      if (banDuration === 'custom' && customHours) {
+        params.custom_hours = Number(customHours);
+      }
+      await adminPanelApi('users.ban', params);
       toast({ title: t('admin.users.banSuccess') });
       setBanDialogOpen(false);
       fetchUsers();
@@ -118,7 +132,7 @@ export default function AdminUsersPage() {
         <p className="text-muted-foreground">{t('admin.users.description')}</p>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -128,9 +142,22 @@ export default function AdminUsersPage() {
             onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
-        <span className="text-sm text-muted-foreground">
-          {t('admin.common.total')}: {total}
-        </span>
+        <div className="flex items-center gap-2">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v as StatusFilter); setPage(1); }}>
+            <SelectTrigger className="w-[140px] h-9">
+              <Filter className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('admin.users.filterAll')}</SelectItem>
+              <SelectItem value="active">{t('admin.users.filterActive')}</SelectItem>
+              <SelectItem value="banned">{t('admin.users.filterBanned')}</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-muted-foreground whitespace-nowrap">
+            {t('admin.common.total')}: {total}
+          </span>
+        </div>
       </div>
 
       <Card>
@@ -189,7 +216,15 @@ export default function AdminUsersPage() {
                     </TableCell>
                     <TableCell>
                       {user.blocked ? (
-                        <Badge variant="destructive">{t('admin.users.banned')}</Badge>
+                        <div className="space-y-1">
+                          <Badge variant="destructive">{t('admin.users.banned')}</Badge>
+                          {(user as any).ban_expires_at && (
+                            <p className="text-[10px] text-muted-foreground">
+                              {t('banned.until')} {new Date((user as any).ban_expires_at).toLocaleDateString()}{' '}
+                              {new Date((user as any).ban_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          )}
+                        </div>
                       ) : (
                         <Badge variant="secondary">{t('admin.users.active')}</Badge>
                       )}
@@ -258,12 +293,31 @@ export default function AdminUsersPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="1h">1 {t('admin.users.hour')}</SelectItem>
+                  <SelectItem value="6h">6 {t('admin.users.hours')}</SelectItem>
+                  <SelectItem value="12h">12 {t('admin.users.hours')}</SelectItem>
                   <SelectItem value="24h">24 {t('admin.users.hours')}</SelectItem>
+                  <SelectItem value="3d">3 {t('admin.users.days')}</SelectItem>
                   <SelectItem value="7d">7 {t('admin.users.days')}</SelectItem>
+                  <SelectItem value="14d">14 {t('admin.users.days')}</SelectItem>
                   <SelectItem value="30d">30 {t('admin.users.days')}</SelectItem>
+                  <SelectItem value="90d">90 {t('admin.users.days')}</SelectItem>
                   <SelectItem value="permanent">{t('admin.users.permanent')}</SelectItem>
+                  <SelectItem value="custom">{t('admin.users.customDuration')}</SelectItem>
                 </SelectContent>
               </Select>
+              {banDuration === 'custom' && (
+                <div className="mt-2 flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min="1"
+                    placeholder={t('admin.users.customHoursPlaceholder')}
+                    value={customHours}
+                    onChange={(e) => setCustomHours(e.target.value)}
+                    className="w-32"
+                  />
+                  <span className="text-sm text-muted-foreground">{t('admin.users.hours')}</span>
+                </div>
+              )}
             </div>
             <div>
               <Label>{t('admin.users.banReason')}</Label>

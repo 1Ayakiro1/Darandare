@@ -10,6 +10,7 @@ import {
   Trash2,
   Send,
   Loader2,
+  Flag,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,6 +25,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { getPost, reactToPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import type { Post } from '@/types/post';
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
   const now = Date.now();
@@ -46,6 +48,12 @@ export default function PostDetailPage() {
   const [commentText, setCommentText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    type: ReportTargetType;
+    id: string;
+    label?: string;
+  } | null>(null);
 
   const postQuery = useQuery({
     queryKey: ['post', id],
@@ -143,6 +151,8 @@ export default function PostDetailPage() {
     );
   }
 
+  const isPostAuthor =
+    user && String((user as unknown as Record<string, unknown>).id) === post.author_id;
   const authorInitial = (post.author.nickname || '?')[0]?.toUpperCase();
 
   return (
@@ -258,6 +268,23 @@ export default function PostDetailPage() {
                 {comments.length}
               </Button>
               <div className="flex-1" />
+              {user && !isPostAuthor && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-destructive"
+                  onClick={() => {
+                    setReportTarget({
+                      type: 'post',
+                      id: post.id,
+                      label: post.title || post.content?.slice(0, 80) || undefined,
+                    });
+                    setReportOpen(true);
+                  }}
+                >
+                  <Flag className="h-4 w-4" />
+                </Button>
+              )}
               <Button variant="ghost" size="sm" className="gap-1.5">
                 <Share2 className="h-4 w-4" />
               </Button>
@@ -374,6 +401,20 @@ export default function PostDetailPage() {
           </div>
         </div>
       </div>
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={(open) => {
+            setReportOpen(open);
+            if (!open) {
+              setReportTarget(null);
+            }
+          }}
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          targetLabel={reportTarget.label}
+        />
+      )}
     </>
   );
 }

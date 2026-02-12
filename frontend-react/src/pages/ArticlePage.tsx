@@ -113,6 +113,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { logger } from '@/lib/logger'
 import { ArticleContent } from '@/components/ArticleContent'
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog'
 
 function DiscordIcon(props: LucideProps) {
   return (
@@ -293,6 +294,8 @@ export default function ArticlePage() {
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
   const [isDeleteArticleDialogOpen, setIsDeleteArticleDialogOpen] = useState(false)
   const [isAuthRequiredDialogOpen, setIsAuthRequiredDialogOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportTarget, setReportTarget] = useState<{ type: ReportTargetType; id: string; label?: string } | null>(null)
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null)
   const replyInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
   const editInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
@@ -1471,10 +1474,8 @@ export default function ArticlePage() {
   ) => {
     switch (action) {
       case 'report':
-        toast({
-          title: t('article.reportSubmitted'),
-          description: t('article.reportSubmittedDescription', { username: comment.author.username }),
-        })
+        setReportTarget({ type: 'comment', id: comment.id, label: comment.author.username })
+        setReportOpen(true)
         break
       case 'edit':
         setEditingCommentId(comment.id)
@@ -2908,6 +2909,19 @@ export default function ArticlePage() {
                   </>
                 )
               })()}
+              {user && article && user.uuid !== article.author_id && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() => {
+                    setReportTarget({ type: 'article', id: article.id, label: article.title })
+                    setReportOpen(true)
+                  }}
+                >
+                  <Flag className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
 
@@ -3480,6 +3494,15 @@ export default function ArticlePage() {
         open={isAuthRequiredDialogOpen}
         onOpenChange={setIsAuthRequiredDialogOpen}
       />
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          targetLabel={reportTarget.label}
+        />
+      )}
       </div>
     </TooltipProvider>
   )

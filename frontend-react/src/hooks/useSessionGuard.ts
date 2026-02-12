@@ -29,27 +29,31 @@ export function useSessionGuard() {
   /**
    * Force local sign-out: clear Supabase auth, app state, redirect.
    * Uses a ref guard to prevent multiple concurrent sign-outs.
+   * @param reason - Human-readable debug reason
+   * @param isBanned - If true, redirect to /banned instead of /auth
    */
   const forceSignOut = useCallback(
-    (reason: string) => {
+    (reason: string, isBanned = false) => {
       if (signingOutRef.current) return
       signingOutRef.current = true
 
       logger.debug(`Session guard: forcing sign-out — ${reason}`)
 
-      toast({
-        title: t('settings.sessions.sessionExpired'),
-        variant: 'destructive',
-        duration: 5000,
-      })
+      if (!isBanned) {
+        toast({
+          title: t('settings.sessions.sessionExpired'),
+          variant: 'destructive',
+          duration: 5000,
+        })
+      }
 
       // Small delay so user can see the toast
       setTimeout(() => {
         void supabase.auth.signOut({ scope: 'local' }).then(() => {
           useAuthStore.getState().setUser(null)
-          window.location.href = '/auth'
+          window.location.href = isBanned ? '/banned' : '/auth'
         })
-      }, 1500)
+      }, isBanned ? 300 : 1500)
     },
     [toast, t]
   )
@@ -58,57 +62,98 @@ export function useSessionGuard() {
   useEffect(() => {
     if (!isAuthenticated) return
 
+    let retryCount = 0
+    let visibilityTimeout: ReturnType<typeof setTimeout> | null = null
+    let healthCheckInterval: ReturnType<typeof setInterval> | null = null
+
     /**
-     * Try to refresh the session. If the session was revoked while
-     * this device was offline, the refresh token has been CASCADE-deleted
-     * and this call will fail → force sign-out.
+     * Check if an error is an auth-related error (session revoked / invalid token)
+     * vs a transient network error.
+     */
+    function isAuthError(error: { message?: string; status?: number } | null): boolean {
+      if (!error) return false
+      const msg = (error.message || '').toLowerCase()
+      // Auth-specific error indicators
+      if (msg.includes('invalid refresh token')) return true
+      if (msg.includes('refresh_token_not_found')) return true
+      if (msg.includes('session_not_found')) return true
+      if (msg.includes('invalid claim')) return true
+      if (msg.includes('token expired')) return true
+      if (msg.includes('user not found')) return true
+      if (msg.includes('user banned')) return true
+      if (error.status === 401 || error.status === 403) return true
+      return false
+    }
+
+    /**
+     * Try to refresh the session with retry logic.
+     * Only sign out on confirmed auth errors, not network transients.
      */
     async function validateSession() {
       try {
         const { data, error } = await supabase.auth.refreshSession()
 
         if (error) {
-          logger.debug('Session guard: refreshSession failed', error.message)
-          forceSignOut('refresh token invalid (session revoked)')
+          if (isAuthError(error)) {
+            logger.debug('Session guard: auth error', error.message)
+            forceSignOut('refresh token invalid (session revoked)')
+            return
+          }
+
+          // Network/transient error — retry once after 2s
+          if (retryCount < 1) {
+            retryCount++
+            logger.debug(`Session guard: transient error, retrying (${retryCount})`, error.message)
+            await new Promise((r) => setTimeout(r, 2000))
+            return validateSession()
+          }
+
+          // Still failing after retry — log but don't sign out
+          logger.warn('Session guard: refresh failed after retry, but not an auth error — staying signed in')
+          retryCount = 0
           return
         }
+
+        // Success — reset retry counter
+        retryCount = 0
 
         if (!data.session) {
           logger.debug('Session guard: refreshSession returned no session')
           forceSignOut('no session after refresh')
           return
         }
-
-        // Session is valid — also update user data in the auth store
-        // so avatar/name changes are picked up when the tab regains focus
-        const user = data.session.user
-        if (user) {
-          // Fetch the full profile (getCurrentUser) is overkill here;
-          // the auth store's `setUser` expects a User object from profiles.
-          // We only need to make sure the store stays non-null.
-          // If someone needs the full profile refresh, that happens via
-          // the queries themselves.
-        }
       } catch (err) {
-        logger.warn('Session guard: validateSession error', err)
-        // Network error — don't sign out, just log. The user might be
-        // temporarily offline but the session could still be valid.
+        logger.warn('Session guard: validateSession network error', err)
+        // Network error — don't sign out, just log
       }
     }
 
     // Validate on mount (app load / hot-reload)
     void validateSession()
 
-    // Validate when the tab regains focus
+    // Validate when the tab regains focus (debounced to prevent rapid-fire)
     function onVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        // Debounce: wait 500ms before validating to avoid rapid-fire calls
+        if (visibilityTimeout) clearTimeout(visibilityTimeout)
+        visibilityTimeout = setTimeout(() => {
+          void validateSession()
+        }, 500)
+      }
+    }
+
+    // Periodic health check — every 5 minutes, silently validate
+    healthCheckInterval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         void validateSession()
       }
-    }
+    }, 5 * 60 * 1000)
 
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      if (visibilityTimeout) clearTimeout(visibilityTimeout)
+      if (healthCheckInterval) clearInterval(healthCheckInterval)
     }
   }, [isAuthenticated, forceSignOut])
 
@@ -149,18 +194,23 @@ export function useSessionGuard() {
             session_ids?: string[]
             scope?: string
             kept?: string
+            reason?: string
           }
 
           let shouldSignOut = false
+          const isBanned = data.reason === 'banned' || data.scope === 'all'
 
-          if (data.session_ids?.includes(currentSessionId)) {
+          if (data.scope === 'all') {
+            // Admin banned this user — terminate all sessions
+            shouldSignOut = true
+          } else if (data.session_ids?.includes(currentSessionId)) {
             shouldSignOut = true
           } else if (data.scope === 'others' && data.kept !== currentSessionId) {
             shouldSignOut = true
           }
 
           if (shouldSignOut) {
-            forceSignOut('session revoked via Realtime broadcast')
+            forceSignOut('session revoked via Realtime broadcast', isBanned)
           }
         })
 

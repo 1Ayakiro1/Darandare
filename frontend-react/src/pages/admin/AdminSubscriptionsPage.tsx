@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Search, XCircle, Loader2, CalendarPlus, Ban, Trash2 } from 'lucide-react'
+import { Search, XCircle, Loader2, CalendarPlus, Ban, Trash2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
+import { adminPanelApi } from '@/api/adminPanel'
+import type { AdminUser } from '@/types/admin'
 import {
   Table,
   TableBody,
@@ -50,6 +60,16 @@ export default function AdminSubscriptionsPage() {
   const [actionLoading, setActionLoading] = useState(false)
   const [modal, setModal] = useState<ModalAction>(null)
   const [extendDays, setExtendDays] = useState('30')
+
+  // Create subscription state
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [createUserSearch, setCreateUserSearch] = useState('')
+  const [createUsers, setCreateUsers] = useState<AdminUser[]>([])
+  const [createUsersLoading, setCreateUsersLoading] = useState(false)
+  const [selectedUserId, setSelectedUserId] = useState('')
+  const [createPlan, setCreatePlan] = useState('monthly')
+  const [createDuration, setCreateDuration] = useState('30')
+  const [createLoading, setCreateLoading] = useState(false)
 
   const limit = 20
 
@@ -162,6 +182,48 @@ export default function AdminSubscriptionsPage() {
     }
   }
 
+  const searchUsersForCreate = async (query: string) => {
+    if (!query.trim()) {
+      setCreateUsers([])
+      return
+    }
+    setCreateUsersLoading(true)
+    try {
+      const data = await adminPanelApi<{ users: AdminUser[] }>('users.list', { search: query, limit: 10 })
+      setCreateUsers(data.users || [])
+    } catch {
+      setCreateUsers([])
+    } finally {
+      setCreateUsersLoading(false)
+    }
+  }
+
+  const handleCreateSubscription = async () => {
+    if (!selectedUserId) return
+    setCreateLoading(true)
+    try {
+      await adminPanelApi('subscriptions.create', {
+        user_id: selectedUserId,
+        plan: createPlan,
+        duration_days: parseInt(createDuration, 10) || 30,
+      })
+      toast({ title: t('admin.subscriptions.createSuccess') })
+      setCreateDialogOpen(false)
+      setSelectedUserId('')
+      setCreateUserSearch('')
+      setCreateUsers([])
+      await fetchData()
+    } catch (error: any) {
+      toast({
+        title: t('common.error'),
+        description: error.message,
+        variant: 'destructive',
+      })
+    } finally {
+      setCreateLoading(false)
+    }
+  }
+
   const totalPages = Math.ceil(total / limit)
 
   return (
@@ -171,9 +233,15 @@ export default function AdminSubscriptionsPage() {
           <h1 className="text-2xl font-bold tracking-tight">{t('admin.subscriptions.pageTitle')}</h1>
           <p className="text-muted-foreground">{t('admin.subscriptions.description')}</p>
         </div>
-        <Badge variant="outline" className="text-xs">
-          {t('admin.subscriptions.totalLabel', { count: String(total) })}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-1.5" />
+            {t('admin.subscriptions.create')}
+          </Button>
+          <Badge variant="outline" className="text-xs">
+            {t('admin.subscriptions.totalLabel', { count: String(total) })}
+          </Badge>
+        </div>
       </div>
 
       <div>
@@ -420,6 +488,94 @@ export default function AdminSubscriptionsPage() {
                 </>
               ) : (
                 t('common.confirm')
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Subscription Dialog */}
+      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('admin.subscriptions.create')}</DialogTitle>
+            <DialogDescription>{t('admin.subscriptions.createDescription')}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            {/* User search */}
+            <div>
+              <Label>{t('admin.users.user')}</Label>
+              <Input
+                className="mt-1.5"
+                placeholder={t('admin.subscriptions.searchUserPlaceholder')}
+                value={createUserSearch}
+                onChange={(e) => {
+                  setCreateUserSearch(e.target.value)
+                  searchUsersForCreate(e.target.value)
+                }}
+              />
+              {createUsersLoading && (
+                <p className="text-xs text-muted-foreground mt-1">{t('common.loading')}</p>
+              )}
+              {createUsers.length > 0 && (
+                <div className="mt-1.5 border rounded-md max-h-32 overflow-auto">
+                  {createUsers.map((u) => (
+                    <button
+                      key={u.id}
+                      className={`w-full text-left px-3 py-1.5 text-sm hover:bg-accent cursor-pointer ${selectedUserId === u.id ? 'bg-primary/10 font-medium' : ''}`}
+                      onClick={() => {
+                        setSelectedUserId(u.id)
+                        setCreateUserSearch(u.username || u.nickname || u.id)
+                        setCreateUsers([])
+                      }}
+                    >
+                      {u.username} {u.nickname ? `(${u.nickname})` : ''}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Plan */}
+            <div>
+              <Label>{t('admin.users.plan')}</Label>
+              <Select value={createPlan} onValueChange={setCreatePlan}>
+                <SelectTrigger className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="monthly">{t('pricing.plans.monthly')}</SelectItem>
+                  <SelectItem value="quarterly">{t('pricing.plans.quarterly')}</SelectItem>
+                  <SelectItem value="annual">{t('pricing.plans.annual')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Duration */}
+            <div>
+              <Label>{t('admin.subscriptions.durationDays')}</Label>
+              <Input
+                type="number"
+                min="1"
+                max="365"
+                className="mt-1.5 w-32"
+                value={createDuration}
+                onChange={(e) => setCreateDuration(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={handleCreateSubscription} disabled={createLoading || !selectedUserId}>
+              {createLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('common.processing')}
+                </>
+              ) : (
+                t('admin.subscriptions.create')
               )}
             </Button>
           </DialogFooter>

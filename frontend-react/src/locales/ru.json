@@ -4184,8 +4184,10 @@
       "articleLikeThreshold": "Ваша статья набрала {threshold} лайков",
       "commentLikeFirst": "{actor} лайкнул ваш комментарий",
       "commentLikeThreshold": "Ваш комментарий набрал {threshold} лайков",
-      "unknown": "Новое уведомление"
-    }
+      "unknown": "Новое уведомление",
+      "systemAnnouncement": "Объявление от платформы"
+    },
+    "official": "Платформа"
   },
   "accountSheet": {
     "openMenu": "Открыть меню аккаунта",
@@ -5503,7 +5505,10 @@
       "totalDiscussions": "Дискуссий",
       "pendingModeration": "На модерации",
       "recentUsers": "Новые пользователи",
-      "recentUsersDesc": "Последние зарегистрированные"
+      "recentUsersDesc": "Последние зарегистрированные",
+      "revenueChart": "Выручка",
+      "registrationsChart": "Активность",
+      "last30Days": "За последние 30 дней"
     },
     "users": {
       "title": "Управление пользователями",
@@ -5529,6 +5534,11 @@
       "hours": "часов",
       "days": "дней",
       "permanent": "Навсегда",
+      "customDuration": "Свой срок",
+      "customHoursPlaceholder": "Кол-во часов",
+      "filterAll": "Все",
+      "filterActive": "Активные",
+      "filterBanned": "Заблокированные",
       "subscription": "Подписка",
       "plan": "План",
       "periodEnd": "Конец периода",
@@ -5578,6 +5588,11 @@
       "actionError": "Ошибка выполнения",
       "invalidDays": "Введите число от 1 до 365",
       "error": "Не удалось загрузить подписки",
+      "create": "Создать подписку",
+      "createDescription": "Назначить подписку пользователю вручную",
+      "createSuccess": "Подписка создана",
+      "searchUserPlaceholder": "Поиск пользователя по имени...",
+      "durationDays": "Продолжительность (дни)",
       "noResults": "Подписки не найдены",
       "empty": "Подписок пока нет",
       "pageInfo": "Страница {page} из {total}"
@@ -5615,7 +5630,8 @@
       "deleted": "Контент удалён",
       "deleteTitle": "Удалить контент",
       "deleteDescription": "Это действие нельзя отменить. Контент будет удалён навсегда.",
-      "confirmDelete": "Удалить"
+      "confirmDelete": "Удалить",
+      "viewContent": "Перейти к контенту"
     },
     "reports": {
       "title": "Жалобы",
@@ -5717,12 +5733,44 @@
       "allStatuses": "Все статусы",
       "taskTitle": "Название",
       "taskDescription": "Описание",
+      "searchPlaceholder": "Поиск задач...",
       "status": "Статус",
       "priority": "Приоритет",
       "label": "Метка",
       "assignee": "Исполнитель",
+      "createdAt": "Создано",
       "created": "Задача создана",
-      "deleted": "Задача удалена"
+      "deleted": "Задача удалена",
+      "statusUpdated": "Статус обновлён"
     }
+  },
+  "report": {
+    "title": "Пожаловаться",
+    "description": "Опишите причину жалобы",
+    "descriptionWithTarget": "Жалоба на «{target}»",
+    "reason": "Причина",
+    "reasons": {
+      "spam": "Спам",
+      "harassment": "Оскорбление / травля",
+      "inappropriate": "Неприемлемый контент",
+      "misinformation": "Дезинформация",
+      "other": "Другое"
+    },
+    "details": "Подробности",
+    "detailsPlaceholder": "Опишите проблему подробнее (необязательно)",
+    "submit": "Отправить жалобу",
+    "submitted": "Жалоба отправлена",
+    "submittedDescription": "Мы рассмотрим вашу жалобу в ближайшее время.",
+    "loginRequired": "Для отправки жалобы необходимо войти в аккаунт"
+  },
+  "banned": {
+    "title": "Аккаунт заблокирован",
+    "description": "Ваш аккаунт был заблокирован администрацией платформы.",
+    "reason": "Причина",
+    "duration": "Оставшееся время",
+    "until": "До",
+    "redirecting": "Перенаправление",
+    "goToLogin": "Перейти на страницу входа",
+    "banExpired": "Бан истёк"
   }
 }

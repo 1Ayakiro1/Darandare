@@ -33,19 +33,25 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <SidebarProvider defaultOpen={true}>
-        <AdminSidebar pendingCount={pendingCount} reportsCount={reportsCount} />
-        <SidebarInset>
-          <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/40 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <AdminBreadcrumb />
-          </header>
-          <main className="flex-1 overflow-auto p-4 md:p-6">
-            <Outlet />
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
+      {/* Sidebar sits below the header by using a wrapper with top offset */}
+      <div
+        className="flex flex-1"
+        style={{ '--admin-header-h': '3.5rem' } as React.CSSProperties}
+      >
+        <SidebarProvider defaultOpen={true}>
+          <AdminSidebar pendingCount={pendingCount} reportsCount={reportsCount} />
+          <SidebarInset>
+            <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/40 px-4">
+              <SidebarTrigger className="-ml-1" />
+              <Separator orientation="vertical" className="mr-2 h-4" />
+              <AdminBreadcrumb />
+            </header>
+            <main className="flex-1 overflow-auto p-4 md:p-6">
+              <Outlet />
+            </main>
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
     </div>
   );
 }

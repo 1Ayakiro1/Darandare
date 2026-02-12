@@ -11,6 +11,7 @@ export type NotificationType =
   | 'discussion_reply_accepted'
   | 'discussion_mention'
   | 'poll_ended'
+  | 'system_announcement'
 
 export type NotificationCategory = 'today' | 'this-week' | 'earlier'
 
