@@ -116,7 +116,8 @@ export default function CreateArticlePage() {
     [existingPreviewImageId, selectedImageUrl, originalImageUrl]
   )
 
-  const isMobile = useMediaQuery('(max-width: 767px)')
+  // 639px: nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
+  const isMobile = useMediaQuery('(max-width: 639px)')
   const [searchParams, setSearchParams] = useSearchParams()
   const draftParam = searchParams.get('draft')
   // Теперь draft ID - это UUID (строка), а не число
@@ -2249,9 +2250,9 @@ export default function CreateArticlePage() {
       )}>
         <div className="w-full">
           <div className="transition-all duration-300 ease-in-out min-h-[50vh]">
-            {/* Step 0: Editor (content only) */}
+            {/* Step 0: Editor with Notion-style title integrated inside */}
             {currentStep === 0 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300">
                 <BlockNoteArticleEditor
                   initialContent={blocks.length > 0 ? blocks : getWelcomeBlocks(t)}
                   onChange={(newBlocks) => {
@@ -2260,8 +2261,11 @@ export default function CreateArticlePage() {
                   }}
                   onUploadMedia={handleUploadMedia}
                   className="min-h-[500px]"
-            />
-          </div>
+                  title={title}
+                  onTitleChange={(v) => { setTitle(v.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
+                  titlePlaceholder={t('createArticle.titlePlaceholder')}
+                />
+              </div>
             )}
 
             {/* Step 1: Details — two columns on lg, single column on mobile (medium.com style) */}
@@ -2407,7 +2411,7 @@ export default function CreateArticlePage() {
           {/* Navigation — mobile: fixed to bottom, Save draft in header; desktop: separated row, Save draft left */}
           <div className={cn(
             "mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
-            isMobile && "fixed left-0 right-0 z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] sm:bottom-0 sm:relative sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:pt-6"
+            isMobile && "fixed left-0 right-0 z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
           )}>
             {!isMobile && (
               <Button

@@ -1,13 +1,16 @@
 import { useMemo, useRef } from "react";
 import "@blocknote/core/fonts/inter.css";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import "@blocknote/shadcn/style.css";
 import { Block, BlockNoteSchema, createCodeBlockSpec, PartialBlock } from "@blocknote/core";
+import { en, ru } from "@blocknote/core/locales";
 import { codeBlockOptions } from "@blocknote/code-block";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
 import { logger } from "@/lib/logger";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const schemaWithCodeHighlight = BlockNoteSchema.create().extend({
   blockSpecs: {
@@ -21,6 +24,10 @@ interface BlockNoteArticleEditorProps {
   onUploadMedia?: (file: File) => Promise<string>;
   editable?: boolean;
   className?: string;
+  /** Notion-style title above the editor; integrates visually with blocks */
+  title?: string;
+  onTitleChange?: (value: string) => void;
+  titlePlaceholder?: string;
 }
 
 export function BlockNoteArticleEditor({
@@ -29,8 +36,18 @@ export function BlockNoteArticleEditor({
   onUploadMedia,
   editable = true,
   className,
+  title,
+  onTitleChange,
+  titlePlaceholder = "Untitled",
 }: BlockNoteArticleEditorProps) {
+  const isMobile = useMediaQuery("(max-width: 639px)");
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
+  const { language } = useTranslation();
+
+  const dictionary = useMemo(
+    () => (language === "ru" ? ru : en),
+    [language]
+  );
 
   // Use ref to always access the latest onUploadMedia callback
   // (useCreateBlockNote only reads config once at initialization)
@@ -56,11 +73,15 @@ export function BlockNoteArticleEditor({
   }, []); // No deps — uses ref for latest callback
 
   // Create the editor instance (schema includes code block syntax highlighting)
-  const editor = useCreateBlockNote({
-    schema: schemaWithCodeHighlight,
-    initialContent: initialContent && initialContent.length > 0 ? initialContent : undefined,
-    uploadFile,
-  });
+  const editor = useCreateBlockNote(
+    {
+      schema: schemaWithCodeHighlight,
+      initialContent: initialContent && initialContent.length > 0 ? initialContent : undefined,
+      uploadFile,
+      dictionary,
+    },
+    [dictionary]
+  );
 
   // Handle content changes
   const handleOnChange = () => {
@@ -70,7 +91,25 @@ export function BlockNoteArticleEditor({
   };
 
   return (
-    <div className={cn("blocknote-editor-wrapper relative min-h-[500px]", className)}>
+    <div
+      className={cn(
+          "blocknote-editor-wrapper relative min-h-[500px]",
+          !isMobile && "pl-10 sm:pl-12",
+          className
+        )}
+      style={{ fontFamily: 'var(--bn-font-family, "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
+    >
+      {onTitleChange != null && (
+        <input
+          type="text"
+          value={title ?? ""}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder={titlePlaceholder}
+          aria-label="Article title"
+          className="w-full bg-transparent border-0 outline-none py-1 -mb-1 text-[1.75rem] font-semibold text-foreground placeholder:text-muted-foreground/60 focus:ring-0 focus-visible:ring-0 leading-tight"
+          style={{ caretColor: "hsl(var(--primary))" }}
+        />
+      )}
       <BlockNoteView
         editor={editor}
         editable={editable}
@@ -78,9 +117,9 @@ export function BlockNoteArticleEditor({
         theme={resolvedTheme}
         formattingToolbar={true}
         linkToolbar={true}
-        sideMenu={true}
+        sideMenu={!isMobile}
         slashMenu={true}
-        className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0"
+        className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
       />
     </div>
   );

@@ -2652,17 +2652,6 @@ export default function EditArticlePage() {
         return mapping[diff] || 'medium';
       };
 
-      // Используем GraphQL API для создания/обновления статьи
-      // ВАЖНО: excerpt обязателен, поэтому всегда передаем строку (не undefined)
-      const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
-        const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
-          beginner: 'easy',
-          intermediate: 'medium',
-          advanced: 'hard',
-        };
-        return mapping[diff] || 'medium';
-      };
-
       const contentPayload = {
         format: 'blocknote',
         blocks: blocks

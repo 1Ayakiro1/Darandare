@@ -846,6 +846,34 @@
   transition: all 0.1s;
 }
 
+/* BlockNote side menu: rectangular shape, muted handle, subtler hover */
+.blocknote-editor-wrapper .bn-side-menu .bn-button {
+  border-radius: 4px !important;
+  color: hsl(var(--muted-foreground) / 0.5) !important;
+}
+.blocknote-editor-wrapper .bn-side-menu .bn-button svg {
+  color: hsl(var(--muted-foreground) / 0.5) !important;
+  opacity: 0.65;
+}
+.blocknote-editor-wrapper .bn-side-menu .bn-button:hover {
+  background-color: hsl(var(--accent) / 0.35) !important;
+  color: hsl(var(--muted-foreground) / 0.7) !important;
+  border-radius: 4px !important;
+}
+.blocknote-editor-wrapper .bn-side-menu .bn-button:hover svg {
+  color: hsl(var(--muted-foreground) / 0.7) !important;
+  opacity: 0.85;
+}
+.dark .blocknote-editor-wrapper .bn-side-menu .bn-button {
+  color: hsl(var(--muted-foreground) / 0.45) !important;
+}
+.dark .blocknote-editor-wrapper .bn-side-menu .bn-button svg {
+  opacity: 0.55;
+}
+.dark .blocknote-editor-wrapper .bn-side-menu .bn-button:hover {
+  background-color: hsl(var(--accent) / 0.2) !important;
+}
+
 .toolbar-drag-handle {
   user-select: none;
 }
