@@ -15,6 +15,7 @@ export interface Article {
   title: string
   content: string // HTML для обратной совместимости
   contentJSON?: any // Slate JSON для использования с TipTap
+  blockNoteBlocks?: any[] // BlockNote blocks
   excerpt?: string
   author: {
     id: number | string // Может быть UUID (string) или числовой ID

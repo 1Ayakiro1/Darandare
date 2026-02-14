@@ -6,7 +6,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { logger } from './logger'
 
 const CACHE_KEY = 'react-query-cache'
-const CACHE_VERSION = '1.0.0'
+const CACHE_VERSION = '1.2.0' // Bumped again — clear stale deleted articles from persistent cache
 const MAX_CACHE_AGE = 24 * 60 * 60 * 1000 // 24 часа
 
 interface CacheEntry {
@@ -144,6 +144,40 @@ export function clearCache() {
     localStorage.removeItem(CACHE_KEY)
   } catch (error) {
     logger.warn('[QueryCache] Failed to clear cache:', error)
+  }
+}
+
+/**
+ * Удалить конкретные query ключи из персистентного кэша.
+ * Используется после invalidateQueries / removeQueries чтобы
+ * при следующей загрузке страницы данные загружались с сервера.
+ */
+export function removeFromPersistentCache(...queryKeyPrefixes: string[]) {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY)
+    if (!cached) return
+
+    const cacheEntry: CacheEntry = JSON.parse(cached)
+    let removed = 0
+
+    Object.keys(cacheEntry.data).forEach((key) => {
+      try {
+        const parsed = JSON.parse(key)
+        if (Array.isArray(parsed) && queryKeyPrefixes.includes(parsed[0])) {
+          delete cacheEntry.data[key]
+          removed++
+        }
+      } catch {
+        // skip malformed keys
+      }
+    })
+
+    if (removed > 0) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cacheEntry))
+      logger.debug(`[QueryCache] Removed ${removed} queries for prefixes: ${queryKeyPrefixes.join(', ')}`)
+    }
+  } catch (error) {
+    logger.warn('[QueryCache] Failed to remove from persistent cache:', error)
   }
 }
 

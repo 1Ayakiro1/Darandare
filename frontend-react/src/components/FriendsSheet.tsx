@@ -5,6 +5,8 @@ import {
   Sheet,
   SheetContent,
   SheetClose,
+  SheetTitle,
+  SheetDescription,
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -70,9 +72,12 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={isMobile ? 'bottom' : 'right'} hideCloseButton className="flex flex-col p-0">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
-          <h2 className="truncate text-base font-semibold text-foreground sm:text-lg">
+          <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
             {t('friends.sheet.title')}
-          </h2>
+          </SheetTitle>
+          <SheetDescription className="sr-only">
+            {t('friends.sheet.description')}
+          </SheetDescription>
           <SheetClose asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
               <X className="h-4 w-4" />

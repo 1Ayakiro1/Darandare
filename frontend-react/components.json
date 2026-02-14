@@ -10,12 +10,16 @@
     "cssVariables": true,
     "prefix": ""
   },
-  "iconLibrary": "lucide",
   "aliases": {
     "components": "@/components",
-    "utils": "@/lib/utils"
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
   },
+  "iconLibrary": "lucide",
   "registries": {
-    "@plate": "https://platejs.org/r/{name}.json"
+    "@shadcn": "https://ui.shadcn.com/r/index.json",
+    "@plate": "https://platejs.org/r/index.json"
   }
 }

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "default",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "frontend-react/tailwind.config.js",
+    "css": "frontend-react/src/index.css",
+    "baseColor": "slate",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "frontend-react/src/components",
+    "utils": "frontend-react/src/lib/utils",
+    "ui": "frontend-react/src/components/ui",
+    "lib": "frontend-react/src/lib",
+    "hooks": "frontend-react/src/hooks"
+  },
+  "iconLibrary": "lucide",
+  "registries": {
+    "@shadcn": "https://ui.shadcn.com/r/index.json",
+    "@plate": "https://platejs.org/r/index.json"
+  }
+}

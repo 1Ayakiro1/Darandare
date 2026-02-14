@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  Pen,
-  LayoutList,
   Bell,
   Bookmark,
   FileText,
@@ -27,6 +25,8 @@ import {
   SheetContent,
   SheetTrigger,
   SheetClose,
+  SheetTitle,
+  SheetDescription,
 } from '@/components/ui/sheet'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
@@ -131,9 +131,18 @@ export function AccountSheet() {
   const content = (
     <>
       <header className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
-        <h2 className="truncate text-base font-semibold text-foreground sm:text-lg">
-          {t('accountSheet.workspaceHub')}
-        </h2>
+        {isMobile ? (
+          <Drawer.Title className="truncate text-base font-semibold text-foreground sm:text-lg">
+            {t('accountSheet.workspaceHub')}
+          </Drawer.Title>
+        ) : (
+          <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
+            {t('accountSheet.workspaceHub')}
+          </SheetTitle>
+        )}
+        <span className="sr-only">
+          {isMobile ? <Drawer.Description>Workspace Hub</Drawer.Description> : <SheetDescription>Workspace Hub</SheetDescription>}
+        </span>
         <div className="flex items-center gap-1">
           <ThemeToggle />
           {isMobile ? (
@@ -361,53 +370,6 @@ export function AccountSheet() {
                     </Button>
                   </SheetClose>
                 )}
-                {/* New Editor Links */}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start text-primary')}
-                      onClick={() => navigate('/editor/new')}
-                    >
-                      <Pen className="h-4 w-4 shrink-0 text-primary" />
-                      {t('nav.create_article')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start text-primary')}
-                      onClick={() => navigate('/editor/new')}
-                    >
-                      <Pen className="h-4 w-4 shrink-0 text-primary" />
-                      {t('nav.create_article')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start text-primary')}
-                      onClick={() => navigate('/my-articles')}
-                    >
-                      <LayoutList className="h-4 w-4 shrink-0 text-primary" />
-                      {t('nav.my_articles')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start text-primary')}
-                      onClick={() => navigate('/my-articles')}
-                    >
-                      <LayoutList className="h-4 w-4 shrink-0 text-primary" />
-                      {t('nav.my_articles')}
-                    </Button>
-                  </SheetClose>
-                )}
                 {isMobile ? (
                   <Drawer.Close asChild>
                     <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => {
@@ -488,7 +450,6 @@ export function AccountSheet() {
 
             <Separator className="my-4" />
 
-            {/* Keep exploring */}
             <section className="space-y-2">
               <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('accountSheet.keepExploring')}

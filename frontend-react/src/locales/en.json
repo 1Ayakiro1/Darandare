@@ -3424,6 +3424,19 @@
     "titleHint": "Choose a clear, descriptive title that captures the essence of your article.",
     "excerptHint": "A short summary that appears in article previews and search results.",
     "contentHint": "Rich text editor with formatting, shortcuts, and live previews",
+    "welcomeGreeting": "Hi! Welcome to the article editor.",
+    "welcomeTemplateNote": "This is template text — you can delete it and start writing your article.",
+    "welcomeFeaturesTitle": "Editor features",
+    "welcomeFeature1": "Headings (H1–H3), lists and checkboxes",
+    "welcomeFeature2": "Code blocks with syntax highlighting",
+    "welcomeFeature3": "Quotes, images and links",
+    "welcomeFeature4": "Bold, italic, underline",
+    "welcomeShortcutsTitle": "Keyboard shortcuts",
+    "welcomeShortcut1": "Ctrl+B — bold, Ctrl+I — italic",
+    "welcomeShortcut2": "/ — block type menu",
+    "welcomeShortcut3": "Enter — new line, Shift+Enter — line break",
+    "welcomeHowToTitle": "How to use",
+    "welcomeHowToBody": "Delete this text to start fresh or type over it. Slash (/) opens the block type menu.",
     "steps": {
       "basicInfo": "Basic Info",
       "basicInfoDescription": "Title and excerpt",
@@ -5859,6 +5872,13 @@
     "publish": "Publish",
     "save_draft": "Save Draft",
     "uploading": "Uploading...",
+    "status": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "published": "Published"
+    },
+    "saved": "Saved",
+    "draft_created": "Draft Created",
     "levels": {
       "easy": "Easy",
       "medium": "Medium",
@@ -5871,5 +5891,23 @@
     "pending": "Pending",
     "published": "Published",
     "empty": "No articles found"
+  },
+  "nav": {
+    "create_article": "Write Story",
+    "my_articles": "My Articles"
+  },
+  "editor": {
+    "new_article": "New Article",
+    "edit_article": "Edit Article",
+    "save_draft": "Save Draft",
+    "saved": "Saved successfully",
+    "draft_created": "Draft created"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "Error",
+    "success": "Success",
+    "close": "Close"
   }
 }

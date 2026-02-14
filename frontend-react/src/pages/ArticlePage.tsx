@@ -112,7 +112,8 @@ import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { logger } from '@/lib/logger'
-import { ArticleContent } from '@/components/ArticleContent'
+import { removeFromPersistentCache } from '@/lib/queryCache'
+import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog'
 
 function DiscordIcon(props: LucideProps) {
@@ -1099,10 +1100,11 @@ export default function ArticlePage() {
       return deleteArticle(articleId)
     },
     onSuccess: () => {
-      // Инвалидируем кэш статей и редиректим на главную
-      queryClient.invalidateQueries({ queryKey: ['articles'] })
-      queryClient.invalidateQueries({ queryKey: ['article', id] })
-      queryClient.invalidateQueries({ queryKey: ['trending-articles'] })
+      // Полностью удаляем кэш статей чтобы удалённая статья исчезла из ленты
+      queryClient.removeQueries({ queryKey: ['articles'] })
+      queryClient.removeQueries({ queryKey: ['article', id] })
+      queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article')
       toast({
         title: t('article.deleted') || 'Статья удалена',
         description: t('article.deletedDescription') || 'Статья успешно удалена',
@@ -2938,60 +2940,24 @@ export default function ArticlePage() {
               contentWidth === 'wide' && "max-w-none"
             )}
           >
-            {(() => {
-              return article.contentJSON ? (
-                // Используем TipTap для отображения (сохраняет все атрибуты узлов)
-                <ArticleContent content={article.contentJSON} />
-              ) : (
-              // Fallback на HTML для обратной совместимости
-          <div className="prose prose-neutral dark:prose-invert max-w-none">
-                {import.meta.env.DEV && (
-                  <div className="mb-4 rounded-[var(--radius-md)] border border-yellow-500/50 bg-yellow-500/10 p-3 text-xs">
-                    <p className="font-semibold text-yellow-600 dark:text-yellow-400">Debug Info:</p>
-                    <p className="text-yellow-700 dark:text-yellow-300">
-                      Content type: {typeof article.content === 'string' ? 'string' : 'object (Slate)'}
+            {article.blockNoteBlocks && article.blockNoteBlocks.length > 0 ? (
+              <BlockNoteArticleViewer blocks={article.blockNoteBlocks} />
+            ) : (
+              <div className="prose prose-neutral dark:prose-invert max-w-none">
+                {typeof article.content === 'string' ? (
+                  <div
+                    className="text-foreground leading-relaxed break-words"
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
+                  />
+                ) : (
+                  <div className="text-foreground leading-relaxed break-words">
+                    <p className="text-muted-foreground text-sm">
+                      {t('article.contentNotAvailable') || 'Content is not available.'}
                     </p>
-                    {typeof article.content === 'string' ? (
-                      <>
-                        <p className="text-yellow-700 dark:text-yellow-300">Content length: {article.content.length}</p>
-                        <p className="text-yellow-700 dark:text-yellow-300">Content preview: {article.content.substring(0, 200)}...</p>
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full HTML</summary>
-                          <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
-                            {article.content}
-                          </pre>
-                        </details>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-yellow-700 dark:text-yellow-300">
-                          Content preview: {extractTextFromSlate(article.content).substring(0, 200)}...
-                        </p>
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-yellow-600 dark:text-yellow-400">Full Slate JSON</summary>
-                          <pre className="mt-2 max-h-40 overflow-auto rounded bg-yellow-50 dark:bg-yellow-950 p-2 text-[10px]">
-                            {JSON.stringify(article.content, null, 2)}
-                          </pre>
-                        </details>
-                      </>
-                    )}
                   </div>
                 )}
-            {typeof article.content === 'string' ? (
-              <div
-                className="text-foreground leading-relaxed break-words"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
-              />
-            ) : (
-              <div className="text-foreground leading-relaxed break-words">
-                <p className="text-muted-foreground text-sm">
-                  {t('article.contentNotAvailable') || 'Content is not available in HTML format. Please use contentJSON.'}
-                </p>
               </div>
             )}
-              </div>
-              )
-            })()}
           </div>
 
           {/* Tags — below article content */}

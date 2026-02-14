@@ -2,10 +2,11 @@
 node_modules/
 **/node_modules/
 
-# Environment variables
+# Environment variables (never commit real credentials)
 .env
 .env.local
 .env.*.local
+frontend-react/.env
 
 # Build outputs
 dist/
@@ -42,7 +43,6 @@ Thumbs.db
 .settings/
 .cursor
 .idea
-.github
 
 # Database
 *.db

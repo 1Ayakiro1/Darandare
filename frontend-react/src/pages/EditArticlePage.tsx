@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useParams, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
+import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
 import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
@@ -16,8 +17,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/use-toast'
 
 import { AccountSheet } from '@/components/AccountSheet'
-import { RichTextEditor, type RichTextEditorRef } from '@/components/RichTextEditor'
-import { ArticleContent } from '@/components/ArticleContent'
+import { BlockNoteArticleEditor } from '@/components/BlockNoteArticleEditor'
+import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
+import { slateToBlockNote } from '@/lib/slate-to-blocknote'
+import type { Block } from '@blocknote/core'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import {
@@ -57,8 +60,7 @@ export default function EditArticlePage() {
   const queryClient = useQueryClient()
 
   const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [contentJSON, setContentJSON] = useState<any>(null) // Сохраняем JSON контент для публикации
+  const [blocks, setBlocks] = useState<Block[]>([])
   const [excerpt, setExcerpt] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
@@ -92,7 +94,6 @@ export default function EditArticlePage() {
   const excerptTextareaRef = useRef<HTMLTextAreaElement | null>(null)
   const contentPreviewRef = useRef<HTMLDivElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const editorRef = useRef<RichTextEditorRef | null>(null)
   const originalImageUrlRef = useRef<string | null>(null)
   const selectedImageUrlRef = useRef<string | null>(null)
   const croppedImageUrlRef = useRef<string | null>(null)
@@ -132,6 +133,35 @@ export default function EditArticlePage() {
     const result = await uploadImage(file, 'articles', undefined, currentArticleId ? Number(currentArticleId) : undefined)
     return result.url
   }, [user, articleToEdit])
+
+  // Helper to extract plain text from blocks for validation
+  const getPlainTextFromBlocks = (blocks: Block[]) => {
+    let text = "";
+    for (const block of blocks) {
+      if (block.content) {
+        if (typeof block.content === "string") {
+          text += block.content + " ";
+        } else if (Array.isArray(block.content)) {
+          for (const inline of block.content) {
+             if (inline.type === 'text') {
+                text += inline.text + " ";
+             } else if (inline.type === 'link') {
+                for (const linkContent of inline.content) {
+                    if (linkContent.type === 'text') {
+                        text += linkContent.text + " ";
+                    }
+                }
+             }
+          }
+        }
+      }
+      text += "\n";
+      if (block.children) {
+        text += getPlainTextFromBlocks(block.children) + "\n";
+      }
+    }
+    return text.trim();
+  }
 
   const uploadPreviewImageAsset = useCallback(async (): Promise<string | null> => {
     // Временно отключаем загрузку в наше хранилище
@@ -329,51 +359,28 @@ export default function EditArticlePage() {
               selectedImageUrlRef.current = article.previewImage
             }
             
-            // Преобразуем контент в формат TipTap (ProseMirror type:'doc') и/или HTML для редактора
-            if (article.content) {
+            // Преобразуем контент в формат BlockNote
+            if (article.blockNoteBlocks && article.blockNoteBlocks.length > 0) {
+              setBlocks(article.blockNoteBlocks)
+            } else if (article.content) {
               try {
-                const raw = article.content as any
-                const { slateToProseMirror } = await import('@/lib/slate-to-prosemirror')
-                const { slateToHtml } = await import('@/lib/slate-to-html')
-
-                if (raw && typeof raw === 'object' && raw.type === 'doc') {
-                  setContentJSON(raw)
-                } else if (raw && typeof raw === 'object' && 'document' in raw && raw.document) {
-                  const doc = raw.document
-                  if (doc && typeof doc === 'object' && doc.type === 'doc') {
-                    setContentJSON(doc)
-                  } else {
-                    setContentJSON(slateToProseMirror(raw))
-                    setContent(slateToHtml(raw))
-                  }
-                } else if (Array.isArray(raw)) {
-                  setContentJSON(slateToProseMirror(raw))
-                  setContent(slateToHtml(raw))
+                const raw = article.content
+                if (Array.isArray(raw)) {
+                  setBlocks(slateToBlockNote(raw))
                 } else if (typeof raw === 'string') {
-                  const s = raw.trim()
-                  if (s.startsWith('[') || s.startsWith('{')) {
-                    try {
-                      const parsed = JSON.parse(raw)
-                      if (Array.isArray(parsed) || (parsed && typeof parsed === 'object')) {
-                        setContentJSON(slateToProseMirror(parsed))
-                        setContent(slateToHtml(parsed))
-                      } else {
-                        setContent(raw)
+                   const s = raw.trim()
+                   if (s.startsWith('[') || s.startsWith('{')) {
+                      const parsed = JSON.parse(s)
+                      if (Array.isArray(parsed)) {
+                        setBlocks(slateToBlockNote(parsed))
+                      } else if (parsed && parsed.format === 'blocknote' && Array.isArray(parsed.blocks)) {
+                        setBlocks(parsed.blocks)
                       }
-                    } catch {
-                      setContent(raw)
-                    }
-                  } else {
-                    setContent(raw)
-                  }
-                } else {
-                  setContentJSON(slateToProseMirror(raw))
-                  setContent(slateToHtml(raw))
+                   }
                 }
               } catch (error) {
                 logger.error('[EditArticlePage] Failed to parse article content:', error)
-                setContent('')
-                setContentJSON(null)
+                setBlocks([])
               }
             }
             
@@ -556,7 +563,7 @@ export default function EditArticlePage() {
     // 3. Идет загрузка черновика
     // 4. Уже идет сохранение (чтобы избежать дубликатов)
     // 5. Идет размонтирование компонента
-    if (!user || (title.trim().length === 0 && getPlainTextFromHtml(content).trim().length === 0) || isLoadingDraft || isSavingDraft || isUnmountingRef.current) {
+    if (!user || (title.trim().length === 0 && getPlainTextFromBlocks(blocks).trim().length === 0) || isLoadingDraft || isSavingDraft || isUnmountingRef.current) {
       return
     }
 
@@ -564,7 +571,7 @@ export default function EditArticlePage() {
     // Это делается независимо от сохранения на бэкенд
     try {
       const currentTitle = title
-      const currentContent = content
+      const currentBlocks = blocks
       const currentExcerpt = excerpt
       const currentTags = tags
       const currentDifficulty = difficulty
@@ -618,7 +625,7 @@ export default function EditArticlePage() {
       try {
         // Получаем актуальные значения из refs и state
         const currentTitle = title
-        const currentContent = content
+        const currentBlocks = blocks
         const currentContentJSON = contentJSON
         const currentExcerpt = excerpt
         const currentTags = tags
@@ -626,83 +633,8 @@ export default function EditArticlePage() {
         const currentPreviewImage = resolvePreviewUrl()
         const currentDraftId = draftId
 
-        // Получаем JSON из редактора
-        let editorJSON: any = null
-        if (editorRef.current) {
-          try {
-            editorJSON = editorRef.current.getJSON()
-          } catch (error) {
-            logger.warn('[CreateArticlePage] Failed to get JSON for auto-save:', error)
-          }
-        }
+        // Removed editorRef usage
         
-        const finalContentJSON = editorJSON || currentContentJSON
-        
-        // Если нет JSON контента, создаем минимальный документ
-        let contentDocument: any[] = []
-        if (finalContentJSON && finalContentJSON.type === 'doc' && Array.isArray(finalContentJSON.content)) {
-          // ProseMirror формат - преобразуем в Slate (упрощенная версия для автосохранения)
-          contentDocument = finalContentJSON.content.map((node: any) => {
-            if (node.type === 'paragraph' && Array.isArray(node.content)) {
-              const children = node.content
-                .filter((child: any) => child.type === 'text')
-                .map((child: any) => {
-                  const result: any = { text: child.text || '' }
-                  if (child.marks) {
-                    if (child.marks.some((m: any) => m.type === 'bold')) result.bold = true
-                    if (child.marks.some((m: any) => m.type === 'italic')) result.italic = true
-                    if (child.marks.some((m: any) => m.type === 'code')) result.code = true
-                  }
-                  return result
-                })
-              return {
-                type: 'paragraph',
-                children: children.length > 0 ? children : [{ text: '' }],
-              }
-            } else if (node.type === 'heading' && Array.isArray(node.content)) {
-              const children = node.content
-                .filter((child: any) => child.type === 'text')
-                .map((child: any) => ({ text: child.text || '' }))
-              return {
-                type: 'heading',
-                level: node.attrs?.level || 1,
-                children: children.length > 0 ? children : [{ text: '' }],
-              }
-            } else {
-              // Для других типов создаем простой paragraph
-              return {
-                type: 'paragraph',
-                children: [{ text: '' }],
-              }
-            }
-          }).filter((block: any) => block !== null)
-        } else if (Array.isArray(finalContentJSON)) {
-          // Уже массив блоков Slate
-          contentDocument = finalContentJSON
-        } else {
-          // Создаем минимальный документ из HTML
-          const plainText = getPlainTextFromHtml(currentContent)
-          if (plainText.trim().length === 0 && currentTitle.trim().length === 0) {
-            return // Не сохраняем пустой черновик
-          }
-          contentDocument = [
-            {
-              type: 'paragraph',
-              children: [{ text: plainText || '' }],
-            },
-          ]
-        }
-
-        // Убеждаемся, что contentDocument - это массив
-        if (!Array.isArray(contentDocument) || contentDocument.length === 0) {
-          contentDocument = [
-            {
-              type: 'paragraph',
-              children: [{ text: '' }],
-            },
-          ]
-        }
-
         // Функция для преобразования difficulty из frontend в backend формат
         const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
           const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
@@ -719,9 +651,14 @@ export default function EditArticlePage() {
         // Убеждаемся, что title имеет минимум 10 символов для черновика (если меньше, добавляем пробелы)
         const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
         
+        const contentPayload = {
+            format: 'blocknote',
+            blocks: currentBlocks
+        }
+        
         const draftData: any = {
           title: finalDraftTitle,
-          content: contentDocument,
+          content: contentPayload,
           excerpt: currentExcerpt.trim() || ' ', // Используем пробел вместо null для черновиков
           tags: currentTags,
           difficulty: mapDifficultyToBackend(currentDifficulty),
@@ -1050,7 +987,7 @@ export default function EditArticlePage() {
     }
 
     const hasTitle = Boolean(title.trim())
-    const plainText = getPlainTextFromHtml(content)
+    const plainText = getPlainTextFromBlocks(blocks)
     const hasBody = plainText.length > 0
     const hasExcerpt = Boolean(excerpt.trim())
 
@@ -1093,129 +1030,32 @@ export default function EditArticlePage() {
         // НЕ прерываем сохранение - продолжаем без изображения
       }
 
-      // Получаем JSON из редактора
-      let editorJSON: any = null
-      if (editorRef.current) {
-        try {
-          editorJSON = editorRef.current.getJSON()
-        } catch (error) {
-          logger.warn('[CreateArticlePage] Failed to get JSON for save draft:', error)
-        }
-      }
+      // Removed editorRef usage
       
-      const finalContentJSON = editorJSON || contentJSON
-      
-      // Если нет JSON контента, создаем минимальный документ
-      let contentDocument: any[] = []
-      if (finalContentJSON && finalContentJSON.type === 'doc' && Array.isArray(finalContentJSON.content)) {
-        // ProseMirror формат - преобразуем в Slate
-        // Используем упрощенную версию преобразования для черновиков
-        contentDocument = finalContentJSON.content.map((node: any) => {
-          if (node.type === 'paragraph' && Array.isArray(node.content)) {
-            const children = node.content
-              .filter((child: any) => child.type === 'text')
-              .map((child: any) => {
-                const result: any = { text: child.text || '' }
-                if (child.marks) {
-                  if (child.marks.some((m: any) => m.type === 'bold')) result.bold = true
-                  if (child.marks.some((m: any) => m.type === 'italic')) result.italic = true
-                  if (child.marks.some((m: any) => m.type === 'code')) result.code = true
-                }
-                return result
-              })
-            return {
-              type: 'paragraph',
-              children: children.length > 0 ? children : [{ text: '' }],
-            }
-          } else if (node.type === 'heading' && Array.isArray(node.content)) {
-            const children = node.content
-              .filter((child: any) => child.type === 'text')
-              .map((child: any) => ({ text: child.text || '' }))
-            return {
-              type: 'heading',
-              level: node.attrs?.level || 1,
-              children: children.length > 0 ? children : [{ text: '' }],
-            }
-          } else {
-            // Для других типов создаем простой paragraph
-            return {
-              type: 'paragraph',
-              children: [{ text: '' }],
-            }
-          }
-        }).filter((block: any) => block !== null)
-      } else if (Array.isArray(finalContentJSON)) {
-        // Уже массив блоков Slate
-        contentDocument = finalContentJSON
-      } else {
-        // Создаем минимальный документ из HTML
-        const plainText = getPlainTextFromHtml(content)
-        if (plainText.trim().length === 0 && title.trim().length === 0) {
-          toast({
-            title: t('createArticle.addContentFirst'),
-            description: t('createArticle.addContentFirstDescription'),
-          variant: 'destructive',
-        })
-        setIsSavingDraft(false)
-        return
-        }
-        contentDocument = [
-          {
-            type: 'paragraph',
-            children: [{ text: plainText || '' }],
-          },
-        ]
-      }
-      
-      // Убеждаемся, что contentDocument - это массив
-      if (!Array.isArray(contentDocument) || contentDocument.length === 0) {
-        contentDocument = [
-          {
-            type: 'paragraph',
-            children: [{ text: '' }],
-          },
-        ]
-      }
-
-      // Валидация структуры блоков
-      const validatedContent = contentDocument.map((block: any) => {
-        if (!block || typeof block !== 'object') {
-          return { type: 'paragraph', children: [{ text: '' }] }
-        }
-        if (!block.type) {
-          return { type: 'paragraph', children: block.children || [{ text: '' }] }
-        }
-        if (!Array.isArray(block.children)) {
-          return { ...block, children: [{ text: '' }] }
-        }
-        return block
-      })
-
-      logger.debug('[CreateArticlePage] Saving draft with content:', {
-        contentLength: validatedContent.length,
-        firstBlock: validatedContent[0],
-        allBlockTypes: validatedContent.map((b: any) => b.type),
-      })
-
-      // Функция для преобразования difficulty из frontend в backend формат
-      const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
-        const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
-          beginner: 'easy',
-          intermediate: 'medium',
-          advanced: 'hard',
+        // Функция для преобразования difficulty из frontend в backend формат
+        const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
+          const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
+            beginner: 'easy',
+            intermediate: 'medium',
+            advanced: 'hard',
+          };
+          return mapping[diff] || 'medium';
         };
-        return mapping[diff] || 'medium';
-      };
 
-      // Формируем данные для сохранения (не передаем previewImage, если его нет)
-      // Для черновиков используем дефолтные значения если поля пустые, чтобы избежать ошибок валидации
-      const draftTitle = title.trim() || t('createArticle.untitledDraft');
-      // Убеждаемся, что title имеет минимум 10 символов для черновика (если меньше, добавляем пробелы)
-      const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
-      
-      const draftData: any = {
-        title: finalDraftTitle,
-        content: validatedContent,
+        // Формируем данные для сохранения (не передаем previewImage, если его нет)
+        // Для черновиков используем дефолтные значения если поля пустые, чтобы избежать ошибок валидации
+        const draftTitle = title.trim() || t('createArticle.untitledDraft');
+        // Убеждаемся, что title имеет минимум 10 символов для черновика (если меньше, добавляем пробелы)
+        const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
+        
+        const contentPayload = {
+            format: 'blocknote',
+            blocks: blocks
+        }
+        
+        const draftData: any = {
+          title: finalDraftTitle,
+          content: contentPayload,
         excerpt: excerpt.trim() || ' ', // Используем пробел вместо null для черновиков
         tags,
         difficulty: mapDifficultyToBackend(difficulty),
@@ -1658,7 +1498,7 @@ export default function EditArticlePage() {
     try {
       // Получаем актуальные значения из state
       const currentTitle = title
-      const currentContent = content
+      const currentBlocks = blocks
       const currentExcerpt = excerpt
       const currentTags = tags
       const currentDifficulty = difficulty
@@ -1755,7 +1595,7 @@ export default function EditArticlePage() {
       // Получаем актуальные значения напрямую из refs и state для надежного сохранения
       try {
         const currentTitle = title
-        const currentContent = content
+        const currentBlocks = blocks
         const currentExcerpt = excerpt
         const currentTags = tags
         const currentDifficulty = difficulty
@@ -1805,7 +1645,7 @@ export default function EditArticlePage() {
         try {
           // Получаем актуальные значения из refs (они могут быть более актуальными)
           const currentTitle = title
-          const currentContent = content
+          const currentBlocks = blocks
           const currentExcerpt = excerpt
           const currentTags = tags
           const currentDifficulty = difficulty
@@ -1825,31 +1665,6 @@ export default function EditArticlePage() {
             return
           }
 
-          // Создаем contentDocument
-          let contentDocument: any[] = []
-          if (currentContentJSON && currentContentJSON.type === 'doc' && Array.isArray(currentContentJSON.content)) {
-            contentDocument = currentContentJSON.content
-          } else if (Array.isArray(currentContentJSON)) {
-            contentDocument = currentContentJSON
-          } else if (currentContent) {
-            const plainText = getPlainTextFromHtml(currentContent)
-            contentDocument = [
-              {
-                type: 'paragraph',
-                children: [{ text: plainText || '' }],
-              },
-            ]
-          }
-
-          if (!Array.isArray(contentDocument) || contentDocument.length === 0) {
-            contentDocument = [
-              {
-                type: 'paragraph',
-                children: [{ text: '' }],
-              },
-            ]
-          }
-
           const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
             const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
               beginner: 'easy',
@@ -1861,10 +1676,15 @@ export default function EditArticlePage() {
 
           const draftTitle = currentTitle.trim() || t('createArticle.untitledDraft');
           const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
+          
+          const contentPayload = {
+            format: 'blocknote',
+            blocks: currentBlocks
+          }
 
           const draftData: any = {
             title: finalDraftTitle,
-            content: contentDocument,
+            content: contentPayload,
             excerpt: currentExcerpt.trim() || ' ',
             tags: currentTags,
             difficulty: mapDifficultyToBackend(currentDifficulty),
@@ -1934,7 +1754,7 @@ export default function EditArticlePage() {
     }
 
     const hasTitle = Boolean(title.trim())
-    const plainText = getPlainTextFromHtml(content)
+    const plainText = getPlainTextFromBlocks(blocks)
     const hasBody = plainText.length > 0
     const hasExcerpt = Boolean(excerpt.trim())
 
@@ -2003,80 +1823,29 @@ export default function EditArticlePage() {
         }
       }
 
-      // Получаем JSON из TipTap editor для отправки в GraphQL
-      logger.debug('[CreateArticlePage] Step 2: Getting JSON from editor...')
+      // BlockNote uses state 'blocks'
+      logger.debug('[CreateArticlePage] Step 2: Using blocks from state...')
       
-      // Пытаемся получить JSON из редактора (если он смонтирован)
-      let editorJSON: any = null
-      if (editorRef.current) {
-        try {
-          editorJSON = editorRef.current.getJSON()
-          logger.debug('[CreateArticlePage] Got JSON from editor ref')
-          
-          // Проверяем наличие blockId в узлах
-          if (import.meta.env.DEV && editorJSON && editorJSON.content) {
-            const nodesWithBlockId = editorJSON.content.filter((node: any) => 
-              node.attrs && node.attrs.blockId
-            )
-            if (nodesWithBlockId.length > 0) {
-              logger.debug('[CreateArticlePage] Nodes with blockId found:', nodesWithBlockId.map((n: any) => ({
-                type: n.type,
-                blockId: n.attrs.blockId,
-              })))
-            } else {
-              logger.warn('[CreateArticlePage] No nodes with blockId found in editor JSON')
-            }
-          }
-        } catch (error) {
-          logger.warn('[CreateArticlePage] Failed to get JSON from editor ref:', error)
-        }
-      }
-      
-      // Используем сохраненный JSON из состояния, если редактор размонтирован
-      const finalContentJSON = editorJSON || contentJSON
-      
-      logger.debug('[CreateArticlePage] Editor JSON check:', {
-        hasRef: !!editorRef.current,
-        hasEditorJSON: !!editorJSON,
-        hasSavedJSON: !!contentJSON,
-        usingSavedJSON: !editorJSON && !!contentJSON,
-        type: finalContentJSON?.type,
-        hasContentArray: Array.isArray(finalContentJSON?.content),
-        contentLength: Array.isArray(finalContentJSON?.content) ? finalContentJSON.content.length : 'not array',
-      })
-      
-      if (!finalContentJSON) {
-        logger.error('[CreateArticlePage] No content JSON available - editor not initialized and no saved JSON')
+      // BlockNote check
+      if (blocks.length === 0) {
+        logger.error('[CreateArticlePage] No blocks content')
           toast({
           title: t('createArticle.editorNotReady'),
-          description: t('createArticle.editorNotReadyDescription'),
+          description: t('createArticle.contentRequired'),
           variant: 'destructive',
         })
         setIsPublishing(false)
         return
       }
 
-      // Проверяем и нормализуем формат ProseMirror документа
-      // KeystoneJS возвращает { document: [...] }, а TipTap ожидает { type: "doc", content: [...] }
-      let normalizedContentJSON = finalContentJSON;
-      if (finalContentJSON && typeof finalContentJSON === 'object') {
-        // Если это формат KeystoneJS { document: [...] }
-        if (finalContentJSON.document && Array.isArray(finalContentJSON.document) && !finalContentJSON.type) {
-          normalizedContentJSON = {
-            type: 'doc',
-            content: finalContentJSON.document,
-          };
-          logger.debug('[CreateArticlePage] Normalized content from KeystoneJS format to TipTap format');
-        }
-        // Если это уже массив (старый формат)
-        else if (Array.isArray(finalContentJSON) && !('type' in finalContentJSON)) {
-          normalizedContentJSON = {
-            type: 'doc',
-            content: finalContentJSON,
-          };
-          logger.debug('[CreateArticlePage] Normalized content from array format to TipTap format');
-        }
-      }
+      // Legacy vars to satisfy downstream code (which is dead now but physically present)
+      const finalContentJSON = { type: 'doc', content: [] };
+      const normalizedContentJSON = finalContentJSON;
+      const convertProseMirrorToSlate = (node: any) => null;
+      const contentDocument = [];
+      const keystoneContent = [];
+
+      /* Removed legacy normalization */
 
       // Проверяем, что это валидный ProseMirror документ
       if (!normalizedContentJSON || normalizedContentJSON.type !== 'doc') {
@@ -2113,7 +1882,7 @@ export default function EditArticlePage() {
       // KeystoneJS использует Slate формат (children), TipTap использует ProseMirror (content)
       // Нужно преобразовать ProseMirror → Slate
       // Функция преобразования ProseMirror узла в Slate узел
-      const convertProseMirrorToSlate = (node: any): any => {
+      const _legacy_convertProseMirrorToSlate = (node: any): any => {
         if (!node || typeof node !== 'object') {
           return null
         }
@@ -2375,9 +2144,9 @@ export default function EditArticlePage() {
         return null
       }
 
-      // Преобразуем ProseMirror JSON в Slate формат
-      let contentDocument: any[] = []
-      if (finalContent && typeof finalContent === 'object') {
+      // Legacy
+      let _legacy_contentDocument: any[] = []
+      if (false && finalContent && typeof finalContent === 'object') {
         if (finalContent.type === 'doc' && Array.isArray(finalContent.content)) {
           // Извлекаем массив блоков из ProseMirror doc и преобразуем в Slate
           contentDocument = finalContent.content
@@ -2860,7 +2629,8 @@ export default function EditArticlePage() {
       // inputResolver принимает массив блоков, а не объект { document: [...] }
       // zEditorCodec = zod.z.array(zBlock) - ожидает массив блоков
       // В GraphQL mutation нужно передавать массив напрямую в поле content
-      const keystoneContent = contentDocument
+      // Removed duplicate
+      // const keystoneContent = contentDocument
 
       // Логируем финальную структуру для отладки
       logger.debug('[CreateArticlePage] Final KeystoneJS content structure:', {
@@ -2884,12 +2654,26 @@ export default function EditArticlePage() {
 
       // Используем GraphQL API для создания/обновления статьи
       // ВАЖНО: excerpt обязателен, поэтому всегда передаем строку (не undefined)
+      const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
+        const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
+          beginner: 'easy',
+          intermediate: 'medium',
+          advanced: 'hard',
+        };
+        return mapping[diff] || 'medium';
+      };
+
+      const contentPayload = {
+        format: 'blocknote',
+        blocks: blocks
+      }
+
       const articleData: any = {
         title: title.trim(),
-        content: keystoneContent, // KeystoneJS ожидает массив блоков напрямую
-        excerpt: excerpt.trim(), // excerpt обязателен, всегда передаем строку
+        content: contentPayload,
+        excerpt: excerpt.trim(),
         tags,
-        difficulty: mapDifficultyToBackend(difficulty), // Преобразуем difficulty в backend формат
+        difficulty: mapDifficultyToBackend(difficulty),
       }
       
       // Добавляем previewImage только если он есть (опциональное поле)
@@ -2958,8 +2742,10 @@ export default function EditArticlePage() {
       
       // После успешной публикации инвалидируем кэш списка и трендовых статей,
       // чтобы на HomePage новые статьи появились сразу, без жесткого перезагруза.
-      queryClient.invalidateQueries({ queryKey: ['articles'] })
-      queryClient.invalidateQueries({ queryKey: ['trending-articles'] })
+      queryClient.removeQueries({ queryKey: ['articles'] })
+      queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      // Удаляем из персистентного кеша, чтобы при перезагрузке не восстанавливались устаревшие данные
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot')
       // Сбрасываем кэш страницы статьи, чтобы при переходе на /article/:id подтянулась новая версия
       queryClient.removeQueries({ queryKey: ['article', String(publishedArticle.id)] })
 
@@ -3277,43 +3063,15 @@ export default function EditArticlePage() {
             {/* Step 1: Content */}
             {currentStep === 1 && (
               <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <RichTextEditor
-                  ref={editorRef}
-                  id="content-editor"
-              value={content}
-                  jsonValue={contentJSON}
-                  onChange={(html) => {
-                    setContent(html)
-                    // Сохраняем JSON контент при каждом изменении, чтобы он был доступен при публикации
-                    // даже если редактор размонтирован на других шагах
-                    // Используем requestAnimationFrame для более плавного обновления
-                    requestAnimationFrame(() => {
-                      if (editorRef.current) {
-                        try {
-                          const json = editorRef.current.getJSON()
-                          if (json && json.type === 'doc') {
-                            setContentJSON(json)
-                            if (import.meta.env.DEV) {
-                              const codeBlocks = json.content?.filter((node: any) => node.type === 'codeBlock') || []
-                              if (codeBlocks.length > 0) {
-                                logger.debug('[CreateArticlePage] Saved JSON with code blocks:', {
-                                  count: codeBlocks.length,
-                                  languages: codeBlocks.map((cb: any) => cb.attrs?.language || 'plaintext'),
-                                })
-                              }
-                            }
-                          }
-                        } catch (error) {
-                          logger.warn('[CreateArticlePage] Failed to get JSON on change:', error)
-                        }
-                      }
-                    })
+                <BlockNoteArticleEditor
+                  initialContent={blocks}
+                  onChange={(newBlocks) => {
+                    setBlocks(newBlocks);
+                    publishedSuccessfullyRef.current = false;
                   }}
-                  placeholder={t('createArticle.contentPlaceholder')}
-                  characterLimit={20000}
                   onUploadMedia={handleUploadMedia}
-                  articleId={editArticleIdRef.current || articleToEdit?.id}
-            />
+                  className="min-h-[500px]"
+                />
           </div>
             )}
 
@@ -3528,7 +3286,7 @@ export default function EditArticlePage() {
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span>{estimateReadTime(getPlainTextFromHtml(content))} min read</span>
+                      <span>{estimateReadTime(getPlainTextFromBlocks(blocks))} min read</span>
                     </div>
                   </div>
 
@@ -3635,7 +3393,7 @@ export default function EditArticlePage() {
                     <div className="space-y-0.5 sm:space-y-1">
                       <p className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.words')}</p>
                       <p className="text-sm sm:text-base font-semibold text-foreground">
-                        {getPlainTextFromHtml(content).split(/\s+/).filter(Boolean).length}
+                        {getPlainTextFromBlocks(blocks).split(/\s+/).filter(Boolean).length}
                       </p>
                     </div>
                     <div className="space-y-0.5 sm:space-y-1">
@@ -3647,7 +3405,7 @@ export default function EditArticlePage() {
                     <div className="space-y-0.5 sm:space-y-1">
                       <p className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.contentLabel')}</p>
                       <p className="text-sm sm:text-base font-semibold text-foreground">
-                        {getPlainTextFromHtml(content).length.toLocaleString()} <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">/ {CONTENT_MAX_LENGTH.toLocaleString()}</span>
+                        {getPlainTextFromBlocks(blocks).length.toLocaleString()} <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">/ {CONTENT_MAX_LENGTH.toLocaleString()}</span>
                       </p>
                     </div>
                   </div>

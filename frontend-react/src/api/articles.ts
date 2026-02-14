@@ -5,6 +5,7 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
+import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
 
 // Re-export types
@@ -196,13 +197,19 @@ export function transformArticle(article: any, _userId?: string): Article {
   // Пытаемся распарсить JSON-строку, если content приходит строкой
   let contentJSON: any = null;
   let content: any = '';
-
+  let blockNoteBlocks: any[] = [];
 
   if (typeof rawContent === 'string') {
     try {
       const parsed = JSON.parse(rawContent);
+      
+      // Проверяем формат BlockNote
+      if (parsed && typeof parsed === 'object' && parsed.format === 'blocknote') {
+        blockNoteBlocks = parsed.blocks || [];
+        contentJSON = null;
+      }
       // Проверяем формат - если это уже ProseMirror формат (type: 'doc'), используем как есть
-      if (parsed && typeof parsed === 'object' && parsed.type === 'doc') {
+      else if (parsed && typeof parsed === 'object' && parsed.type === 'doc') {
         contentJSON = parsed;
       } else if (Array.isArray(parsed)) {
         // Это массив - проверяем, Slate это или нет
@@ -212,6 +219,7 @@ export function transformArticle(article: any, _userId?: string): Article {
         
         if (isSlateFormat) {
           contentJSON = slateToProseMirror(parsed);
+          blockNoteBlocks = slateToBlockNote(parsed);
         } else {
           // Не Slate - оборачиваем как есть
           contentJSON = { type: 'doc', content: parsed };
@@ -240,6 +248,7 @@ export function transformArticle(article: any, _userId?: string): Article {
       if (isSlateFormat) {
         try {
           contentJSON = slateToProseMirror(rawContent);
+          blockNoteBlocks = slateToBlockNote(rawContent);
         } catch (e) {
           // Fallback: оборачиваем в ProseMirror doc без конвертации
           contentJSON = { type: 'doc', content: rawContent };
@@ -251,12 +260,22 @@ export function transformArticle(article: any, _userId?: string): Article {
     }
     content = rawContent;
   } else if (rawContent && typeof rawContent === 'object') {
+    // Если это BlockNote формат (объект с format: 'blocknote')
+    if (rawContent.format === 'blocknote') {
+      blockNoteBlocks = rawContent.blocks || [];
+    }
     // Если это уже ProseMirror формат (type: 'doc'), используем как есть
-    if (rawContent.type === 'doc') {
+    else if (rawContent.type === 'doc') {
       contentJSON = rawContent;
     } else if (rawContent.document && Array.isArray(rawContent.document)) {
       // Старый формат KeystoneJS { document: [...] }
       contentJSON = { type: 'doc', content: rawContent.document };
+      // Попытка конвертировать KeystoneJS (Slate) в BlockNote
+      try {
+        blockNoteBlocks = slateToBlockNote(rawContent.document);
+      } catch (e) {
+        logger.error('Error converting KeystoneJS to BlockNote', e);
+      }
     } else {
       // Другой объект - возможно уже правильный формат
       contentJSON = rawContent;
@@ -358,6 +377,7 @@ export function transformArticle(article: any, _userId?: string): Article {
     title: article.title || '',
     content: content,
     contentJSON: contentJSON,
+    blockNoteBlocks,
     excerpt: article.excerpt || '',
     author: {
       id: authorId, // UUID из базы данных
@@ -434,6 +454,12 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);
 
+    logger.debug('[getArticles] RPC response:', { 
+      dataCount: data?.length ?? 0, 
+      error: error?.message,
+      rpcPayload,
+      firstItem: data?.[0] ? { id: data[0].id, title: data[0].title?.substring(0, 30), category: data[0].category } : null,
+    });
 
     if (error) {
       logger.error('Error fetching articles', error);
@@ -449,11 +475,15 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
 
     // Трансформируем данные
     const articles = data.map((item: any) => {
-      return transformArticle(item, userId);
-    });
+      try {
+        return transformArticle(item, userId);
+      } catch (e) {
+        logger.error('[getArticles] transformArticle crashed for item:', { id: item?.id, title: item?.title, error: e });
+        return null;
+      }
+    }).filter(Boolean) as Article[];
 
-
-    const filtered = applyClientFilters(articles, {
+    const clientFilters = {
       category,
       authorId,
       language,
@@ -462,8 +492,16 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       minReadMinutes,
       minReactions,
       minViews,
-    });
+    };
 
+    const filtered = applyClientFilters(articles, clientFilters);
+
+    logger.debug('[getArticles] Pipeline:', {
+      rpcCount: data.length,
+      afterTransform: articles.length,
+      afterFilter: filtered.length,
+      clientFilters,
+    });
 
     const sorted = sortClientArticles(filtered, sort);
 

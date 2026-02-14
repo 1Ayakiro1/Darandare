@@ -58,6 +58,35 @@ export type Database = {
         Insert: Omit<Database['public']['Tables']['users']['Row'], 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Database['public']['Tables']['users']['Insert']>;
       };
+      v2_articles: {
+        Row: {
+          id: string;
+          author_id: string;
+          title: string;
+          excerpt: string | null;
+          content: any; // JSONB
+          preview_url: string | null;
+          tags: string[] | null;
+          difficulty: 'easy' | 'medium' | 'hard' | null;
+          status: 'draft' | 'pending' | 'published' | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          author_id: string;
+          title: string;
+          excerpt?: string | null;
+          content?: any;
+          preview_url?: string | null;
+          tags?: string[] | null;
+          difficulty?: 'easy' | 'medium' | 'hard' | null;
+          status?: 'draft' | 'pending' | 'published' | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['public']['Tables']['v2_articles']['Insert']>;
+      },
       articles: {
         Row: {
           id: number;

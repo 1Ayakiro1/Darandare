@@ -6,21 +6,7 @@
 **Стек:** React 18 + Vite + TypeScript + shadcn/ui + Supabase + Zustand + TanStack Query + Motion + Cloudflare (R2/Turnstile/WAF)
 **Архитектура:** src/pages/, src/components/, src/api/, src/stores/, src/hooks/, src/lib/, src/types/
 **Язык:** RU диалоги, EN типы/комментарии
-
-## 🚨 SERENA MCP — ПЕРВЫЙ И ОБЯЗАТЕЛЬНЫЙ ШАГ
-
-ПЕРЕД ЛЮБЫМ чтением файлов/поиска/анализом:
-    1. @Serena MCP find_symbol / get_dir_overview
-    2. ТОЛЬКО ПОСЛЕСЛЕ — работай с кодом
-
-ВСЕГДА вызывай Serena для:
-    "найти функцию/хуки/компоненты"
-    "посмотри в коде"
-    "рефакторинг файла"
-    "изучи"
-    "проверь"
     
-ВООБЩЕ ЖЕЛАТЕЛЬНО ВСЕГДА использовать SERENA когда есть возможность его использовать!
 ## 🛠️ MCP Иерархия (12 серверов — все активны)
 
 ### 🔥 P0: Обязательно (каждый запрос)
