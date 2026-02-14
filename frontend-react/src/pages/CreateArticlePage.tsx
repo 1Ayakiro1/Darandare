@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 // sanitizeHtml no longer needed with BlockNote
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, X, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Drawer } from '@/components/ui/drawer'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
@@ -187,6 +188,7 @@ export default function CreateArticlePage() {
   // ============================================================================
   
   const [showExitDialog, setShowExitDialog] = useState(false)
+  const [showExitDeleteConfirm, setShowExitDeleteConfirm] = useState(false)
   const [pendingNavigationUrl, setPendingNavigationUrl] = useState<string | number | null>(null)
   const userHasEditedRef = useRef(false)
   const allowNavigationRef = useRef(false) // Флаг для разрешения навигации после подтверждения
@@ -2246,7 +2248,7 @@ export default function CreateArticlePage() {
         isMobile ? "pb-[calc(5.5rem+3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
       )}>
         <div className="w-full">
-          <div className="transition-all duration-300 ease-in-out">
+          <div className="transition-all duration-300 ease-in-out min-h-[50vh]">
             {/* Step 0: Editor (content only) */}
             {currentStep === 0 && (
               <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
@@ -2402,20 +2404,33 @@ export default function CreateArticlePage() {
 
           </div>
 
-          {/* Navigation — mobile: fixed to bottom, Save draft in header; desktop: single row */}
+          {/* Navigation — mobile: fixed to bottom, Save draft in header; desktop: separated row, Save draft left */}
           <div className={cn(
-            "mt-6 sm:mt-8 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-end sm:gap-2",
-            isMobile && "fixed left-0 right-0 z-40 mt-0 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 py-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] sm:bottom-0 sm:relative sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+            "mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
+            isMobile && "fixed left-0 right-0 z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] sm:bottom-0 sm:relative sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:pt-6"
           )}>
-            <div className="flex gap-2 order-1">
+            {!isMobile && (
               <Button
                 variant="outline"
-                onClick={handlePrevious}
-                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
+                onClick={handleSaveDraft}
+                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-1 sm:order-none"
+                disabled={isSavingDraft || isPublishing || isLoadingDraft}
               >
-                <ChevronLeft className="h-4 w-4" />
-                {t('createArticle.previous')}
+                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
               </Button>
+            )}
+            <div className="flex gap-2 order-1 sm:order-none sm:ml-auto">
+              {currentStep > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={handlePrevious}
+                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  {t('createArticle.previous')}
+                </Button>
+              )}
               {currentStep === steps.length - 1 ? (
                 <Button
                   onClick={handlePublish}
@@ -2435,74 +2450,84 @@ export default function CreateArticlePage() {
                 </Button>
               )}
             </div>
-            {!isMobile && (
-              <Button
-                variant="outline"
-                onClick={handleSaveDraft}
-                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-2"
-                disabled={isSavingDraft || isPublishing || isLoadingDraft}
-              >
-                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
-              </Button>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Модальное окно при выходе с несохранёнными изменениями */}
-      <Dialog open={showExitDialog} onOpenChange={(open) => {
-        if (!open) handleExitContinue()
-      }}>
-        <DialogContent
-          className="max-w-[min(500px,calc(100vw-2rem))] w-[calc(100vw-2rem)] sm:w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto gap-3 sm:gap-4"
-          aria-describedby="exit-unsaved-description"
-        >
-          <DialogHeader className="flex flex-row items-start sm:items-center justify-start gap-2 sm:gap-3 pb-3 sm:pb-4 border-b border-border/60">
-            <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500 shrink-0 mt-0.5 sm:mt-0" aria-hidden />
-            <DialogTitle className="text-base sm:text-lg leading-tight text-left pr-10">
-              {t('draftRecovery.title')}
-            </DialogTitle>
-          </DialogHeader>
-          <DialogDescription
-            id="exit-unsaved-description"
-            className="text-sm sm:text-base text-left pt-2 sm:pt-3 space-y-2"
-          >
-            <p>{t('createArticle.unsavedChangesWarning') || 'У вас есть несохранённые изменения. Что вы хотите сделать?'}</p>
-            {title && (
-              <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground bg-muted/30 p-2.5 sm:p-2 rounded-lg border border-border/50">
-                <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="font-medium text-foreground truncate flex-1 min-w-0">{title || t('createArticle.untitledDraft')}</p>
-              </div>
-            )}
-          </DialogDescription>
-          <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-3 sm:pt-4">
-            <Button
-              variant="outline"
-              onClick={handleExitDelete}
-              className="w-full sm:w-auto min-h-11 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive focus-visible:ring-destructive/30"
+      {/* Модальное окно при выходе с несохранёнными изменениями — Drawer на мобильных, Dialog на десктопе */}
+      {(() => {
+        const handleOpenChange = (open: boolean) => {
+          if (open) setShowExitDeleteConfirm(false)
+          else { setShowExitDeleteConfirm(false); handleExitContinue() }
+        }
+        const exitDialogContent = (
+          <div className="flex flex-col h-full overflow-hidden flex-1 min-h-0">
+            <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+              <h2 className="text-lg font-semibold truncate min-w-0 pr-2" id="exit-unsaved-title">{t('draftRecovery.title')}</h2>
+              <button
+                type="button"
+                onClick={() => { setShowExitDeleteConfirm(false); setShowExitDialog(false); handleExitContinue() }}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                aria-label={t('common.close')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
+              {showExitDeleteConfirm ? (
+                <p className="text-sm text-muted-foreground" id="exit-unsaved-description">{t('draftRecovery.deleteConfirmDescription')}</p>
+              ) : (
+                <div id="exit-unsaved-description" className="text-sm text-muted-foreground space-y-3" role="region" aria-label={t('draftRecovery.title')}>
+                  <p>{t('createArticle.unsavedChangesWarning')}</p>
+                  {title && (
+                    <div className="flex items-center gap-2 sm:gap-3 text-sm bg-muted/30 p-3 rounded-lg border border-border/50 min-w-0">
+                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      <p className="font-medium text-foreground truncate min-w-0">{title || t('createArticle.untitledDraft')}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-row gap-2 px-6 py-4 border-t shrink-0 min-w-0 overflow-hidden w-full [&>button]:flex-1 [&>button]:min-h-10 [&>button]:min-w-0 [&>button]:overflow-hidden [&>button]:justify-center">
+              {showExitDeleteConfirm ? (
+                <>
+                  <Button variant="destructive" onClick={() => { handleExitDelete(); setShowExitDeleteConfirm(false) }}><span className="truncate min-w-0 max-w-full block">{t('draftRecovery.confirm')}</span></Button>
+                  <Button variant="default" onClick={() => setShowExitDeleteConfirm(false)}><span className="truncate min-w-0 max-w-full block">{t('common.cancel')}</span></Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="destructive" onClick={() => setShowExitDeleteConfirm(true)}><span className="truncate min-w-0 max-w-full block">{t('draftRecovery.delete')}</span></Button>
+                  <Button onClick={handleExitSaveDraft}>
+                    <Save className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+                    <span className="truncate min-w-0 max-w-full">{t('draftRecovery.saveToDraft')}</span>
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        )
+        if (isMobile) {
+          return (
+            <Drawer open={showExitDialog} onOpenChange={handleOpenChange} direction="bottom">
+              <Drawer.Content className="h-auto max-h-[92dvh] flex flex-col p-0 gap-0" hideCloseButton showHandle aria-describedby="exit-unsaved-description" aria-labelledby="exit-unsaved-title">
+                {exitDialogContent}
+              </Drawer.Content>
+            </Drawer>
+          )
+        }
+        return (
+          <Dialog open={showExitDialog} onOpenChange={handleOpenChange}>
+            <DialogContent
+              className="max-w-[min(480px,calc(100vw-2rem))] w-[min(100%,calc(100vw-2rem))] p-0 gap-0 overflow-hidden flex flex-col max-h-[90vh] rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)]"
+              aria-describedby="exit-unsaved-description"
+              hideCloseButton
             >
-              <XCircle className="mr-2 h-4 w-4 shrink-0" aria-hidden />
-              {t('draftRecovery.delete')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExitContinue}
-              className="w-full sm:w-auto min-h-11"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4 shrink-0" aria-hidden />
-              {t('draftRecovery.continue')}
-            </Button>
-            <Button
-              onClick={handleExitSaveDraft}
-              className="w-full sm:w-auto min-h-11"
-            >
-              <Save className="mr-2 h-4 w-4 shrink-0" aria-hidden />
-              {t('draftRecovery.saveToDraft')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <DialogTitle className="sr-only" id="exit-unsaved-title">{t('draftRecovery.title')}</DialogTitle>
+              {exitDialogContent}
+            </DialogContent>
+          </Dialog>
+        )
+      })()}
 
       <Dialog open={isExternalImageDialogOpen} onOpenChange={setIsExternalImageDialogOpen}>
         <DialogContent className="max-w-[min(400px,calc(100vw-2rem))] p-4 sm:p-6">
