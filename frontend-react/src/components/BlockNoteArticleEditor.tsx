@@ -5,7 +5,7 @@ import "@blocknote/shadcn/style.css";
 import { Block, BlockNoteSchema, createCodeBlockSpec, PartialBlock } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
 import { codeBlockOptions } from "@blocknote/code-block";
-import { useCreateBlockNote } from "@blocknote/react";
+import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
@@ -92,11 +92,7 @@ export function BlockNoteArticleEditor({
 
   return (
     <div
-      className={cn(
-          "blocknote-editor-wrapper relative min-h-[500px]",
-          !isMobile && "pl-10 sm:pl-12",
-          className
-        )}
+      className={cn("blocknote-editor-wrapper relative min-h-[500px]", className)}
       style={{ fontFamily: 'var(--bn-font-family, "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
     >
       {onTitleChange != null && (
@@ -117,10 +113,20 @@ export function BlockNoteArticleEditor({
         theme={resolvedTheme}
         formattingToolbar={true}
         linkToolbar={true}
-        sideMenu={!isMobile}
+        sideMenu={false}
         slashMenu={true}
         className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
-      />
+      >
+        {!isMobile && (
+          <SideMenuController
+            sideMenu={(props) => (
+              <SideMenu {...props}>
+                <DragHandleButton {...props} />
+              </SideMenu>
+            )}
+          />
+        )}
+      </BlockNoteView>
     </div>
   );
 }

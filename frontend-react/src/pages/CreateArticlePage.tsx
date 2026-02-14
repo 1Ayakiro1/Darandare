@@ -2205,7 +2205,7 @@ export default function CreateArticlePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       {/* Header — identical to SettingsPage */}
       <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
@@ -2242,14 +2242,14 @@ export default function CreateArticlePage() {
           </div>
         </div>
       </header>
-      <div className="h-14 sm:h-16" />
+      <div className="h-14 sm:h-16 shrink-0" />
 
       <div className={cn(
-        "container py-4 sm:py-6 px-4 sm:px-6",
-        isMobile ? "pb-[calc(5.5rem+3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
+        "flex-1 flex flex-col min-h-0 container py-4 sm:py-6 px-4 sm:px-6",
+        isMobile ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
       )}>
-        <div className="w-full">
-          <div className="transition-all duration-300 ease-in-out min-h-[50vh]">
+        <div className="flex-1 min-h-0 flex flex-col w-full">
+          <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out">
             {/* Step 0: Editor with Notion-style title integrated inside */}
             {currentStep === 0 && (
               <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300">
@@ -2408,10 +2408,10 @@ export default function CreateArticlePage() {
 
           </div>
 
-          {/* Navigation — mobile: fixed to bottom, Save draft in header; desktop: separated row, Save draft left */}
+          {/* Navigation — mobile: sticky at bottom (short content → fixed at bottom; long content → sticks when scrolled to); desktop: row */}
           <div className={cn(
-            "mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
-            isMobile && "fixed left-0 right-0 z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
+            "shrink-0 mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
+            isMobile && "sticky z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
           )}>
             {!isMobile && (
               <Button
