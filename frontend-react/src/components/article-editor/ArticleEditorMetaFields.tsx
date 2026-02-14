@@ -1,11 +1,10 @@
-import { Tag } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { useTranslation } from '@/hooks/useTranslation'
 import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
+import { cn } from '@/lib/utils'
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced'
 
@@ -17,10 +16,13 @@ export interface ArticleEditorMetaFieldsProps {
   onRemoveTag: (tag: string) => void
   difficulty: DifficultyLevel
   onDifficultyChange: (level: DifficultyLevel) => void
+  /** Show section labels (tags, difficulty). Default true. */
+  showLabels?: boolean
 }
 
 /**
- * Shared metadata fields for Create/Edit article: tags and difficulty.
+ * Compact metadata fields for Create/Edit article: tags (Badge-style) and difficulty (compact pills).
+ * No section titles; short labels only.
  */
 export function ArticleEditorMetaFields({
   tags,
@@ -30,91 +32,70 @@ export function ArticleEditorMetaFields({
   onRemoveTag,
   difficulty,
   onDifficultyChange,
+  showLabels = true,
 }: ArticleEditorMetaFieldsProps) {
   const { t } = useTranslation()
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-      <Card>
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="text-base sm:text-lg flex items-center gap-1.5 sm:gap-2">
-            <Tag className="h-4 w-4 sm:h-5 sm:w-5" />
-            {t('createArticle.tags')}
-          </CardTitle>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {t('createArticle.tagsDescription', { max: MAX_TAGS })}
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6 pt-0">
-          <div className="space-y-1.5 sm:space-y-2">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
-                <Input
-                  placeholder={t('createArticle.tagsPlaceholder')}
-                  value={tagInput}
-                  onChange={(e) => onTagInputChange(e.target.value.slice(0, TAG_MAX_LENGTH))}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      onAddTag()
-                    }
-                  }}
-                  maxLength={TAG_MAX_LENGTH}
-                  className="h-9 sm:h-10 text-sm pr-12 sm:pr-16"
-                />
-                <div className="absolute top-1/2 right-2 -translate-y-1/2 text-[10px] sm:text-xs text-muted-foreground pointer-events-none">
-                  {tagInput.length}/{TAG_MAX_LENGTH}
-                </div>
-              </div>
-              <Button onClick={onAddTag} disabled={tags.length >= MAX_TAGS} className="h-9 sm:h-10 text-xs sm:text-sm">
-                {t('createArticle.addTag')}
-              </Button>
-            </div>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">
-              {t('createArticle.tagsCounter', { count: tags.length, max: MAX_TAGS }) || `${tags.length}/${MAX_TAGS} tags`}
-            </p>
-          </div>
-
-          {tags.length > 0 && (
-            <div className="flex flex-wrap items-start gap-1.5 sm:gap-2">
-              {tags.map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-[10px] sm:text-xs break-words overflow-wrap-anywhere"
-                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                  onClick={() => onRemoveTag(tag)}
-                >
-                  {tag} ×
-                </Badge>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="text-base sm:text-lg">{t('createArticle.difficultyLevel')}</CardTitle>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {t('createArticle.difficultyLevelDescription')}
-          </p>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6 pt-0">
-          <PillsGroup
-            layoutId="article-difficulty-pill"
-            value={difficulty}
-            onChange={onDifficultyChange}
-            compact
-            inline
-            options={(['beginner', 'intermediate', 'advanced'] as const).map((level) => ({
-              value: level,
-              label: t(`createArticle.difficultyOptions.${level}`),
-            }))}
-            unselectedVariant="card"
+      {/* Tags — compact, Badge-style like homepage */}
+      <div className="space-y-2">
+        {showLabels && <Label className="text-sm font-semibold">{t('createArticle.tagsLabel')}</Label>}
+        <div className="relative">
+          <Input
+            placeholder={t('createArticle.tagsPlaceholderShort')}
+            value={tagInput}
+            onChange={(e) => onTagInputChange(e.target.value.slice(0, TAG_MAX_LENGTH))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                onAddTag()
+              }
+            }}
+            maxLength={TAG_MAX_LENGTH}
+            className="rounded-lg border bg-background px-4 py-3 text-sm pr-14"
           />
-        </CardContent>
-      </Card>
+          <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground tabular-nums pointer-events-none">
+            {tagInput.length}/{TAG_MAX_LENGTH}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {tags.map((tag) => (
+            <Badge
+              key={tag}
+              variant="secondary"
+              className={cn(
+                "cursor-pointer border border-transparent bg-primary/10 text-primary hover:bg-primary/15",
+                "rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors",
+                "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2"
+              )}
+              onClick={() => onRemoveTag(tag)}
+            >
+              #{tag}
+            </Badge>
+          ))}
+        </div>
+        <p className="text-[10px] sm:text-xs text-muted-foreground tabular-nums">
+          {tags.length}/{MAX_TAGS}
+        </p>
+      </div>
+
+      {/* Difficulty — compact pills */}
+      <div className="space-y-2">
+        {showLabels && <Label className="text-sm font-semibold">{t('createArticle.difficultyLabel')}</Label>}
+        <PillsGroup
+          layoutId="article-difficulty-pill"
+          value={difficulty}
+          onChange={onDifficultyChange}
+          compact
+          inline
+          options={(['beginner', 'intermediate', 'advanced'] as const).map((level) => ({
+            value: level,
+            label: t(`createArticle.difficultyOptions.${level}`),
+          }))}
+          unselectedVariant="card"
+        />
+      </div>
     </div>
   )
 }

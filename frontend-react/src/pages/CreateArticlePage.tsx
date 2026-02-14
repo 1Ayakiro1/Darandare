@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 // sanitizeHtml no longer needed with BlockNote
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, Settings, RotateCcw, X } from 'lucide-react'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -31,15 +31,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogClose,
 } from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
@@ -49,21 +41,13 @@ import { useTranslation } from '@/hooks/useTranslation'
 import {
   EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
-  CONTENT_MAX_LENGTH,
   TAG_MAX_LENGTH,
   MAX_TAGS,
   DRAFT_SAVE_COOLDOWN,
   UPLOAD_PREVIEW_ENABLED,
-  MAX_IMAGE_SIZE,
-  NAV_STYLE_CONFIGS,
-  defaultNavSettings,
-  getCreateArticleNavSettingsKey,
-  type NavDisplayStyle,
-  type NavSettings,
 } from '@/pages/create-edit/constants'
 import { createCroppedImageBlob } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
-import { ArticleEditorStepNav } from '@/components/article-editor/ArticleEditorStepNav'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
 export default function CreateArticlePage() {
@@ -111,72 +95,13 @@ export default function CreateArticlePage() {
   const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
   const [currentStep, setCurrentStep] = useState(0)
-  const [createArticleSettingsOpen, setCreateArticleSettingsOpen] = useState(false)
-
-  const [navDisplayStyle, setNavDisplayStyle] = useState<NavDisplayStyle>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('createArticleNavDisplayStyle') as NavDisplayStyle) || 'progress'
-    }
-    return 'progress'
-  })
-
-  const [navSettings, setNavSettings] = useState<Record<NavDisplayStyle, NavSettings>>(() => {
-    if (typeof window !== 'undefined') {
-      const settings: Record<string, NavSettings> = {}
-      Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
-        const stored = localStorage.getItem(getCreateArticleNavSettingsKey(style as NavDisplayStyle))
-        settings[style] = stored ? JSON.parse(stored) : { ...defaultNavSettings }
-      })
-      return settings as Record<NavDisplayStyle, NavSettings>
-    }
-    return Object.fromEntries(
-      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultNavSettings }])
-    ) as Record<NavDisplayStyle, NavSettings>
-  })
-
-  const currentSettings = navSettings[navDisplayStyle]
-
-  const updateSetting = <K extends keyof NavSettings>(key: K, value: NavSettings[K]) => {
-    setNavSettings(prev => {
-      const updated = {
-        ...prev,
-        [navDisplayStyle]: {
-          ...prev[navDisplayStyle],
-          [key]: value,
-        },
-      }
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(getCreateArticleNavSettingsKey(navDisplayStyle), JSON.stringify(updated[navDisplayStyle]))
-      }
-      return updated
-    })
-  }
-
-  const resetToDefaults = () => {
-    setNavDisplayStyle('progress')
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('createArticleNavDisplayStyle', 'progress')
-    }
-    const resetSettings: Record<NavDisplayStyle, NavSettings> = Object.fromEntries(
-      Object.keys(NAV_STYLE_CONFIGS).map(style => [style, { ...defaultNavSettings }])
-    ) as Record<NavDisplayStyle, NavSettings>
-    setNavSettings(resetSettings)
-    if (typeof window !== 'undefined') {
-      Object.keys(NAV_STYLE_CONFIGS).forEach((style) => {
-        localStorage.removeItem(getCreateArticleNavSettingsKey(style as NavDisplayStyle))
-      })
-    }
-  }
 
   const [isTitleFocused, setIsTitleFocused] = useState(false)
   const [isExcerptFocused, setIsExcerptFocused] = useState(false)
-  const [isContentExpanded, setIsContentExpanded] = useState(false)
-  const [shouldShowExpandButton, setShouldShowExpandButton] = useState(false)
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [isExternalImageDialogOpen, setIsExternalImageDialogOpen] = useState(false)
   const [externalImageUrl, setExternalImageUrl] = useState('')
   const excerptTextareaRef = useRef<HTMLTextAreaElement | null>(null)
-  const contentPreviewRef = useRef<HTMLDivElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   // editorRef removed — BlockNote manages its own state via blocks
   const originalImageUrlRef = useRef<string | null>(null)
@@ -190,6 +115,7 @@ export default function CreateArticlePage() {
     [existingPreviewImageId, selectedImageUrl, originalImageUrl]
   )
 
+  const isMobile = useMediaQuery('(max-width: 767px)')
   const [searchParams, setSearchParams] = useSearchParams()
   const draftParam = searchParams.get('draft')
   // Теперь draft ID - это UUID (строка), а не число
@@ -856,139 +782,9 @@ export default function CreateArticlePage() {
     }
   }, [editArticleIdRef, user, isLoadingArticle, articleToEdit, navigate, toast, t])
 
-  // Check if content is long enough to need collapsing
+  // Reset agreement when leaving details step (step 1)
   useEffect(() => {
-    const hasBlockContent = blocks.length > 0
-    if (currentStep === 4 && contentPreviewRef.current && hasBlockContent) {
-      // Use requestAnimationFrame to ensure content is rendered
-      requestAnimationFrame(() => {
-        if (contentPreviewRef.current) {
-          const height = contentPreviewRef.current.scrollHeight
-          setShouldShowExpandButton(height > 600)
-          if (height <= 600) {
-            setIsContentExpanded(true)
-          } else {
-            setIsContentExpanded(false)
-          }
-        }
-      })
-    } else if (currentStep !== 4) {
-      // Reset when leaving review step
-      setIsContentExpanded(false)
-    }
-  }, [blocks, currentStep])
-
-  // Вставляем иконки и метки в callout блоки на этапе review
-  useEffect(() => {
-    if (currentStep === 4 && contentPreviewRef.current) {
-      // Используем setTimeout, чтобы убедиться, что HTML уже отрендерен
-      const timeoutId = setTimeout(() => {
-        const calloutBlocks = contentPreviewRef.current?.querySelectorAll('aside[data-type="callout"]')
-        calloutBlocks?.forEach((callout) => {
-          const aside = callout as HTMLElement
-          const iconSvg = aside.getAttribute('data-icon-svg')
-          const label = aside.getAttribute('data-label')
-          
-          // Вставляем иконку
-          if (iconSvg) {
-            const iconContainer = aside.querySelector('.callout-icon-container')
-            const iconSpan = iconContainer?.querySelector('.callout-icon')
-            if (iconSpan && !iconSpan.innerHTML.trim()) {
-              iconSpan.innerHTML = iconSvg
-            }
-          }
-          
-          // Вставляем метку
-          if (label) {
-            const labelSpan = aside.querySelector('.callout-label')
-            if (labelSpan && !labelSpan.textContent?.trim()) {
-              labelSpan.textContent = label
-            }
-          }
-        })
-      }, 100)
-      
-      return () => clearTimeout(timeoutId)
-    }
-  }, [blocks, currentStep])
-
-  // Вставляем иконки в кнопки копирования code blocks на этапе review
-  useEffect(() => {
-    if (currentStep === 4 && contentPreviewRef.current) {
-      // Используем setTimeout, чтобы убедиться, что HTML уже отрендерен
-      const timeoutId = setTimeout(() => {
-        const codeBlocks = contentPreviewRef.current?.querySelectorAll('.code-block-wrapper')
-        codeBlocks?.forEach((codeBlock) => {
-          const wrapper = codeBlock as HTMLElement
-          const copyIconSvg = wrapper.getAttribute('data-copy-icon-svg')
-          const checkIconSvg = wrapper.getAttribute('data-check-icon-svg')
-          const copyBtn = wrapper.querySelector('.code-block-copy-btn')
-          
-          // Вставляем иконки в кнопку копирования
-          if (copyBtn && !copyBtn.innerHTML.trim()) {
-            if (copyIconSvg && checkIconSvg) {
-              copyBtn.innerHTML = copyIconSvg + checkIconSvg
-            }
-          }
-          
-          // Добавляем обработчик копирования
-          if (copyBtn && !(copyBtn as any)._copyHandlerAdded) {
-            const handler = async (e: Event) => {
-              e.preventDefault()
-              e.stopPropagation()
-              
-              const codeElement = wrapper.querySelector('code')
-              if (!codeElement) return
-              
-              const codeContent = codeElement.textContent || codeElement.innerText || ''
-              
-              try {
-                await navigator.clipboard.writeText(codeContent)
-                
-                // Показываем иконку "галочка"
-                const copyIcon = copyBtn.querySelector('.copy-icon')
-                const checkIcon = copyBtn.querySelector('.check-icon')
-                
-                if (copyIcon && checkIcon) {
-                  copyIcon.classList.add('hidden')
-                  checkIcon.classList.remove('hidden')
-                  
-                  setTimeout(() => {
-                    copyIcon.classList.remove('hidden')
-                    checkIcon.classList.add('hidden')
-                  }, 2000)
-                }
-              } catch (err) {
-                console.error('Failed to copy code:', err)
-              }
-            }
-            
-            copyBtn.addEventListener('click', handler)
-            ;(copyBtn as any)._copyHandlerAdded = true
-            ;(copyBtn as any)._copyHandler = handler
-          }
-        })
-      }, 100)
-      
-      return () => {
-        clearTimeout(timeoutId)
-        // Очищаем обработчики при размонтировании
-        const codeBlocks = contentPreviewRef.current?.querySelectorAll('.code-block-wrapper')
-        codeBlocks?.forEach((codeBlock) => {
-          const copyBtn = codeBlock.querySelector('.code-block-copy-btn')
-          if (copyBtn && (copyBtn as any)._copyHandler) {
-            copyBtn.removeEventListener('click', (copyBtn as any)._copyHandler)
-            delete (copyBtn as any)._copyHandler
-            delete (copyBtn as any)._copyHandlerAdded
-          }
-        })
-      }
-    }
-  }, [blocks, currentStep])
-
-  // Reset agreement when leaving guidelines step
-  useEffect(() => {
-    if (currentStep !== 5) {
+    if (currentStep !== 1) {
       setAgreedToTerms(false)
     }
   }, [currentStep])
@@ -1645,9 +1441,9 @@ export default function CreateArticlePage() {
     setCrop({ x: 0, y: 0 })
     setZoom(1)
     setCroppedAreaPixels(null)
-    setIsCropDialogOpen(true)
     userHasEditedRef.current = true
     event.target.value = ''
+    requestAnimationFrame(() => setIsCropDialogOpen(true))
   }
 
   const onCropComplete = useCallback((_croppedArea: Area, croppedPixels: Area) => {
@@ -1805,13 +1601,17 @@ export default function CreateArticlePage() {
             : 'intermediate'
         setDifficulty(nextDifficulty)
         setExistingPreviewImageId(draft.previewImage || null)
-        setOriginalImageUrl(null)
-        setSelectedImageUrl(null)
         setCroppedImageBlob(null)
         setCroppedAreaPixels(null)
         if (draft.previewImage) {
+          setOriginalImageUrl(draft.previewImage)
+          setSelectedImageUrl(draft.previewImage)
           setCroppedImageUrl(draft.previewImage)
           croppedImageUrlRef.current = draft.previewImage
+        } else {
+          setOriginalImageUrl(null)
+          setSelectedImageUrl(null)
+          setCroppedImageUrl(null)
         }
         
         logger.debug('[CreateArticlePage] Draft fields populated successfully')
@@ -2389,201 +2189,66 @@ export default function CreateArticlePage() {
 
 
   const steps = [
-    {
-      id: 0,
-      label: t('createArticle.steps.basicInfo'),
-      icon: Type,
-      description: t('createArticle.steps.basicInfoDescription'),
-    },
-    {
-      id: 1,
-      label: t('createArticle.steps.content'),
-      icon: FileText,
-      description: t('createArticle.steps.contentDescription'),
-    },
-    {
-      id: 2,
-      label: t('createArticle.steps.metadata'),
-      icon: Tag,
-      description: t('createArticle.steps.metadataDescription'),
-    },
-    {
-      id: 3,
-      label: t('createArticle.steps.preview'),
-      icon: ImageIcon,
-      description: t('createArticle.steps.previewDescription'),
-    },
-    {
-      id: 4,
-      label: t('createArticle.steps.review'),
-      icon: Eye,
-      description: t('createArticle.steps.reviewDescription'),
-    },
-    {
-      id: 5,
-      label: t('createArticle.steps.guidelines'),
-      icon: AlertCircle,
-      description: t('createArticle.steps.guidelinesDescription'),
-    },
+    { id: 0, label: t('createArticle.steps.content'), icon: FileText, description: t('createArticle.steps.contentDescription') },
+    { id: 1, label: t('createArticle.steps.details'), icon: ImageIcon, description: t('createArticle.steps.detailsDescription') },
   ]
 
-  // When variant changes, ensure navWidth is allowed for it
-  useEffect(() => {
-    localStorage.setItem('createArticleNavDisplayStyle', navDisplayStyle)
-    // Автоматически корректируем navWidth если текущая ширина недоступна для нового варианта
-    const allowedWidths = NAV_STYLE_CONFIGS[navDisplayStyle].allowedWidths
-    if (!allowedWidths.includes(currentSettings.navWidth)) {
-      updateSetting('navWidth', allowedWidths[0])
-    }
-  }, [navDisplayStyle])
-
   const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1)
-    } else {
-      // Циклическое переключение: с последнего шага переходим на первый
-      setCurrentStep(0)
-    }
+    if (currentStep < steps.length - 1) setCurrentStep((s) => s + 1)
   }
 
   const handlePrevious = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1)
-    } else {
-      // Циклическое переключение: с первого шага переходим на последний
-      setCurrentStep(steps.length - 1)
-    }
+    if (currentStep > 0) setCurrentStep((s) => s - 1)
   }
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Header — identical to SettingsPage */}
+      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
         <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => safeNavigate(-1)}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm shrink-0"
+              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+              aria-label={t('common.back')}
             >
-              <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
-            <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-            <h1 className="text-base sm:text-lg font-semibold truncate">
-              {isEditing
-                ? t('createArticle.editingTitle') || t('article.edit') || 'Editing article'
-                : t('createArticle.title')}
+            <Separator orientation="vertical" className="hidden h-5 sm:block" />
+            <h1 className="truncate text-base font-semibold text-foreground">
+              {isEditing ? t('createArticle.editingTitle') : t('createArticle.pageTitle')}
             </h1>
           </div>
-
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCreateArticleSettingsOpen(true)}
-              className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
-            >
-              <Settings className="h-4 w-4" />
-            </Button>
+            {isMobile && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleSaveDraft}
+                disabled={isSavingDraft || isPublishing || isLoadingDraft}
+                className="h-9 w-9 shrink-0"
+                aria-label={t('createArticle.saveDraft')}
+              >
+                <Save className="h-4 w-4" />
+              </Button>
+            )}
             <AccountSheet />
           </div>
         </div>
       </header>
       <div className="h-14 sm:h-16" />
 
-      <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
-        {/* Навигация по шагам — с настройками */}
-        <ArticleEditorStepNav
-          steps={steps}
-          currentStep={currentStep}
-          onStepChange={setCurrentStep}
-          navDisplayStyle={navDisplayStyle}
-          currentSettings={currentSettings}
-          onPrev={handlePrevious}
-          onNext={handleNext}
-        />
-
-        {/* Content Area - Full Width with Steps */}
+      <div className={cn(
+        "container py-4 sm:py-6 px-4 sm:px-6",
+        isMobile ? "pb-[calc(5.5rem+3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
+      )}>
         <div className="w-full">
-          <div
-            className="transition-all duration-300 ease-in-out"
-            style={{
-              opacity: 1,
-              transform: 'translateX(0)',
-            }}
-          >
-            {/* Step 0: Basic Info (Title and Excerpt) */}
+          <div className="transition-all duration-300 ease-in-out">
+            {/* Step 0: Editor (content only) */}
             {currentStep === 0 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-          <div className="space-y-1.5 sm:space-y-2">
-                  <Label className="text-xs sm:text-sm font-medium text-muted-foreground flex items-center gap-1">
-                    {t('createArticle.articleTitle')}
-                    {!title.trim() && <span className="text-destructive">*</span>}
-                  </Label>
-            <div className="relative">
-            <Input
-                      placeholder={isTitleFocused || title.trim() ? '' : t('createArticle.titlePlaceholder')}
-              value={title}
-                onChange={(e) => {
-                  const newValue = e.target.value.slice(0, TITLE_MAX_LENGTH)
-                  setTitle(newValue)
-                  userHasEditedRef.current = true
-                }}
-                onFocus={() => setIsTitleFocused(true)}
-                onBlur={() => setIsTitleFocused(false)}
-                      className="text-xl sm:text-2xl lg:text-3xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:outline-none focus-visible:outline-none placeholder:text-muted-foreground/50 bg-transparent shadow-none break-words pr-16 sm:pr-20"
-                      style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
-                      maxLength={TITLE_MAX_LENGTH}
-              />
-              <div className="absolute bottom-2 right-0 text-[10px] sm:text-xs text-muted-foreground">
-                {title.length}/{TITLE_MAX_LENGTH}
-              </div>
-            </div>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                    {t('createArticle.titleHint')}
-                  </p>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-1.5 sm:space-y-2">
-                  <Label htmlFor="excerpt" className="text-xs sm:text-sm font-medium flex items-center gap-1">
-                    {t('createArticle.excerpt')}
-                    {!excerpt.trim() && <span className="text-destructive">*</span>}
-                  </Label>
-            <div className="relative">
-              <Textarea
-              id="excerpt"
-                ref={excerptTextareaRef}
-                placeholder={isExcerptFocused || excerpt.trim() ? '' : t('createArticle.excerptPlaceholder')}
-              value={excerpt}
-                onChange={(e) => {
-                  const newValue = e.target.value.slice(0, EXCERPT_MAX_LENGTH)
-                  setExcerpt(newValue)
-                  adjustTextareaHeight()
-                  userHasEditedRef.current = true
-                }}
-                onFocus={() => setIsExcerptFocused(true)}
-                onBlur={() => setIsExcerptFocused(false)}
-                className="text-sm sm:text-base min-h-[80px] sm:min-h-[100px] resize-none break-words pr-12 sm:pr-16"
-                rows={3}
-                maxLength={EXCERPT_MAX_LENGTH}
-              />
-              <div className="absolute bottom-2 right-2 text-[10px] sm:text-xs text-muted-foreground">
-                {excerpt.length}/{EXCERPT_MAX_LENGTH}
-          </div>
-            </div>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                    {t('createArticle.excerptHint')}
-                  </p>
-          </div>
-              </div>
-            )}
-
-            {/* Step 1: Content */}
-            {currentStep === 1 && (
               <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
                 <BlockNoteArticleEditor
                   initialContent={blocks.length > 0 ? blocks : getWelcomeBlocks(t)}
@@ -2597,439 +2262,188 @@ export default function CreateArticlePage() {
           </div>
             )}
 
-            {/* Step 2: Metadata */}
-            {currentStep === 2 && (
-              <ArticleEditorMetaFields
-                tags={tags}
-                tagInput={tagInput}
-                onTagInputChange={setTagInput}
-                onAddTag={handleAddTag}
-                onRemoveTag={handleRemoveTag}
-                difficulty={difficulty}
-                onDifficultyChange={setDifficulty}
-              />
-            )}
-
-            {/* Step 3: Preview Image */}
-            {currentStep === 3 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-          <Card>
-            <CardHeader className="p-4 sm:p-6">
-                    <CardTitle className="text-base sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                      <ImageIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                      {t('createArticle.previewImageTitle')}
-                    </CardTitle>
-                    <p className="text-xs sm:text-sm text-muted-foreground">
-                      {t('createArticle.previewImageDescription')}
-                    </p>
-            </CardHeader>
-            <CardContent className="space-y-4 sm:space-y-5 p-4 sm:p-6 pt-0">
-              {croppedImageUrl ? (
-                <>
-                  <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/20">
-                    <img
-                      loading="lazy"
-                      src={croppedImageUrl}
-                      alt="Article preview"
-                      className="aspect-video w-full object-cover"
-                    />
-                    <div className="pointer-events-none absolute bottom-2 sm:bottom-4 left-2 sm:left-4 hidden items-center gap-1.5 sm:gap-2 rounded-full border border-border/50 bg-background/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-muted-foreground shadow-sm backdrop-blur sm:flex">
-                      <Badge variant="secondary" className="rounded-sm px-1.5 sm:px-2 py-0.5 uppercase tracking-wide text-[9px] sm:text-[10px]">
-                        16:9
-                      </Badge>
-                      {t('createArticle.perfectForSocial')}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <Button
-                      variant="outline"
-                      className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                      onClick={handleAdjustCrop}
-                      disabled={!originalImageUrl || !UPLOAD_PREVIEW_ENABLED}
-                    >
-                      <Crop className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      {t('createArticle.adjustCrop')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={!UPLOAD_PREVIEW_ENABLED}
-                    >
-                      <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      {t('createArticle.replaceImage')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                      onClick={() => setIsExternalImageDialogOpen(true)}
-                    >
-                      <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      {t('createArticle.useExternalImage') || 'Use external URL'}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm text-destructive hover:text-destructive"
-                      onClick={resetPreviewImage}
-                    >
-                      <XCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      {t('createArticle.removeImage')}
-                    </Button>
-                  </div>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                    {t('createArticle.imageUploadHint')}
-                  </p>
-                </>
-              ) : (
-                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-surface-subtle px-4 sm:px-6 py-12 sm:py-16 text-center">
-                        <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-muted/40">
-                          <ImagePlus className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
-                  </div>
-                        <h4 className="mt-4 sm:mt-6 text-base sm:text-lg font-semibold">{t('createArticle.addHeroImage')}</h4>
-                        <p className="mt-2 max-w-md text-xs sm:text-sm text-muted-foreground">
-                          {t('createArticle.addHeroImageDescription')}
-                  </p>
-                  <Button
-                    className="mt-4 sm:mt-6 gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={!UPLOAD_PREVIEW_ENABLED}
-                  >
-                    <ImagePlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    {t('createArticle.uploadImage')}
-                  </Button>
-                  <Button
-                    className="mt-2 gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm"
-                    variant="ghost"
-                    onClick={() => setIsExternalImageDialogOpen(true)}
-                  >
-                    <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    {t('createArticle.useExternalImage') || 'Use external URL'}
-                  </Button>
-                </div>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageSelection}
-                disabled={!UPLOAD_PREVIEW_ENABLED}
-              />
-              <Dialog open={isExternalImageDialogOpen} onOpenChange={setIsExternalImageDialogOpen}>
-                <DialogContent className="max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle>{t('createArticle.externalImageTitle') || 'Use external image URL'}</DialogTitle>
-                    <DialogDescription>
-                      {t('createArticle.externalImageDescription') ||
-                        'Paste a direct image link (https) from a trusted host. The image will be displayed without uploading to our storage.'}
-                      {!UPLOAD_PREVIEW_ENABLED && (
-                        <div className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                          {t('createArticle.uploadDisabledNotice') || 'Direct uploads are temporarily disabled. Use an external image URL.'}
-                        </div>
-                      )}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-3 sm:space-y-4">
-                    <div className="space-y-1">
-                      <Label htmlFor="external-image-url">{t('createArticle.externalImageLabel') || 'Image URL'}</Label>
+            {/* Step 1: Details — two columns on lg, single column on mobile (medium.com style) */}
+            {currentStep === 1 && (
+              <div className="space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
+                {/* Column 1: Title, Excerpt, Tags (left column) */}
+                <div className="space-y-6 sm:space-y-8 order-1">
+                  <div className="space-y-1.5">
+                    <Label className="text-sm font-semibold">{t('createArticle.articleTitle')}{!title.trim() && <span className="text-destructive">*</span>}</Label>
+                    <div className="relative">
                       <Input
-                        id="external-image-url"
-                        placeholder="https://example.com/image.jpg"
-                        value={externalImageUrl}
-                        onChange={(e) => setExternalImageUrl(e.target.value)}
+                        placeholder={t('createArticle.titlePlaceholder')}
+                        value={title}
+                        onChange={(e) => { setTitle(e.target.value.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
+                        onFocus={() => setIsTitleFocused(true)}
+                        onBlur={() => setIsTitleFocused(false)}
+                        className={cn(
+                          "rounded-lg border bg-background px-4 py-3 text-base sm:text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
+                          isTitleFocused ? "pr-14" : ""
+                        )}
+                        maxLength={TITLE_MAX_LENGTH}
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground">
-                        {t('createArticle.externalImagePresets') || 'Popular hosts:'}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          'https://i.imgur.com/example.jpg',
-                          'https://res.cloudinary.com/<cloud>/image/upload/v123/sample.jpg',
-                          'https://images.unsplash.com/photo-123?w=1200',
-                          'https://your-supabase-project.supabase.co/storage/v1/object/public/bucket/path.jpg',
-                        ].map((url) => (
-                          <Button
-                            key={url}
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="text-[11px] sm:text-xs"
-                            onClick={() => setExternalImageUrl(url)}
-                          >
-                            {url.replace(/^https?:\/\//, '')}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <DialogFooter className="flex justify-end gap-2">
-                    <Button variant="ghost" onClick={() => setIsExternalImageDialogOpen(false)}>
-                      {t('common.cancel') || 'Cancel'}
-                    </Button>
-                    <Button onClick={applyExternalImageUrl}>{t('common.apply') || 'Apply'}</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </CardContent>
-          </Card>
-        </div>
-            )}
-
-            {/* Step 4: Review */}
-            {currentStep === 4 && (
-              <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                {/* Preview Image */}
-                {croppedImageUrl && (
-                  <div className="mb-6 sm:mb-8 overflow-hidden rounded-xl sm:rounded-2xl border border-border/50">
-                    <img
-                      loading="lazy"
-                      src={croppedImageUrl}
-                      alt={title.trim() || 'Article preview'}
-                      className="w-full h-auto object-contain"
-                    />
-                  </div>
-                )}
-
-                {/* Article Header */}
-                <div className="space-y-4 sm:space-y-6">
-                  {/* Title */}
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                    {title.trim() || <span className="text-muted-foreground italic">{t('createArticle.untitled')}</span>}
-                  </h1>
-
-                  {/* Meta Info */}
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="font-medium">{user?.nickname || user?.email || 'You'}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span>{estimateReadTime(blocks)} min read</span>
+                      {isTitleFocused && (
+                        <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{title.length}/{TITLE_MAX_LENGTH}</span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Tags and Difficulty */}
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-2">
-                    {tags.length > 0 ? (
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        {tags.map((tag) => (
-                          <Badge key={tag} variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.noTags')}</span>
-                    )}
-                    <Badge variant="outline" className="capitalize text-[10px] sm:text-xs">
-                      {t(`createArticle.difficultyOptions.${difficulty}`)}
-                    </Badge>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="excerpt" className="text-sm font-semibold">{t('createArticle.excerpt')}{!excerpt.trim() && <span className="text-destructive">*</span>}</Label>
+                    <div className="relative">
+                      <Textarea
+                        id="excerpt"
+                        ref={excerptTextareaRef}
+                        placeholder={t('createArticle.excerptPlaceholder')}
+                        value={excerpt}
+                        onChange={(e) => { setExcerpt(e.target.value.slice(0, EXCERPT_MAX_LENGTH)); adjustTextareaHeight(); userHasEditedRef.current = true }}
+                        onFocus={() => setIsExcerptFocused(true)}
+                        onBlur={() => setIsExcerptFocused(false)}
+                        className={cn(
+                          "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
+                          isExcerptFocused ? "pr-14 pb-8" : ""
+                        )}
+                        rows={3}
+                        maxLength={EXCERPT_MAX_LENGTH}
+                      />
+                      {isExcerptFocused && (
+                        <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{excerpt.length}/{EXCERPT_MAX_LENGTH}</span>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Tags + Difficulty — left column */}
+                  <ArticleEditorMetaFields
+                      tags={tags}
+                      tagInput={tagInput}
+                      onTagInputChange={setTagInput}
+                      onAddTag={handleAddTag}
+                      onRemoveTag={handleRemoveTag}
+                      difficulty={difficulty}
+                      onDifficultyChange={setDifficulty}
+                    showLabels
+                  />
                 </div>
 
-                <Separator className="my-6 sm:my-8" />
-
-                {/* Article Content - Collapsible */}
-                <div className="space-y-4">
-                    {blocks.length > 0 ? (
-                      <div className="relative">
-                        <div
-                          ref={contentPreviewRef}
-                          className={cn(
-                            'text-foreground leading-relaxed break-words transition-all duration-500 ease-in-out',
-                            !isContentExpanded && shouldShowExpandButton && 'max-h-[600px] overflow-hidden'
-                          )}
-                        >
-                          <BlockNoteArticleViewer blocks={blocks} />
+                {/* Column 2: Preview, Difficulty label, Rules (right column) */}
+                <div className="space-y-4 sm:space-y-6 order-2 lg:order-2">
+                  {/* Preview — compact, 16:9 */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">{t('createArticle.previewImageTitle')}</Label>
+                    {croppedImageUrl ? (
+                      <>
+                        <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-video w-full">
+                          <img src={croppedImageUrl} alt="" className="w-full h-full object-cover" />
                         </div>
-                        {!isContentExpanded && shouldShowExpandButton && (
-                          <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none" />
-                        )}
+                        <p className="text-[10px] sm:text-xs text-muted-foreground">16:9</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Button variant="outline" size="sm" onClick={handleAdjustCrop} disabled={!originalImageUrl || !UPLOAD_PREVIEW_ENABLED}>
+                            <Crop className="h-3 w-3 mr-1" />
+                            {t('createArticle.adjustCrop')}
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={!UPLOAD_PREVIEW_ENABLED}>
+                            <RefreshCw className="h-3 w-3 mr-1" />
+                            {t('createArticle.replaceImage')}
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => setIsExternalImageDialogOpen(true)}>
+                            <Link2 className="h-3 w-3 mr-1" />
+                            {t('createArticle.useExternalImage')}
+                          </Button>
+                          <Button variant="ghost" size="sm" className="text-destructive" onClick={resetPreviewImage}>
+                            <XCircle className="h-3 w-3 mr-1" />
+                            {t('createArticle.removeImage')}
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <div
+                        className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-video w-full"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
+                      >
+                        <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
+                        <p className="text-sm font-medium">{t('createArticle.addCoverImage')}</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">16:9</p>
                       </div>
-                    ) : (
-                      <p className="text-muted-foreground italic">{t('createArticle.noContentYet')}</p>
                     )}
-                  {shouldShowExpandButton && (
-                    <div className="flex justify-center -mt-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsContentExpanded(!isContentExpanded)}
-                        className="gap-1.5 sm:gap-2 relative z-10 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                      >
-                        {isContentExpanded ? (
-                          <>
-                            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 rotate-90" />
-                            {t('createArticle.showLess')}
-                          </>
-                        ) : (
-                          <>
-                            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 -rotate-90" />
-                            {t('createArticle.showMore')}
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-
-                <Separator className="my-8" />
-
-                {/* Metadata Section - Minimal Design */}
-                <div className="space-y-4 sm:space-y-6">
-                  {/* Excerpt Section */}
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                        {t('createArticle.excerptLabel')}
-                      </span>
-                      <span className="text-[10px] sm:text-xs text-muted-foreground font-mono">
-                        {excerpt.length} / {EXCERPT_MAX_LENGTH}
-                      </span>
-                    </div>
-                    {excerpt.trim() ? (
-                      <p className="text-xs sm:text-sm text-foreground leading-relaxed break-words pt-1" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                        {excerpt}
-                      </p>
-                    ) : (
-                      <p className="text-[10px] sm:text-xs text-muted-foreground italic pt-1">{t('createArticle.noExcerpt')}</p>
-                    )}
-                  </div>
-
-                  <Separator />
-
-                  {/* Statistics Grid */}
-                  <div className="grid grid-cols-3 gap-3 sm:gap-6">
-                    <div className="space-y-0.5 sm:space-y-1">
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.words')}</p>
-                      <p className="text-sm sm:text-base font-semibold text-foreground">
-                        {getPlainTextFromBlocks(blocks).split(/\s+/).filter(Boolean).length}
-                      </p>
-                    </div>
-                    <div className="space-y-0.5 sm:space-y-1">
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.titleLabel')}</p>
-                      <p className="text-sm sm:text-base font-semibold text-foreground">
-                        {title.length} <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">/ {TITLE_MAX_LENGTH}</span>
-                      </p>
-                    </div>
-                    <div className="space-y-0.5 sm:space-y-1">
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">{t('createArticle.contentLabel')}</p>
-                      <p className="text-sm sm:text-base font-semibold text-foreground">
-                        {getPlainTextFromBlocks(blocks).length.toLocaleString()} <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">/ {CONTENT_MAX_LENGTH.toLocaleString()}</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Step 5: Guidelines */}
-            {currentStep === 5 && (
-              <div className="space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <div className="space-y-1">
-                  <h2 className="text-2xl sm:text-3xl font-bold">{t('createArticle.publishingGuidelines')}</h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    {t('createArticle.reviewRulesBeforePublishing')}
-                  </p>
-                </div>
-
-                <Card className="border-border/60 bg-muted/20">
-                  <CardContent className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-6">
-                    <p className="text-sm text-foreground">{t('createArticle.readRulesBeforePublish')}</p>
-                    <Button variant="outline" size="sm" className="shrink-0 gap-1.5" asChild>
-                      <Link to="/rules">
-                        <Link2 className="h-3.5 w-3.5" />
-                        {t('createArticle.goToRules')}
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                <div className="space-y-1.5 sm:space-y-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
-                    <h3 className="text-base sm:text-lg font-semibold">{t('createArticle.important')}</h3>
-                  </div>
-                  <p className="text-xs sm:text-sm text-foreground pl-5 sm:pl-7 break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                    {t('createArticle.byPublishingYouConfirm')}
-                  </p>
-                </div>
-
-                <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-start gap-3 sm:gap-4">
-                    <Checkbox
-                      id="agree-terms"
-                      checked={agreedToTerms}
-                      onCheckedChange={(checked) => {
-                        setAgreedToTerms(checked === true)
-                      }}
-                      className="mt-1 h-4 w-4 sm:h-5 sm:w-5 shrink-0"
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageSelection}
+                      disabled={!UPLOAD_PREVIEW_ENABLED}
                     />
-                    <div className="space-y-1 flex-1 min-w-0 pt-0.5">
-                      <Label
-                        htmlFor="agree-terms"
-                        className="text-xs sm:text-sm font-medium leading-relaxed cursor-pointer break-words block"
-                        style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
-                      >
-                        {t('createArticle.agreeToGuidelines')}
-                      </Label>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed">
-                        {t('createArticle.mustAgree')}
-                      </p>
+                  </div>
+
+                  {/* Rules agreement */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">{t('createArticle.guidelinesTitle')}</Label>
+                    <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
+                      <div className="flex items-start gap-2">
+                        <Checkbox
+                          id="agree-terms"
+                          checked={agreedToTerms}
+                          onCheckedChange={(c) => setAgreedToTerms(c === true)}
+                          className="mt-0.5 shrink-0"
+                        />
+                        <Label htmlFor="agree-terms" className="text-xs sm:text-sm cursor-pointer leading-tight flex-1">
+                          {t('createArticle.agreeToGuidelines')}{' '}
+                          <Link to="/rules" className="text-primary underline underline-offset-2">{t('createArticle.goToRules')}</Link>
+                        </Label>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             )}
+
           </div>
 
-          {/* Navigation Buttons */}
-          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-2">
-            <Button
-              variant="outline"
-              onClick={handlePrevious}
-              className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
-            >
-              <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {t('createArticle.previous')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleSaveDraft}
-              className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
-              disabled={isSavingDraft || isPublishing || isLoadingDraft}
-            >
-              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
-            </Button>
-            {currentStep === steps.length - 1 ? (
+          {/* Navigation — mobile: fixed to bottom, Save draft in header; desktop: single row */}
+          <div className={cn(
+            "mt-6 sm:mt-8 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-end sm:gap-2",
+            isMobile && "fixed left-0 right-0 z-40 mt-0 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 py-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] sm:bottom-0 sm:relative sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+          )}>
+            <div className="flex gap-2 order-1">
               <Button
-                onClick={handlePublish}
-                disabled={isPublishing || isSavingDraft || isLoadingDraft}
-                className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
+                variant="outline"
+                onClick={handlePrevious}
+                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
               >
-                <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                {isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
+                <ChevronLeft className="h-4 w-4" />
+                {t('createArticle.previous')}
               </Button>
-            ) : currentStep === steps.length - 2 ? (
+              {currentStep === steps.length - 1 ? (
+                <Button
+                  onClick={handlePublish}
+                  disabled={isPublishing || isSavingDraft || isLoadingDraft}
+                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
+                >
+                  <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  {isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleNext}
+                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
+                >
+                  {t('createArticle.next')}
+                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </Button>
+              )}
+            </div>
+            {!isMobile && (
               <Button
-                onClick={handleNext}
-                className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
+                variant="outline"
+                onClick={handleSaveDraft}
+                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-2"
+                disabled={isSavingDraft || isPublishing || isLoadingDraft}
               >
-                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                {t('createArticle.complete')}
-              </Button>
-            ) : (
-              <Button
-                onClick={handleNext}
-                className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
-              >
-                {t('createArticle.next')}
-                <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
               </Button>
             )}
           </div>
@@ -3090,6 +2504,33 @@ export default function CreateArticlePage() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={isExternalImageDialogOpen} onOpenChange={setIsExternalImageDialogOpen}>
+        <DialogContent className="max-w-[min(400px,calc(100vw-2rem))] p-4 sm:p-6">
+          <DialogHeader>
+            <DialogTitle>{t('createArticle.externalImageTitle') || 'Image URL'}</DialogTitle>
+            <DialogDescription>
+              {t('createArticle.externalImageDescription') || 'Paste a direct image link (https).'}
+              {!UPLOAD_PREVIEW_ENABLED && (
+                <span className="mt-2 block text-amber-600 dark:text-amber-400 text-xs">{t('createArticle.uploadDisabledNotice')}</span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <Label htmlFor="external-image-url">{t('createArticle.externalImageLabel') || 'URL'}</Label>
+            <Input
+              id="external-image-url"
+              placeholder="https://…"
+              value={externalImageUrl}
+              onChange={(e) => setExternalImageUrl(e.target.value)}
+            />
+          </div>
+          <DialogFooter className="pt-4">
+            <Button variant="ghost" onClick={() => setIsExternalImageDialogOpen(false)}>{t('common.cancel')}</Button>
+            <Button onClick={applyExternalImageUrl}>{t('common.apply')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <CropPreviewDialog
         open={isCropDialogOpen}
         onOpenChange={setIsCropDialogOpen}
@@ -3104,188 +2545,6 @@ export default function CreateArticlePage() {
         onConfirm={handleConfirmCrop}
         onCancel={handleCancelCrop}
       />
-
-      {/* Create Article Settings Dialog */}
-      <Dialog open={createArticleSettingsOpen} onOpenChange={setCreateArticleSettingsOpen}>
-        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm p-0 gap-0 flex flex-col max-h-[min(90vh,32rem)]" hideCloseButton>
-          <DialogHeader className="p-4 sm:p-6 pb-2 shrink-0 flex flex-row items-center justify-between gap-2">
-            <DialogTitle className="text-base">{t('createArticle.displaySettings')}</DialogTitle>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={resetToDefaults}
-                className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                title={t('createArticle.resetToDefaults') || 'Сбросить настройки по умолчанию'}
-                aria-label={t('createArticle.resetToDefaults')}
-              >
-                <RotateCcw className="h-4 w-4" />
-              </Button>
-              <DialogClose asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 opacity-70 hover:opacity-100" aria-label={t('common.close')}>
-                  <X className="h-4 w-4" />
-                </Button>
-              </DialogClose>
-            </div>
-          </DialogHeader>
-          <div className="space-y-4 overflow-y-auto px-4 sm:px-6 pb-4 sm:pb-6 flex-1 min-h-0">
-            {/* Navigation style — выпадающий список */}
-            <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">{t('createArticle.navDisplayStyle')}</label>
-              <Select value={navDisplayStyle} onValueChange={(v) => setNavDisplayStyle(v as NavDisplayStyle)}>
-                <SelectTrigger className="h-9 w-full rounded-md border-border bg-background text-sm font-normal">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="start" className="max-h-[min(16rem,70vh)]">
-                  {(Object.keys(NAV_STYLE_CONFIGS) as NavDisplayStyle[]).map((style) => {
-                    const labelKey = style === 'progress' ? 'progressBar' : style === 'dots-simple' ? 'dotsSimple' : style
-                    const label = t(`createArticle.${labelKey}`)
-                    const isDefault = style === 'progress'
-                    return (
-                      <SelectItem key={style} value={style} className="text-sm py-2">
-                        {label}
-                        {isDefault && (
-                          <span className="ml-1.5 text-[10px] text-muted-foreground font-normal">· Default</span>
-                        )}
-                      </SelectItem>
-                    )
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Navigation Width - per variant: disable unavailable */}
-            <div className="space-y-2">
-              <span className="text-xs text-muted-foreground">{t('createArticle.navWidth')}</span>
-              <div className="flex rounded-lg border border-border p-0.5 bg-muted/30">
-                {(['full', 'limited'] as const).map((width) => {
-                  const allowed = NAV_STYLE_CONFIGS[navDisplayStyle].allowedWidths
-                  const isDisabled = !allowed.includes(width)
-                  return (
-                    <button
-                      key={width}
-                      type="button"
-                      onClick={() => !isDisabled && updateSetting('navWidth', width)}
-                      disabled={isDisabled}
-                      title={isDisabled ? t('createArticle.widthNotAvailableForVariant') : undefined}
-                      className={cn(
-                        "flex-1 py-1.5 px-2 rounded-md text-[11px] font-medium transition-all",
-                        isDisabled && "opacity-50 cursor-not-allowed",
-                        !isDisabled && currentSettings.navWidth === width && "bg-background shadow-sm text-foreground",
-                        !isDisabled && currentSettings.navWidth !== width && "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {width === 'full' ? t('createArticle.widthFull') : t('createArticle.widthLimited')}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Extra options - только поддерживаемые для текущего варианта */}
-            <div className="space-y-2 pt-2 border-t">
-              <span className="text-xs text-muted-foreground">{t('createArticle.extraOptions')}</span>
-              <div className="space-y-1.5">
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsStepLabel && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showStepLabel', !currentSettings.showStepLabel)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.showStepLabel')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showStepLabel ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showStepLabel ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsArrows && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showArrows', !currentSettings.showArrows)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.showArrows')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showArrows ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showArrows ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsCompactSpacing && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('compactSpacing', !currentSettings.compactSpacing)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.compactSpacing')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.compactSpacing ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.compactSpacing ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsAnimations && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('animateTransitions', !currentSettings.animateTransitions)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.animateTransitions')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.animateTransitions ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.animateTransitions ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsStepIcons && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showStepIcons', !currentSettings.showStepIcons)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.showStepIcons')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showStepIcons ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showStepIcons ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsProgress && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showProgress', !currentSettings.showProgress)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.showProgressPercent')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.showProgress ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.showProgress ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                {NAV_STYLE_CONFIGS[navDisplayStyle].supportsWrapping && (
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('allowWrapping', !currentSettings.allowWrapping)}
-                    className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                  >
-                    <span className="text-xs font-medium">{t('createArticle.allowWrapping')}</span>
-                    <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.allowWrapping ? "bg-primary" : "bg-muted")}>
-                      <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.allowWrapping ? "translate-x-3.5" : "translate-x-0")} />
-                    </div>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => updateSetting('stepClickable', !currentSettings.stepClickable)}
-                  className="w-full flex items-center justify-between py-2 px-3 rounded-lg border border-border hover:border-muted-foreground/30 transition-all text-left"
-                >
-                  <span className="text-xs font-medium">{t('createArticle.stepClickable')}</span>
-                  <div className={cn("w-8 h-4.5 rounded-full p-0.5 transition-colors", currentSettings.stepClickable ? "bg-primary" : "bg-muted")}>
-                    <div className={cn("h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform", currentSettings.stepClickable ? "translate-x-3.5" : "translate-x-0")} />
-                  </div>
-                </button>
-              </div>
-            </div>
-
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

@@ -98,10 +98,13 @@ export function useTranslation() {
 
   const t = useMemo(() => {
     return (key: string, params?: Record<string, string | number>): string => {
-      const translation = getNestedValue(currentTranslations, key)
+      let translation = getNestedValue(currentTranslations, key)
+      if (translation === key && key === 'common.back') {
+        translation = language === 'ru' ? 'Назад' : 'Back'
+      }
       return replacePlaceholders(translation, params)
     }
-  }, [currentTranslations])
+  }, [currentTranslations, language])
 
   return { t, language }
 }
