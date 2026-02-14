@@ -3399,6 +3399,8 @@
     "maxTagsReachedDescription": "Вы можете добавить до {max} тегов.",
     "tagTooLong": "Тег слишком длинный",
     "tagTooLongDescription": "Тег должен быть не более {max} символов.",
+    "contentTooLong": "Контент слишком длинный",
+    "contentTooLongDescription": "Текст статьи не должен превышать {max} символов.",
     "saveCooldown": "Подождите",
     "saveCooldownDescription": "Пожалуйста, подождите {seconds} секунд(ы) перед повторным сохранением.",
     "articlePublished": "Статья опубликована!",

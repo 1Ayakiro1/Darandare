@@ -40,14 +40,16 @@ import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
+  CONTENT_MAX_LENGTH,
   EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
   TAG_MAX_LENGTH,
   MAX_TAGS,
   DRAFT_SAVE_COOLDOWN,
   UPLOAD_PREVIEW_ENABLED,
+  MAX_IMAGE_SIZE,
 } from '@/pages/create-edit/constants'
-import { createCroppedImageBlob } from '@/pages/create-edit/utils'
+import { createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
@@ -60,15 +62,6 @@ export default function CreateArticlePage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   
-  const getPlainTextFromBlocks = (blocks: Block[]) => {
-    if (!blocks) return ''
-    return blocks.map(b => 
-      b.content && Array.isArray(b.content) 
-        ? b.content.map(c => c.text || '').join('') 
-        : ''
-    ).join('\n')
-  }
-
   const prevLocationRef = useRef(location.pathname)
 
   const [title, setTitle] = useState('')
@@ -95,6 +88,7 @@ export default function CreateArticlePage() {
   const [lastDraftSaveTime, setLastDraftSaveTime] = useState<number>(0)
   const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
+  const skipSaveDraftOnUnmountRef = useRef(false) // При удалении черновика через exit-диалог — не писать в localStorage при unmount
   const [currentStep, setCurrentStep] = useState(0)
 
   const [isTitleFocused, setIsTitleFocused] = useState(false)
@@ -109,8 +103,17 @@ export default function CreateArticlePage() {
   const selectedImageUrlRef = useRef<string | null>(null)
   const croppedImageUrlRef = useRef<string | null>(null)
   const loadedDraftIdRef = useRef<string | null>(null)
+  const pendingCropOpenRef = useRef(false)
 
   const effectiveImageUrl = selectedImageUrl ?? originalImageUrl
+
+  // Открыть окно обрезки после того как originalImageUrl обновится в state (после выбора файла)
+  useEffect(() => {
+    if (originalImageUrl && pendingCropOpenRef.current) {
+      pendingCropOpenRef.current = false
+      setIsCropDialogOpen(true)
+    }
+  }, [originalImageUrl])
   const resolvePreviewUrl = useCallback(
     () => existingPreviewImageId || selectedImageUrl || originalImageUrl || null,
     [existingPreviewImageId, selectedImageUrl, originalImageUrl]
@@ -389,6 +392,7 @@ export default function CreateArticlePage() {
   
   // Обработчик: Удалить и выйти
   const handleExitDelete = useCallback(() => {
+    skipSaveDraftOnUnmountRef.current = true // Не сохранять в localStorage при unmount
     // Очищаем localStorage - удаляем все ключи, начинающиеся с 'draft_'
     try {
       const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
@@ -1436,9 +1440,19 @@ export default function CreateArticlePage() {
       return
     }
 
-    resetPreviewImage()
+    // Не вызываем resetPreviewImage() — он ставит setIsCropDialogOpen(false) и в батче может «побеждать».
+    // Освобождаем старые blob-URL вручную, затем ставим новый URL и открываем диалог обрезки.
+    const revokeIfBlob = (url: string | null) => {
+      if (url && url.startsWith('blob:')) URL.revokeObjectURL(url)
+    }
+    revokeIfBlob(originalImageUrl)
+    revokeIfBlob(selectedImageUrl)
+    revokeIfBlob(croppedImageUrl)
 
     const url = URL.createObjectURL(file)
+    setCroppedImageUrl(null)
+    setCroppedImageBlob(null)
+    setExistingPreviewImageId(null)
     setOriginalImageUrl(url)
     setSelectedImageUrl(url)
     setCrop({ x: 0, y: 0 })
@@ -1446,6 +1460,7 @@ export default function CreateArticlePage() {
     setCroppedAreaPixels(null)
     userHasEditedRef.current = true
     event.target.value = ''
+    // Открываем диалог в следующем кадре, чтобы state (originalImageUrl/selectedImageUrl) успел закоммититься и диалог получил imageUrl
     requestAnimationFrame(() => setIsCropDialogOpen(true))
   }
 
@@ -1909,6 +1924,11 @@ export default function CreateArticlePage() {
       // Устанавливаем флаг размонтирования, чтобы предотвратить создание новых черновиков
       isUnmountingRef.current = true
 
+      // После удаления черновика через exit-диалог — не пишем в localStorage, чтобы DraftRecovery не показывал окно снова
+      if (skipSaveDraftOnUnmountRef.current) {
+        return
+      }
+
       // После успешной публикации — только очищаем localStorage, не пишем черновик
       if (publishedSuccessfullyRef.current) {
         try {
@@ -2115,6 +2135,16 @@ export default function CreateArticlePage() {
       return
     }
 
+    const bodyCharCount = getPlainTextFromBlocks(blocks).length
+    if (bodyCharCount > CONTENT_MAX_LENGTH) {
+      toast({
+        title: t('createArticle.contentTooLong') || 'Content too long',
+        description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
+        variant: 'destructive',
+      })
+      return
+    }
+
     setIsPublishing(true)
 
     try {
@@ -2197,6 +2227,17 @@ export default function CreateArticlePage() {
   ]
 
   const handleNext = () => {
+    if (currentStep === 0) {
+      const bodyCharCount = getPlainTextFromBlocks(blocks).length
+      if (bodyCharCount > CONTENT_MAX_LENGTH) {
+        toast({
+          title: t('createArticle.contentTooLong') || 'Content too long',
+          description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
+          variant: 'destructive',
+        })
+        return
+      }
+    }
     if (currentStep < steps.length - 1) setCurrentStep((s) => s + 1)
   }
 
@@ -2231,7 +2272,7 @@ export default function CreateArticlePage() {
                 variant="ghost"
                 size="icon"
                 onClick={handleSaveDraft}
-                disabled={isSavingDraft || isPublishing || isLoadingDraft}
+                disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                 className="h-9 w-9 shrink-0"
                 aria-label={t('createArticle.saveDraft')}
               >
@@ -2252,7 +2293,7 @@ export default function CreateArticlePage() {
           <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out">
             {/* Step 0: Editor with Notion-style title integrated inside */}
             {currentStep === 0 && (
-              <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300 space-y-2">
                 <BlockNoteArticleEditor
                   initialContent={blocks.length > 0 ? blocks : getWelcomeBlocks(t)}
                   onChange={(newBlocks) => {
@@ -2264,6 +2305,7 @@ export default function CreateArticlePage() {
                   title={title}
                   onTitleChange={(v) => { setTitle(v.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
                   titlePlaceholder={t('createArticle.titlePlaceholder')}
+                  titleMaxLength={TITLE_MAX_LENGTH}
                 />
               </div>
             )}
@@ -2408,6 +2450,21 @@ export default function CreateArticlePage() {
 
           </div>
 
+          {/* Счётчик символов контента — над панелью кнопок (только для шага 0) */}
+          {currentStep === 0 && (
+            <p
+              className={cn(
+                "text-xs tabular-nums text-right shrink-0 pt-1",
+                getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+              )}
+              aria-live="polite"
+            >
+              {getPlainTextFromBlocks(blocks).length.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
+            </p>
+          )}
+
           {/* Navigation — mobile: sticky at bottom (short content → fixed at bottom; long content → sticks when scrolled to); desktop: row */}
           <div className={cn(
             "shrink-0 mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
@@ -2418,7 +2475,7 @@ export default function CreateArticlePage() {
                 variant="outline"
                 onClick={handleSaveDraft}
                 className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-1 sm:order-none"
-                disabled={isSavingDraft || isPublishing || isLoadingDraft}
+                disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
               >
                 <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
@@ -2438,7 +2495,7 @@ export default function CreateArticlePage() {
               {currentStep === steps.length - 1 ? (
                 <Button
                   onClick={handlePublish}
-                  disabled={isPublishing || isSavingDraft || isLoadingDraft}
+                  disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                   className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
                 >
                   <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -2447,6 +2504,7 @@ export default function CreateArticlePage() {
               ) : (
                 <Button
                   onClick={handleNext}
+                  disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                   className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
                 >
                   {t('createArticle.next')}

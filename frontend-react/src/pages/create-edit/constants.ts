@@ -2,7 +2,6 @@
  * Shared constants and types for CreateArticlePage and EditArticlePage.
  */
 
-// TODO: Add the same character limit validation on the backend
 export const EXCERPT_MAX_LENGTH = 500
 export const TITLE_MAX_LENGTH = 200
 export const CONTENT_MAX_LENGTH = 20000

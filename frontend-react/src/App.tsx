@@ -66,7 +66,6 @@ import { useAuthStore } from '@/stores/authStore'
 // getCurrentUser import removed — visibility-change logic moved to useSessionGuard
 import { useThemeStore } from '@/stores/themeStore'
 import { useI18nStore } from '@/stores/i18nStore'
-import { DraftRecoveryProvider } from '@/components/DraftRecoveryProvider'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SkipLink } from '@/components/SkipLink'
@@ -275,7 +274,6 @@ function App() {
               </ErrorBoundary>
             </Suspense>
           </main>
-          <DraftRecoveryProvider />
           <GamificationActivityTracker />
           <ConditionalFooter />
           <Toaster />

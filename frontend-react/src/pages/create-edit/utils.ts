@@ -3,6 +3,41 @@
  */
 
 import type { Area } from 'react-easy-crop'
+import type { Block } from '@blocknote/core'
+
+/** Extracts plain text from BlockNote blocks (incl. nested children and link text). Used for char count/limit. */
+export function getPlainTextFromBlocks(blocks: Block[] | null | undefined): string {
+  if (!blocks || !Array.isArray(blocks)) return ''
+  let text = ''
+  for (const block of blocks) {
+    if (block.content) {
+      if (typeof block.content === 'string') {
+        text += block.content
+      } else if (Array.isArray(block.content)) {
+        text += extractTextFromInlineContent(block.content)
+      }
+    }
+    text += '\n'
+    if (block.children && block.children.length > 0) {
+      text += getPlainTextFromBlocks(block.children) + '\n'
+    }
+  }
+  return text
+}
+
+function extractTextFromInlineContent(content: unknown[]): string {
+  let out = ''
+  for (const item of content) {
+    if (!item || typeof item !== 'object') continue
+    const obj = item as Record<string, unknown>
+    if (obj.type === 'text' && typeof obj.text === 'string') {
+      out += obj.text
+    } else if (obj.type === 'link' && Array.isArray(obj.content)) {
+      out += extractTextFromInlineContent(obj.content)
+    }
+  }
+  return out
+}
 
 const HTML_DETECTION_REGEX = /<\/?[a-z][\s\S]*>/i
 

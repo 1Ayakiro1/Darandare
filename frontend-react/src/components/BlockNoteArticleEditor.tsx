@@ -1,8 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import "@blocknote/shadcn/style.css";
-import { Block, BlockNoteSchema, createCodeBlockSpec, PartialBlock } from "@blocknote/core";
+import { Block, BlockNoteSchema, createCodeBlockSpec, createHeadingBlockSpec, PartialBlock } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
 import { codeBlockOptions } from "@blocknote/code-block";
 import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton } from "@blocknote/react";
@@ -12,9 +12,11 @@ import { useThemeStore } from "@/stores/themeStore";
 import { logger } from "@/lib/logger";
 import { useTranslation } from "@/hooks/useTranslation";
 
+// В теле статьи запрещён Заголовок 1 уровня (H1 — только у заголовка страницы); доступны H2–H6
 const schemaWithCodeHighlight = BlockNoteSchema.create().extend({
   blockSpecs: {
     codeBlock: createCodeBlockSpec(codeBlockOptions),
+    heading: createHeadingBlockSpec({ levels: [2, 3, 4, 5, 6], defaultLevel: 2 }),
   },
 });
 
@@ -28,6 +30,8 @@ interface BlockNoteArticleEditorProps {
   title?: string;
   onTitleChange?: (value: string) => void;
   titlePlaceholder?: string;
+  /** Max length for title (enforced by parent); if set, shows counter next to title */
+  titleMaxLength?: number;
 }
 
 export function BlockNoteArticleEditor({
@@ -39,10 +43,12 @@ export function BlockNoteArticleEditor({
   title,
   onTitleChange,
   titlePlaceholder = "Untitled",
+  titleMaxLength,
 }: BlockNoteArticleEditorProps) {
   const isMobile = useMediaQuery("(max-width: 639px)");
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const { language } = useTranslation();
+  const [isTitleFocused, setIsTitleFocused] = useState(false);
 
   const dictionary = useMemo(
     () => (language === "ru" ? ru : en),
@@ -96,15 +102,28 @@ export function BlockNoteArticleEditor({
       style={{ fontFamily: 'var(--bn-font-family, "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
     >
       {onTitleChange != null && (
-        <input
-          type="text"
-          value={title ?? ""}
-          onChange={(e) => onTitleChange(e.target.value)}
-          placeholder={titlePlaceholder}
-          aria-label="Article title"
-          className="w-full bg-transparent border-0 outline-none py-1 -mb-1 text-[1.75rem] font-semibold text-foreground placeholder:text-muted-foreground/60 focus:ring-0 focus-visible:ring-0 leading-tight"
-          style={{ caretColor: "hsl(var(--primary))" }}
-        />
+        <div className="relative">
+          <input
+            type="text"
+            value={title ?? ""}
+            onChange={(e) => onTitleChange(e.target.value.slice(0, titleMaxLength ?? 99999))}
+            onFocus={() => setIsTitleFocused(true)}
+            onBlur={() => setIsTitleFocused(false)}
+            placeholder={titlePlaceholder}
+            aria-label="Article title"
+            maxLength={titleMaxLength}
+            className={cn(
+              "w-full bg-transparent border-0 outline-none py-1 -mb-1 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground placeholder:text-muted-foreground/60 focus:ring-0 focus-visible:ring-0 leading-tight",
+              titleMaxLength != null && isTitleFocused && "pr-14"
+            )}
+            style={{ caretColor: "hsl(var(--primary))" }}
+          />
+          {titleMaxLength != null && isTitleFocused && (
+            <span className="absolute bottom-1 right-0 text-xs text-muted-foreground tabular-nums pointer-events-none">
+              {(title ?? "").length}/{titleMaxLength}
+            </span>
+          )}
+        </div>
       )}
       <BlockNoteView
         editor={editor}

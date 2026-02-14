@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
+import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
+import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
 
 // Re-export types
@@ -722,12 +724,16 @@ export async function createArticle(input: {
       throw new Error('Not authenticated');
     }
 
-    // Валидация
+    // Валидация (дублирует CHECK в БД — даёт понятные ошибки до запроса)
     if (input.title.length < 10 || input.title.length > 200) {
       throw new Error('Title must be between 10 and 200 characters');
     }
     if (input.excerpt.length > 500) {
       throw new Error('Excerpt must be 500 characters or less');
+    }
+    const contentBlocks = input.content?.blocks ?? (Array.isArray(input.content) ? input.content : []);
+    if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
+      throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
     }
 
     // Создаем статью
@@ -831,6 +837,12 @@ export async function updateArticle(
     }
     if (input.excerpt !== undefined && input.excerpt.length > 500) {
       throw new Error('Excerpt must be 500 characters or less');
+    }
+    if (input.content !== undefined) {
+      const contentBlocks = input.content?.blocks ?? (Array.isArray(input.content) ? input.content : []);
+      if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
+        throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
+      }
     }
 
     // Обновляем статью

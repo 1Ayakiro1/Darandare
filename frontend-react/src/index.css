@@ -846,6 +846,26 @@
   transition: all 0.1s;
 }
 
+/* BlockNote: заголовки в теле статьи только H2–H6; явные размеры, т.к. при defaultLevel=2 атрибут data-level не ставится и блоки получали 3em */
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"] {
+  font-size: 2rem !important; /* H2 когда data-level отсутствует (default) */
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="2"] {
+  font-size: 2rem !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="3"] {
+  font-size: 1.5rem !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="4"] {
+  font-size: 1.25rem !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="5"] {
+  font-size: 1.125rem !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="6"] {
+  font-size: 1rem !important;
+}
+
 /* BlockNote side menu: rectangular shape, muted handle, subtler hover */
 .blocknote-editor-wrapper .bn-side-menu .bn-button {
   border-radius: 4px !important;

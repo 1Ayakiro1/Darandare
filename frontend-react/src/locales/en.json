@@ -3418,6 +3418,8 @@
     "maxTagsReachedDescription": "You can add up to {max} tags.",
     "tagTooLong": "Tag too long",
     "tagTooLongDescription": "Tag must be no more than {max} characters.",
+    "contentTooLong": "Content too long",
+    "contentTooLongDescription": "Article body must not exceed {max} characters.",
     "saveCooldown": "Please wait",
     "saveCooldownDescription": "Please wait {seconds} second(s) before saving again.",
     "articlePublished": "Article published!",

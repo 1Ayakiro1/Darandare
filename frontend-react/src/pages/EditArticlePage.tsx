@@ -47,7 +47,7 @@ import {
   UPLOAD_PREVIEW_ENABLED,
   MAX_IMAGE_SIZE,
 } from '@/pages/create-edit/constants'
-import { normalizeRichText, getPlainTextFromHtml, createCroppedImageBlob } from '@/pages/create-edit/utils'
+import { normalizeRichText, getPlainTextFromHtml, createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
@@ -133,35 +133,6 @@ export default function EditArticlePage() {
     const result = await uploadImage(file, 'articles', undefined, currentArticleId ? Number(currentArticleId) : undefined)
     return result.url
   }, [user, articleToEdit])
-
-  // Helper to extract plain text from blocks for validation
-  const getPlainTextFromBlocks = (blocks: Block[]) => {
-    let text = "";
-    for (const block of blocks) {
-      if (block.content) {
-        if (typeof block.content === "string") {
-          text += block.content + " ";
-        } else if (Array.isArray(block.content)) {
-          for (const inline of block.content) {
-             if (inline.type === 'text') {
-                text += inline.text + " ";
-             } else if (inline.type === 'link') {
-                for (const linkContent of inline.content) {
-                    if (linkContent.type === 'text') {
-                        text += linkContent.text + " ";
-                    }
-                }
-             }
-          }
-        }
-      }
-      text += "\n";
-      if (block.children) {
-        text += getPlainTextFromBlocks(block.children) + "\n";
-      }
-    }
-    return text.trim();
-  }
 
   const uploadPreviewImageAsset = useCallback(async (): Promise<string | null> => {
     // Временно отключаем загрузку в наше хранилище
@@ -1797,6 +1768,15 @@ export default function EditArticlePage() {
       return
     }
 
+    if (plainText.length > CONTENT_MAX_LENGTH) {
+      toast({
+        title: t('createArticle.contentTooLong') || 'Content too long',
+        description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
+        variant: 'destructive',
+      })
+      return
+    }
+
     logger.debug('[CreateArticlePage] Starting publish process')
     setIsPublishing(true)
 
@@ -2873,6 +2853,17 @@ export default function EditArticlePage() {
   ]
 
   const handleNext = () => {
+    if (currentStep === 1) {
+      const bodyCharCount = getPlainTextFromBlocks(blocks).length
+      if (bodyCharCount > CONTENT_MAX_LENGTH) {
+        toast({
+          title: t('createArticle.contentTooLong') || 'Content too long',
+          description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
+          variant: 'destructive',
+        })
+        return
+      }
+    }
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1)
     } else {
@@ -3055,12 +3046,23 @@ export default function EditArticlePage() {
                 <BlockNoteArticleEditor
                   initialContent={blocks}
                   onChange={(newBlocks) => {
-                    setBlocks(newBlocks);
-                    publishedSuccessfullyRef.current = false;
+                    setBlocks(newBlocks)
+                    publishedSuccessfullyRef.current = false
                   }}
                   onUploadMedia={handleUploadMedia}
                   className="min-h-[500px]"
                 />
+                <p
+                  className={cn(
+                    "text-xs tabular-nums text-right",
+                    getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                  )}
+                  aria-live="polite"
+                >
+                  {getPlainTextFromBlocks(blocks).length.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
+                </p>
           </div>
             )}
 
@@ -3484,7 +3486,7 @@ export default function EditArticlePage() {
             {currentStep === steps.length - 1 ? (
               <Button
                 onClick={handlePublish}
-                disabled={isPublishing || isSavingDraft || isLoadingDraft}
+                disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                 className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               >
                 <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -3493,6 +3495,7 @@ export default function EditArticlePage() {
             ) : currentStep === steps.length - 2 ? (
               <Button
                 onClick={handleNext}
+                disabled={currentStep === 1 && getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                 className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -3501,6 +3504,7 @@ export default function EditArticlePage() {
             ) : (
               <Button
                 onClick={handleNext}
+                disabled={currentStep === 1 && getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                 className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               >
                 {t('createArticle.next')}

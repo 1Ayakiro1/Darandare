@@ -2,9 +2,11 @@
  * Drafts API using Supabase REST API
  * Работает с отдельной таблицей drafts
  */
-import { supabase } from '@/lib/supabase';
-import { logger } from '@/lib/logger';
-import type { Article } from '@/types/article';
+import { supabase } from '@/lib/supabase'
+import { logger } from '@/lib/logger'
+import { getPlainTextFromBlocks } from '@/pages/create-edit/utils'
+import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants'
+import type { Article } from '@/types/article'
 
 /**
  * Преобразование черновика из базы данных в формат Article
@@ -166,6 +168,11 @@ export async function createDraft(data: {
       throw new Error('Not authenticated');
     }
 
+    const contentBlocks = data.content?.blocks ?? (Array.isArray(data.content) ? data.content : []);
+    if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
+      throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
+    }
+
     // Преобразуем content в JSON строку, если это массив
     const contentString = Array.isArray(data.content) 
       ? JSON.stringify(data.content) 
@@ -237,6 +244,13 @@ export async function updateDraft(
 
     if (existingDraft.author_id !== user.id) {
       throw new Error('You can only edit your own drafts');
+    }
+
+    if (data.content !== undefined) {
+      const contentBlocks = data.content?.blocks ?? (Array.isArray(data.content) ? data.content : []);
+      if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
+        throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
+      }
     }
 
     const updateData: any = {};
