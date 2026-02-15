@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-type ViewMode = 'default' | 'line' | 'square'
+type ViewMode = 'default' | 'square'
 
 interface ViewModeState {
   mode: ViewMode
@@ -12,7 +12,7 @@ const STORAGE_KEY = 'aetheris:view-mode'
 function loadInitialMode(): ViewMode {
   if (typeof window === 'undefined') return 'default'
   const stored = window.localStorage.getItem(STORAGE_KEY)
-  if (stored === 'default' || stored === 'line' || stored === 'square') {
+  if (stored === 'default' || stored === 'square') {
     return stored
   }
   // На мобильных по умолчанию сетка 2×2 (square)

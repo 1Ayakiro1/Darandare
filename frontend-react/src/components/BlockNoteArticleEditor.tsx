@@ -1,16 +1,19 @@
-import { useMemo, useRef, useState } from "react";
-import "@blocknote/core/fonts/inter.css";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import "@blocknote/shadcn/style.css";
 import { Block, BlockNoteSchema, createCodeBlockSpec, createHeadingBlockSpec, PartialBlock } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
 import { codeBlockOptions } from "@blocknote/code-block";
-import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton } from "@blocknote/react";
+import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton, SuggestionMenuController } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
 import { logger } from "@/lib/logger";
 import { useTranslation } from "@/hooks/useTranslation";
+import {
+  filterSlashMenuItems,
+  getSlashMenuItemsWithAllHeadings,
+} from "@/components/editor/slashMenuWithAllHeadings";
 
 // В теле статьи запрещён Заголовок 1 уровня (H1 — только у заголовка страницы); доступны H2–H6
 const schemaWithCodeHighlight = BlockNoteSchema.create().extend({
@@ -78,15 +81,18 @@ export function BlockNoteArticleEditor({
     };
   }, []); // No deps — uses ref for latest callback
 
-  // Create the editor instance (schema includes code block syntax highlighting)
+  // Create the editor instance (schema includes code block syntax highlighting).
+  // Include resolvedTheme in deps so editor (and Shiki plugin) is recreated on theme change —
+  // Shiki reads document.documentElement.classList at parser creation time.
   const editor = useCreateBlockNote(
     {
       schema: schemaWithCodeHighlight,
       initialContent: initialContent && initialContent.length > 0 ? initialContent : undefined,
       uploadFile,
       dictionary,
+      domAttributes: { editor: { spellcheck: "false" } },
     },
-    [dictionary]
+    [dictionary, resolvedTheme]
   );
 
   // Handle content changes
@@ -95,6 +101,15 @@ export function BlockNoteArticleEditor({
       onChange(editor.document);
     }
   };
+
+  // Slash menu with all heading levels (2–6)
+  const slashMenuGetItems = useCallback(
+    async (query: string) => {
+      const items = getSlashMenuItemsWithAllHeadings(editor);
+      return Promise.resolve(filterSlashMenuItems(items, query));
+    },
+    [editor]
+  );
 
   return (
     <div
@@ -113,7 +128,7 @@ export function BlockNoteArticleEditor({
             aria-label="Article title"
             maxLength={titleMaxLength}
             className={cn(
-              "w-full bg-transparent border-0 outline-none py-1 -mb-1 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground placeholder:text-muted-foreground/60 focus:ring-0 focus-visible:ring-0 leading-tight",
+              "w-full bg-transparent border-0 outline-none py-1 -mb-1 text-4xl font-bold tracking-tight text-foreground placeholder:text-muted-foreground/60 focus:ring-0 focus-visible:ring-0 leading-tight",
               titleMaxLength != null && isTitleFocused && "pr-14"
             )}
             style={{ caretColor: "hsl(var(--primary))" }}
@@ -126,6 +141,7 @@ export function BlockNoteArticleEditor({
         </div>
       )}
       <BlockNoteView
+        key={resolvedTheme}
         editor={editor}
         editable={editable}
         onChange={handleOnChange}
@@ -133,9 +149,10 @@ export function BlockNoteArticleEditor({
         formattingToolbar={true}
         linkToolbar={true}
         sideMenu={false}
-        slashMenu={true}
+        slashMenu={false}
         className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
       >
+        <SuggestionMenuController triggerCharacter="/" getItems={slashMenuGetItems} />
         {!isMobile && (
           <SideMenuController
             sideMenu={(props) => (

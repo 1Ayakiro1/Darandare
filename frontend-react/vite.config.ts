@@ -23,7 +23,25 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
-    dedupe: ["react", "react-dom", "react-dom/client"],
+    dedupe: [
+      "react",
+      "react-dom",
+      "react-dom/client",
+      // Single instance for BlockNote/Tiptap/Plate — avoids "localsInner" and Yjs constructor errors
+      "yjs",
+      "prosemirror-model",
+      "prosemirror-state",
+      "prosemirror-view",
+      "prosemirror-transform",
+      "prosemirror-keymap",
+      "prosemirror-commands",
+      "prosemirror-tables",
+      "prosemirror-history",
+      "prosemirror-gapcursor",
+      "prosemirror-inputrules",
+      "prosemirror-dropcursor",
+      "prosemirror-highlight",
+    ],
   },
   build: {
     rollupOptions: {
@@ -33,9 +51,8 @@ export default defineConfig({
           if (id.includes('@tanstack/react-query')) return 'query'
           if (id.includes('@radix-ui') || id.includes('vaul') || id.includes('lucide-react')) return 'ui'
           if (id.includes('@supabase/')) return 'supabase'
-          // @tiptap/react depends on React.Children — must stay in main bundle
-          // Only split pure non-React editor deps into their own chunk
-          if (id.includes('prosemirror') || id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
+          // Do NOT split prosemirror into a separate chunk — causes "localsInner" when two copies exist
+          if (id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
         },
       },
     },

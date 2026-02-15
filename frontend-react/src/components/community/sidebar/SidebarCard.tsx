@@ -13,7 +13,7 @@ export function SidebarCard({ children, className }: SidebarCardProps) {
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm',
+        'snap-start shrink-0 rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm',
         className
       )}
     >

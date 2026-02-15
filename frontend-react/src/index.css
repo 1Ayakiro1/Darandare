@@ -72,6 +72,10 @@
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
     --surface-hover: color-mix(in oklch, hsl(var(--background)) 78%, hsl(var(--muted)));
 
+    /* Code block — слегка темнее рамки для читаемости */
+    --code-block-bg: color-mix(in oklch, hsl(var(--border)) 92%, hsl(var(--muted-foreground)) 8%);
+    --code-block-fg: var(--foreground);
+
     /* R2: Syntax highlighting CSS vars — single source of truth, no .dark duplication */
     --hljs-string: 142 76% 36%;
     --hljs-number: 217 91% 60%;
@@ -92,6 +96,9 @@
 
   /* Dark mode overrides for CSS-derived variables and hljs colors */
   .dark {
+    /* Code block — слегка темнее фона */
+    --code-block-bg: color-mix(in oklch, hsl(var(--background)) 94%, hsl(var(--muted)) 6%);
+    --code-block-fg: var(--foreground);
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 82%, hsl(var(--muted)));
     --surface-hover: color-mix(in oklch, hsl(var(--background)) 72%, hsl(var(--muted)));
     --hljs-string: 142 71% 45%;
@@ -846,23 +853,51 @@
   transition: all 0.1s;
 }
 
+/* BlockNote: отступы между блоками в стиле Notion (комфортная воздушность) */
+.blocknote-viewer .bn-block-outer + .bn-block-outer {
+  margin-top: 0.875rem; /* ~14px между блоками */
+}
+.blocknote-editor-wrapper .bn-block-outer + .bn-block-outer {
+  margin-top: 0.75rem;
+}
+
 /* BlockNote: заголовки в теле статьи только H2–H6; явные размеры, т.к. при defaultLevel=2 атрибут data-level не ставится и блоки получали 3em */
+/* Отступы в стиле Notion: сверху больше, снизу меньше */
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"] {
+  margin-top: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"]:first-child,
+.blocknote-viewer .bn-block-content[data-content-type="heading"]:first-child {
+  margin-top: 0;
+}
+.blocknote-viewer .bn-block-outer:has(.bn-block-content[data-content-type="heading"]) + .bn-block-outer,
+.blocknote-editor-wrapper .bn-block-outer:has(.bn-block-content[data-content-type="heading"]) + .bn-block-outer {
+  margin-top: 1rem; /* чуть больше перед блоком после заголовка */
+}
+
 .blocknote-editor-wrapper .bn-block-content[data-content-type="heading"] {
   font-size: 2rem !important; /* H2 когда data-level отсутствует (default) */
 }
-.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="2"] {
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="2"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"][data-level="2"] {
   font-size: 2rem !important;
 }
-.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="3"] {
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="3"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"][data-level="3"] {
   font-size: 1.5rem !important;
 }
-.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="4"] {
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="4"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"][data-level="4"] {
   font-size: 1.25rem !important;
 }
-.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="5"] {
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="5"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"][data-level="5"] {
   font-size: 1.125rem !important;
 }
-.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="6"] {
+.blocknote-editor-wrapper .bn-block-content[data-content-type="heading"][data-level="6"],
+.blocknote-viewer .bn-block-content[data-content-type="heading"][data-level="6"] {
   font-size: 1rem !important;
 }
 
@@ -892,6 +927,53 @@
 }
 .dark .blocknote-editor-wrapper .bn-side-menu .bn-button:hover {
   background-color: hsl(var(--accent) / 0.2) !important;
+}
+
+/* BlockNote code block — Shiki (github-light/github-dark) задаёт цвета токенов.
+   Фон привязан к теме (--code-block-bg). В viewer — чуть больше отступ сверху/снизу как в Notion. */
+.blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"],
+.blocknote-viewer .bn-block-content[data-content-type="codeBlock"] {
+  background-color: hsl(var(--code-block-bg)) !important;
+  color: hsl(var(--code-block-fg));
+  border: 1px solid hsl(var(--border) / 0.6) !important;
+  border-radius: var(--radius-md);
+}
+.blocknote-viewer .bn-block-outer:has(.bn-block-content[data-content-type="codeBlock"]) {
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+}
+.blocknote-viewer .bn-block-outer:has(.bn-block-content[data-content-type="codeBlock"]) + .bn-block-outer {
+  margin-top: 1rem;
+}
+
+/* Светлая тема: тёмные токены с сохраняемым различием цветов */
+:root:not(.dark) .blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] pre code span[style],
+:root:not(.dark) .blocknote-viewer .bn-block-content[data-content-type="codeBlock"] pre code span[style] {
+  filter: brightness(0.5) contrast(2.1) saturate(1.6);
+}
+
+/* Dark: prose-invert ломает цвета — базовый fg для pre/code (токены Shiki с inline style переопределяют) */
+.dark .blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] pre,
+.dark .blocknote-viewer .bn-block-content[data-content-type="codeBlock"] pre,
+.dark .blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] pre code,
+.dark .blocknote-viewer .bn-block-content[data-content-type="codeBlock"] pre code {
+  color: hsl(var(--code-block-fg)) !important;
+  background: transparent !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] pre,
+.blocknote-viewer .bn-block-content[data-content-type="codeBlock"] pre,
+.blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] pre code,
+.blocknote-viewer .bn-block-content[data-content-type="codeBlock"] pre code {
+  background: transparent !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] > div > select,
+.blocknote-viewer .bn-block-content[data-content-type="codeBlock"] > div > select {
+  color: hsl(var(--code-block-fg)) !important;
+}
+.blocknote-editor-wrapper .bn-block-content[data-content-type="codeBlock"] > div > select > option,
+.blocknote-viewer .bn-block-content[data-content-type="codeBlock"] > div > select > option {
+  color: hsl(var(--code-block-fg));
+  background: hsl(var(--code-block-bg));
 }
 
 .toolbar-drag-handle {

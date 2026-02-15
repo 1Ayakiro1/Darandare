@@ -6,7 +6,6 @@ import {
   Search,
   SlidersHorizontal,
   LayoutGrid,
-  List,
   Rows,
   FolderOpen,
   Plus,
@@ -28,7 +27,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
-import { ArticleCardLine } from '@/components/ArticleCardLine'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
 import { SiteHeader } from '@/components/SiteHeader'
 // import { networkingOpportunities, featuredCourses } from '@/data/mockSections' // Unused, but may be needed in future
@@ -108,7 +106,7 @@ export default function HomePage() {
   //   return difficultyMap[difficulty.toLowerCase()] || difficulty
   // }
   const viewModeOptions: Array<{
-    id: 'default' | 'line' | 'square'
+    id: 'default' | 'square'
     label: string
     icon: LucideIcon
   }> = [
@@ -116,11 +114,6 @@ export default function HomePage() {
       id: 'default',
       label: t('home.viewModes.standardCards'),
       icon: Rows,
-    },
-    {
-      id: 'line',
-      label: t('home.viewModes.compactList'),
-      icon: List,
     },
     {
       id: 'square',
@@ -762,7 +755,7 @@ export default function HomePage() {
                         setSearchQuery('')
                       }
                     }}
-                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-surface-subtle"
+                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-md)] border-border/60 bg-surface-subtle"
                   />
                   {showSearchResults && (
                     <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-[var(--radius-md)] shadow-lg max-h-[400px] overflow-y-auto">
@@ -839,7 +832,7 @@ export default function HomePage() {
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-sm)] h-10 overflow-hidden">
+                  <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-md)] h-10 overflow-hidden">
                     {/* Desktop: view mode toggle; Mobile (bottom bar visible): sidebar toggle */}
                     {hasBottomBar ? (
                       <button
@@ -960,9 +953,6 @@ export default function HomePage() {
             {isLoading ? (
               <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                 {Array.from({ length: pageSize }).map((_, i) => {
-                  if (effectiveViewMode === 'line') {
-                    return <ArticleCardLineSkeleton key={i} />
-                  }
                   if (effectiveViewMode === 'square') {
                     return <ArticleCardSquareSkeleton key={i} />
                   }
@@ -1003,16 +993,6 @@ export default function HomePage() {
               <>
                 <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
                   {articles.map((article) => {
-                    if (effectiveViewMode === 'line') {
-                      return (
-                        <ArticleCardLine
-                          key={article.id}
-                          article={article}
-                          onTagClick={handleTagClick}
-                          onArticleClick={handleArticleClick}
-                        />
-                      )
-                    }
                     if (effectiveViewMode === 'square') {
                       return (
                         <ArticleCardSquare
@@ -1455,8 +1435,8 @@ export default function HomePage() {
               </AnimatePresence>
             </div>
 
-            {/* Десктоп версия — shared sidebar components */}
-            <div className="hidden lg:block space-y-3 sticky top-20">
+            {/* Десктоп версия — shared sidebar components (scrollable on short viewports, snap-to-sections) */}
+            <div className="hidden lg:block space-y-3 sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain pr-1 -mr-1 snap-y snap-mandatory scroll-smooth scroll-pt-2">
               <SidebarSections activeSection="articles" />
               <SidebarTrending />
               <SidebarTopAuthors />
@@ -1594,51 +1574,6 @@ function ArticleCardSkeleton() {
           <Skeleton className="h-3.5 w-16 sm:w-20" />
           <Skeleton className="h-5 w-16 sm:w-20 rounded-[var(--radius-sm)]" />
         </footer>
-      </div>
-    </Card>
-  )
-}
-
-function ArticleCardLineSkeleton() {
-  return (
-    <Card className="border border-border/60 bg-surface-subtle overflow-hidden flex flex-col sm:flex-row">
-      {/* Mobile: колонка — превью сверху, контент снизу */}
-      <div className="flex flex-col sm:hidden">
-        <Skeleton className="aspect-video w-full rounded-t-[var(--radius-md)] sm:rounded-none shrink-0 border-b border-border/50" />
-        <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
-          <Skeleton className="h-4 w-[90%] sm:h-5 sm:w-3/4" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-3 w-14" />
-            <Skeleton className="h-3 w-12" />
-          </div>
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-5/6" />
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="h-5 w-14 rounded-[var(--radius-sm)]" />
-            <Skeleton className="h-5 w-16 rounded-[var(--radius-sm)]" />
-          </div>
-        </div>
-      </div>
-      {/* Desktop: строка — превью слева, контент справа */}
-      <div className="hidden sm:flex sm:items-stretch w-full">
-        <div className="w-28 shrink-0 border-r border-border/50 rounded-l-lg overflow-hidden min-h-[88px]">
-          <Skeleton className="w-full h-full min-h-[88px]" />
-        </div>
-        <div className="flex-1 min-w-0 p-3 sm:p-4 space-y-2">
-          <Skeleton className="h-5 w-3/4" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-3 w-12" />
-          </div>
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-5/6" />
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="h-5 w-14 rounded-[var(--radius-sm)]" />
-            <Skeleton className="h-5 w-16 rounded-[var(--radius-sm)]" />
-          </div>
-        </div>
       </div>
     </Card>
   )

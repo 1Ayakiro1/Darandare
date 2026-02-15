@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { getTrendingArticles } from '@/api/articles';
+import { USE_SIDEBAR_MOCK, MOCK_TRENDING_ARTICLES } from '@/data/mockSidebar';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarTrending() {
@@ -17,7 +18,7 @@ export function SidebarTrending() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
-  const { data: trending = [], isLoading } = useQuery({
+  const { data: trendingRaw = [], isLoading } = useQuery({
     queryKey: ['trending-articles-snapshot', 'week', user?.id],
     queryFn: () =>
       getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
@@ -25,6 +26,7 @@ export function SidebarTrending() {
     gcTime: 30 * 60 * 1000,
   });
 
+  const trending = USE_SIDEBAR_MOCK ? MOCK_TRENDING_ARTICLES : trendingRaw;
   const sorted = [...trending].sort(
     (a, b) => (b.views ?? 0) - (a.views ?? 0)
   );

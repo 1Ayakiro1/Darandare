@@ -11,6 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getTrendingAuthors } from '@/api/articles';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { USE_SIDEBAR_MOCK, MOCK_TOP_AUTHORS } from '@/data/mockSidebar';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 /** Display name: tag -> nickname -> username. */
@@ -38,12 +39,14 @@ export function SidebarTopAuthors() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data: authorsData = [], isLoading } = useQuery({
+  const { data: authorsDataRaw = [], isLoading } = useQuery({
     queryKey: ['trending-authors-snapshot', 'week'],
     queryFn: () => getTrendingAuthors('week', 5),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
+
+  const authorsData = USE_SIDEBAR_MOCK ? MOCK_TOP_AUTHORS : authorsDataRaw;
 
   if (!isLoading && authorsData.length === 0) return null;
 

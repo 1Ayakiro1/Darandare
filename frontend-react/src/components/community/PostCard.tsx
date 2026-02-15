@@ -152,7 +152,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
 
         {/* Image (optional) */}
         {localPost.image_url && (
-          <div className="mt-3 overflow-hidden rounded-lg">
+          <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)]">
             <img
               src={normalizeR2Url(localPost.image_url || '') ?? undefined}
               alt=""

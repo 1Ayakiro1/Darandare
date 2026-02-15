@@ -1,0 +1,25 @@
+diff --git a/node_modules/@blocknote/code-block/dist/blocknote-code-block.js b/node_modules/@blocknote/code-block/dist/blocknote-code-block.js
+index 076d13a..689874e 100644
+--- a/node_modules/@blocknote/code-block/dist/blocknote-code-block.js
++++ b/node_modules/@blocknote/code-block/dist/blocknote-code-block.js
+@@ -75,7 +75,10 @@ const e = {
+   objc: () => import("@shikijs/langs-precompiled/objective-c")
+ }, i = {
+   "github-dark": () => import("@shikijs/themes/github-dark"),
+-  "github-light": () => import("@shikijs/themes/github-light")
++  "github-light": () => import("@shikijs/themes/github-light"),
++  "github-light-high-contrast": () => import("@shikijs/themes/github-light-high-contrast"),
++  "slack-ochin": () => import("@shikijs/themes/slack-ochin"),
++  "slack-dark": () => import("@shikijs/themes/slack-dark")
+ }, t = /* @__PURE__ */ a({
+   langs: e,
+   themes: i,
+@@ -277,7 +280,7 @@ const e = {
+     }
+   },
+   createHighlighter: () => t({
+-    themes: ["github-dark", "github-light"],
++    themes: ["github-dark", "github-light-high-contrast"],
+     langs: []
+   })
+ };

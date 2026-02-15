@@ -4,6 +4,7 @@ import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
+import { stripHtml } from '@/lib/utils'
 import { memo, useEffect, useRef, useState } from 'react'
 
 interface ArticleCardProps {
@@ -174,15 +175,9 @@ export const ArticleCard = memo(function ArticleCard({
             </div>
           </div>
 
-          {article.excerpt && (
-            <p className="text-muted-foreground leading-relaxed line-clamp-2">
-              {article.excerpt}
-            </p>
-          )}
-
-          {(hidePreview || !article.previewImage) && article.excerpt === undefined && (
-            <p className="text-muted-foreground leading-relaxed line-clamp-3">
-              {article.content.slice(0, 150)}…
+          {(article.excerpt || article.content) && (
+            <p className="text-muted-foreground leading-relaxed">
+              {article.excerpt ?? stripHtml(String(article.content || ''))}
             </p>
           )}
 
@@ -192,7 +187,7 @@ export const ArticleCard = memo(function ArticleCard({
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
+                  className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
                   style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -203,7 +198,7 @@ export const ArticleCard = memo(function ArticleCard({
                 </Badge>
               ))}
               {article.tags.length > 4 && (
-                <Badge variant="outline" className="rounded-md text-xs font-normal">
+                <Badge variant="secondary" className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent">
                   +{article.tags.length - 4}
                 </Badge>
               )}

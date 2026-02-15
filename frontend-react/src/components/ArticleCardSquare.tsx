@@ -6,6 +6,7 @@ import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { stripHtml } from '@/lib/utils'
 
 interface ArticleCardSquareProps {
   article: Article
@@ -128,8 +129,8 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
             <h3 className="font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
               {article.title}
             </h3>
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {article.excerpt || article.content.slice(0, 100) + '...'}
+            <p className="text-sm text-muted-foreground">
+              {article.excerpt ?? stripHtml(String(article.content || ''))}
             </p>
           </div>
           {article.tags.length > 0 && (
@@ -138,7 +139,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
+                  className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
                   style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -149,7 +150,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
                 </Badge>
               ))}
               {article.tags.length > 2 && (
-                <Badge variant="secondary" className="rounded-md text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent">
+                <Badge variant="secondary" className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent">
                   +{article.tags.length - 2}
                 </Badge>
               )}

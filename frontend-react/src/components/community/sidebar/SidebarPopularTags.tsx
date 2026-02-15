@@ -7,7 +7,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
-const DEFAULT_TAGS = ['React', 'TypeScript', 'Next.js', 'Tailwind', 'shadcn/ui'];
+const DEFAULT_TAGS = ['React', 'TypeScript', 'Next.js', 'Tailwind', 'shadcn/ui', '#мне_лень_объяснять', '#ronin4ever', 'Supabase'];
 
 interface SidebarPopularTagsProps {
   tags?: string[];

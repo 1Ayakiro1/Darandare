@@ -3,7 +3,6 @@ import { Block, BlockNoteSchema, createCodeBlockSpec } from "@blocknote/core";
 import { codeBlockOptions } from "@blocknote/code-block";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import "@blocknote/core/fonts/inter.css";
 import "@blocknote/shadcn/style.css";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
@@ -25,14 +24,14 @@ export function BlockNoteArticleViewer({
 }: BlockNoteArticleViewerProps) {
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
-  // Initialize editor with content
-  // Note: we don't pass initialContent here because we want to update it when blocks prop changes
-  // But useCreateBlockNote handles initial setup better.
-  // We'll use useEffect to sync blocks.
-  const editor = useCreateBlockNote({
-    schema: schemaWithCodeHighlight,
-    initialContent: blocks.length > 0 ? blocks : undefined,
-  });
+  // Initialize editor with content. Include resolvedTheme in deps so Shiki re-highlights on theme change.
+  const editor = useCreateBlockNote(
+    {
+      schema: schemaWithCodeHighlight,
+      initialContent: blocks.length > 0 ? blocks : undefined,
+    },
+    [resolvedTheme]
+  );
 
   // Sync blocks when prop changes
   useEffect(() => {
@@ -76,6 +75,7 @@ export function BlockNoteArticleViewer({
   return (
     <div className={cn("blocknote-viewer prose dark:prose-invert max-w-none", className)}>
       <BlockNoteView
+        key={resolvedTheme}
         editor={editor}
         editable={false}
         theme={resolvedTheme}

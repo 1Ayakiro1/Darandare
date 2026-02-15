@@ -16,7 +16,6 @@ import {
   Flame,
   Info,
   LayoutGrid,
-  List,
   Monitor,
   Palette,
   RefreshCw,
@@ -90,7 +89,7 @@ import { themeModeOptions } from './settingsConstants'
 import { PillsGroup } from '@/components/ui/pills-group'
 
 const viewModeOptions = (t: (key: string) => string): Array<{
-  value: 'default' | 'line' | 'square'
+  value: 'default' | 'square'
   label: string
   description: string
   icon: typeof Rows
@@ -100,12 +99,6 @@ const viewModeOptions = (t: (key: string) => string): Array<{
     label: t('settings.appearance.standardCards') || 'Standard cards',
     description: t('settings.appearance.standardCardsDescription') || 'Balanced layout with imagery',
     icon: Rows,
-  },
-  {
-    value: 'line',
-    label: t('settings.appearance.compactList') || 'Compact list',
-    description: t('settings.appearance.compactListDescription') || 'Dense list optimized for scanning',
-    icon: List,
   },
   {
     value: 'square',

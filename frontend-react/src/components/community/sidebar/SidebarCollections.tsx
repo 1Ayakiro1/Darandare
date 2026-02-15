@@ -9,20 +9,24 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getCollections } from '@/api/collections';
 import type { Collection } from '@/types/collection';
+import { USE_SIDEBAR_MOCK, MOCK_COLLECTIONS } from '@/data/mockSidebar';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarCollections() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data: collectionsData } = useQuery({
+  const { data: collectionsDataRaw } = useQuery({
     queryKey: ['collections-home', 3],
     queryFn: () => getCollections({ page: 1, pageSize: 3, sort: 'likes' }),
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
 
-  const collections = collectionsData?.data ?? [];
+  const collectionsData = collectionsDataRaw;
+  const collections = USE_SIDEBAR_MOCK && (collectionsData?.data ?? []).length === 0
+    ? MOCK_COLLECTIONS as Collection[]
+    : (collectionsData?.data ?? []);
 
   return (
     <SidebarCard>

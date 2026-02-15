@@ -335,25 +335,23 @@ function resolveAccentValues(
 }
 
 // ─── Public entry point ───────────────────────────────────────────────────────
+// Must run synchronously so DOM (dark class) is updated before React re-renders
+// and Shiki parser calls getShikiTheme(). RAF previously caused a race where
+// syntax highlighting stayed dark after theme toggle.
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
-  requestAnimationFrame(() => {
-    // Prefer View Transitions API for a beautiful crossfade animation
-    // (Chromium 111+, Safari 18+, Firefox 135+)
-    if ('startViewTransition' in document) {
-      try {
-        ;(document as any).startViewTransition(() => {
-          applyThemePreferencesSync(state)
-        })
-        return
-      } catch {
-        // Fallback below if startViewTransition throws
-      }
+  if ('startViewTransition' in document) {
+    try {
+      ;(document as any).startViewTransition(() => {
+        applyThemePreferencesSync(state)
+      })
+      return
+    } catch {
+      // Fallback below if startViewTransition throws
     }
-    // Legacy fallback: CSS transition via [data-theme-transitioning]
-    enableLegacyTransition()
-    applyThemePreferencesSync(state)
-  })
+  }
+  enableLegacyTransition()
+  applyThemePreferencesSync(state)
 }
 
 function applyThemePreferencesSync(state: ThemeState) {

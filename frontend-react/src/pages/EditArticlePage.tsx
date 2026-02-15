@@ -1822,7 +1822,7 @@ export default function EditArticlePage() {
       const finalContentJSON = { type: 'doc', content: [] };
       const normalizedContentJSON = finalContentJSON;
       const convertProseMirrorToSlate = (node: any) => null;
-      const contentDocument = [];
+      let contentDocument: any[] = [];
       const keystoneContent = [];
 
       /* Removed legacy normalization */

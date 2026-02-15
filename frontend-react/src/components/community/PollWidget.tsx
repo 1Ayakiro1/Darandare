@@ -87,7 +87,7 @@ export function PollWidget({ poll, onVote }: PollWidgetProps) {
   };
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="rounded-[var(--radius-lg)] border bg-card p-4">
       <div className="mb-3 flex items-center gap-2 text-sm font-medium">
         <BarChart3 className="h-4 w-4 text-primary" />
         {t('poll.title')}
