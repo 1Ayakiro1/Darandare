@@ -55,6 +55,7 @@ export function AccountSheet() {
   const { isModerator } = useAdminRole()
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const [statsSheetOpen, setStatsSheetOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const { user, logout } = useAuthStore((state) => ({
     user: state.user,
     logout: state.logout,
@@ -98,6 +99,7 @@ export function AccountSheet() {
     try {
       await logout()
       navigate('/')
+      toast({ title: t('accountSheet.signedOut') })
     } catch (error) {
       logger.error('Failed to logout:', error)
     }
@@ -125,8 +127,6 @@ export function AccountSheet() {
 
   const navButtonClass =
     'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-
-  const [open, setOpen] = useState(false)
 
   const content = (
     <>

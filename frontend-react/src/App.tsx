@@ -11,6 +11,7 @@ import { BottomBar } from '@/components/BottomBar'
 import { Skeleton } from '@/components/ui/skeleton'
 import InDevelopmentPage from '@/pages/InDevelopmentPage'
 import AuthCallbackPage from '@/pages/AuthCallbackPage'
+import DesktopCallbackPage from '@/pages/DesktopCallbackPage'
 
 const HomePage = lazy(() => import('@/pages/HomePage'))
 const ArticlePage = lazy(() => import('@/pages/ArticlePage'))
@@ -239,6 +240,7 @@ function App() {
                 <Route path="/banned" element={<BannedPage />} />
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                <Route path="/auth/desktop-callback" element={<DesktopCallbackPage />} />
                 <Route path="/onboarding" element={<OnboardingPage />} />
                 <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />

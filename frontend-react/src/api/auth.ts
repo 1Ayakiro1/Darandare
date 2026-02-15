@@ -359,26 +359,71 @@ export async function updatePassword(newPassword: string): Promise<{ success: bo
   }
 }
 
+import { isTauriApp, openInSystemBrowser, getOAuthRedirectOrigin } from '@/lib/tauri'
+
 export type OAuthProvider = 'google' | 'github' | 'discord' | 'gitlab' | 'apple'
+
+/** Результат OAuth: openedExternally = true, если URL открыт в системном браузере (Tauri) */
+export type SignInWithOAuthResult = { success: boolean; message?: string; openedExternally?: boolean };
 
 /**
  * Вход через OAuth провайдера (Google, GitHub, Discord и т.д.)
+ * В Tauri открывает страницу провайдера в системном браузере; в вебе — в новой вкладке или текущем окне.
  */
-export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: string): Promise<{ success: boolean; message?: string }> {
-  try {
-    const redirectTo =
-      typeof window !== 'undefined' && (window as unknown as { __TAURI__?: unknown }).__TAURI__
-        ? 'com.aetheris.forum://auth/callback'
-        : `${window.location.origin}/auth/callback`;
+const OAUTH_REQUEST_TIMEOUT_MS = 15000
 
-    const { error } = await supabase.auth.signInWithOAuth({
+export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: string): Promise<SignInWithOAuthResult> {
+  try {
+    // Redirect URL: в Tauri (и при origin tauri:// / asset.localhost) ОБЯЗАТЕЛЬНО используем
+    // VITE_FRONTEND_URL, иначе Supabase подставит свой URL и пользователь не вернётся в приложение
+    let redirectTo: string
+    const isTauri = isTauriApp()
+    const needsDesktopRedirect = isTauri
+
+    if (needsDesktopRedirect) {
+      try {
+        const origin = getOAuthRedirectOrigin()
+        redirectTo = `${origin}/auth/desktop-callback`
+      } catch (error: any) {
+        logger.error('Tauri OAuth configuration error:', error)
+        return {
+          success: false,
+          message: error.message || 'Ошибка конфигурации OAuth. В frontend-react/.env задайте VITE_FRONTEND_URL (например http://localhost:5173) и пересоберите приложение.',
+        }
+      }
+    } else {
+      // Веб: используем текущий origin. Если открыто с file:// или origin не http(s) — берём VITE_FRONTEND_URL
+      const origin = window.location.origin
+      const isValidOrigin = typeof origin === 'string' && /^https?:\/\//.test(origin)
+      if (isValidOrigin) {
+        redirectTo = `${origin}/auth/callback`
+      } else {
+        const envUrl = import.meta.env.VITE_FRONTEND_URL
+        if (envUrl && /^https?:\/\//.test(String(envUrl).trim())) {
+          redirectTo = `${String(envUrl).trim().replace(/\/$/, '')}/auth/callback`
+        } else {
+          return {
+            success: false,
+            message: 'Не удалось определить URL для редиректа. Задайте VITE_FRONTEND_URL в .env и пересоберите приложение.',
+          }
+        }
+      }
+    }
+
+    // Note: captchaToken is validated in UI but not passed to Supabase OAuth (OAuth providers handle bot protection)
+    const oauthPromise = supabase.auth.signInWithOAuth({
       provider,
       options: {
         redirectTo,
         scopes: provider === 'google' ? 'openid' : undefined,
-        captchaToken,
       },
     });
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('OAuth request timed out. Check connection and Supabase Redirect URLs.')), OAUTH_REQUEST_TIMEOUT_MS);
+    });
+
+    const { data, error } = await Promise.race([oauthPromise, timeoutPromise]);
 
     if (error) {
       logger.error(`OAuth sign in error with ${provider}`, error);
@@ -388,11 +433,38 @@ export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: st
       };
     }
 
-    // Supabase перенаправит пользователя на страницу провайдера
-    // После успешной авторизации провайдер перенаправит обратно на redirectTo
-    return {
-      success: true,
-    };
+    if (!data?.url || typeof window === 'undefined') {
+      return {
+        success: false,
+        message: 'OAuth URL not received. Please try again.',
+      };
+    }
+
+    // Tauri: открываем URL в системном браузере
+    if (isTauri) {
+      const opened = await openInSystemBrowser(data.url)
+      if (opened) {
+        return { success: true, openedExternally: true }
+      }
+      // Fallback: если не удалось открыть через Tauri API, используем обычный редирект
+      logger.warn('Failed to open in system browser, falling back to window redirect')
+      window.location.href = data.url
+      return { success: true, openedExternally: true }
+    }
+
+    // Веб: открываем провайдера в новой вкладке (лучший UX); при блокировке — редирект в текущем окне
+    if (typeof window !== 'undefined') {
+      const w = window.open(data.url, '_blank', 'noopener,noreferrer');
+      if (!w) {
+        // Popup blocked — redirect in current window
+        window.location.href = data.url;
+      }
+      return { success: true };
+    }
+    
+    // Fallback
+    window.location.href = data.url;
+    return { success: true };
   } catch (error: any) {
     logger.error(`Unexpected OAuth sign in error with ${provider}`, error);
     return {

@@ -30,10 +30,9 @@ export default function AuthCallbackPage() {
           return
         }
 
-        // Tauri deep link: мы пришли через navigate(), без полной перезагрузки.
-        // detectSessionInUrl срабатывает только при загрузке страницы, поэтому явно ставим сессию из hash.
-        const accessToken = hashParams.get('access_token')
-        const refreshToken = hashParams.get('refresh_token')
+        // Токены могут быть в hash (Supabase) или в query (deep link на некоторых ОС не передаёт hash)
+        const accessToken = hashParams.get('access_token') || searchParams.get('access_token')
+        const refreshToken = hashParams.get('refresh_token') || searchParams.get('refresh_token')
         if (accessToken) {
           const { error: setError } = await supabase.auth.setSession({
             access_token: accessToken,

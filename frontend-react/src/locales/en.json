@@ -3680,6 +3680,9 @@
     "signInError": "Sign in failed",
     "signInErrorDescription": "Failed to sign in. Please check your credentials and try again.",
     "captchaError": "Security verification failed. Please try again.",
+    "oauthOpenedExternally": "Sign in opened in new window",
+    "completeAuthInBrowser": "Complete authentication in the opened browser window",
+    "completeCheckBelow": "Complete the check below to continue",
     "or": "or",
     "continueAsGuest": "Continue as guest",
     "guestDescription": "You can browse articles without signing in",
@@ -4268,7 +4271,8 @@
     "viewStats": "View statistics",
     "viewAchievements": "View achievements",
     "signOut": "Sign out",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "signedOut": "You have been signed out."
   },
   "readingList": {
     "title": "Favorites",

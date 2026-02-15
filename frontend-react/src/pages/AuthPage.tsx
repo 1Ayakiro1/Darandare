@@ -13,7 +13,9 @@ import { DotGrid } from '@/components/DotGrid'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useToast } from '@/components/ui/use-toast'
 import { logger } from '@/lib/logger'
+import { isTurnstileEnabled } from '@/lib/turnstile'
 import { signInWithOAuth, type OAuthProvider } from '@/api/auth'
 import { cn } from '@/lib/utils'
 
@@ -78,6 +80,7 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
+  const { toast } = useToast()
   const isMobile = useMediaQuery('(max-width: 1023px)')
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -85,6 +88,7 @@ export default function AuthPage() {
   const user = useAuthStore((s) => s.user)
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const OAUTH_LOADING_SAFETY_MS = 20000
   const [panelGifError, setPanelGifError] = useState(false)
   const [welcomeIndex] = useState(pickWelcomeIndex)
   // Validate redirect: must start with / and not contain // (open redirect protection)
@@ -98,6 +102,19 @@ export default function AuthPage() {
   const turnstileRef = useRef<TurnstileInstance>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const pendingProviderRef = useRef<OAuthProvider | null>(null)
+  const [waitingForCaptcha, setWaitingForCaptcha] = useState<OAuthProvider | null>(null)
+
+  // Страховочный таймаут: если спиннер OAuth висит дольше 20s (например в Tauri openUrl не сработал), сбрасываем
+  useEffect(() => {
+    if (!loadingProvider) return
+    const t = setTimeout(() => {
+      setLoadingProvider(null)
+      setErrorMessage(t('auth.signInError'))
+      turnstileRef.current?.reset()
+      setCaptchaToken(null)
+    }, OAUTH_LOADING_SAFETY_MS)
+    return () => clearTimeout(t)
+  }, [loadingProvider, t])
 
   useEffect(() => {
     const err = searchParams.get('error')
@@ -136,7 +153,7 @@ export default function AuthPage() {
     }
   }, [mounted, isMobile])
 
-  const proceedWithOAuth = useCallback(async (provider: OAuthProvider, token: string) => {
+  const proceedWithOAuth = useCallback(async (provider: OAuthProvider, token?: string) => {
     try {
       sessionStorage.setItem('auth_redirect', redirectTarget) // redirectTarget already validated above
       const result = await signInWithOAuth(provider, token)
@@ -145,6 +162,20 @@ export default function AuthPage() {
         setLoadingProvider(null)
         turnstileRef.current?.reset()
         setCaptchaToken(null)
+      } else {
+        // Успешно: провайдер открыт в системном браузере (Tauri) или новой вкладке (веб)
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+        // Спиннер сбрасываем с задержкой: при редиректе в этом окне страница уйдёт, при открытии в новом окне — спиннер виден до перехода
+        const delay = result.openedExternally ? 3000 : 1500
+        setTimeout(() => setLoadingProvider(null), delay)
+
+        if (result.openedExternally) {
+          toast({
+            title: t('auth.oauthOpenedExternally'),
+            description: t('auth.completeAuthInBrowser'),
+          })
+        }
       }
     } catch (e) {
       logger.error(`OAuth ${provider}:`, e)
@@ -157,10 +188,12 @@ export default function AuthPage() {
 
   const handleCaptchaSuccess = useCallback((token: string) => {
     setCaptchaToken(token)
-    // If a provider login was waiting for the token, fire it now
+    setWaitingForCaptcha(null)
+    // Если кнопка OAuth была нажата и ждала капчу — запускаем редирект (включаем спиннер)
     if (pendingProviderRef.current) {
       const provider = pendingProviderRef.current
       pendingProviderRef.current = null
+      setLoadingProvider(provider)
       void proceedWithOAuth(provider, token)
     }
   }, [proceedWithOAuth])
@@ -169,23 +202,32 @@ export default function AuthPage() {
     setCaptchaToken(null)
     setErrorMessage(t('auth.captchaError'))
     setLoadingProvider(null)
+    setWaitingForCaptcha(null)
     pendingProviderRef.current = null
   }, [t])
 
   const handleOAuthLogin = useCallback(async (provider: OAuthProvider) => {
     if (loadingProvider) return
     if (provider === 'apple') return
-    setLoadingProvider(provider)
     setErrorMessage(null)
 
-    // If captchaToken is already available, proceed immediately
+    // Капча отключена (VITE_TURNSTILE_ENABLED=false) — сразу запускаем OAuth
+    if (!isTurnstileEnabled()) {
+      setLoadingProvider(provider)
+      void proceedWithOAuth(provider)
+      return
+    }
+
+    // Если уже есть токен капчи — сразу запускаем OAuth (спиннер только здесь)
     if (captchaToken) {
+      setLoadingProvider(provider)
       void proceedWithOAuth(provider, captchaToken)
       return
     }
 
-    // No token yet — store pending provider; handleCaptchaSuccess will fire it
+    // Нет токена — ждём прохождение Turnstile; спиннер не включаем, иначе висит бесконечно
     pendingProviderRef.current = provider
+    setWaitingForCaptcha(provider)
   }, [loadingProvider, captchaToken, proceedWithOAuth])
 
   const authForm = (
@@ -245,13 +287,20 @@ export default function AuthPage() {
           </div>
         ))}
       </div>
-      <TurnstileWidget
-        ref={turnstileRef}
-        onSuccess={handleCaptchaSuccess}
-        onError={handleCaptchaError}
-        onExpire={() => setCaptchaToken(null)}
-        className="flex justify-center"
-      />
+      {isTurnstileEnabled() && waitingForCaptcha && (
+        <p className="text-center text-sm text-muted-foreground" role="status">
+          {t('auth.completeCheckBelow')}
+        </p>
+      )}
+      {isTurnstileEnabled() && (
+        <TurnstileWidget
+          ref={turnstileRef}
+          onSuccess={handleCaptchaSuccess}
+          onError={handleCaptchaError}
+          onExpire={() => setCaptchaToken(null)}
+          className="flex justify-center"
+        />
+      )}
       <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
         {t('auth.termsAndPrivacyPrefix')}{' '}
         <Link to="/legal/terms" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
@@ -295,7 +344,7 @@ export default function AuthPage() {
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[var(--radius-lg)]" aria-hidden>
             <DotGrid className="absolute inset-0" strong />
           </div>
-          <aside className="absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 lg:block" aria-hidden>
+          <aside className="pointer-events-none absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 lg:block" aria-hidden>
             {!panelGifError && (
               <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}
@@ -312,7 +361,7 @@ export default function AuthPage() {
               </SplittingText>
             </motion.div>
           </div>
-          <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center lg:grid lg:place-items-center">
+          <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center lg:grid lg:place-items-center pointer-events-auto isolate">
             <motion.div
               className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6"
               initial={{ opacity: 0, y: 12 }}

@@ -4,23 +4,14 @@
  */
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-
-declare global {
-  interface Window {
-    __TAURI__?: {
-      deepLink?: {
-        getCurrent: () => Promise<string[] | null>
-        onOpenUrl: (handler: (urls: string[]) => void) => Promise<() => void>
-      }
-    }
-  }
-}
+import { isTauriApp } from '@/lib/tauri'
 
 export function useTauriDeepLink() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const deepLink = typeof window !== 'undefined' ? window.__TAURI__?.deepLink : undefined
+    if (!isTauriApp() || typeof window === 'undefined') return
+    const deepLink = window.__TAURI__?.deepLink
     if (!deepLink) return
 
     const handleUrl = (url: string) => {
