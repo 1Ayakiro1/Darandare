@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -9,13 +9,15 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
-import { createCollection } from '@/api/collections'
+import { createCollection, addArticleToCollection } from '@/api/collections'
 import { useToast } from '@/components/ui/use-toast'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
 
 export default function CreateCollectionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const addArticleId = searchParams.get('addArticle')?.trim() || null
   const user = useAuthStore((s) => s.user)
   const { toast } = useToast()
   const [title, setTitle] = useState('')
@@ -24,8 +26,17 @@ export default function CreateCollectionPage() {
 
   const create = useMutation({
     mutationFn: () => createCollection({ title: title.trim(), description: description.trim() || null, isPublic: true }),
-    onSuccess: (c) => {
-      toast({ title: t('collections.created') })
+    onSuccess: async (c) => {
+      if (addArticleId) {
+        try {
+          await addArticleToCollection(c.id, addArticleId)
+          toast({ title: t('collections.created'), description: t('collections.addedToCollection') })
+        } catch {
+          toast({ title: t('collections.created') })
+        }
+      } else {
+        toast({ title: t('collections.created') })
+      }
       navigate(`/collections/${c.id}`)
     },
     onError: (e: any) => {

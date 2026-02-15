@@ -1,6 +1,7 @@
 /**
  * Shared right sidebar for all Community pages.
  * Renders the Sections switcher block at top, then page-specific children blocks.
+ * Wraps in a fragment — parent (CommunityLayout) provides the aside + scroll container.
  */
 import { SidebarSections } from './sidebar/SidebarSections';
 
@@ -13,12 +14,9 @@ interface CommunitySidebarProps {
 
 export function CommunitySidebar({ activeSection, children }: CommunitySidebarProps) {
   return (
-    <aside className="order-1 lg:order-2 min-w-0 max-w-full">
-      {/* Desktop: vertical stack */}
-      <div className="hidden lg:block space-y-3">
-        <SidebarSections activeSection={activeSection} />
-        {children}
-      </div>
-    </aside>
+    <>
+      <SidebarSections activeSection={activeSection} />
+      {children}
+    </>
   );
 }

@@ -47,7 +47,7 @@ export function CommunityLayout({
           {/* Left panel (Discussions only, hidden on mobile) */}
           {hasLeftPanel && (
             <div className="hidden lg:block order-1 min-w-0">
-              <div className="sticky top-20">{leftPanel}</div>
+              <div className="sticky top-[5.5rem]">{leftPanel}</div>
             </div>
           )}
 
@@ -75,7 +75,7 @@ export function CommunityLayout({
               hasLeftPanel ? 'order-3' : 'lg:order-2'
             )}
           >
-            <div className="sticky top-20">
+            <div className="space-y-3 sticky top-[5.5rem] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain pr-1 -mr-1 snap-y snap-mandatory scroll-smooth scroll-pt-0">
               <CommunitySidebar activeSection={activeSection}>
                 {sidebarBlocks}
               </CommunitySidebar>

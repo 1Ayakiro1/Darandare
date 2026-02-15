@@ -26,6 +26,7 @@ const PricingPage = lazy(() => import('@/pages/PricingPage'))
 const CollectionsPage = lazy(() => import('@/pages/CollectionsPage'))
 const CreateCollectionPage = lazy(() => import('@/pages/CreateCollectionPage'))
 const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
+const EditCollectionPage = lazy(() => import('@/pages/EditCollectionPage'))
 const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
 
 const CommunityHubPage = lazy(() => import('@/pages/CommunityHubPage'))
@@ -237,6 +238,7 @@ function App() {
                 <Route path="/collections" element={<CollectionsPage />} />
                 <Route path="/collections/create" element={<ProtectedRoute><CreateCollectionPage /></ProtectedRoute>} />
                 <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
+                <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollectionPage /></ProtectedRoute>} />
                 <Route path="/collections/:id" element={<CollectionDetailPage />} />
                 <Route path="/help" element={<InDevelopmentPage />} />
                 <Route path="/drafts" element={<ProtectedRoute><DraftsPage /></ProtectedRoute>} />

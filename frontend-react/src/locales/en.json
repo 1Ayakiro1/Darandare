@@ -2975,8 +2975,20 @@
     "save": "Save",
     "roles": {
       "owner": "Owner",
-      "editor": "Editor"
-    }
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "edit": "Edit collection",
+    "editDescription": "Change the collection title, description and visibility.",
+    "updated": "Collection updated",
+    "isPublic": "Public collection",
+    "isPublicHint": "Public collections are visible to everyone in the All tab.",
+    "addToCollection": "Add to collection",
+    "addToCollectionDescription": "Choose a collection or create a new one.",
+    "addedToCollection": "Article added to collection",
+    "createAndAdd": "Create collection and add",
+    "noCollectionsToAdd": "No collections yet. Create one and add the article.",
+    "cannotEdit": "You don't have permission to edit this collection"
   },
   "rules": {
     "sections": "Rules sections",

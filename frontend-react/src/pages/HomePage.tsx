@@ -1,15 +1,11 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { motion, AnimatePresence } from 'motion/react'
 import {
   Search,
   SlidersHorizontal,
   LayoutGrid,
   Rows,
-  FolderOpen,
-  Plus,
-  ChevronRight,
   ChevronUp,
   ArrowUp,
   ArrowDown,
@@ -28,7 +24,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
-import { SiteHeader } from '@/components/SiteHeader'
+import { CommunityLayout } from '@/components/community/CommunityLayout'
+import { ArticlesMobileSidebarContent } from '@/components/community/ArticlesMobileSidebarContent'
 // import { networkingOpportunities, featuredCourses } from '@/data/mockSections' // Unused, but may be needed in future
 // Select components - temporarily unused but may be needed for future filter UI
 // import {
@@ -48,40 +45,17 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
-import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
-import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
-import { SidebarSections } from '@/components/community/sidebar/SidebarSections'
 import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
 import { SidebarCollections } from '@/components/community/sidebar/SidebarCollections'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
-
-/** Отображаемое имя автора: tag → nickname → username. */
-function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
-  if (!a) return '—'
-  return (a.tag || a.nickname || a.username || '—').trim() || '—'
-}
-
-/** Баннер автора из профиля. */
-function getAuthorBanner(author: Article['author'] | null | undefined): string | null {
-  if (!author) return null
-  return (
-    author.coverImageUrl ??
-    author.coverImage ??
-    (author as { cover_image?: string }).cover_image ??
-    (author as { cover_url?: string }).cover_url ??
-    (author as { banner_url?: string }).banner_url ??
-    null
-  )
-}
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -149,19 +123,6 @@ export default function HomePage() {
   const [searchInputFocused, setSearchInputFocused] = useState(false)
   const [showScrollToTop, setShowScrollToTop] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
-  const sidebarScrollRef = useRef<HTMLDivElement>(null)
-  const [sidebarScrollFade, setSidebarScrollFade] = useState({ left: false, right: true })
-
-  const updateSidebarScrollFade = useCallback(() => {
-    const el = sidebarScrollRef.current
-    if (!el) return
-    const { scrollLeft, scrollWidth, clientWidth } = el
-    const threshold = 8
-    setSidebarScrollFade({
-      left: scrollLeft > threshold,
-      right: scrollLeft + clientWidth < scrollWidth - threshold,
-    })
-  }, [])
 
   // Синхронизируем ref с состоянием
   useEffect(() => {
@@ -311,15 +272,6 @@ export default function HomePage() {
     staleTime: 5 * 60 * 1000,
     retry: false, // Не повторять запрос при ошибке (избегаем бесконечной рекурсии)
   })
-
-  useEffect(() => {
-    const el = sidebarScrollRef.current
-    if (!el) return
-    updateSidebarScrollFade()
-    const ro = new ResizeObserver(updateSidebarScrollFade)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [updateSidebarScrollFade, trendingArticles, trendingAuthorsData, collectionsData])
 
   // Обрабатываем ошибки коллекций отдельно
   useEffect(() => {
@@ -661,9 +613,38 @@ export default function HomePage() {
           </div>
         )
       })()}
-      <SiteHeader />
-
-      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <CommunityLayout
+        activeSection="articles"
+        sidebarBlocks={
+          <>
+            <SidebarTrending />
+            <SidebarTopAuthors />
+            <SidebarCollections />
+            <SidebarPopularTags
+              tags={computedPopularTags}
+              selectedTags={selectedTags}
+              onTagClick={handleTagClick}
+            />
+          </>
+        }
+        mobileSidebar={
+          isMobileSidebarVisible ? (
+            <ArticlesMobileSidebarContent
+              sortedTrending={sortedTrending}
+              topAuthors={topAuthors}
+              sidebarCollections={collectionsData}
+              sidebarCollectionsLoading={sidebarCollectionsLoading}
+              sidebarLoadingTrending={sidebarLoadingTrending}
+              sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
+              popularTags={computedPopularTags}
+              selectedTags={selectedTags}
+              onTagClick={handleTagClick}
+              limitAuthors={sidebarTopAuthorsLimit}
+              limitTrending={mobileTrendingLimit}
+            />
+          ) : null
+        }
+      >
         {/* HERO BLOCK DISABLED - Чтобы включить обратно, раскомментируйте код ниже и удалите этот комментарий */}
         {/* 
         {!isSpotlightDismissed && (
@@ -730,9 +711,8 @@ export default function HomePage() {
         )}
         */}
 
-        <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
-          <div className="space-y-6 order-2 lg:order-1 min-w-0">
-            <div className="space-y-5">
+        <div className="space-y-6">
+          <div className="space-y-5">
               <div className="flex items-center gap-3">
                 <div className="relative flex-1 min-w-0" ref={searchContainerRef}>
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
@@ -1083,373 +1063,7 @@ export default function HomePage() {
             )}
             </div>
           </div>
-
-          {/* Sidebar - На мобильных горизонтальная прокрутка, на десктопе вертикальный стек */}
-          <aside className="order-1 lg:order-2 min-w-0 max-w-full">
-            {/* Мобильная версия: горизонтальная прокрутка с подсказками по краям */}
-            <div className="lg:hidden overflow-hidden">
-              <AnimatePresence initial={false}>
-                {isMobileSidebarVisible && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                    className="overflow-hidden"
-                  >
-              <div className="relative">
-                <div
-                  ref={sidebarScrollRef}
-                  onScroll={updateSidebarScrollFade}
-                  className="flex h-[13rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide items-stretch"
-                >
-                {/* Trending Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
-                  <div className="p-4 flex flex-col flex-1 min-h-0">
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
-                      <span className="text-sm font-semibold text-foreground">{t('home.trending.title')}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                        onClick={() => navigate('/trending')}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    {sidebarLoadingTrending ? (
-                      <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
-                        {Array.from({ length: 4 }).map((_, i) => (
-                          <div key={i} className="rounded-[var(--radius-md)] p-2.5 space-y-1.5">
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-3 w-4/5" />
-                            <div className="flex gap-2 pt-0.5">
-                              <Skeleton className="h-3 w-14" />
-                              <Skeleton className="h-3 w-10" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : sortedTrending.length === 0 ? (
-                      <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle py-8 text-center">
-                        <p className="text-xs text-muted-foreground">{t('home.trending.nothingYet')}</p>
-                      </div>
-                    ) : sortedTrending.slice(0, mobileTrendingLimit).length > 2 ? (
-                      <ScrollableWithVerticalFade>
-                        <div className="space-y-1">
-                          {sortedTrending.slice(0, mobileTrendingLimit).map((article) => (
-                            <button
-                              key={article.id}
-                              type="button"
-                              className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                              onClick={() => navigate(`/community/articles/${article.id}`)}
-                            >
-                              <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
-                              <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                                <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                                <span className="text-border shrink-0">•</span>
-                                <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </ScrollableWithVerticalFade>
-                    ) : (
-                      <div className="space-y-1">
-                        {sortedTrending.slice(0, mobileTrendingLimit).map((article) => (
-                          <button
-                            key={article.id}
-                            type="button"
-                            className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            onClick={() => navigate(`/community/articles/${article.id}`)}
-                          >
-                            <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">{article.title}</p>
-                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                              <span className="truncate max-w-[100px]">{article.author.nickname || article.author.username}</span>
-                              <span className="text-border shrink-0">•</span>
-                              <span className="shrink-0">{article.views?.toLocaleString?.() ?? 0} {t('home.trending.views')}</span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Топ авторов - Mobile */}
-                {(topAuthors.length > 0 || sidebarLoadingTrending || sidebarLoadingTrendingAuthors) && (
-                  <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
-                    <div className="p-4 flex flex-col flex-1 min-h-0">
-                      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
-                        <span className="text-sm font-semibold text-foreground truncate">{t('trending.topAuthors.title')}</span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                          onClick={() => navigate('/trending')}
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </Button>
-                      </div>
-                      {sidebarLoadingTrending || sidebarLoadingTrendingAuthors ? (
-                        <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
-                              <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
-                              <div className="flex-1 min-w-0 space-y-1">
-                                <Skeleton className="h-3 w-16" />
-                                <Skeleton className="h-2.5 w-10" />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : topAuthors.length === 0 ? (
-                        <p className="text-xs text-muted-foreground py-4 text-center">{t('home.trending.nothingYet')}</p>
-                      ) : topAuthors.slice(0, sidebarTopAuthorsLimit).length > 2 ? (
-                        <ScrollableWithVerticalFade>
-                        <ul className="space-y-1" role="list">
-                          {topAuthors.slice(0, sidebarTopAuthorsLimit).map(({ author, score }, idx) => {
-                            const id = author?.uuid ?? author?.id
-                            const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
-                            const bannerUrl = getAuthorBanner(author)
-                            const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
-                            return (
-                              <li key={id ?? idx}>
-                                <button
-                                  type="button"
-                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
-                                  onClick={() => id && navigate(`/profile/${id}`)}
-                                >
-                                  {bannerSrc && (
-                                    <span
-                                      className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
-                                      style={{ backgroundImage: `url(${bannerSrc})` }}
-                                      aria-hidden
-                                    />
-                                  )}
-                                  <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
-                                    <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
-                                      <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                      <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                                        {authorDisplay(author)}
-                                      </p>
-                                      <p className="text-xs text-muted-foreground">
-                                        {score.toLocaleString()} {t('trending.topAuthors.points')}
-                                      </p>
-                                    </div>
-                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
-                                  </span>
-                                </button>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                        </ScrollableWithVerticalFade>
-                      ) : (
-                        <ul className="space-y-1" role="list">
-                          {topAuthors.slice(0, sidebarTopAuthorsLimit).map(({ author, score }, idx) => {
-                            const id = author?.uuid ?? author?.id
-                            const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase()
-                            const bannerUrl = getAuthorBanner(author)
-                            const bannerSrc = bannerUrl ? normalizeR2Url(bannerUrl) : null
-                            return (
-                              <li key={id ?? idx}>
-                                <button
-                                  type="button"
-                                  className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
-                                  onClick={() => id && navigate(`/profile/${id}`)}
-                                >
-                                  {bannerSrc && (
-                                    <span
-                                      className="absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity"
-                                      style={{ backgroundImage: `url(${bannerSrc})` }}
-                                      aria-hidden
-                                    />
-                                  )}
-                                  <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
-                                    <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
-                                      <AvatarImage src={author?.avatar ?? undefined} alt="" />
-                                      <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                                        {authorDisplay(author)}
-                                      </p>
-                                      <p className="text-xs text-muted-foreground">
-                                        {score.toLocaleString()} {t('trending.topAuthors.points')}
-                                      </p>
-                                    </div>
-                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
-                                  </span>
-                                </button>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Коллекции — карточка в скролле (мобильная) */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
-                  <div className="p-4 flex flex-col flex-1 min-h-0">
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
-                      <span className="text-sm font-semibold text-foreground truncate">{t('home.collectionsPanel.title')}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-                        onClick={() => navigate('/collections')}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    {sidebarCollectionsLoading ? (
-                      <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
-                        {[1, 2, 3].map((i) => (
-                          <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2">
-                            <Skeleton className="h-4 w-4 shrink-0" />
-                            <div className="flex-1 space-y-1">
-                              <Skeleton className="h-3 w-24" />
-                              <Skeleton className="h-2.5 w-12" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : !sidebarCollections?.data?.length ? (
-                      <div className="flex flex-1 flex-col min-h-0">
-                        <div className="flex-1 flex items-center justify-center py-2 min-h-0">
-                          <p className="text-xs text-muted-foreground text-center px-1 line-clamp-2">
-                            {t('home.collectionsPanel.emptyHint')}
-                          </p>
-                        </div>
-                        <div className="mt-auto pt-3 shrink-0">
-                          <Button
-                            size="sm"
-                            variant="default"
-                            className="w-full h-9 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
-                            onClick={() => navigate('/collections/create')}
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            {t('home.collectionsPanel.create')}
-                          </Button>
-                        </div>
-                      </div>
-                    ) : sidebarCollections.data.slice(0, 4).length > 2 ? (
-                      <ScrollableWithVerticalFade>
-                      <ul className="space-y-1" role="list">
-                        {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
-                          <li key={c.id}>
-                            <button
-                              type="button"
-                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
-                              onClick={() => navigate(`/collections/${c.id}`)}
-                            >
-                              <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
-                                <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
-                              </div>
-                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                      </ScrollableWithVerticalFade>
-                    ) : (
-                      <ul className="space-y-1" role="list">
-                        {sidebarCollections.data.slice(0, 4).map((c: Collection) => (
-                          <li key={c.id}>
-                            <button
-                              type="button"
-                              className="group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50"
-                              onClick={() => navigate(`/collections/${c.id}`)}
-                            >
-                              <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{c.title}</p>
-                                <p className="text-xs text-muted-foreground truncate">{c.articlesCount ?? 0} {t('home.collectionsPanel.articlesShort')}</p>
-                              </div>
-                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-
-                {/* Tags Card - Mobile */}
-                <div className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm flex flex-col min-h-0">
-                  <div className="p-4 flex flex-col flex-1 min-h-0 overflow-y-auto">
-                    <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
-                      <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2 content-start">
-                      {computedPopularTags.slice(0, 8).map((tag) => {
-                        const isActive = selectedTags.includes(tag)
-                        return (
-                          <Badge
-                            key={tag}
-                            variant="secondary"
-                            className={cn(
-                              'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors shrink-0',
-                              isActive 
-                                ? 'bg-primary text-primary-foreground shadow-sm' 
-                                : 'bg-primary/10 text-primary hover:bg-primary/15'
-                            )}
-                            onClick={() => handleTagClick(tag)}
-                            aria-pressed={isActive}
-                          >
-                            {tag}
-                          </Badge>
-                        )
-                      })}
-                    </div>
-                    </div>
-                  </div>
-                </div>
-                {/* Подсказка справа — z-20 выше вертикального fade в карточках */}
-                <div
-                  className={cn(
-                    'absolute right-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-right transition-opacity duration-300 z-20',
-                    sidebarScrollFade.right ? 'opacity-100' : 'opacity-0'
-                  )}
-                  aria-hidden
-                />
-                {/* Подсказка слева */}
-                <div
-                  className={cn(
-                    'absolute left-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-left transition-opacity duration-300 z-20',
-                    sidebarScrollFade.left ? 'opacity-100' : 'opacity-0'
-                  )}
-                  aria-hidden
-                />
-              </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Десктоп версия — shared sidebar components (scrollable on short viewports, snap-to-sections) */}
-            <div className="hidden lg:block space-y-3 sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain pr-1 -mr-1 snap-y snap-mandatory scroll-smooth scroll-pt-2">
-              <SidebarSections activeSection="articles" />
-              <SidebarTrending />
-              <SidebarTopAuthors />
-              <SidebarCollections />
-              <SidebarPopularTags
-                tags={computedPopularTags}
-                selectedTags={selectedTags}
-                onTagClick={handleTagClick}
-              />
-            </div>
-          </aside>
-        </section>
-      </main>
+      </CommunityLayout>
 
       <FiltersDrawer
         open={showFilters}
