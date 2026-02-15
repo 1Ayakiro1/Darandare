@@ -12,6 +12,7 @@ frontend-react/.env
 dist/
 build/
 .next/
+src-tauri/target/
 *.tsbuildinfo
 
 # Logs

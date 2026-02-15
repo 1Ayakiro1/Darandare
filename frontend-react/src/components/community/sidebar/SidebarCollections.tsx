@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getCollections } from '@/api/collections';
 import type { Collection } from '@/types/collection';
-import { USE_SIDEBAR_MOCK, MOCK_COLLECTIONS } from '@/data/mockSidebar';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarCollections() {
@@ -24,9 +23,7 @@ export function SidebarCollections() {
   });
 
   const collectionsData = collectionsDataRaw;
-  const collections = USE_SIDEBAR_MOCK && (collectionsData?.data ?? []).length === 0
-    ? MOCK_COLLECTIONS as Collection[]
-    : (collectionsData?.data ?? []);
+  const collections = collectionsData?.data ?? [];
 
   return (
     <SidebarCard>
@@ -50,7 +47,7 @@ export function SidebarCollections() {
             size="sm"
             variant="default"
             className="w-full h-8 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
-            onClick={() => navigate('/collections/create')}
+            onClick={() => navigate('/collections', { state: { openCreateModal: true } })}
           >
             <Plus className="h-3.5 w-3.5" />
             {t('home.collectionsPanel.create')}

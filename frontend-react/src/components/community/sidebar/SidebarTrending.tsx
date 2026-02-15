@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { getTrendingArticles } from '@/api/articles';
-import { USE_SIDEBAR_MOCK, MOCK_TRENDING_ARTICLES } from '@/data/mockSidebar';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarTrending() {
@@ -26,7 +25,7 @@ export function SidebarTrending() {
     gcTime: 30 * 60 * 1000,
   });
 
-  const trending = USE_SIDEBAR_MOCK ? MOCK_TRENDING_ARTICLES : trendingRaw;
+  const trending = trendingRaw;
   const sorted = [...trending].sort(
     (a, b) => (b.views ?? 0) - (a.views ?? 0)
   );

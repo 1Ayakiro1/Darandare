@@ -17,12 +17,9 @@ export default function AuthCallbackPage() {
       try {
         logger.debug('🔍 AuthCallbackPage: Processing Supabase OAuth callback')
         
-        // Supabase обрабатывает OAuth callback через hash в URL
-        // Проверяем наличие hash (Supabase использует hash вместо query params)
         const hashParams = new URLSearchParams(window.location.hash.substring(1))
         const searchParams = new URLSearchParams(location.search)
 
-        // Проверяем ошибки в hash или query
         const errorParam = hashParams.get('error') || searchParams.get('error')
         const errorDescription = hashParams.get('error_description') || searchParams.get('error_description')
         
@@ -33,8 +30,23 @@ export default function AuthCallbackPage() {
           return
         }
 
-        // Supabase автоматически обрабатывает hash и устанавливает сессию
-        // Нужно дождаться, пока Supabase обработает callback
+        // Tauri deep link: мы пришли через navigate(), без полной перезагрузки.
+        // detectSessionInUrl срабатывает только при загрузке страницы, поэтому явно ставим сессию из hash.
+        const accessToken = hashParams.get('access_token')
+        const refreshToken = hashParams.get('refresh_token')
+        if (accessToken) {
+          const { error: setError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken || '',
+          })
+          if (setError) {
+            logger.error('❌ setSession from callback URL failed:', setError)
+            setErrorMessage(setError.message || 'Ошибка установки сессии')
+            setTimeout(() => navigate('/auth', { replace: true }), 3000)
+            return
+          }
+        }
+
         const { data: { session }, error: sessionError } = await supabase.auth.getSession()
 
         if (sessionError) {

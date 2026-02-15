@@ -24,7 +24,6 @@ const TrendingPage = lazy(() => import('@/pages/TrendingPage'))
 const ForumLandingPage = lazy(() => import('@/pages/ForumLandingPage'))
 const PricingPage = lazy(() => import('@/pages/PricingPage'))
 const CollectionsPage = lazy(() => import('@/pages/CollectionsPage'))
-const CreateCollectionPage = lazy(() => import('@/pages/CreateCollectionPage'))
 const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
 const EditCollectionPage = lazy(() => import('@/pages/EditCollectionPage'))
 const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
@@ -64,6 +63,7 @@ const AdminFeedbackPage = lazy(() => import('@/pages/admin/AdminFeedbackPage'))
 const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
 const AdminTasksPage = lazy(() => import('@/pages/admin/AdminTasksPage'))
 import { useAuthStore } from '@/stores/authStore'
+import { useTauriDeepLink } from '@/hooks/useTauriDeepLink'
 // getCurrentUser import removed — visibility-change logic moved to useSessionGuard
 import { useThemeStore } from '@/stores/themeStore'
 import { useI18nStore } from '@/stores/i18nStore'
@@ -146,6 +146,12 @@ function NotificationRealtimeProvider() {
   return null
 }
 
+/** Listens for Tauri deep links (e.g. OAuth) and navigates to /auth/callback. Must run inside BrowserRouter. */
+function TauriDeepLinkHandler() {
+  useTauriDeepLink()
+  return null
+}
+
 function App() {
   const initializeAuth = useAuthStore((state) => state.initialize)
   const initializeTheme = useThemeStore((state) => state.initialize)
@@ -177,6 +183,7 @@ function App() {
       >
         <div className="flex min-h-screen flex-col">
           <PreloaderDismiss />
+          <TauriDeepLinkHandler />
           <NotificationRealtimeProvider />
           <PwaPrefetch />
           <SkipLink />
@@ -236,7 +243,7 @@ function App() {
                 <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />
                 <Route path="/collections" element={<CollectionsPage />} />
-                <Route path="/collections/create" element={<ProtectedRoute><CreateCollectionPage /></ProtectedRoute>} />
+                <Route path="/collections/create" element={<ProtectedRoute><Navigate to="/collections" state={{ openCreateModal: true }} replace /></ProtectedRoute>} />
                 <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
                 <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollectionPage /></ProtectedRoute>} />
                 <Route path="/collections/:id" element={<CollectionDetailPage />} />

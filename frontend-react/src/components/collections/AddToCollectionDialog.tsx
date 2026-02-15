@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FolderPlus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import {
   Dialog,
   DialogContent,
@@ -11,6 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { getCollections, addArticleToCollection } from '@/api/collections'
+import { CreateCollectionModal } from '@/components/collections/CreateCollectionModal'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { useToast } from '@/components/ui/use-toast'
@@ -30,10 +30,10 @@ export function AddToCollectionDialog({
 }: AddToCollectionDialogProps) {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const [showAuth, setShowAuth] = useState(false)
+  const [createModalOpen, setCreateModalOpen] = useState(false)
 
   const { data, isLoading } = useQuery({
     queryKey: ['collections', 'my', user?.id],
@@ -72,7 +72,7 @@ export function AddToCollectionDialog({
 
   const handleCreateNew = () => {
     onOpenChange(false)
-    navigate(`/collections/create?addArticle=${articleId}`)
+    setCreateModalOpen(true)
   }
 
   if (!user && open) {
@@ -95,6 +95,7 @@ export function AddToCollectionDialog({
   }
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
@@ -142,5 +143,11 @@ export function AddToCollectionDialog({
         </Button>
       </DialogContent>
     </Dialog>
+    <CreateCollectionModal
+      open={createModalOpen}
+      onOpenChange={setCreateModalOpen}
+      addArticleId={createModalOpen ? articleId : null}
+    />
+  </>
   )
 }

@@ -13,7 +13,7 @@ export function Toaster() {
 
   return (
     <ToastProvider duration={5000} swipeThreshold={50}>
-      {toasts.map(function ({ id, title, description, action, count, ...props }) {
+      {toasts.map(function ({ id, title, description, action, count, dedupeKey, originalDescription, ...props }) {
         return (
           <Toast key={id} {...props}>
             <div className="grid gap-1">

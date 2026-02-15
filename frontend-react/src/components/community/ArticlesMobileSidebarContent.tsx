@@ -238,7 +238,7 @@ export function ArticlesMobileSidebarContent({
                 size="sm"
                 variant="default"
                 className="w-full h-9 text-xs gap-1.5 rounded-[var(--radius-md)] shadow-sm"
-                onClick={() => navigate('/collections/create')}
+                onClick={() => navigate('/collections', { state: { openCreateModal: true } })}
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('home.collectionsPanel.create')}

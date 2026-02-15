@@ -366,10 +366,15 @@ export type OAuthProvider = 'google' | 'github' | 'discord' | 'gitlab' | 'apple'
  */
 export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: string): Promise<{ success: boolean; message?: string }> {
   try {
+    const redirectTo =
+      typeof window !== 'undefined' && (window as unknown as { __TAURI__?: unknown }).__TAURI__
+        ? 'com.aetheris.forum://auth/callback'
+        : `${window.location.origin}/auth/callback`;
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo,
         scopes: provider === 'google' ? 'openid' : undefined,
         captchaToken,
       },

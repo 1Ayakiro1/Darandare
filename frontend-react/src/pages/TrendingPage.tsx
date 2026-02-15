@@ -425,11 +425,11 @@ export default function TrendingPage() {
                   {t('trending.collectionsPanel.viewMore')}
                   <ChevronRight className="h-4 w-4" />
                 </Button>
-                <Button size="sm" className="gap-1.5" onClick={() => navigate('/collections/create')}>
+                <Button size="sm" className="gap-1.5" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
                   <Plus className="h-4 w-4" />
                   {t('trending.collectionsPanel.create')}
                 </Button>
-                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => navigate('/collections/create')}>
+                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
                   {t('trending.collectionsPanel.addCollection')}
                 </Button>
               </div>
@@ -446,7 +446,7 @@ export default function TrendingPage() {
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <FolderOpen className="h-10 w-10 text-muted-foreground/50 mb-2" />
                 <p className="text-sm text-muted-foreground mb-3">{t('trending.collectionsPanel.empty')}</p>
-                <Button size="sm" className="h-7 text-xs bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm border-transparent shadow-none" onClick={() => navigate('/collections/create')}>
+                <Button size="sm" className="h-7 text-xs bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm border-transparent shadow-none" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
                   {t('trending.collectionsPanel.create')}
                 </Button>
               </div>

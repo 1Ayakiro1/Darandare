@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Search, Bookmark, FolderOpen, LayoutGrid } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CollectionCard } from '@/components/collections/CollectionCard'
+import { CreateCollectionModal } from '@/components/collections/CreateCollectionModal'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import {
@@ -19,10 +20,20 @@ import {
 export default function CollectionsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<'all' | 'my' | 'saved'>('all')
   const [search, setSearch] = useState('')
+  const [createModalOpen, setCreateModalOpen] = useState(false)
+
+  useEffect(() => {
+    const openCreate = (location.state as { openCreateModal?: boolean } | null)?.openCreateModal
+    if (openCreate) {
+      setCreateModalOpen(true)
+      navigate('/collections', { replace: true, state: {} })
+    }
+  }, [location.state, navigate])
 
   const { data: allData, isLoading: allLoading } = useQuery({
     queryKey: ['collections', 'all', { search, page: 1 }],
@@ -71,7 +82,7 @@ export default function CollectionsPage() {
             <p className="text-muted-foreground">{t('collections.subtitle')}</p>
           </div>
           {user && (
-            <Button className="gap-2 shrink-0" onClick={() => navigate('/collections/create')}>
+            <Button className="gap-2 shrink-0" onClick={() => setCreateModalOpen(true)}>
               <Plus className="h-4 w-4" />
               {t('collections.create')}
             </Button>
@@ -138,7 +149,7 @@ export default function CollectionsPage() {
               <div className="text-center py-16 text-muted-foreground">
                 <FolderOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>{t('collections.emptyMy')}</p>
-                <Button variant="outline" className="mt-4" onClick={() => navigate('/collections/create')}>
+                <Button variant="outline" className="mt-4" onClick={() => setCreateModalOpen(true)}>
                   {t('collections.create')}
                 </Button>
               </div>
@@ -187,6 +198,10 @@ export default function CollectionsPage() {
           </TabsContent>
         </Tabs>
       </main>
+      <CreateCollectionModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+      />
     </div>
   )
 }

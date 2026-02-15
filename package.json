@@ -1,7 +1,17 @@
 {
+  "name": "aetheris-web",
+  "private": true,
   "dependencies": {
     "@blocknote/core": "^0.46.2",
     "@blocknote/mantine": "^0.46.2",
     "@blocknote/react": "^0.46.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build","icon":"SIZE=1024 node src-tauri/scripts/gen-icon.js && tauri icon src-tauri/icons/icon-source.png","icon:custom":"tauri icon"
   }
 }

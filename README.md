@@ -91,6 +91,22 @@ npm run lint     # ESLint
 
 Схема и RPC в Supabase. SQL‑миграции лежат в `frontend-react/supabase-migrations/` (таблицы, `search_articles`, `get_article_with_details`, `toggle_bookmark`, `toggle_follow`, геймификация, коллекции и т.д.). Применять через Supabase Dashboard или CLI.
 
+## Десктоп (Tauri)
+
+Приложение можно собирать и запускать как десктоп через [Tauri 2](https://v2.tauri.app/).
+
+**Требования:** [Rust](https://www.rust-lang.org/) и системные зависимости по [документации Tauri](https://v2.tauri.app/start/prerequisites/).
+
+Из **корня репозитория**:
+
+```bash
+npm install
+npm run dev    # запуск приложения (поднимается Vite, открывается окно Tauri)
+npm run build  # сборка бинарника в src-tauri/target/release/
+```
+
+**Авторизация в десктопе:** в **Supabase Dashboard** откройте Authentication → URL Configuration → **Redirect URLs** и добавьте `com.aetheris.forum://auth/callback`. Без этого URL вход через Google/GitHub в Tauri-приложении не сработает.
+
 ## Возможности
 
 - Статьи: создание, редактирование, поиск, фильтры, пагинация, карточки (default / line / square)
