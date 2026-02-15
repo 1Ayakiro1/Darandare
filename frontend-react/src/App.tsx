@@ -24,11 +24,6 @@ const DraftsPage = lazy(() => import('@/pages/DraftsPage'))
 const TrendingPage = lazy(() => import('@/pages/TrendingPage'))
 const ForumLandingPage = lazy(() => import('@/pages/ForumLandingPage'))
 const PricingPage = lazy(() => import('@/pages/PricingPage'))
-const CollectionsPage = lazy(() => import('@/pages/CollectionsPage'))
-const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
-const EditCollectionPage = lazy(() => import('@/pages/EditCollectionPage'))
-const CollectionJoinPage = lazy(() => import('@/pages/CollectionJoinPage'))
-
 const CommunityHubPage = lazy(() => import('@/pages/CommunityHubPage'))
 const PostsPage = lazy(() => import('@/pages/PostsPage'))
 const DiscussionsPage = lazy(() => import('@/pages/DiscussionsPage'))
@@ -244,11 +239,6 @@ function App() {
                 <Route path="/onboarding" element={<OnboardingPage />} />
                 <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />
-                <Route path="/collections" element={<CollectionsPage />} />
-                <Route path="/collections/create" element={<ProtectedRoute><Navigate to="/collections" state={{ openCreateModal: true }} replace /></ProtectedRoute>} />
-                <Route path="/collections/join/:token" element={<CollectionJoinPage />} />
-                <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollectionPage /></ProtectedRoute>} />
-                <Route path="/collections/:id" element={<CollectionDetailPage />} />
                 <Route path="/help" element={<InDevelopmentPage />} />
                 <Route path="/drafts" element={<ProtectedRoute><DraftsPage /></ProtectedRoute>} />
                 <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />

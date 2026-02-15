@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, MessageCircle, Send, Share2, Newspaper, GitBranch, Scale, HelpCircle, ArrowLeft, ShieldCheck } from 'lucide-react'
+import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -13,7 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ResponsiveModal } from '@/components/ui/responsive-modal'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 
@@ -31,11 +32,6 @@ const destinationKeys = [
   { key: 'developers', icon: Code2, path: '/developers', extraPaths: [] as string[] },
 ]
 
-const communityLinks = [
-  { key: 'discord', icon: MessageCircle, href: 'https://discord.gg/9aR7KyjAYX' },
-  { key: 'telegram', icon: Send, href: 'https://t.me/AetherisNews' },
-]
-
 interface SiteHeaderProps {
   transparent?: boolean
 }
@@ -45,7 +41,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
-  const [isSocialModalOpen, setIsSocialModalOpen] = useState(false)
+  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const [isScrolled, setIsScrolled] = useState(false)
 
   // Track scroll position for transparent header
@@ -121,7 +117,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
           )}
-          {!isLandingPage && !showBackButton && (
+          {!isLandingPage && !showBackButton && !isMobile && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -173,49 +169,6 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {!isLandingPage && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 sm:gap-2 h-8 w-8 p-0 sm:h-9 sm:w-auto sm:px-3"
-                  aria-label={t('header.more')}
-                >
-                  <Share2 className="h-4 w-4 shrink-0" />
-                  <span className="hidden sm:inline">{t('header.more')}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-52" align="end">
-                <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t('header.more')}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setIsSocialModalOpen(true)} className="flex items-center gap-2 cursor-pointer">
-                  <Share2 className="h-4 w-4" />
-                  <span>{t('header.socialNetworks')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/news')} className="flex items-center gap-2 cursor-pointer">
-                  <Newspaper className="h-4 w-4" />
-                  <span>{t('header.news')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/changes')} className="flex items-center gap-2 cursor-pointer">
-                  <GitBranch className="h-4 w-4" />
-                  <span>{t('header.changes')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/rules')} className="flex items-center gap-2 cursor-pointer">
-                  <Scale className="h-4 w-4" />
-                  <span>{t('header.rules')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/faq')} className="flex items-center gap-2 cursor-pointer">
-                  <HelpCircle className="h-4 w-4" />
-                  <span>{t('header.faq')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
           {isLandingPage && (
             <Button
               size="sm"
@@ -229,35 +182,6 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
           <AccountSheet />
         </div>
       </div>
-
-      {/* Модальное окно с соц.сетями */}
-      <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
-        <ResponsiveModal.Content className="sm:max-w-md">
-          <ResponsiveModal.Header>
-            <ResponsiveModal.Title>{t('header.socialNetworks')}</ResponsiveModal.Title>
-            <ResponsiveModal.Description>
-              {t('header.socialNetworksDescription')}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-          <div className="flex items-center justify-center gap-4 py-4">
-            {communityLinks.map((link) => {
-              const Icon = link.icon
-              return (
-                <a
-                  key={link.key}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-2 p-4 rounded-[var(--radius-md)] border border-border hover:bg-accent transition-colors"
-                >
-                  <Icon className="h-6 w-6" />
-                  <span className="text-sm font-medium">{t(`header.${link.key}`)}</span>
-                </a>
-              )
-            })}
-          </div>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
     </header>
     </>
   )

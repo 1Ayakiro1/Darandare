@@ -154,23 +154,19 @@ CREATE POLICY "profiles_select_all" ON public.profiles FOR SELECT USING (true);
 
 **Файл:** `src/App.tsx:170-185`
 
-Маршруты `/create`, `/edit/:id`, `/settings/*`, `/drafts`, `/notifications`, `/dashboard`, `/collections/create` не защищены. Незалогиненный пользователь видит UI страницы (хотя API-вызовы упадут).
+Маршруты `/create`, `/edit/:id`, `/settings/*`, `/drafts`, `/notifications`, `/dashboard` не защищены. Незалогиненный пользователь видит UI страницы (хотя API-вызовы упадут).
 
 **Решение:** Создать `ProtectedRoute` компонент и обернуть все маршруты, требующие авторизации.
 
 ---
 
-### H3. search_path не задан у 28 функций (Supabase)
+### H3. search_path не задан у части функций (Supabase)
 
 **Список (все в схеме `public`):**
 
 | Функция | security_definer |
 |---------|-----------------|
 | `calculate_read_time` | Нет |
-| `collection_likes_count_sync` | Нет |
-| `collection_saves_count_sync` | Нет |
-| `collections_after_insert_add_owner` | **Да** |
-| `collections_updated_at` | Нет |
 | `create_article_like_notification` | Нет |
 | `create_article_published_notification` | Нет |
 | `create_comment_like_notification` | Нет |
@@ -203,8 +199,7 @@ CREATE POLICY "profiles_select_all" ON public.profiles FOR SELECT USING (true);
 **Решение (одна миграция):**
 ```sql
 ALTER FUNCTION public.calculate_read_time() SET search_path = public;
-ALTER FUNCTION public.collection_likes_count_sync() SET search_path = public;
--- ... (по аналогии для всех 28 функций)
+-- ... (по аналогии для всех функций)
 ```
 
 ---
@@ -213,9 +208,7 @@ ALTER FUNCTION public.collection_likes_count_sync() SET search_path = public;
 
 | Таблица | Политика | USING (ограничивает чтение) | WITH CHECK |
 |---------|----------|---------------------------|------------|
-| `collection_articles` | `collection_articles_update` | Проверяет роль в collection_members | **true** |
-| `collection_members` | `collection_members_update` | Проверяет владельца коллекции | **true** |
-| `collections` | `collections_update_members` | Проверяет владельца или роль | **true** |
+| (примеры других таблиц с WITH CHECK (true) — см. миграции) | | | **true** |
 
 **Риск:** Пользователь, прошедший USING-проверку, может записать в строку **любые значения** (например, сменить `owner_id` на себя).
 
@@ -395,11 +388,6 @@ Supabase Auth не проверяет пароли по HaveIBeenPwned.
 | article_reactions | ✅ | 2 | OK |
 | articles | ✅ | 4 | OK |
 | bookmarks | ✅ | 3 | OK |
-| collection_articles | ✅ | 4 | ⚠️ WITH CHECK(true) на UPDATE |
-| collection_likes | ✅ | 3 | OK |
-| collection_members | ✅ | 4 | ⚠️ WITH CHECK(true) на UPDATE |
-| collection_saves | ✅ | 3 | OK |
-| collections | ✅ | 4 | ⚠️ WITH CHECK(true) на UPDATE |
 | comment_reactions | ✅ | 4 | OK (дубли политик — можно почистить) |
 | **comments** | **❌** | 4 (неактивны!) | **CRITICAL** |
 | drafts | ✅ | 4 | OK |
@@ -419,7 +407,6 @@ Supabase Auth не проверяет пароли по HaveIBeenPwned.
 - `comments`: article_id, author_id.
 - `follows`: (follower_id, following_id) unique — **но нет отдельного индекса на `following_id`** для запросов «кто подписан на меня».
 - `notifications`: user_id, user_id WHERE is_read=false.
-- `collections`: owner_id, created_at DESC, likes_count DESC, saves_count DESC, invite_token.
 
 **Рекомендуемые индексы:**
 ```sql
@@ -436,7 +423,6 @@ CREATE INDEX idx_notifications_user_created ON public.notifications(user_id, cre
 
 | Функция | Что делает |
 |---------|-----------|
-| `collections_after_insert_add_owner` | Автоматически добавляет owner при создании коллекции |
 | `create_user_profile` | Создаёт профиль при регистрации |
 | `get_article_with_details` (3 сигнатуры) | Получает статью с деталями |
 | `handle_user_update` | Обрабатывает обновление пользователя |
@@ -447,12 +433,6 @@ CREATE INDEX idx_notifications_user_created ON public.notifications(user_id, cre
 | `toggle_bookmark` | Сохраняет/удаляет закладку |
 | `toggle_follow` | Подписка/отписка |
 | `update_article_read_time` | Обновляет время чтения |
-
-**Уже исправлены** (search_path задан):
-- `collection_join_by_token`
-- `toggle_collection_like`
-- `toggle_collection_save`
-- `user_is_collection_member`
 
 ### Дублирующиеся политики
 

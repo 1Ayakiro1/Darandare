@@ -238,7 +238,7 @@ export default function AuthPage() {
           {errorMessage}
         </div>
       )}
-      <div className="space-y-3">
+      <div className="space-y-2.5 sm:space-y-3">
         {providers.map(({ id, labelKey, icon: Icon, className, disabled: providerDisabled }) => (
           <div key={id} className={cn(providerDisabled && 'group relative')}>
             <Button
@@ -287,32 +287,34 @@ export default function AuthPage() {
           </div>
         ))}
       </div>
-      {isTurnstileEnabled() && waitingForCaptcha && (
-        <p className="text-center text-sm text-muted-foreground" role="status">
-          {t('auth.completeCheckBelow')}
+      <div className="space-y-2 sm:space-y-2.5">
+        {isTurnstileEnabled() && waitingForCaptcha && (
+          <p className="text-center text-sm text-muted-foreground" role="status">
+            {t('auth.completeCheckBelow')}
+          </p>
+        )}
+        {isTurnstileEnabled() && (
+          <TurnstileWidget
+            ref={turnstileRef}
+            onSuccess={handleCaptchaSuccess}
+            onError={handleCaptchaError}
+            onExpire={() => setCaptchaToken(null)}
+            className="flex justify-center"
+          />
+        )}
+        <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs pt-0.5">
+          {t('auth.termsAndPrivacyPrefix')}{' '}
+          <Link to="/legal/terms" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+            {t('auth.termsOfService')}
+          </Link>
+          {' '}
+          {t('common.and')}{' '}
+          <Link to="/legal/privacy" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+            {t('auth.privacyPolicy')}
+          </Link>
+          .
         </p>
-      )}
-      {isTurnstileEnabled() && (
-        <TurnstileWidget
-          ref={turnstileRef}
-          onSuccess={handleCaptchaSuccess}
-          onError={handleCaptchaError}
-          onExpire={() => setCaptchaToken(null)}
-          className="flex justify-center"
-        />
-      )}
-      <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
-        {t('auth.termsAndPrivacyPrefix')}{' '}
-        <Link to="/legal/terms" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
-          {t('auth.termsOfService')}
-        </Link>
-        {' '}
-        {t('common.and')}{' '}
-        <Link to="/legal/privacy" className="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
-          {t('auth.privacyPolicy')}
-        </Link>
-        .
-      </p>
+      </div>
     </>
   )
 
@@ -363,7 +365,7 @@ export default function AuthPage() {
           </div>
           <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center lg:grid lg:place-items-center pointer-events-auto isolate">
             <motion.div
-              className="mx-auto w-full min-w-0 max-w-[360px] space-y-4 sm:space-y-6"
+              className="mx-auto w-full min-w-0 max-w-[360px] px-1 sm:px-0 space-y-4 sm:space-y-5"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}

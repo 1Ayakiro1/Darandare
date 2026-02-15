@@ -44,7 +44,6 @@ import {
   Layers,
   RotateCcw,
   X,
-  FolderPlus,
 } from 'lucide-react'
 import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
@@ -116,8 +115,6 @@ import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog'
-import { AddToCollectionDialog } from '@/components/collections/AddToCollectionDialog'
-
 function DiscordIcon(props: LucideProps) {
   return (
     <svg
@@ -298,7 +295,6 @@ export default function ArticlePage() {
   const [isDeleteArticleDialogOpen, setIsDeleteArticleDialogOpen] = useState(false)
   const [isAuthRequiredDialogOpen, setIsAuthRequiredDialogOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
-  const [addToCollectionOpen, setAddToCollectionOpen] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: ReportTargetType; id: string; label?: string } | null>(null)
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null)
   const replyInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
@@ -2858,23 +2854,6 @@ export default function ArticlePage() {
                 <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">{t('article.share')}</span>
               </Button>
-              {user && article && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAddToCollectionOpen(true)}
-                      className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-                      aria-label={t('collections.addToCollection')}
-                    >
-                      <FolderPlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="hidden sm:inline">{t('collections.addToCollection')}</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>{t('collections.addToCollection')}</TooltipContent>
-                </Tooltip>
-              )}
               {/* Display settings button */}
               <Tooltip>
                 <TooltipTrigger>
@@ -3486,13 +3465,6 @@ export default function ArticlePage() {
           targetType={reportTarget.type}
           targetId={reportTarget.id}
           targetLabel={reportTarget.label}
-        />
-      )}
-      {article?.id && (
-        <AddToCollectionDialog
-          open={addToCollectionOpen}
-          onOpenChange={setAddToCollectionOpen}
-          articleId={article.id}
         />
       )}
       </div>

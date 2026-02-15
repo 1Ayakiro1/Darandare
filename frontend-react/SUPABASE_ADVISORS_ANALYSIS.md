@@ -80,11 +80,7 @@
 - calculate_read_time  
 - update_article_read_time  
 - search_articles  
-- collections_updated_at  
 - update_article_reaction_counts  
-- collection_likes_count_sync  
-- collection_saves_count_sync  
-- collections_after_insert_add_owner  
 - update_comment_reaction_counts  
 
 **Что нужно:** в определении каждой функции задать, например: `SET search_path = public` (или нужная схема).  
@@ -92,15 +88,9 @@
 
 ---
 
-## 4. WARN: RLS Policy Always True (3 шт.)
+## 4. WARN: RLS Policy Always True
 
-Политика разрешает операцию с `WITH CHECK (true)` при том что `USING` ограничивает строки. Для UPDATE это ослабляет защиту: проверка «что можно писать» не ограничена.
-
-| Таблица | Политика | Команда |
-|---------|----------|---------|
-| collection_articles | collection_articles_update | UPDATE |
-| collection_members | collection_members_update | UPDATE |
-| collections | collections_update_members | UPDATE |
+Политика разрешает операцию с `WITH CHECK (true)` при том что `USING` ограничивает строки. Для UPDATE это ослабляет защиту: проверка «что можно писать» не ограничена. (Таблицы коллекций удалены миграцией 014.)
 
 **Что нужно:** заменить `WITH CHECK (true)` на выражение, повторяющее логику доступа (например, те же условия, что в USING, или явная проверка прав).  
 Документация: https://supabase.com/docs/guides/database/database-linter?lint=0024_permissive_rls_policy
@@ -126,8 +116,7 @@
 ## Рекомендуемый порядок исправлений (когда будешь готов менять)
 
 1. **ERROR (безопасность):** включить RLS на `comments`, `profiles`, затем на `follows`, `notifications`, `trending_articles_snapshot`, `trending_authors_snapshot`, `image_uploads` и при необходимости добавить политики.
-2. **WARN (политики):** ужесточить `WITH CHECK` для `collection_articles`, `collection_members`, `collections`.
-3. **WARN (функции):** задать `search_path` у перечисленных функций (можно одной миграцией).
+2. **WARN (функции):** задать `search_path` у перечисленных функций (можно одной миграцией).
 4. **Auth:** включить Leaked password protection в настройках проекта.
 
 Никаких изменений в БД или Auth из этого анализа не выполнялось — только чтение и отчёт.

@@ -13,8 +13,6 @@ import {
   MessageCircle,
   Tag,
   ExternalLink,
-  FolderOpen,
-  Plus,
   ChevronRight,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,8 +32,6 @@ import {
   type TrendingPeriod,
 } from '@/api/articles'
 import { getTopComment } from '@/api/comments'
-import { getCollections, toggleCollectionLike, toggleCollectionSave } from '@/api/collections'
-import { CollectionCard } from '@/components/collections/CollectionCard'
 import type { Article } from '@/types/article'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -98,25 +94,6 @@ export default function TrendingPage() {
   const { data: topCommentData, isLoading: loadingTopComment } = useQuery({
     queryKey: ['top-comment', period],
     queryFn: () => getTopComment(period),
-  })
-
-  const { data: collectionsData, isLoading: loadingCollections } = useQuery({
-    queryKey: ['collections-trending', 3],
-    queryFn: () => getCollections({ page: 1, pageSize: 3, sort: 'likes' }),
-  })
-  const likeColMu = useMutation({
-    mutationFn: (id: string) => toggleCollectionLike(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['collections-trending'] })
-      queryClient.invalidateQueries({ queryKey: ['collections'] })
-    },
-  })
-  const saveColMu = useMutation({
-    mutationFn: (id: string) => toggleCollectionSave(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['collections-trending'] })
-      queryClient.invalidateQueries({ queryKey: ['collections'] })
-    },
   })
 
   const categories = [
@@ -409,62 +386,6 @@ export default function TrendingPage() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Коллекции — между тегами и таблицей лидеров */}
-        <Card className="border border-border/60">
-          <CardHeader className="pb-2">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <CardTitle className="text-base font-semibold">
-                  {t('trending.collectionsPanel.title')}
-                </CardTitle>
-                <CardDescription>{t('trending.collectionsPanel.description')}</CardDescription>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate('/collections')}>
-                  {t('trending.collectionsPanel.viewMore')}
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-                <Button size="sm" className="gap-1.5" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
-                  <Plus className="h-4 w-4" />
-                  {t('trending.collectionsPanel.create')}
-                </Button>
-                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
-                  {t('trending.collectionsPanel.addCollection')}
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loadingCollections ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-44 w-full rounded-lg" />
-                ))}
-              </div>
-            ) : !collectionsData?.data?.length ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center">
-                <FolderOpen className="h-10 w-10 text-muted-foreground/50 mb-2" />
-                <p className="text-sm text-muted-foreground mb-3">{t('trending.collectionsPanel.empty')}</p>
-                <Button size="sm" className="h-7 text-xs bg-muted/60 text-foreground hover:bg-muted hover:shadow-sm border-transparent shadow-none" onClick={() => navigate('/collections', { state: { openCreateModal: true } })}>
-                  {t('trending.collectionsPanel.create')}
-                </Button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {collectionsData.data.slice(0, 3).map((c) => (
-                  <CollectionCard
-                    key={c.id}
-                    collection={c}
-                    onClick={() => navigate(`/collections/${c.id}`)}
-                    onLike={user ? () => likeColMu.mutate(c.id) : undefined}
-                    onSave={user ? () => saveColMu.mutate(c.id) : undefined}
-                  />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Таблица лидеров — статьи */}
         <section className="space-y-6 rounded-3xl border border-border/60 bg-surface-subtle p-6 shadow-sm">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -7,13 +7,19 @@ import {
   FileText,
   HelpCircle,
   LogOut,
+  MessageCircle,
   PenSquare,
+  Scale,
+  Send,
   Settings,
+  Share2,
   User,
   Flame,
   Award,
   Users,
   MessageSquare,
+  Newspaper,
+  GitBranch,
   TrendingUp,
   Sparkles,
   ShieldCheck,
@@ -30,7 +36,12 @@ import {
 } from '@/components/ui/sheet'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
@@ -46,6 +57,12 @@ import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { NotificationPopover } from '@/components/NotificationPopover'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
+
+const communityLinks = [
+  { key: 'discord', icon: MessageCircle, href: 'https://discord.gg/9aR7KyjAYX' },
+  { key: 'telegram', icon: Send, href: 'https://t.me/AetherisNews' },
+]
 
 export function AccountSheet() {
   const { t } = useTranslation()
@@ -54,6 +71,7 @@ export function AccountSheet() {
   const isMobile = useMediaQuery('(max-width: 767px)')
   const { isModerator } = useAdminRole()
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
+  const [isSocialModalOpen, setIsSocialModalOpen] = useState(false)
   const [statsSheetOpen, setStatsSheetOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const { user, logout } = useAuthStore((state) => ({
@@ -126,7 +144,24 @@ export function AccountSheet() {
   }
 
   const navButtonClass =
-    'flex min-h-[44px] w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+    'flex min-h-[44px] w-full justify-start items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
+  const NavItem = ({
+    onClick,
+    children,
+    className,
+  }: {
+    onClick: () => void
+    children: ReactNode
+    className?: string
+  }) => {
+    const btn = (
+      <Button variant="ghost" className={cn(navButtonClass, className)} onClick={onClick}>
+        {children}
+      </Button>
+    )
+    return isMobile ? <Drawer.Close asChild>{btn}</Drawer.Close> : <SheetClose asChild>{btn}</SheetClose>
+  }
 
   const content = (
     <>
@@ -161,8 +196,8 @@ export function AccountSheet() {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col overflow-y-auto">
-        <div className="px-4 py-5 sm:px-6 sm:py-6">
+      <div className="flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto">
+        <div className="w-full min-w-0 shrink-0 px-4 py-5 text-left sm:px-6 sm:py-6">
             {/* Profile row */}
             {isMobile ? (
               <Drawer.Close asChild>
@@ -326,138 +361,61 @@ export function AccountSheet() {
               </SheetClose>
             )}
 
-            {/* Quick actions */}
-            <section className="mt-6 space-y-2">
-              <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {t('accountSheet.quickActions')}
-              </p>
-              <nav className="space-y-1">
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate(`/profile/${user.uuid || user.id}`)}>
+            <Accordion type="single" collapsible defaultValue="profile" className="mt-6 w-full text-left">
+              <AccordionItem value="profile" className="border-b border-border/60">
+                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
+                  {t('accountSheet.sectionProfile')}
+                </AccordionTrigger>
+                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
+                  <nav className="space-y-1">
+                    <NavItem onClick={() => navigate(`/profile/${user.uuid || user.id}`)}>
                       <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.viewProfile')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate(`/profile/${user.uuid || user.id}`)}>
-                      <User className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.viewProfile')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start')}
-                      onClick={() => navigate('/community/articles/create')}
-                    >
-                      <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.writeStory')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(navButtonClass, 'justify-start')}
-                      onClick={() => navigate('/community/articles/create')}
-                    >
-                      <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.writeStory')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => {
-                      setFriendsSheetOpen(true)
-                      setOpen(false)
-                    }}>
+                    </NavItem>
+                    <NavItem onClick={() => { setFriendsSheetOpen(true); if (isMobile) setOpen(false) }}>
                       <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.friends')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => setFriendsSheetOpen(true)}>
-                      <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.friends')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}>
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}>
                       <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}>
-                      <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.settings')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isModerator && (
-                  isMobile ? (
-                    <Drawer.Close asChild>
-                      <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/admin')}>
+                    </NavItem>
+                    {isModerator && (
+                      <NavItem onClick={() => navigate('/admin')}>
                         <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('admin.title')}
-                      </Button>
-                    </Drawer.Close>
-                  ) : (
-                    <SheetClose asChild>
-                      <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/admin')}>
-                        <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        {t('admin.title')}
-                      </Button>
-                    </SheetClose>
-                  )
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/achievements')}>
-                      <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.viewAchievements')}
+                      </NavItem>
+                    )}
+                    <NavItem onClick={() => navigate('/achievements')} className="justify-between">
+                      <span className="flex items-center gap-3">
+                        <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        {t('accountSheet.viewAchievements')}
+                      </span>
                       {unlockedAchievementsCount > 0 && (
-                        <Badge variant="secondary" className="ml-auto rounded-full px-2 py-0 text-xs">
+                        <Badge variant="secondary" className="rounded-full px-2 py-0 text-xs">
                           {unlockedAchievementsCount}
                         </Badge>
                       )}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/achievements')}>
-                      <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.viewAchievements')}
-                      {unlockedAchievementsCount > 0 && (
-                        <Badge variant="secondary" className="ml-auto rounded-full px-2 py-0 text-xs">
-                          {unlockedAchievementsCount}
-                        </Badge>
-                      )}
-                    </Button>
-                  </SheetClose>
-                )}
-              </nav>
-            </section>
+                    </NavItem>
+                  </nav>
+                </AccordionContent>
+              </AccordionItem>
 
-            <Separator className="my-4" />
-
-            <section className="space-y-2">
-              <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {t('accountSheet.keepExploring')}
-              </p>
-              <nav className="space-y-1">
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-between')} onClick={() => navigate('/reading-list')}>
+              <AccordionItem value="content" className="border-b border-border/60">
+                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
+                  {t('accountSheet.sectionContent')}
+                </AccordionTrigger>
+                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
+                  <nav className="space-y-1">
+                    <NavItem onClick={() => navigate('/community/articles/create')}>
+                      <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.writeStory')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/drafts')}>
+                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.drafts')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/reading-list')} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Bookmark className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.readingList')}
@@ -467,75 +425,64 @@ export function AccountSheet() {
                           {readingListCount}
                         </Badge>
                       )}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-between')} onClick={() => navigate('/reading-list')}>
-                      <span className="flex items-center gap-3">
-                        <Bookmark className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        {t('accountSheet.readingList')}
-                      </span>
-                      {readingListCount > 0 && (
-                        <Badge variant="secondary" className="rounded-full px-2 py-0 text-xs">
-                          {readingListCount}
-                        </Badge>
-                      )}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/drafts')}>
-                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.drafts')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/drafts')}>
-                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.drafts')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/feedback')}>
+                    </NavItem>
+                  </nav>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="platform" className="border-b border-border/60">
+                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
+                  {t('accountSheet.sectionPlatform')}
+                </AccordionTrigger>
+                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
+                  <nav className="space-y-1">
+                    <NavItem onClick={() => navigate('/news')}>
+                      <Newspaper className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('header.news')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/changes')}>
+                      <GitBranch className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('header.changes')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/rules')}>
+                      <Scale className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('header.rules')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate('/faq')}>
+                      <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('header.faq')}
+                    </NavItem>
+                    <NavItem onClick={() => setIsSocialModalOpen(true)}>
+                      <Share2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('header.socialNetworks')}
+                    </NavItem>
+                  </nav>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="support" className="border-b border-border/60">
+                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
+                  {t('accountSheet.sectionSupport')}
+                </AccordionTrigger>
+                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
+                  <nav className="space-y-1">
+                    <NavItem onClick={() => navigate('/feedback')}>
                       <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.feedback')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => navigate('/feedback')}>
-                      <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.feedback')}
-                    </Button>
-                  </SheetClose>
-                )}
-                {isMobile ? (
-                  <Drawer.Close asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => toast({ title: t('common.inDevelopment') })}>
+                    </NavItem>
+                    <NavItem onClick={() => toast({ title: t('common.inDevelopment') })}>
                       <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.helpCenter')}
-                    </Button>
-                  </Drawer.Close>
-                ) : (
-                  <SheetClose asChild>
-                    <Button variant="ghost" className={cn(navButtonClass, 'justify-start')} onClick={() => toast({ title: t('common.inDevelopment') })}>
-                      <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.helpCenter')}
-                    </Button>
-                  </SheetClose>
-                )}
-              </nav>
-            </section>
+                    </NavItem>
+                  </nav>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
 
           {/* Footer: extra bottom padding on mobile so bottom bar doesn't overlap */}
           <div className="mt-auto shrink-0 border-t border-border/50 bg-surface-subtle px-4 pt-4 pb-4 sm:px-6 max-md:pb-[calc(4rem+1rem+env(safe-area-inset-bottom,0px))]">
-            <Button variant="outline" className="w-full gap-2 border-border/50" onClick={handleLogout}>
+            <Button variant="outline" className="w-full justify-start gap-2 border-border/50" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               {t('accountSheet.signOut')}
             </Button>
@@ -611,6 +558,33 @@ export function AccountSheet() {
       )}
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
       <StatsSheet open={statsSheetOpen} onOpenChange={setStatsSheetOpen} />
+      <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
+        <ResponsiveModal.Content className="sm:max-w-md">
+          <ResponsiveModal.Header>
+            <ResponsiveModal.Title>{t('header.socialNetworks')}</ResponsiveModal.Title>
+            <ResponsiveModal.Description>
+              {t('header.socialNetworksDescription')}
+            </ResponsiveModal.Description>
+          </ResponsiveModal.Header>
+          <div className="flex items-center justify-center gap-4 py-4">
+            {communityLinks.map((link) => {
+              const Icon = link.icon
+              return (
+                <a
+                  key={link.key}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center gap-2 p-4 rounded-[var(--radius-md)] border border-border hover:bg-accent transition-colors"
+                >
+                  <Icon className="h-6 w-6" />
+                  <span className="text-sm font-medium">{t(`header.${link.key}`)}</span>
+                </a>
+              )
+            })}
+          </div>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
     </>
   )
 }

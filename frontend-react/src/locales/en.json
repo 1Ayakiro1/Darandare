@@ -2918,78 +2918,6 @@
     "noArticles": "No changes yet",
     "noArticlesDescription": "Check back later for updates and changes"
   },
-  "collections": {
-    "title": "Collections",
-    "subtitle": "Group articles into themed collections and share them with others",
-    "create": "Create collection",
-    "createDescription": "Give your collection a title and optional description. You can add articles after creating.",
-    "titleLabel": "Title",
-    "titlePlaceholder": "e.g. Best of 2024, Research notes",
-    "descriptionLabel": "Description",
-    "descriptionPlaceholder": "What is this collection about?",
-    "titleMin": "Title must be at least 2 characters",
-    "created": "Collection created",
-    "tabs": {
-      "all": "All",
-      "my": "My collections",
-      "saved": "Saved"
-    },
-    "search": "Search collections...",
-    "empty": "No collections yet",
-    "emptyMy": "You haven't created any collections",
-    "emptySaved": "No saved collections",
-    "signInToViewMy": "Sign in to view your collections",
-    "signInToViewSaved": "Sign in to view saved collections",
-    "notFound": "Collection not found",
-    "deleted": "Collection deleted",
-    "articles": "articles",
-    "articlesInCollection": "Articles in collection",
-    "noArticles": "No articles in this collection",
-    "articleDeleted": "Article deleted",
-    "collaborators": "Collaborators",
-    "invite": "Invite",
-    "copyInviteLink": "Copy invite link",
-    "inviteLinkCopied": "Invite link copied",
-    "inviteCollaborators": "Invite collaborators",
-    "inviteCollaboratorsDescription": "Share a link or find users by tag to add them to the collection.",
-    "byLink": "By link",
-    "byTag": "By tag",
-    "inviteLink": "Invite link",
-    "inviteLinkHint": "Anyone with the link can request to join. You approve new members.",
-    "joinByToken": "Join by token",
-    "inviteTokenPlaceholder": "Paste invite token",
-    "join": "Join",
-    "searchByTag": "Search by tag",
-    "tagSearchPlaceholder": "Enter @tag to search",
-    "noUsersByTag": "No users found for this tag",
-    "you": "You",
-    "add": "Add",
-    "memberAdded": "Member added",
-    "joinedByLink": "Joined collection",
-    "invalidInviteLink": "Invalid or expired invite link",
-    "invalidInviteToken": "Invalid or expired invite token",
-    "browseCollections": "Browse collections",
-    "signInToJoin": "Sign in to join this collection",
-    "joining": "Joining collection...",
-    "like": "Like",
-    "save": "Save",
-    "roles": {
-      "owner": "Owner",
-      "editor": "Editor",
-      "viewer": "Viewer"
-    },
-    "edit": "Edit collection",
-    "editDescription": "Change the collection title, description and visibility.",
-    "updated": "Collection updated",
-    "isPublic": "Public collection",
-    "isPublicHint": "Public collections are visible to everyone in the All tab.",
-    "addToCollection": "Add to collection",
-    "addToCollectionDescription": "Choose a collection or create a new one.",
-    "addedToCollection": "Article added to collection",
-    "createAndAdd": "Create collection and add",
-    "noCollectionsToAdd": "No collections yet. Create one and add the article.",
-    "cannotEdit": "You don't have permission to edit this collection"
-  },
   "rules": {
     "sections": "Rules sections",
     "general": {
@@ -3059,15 +2987,6 @@
       "articles": "Articles",
       "posts": "Posts",
       "discussions": "Discussions"
-    },
-    "collectionsPanel": {
-      "title": "Collections",
-      "description": "Article compilations.",
-      "viewMore": "View more",
-      "create": "Create",
-      "empty": "No collections yet",
-      "emptyHint": "Group articles into collections for quick access",
-      "articlesShort": "items"
     },
     "filtersDrawer": {
       "title": "Refine results",
@@ -3881,14 +3800,6 @@
       "posts": "Posts",
       "views": "Views"
     },
-    "collectionsPanel": {
-      "title": "Collections",
-      "description": "Article compilations by topic. Save ones you like and create your own.",
-      "viewMore": "View more",
-      "create": "Create",
-      "addCollection": "Add collection",
-      "empty": "No collections yet. Create the first one!"
-    },
     "noResults": "No results matching your search.",
     "emptyLeaderboard": "No published articles in this period yet.",
     "topArticle": "Top article right now",
@@ -4272,7 +4183,11 @@
     "viewAchievements": "View achievements",
     "signOut": "Sign out",
     "signIn": "Sign In",
-    "signedOut": "You have been signed out."
+    "signedOut": "You have been signed out.",
+    "sectionProfile": "Profile & Account",
+    "sectionContent": "Content & Create",
+    "sectionPlatform": "Platform & Info",
+    "sectionSupport": "Support"
   },
   "readingList": {
     "title": "Favorites",
@@ -4783,7 +4698,6 @@
             "title": "Organization and management",
             "features": {
               "bookmarks": "Unlimited bookmarks",
-              "collections": "Create article collections",
               "backup": "Automatic backup"
             }
           },

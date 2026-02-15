@@ -8,7 +8,7 @@
 Aetheris-web/
 ├── frontend-react/           # React SPA
 │   ├── src/
-│   │   ├── api/             # Supabase: articles, auth, bookmarks, collections, comments, drafts, follow, gamification, notifications, profile
+│   │   ├── api/             # Supabase: articles, auth, bookmarks, comments, drafts, follow, gamification, notifications, profile
 │   │   ├── components/     # UI (ArticleCard, RichTextEditor, SiteHeader/Footer, shadcn/ui, …)
 │   │   ├── pages/          # Страницы приложения
 │   │   ├── stores/         # Zustand
@@ -89,7 +89,7 @@ npm run lint     # ESLint
 
 ## База данных и миграции
 
-Схема и RPC в Supabase. SQL‑миграции лежат в `frontend-react/supabase-migrations/` (таблицы, `search_articles`, `get_article_with_details`, `toggle_bookmark`, `toggle_follow`, геймификация, коллекции и т.д.). Применять через Supabase Dashboard или CLI.
+Схема и RPC в Supabase. SQL‑миграции лежат в `frontend-react/supabase-migrations/` (таблицы, `search_articles`, `get_article_with_details`, `toggle_bookmark`, `toggle_follow`, геймификация и т.д.). Применять через Supabase Dashboard или CLI.
 
 ## Десктоп (Tauri)
 

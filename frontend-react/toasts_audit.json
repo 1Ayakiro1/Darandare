@@ -68,37 +68,6 @@
       "title": "t('settings.appearance.themeExported') || 'Exported'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/collections/InviteCollaboratorsSheet.tsx": [
-    {
-      "title": "t('collections.memberAdded')"
-    },
-    {
-      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
-    },
-    {
-      "title": "t('collections.joinedByLink')"
-    },
-    {
-      "title": "t('collections.invalidInviteToken'), variant: 'destructive'"
-    },
-    {
-      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
-    },
-    {
-      "title": "t('collections.inviteLinkCopied')"
-    }
-  ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CreateCollectionPage.tsx": [
-    {
-      "title": "t('collections.created')"
-    },
-    {
-      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
-    },
-    {
-      "title": "t('common.error'), description: t('collections.titleMin'), variant: 'destructive'"
-    }
-  ],
   "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ProfilePage.tsx": [
     {
       "title": "t('common.rateLimitExceeded')",
@@ -126,20 +95,6 @@
     },
     {
       "title": "t('profile.report'), description: t('profile.reportDescription')"
-    }
-  ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CollectionDetailPage.tsx": [
-    {
-      "title": "t('collections.deleted')"
-    },
-    {
-      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
-    },
-    {
-      "title": "t('collections.inviteLinkCopied')"
-    },
-    {
-      "title": "t('common.error'), description: e?.message, variant: 'destructive'"
     }
   ],
   "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/EditArticlePage.tsx": [

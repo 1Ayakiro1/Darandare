@@ -13,9 +13,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
-import { getCollections } from '@/api/collections'
 import type { Article } from '@/types/article'
-import type { Collection } from '@/types/collection'
 import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
 import { Input } from '@/components/ui/input'
@@ -54,7 +52,6 @@ import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
-import { SidebarCollections } from '@/components/community/sidebar/SidebarCollections'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 
 export default function HomePage() {
@@ -266,21 +263,6 @@ export default function HomePage() {
     },
   })
 
-  const { data: collectionsData, isLoading: loadingCollections, error: collectionsError } = useQuery({
-    queryKey: ['collections-home', 3],
-    queryFn: () => getCollections({ page: 1, pageSize: 3, sort: 'likes' }),
-    staleTime: 5 * 60 * 1000,
-    retry: false, // Не повторять запрос при ошибке (избегаем бесконечной рекурсии)
-  })
-
-  // Обрабатываем ошибки коллекций отдельно
-  useEffect(() => {
-    if (collectionsError) {
-      // Тихо игнорируем ошибки коллекций, чтобы не ломать главную страницу
-      console.warn('Failed to load collections:', collectionsError)
-    }
-  }, [collectionsError])
-
   // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -375,8 +357,6 @@ export default function HomePage() {
 
   const sidebarTopAuthorsLimit = 5
   const mobileTrendingLimit = 5
-  const sidebarCollections = collectionsData
-  const sidebarCollectionsLoading = loadingCollections
   const sidebarLoadingTrending = loadingTrending
   const sidebarLoadingTrendingAuthors = loadingTrendingAuthors
 
@@ -619,7 +599,6 @@ export default function HomePage() {
           <>
             <SidebarTrending />
             <SidebarTopAuthors />
-            <SidebarCollections />
             <SidebarPopularTags
               tags={computedPopularTags}
               selectedTags={selectedTags}
@@ -632,8 +611,6 @@ export default function HomePage() {
             <ArticlesMobileSidebarContent
               sortedTrending={sortedTrending}
               topAuthors={topAuthors}
-              sidebarCollections={collectionsData}
-              sidebarCollectionsLoading={sidebarCollectionsLoading}
               sidebarLoadingTrending={sidebarLoadingTrending}
               sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
               popularTags={computedPopularTags}

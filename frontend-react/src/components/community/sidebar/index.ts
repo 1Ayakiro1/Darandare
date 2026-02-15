@@ -2,7 +2,6 @@ export { SidebarCard, SidebarCardHeader } from './SidebarCard';
 export { SidebarSections } from './SidebarSections';
 export { SidebarTrending } from './SidebarTrending';
 export { SidebarTopAuthors } from './SidebarTopAuthors';
-export { SidebarCollections } from './SidebarCollections';
 export { SidebarPopularTags } from './SidebarPopularTags';
 export { SidebarUnanswered } from './SidebarUnanswered';
 export { SidebarHotDiscussions } from './SidebarHotDiscussions';

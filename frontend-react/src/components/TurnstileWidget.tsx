@@ -47,6 +47,7 @@ export const TurnstileWidget = forwardRef<TurnstileInstance, TurnstileWidgetProp
         options={{
           theme: resolvedTheme === 'dark' ? 'dark' : 'light',
           size: 'flexible',
+          appearance: 'interaction-only',
         }}
         className={className}
       />
