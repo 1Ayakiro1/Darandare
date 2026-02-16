@@ -44,6 +44,7 @@ import {
   Layers,
   RotateCcw,
   X,
+  FolderPlus,
 } from 'lucide-react'
 import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
@@ -68,6 +69,7 @@ import { sanitizeHtml } from '@/lib/sanitize'
 
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
+import { getMyCollections, getCollectionIdsContainingArticle, createCollection, addArticleToCollection } from '@/api/collections'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
@@ -306,6 +308,10 @@ export default function ArticlePage() {
   const [smoothedProgress, setSmoothedProgress] = useState(0)
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
   const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
+  const [addToCollectionOpen, setAddToCollectionOpen] = useState(false)
+  const [newCollectionTitle, setNewCollectionTitle] = useState('')
+  const [newCollectionDescription, setNewCollectionDescription] = useState('')
+  const [showCreateCollectionForm, setShowCreateCollectionForm] = useState(false)
   // 'overlay' = info on top of image, 'classic' = info below image
   const [headerStyle, setHeaderStyle] = useState<'overlay' | 'classic'>(() => {
     if (typeof window !== 'undefined') {
@@ -901,6 +907,73 @@ export default function ArticlePage() {
       }
     },
   })
+  // Add to collection dialog: fetch user's collections when dialog opens
+  const { data: myCollections = [] } = useQuery({
+    queryKey: ['collections'],
+    queryFn: getMyCollections,
+    enabled: !!user && addToCollectionOpen,
+    staleTime: 2 * 60 * 1000,
+  })
+  // Collection IDs that contain this article (for "Save to" button accent state)
+  const { data: collectionIdsContainingArticle = [] } = useQuery({
+    queryKey: ['collections-containing-article', article?.id, user?.id],
+    queryFn: () => getCollectionIdsContainingArticle(article!.id),
+    enabled: !!user && !!article?.id,
+    staleTime: 2 * 60 * 1000,
+  })
+  const isInReadingListOrCollection = isSaved || collectionIdsContainingArticle.length > 0
+  const addToCollectionMutation = useMutation({
+    mutationFn: ({ collectionId, articleId }: { collectionId: string; articleId: string }) =>
+      addArticleToCollection(collectionId, articleId),
+    onSuccess: (_, { articleId }) => {
+      queryClient.invalidateQueries({ queryKey: ['collections'] })
+      queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleId] })
+      setAddToCollectionOpen(false)
+      toast({ title: t('collections.addedToCollection') })
+    },
+    onError: (error) => {
+      logger.error('Add to collection failed', error)
+      toast({
+        title: t('common.error'),
+        description: t('collections.addError'),
+        variant: 'destructive',
+      })
+    },
+  })
+  const createCollectionMutation = useMutation({
+    mutationFn: (payload: { title: string; description?: string }) => createCollection(payload),
+    onSuccess: async (newColl) => {
+      queryClient.invalidateQueries({ queryKey: ['collections'] })
+      if (article?.id) {
+        queryClient.invalidateQueries({ queryKey: ['collections-containing-article', article.id] })
+        addToCollectionMutation.mutate({ collectionId: newColl.id, articleId: article.id })
+      }
+      setNewCollectionTitle('')
+      setNewCollectionDescription('')
+      setShowCreateCollectionForm(false)
+    },
+    onError: (error) => {
+      logger.error('Create collection failed', error)
+      toast({
+        title: t('common.error'),
+        description: t('collections.createError'),
+        variant: 'destructive',
+      })
+    },
+  })
+  const handleAddToCollection = (collectionId: string) => {
+    if (!article?.id) return
+    addToCollectionMutation.mutate({ collectionId, articleId: article.id })
+  }
+  const handleCreateCollectionAndAdd = () => {
+    const title = newCollectionTitle.trim()
+    if (!title) return
+    createCollectionMutation.mutate({
+      title,
+      description: newCollectionDescription.trim() || undefined,
+    })
+  }
+
   const articleCommentKey = useMemo(() => {
     if (article?.id) {
       // id - это строковое представление числового Strapi id
@@ -2658,6 +2731,109 @@ export default function ArticlePage() {
             )
           })()}
 
+          {/* Save to (reading list + collections) — drawer on mobile, dialog on desktop */}
+          <ResponsiveModal open={addToCollectionOpen} onOpenChange={(open) => {
+            setAddToCollectionOpen(open)
+            if (!open) {
+              setShowCreateCollectionForm(false)
+              setNewCollectionTitle('')
+              setNewCollectionDescription('')
+            }
+          }}>
+            <ResponsiveModal.Content className="sm:max-w-md">
+              <ResponsiveModal.Header>
+                <ResponsiveModal.Title>{t('article.saveToTitle')}</ResponsiveModal.Title>
+                <ResponsiveModal.Description>{t('article.saveToDescription')}</ResponsiveModal.Description>
+              </ResponsiveModal.Header>
+              <div className="grid gap-4 py-2">
+                {/* Reading list row */}
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-10 min-h-[44px] gap-2"
+                  onClick={handleBookmark}
+                  disabled={bookmarkMutation.isPending}
+                  aria-pressed={isSaved}
+                >
+                  <Bookmark className={`h-4 w-4 shrink-0 ${isSaved ? 'fill-current' : ''}`} />
+                  <span className="flex-1 text-left">{t('article.saveToReadingList')}</span>
+                  {isSaved ? <Check className="h-4 w-4 shrink-0 text-primary" /> : null}
+                </Button>
+                <Separator />
+                {/* Collections */}
+                {myCollections.length === 0 && !showCreateCollectionForm ? (
+                  <p className="text-sm text-muted-foreground">{t('collections.noCollectionsYet')}</p>
+                ) : null}
+                {!showCreateCollectionForm ? (
+                  <div className="space-y-2 max-h-[240px] overflow-y-auto">
+                    {myCollections.map((c) => (
+                      <Button
+                        key={c.id}
+                        variant="outline"
+                        className="w-full justify-start h-10 min-h-[44px]"
+                        onClick={() => handleAddToCollection(c.id)}
+                        disabled={addToCollectionMutation.isPending}
+                      >
+                        <FolderPlus className="h-4 w-4 mr-2 shrink-0" />
+                        {c.title}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
+                {showCreateCollectionForm ? (
+                  <div className="grid gap-3">
+                    <div className="grid gap-2">
+                      <Label htmlFor="new-coll-title">{t('collections.titleLabel')}</Label>
+                      <Input
+                        id="new-coll-title"
+                        value={newCollectionTitle}
+                        onChange={(e) => setNewCollectionTitle(e.target.value)}
+                        placeholder={t('collections.titlePlaceholder')}
+                        className="min-h-[44px]"
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="new-coll-desc">{t('collections.descriptionLabel')}</Label>
+                      <Input
+                        id="new-coll-desc"
+                        value={newCollectionDescription}
+                        onChange={(e) => setNewCollectionDescription(e.target.value)}
+                        placeholder={t('collections.descriptionPlaceholder')}
+                        className="min-h-[44px]"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setShowCreateCollectionForm(false)
+                          setNewCollectionTitle('')
+                          setNewCollectionDescription('')
+                        }}
+                      >
+                        {t('common.cancel')}
+                      </Button>
+                      <Button
+                        onClick={handleCreateCollectionAndAdd}
+                        disabled={!newCollectionTitle.trim() || createCollectionMutation.isPending}
+                      >
+                        {createCollectionMutation.isPending ? t('common.loading') : t('collections.createAndAdd')}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-2 h-10 min-h-[44px]"
+                    onClick={() => setShowCreateCollectionForm(true)}
+                  >
+                    <Plus className="h-4 w-4 shrink-0" />
+                    {t('collections.createNew')}
+                  </Button>
+                )}
+              </div>
+            </ResponsiveModal.Content>
+          </ResponsiveModal>
+
           {/* Classic mode OR no cover image: header below image */}
           {(headerStyle === 'classic' || !previewSrc) && (
             <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
@@ -2832,19 +3008,19 @@ export default function ArticlePage() {
                 />
                 <span>{article.dislikes || 0}</span>
               </Button>
-              <Button
-                variant={isSaved ? 'default' : 'outline'}
-                size="sm"
-                onClick={handleBookmark}
-                disabled={bookmarkMutation.isPending}
-                className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-                aria-pressed={isSaved}
-              >
-                <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isSaved ? 'fill-current' : ''}`} />
-                <span className="hidden sm:inline">
-                  {isSaved ? t('article.saved') : t('article.readLater')}
-                </span>
-              </Button>
+              {article && (
+                <Button
+                  variant={isInReadingListOrCollection ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => (user ? setAddToCollectionOpen(true) : setIsAuthRequiredDialogOpen(true))}
+                  className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3 min-w-[44px]"
+                  aria-label={t('article.saveTo')}
+                  aria-pressed={isInReadingListOrCollection}
+                >
+                  <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isInReadingListOrCollection ? 'fill-current' : ''}`} />
+                  <span className="hidden sm:inline">{t('article.saveTo')}</span>
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

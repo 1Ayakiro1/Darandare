@@ -15,15 +15,15 @@ import {
   Share2,
   User,
   Flame,
-  Award,
   Users,
   MessageSquare,
   Newspaper,
   GitBranch,
-  TrendingUp,
   Sparkles,
   ShieldCheck,
   X,
+  FolderPlus,
+  Crown,
 } from 'lucide-react'
 import { logger } from '@/lib/logger'
 import {
@@ -43,16 +43,18 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { FriendsSheet } from '@/components/FriendsSheet'
-import { StatsSheet } from '@/components/StatsSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { useAdminRole } from '@/hooks/useAdminRole'
+import { useSubscription } from '@/hooks/useSubscription'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -72,7 +74,6 @@ export function AccountSheet() {
   const { isModerator } = useAdminRole()
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false)
-  const [statsSheetOpen, setStatsSheetOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const { user, logout } = useAuthStore((state) => ({
     user: state.user,
@@ -95,6 +96,7 @@ export function AccountSheet() {
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })
+  const { isVoyager } = useSubscription()
   const { level, xpIntoLevel, xpForLevel, streakDays, achievements } = useGamificationStore((state) => ({
     level: state.level,
     xpIntoLevel: state.xpIntoLevel,
@@ -168,15 +170,15 @@ export function AccountSheet() {
       <header className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
         {isMobile ? (
           <Drawer.Title className="truncate text-base font-semibold text-foreground sm:text-lg">
-            {t('accountSheet.workspaceHub')}
+            {t('accountSheet.accountMenu')}
           </Drawer.Title>
         ) : (
           <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
-            {t('accountSheet.workspaceHub')}
+            {t('accountSheet.accountMenu')}
           </SheetTitle>
         )}
         <span className="sr-only">
-          {isMobile ? <Drawer.Description>Workspace Hub</Drawer.Description> : <SheetDescription>Workspace Hub</SheetDescription>}
+          {isMobile ? <Drawer.Description>{t('accountSheet.accountMenu')}</Drawer.Description> : <SheetDescription>{t('accountSheet.accountMenu')}</SheetDescription>}
         </span>
         <div className="flex items-center gap-1">
           <ThemeToggle />
@@ -197,166 +199,191 @@ export function AccountSheet() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto">
-        <div className="w-full min-w-0 shrink-0 px-4 py-5 text-left sm:px-6 sm:py-6">
-            {/* Profile row */}
-            {isMobile ? (
-              <Drawer.Close asChild>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
-                  className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
-                    {user.avatar ? (
-                      <img
-                        loading="lazy"
-                        key={user.avatar}
-                        src={(() => {
-                          const u = normalizeR2Url(user.avatar) || user.avatar
-                          const sep = u?.includes('?') ? '&' : '?'
-                          return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                        })()}
-                        alt={user.nickname}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-base font-semibold text-primary">{initials || 'AU'}</span>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">{user.nickname}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <Badge variant="secondary" className="h-5 gap-1 rounded-full px-2 text-xs">
-                        <Award className="h-3 w-3" />
-                        {t('accountSheet.level', { level })}
-                      </Badge>
-                    </div>
-                  </div>
-                </button>
-              </Drawer.Close>
-            ) : (
-              <SheetClose asChild>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
-                  className="flex w-full items-center gap-3 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-background">
-                    {user.avatar ? (
-                      <img
-                        loading="lazy"
-                        key={user.avatar}
-                        src={(() => {
-                          const u = normalizeR2Url(user.avatar) || user.avatar
-                          const sep = u?.includes('?') ? '&' : '?'
-                          return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                        })()}
-                        alt={user.nickname}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-base font-semibold text-primary">{initials || 'AU'}</span>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">{user.nickname}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <Badge variant="secondary" className="h-5 gap-1 rounded-full px-2 text-xs">
-                        <Award className="h-3 w-3" />
-                        {t('accountSheet.level', { level })}
-                      </Badge>
-                    </div>
-                  </div>
-                </button>
-              </SheetClose>
-            )}
-
-            {/* Stats row */}
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setStatsSheetOpen(true)
-                  if (isMobile) setOpen(false)
-                }}
-                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-              >
-                <TrendingUp className="h-4 w-4 text-primary" />
-                <span className="text-sm font-semibold text-foreground">{xpProgress}%</span>
-                <span className="text-[10px] text-muted-foreground">XP</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStatsSheetOpen(true)
-                  if (isMobile) setOpen(false)
-                }}
-                className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-              >
-                <Flame className="h-4 w-4 text-primary" />
-                <span className="text-sm font-semibold text-foreground">{streakDays}</span>
-                <span className="text-[10px] text-muted-foreground">{t('accountSheet.days', { count: streakDays })}</span>
-              </button>
+        <div className="w-full min-w-0 shrink-0 px-4 py-5 text-left sm:px-6 sm:py-6 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]">
+            {/* Mangalib-style: avatar + nickname + Bookmark + Bell inline */}
+            <div className="flex items-center gap-2 rounded-[var(--radius-md)] px-1 py-1">
               {isMobile ? (
                 <Drawer.Close asChild>
                   <button
                     type="button"
-                    onClick={() => navigate('/notifications')}
-                    className="relative flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                   >
-                    <Bell className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold text-foreground">{unreadNotifications}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('accountSheet.notifications')}</span>
-                    {unreadNotifications > 0 && (
-                      <span className="absolute right-2 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                        {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                      </span>
-                    )}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
+                      {user.avatar ? (
+                        <img
+                          loading="lazy"
+                          key={user.avatar}
+                          src={(() => {
+                            const u = normalizeR2Url(user.avatar) || user.avatar
+                            const sep = u?.includes('?') ? '&' : '?'
+                            return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                          })()}
+                          alt={user.nickname}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs font-semibold text-primary">{initials || 'AU'}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">{user.nickname}</p>
+                      <p className="truncate text-xs text-muted-foreground">{t('accountSheet.level', { level })}</p>
+                    </div>
                   </button>
                 </Drawer.Close>
               ) : (
                 <SheetClose asChild>
                   <button
                     type="button"
-                    onClick={() => navigate('/notifications')}
-                    className="relative flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-border/50 bg-surface-subtle py-3 transition-colors hover:bg-surface-hover hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                   >
-                    <Bell className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold text-foreground">{unreadNotifications}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('accountSheet.notifications')}</span>
-                    {unreadNotifications > 0 && (
-                      <span className="absolute right-2 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                        {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                      </span>
-                    )}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
+                      {user.avatar ? (
+                        <img
+                          loading="lazy"
+                          key={user.avatar}
+                          src={(() => {
+                            const u = normalizeR2Url(user.avatar) || user.avatar
+                            const sep = u?.includes('?') ? '&' : '?'
+                            return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                          })()}
+                          alt={user.nickname}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs font-semibold text-primary">{initials || 'AU'}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">{user.nickname}</p>
+                      <p className="truncate text-xs text-muted-foreground">{t('accountSheet.level', { level })}</p>
+                    </div>
+                  </button>
+                </SheetClose>
+              )}
+              {isMobile ? (
+                <>
+                  <Drawer.Close asChild>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/reading-list')}
+                      className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-[var(--radius-sm)] text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 -m-1 p-1"
+                      aria-label={t('accountSheet.readingList')}
+                    >
+                      <Bookmark className="h-4 w-4" />
+                      {readingListCount > 0 && <span className="text-xs">{readingListCount > 9 ? '9+' : readingListCount}</span>}
+                    </button>
+                  </Drawer.Close>
+                  <Drawer.Close asChild>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/notifications')}
+                      className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-[var(--radius-sm)] text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 -m-1 p-1"
+                      aria-label={t('accountSheet.notifications')}
+                    >
+                      <Bell className="h-4 w-4" />
+                      {unreadNotifications > 0 && <span className="text-xs">{unreadNotifications > 9 ? '9+' : unreadNotifications}</span>}
+                    </button>
+                  </Drawer.Close>
+                </>
+              ) : (
+                <>
+                  <SheetClose asChild>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/reading-list')}
+                      className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-[var(--radius-sm)] text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 -m-1 p-1"
+                      aria-label={t('accountSheet.readingList')}
+                    >
+                      <Bookmark className="h-4 w-4" />
+                      {readingListCount > 0 && <span className="text-xs">{readingListCount > 9 ? '9+' : readingListCount}</span>}
+                    </button>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/notifications')}
+                      className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-[var(--radius-sm)] text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 -m-1 p-1"
+                      aria-label={t('accountSheet.notifications')}
+                    >
+                      <Bell className="h-4 w-4" />
+                      {unreadNotifications > 0 && <span className="text-xs">{unreadNotifications > 9 ? '9+' : unreadNotifications}</span>}
+                    </button>
+                  </SheetClose>
+                </>
+              )}
+            </div>
+
+            {/* Two cards: streak (left) and subscription (right) — Mangalib style */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Card className="overflow-hidden border-border/60">
+                <CardContent className="flex flex-col gap-0.5 p-3">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Flame className="h-3.5 w-3.5 text-primary/80" />
+                    {t('accountSheet.streakLabel')}
+                  </span>
+                  <span className="text-sm font-medium text-foreground">{t('accountSheet.days', { count: streakDays })}</span>
+                </CardContent>
+              </Card>
+              {isMobile ? (
+                <Drawer.Close asChild>
+                  <button type="button" onClick={() => navigate('/settings/billing')} className="text-left">
+                    <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
+                      <CardContent className="flex flex-col gap-0.5 p-3">
+                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Crown className={cn('h-3.5 w-3.5', isVoyager ? 'text-primary' : 'text-destructive/80')} />
+                          {t('accountSheet.subscriptionLabel')}
+                        </span>
+                        <span className={cn('text-sm font-medium', isVoyager ? 'text-foreground' : 'text-destructive')}>
+                          {isVoyager ? t('accountSheet.subscriptionActive') : t('accountSheet.subscriptionInactive')}
+                        </span>
+                      </CardContent>
+                    </Card>
+                  </button>
+                </Drawer.Close>
+              ) : (
+                <SheetClose asChild>
+                  <button type="button" onClick={() => navigate('/settings/billing')} className="text-left">
+                    <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
+                      <CardContent className="flex flex-col gap-0.5 p-3">
+                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Crown className={cn('h-3.5 w-3.5', isVoyager ? 'text-primary' : 'text-destructive/80')} />
+                          {t('accountSheet.subscriptionLabel')}
+                        </span>
+                        <span className={cn('text-sm font-medium', isVoyager ? 'text-foreground' : 'text-destructive')}>
+                          {isVoyager ? t('accountSheet.subscriptionActive') : t('accountSheet.subscriptionInactive')}
+                        </span>
+                      </CardContent>
+                    </Card>
                   </button>
                 </SheetClose>
               )}
             </div>
 
+            {/* XP progress bar */}
+            <div className="mt-3 space-y-1">
+              <div className="flex items-center justify-between px-1 text-xs">
+                <span className="text-muted-foreground">XP</span>
+                <span className="font-medium text-foreground">{xpProgress}%</span>
+              </div>
+              <Progress value={xpProgress} className="h-1.5" />
+            </div>
+
+            {/* CTA: Подробнее о Premium */}
             {isMobile ? (
               <Drawer.Close asChild>
-                <Button
-                  variant="outline"
-                  className="mt-3 w-full gap-2 border-border/50"
-                  onClick={() => {
-                    setStatsSheetOpen(true)
-                    setOpen(false)
-                  }}
-                >
-                  <TrendingUp className="h-4 w-4" />
-                  {t('accountSheet.viewStats')}
+                <Button variant="default" size="sm" className="mt-3 w-full" onClick={() => navigate('/settings/billing')}>
+                  <Crown className="mr-2 h-4 w-4" />
+                  {t('accountSheet.moreAboutPremium')}
                 </Button>
               </Drawer.Close>
             ) : (
               <SheetClose asChild>
-                <Button
-                  variant="outline"
-                  className="mt-3 w-full gap-2 border-border/50"
-                  onClick={() => setStatsSheetOpen(true)}
-                >
-                  <TrendingUp className="h-4 w-4" />
-                  {t('accountSheet.viewStats')}
+                <Button variant="default" size="sm" className="mt-3 w-full" onClick={() => navigate('/settings/billing')}>
+                  <Crown className="mr-2 h-4 w-4" />
+                  {t('accountSheet.moreAboutPremium')}
                 </Button>
               </SheetClose>
             )}
@@ -426,6 +453,10 @@ export function AccountSheet() {
                         </Badge>
                       )}
                     </NavItem>
+                    <NavItem onClick={() => navigate('/collections')}>
+                      <FolderPlus className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.collections')}
+                    </NavItem>
                   </nav>
                 </AccordionContent>
               </AccordionItem>
@@ -478,12 +509,15 @@ export function AccountSheet() {
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-          </div>
 
-          {/* Footer: extra bottom padding on mobile so bottom bar doesn't overlap */}
-          <div className="mt-auto shrink-0 border-t border-border/50 bg-surface-subtle px-4 pt-4 pb-4 sm:px-6 max-md:pb-[calc(4rem+1rem+env(safe-area-inset-bottom,0px))]">
-            <Button variant="outline" className="w-full justify-start gap-2 border-border/50" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
+            {/* Red logout button at bottom — Mangalib style */}
+            <Button
+              variant="destructive"
+              size="sm"
+              className="mt-6 w-full"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
               {t('accountSheet.signOut')}
             </Button>
           </div>
@@ -521,7 +555,7 @@ export function AccountSheet() {
               )}
             </button>
           </Drawer.Trigger>
-          <Drawer.Content className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+          <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
             {content}
           </Drawer.Content>
         </Drawer>
@@ -557,7 +591,6 @@ export function AccountSheet() {
         </Sheet>
       )}
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
-      <StatsSheet open={statsSheetOpen} onOpenChange={setStatsSheetOpen} />
       <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
         <ResponsiveModal.Content className="sm:max-w-md">
           <ResponsiveModal.Header>
