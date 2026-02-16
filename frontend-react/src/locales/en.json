@@ -5293,6 +5293,7 @@
     }
   },
   "community": {
+    "discover": "Discover",
     "title": "Community",
     "subtitle": "Posts, discussions, Q&A, and polls",
     "searchPlaceholder": "Search posts and discussions...",

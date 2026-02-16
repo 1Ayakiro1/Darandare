@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck } from 'lucide-react'
+import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck, Rows, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -11,10 +11,11 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 
@@ -41,7 +42,6 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
-  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const [isScrolled, setIsScrolled] = useState(false)
 
   // Track scroll position for transparent header
@@ -117,7 +117,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
           )}
-          {!isLandingPage && !showBackButton && !isMobile && (
+          {!isLandingPage && !showBackButton && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -135,13 +135,48 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                 {t('header.navigateToSection')}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {destinations
-              .filter((item) =>
-                activeDestination ? item.path !== activeDestination.path : true
-              )
-              .map((item) => {
+              {destinations.map((item) => {
                 const Icon = item.icon
                 const isInDevelopment = ['courses', 'developers'].includes(item.key)
+                const isCommunity = item.key === 'community'
+
+                if (isCommunity) {
+                  return (
+                    <DropdownMenuSub key={item.key}>
+                      <DropdownMenuSubTrigger className="flex items-center gap-3 rounded-[var(--radius-md)]">
+                        <MessagesSquare className="h-4 w-4 text-foreground" />
+                        <span className="text-sm font-medium text-foreground">{item.label}</span>
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        <DropdownMenuItem
+                          className="flex items-center gap-3 rounded-[var(--radius-md)]"
+                          onSelect={() => navigate('/community/articles')}
+                        >
+                          <Rows className="h-4 w-4 text-foreground" />
+                          <span className="text-sm font-medium">{t('home.sections.articles')}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="flex items-center gap-3 rounded-[var(--radius-md)]"
+                          onSelect={() => navigate('/community/posts')}
+                        >
+                          <LayoutGrid className="h-4 w-4 text-foreground" />
+                          <span className="text-sm font-medium">{t('home.sections.posts')}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="flex items-center gap-3 rounded-[var(--radius-md)]"
+                          onSelect={() => navigate('/community/discussions')}
+                        >
+                          <Icon className="h-4 w-4 text-foreground" />
+                          <span className="text-sm font-medium">{t('home.sections.discussions')}</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  )
+                }
+
+                const isActive = activeDestination?.key === item.key
+                if (isActive) return null
+
                 return (
                   <DropdownMenuItem
                     key={item.path}

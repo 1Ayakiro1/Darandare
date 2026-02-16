@@ -1,11 +1,16 @@
 /**
  * Shared layout wrapper for all Community section pages.
- * Handles the 2-column or 3-column grid and sidebar.
- * Mobile section switching is done via Hub page (no inline tabs).
+ * Left rail (desktop): section nav + optional channels; main content; discovery via Discover sheet.
+ * Mobile section switching via Hub or header submenu.
  */
+import { useState } from 'react';
+import { Compass } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { CommunitySidebar } from './CommunitySidebar';
+import { CommunityLeftNav } from './CommunityLeftNav';
+import { DiscoverSheet } from './DiscoverSheet';
+import { useTranslation } from '@/hooks/useTranslation';
 
 type SectionId = 'articles' | 'posts' | 'discussions';
 
@@ -25,7 +30,8 @@ export function CommunityLayout({
   sidebarBlocks,
   mobileSidebar,
 }: CommunityLayoutProps) {
-  const hasLeftPanel = Boolean(leftPanel);
+  const { t } = useTranslation();
+  const [discoverOpen, setDiscoverOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -35,21 +41,16 @@ export function CommunityLayout({
         id="main"
         className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6"
       >
-        {/* Main grid */}
         <section
           className={cn(
             'flex flex-col gap-4 sm:gap-6 w-full max-w-full',
-            hasLeftPanel
-              ? 'lg:grid lg:grid-cols-[240px_1fr_300px] lg:gap-6'
-              : 'lg:grid lg:grid-cols-[1fr_300px] lg:gap-6'
+            'lg:grid lg:grid-cols-[220px_1fr] lg:gap-6'
           )}
         >
-          {/* Left panel (Discussions only, hidden on mobile) */}
-          {hasLeftPanel && (
-            <div className="hidden lg:block order-1 min-w-0">
-              <div className="sticky top-[5.5rem]">{leftPanel}</div>
-            </div>
-          )}
+          {/* Left rail (desktop only): section nav + optional channels */}
+          <div className="hidden lg:block order-1 min-w-0">
+            <CommunityLeftNav activeSection={activeSection} extraContent={leftPanel} />
+          </div>
 
           {/* Mobile horizontal sidebar (order-1 on mobile, hidden on lg) */}
           {mobileSidebar && (
@@ -58,31 +59,30 @@ export function CommunityLayout({
             </div>
           )}
 
-          {/* Main content */}
-          <div
-            className={cn(
-              'space-y-6 min-w-0',
-              hasLeftPanel ? 'order-2 lg:order-2' : 'order-2 lg:order-1'
+          {/* Main content + Discover button */}
+          <div className="space-y-6 min-w-0 order-2">
+            {sidebarBlocks != null && (
+              <div className="flex items-center justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 min-w-[44px] shrink-0"
+                  onClick={() => setDiscoverOpen(true)}
+                  aria-label={t('community.discover')}
+                >
+                  <Compass className="h-4 w-4" />
+                  <span className="hidden sm:inline">{t('community.discover')}</span>
+                </Button>
+              </div>
             )}
-          >
             {children}
           </div>
-
-          {/* Right sidebar (desktop only) */}
-          <aside
-            className={cn(
-              'min-w-0 max-w-full hidden lg:block',
-              hasLeftPanel ? 'order-3' : 'lg:order-2'
-            )}
-          >
-            <div className="space-y-3 sticky top-[5.5rem] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain pr-1 -mr-1 snap-y snap-mandatory scroll-smooth scroll-pt-0">
-              <CommunitySidebar activeSection={activeSection}>
-                {sidebarBlocks}
-              </CommunitySidebar>
-            </div>
-          </aside>
         </section>
       </main>
+
+      <DiscoverSheet open={discoverOpen} onOpenChange={setDiscoverOpen}>
+        {sidebarBlocks}
+      </DiscoverSheet>
     </div>
   );
 }
