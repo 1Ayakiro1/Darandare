@@ -10,6 +10,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 
 
 const sections = [
@@ -44,6 +45,7 @@ const quickLinks = [
 
 export default function CommunityHubPage() {
   const { t } = useTranslation();
+  const { insideAppShell } = useAppShell();
   const navigate = useNavigate();
 
   useDocumentTitle(t('communityHub.title'));
@@ -56,11 +58,8 @@ export default function CommunityHubPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-
-      <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24 max-w-4xl mx-auto">
+  const mainContent = (
+    <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24 max-w-4xl mx-auto">
         {/* Page title */}
         <div>
           <h1 className="text-xl font-bold text-foreground">{t('communityHub.title')}</h1>
@@ -130,7 +129,16 @@ export default function CommunityHubPage() {
             />
           </div>
         </div>
-      </main>
+    </main>
+  );
+
+  if (insideAppShell) {
+    return <div className="min-h-screen bg-background">{mainContent}</div>;
+  }
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      {mainContent}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
   Flag,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
+import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,7 @@ const statusConfig = {
 
 export default function DiscussionDetailPage() {
   const { t } = useTranslation();
+  const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -163,7 +165,7 @@ export default function DiscussionDetailPage() {
   if (discussionQuery.isLoading) {
     return (
       <>
-        <SiteHeader />
+        {!insideAppShell && <SiteHeader />}
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
           <Card>
@@ -180,7 +182,7 @@ export default function DiscussionDetailPage() {
   if (!discussion) {
     return (
       <>
-        <SiteHeader />
+        {!insideAppShell && <SiteHeader />}
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
         </div>
@@ -199,7 +201,7 @@ export default function DiscussionDetailPage() {
 
   return (
     <>
-      <SiteHeader />
+      {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* Back */}
         <Button

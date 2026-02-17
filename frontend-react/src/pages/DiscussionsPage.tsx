@@ -2,7 +2,7 @@
  * Discussions Page — Q&A, threads, and polls with Discord-style channels.
  * 3-column layout: channels (left) + content (center) + sidebar (right).
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, Plus, SlidersHorizontal, Menu, HelpCircle, Flame } from 'lucide-react';
@@ -30,6 +30,7 @@ import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFilt
 import { DiscussionChannelsDrawer } from '@/components/community/DiscussionChannelsDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getDiscussions } from '@/api/discussions';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,7 @@ const PAGE_SIZE = 20;
 
 export default function DiscussionsPage() {
   const { t } = useTranslation();
+  const { insideAppShell, setSidebarBlocks } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
@@ -305,13 +307,13 @@ export default function DiscussionsPage() {
     </MobileHorizontalSidebar>
   );
 
-  return (
-    <CommunityLayout
-      activeSection="discussions"
-      leftPanel={leftPanel}
-      sidebarBlocks={sidebarBlocks}
-      mobileSidebar={mobileSidebar}
-    >
+  useEffect(() => {
+    if (!insideAppShell) return;
+    setSidebarBlocks(sidebarBlocks);
+    return () => setSidebarBlocks(null);
+  }, [insideAppShell, setSidebarBlocks]);
+
+  const feedContent = (
       <div className="space-y-5">
         {/* Toolbar: channels drawer button + search + filter button + create */}
         <div className="space-y-3">
@@ -527,6 +529,25 @@ export default function DiscussionsPage() {
           </Pagination>
         )}
       </div>
+  );
+
+  if (insideAppShell) {
+    return (
+      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <div className="space-y-6 min-w-0 w-full max-w-full">
+          {feedContent}
+        </div>
+      </main>
+    );
+  }
+  return (
+    <CommunityLayout
+      activeSection="discussions"
+      leftPanel={leftPanel}
+      sidebarBlocks={sidebarBlocks}
+      mobileSidebar={mobileSidebar}
+    >
+      {feedContent}
     </CommunityLayout>
   );
 }

@@ -13,6 +13,7 @@ import {
   Flag,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
+import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
 
 export default function PostDetailPage() {
   const { t } = useTranslation();
+  const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -121,7 +123,7 @@ export default function PostDetailPage() {
   if (postQuery.isLoading) {
     return (
       <>
-        <SiteHeader />
+        {!insideAppShell && <SiteHeader />}
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
           <Card>
@@ -143,7 +145,7 @@ export default function PostDetailPage() {
   if (!post) {
     return (
       <>
-        <SiteHeader />
+        {!insideAppShell && <SiteHeader />}
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
         </div>
@@ -157,7 +159,7 @@ export default function PostDetailPage() {
 
   return (
     <>
-      <SiteHeader />
+      {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* Back button */}
         <Button

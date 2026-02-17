@@ -5328,6 +5328,40 @@
     "totalPosts": "Total posts",
     "totalDiscussions": "Total discussions"
   },
+  "appShell": {
+    "nav": {
+      "home": "Home",
+      "ariaLabel": "Community navigation"
+    },
+    "title": {
+      "createArticle": "Create article",
+      "createDiscussion": "Create discussion",
+      "article": "Article",
+      "post": "Post",
+      "discussion": "Discussion"
+    },
+    "searchPlaceholder": "Search...",
+    "openNav": "Open menu",
+    "secondPanel": {
+      "ariaLabel": "Section navigation",
+      "articles": {
+        "feed": "Feed",
+        "stats": "Stats",
+        "collections": "Collections"
+      },
+      "posts": {
+        "feed": "Feed"
+      },
+      "discussions": {
+        "feed": "Feed"
+      },
+      "home": {
+        "trending": "Trending",
+        "bookmarks": "Bookmarks",
+        "active": "Active discussions"
+      }
+    }
+  },
   "discussion": {
     "type": "Type",
     "typeQuestion": "Question",

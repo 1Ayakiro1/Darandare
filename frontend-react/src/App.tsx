@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { AppShellLayout } from '@/components/app-shell'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
@@ -201,17 +202,19 @@ function App() {
                 <Routes>
                 <Route path="/" element={<ForumLandingPage />} />
                 <Route path="/pricing" element={<PricingPage />} />
-                {/* Community section */}
-                <Route path="/community" element={<CommunityHubPage />} />
-                <Route path="/community/articles" element={<HomePage />} />
-                <Route path="/community/articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
-                <Route path="/community/articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
-                <Route path="/community/articles/:id" element={<ArticlePage />} />
-                <Route path="/community/posts" element={<PostsPage />} />
-                <Route path="/community/posts/:id" element={<PostDetailPage />} />
-                <Route path="/community/discussions" element={<DiscussionsPage />} />
-                <Route path="/community/discussions/create" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
-                <Route path="/community/discussions/:id" element={<DiscussionDetailPage />} />
+                {/* Community section: App Shell (left rail + TopBar + Outlet) */}
+                <Route path="/community" element={<AppShellLayout />}>
+                  <Route index element={<CommunityHubPage />} />
+                  <Route path="articles" element={<HomePage />} />
+                  <Route path="articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
+                  <Route path="articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
+                  <Route path="articles/:id" element={<ArticlePage />} />
+                  <Route path="posts" element={<PostsPage />} />
+                  <Route path="posts/:id" element={<PostDetailPage />} />
+                  <Route path="discussions" element={<DiscussionsPage />} />
+                  <Route path="discussions/create" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
+                  <Route path="discussions/:id" element={<DiscussionDetailPage />} />
+                </Route>
 
                 {/* Old route redirects (static paths) */}
                 <Route path="/forum" element={<Navigate to="/community/articles" replace />} />

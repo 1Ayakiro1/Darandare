@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
 import { CommunityLayout } from '@/components/community/CommunityLayout'
+import { useAppShell } from '@/components/app-shell'
 import { ArticlesMobileSidebarContent } from '@/components/community/ArticlesMobileSidebarContent'
 // import { networkingOpportunities, featuredCourses } from '@/data/mockSections' // Unused, but may be needed in future
 // Select components - temporarily unused but may be needed for future filter UI
@@ -56,6 +57,7 @@ import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopula
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const { insideAppShell, setSidebarBlocks } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -395,6 +397,23 @@ export default function HomePage() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // When inside App Shell, provide sidebar blocks for Discover sheet
+  useEffect(() => {
+    if (!insideAppShell) return
+    setSidebarBlocks(
+      <>
+        <SidebarTrending />
+        <SidebarTopAuthors />
+        <SidebarPopularTags
+          tags={computedPopularTags}
+          selectedTags={selectedTags}
+          onTagClick={handleTagClick}
+        />
+      </>
+    )
+    return () => setSidebarBlocks(null)
+  }, [insideAppShell, setSidebarBlocks, computedPopularTags, selectedTags])
+
   const paginationPages = useMemo(() => {
     const pages: Array<number | 'ellipsis'> = []
     if (totalPages <= 7) {
@@ -593,35 +612,9 @@ export default function HomePage() {
           </div>
         )
       })()}
-      <CommunityLayout
-        activeSection="articles"
-        sidebarBlocks={
+      {(() => {
+        const feedContent = (
           <>
-            <SidebarTrending />
-            <SidebarTopAuthors />
-            <SidebarPopularTags
-              tags={computedPopularTags}
-              selectedTags={selectedTags}
-              onTagClick={handleTagClick}
-            />
-          </>
-        }
-        mobileSidebar={
-          isMobileSidebarVisible ? (
-            <ArticlesMobileSidebarContent
-              sortedTrending={sortedTrending}
-              topAuthors={topAuthors}
-              sidebarLoadingTrending={sidebarLoadingTrending}
-              sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
-              popularTags={computedPopularTags}
-              selectedTags={selectedTags}
-              onTagClick={handleTagClick}
-              limitAuthors={sidebarTopAuthorsLimit}
-              limitTrending={mobileTrendingLimit}
-            />
-          ) : null
-        }
-      >
         {/* HERO BLOCK DISABLED - Чтобы включить обратно, раскомментируйте код ниже и удалите этот комментарий */}
         {/* 
         {!isSpotlightDismissed && (
@@ -1040,7 +1033,48 @@ export default function HomePage() {
             )}
             </div>
           </div>
-      </CommunityLayout>
+          </>
+        )
+        return insideAppShell ? (
+          <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+            <div className="space-y-6 min-w-0 w-full max-w-full">
+              {feedContent}
+            </div>
+          </main>
+        ) : (
+          <CommunityLayout
+            activeSection="articles"
+            sidebarBlocks={
+              <>
+                <SidebarTrending />
+                <SidebarTopAuthors />
+                <SidebarPopularTags
+                  tags={computedPopularTags}
+                  selectedTags={selectedTags}
+                  onTagClick={handleTagClick}
+                />
+              </>
+            }
+            mobileSidebar={
+              isMobileSidebarVisible ? (
+                <ArticlesMobileSidebarContent
+                  sortedTrending={sortedTrending}
+                  topAuthors={topAuthors}
+                  sidebarLoadingTrending={sidebarLoadingTrending}
+                  sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
+                  popularTags={computedPopularTags}
+                  selectedTags={selectedTags}
+                  onTagClick={handleTagClick}
+                  limitAuthors={sidebarTopAuthorsLimit}
+                  limitTrending={mobileTrendingLimit}
+                />
+              ) : null
+            }
+          >
+            {feedContent}
+          </CommunityLayout>
+        )
+      })()}
 
       <FiltersDrawer
         open={showFilters}

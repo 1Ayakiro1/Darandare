@@ -10,6 +10,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
+import { useAppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,6 +32,7 @@ const typeOptions: { value: DiscussionType; icon: typeof MessageSquare; labelKey
 
 export default function CreateDiscussionPage() {
   const { t } = useTranslation();
+  const { insideAppShell } = useAppShell();
   useDocumentTitle(t('community.newDiscussion'));
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -102,7 +104,7 @@ export default function CreateDiscussionPage() {
 
   return (
     <>
-      <SiteHeader />
+      {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-2xl px-4 py-6">
         {/* Back */}
         <Button

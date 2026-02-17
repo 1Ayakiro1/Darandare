@@ -5309,6 +5309,40 @@
     "totalPosts": "Всего постов",
     "totalDiscussions": "Всего обсуждений"
   },
+  "appShell": {
+    "nav": {
+      "home": "Главная",
+      "ariaLabel": "Навигация сообщества"
+    },
+    "title": {
+      "createArticle": "Создать статью",
+      "createDiscussion": "Создать обсуждение",
+      "article": "Статья",
+      "post": "Пост",
+      "discussion": "Обсуждение"
+    },
+    "searchPlaceholder": "Поиск...",
+    "openNav": "Открыть меню",
+    "secondPanel": {
+      "ariaLabel": "Навигация раздела",
+      "articles": {
+        "feed": "Лента",
+        "stats": "Сводка",
+        "collections": "Коллекции"
+      },
+      "posts": {
+        "feed": "Лента"
+      },
+      "discussions": {
+        "feed": "Лента"
+      },
+      "home": {
+        "trending": "Тренды",
+        "bookmarks": "Закладки",
+        "active": "Активные обсуждения"
+      }
+    }
+  },
   "discussion": {
     "type": "Тип",
     "typeQuestion": "Вопрос",

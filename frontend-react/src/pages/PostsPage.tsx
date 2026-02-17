@@ -2,7 +2,7 @@
  * Posts Page — short-form community content feed.
  * 2-column layout matching the Articles page style.
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
@@ -28,6 +28,7 @@ import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopula
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
 import { cn } from '@/lib/utils';
@@ -37,12 +38,24 @@ const PAGE_SIZE = 20;
 
 export default function PostsPage() {
   const { t } = useTranslation();
+  const { insideAppShell, setSidebarBlocks } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   useDocumentTitle(t('posts.title'));
+
+  useEffect(() => {
+    if (!insideAppShell) return;
+    setSidebarBlocks(
+      <>
+        <SidebarPopularPosts limit={5} />
+        <SidebarPopularTags tags={popularTags} selectedTag={tagFilter || ''} onTagClick={handleTagClick} />
+      </>
+    );
+    return () => setSidebarBlocks(null);
+  }, [insideAppShell, setSidebarBlocks, popularTags, tagFilter]);
 
   // State
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
@@ -219,8 +232,7 @@ export default function PostsPage() {
     </MobileHorizontalSidebar>
   );
 
-  return (
-    <CommunityLayout activeSection="posts" sidebarBlocks={sidebarBlocks} mobileSidebar={mobileSidebar}>
+  const feedContent = (
       <div className="space-y-5">
         {/* Post editor */}
         {user && <PostEditor onPostCreated={handlePostCreated} />}
@@ -383,6 +395,20 @@ export default function PostsPage() {
           </Pagination>
         )}
       </div>
+  );
+
+  if (insideAppShell) {
+    return (
+      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <div className="space-y-6 min-w-0 w-full max-w-full">
+          {feedContent}
+        </div>
+      </main>
+    );
+  }
+  return (
+    <CommunityLayout activeSection="posts" sidebarBlocks={sidebarBlocks} mobileSidebar={mobileSidebar}>
+      {feedContent}
     </CommunityLayout>
   );
 }
