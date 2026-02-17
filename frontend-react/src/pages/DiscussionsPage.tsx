@@ -5,8 +5,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Plus, SlidersHorizontal, Menu, HelpCircle, Flame } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Search, SlidersHorizontal, Menu, Rows, HelpCircle, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -31,20 +30,25 @@ import { DiscussionChannelsDrawer } from '@/components/community/DiscussionChann
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
+import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
-import { getDiscussions } from '@/api/discussions';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { getDiscussions } from '@/api/discussions';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
 
+const LG_BREAKPOINT = '(max-width: 1023px)';
+
 export default function DiscussionsPage() {
   const { t } = useTranslation();
-  const { insideAppShell, setSidebarBlocks } = useAppShell();
+  const { insideAppShell, setSidebarBlocks, setRightActions, setLeftActions } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isNarrow = useMediaQuery(LG_BREAKPOINT);
 
   useDocumentTitle(t('discussions.title'));
 
@@ -64,6 +68,11 @@ export default function DiscussionsPage() {
   const categorySlug = searchParams.get('channel');
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
+
+  // Keep search query in sync with URL (e.g. when set from command palette or link)
+  useEffect(() => {
+    setSearchQuery(searchParams.get('q') || '');
+  }, [searchParams]);
 
   // Query
   const { data, isLoading, isError } = useQuery({
@@ -110,16 +119,6 @@ export default function DiscussionsPage() {
   }, [discussions]);
 
   // Handlers
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchParams((prev) => {
-      if (searchQuery) prev.set('q', searchQuery);
-      else prev.delete('q');
-      prev.delete('page');
-      return prev;
-    });
-  };
-
   const handleTypeChange = (newType: DiscussionType | 'all') => {
     setTypeFilter(newType);
     setSearchParams((prev) => {
@@ -313,56 +312,73 @@ export default function DiscussionsPage() {
     return () => setSidebarBlocks(null);
   }, [insideAppShell, setSidebarBlocks]);
 
+  // TopBar right actions (search, view format, filters) when inside App Shell — same style as Home/Articles
+  useEffect(() => {
+    if (!insideAppShell) return;
+    const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true);
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '');
+    const searchShortcut = isMac ? t('home.search.shortcutMac') : t('home.search.shortcutWin');
+    const searchButtonTitle = t('home.search.buttonTitle', { shortcut: searchShortcut });
+
+    const rightNode = (
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={searchButtonTitle}
+          title={searchButtonTitle}
+        >
+          <Search className="h-5 w-5" />
+          <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
+            {searchShortcut}
+          </span>
+        </button>
+        <button
+          type="button"
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={t('home.viewModes.selectViewMode')}
+          title={t('home.viewModes.selectViewMode')}
+        >
+          <Rows className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowFilters(true)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={t('home.filters.title')}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+        </button>
+      </div>
+    );
+    setRightActions(rightNode);
+    return () => setRightActions(null);
+  }, [insideAppShell, setRightActions, t, setShowFilters]);
+
+  // On narrow viewport (second panel hidden), show channels trigger in TopBar left
+  useEffect(() => {
+    if (!insideAppShell || !isNarrow) {
+      setLeftActions(null);
+      return;
+    }
+    const node = (
+      <button
+        type="button"
+        onClick={() => setShowChannels(true)}
+        className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+        aria-label={t('discussions.channels.title')}
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+    );
+    setLeftActions(node);
+    return () => setLeftActions(null);
+  }, [insideAppShell, isNarrow, setLeftActions, t, setShowChannels]);
+
   const feedContent = (
       <div className="space-y-5">
-        {/* Toolbar: channels drawer button + search + filter button + create */}
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            {/* Channels drawer trigger (hidden on lg where left panel is visible) */}
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle lg:hidden"
-              onClick={() => setShowChannels(true)}
-            >
-              <Menu className="h-4 w-4" />
-            </Button>
-
-            {/* Search */}
-            <form onSubmit={handleSearch} className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
-              <Input
-                type="text"
-                placeholder={t('discussions.search.placeholder')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-surface-subtle"
-              />
-            </form>
-
-            {/* Filter button */}
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle"
-              onClick={() => setShowFilters(true)}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-            </Button>
-
-            {/* New discussion — hidden when bottom bar is visible (< lg) */}
-            {user && (
-              <Button
-                size="sm"
-                className="h-10 gap-1.5 shrink-0 hidden lg:inline-flex"
-                onClick={() => navigate('/community/discussions/create')}
-              >
-                <Plus className="h-4 w-4" />
-                <span>{t('discussions.create')}</span>
-              </Button>
-            )}
-          </div>
-
           {/* Active filters */}
           {(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest') && (
             <div className="flex items-center gap-2 flex-wrap">

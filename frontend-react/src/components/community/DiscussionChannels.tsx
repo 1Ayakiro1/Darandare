@@ -4,11 +4,12 @@
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, Hash, LayoutList } from 'lucide-react';
+import { ChevronDown, ChevronRight, LayoutList } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 import { getDiscussionCategories } from '@/api/discussionCategories';
+import { getCategoryIcon } from '@/components/app-shell/discussionCategoryIcons';
 
 interface DiscussionChannelsProps {
   activeCategorySlug?: string | null;
@@ -101,6 +102,7 @@ export function DiscussionChannels({
               <div className="ml-1 space-y-0.5">
                 {group.categories.map((cat) => {
                   const isActive = activeCategorySlug === cat.slug;
+                  const CategoryIcon = getCategoryIcon(cat.slug);
                   return (
                     <button
                       key={cat.id}
@@ -112,7 +114,7 @@ export function DiscussionChannels({
                       onClick={() => onCategorySelect(cat.slug)}
                       title={cat.description ?? undefined}
                     >
-                      <Hash className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
+                      <CategoryIcon size={14} weight={isActive ? 'fill' : 'regular'} className="shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
                       <span
                         className={cn(
                           'text-sm truncate',

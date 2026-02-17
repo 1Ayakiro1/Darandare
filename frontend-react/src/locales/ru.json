@@ -5343,7 +5343,11 @@
         "feed": "Лента"
       },
       "discussions": {
-        "feed": "Лента"
+        "feed": "Лента",
+        "allDiscussions": "Все обсуждения",
+        "bookmarks": "Закладки",
+        "myTopics": "Мои темы",
+        "suggestTopic": "Предложить тему"
       },
       "home": {
         "feed": "Лента",
@@ -5437,6 +5441,7 @@
       "General": "Общее",
       "Development": "Разработка",
       "Career": "Карьера",
+      "Community": "Сообщество",
       "Projects": "Проекты",
       "Support": "Поддержка",
       "Learning": "Обучение"
@@ -5469,7 +5474,12 @@
       "suggestions": "Предложения",
       "tutorials": "Туториалы",
       "books-resources": "Книги и ресурсы",
-      "certifications": "Сертификации"
+      "certifications": "Сертификации",
+      "design": "Дизайн",
+      "testing": "Тестирование",
+      "tooling": "Инструменты",
+      "docs-writing": "Документация и тексты",
+      "startups-ideas": "Стартапы и идеи"
     },
     "sidebar": {
       "unanswered": "Вопросы без ответа",

@@ -6,10 +6,11 @@
 import { useState } from 'react'
 import { useLocation, useSearchParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
+import { CaretDown, CaretRight } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
+import { getCategoryIcon } from './discussionCategoryIcons'
 import { getSectionFromPath, SECOND_PANEL_CONFIG } from './constants'
 
 const linkBase =
@@ -24,6 +25,7 @@ export function AppShellSecondPanel() {
   const section = getSectionFromPath(pathname)
   const items = SECOND_PANEL_CONFIG[section]
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
+  const tabParam = section === 'discussions' ? searchParams.get('tab') : null
 
   const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ['discussion-categories'],
@@ -71,13 +73,23 @@ export function AppShellSecondPanel() {
       >
         {section === 'discussions' ? (
           <>
-            {/* Feed link: active when no channel in URL */}
+            {/* Все обсуждения, Закладки, Мои темы, Предложить тему */}
             {items.map((item) => {
               const itemPath = item.path.split('?')[0]
-              const isActive =
-                pathname === itemPath && !channelParam
+              const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
+              let isActive: boolean
+              if (itemPath === '/community/discussions/create') {
+                isActive = pathname === '/community/discussions/create'
+              } else if (itemPath === '/reading-list') {
+                isActive = pathname === '/reading-list'
+              } else if (itemTab === 'mine') {
+                isActive = pathname === '/community/discussions' && tabParam === 'mine'
+              } else {
+                isActive = pathname === '/community/discussions' && !channelParam && tabParam !== 'mine'
+              }
               return renderItem(item, isActive)
             })}
+            <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
             {/* Category tree: groups + channel links */}
             {categoriesLoading ? (
               <div className="mt-2 space-y-2">
@@ -122,6 +134,7 @@ export function AppShellSecondPanel() {
                             t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
                               ? t(`discussions.categories.${cat.slug}`)
                               : cat.name
+                          const CategoryIcon = getCategoryIcon(cat.slug)
                           return (
                             <Link
                               key={cat.id}
@@ -134,7 +147,7 @@ export function AppShellSecondPanel() {
                               aria-current={isActive ? 'page' : undefined}
                               title={cat.description ?? undefined}
                             >
-                              <Hash
+                              <CategoryIcon
                                 size={18}
                                 weight={isActive ? 'fill' : 'regular'}
                                 className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}

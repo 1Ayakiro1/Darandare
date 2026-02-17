@@ -16,6 +16,8 @@ import {
   Users,
   Compass,
   SquaresFour,
+  User,
+  PlusCircle,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
@@ -49,7 +51,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/explore': 'community.discover',
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'appShell.secondPanel.posts.feed',
-  '/community/discussions': 'appShell.secondPanel.discussions.feed',
+  '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
@@ -83,7 +85,10 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: List },
   ],
   discussions: [
-    { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.feed', icon: List },
+    { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
+    { path: '/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
+    { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
+    { path: '/community/discussions/create', labelKey: 'appShell.secondPanel.discussions.suggestTopic', icon: PlusCircle },
   ],
 }
 

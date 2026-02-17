@@ -5362,7 +5362,11 @@
         "feed": "Feed"
       },
       "discussions": {
-        "feed": "Feed"
+        "feed": "Feed",
+        "allDiscussions": "All discussions",
+        "bookmarks": "Bookmarks",
+        "myTopics": "My topics",
+        "suggestTopic": "Suggest topic"
       },
       "home": {
         "feed": "Feed",
@@ -5456,6 +5460,7 @@
       "General": "General",
       "Development": "Development",
       "Career": "Career",
+      "Community": "Community",
       "Projects": "Projects",
       "Support": "Support",
       "Learning": "Learning"
@@ -5488,7 +5493,12 @@
       "suggestions": "Suggestions",
       "tutorials": "Tutorials",
       "books-resources": "Books & Resources",
-      "certifications": "Certifications"
+      "certifications": "Certifications",
+      "design": "Design",
+      "testing": "Testing",
+      "tooling": "Tooling",
+      "docs-writing": "Docs & Writing",
+      "startups-ideas": "Startups & Ideas"
     },
     "sidebar": {
       "unanswered": "Unanswered Questions",
