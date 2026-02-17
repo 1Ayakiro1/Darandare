@@ -764,6 +764,7 @@ export default function HomePage() {
         */}
 
         <div className="space-y-3 sm:space-y-4">
+          {!insideAppShell && (
           <div className="space-y-5">
               <div className="flex items-center gap-3">
                 {!insideAppShell && (
@@ -989,17 +990,25 @@ export default function HomePage() {
                 </div>
               )}
             </div>
+          )}
 
             <div data-main-feed>
             {isLoading ? (
-              <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
-                {Array.from({ length: pageSize }).map((_, i) => {
-                  if (effectiveViewMode === 'square') {
-                    return <ArticleCardSquareSkeleton key={i} />
-                  }
-                  return <ArticleCardSkeleton key={i} />
-                })}
-              </div>
+              effectiveViewMode === 'square' ? (
+                <div className="columns-2 sm:columns-2 gap-3">
+                  {Array.from({ length: pageSize }).map((_, i) => (
+                    <div key={i} className="break-inside-avoid mb-3">
+                      <ArticleCardSquareSkeleton />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {Array.from({ length: pageSize }).map((_, i) => (
+                    <ArticleCardSkeleton key={i} />
+                  ))}
+                </div>
+              )
             ) : articlesError ? (
               <Card className="border-dashed border-destructive/50">
                 <CardContent className="flex flex-col items-center justify-center py-12 sm:py-12 text-center px-4">
@@ -1032,28 +1041,30 @@ export default function HomePage() {
               </Card>
             ) : (
               <>
-                <div className={effectiveViewMode === 'square' ? 'grid gap-3 sm:gap-3 sm:grid-cols-2' : 'space-y-3'}>
-                  {articles.map((article) => {
-                    if (effectiveViewMode === 'square') {
-                      return (
+                {effectiveViewMode === 'square' ? (
+                  <div className="columns-2 sm:columns-2 gap-3">
+                    {articles.map((article) => (
+                      <div key={article.id} className="break-inside-avoid mb-3">
                         <ArticleCardSquare
-                          key={article.id}
                           article={article}
                           onTagClick={handleTagClick}
                           onArticleClick={handleArticleClick}
                         />
-                      )
-                    }
-                    return (
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {articles.map((article) => (
                       <ArticleCard
                         key={article.id}
                         article={article}
                         onTagClick={handleTagClick}
                         onArticleClick={handleArticleClick}
                       />
-                    )
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
 
                 {hasMultiplePages && (
                   <div className="pt-6 sm:pt-6" onClick={(e) => e.stopPropagation()}>
@@ -1127,7 +1138,7 @@ export default function HomePage() {
           </>
         )
         return insideAppShell ? (
-          <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-2 sm:pt-3 px-4 sm:px-6">
+          <main id="main" className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6">
             <div className="space-y-3 sm:space-y-4 min-w-0 w-full max-w-full">
               {feedContent}
             </div>

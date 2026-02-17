@@ -27,7 +27,7 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
   const title = pageTitle ?? (titleKey ? t(titleKey) : '')
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-3 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
       {isMobile && (
         <Button
           variant="ghost"

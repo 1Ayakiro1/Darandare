@@ -5352,10 +5352,10 @@
       "ariaLabel": "Section navigation",
       "searchPlaceholder": "Search...",
       "filters": "Filters",
-      "explore": "Discover",
+      "explore": "Summary",
       "articles": {
         "feed": "Feed",
-        "stats": "Stats",
+        "stats": "Leaderboard",
         "collections": "Collections"
       },
       "posts": {

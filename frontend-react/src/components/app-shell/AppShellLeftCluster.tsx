@@ -4,6 +4,7 @@
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { AccountSheet } from '@/components/AccountSheet'
 import { AppShellNav } from './AppShellNav'
 import { AppShellSecondPanel } from './AppShellSecondPanel'
@@ -69,14 +70,35 @@ export function AppShellLeftCluster() {
       role="complementary"
       aria-label="Боковая панель"
     >
+      {/* Top bar: Aetheris label centered over rail, then panel area */}
+      <div
+        className={cn(
+          'flex h-14 shrink-0 flex-row items-center overflow-hidden border-b border-border/50'
+        )}
+      >
+        {/* Rail column: brand name centered over nav */}
+        <div
+          className="flex shrink-0 items-center justify-center"
+          style={{ width: SIDEBAR_RAIL_WIDTH }}
+        >
+          <Link
+            to="/community"
+            className="rounded-[var(--radius-md)] px-2 py-1.5 text-center text-sm font-semibold tracking-tight text-foreground transition-colors hover:bg-surface-hover hover:text-foreground active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-label="Aetheris"
+          >
+            Aetheris
+          </Link>
+        </div>
+      </div>
+
       {/* Body: rail | panel | resize handle */}
       <div className="flex min-h-0 flex-1 flex-row">
-        {/* Rail: fixed width, internal divider to the right */}
+        {/* Rail: fixed width, internal divider to the right (no logo, moved to top bar) */}
         <div
           className="flex shrink-0 flex-col overflow-hidden border-r border-border/50"
           style={{ width: SIDEBAR_RAIL_WIDTH }}
         >
-          <AppShellNav variant="rail" showAccount={false} />
+          <AppShellNav variant="rail" showAccount={false} showLogo={false} />
         </div>
 
         {/* Resizable panel: no right border (root owns the outer edge) */}

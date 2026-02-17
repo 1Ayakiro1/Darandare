@@ -5333,10 +5333,10 @@
       "ariaLabel": "Навигация раздела",
       "searchPlaceholder": "Поиск...",
       "filters": "Фильтры",
-      "explore": "Обзор",
+      "explore": "Сводка",
       "articles": {
         "feed": "Лента",
-        "stats": "Сводка",
+        "stats": "Таблица лидеров",
         "collections": "Коллекции"
       },
       "posts": {

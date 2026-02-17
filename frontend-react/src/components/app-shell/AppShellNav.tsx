@@ -16,6 +16,8 @@ interface AppShellNavProps {
   onNavigate?: () => void
   /** Whether to show AccountSheet avatar block at the bottom (rail + drawer). Defaults to true. */
   showAccount?: boolean
+  /** Whether to show logo in rail (desktop). Defaults to true. Set false when logo is in cluster top bar. */
+  showLogo?: boolean
 }
 
 const navLinkClass =
@@ -25,7 +27,7 @@ const navLinkClass =
 const railItemClass =
   'flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2 min-h-[44px] w-full transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-export function AppShellNav({ variant, onNavigate, showAccount = true }: AppShellNavProps) {
+export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo = true }: AppShellNavProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
@@ -38,30 +40,32 @@ export function AppShellNav({ variant, onNavigate, showAccount = true }: AppShel
 
   const content = (
     <>
-      {/* Logo: same size and rounded as avatar (rail), full "Aetheris" in drawer */}
-      <Link
-        to="/community"
-        onClick={onNavigate}
-        className={cn(
-          'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-          isDrawer
-            ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-            : 'h-8 w-8 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted hover:border-primary/40 hover:bg-surface-hover active:scale-[0.98] sm:h-9 sm:w-9'
-        )}
-        aria-label="Aetheris"
-      >
-        {isDrawer ? (
-          <span className="text-base font-semibold text-foreground">Aetheris</span>
-        ) : (
-          <img
-            src="/aetheris_app_logo.png"
-            alt=""
-            className="h-full w-full object-cover object-center invert dark:invert-0"
-            width={36}
-            height={36}
-          />
-        )}
-      </Link>
+      {/* Logo: same size and rounded as avatar (rail), full "Aetheris" in drawer; optional in rail when cluster has top bar */}
+      {((isDrawer || showLogo)) && (
+        <Link
+          to="/community"
+          onClick={onNavigate}
+          className={cn(
+            'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            isDrawer
+              ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
+              : 'h-8 w-8 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted hover:border-primary/40 hover:bg-surface-hover active:scale-[0.98] sm:h-9 sm:w-9'
+          )}
+          aria-label="Aetheris"
+        >
+          {isDrawer ? (
+            <span className="text-base font-semibold text-foreground">Aetheris</span>
+          ) : (
+            <img
+              src="/aetheris_app_logo.png"
+              alt=""
+              className="h-full w-full object-cover object-center invert dark:invert-0"
+              width={36}
+              height={36}
+            />
+          )}
+        </Link>
+      )}
 
       {/* Nav items: rail = icon + label below (Slack-style), drawer = icon + label beside */}
       {APP_SHELL_NAV_ITEMS.map((item) => {
