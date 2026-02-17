@@ -19,7 +19,7 @@ export function AppShellSecondPanel() {
     <div className="flex h-full flex-col min-h-0">
       {/* Scrollable section list; pt-4 to align with rail nav first item */}
       <nav
-        className="flex flex-1 flex-col gap-0.5 overflow-y-auto pt-4 px-3 pb-3 min-h-0"
+        className="flex flex-1 flex-col gap-1 overflow-y-auto pt-4 px-3 pb-3 min-h-0"
         aria-label={t('appShell.secondPanel.ariaLabel')}
       >
         {items.map((item) => {
@@ -52,7 +52,12 @@ export function AppShellSecondPanel() {
               )}
               aria-current={isActive ? 'page' : undefined}
             >
-              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+              <Icon
+                size={20}
+                weight={isActive ? 'fill' : 'regular'}
+                className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}
+                aria-hidden
+              />
               <span className="text-foreground truncate">{t(item.labelKey)}</span>
             </Link>
           )

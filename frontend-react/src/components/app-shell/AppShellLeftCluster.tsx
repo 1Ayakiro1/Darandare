@@ -4,8 +4,8 @@
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { AccountSheet } from '@/components/AccountSheet'
+import { NotificationPopover } from '@/components/NotificationPopover'
 import { AppShellNav } from './AppShellNav'
 import { AppShellSecondPanel } from './AppShellSecondPanel'
 import { cn } from '@/lib/utils'
@@ -70,35 +70,14 @@ export function AppShellLeftCluster() {
       role="complementary"
       aria-label="Боковая панель"
     >
-      {/* Top bar: Aetheris label centered over rail, then panel area */}
-      <div
-        className={cn(
-          'flex h-14 shrink-0 flex-row items-center overflow-hidden border-b border-border/50'
-        )}
-      >
-        {/* Rail column: brand name centered over nav */}
-        <div
-          className="flex shrink-0 items-center justify-center"
-          style={{ width: SIDEBAR_RAIL_WIDTH }}
-        >
-          <Link
-            to="/community"
-            className="rounded-[var(--radius-md)] px-2 py-1.5 text-center text-sm font-semibold tracking-tight text-foreground transition-colors hover:bg-surface-hover hover:text-foreground active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            aria-label="Aetheris"
-          >
-            Aetheris
-          </Link>
-        </div>
-      </div>
-
       {/* Body: rail | panel | resize handle */}
       <div className="flex min-h-0 flex-1 flex-row">
-        {/* Rail: fixed width, internal divider to the right (no logo, moved to top bar) */}
+        {/* Rail: fixed width, logo at top then nav items */}
         <div
           className="flex shrink-0 flex-col overflow-hidden border-r border-border/50"
           style={{ width: SIDEBAR_RAIL_WIDTH }}
         >
-          <AppShellNav variant="rail" showAccount={false} showLogo={false} />
+          <AppShellNav variant="rail" showAccount={false} showLogo={true} />
         </div>
 
         {/* Resizable panel: no right border (root owns the outer edge) */}
@@ -138,13 +117,27 @@ export function AppShellLeftCluster() {
         />
       </div>
 
-      {/* Footer: one bar across full cluster width */}
+      {/* Footer: rail 80px = avatar centered; panel = notification button with padding */}
       <div
-        className={cn(
-          'flex shrink-0 flex-row items-center gap-2 overflow-hidden border-t border-border/50 px-2 py-2'
-        )}
+        className="flex shrink-0 flex-row items-stretch overflow-hidden border-t border-border/50"
+        style={{ height: SIDEBAR_RAIL_WIDTH }}
       >
-        <AccountSheet />
+        <div
+          className="flex shrink-0 items-center justify-center"
+          style={{ width: SIDEBAR_RAIL_WIDTH }}
+        >
+          <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0">
+            <AccountSheet renderNotificationPopover={false} />
+          </div>
+        </div>
+        <div
+          className="flex shrink-0 items-center pl-3"
+          style={{ width: panelWidth }}
+        >
+          <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0">
+            <NotificationPopover />
+          </div>
+        </div>
       </div>
     </aside>
   )

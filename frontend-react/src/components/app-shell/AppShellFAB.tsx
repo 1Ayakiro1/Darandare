@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Plus, FileText, LayoutGrid, MessageSquare } from 'lucide-react'
+import { Plus, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,8 +17,8 @@ import { cn } from '@/lib/utils'
 
 const CREATE_PATHS = [
   { path: '/community/articles/create', labelKey: 'bottomBar.createArticle', icon: FileText },
-  { path: '/community/posts', labelKey: 'bottomBar.createPost', icon: LayoutGrid },
-  { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: MessageSquare },
+  { path: '/community/posts', labelKey: 'bottomBar.createPost', icon: SquaresFour },
+  { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: ChatsTeardrop },
 ]
 
 export function AppShellFAB() {
@@ -53,7 +53,7 @@ export function AppShellFAB() {
           )}
           aria-label={t('common.create')}
         >
-          <Plus className="h-6 w-6" />
+          <Plus size={24} weight="regular" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="min-w-[200px]">
@@ -68,7 +68,7 @@ export function AppShellFAB() {
               }}
               className="gap-3"
             >
-              <Icon className="h-4 w-4" />
+              <Icon size={20} weight="regular" />
               {t(item.labelKey)}
             </DropdownMenuItem>
           )

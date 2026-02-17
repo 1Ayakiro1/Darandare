@@ -2972,8 +2972,8 @@
     "sections": {
       "title": "Разделы",
       "articles": "Статьи",
-      "posts": "Посты",
-      "discussions": "Дискуссии"
+      "posts": "Блоги",
+      "discussions": "Форум"
     },
     "filtersDrawer": {
       "title": "Уточнить результаты",
@@ -5282,16 +5282,16 @@
   "community": {
     "discover": "Обзор",
     "title": "Сообщество",
-    "subtitle": "Посты, обсуждения, вопросы и опросы",
-    "searchPlaceholder": "Поиск по постам и обсуждениям...",
+    "subtitle": "Блоги, форум, вопросы и опросы",
+    "searchPlaceholder": "Поиск по блогам и форуму...",
     "tabAll": "Все",
-    "tabPosts": "Посты",
-    "tabDiscussions": "Обсуждения",
+    "tabPosts": "Блоги",
+    "tabDiscussions": "Форум",
     "tabPolls": "Опросы",
     "noPosts": "Пока нет постов. Будьте первым!",
     "noDiscussions": "Пока нет обсуждений. Начните новую тему!",
-    "discussions": "Обсуждения",
-    "newDiscussion": "Новое обсуждение",
+    "discussions": "Форум",
+    "newDiscussion": "Новая тема",
     "askQuestion": "Задать вопрос",
     "startDiscussion": "Начать обсуждение",
     "createPoll": "Создать опрос",
@@ -5381,7 +5381,7 @@
     "endsInHours": "Завершится через {hours} ч."
   },
   "posts": {
-    "title": "Посты",
+    "title": "Блоги",
     "search": {
       "placeholder": "Поиск постов..."
     },
@@ -5404,9 +5404,9 @@
     }
   },
   "discussions": {
-    "title": "Дискуссии",
+    "title": "Форум",
     "search": {
-      "placeholder": "Поиск дискуссий..."
+      "placeholder": "Поиск в форуме..."
     },
     "create": "Новая дискуссия",
     "filter": {
@@ -5487,11 +5487,11 @@
       "description": "Подробные статьи и руководства"
     },
     "posts": {
-      "title": "Посты",
+      "title": "Блоги",
       "description": "Короткие заметки и мысли"
     },
     "discussions": {
-      "title": "Дискуссии",
+      "title": "Форум",
       "description": "Вопросы, темы и опросы"
     },
     "quick": {

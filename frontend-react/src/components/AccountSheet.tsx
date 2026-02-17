@@ -66,7 +66,12 @@ const communityLinks = [
   { key: 'telegram', icon: Send, href: 'https://t.me/AetherisNews' },
 ]
 
-export function AccountSheet() {
+export interface AccountSheetProps {
+  /** When false, do not render NotificationPopover (e.g. when it is rendered separately in sidebar footer). Default true. */
+  renderNotificationPopover?: boolean
+}
+
+export function AccountSheet({ renderNotificationPopover = true }: AccountSheetProps = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -549,8 +554,8 @@ export function AccountSheet() {
           </SheetContent>
         </Sheet>
       )}
-      {/* Notification popover — visible on lg+ in sidebar footer (after avatar) */}
-      <NotificationPopover />
+      {/* Notification popover — visible on lg+ in sidebar footer (after avatar); can be rendered separately when renderNotificationPopover=false */}
+      {renderNotificationPopover && <NotificationPopover />}
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
       <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
         <ResponsiveModal.Content className="sm:max-w-md">

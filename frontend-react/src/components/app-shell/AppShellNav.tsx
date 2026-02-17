@@ -4,6 +4,7 @@
  */
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { APP_SHELL_NAV_ITEMS } from './constants'
@@ -23,9 +24,9 @@ interface AppShellNavProps {
 const navLinkClass =
   'flex min-h-[44px] w-full min-w-[44px] items-center justify-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-/** Rail item: icon above label (Telegram/Slack-style), single column, compact */
+/** Rail item: icon in square wrapper (hover/active bg) + label below; no scale on button so indicator strip stays static */
 const railItemClass =
-  'flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2 min-h-[44px] w-full transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'group flex flex-col items-center justify-center gap-1.5 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo = true }: AppShellNavProps) {
   const { t } = useTranslation()
@@ -49,7 +50,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
             'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             isDrawer
               ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-              : 'h-8 w-8 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted hover:border-primary/40 hover:bg-surface-hover active:scale-[0.98] sm:h-9 sm:w-9'
+              : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]'
           )}
           aria-label="Aetheris"
         >
@@ -57,11 +58,11 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
             <span className="text-base font-semibold text-foreground">Aetheris</span>
           ) : (
             <img
-              src="/aetheris_app_logo.png"
+              src="/aetheris_logo.svg"
               alt=""
-              className="h-full w-full object-cover object-center invert dark:invert-0"
-              width={36}
-              height={36}
+              className="h-full w-full object-contain object-center invert opacity-90"
+              width={44}
+              height={44}
             />
           )}
         </Link>
@@ -88,7 +89,12 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
               aria-current={isActive ? 'page' : undefined}
               aria-label={t(item.labelKey)}
             >
-              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+              <Icon
+                size={20}
+                weight={isActive ? 'fill' : 'regular'}
+                className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}
+                aria-hidden
+              />
               <span className="text-foreground text-sm font-medium">{t(item.labelKey)}</span>
             </button>
           )
@@ -98,12 +104,36 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
             key={item.path}
             type="button"
             onClick={() => handleClick(item.path)}
-            className={cn(railItemClass, isActive && 'bg-surface-hover')}
+            className={cn(railItemClass, isActive && 'relative')}
             aria-current={isActive ? 'page' : undefined}
             aria-label={t(item.labelKey)}
           >
-            <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="text-[10px] leading-tight text-muted-foreground text-center max-w-[72px] truncate">
+            {/* Indicator strip: no hover/active reaction */}
+            {isActive && (
+              <span
+                className="absolute -left-[18px] top-1.5 h-11 w-0.5 rounded-full bg-primary pointer-events-none"
+                aria-hidden
+              />
+            )}
+            <motion.span
+              className={cn(
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                isActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
+              )}
+              whileHover={{ scale: 1.06, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
+              whileTap={{
+                scale: 0.88,
+                transition: { type: 'spring', stiffness: 400, damping: 18 },
+              }}
+            >
+              <Icon
+                size={24}
+                weight={isActive ? 'fill' : 'regular'}
+                className={cn('shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')}
+                aria-hidden
+              />
+            </motion.span>
+            <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
               {t(item.labelKey)}
             </span>
           </button>
@@ -134,7 +164,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
 
   return (
     <nav
-      className="flex h-full w-full flex-col gap-1 py-4 w-[80px] items-center px-2"
+      className="flex h-full w-full flex-col gap-3.5 py-4 w-[80px] items-center px-2"
       aria-label={ariaLabel}
     >
       {content}

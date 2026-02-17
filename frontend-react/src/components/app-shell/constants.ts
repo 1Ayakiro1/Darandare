@@ -1,20 +1,22 @@
 /**
  * App shell: path and nav config for Community section.
  * Used by AppShellNav, TopBar title mapping, and second panel (contextual sub-nav).
+ * Icons: Phosphor (outline by default, fill for active).
  */
-import type { LucideIcon } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
 import {
-  Home,
-  Rows,
-  LayoutGrid,
-  MessageSquare,
+  House,
+  Newspaper,
+  MegaphoneSimple,
+  ChatsTeardrop,
   List,
-  BarChart2,
+  ChartBar,
   FolderOpen,
   Bookmark,
   Users,
   Compass,
-} from 'lucide-react'
+  SquaresFour,
+} from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
 
@@ -23,21 +25,21 @@ export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions'
 export interface AppShellNavItem {
   path: string
   labelKey: string
-  icon: LucideIcon
+  icon: Icon
 }
 
 export interface SecondPanelItem {
   path: string
   labelKey: string
-  icon: LucideIcon
+  icon: Icon
 }
 
-/** Main nav: Home (hub), Articles, Posts, Discuss */
+/** Main nav: Home, Articles, Posts (MegaphoneSimple), Discussions (ChatsTeardrop). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
-  { path: '/community', labelKey: 'appShell.nav.home', icon: Home },
-  { path: '/community/articles', labelKey: 'home.sections.articles', icon: Rows },
-  { path: '/community/posts', labelKey: 'home.sections.posts', icon: LayoutGrid },
-  { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: MessageSquare },
+  { path: '/community', labelKey: 'appShell.nav.home', icon: House },
+  { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
+  { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
+  { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
 ]
 
 /** Pathname -> i18n key for TopBar page title */
@@ -65,16 +67,16 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
-    { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: Rows },
-    { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: LayoutGrid },
-    { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.feed', icon: MessageSquare },
+    { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: Newspaper },
+    { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: MegaphoneSimple },
+    { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.feed', icon: ChatsTeardrop },
     { path: '/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
     { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
-    { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: BarChart2 },
+    { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: ChartBar },
     { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],
   posts: [

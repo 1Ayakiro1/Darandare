@@ -2991,8 +2991,8 @@
     "sections": {
       "title": "Sections",
       "articles": "Articles",
-      "posts": "Posts",
-      "discussions": "Discussions"
+      "posts": "Blogs",
+      "discussions": "Forum"
     },
     "filtersDrawer": {
       "title": "Refine results",
@@ -5301,16 +5301,16 @@
   "community": {
     "discover": "Discover",
     "title": "Community",
-    "subtitle": "Posts, discussions, Q&A, and polls",
-    "searchPlaceholder": "Search posts and discussions...",
+    "subtitle": "Blogs, forum, Q&A, and polls",
+    "searchPlaceholder": "Search blogs and forum...",
     "tabAll": "All",
-    "tabPosts": "Posts",
-    "tabDiscussions": "Discussions",
+    "tabPosts": "Blogs",
+    "tabDiscussions": "Forum",
     "tabPolls": "Polls",
     "noPosts": "No posts yet. Be the first to share something!",
     "noDiscussions": "No discussions yet. Start a new topic!",
-    "discussions": "Discussions",
-    "newDiscussion": "New Discussion",
+    "discussions": "Forum",
+    "newDiscussion": "New topic",
     "askQuestion": "Ask a Question",
     "startDiscussion": "Start Discussion",
     "createPoll": "Create Poll",
@@ -5400,7 +5400,7 @@
     "endsInHours": "Ends in {hours} hours"
   },
   "posts": {
-    "title": "Posts",
+    "title": "Blogs",
     "search": {
       "placeholder": "Search posts..."
     },
@@ -5423,9 +5423,9 @@
     }
   },
   "discussions": {
-    "title": "Discussions",
+    "title": "Forum",
     "search": {
-      "placeholder": "Search discussions..."
+      "placeholder": "Search forum..."
     },
     "create": "New Discussion",
     "filter": {
@@ -5506,11 +5506,11 @@
       "description": "In-depth articles and tutorials"
     },
     "posts": {
-      "title": "Posts",
+      "title": "Blogs",
       "description": "Short-form updates and thoughts"
     },
     "discussions": {
-      "title": "Discussions",
+      "title": "Forum",
       "description": "Q&A, topics, and polls"
     },
     "quick": {
