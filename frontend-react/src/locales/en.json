@@ -5365,6 +5365,7 @@
         "feed": "Feed"
       },
       "home": {
+        "feed": "Feed",
         "trending": "Trending",
         "bookmarks": "Bookmarks",
         "active": "Active discussions"

@@ -45,11 +45,11 @@ export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
 /** Pathname -> i18n key for TopBar page title */
 export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community': 'appShell.nav.home',
-  '/community/articles': 'home.sections.articles',
+  '/community/articles': 'appShell.secondPanel.articles.feed',
   '/community/articles/explore': 'community.discover',
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
-  '/community/posts': 'home.sections.posts',
-  '/community/discussions': 'home.sections.discussions',
+  '/community/posts': 'appShell.secondPanel.posts.feed',
+  '/community/discussions': 'appShell.secondPanel.discussions.feed',
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
@@ -67,15 +67,15 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
-    { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: Newspaper },
-    { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: MegaphoneSimple },
-    { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.feed', icon: ChatsTeardrop },
+    { path: '/community/articles', labelKey: 'appShell.secondPanel.home.feed', icon: Newspaper },
+    { path: '/community/posts', labelKey: 'appShell.secondPanel.home.feed', icon: MegaphoneSimple },
+    { path: '/community/discussions', labelKey: 'appShell.secondPanel.home.feed', icon: ChatsTeardrop },
     { path: '/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
-    { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
+    { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: ChartBar },
     { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],

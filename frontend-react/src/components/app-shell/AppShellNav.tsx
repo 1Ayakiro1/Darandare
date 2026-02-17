@@ -26,7 +26,7 @@ const navLinkClass =
 
 /** Rail item: icon in square wrapper (hover/active bg) + label below; no scale on button so indicator strip stays static */
 const railItemClass =
-  'group flex flex-col items-center justify-center gap-1.5 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo = true }: AppShellNavProps) {
   const { t } = useTranslation()
@@ -69,7 +69,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
       )}
 
       {/* Nav items: rail = icon + label below (Slack-style), drawer = icon + label beside */}
-      {APP_SHELL_NAV_ITEMS.map((item) => {
+      {APP_SHELL_NAV_ITEMS.map((item, index) => {
         const Icon = item.icon
         const isActive =
           item.path === '/community'
@@ -104,7 +104,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
             key={item.path}
             type="button"
             onClick={() => handleClick(item.path)}
-            className={cn(railItemClass, isActive && 'relative')}
+            className={cn(railItemClass, isActive && 'relative', index === 0 && 'mt-2')}
             aria-current={isActive ? 'page' : undefined}
             aria-label={t(item.labelKey)}
           >
