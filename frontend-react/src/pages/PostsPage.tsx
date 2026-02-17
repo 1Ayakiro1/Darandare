@@ -46,17 +46,6 @@ export default function PostsPage() {
 
   useDocumentTitle(t('posts.title'));
 
-  useEffect(() => {
-    if (!insideAppShell) return;
-    setSidebarBlocks(
-      <>
-        <SidebarPopularPosts limit={5} />
-        <SidebarPopularTags tags={popularTags} selectedTag={tagFilter || ''} onTagClick={handleTagClick} />
-      </>
-    );
-    return () => setSidebarBlocks(null);
-  }, [insideAppShell, setSidebarBlocks, popularTags, tagFilter]);
-
   // State
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [sort, setSort] = useState<PostSortOption>(
@@ -123,6 +112,17 @@ export default function PostsPage() {
       return prev;
     });
   };
+
+  useEffect(() => {
+    if (!insideAppShell) return;
+    setSidebarBlocks(
+      <>
+        <SidebarPopularPosts limit={5} />
+        <SidebarPopularTags tags={popularTags} selectedTag={tagFilter || ''} onTagClick={handleTagClick} />
+      </>
+    );
+    return () => setSidebarBlocks(null);
+  }, [insideAppShell, setSidebarBlocks, popularTags, tagFilter]);
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {

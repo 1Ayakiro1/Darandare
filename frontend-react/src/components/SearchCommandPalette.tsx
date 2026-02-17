@@ -1,0 +1,431 @@
+/**
+ * Command palette for global search (articles, posts, discussions).
+ * Opens via Cmd/Ctrl+K or header search button. Desktop: Dialog, mobile: Drawer.
+ * Tabs default to current section (getSectionFromPath); fallback to articles.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Rows, LayoutGrid, MessageSquare } from 'lucide-react'
+import { searchArticles } from '@/api/articles'
+import { getPosts } from '@/api/posts'
+import { getDiscussions } from '@/api/discussions'
+import type { Article } from '@/types/article'
+import type { Post } from '@/types/post'
+import type { Discussion } from '@/types/discussion'
+import { useAuthStore } from '@/stores/authStore'
+import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
+import { useTranslation } from '@/hooks/useTranslation'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MOBILE_BREAKPOINT } from '@/lib/constants'
+import { getSectionFromPath } from '@/components/app-shell/constants'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Drawer } from '@/components/ui/drawer'
+import { cn } from '@/lib/utils'
+
+export type SearchTab = 'articles' | 'posts' | 'discussions'
+
+const SEARCH_LIMIT = 10
+const STALE_TIME = 2 * 60 * 1000
+const GC_TIME = 10 * 60 * 1000
+
+const DEBOUNCE_MS = 300
+
+function isInputLike(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+  if (target.isContentEditable) return true
+  return false
+}
+
+function getDefaultTab(pathname: string): SearchTab {
+  const section = getSectionFromPath(pathname)
+  if (section === 'articles' || section === 'posts' || section === 'discussions') return section
+  return 'articles'
+}
+
+export function SearchCommandPalette() {
+  const { t } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const open = useCommandPaletteStore((s) => s.open)
+  const setOpen = useCommandPaletteStore((s) => s.setOpen)
+  const user = useAuthStore((s) => s.user)
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+
+  const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [activeTab, setActiveTab] = useState<SearchTab>(() => getDefaultTab(location.pathname))
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (query.trim().length >= 2) {
+        setDebouncedQuery(query.trim())
+      } else {
+        setDebouncedQuery('')
+      }
+    }, DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('')
+      setDebouncedQuery('')
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(getDefaultTab(location.pathname))
+    }
+  }, [open, location.pathname])
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        if (isInputLike(e.target)) return
+        e.preventDefault()
+        setOpen(true)
+      }
+    }
+    document.addEventListener('keydown', down)
+    return () => document.removeEventListener('keydown', down)
+  }, [setOpen])
+
+  const searchEnabled = debouncedQuery.length >= 2
+
+  const { data: articlesData, isLoading: articlesLoading } = useQuery({
+    queryKey: ['search-articles', debouncedQuery, user?.id],
+    queryFn: () =>
+      searchArticles(
+        debouncedQuery,
+        user?.id ? String(user.id) : undefined,
+        0,
+        SEARCH_LIMIT
+      ),
+    enabled: searchEnabled && activeTab === 'articles',
+    staleTime: STALE_TIME,
+    gcTime: GC_TIME,
+  })
+
+  const { data: postsData, isLoading: postsLoading } = useQuery({
+    queryKey: ['search-posts', debouncedQuery, user?.id],
+    queryFn: () => getPosts({ search: debouncedQuery, limit: SEARCH_LIMIT, page: 1 }),
+    enabled: searchEnabled && activeTab === 'posts',
+    staleTime: STALE_TIME,
+    gcTime: GC_TIME,
+  })
+
+  const { data: discussionsData, isLoading: discussionsLoading } = useQuery({
+    queryKey: ['search-discussions', debouncedQuery, user?.id],
+    queryFn: () => getDiscussions({ search: debouncedQuery, limit: SEARCH_LIMIT, page: 1 }),
+    enabled: searchEnabled && activeTab === 'discussions',
+    staleTime: STALE_TIME,
+    gcTime: GC_TIME,
+  })
+
+  const isSearching =
+    activeTab === 'articles' ? articlesLoading : activeTab === 'posts' ? postsLoading : discussionsLoading
+
+  const articles = articlesData?.data ?? []
+  const posts = postsData?.posts ?? []
+  const discussions = discussionsData?.discussions ?? []
+
+  const results =
+    activeTab === 'articles'
+      ? articles
+      : activeTab === 'posts'
+        ? posts
+        : discussions
+  const hasResults = results.length > 0
+  const showTypeToSearch =
+    query.trim().length > 0 && debouncedQuery.length < 2
+  const showNoResults =
+    searchEnabled && !isSearching && !hasResults
+  const showViewAll = searchEnabled && hasResults && results.length >= SEARCH_LIMIT
+
+  const sectionLabel =
+    activeTab === 'articles'
+      ? t('home.sections.articles')
+      : activeTab === 'posts'
+        ? t('home.sections.posts')
+        : t('home.sections.discussions')
+
+  const handleSelectArticle = useCallback(
+    (articleId: string) => {
+      navigate(`/community/articles/${articleId}`)
+      setOpen(false)
+    },
+    [navigate, setOpen]
+  )
+
+  const handleSelectPost = useCallback(
+    (postId: string) => {
+      navigate(`/community/posts/${postId}`)
+      setOpen(false)
+    },
+    [navigate, setOpen]
+  )
+
+  const handleSelectDiscussion = useCallback(
+    (discussionId: string) => {
+      navigate(`/community/discussions/${discussionId}`)
+      setOpen(false)
+    },
+    [navigate, setOpen]
+  )
+
+  const viewAllPath =
+    activeTab === 'articles'
+      ? `/community/articles?search=${encodeURIComponent(debouncedQuery)}`
+      : activeTab === 'posts'
+        ? `/community/posts?search=${encodeURIComponent(debouncedQuery)}`
+        : `/community/discussions?search=${encodeURIComponent(debouncedQuery)}`
+
+  const handleViewAll = useCallback(() => {
+    navigate(viewAllPath)
+    setOpen(false)
+  }, [navigate, viewAllPath, setOpen])
+
+  const content = (
+    <Command
+      label={t('home.search.placeholderPalette')}
+      shouldFilter={false}
+      className="rounded-none border-0"
+    >
+      <CommandInput
+        placeholder={t('home.search.placeholderPalette')}
+        value={query}
+        onValueChange={setQuery}
+        autoFocus
+        aria-label={t('home.search.placeholderPalette')}
+      />
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as SearchTab)}
+        className="w-full shrink-0"
+      >
+        <TabsList
+          className="w-full justify-start gap-0 rounded-none border-b border-border bg-transparent p-0 h-auto min-h-[44px]"
+          aria-label={t('home.search.results')}
+        >
+          <TabsTrigger
+            value="articles"
+            className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+          >
+            <Rows className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            {t('home.sections.articles')}
+          </TabsTrigger>
+          <TabsTrigger
+            value="posts"
+            className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+          >
+            <LayoutGrid className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            {t('home.sections.posts')}
+          </TabsTrigger>
+          <TabsTrigger
+            value="discussions"
+            className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+          >
+            <MessageSquare className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            {t('home.sections.discussions')}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <CommandList
+        className={cn(
+          'flex-1 min-h-0 max-h-[min(320px,60vh)] sm:max-h-[min(400px,70vh)]',
+          isMobile && 'max-h-[60dvh]'
+        )}
+      >
+        {isSearching && (
+          <div className="flex items-center justify-center py-8">
+            <div
+              className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"
+              aria-hidden
+            />
+          </div>
+        )}
+        {!isSearching && showTypeToSearch && (
+          <CommandEmpty>
+            {t('home.search.typeToSearch')}
+          </CommandEmpty>
+        )}
+        {!isSearching && showNoResults && (
+          <CommandEmpty>
+            {t('home.search.noResultsForSection', {
+              query: debouncedQuery,
+              section: sectionLabel,
+            })}
+          </CommandEmpty>
+        )}
+        {!isSearching && hasResults && activeTab === 'articles' && (
+          <CommandGroup heading={t('home.search.results')}>
+            {(results as Article[]).map((article) => (
+              <CommandItem
+                key={article.id}
+                value={article.id}
+                onSelect={() => handleSelectArticle(article.id)}
+                className="min-h-[44px] py-3"
+              >
+                <div className="flex w-full items-start gap-3">
+                  {article.previewImage && (
+                    <img
+                      src={article.previewImage}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-[var(--radius-md)] object-cover"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm font-semibold text-foreground line-clamp-2">
+                      {article.title}
+                    </p>
+                    {article.excerpt && (
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {article.excerpt}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </CommandItem>
+            ))}
+            {showViewAll && (
+              <CommandItem
+                value="__view_all__"
+                onSelect={handleViewAll}
+                className="min-h-[44px] border-t border-border/50 py-3 text-sm font-medium text-primary"
+              >
+                {t('home.search.viewAllSection', {
+                  query: debouncedQuery,
+                  section: sectionLabel,
+                })}
+              </CommandItem>
+            )}
+          </CommandGroup>
+        )}
+        {!isSearching && hasResults && activeTab === 'posts' && (
+          <CommandGroup heading={t('home.search.results')}>
+            {(results as Post[]).map((post) => (
+              <CommandItem
+                key={post.id}
+                value={post.id}
+                onSelect={() => handleSelectPost(post.id)}
+                className="min-h-[44px] py-3"
+              >
+                <div className="flex w-full items-start gap-3">
+                  {post.image_url && (
+                    <img
+                      src={post.image_url}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-[var(--radius-md)] object-cover"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm font-semibold text-foreground line-clamp-2">
+                      {post.title || post.content.slice(0, 80).replace(/\n/g, ' ')}
+                      {!post.title && post.content.length > 80 ? '…' : ''}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {post.author?.nickname || post.author?.username}
+                    </p>
+                  </div>
+                </div>
+              </CommandItem>
+            ))}
+            {showViewAll && (
+              <CommandItem
+                value="__view_all__"
+                onSelect={handleViewAll}
+                className="min-h-[44px] border-t border-border/50 py-3 text-sm font-medium text-primary"
+              >
+                {t('home.search.viewAllSection', {
+                  query: debouncedQuery,
+                  section: sectionLabel,
+                })}
+              </CommandItem>
+            )}
+          </CommandGroup>
+        )}
+        {!isSearching && hasResults && activeTab === 'discussions' && (
+          <CommandGroup heading={t('home.search.results')}>
+            {(results as Discussion[]).map((discussion) => (
+              <CommandItem
+                key={discussion.id}
+                value={discussion.id}
+                onSelect={() => handleSelectDiscussion(discussion.id)}
+                className="min-h-[44px] py-3"
+              >
+                <div className="flex w-full items-start gap-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm font-semibold text-foreground line-clamp-2">
+                      {discussion.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {discussion.content.slice(0, 80).replace(/\n/g, ' ')}
+                      {discussion.content.length > 80 ? '…' : ''}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {discussion.author?.nickname || discussion.author?.username}
+                    </p>
+                  </div>
+                </div>
+              </CommandItem>
+            ))}
+            {showViewAll && (
+              <CommandItem
+                value="__view_all__"
+                onSelect={handleViewAll}
+                className="min-h-[44px] border-t border-border/50 py-3 text-sm font-medium text-primary"
+              >
+                {t('home.search.viewAllSection', {
+                  query: debouncedQuery,
+                  section: sectionLabel,
+                })}
+              </CommandItem>
+            )}
+          </CommandGroup>
+        )}
+      </CommandList>
+    </Command>
+  )
+
+  if (isMobile) {
+    return (
+      <Drawer open={open} onOpenChange={setOpen} direction="bottom" dismissible>
+        <Drawer.Content
+          className="flex max-h-[92dvh] flex-col overflow-hidden p-0"
+          showHandle
+          hideCloseButton={false}
+        >
+          <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
+            {content}
+          </div>
+        </Drawer.Content>
+      </Drawer>
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent
+        className="max-w-2xl overflow-hidden p-0 gap-0 border border-border rounded-[var(--radius-lg)] shadow-lg"
+        hideCloseButton={false}
+        aria-label={t('home.search.placeholderPalette')}
+        aria-describedby={undefined}
+      >
+        <div className="flex flex-col max-h-[85vh]">{content}</div>
+      </DialogContent>
+    </Dialog>
+  )
+}

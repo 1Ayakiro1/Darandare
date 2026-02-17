@@ -35,6 +35,7 @@ const DiscussionDetailPage = lazy(() => import('@/pages/DiscussionDetailPage'))
 const CreateDiscussionPage = lazy(() => import('@/pages/CreateDiscussionPage'))
 const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
 const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
+const ExplorePage = lazy(() => import('@/pages/ExplorePage'))
 
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
@@ -68,6 +69,7 @@ import { useThemeStore } from '@/stores/themeStore'
 import { useI18nStore } from '@/stores/i18nStore'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
+import { SearchCommandPalette } from '@/components/SearchCommandPalette'
 import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
@@ -127,10 +129,11 @@ if (typeof window !== 'undefined') {
   setupCachePersistence(queryClient)
 }
 
-/** Hides footer and bottom bar on admin pages */
+/** Hides footer and bottom bar on admin and article view pages */
 function ConditionalFooter() {
   const location = useLocation()
   if (location.pathname.startsWith('/admin')) return null
+  if (/^\/community\/articles\/[^/]+$/.test(location.pathname)) return null
   return (
     <>
       <SiteFooter />
@@ -187,6 +190,7 @@ function App() {
           <PwaPrefetch />
           <SkipLink />
           <HotkeysListener />
+          <SearchCommandPalette />
           <main className="flex min-h-0 flex-1 flex-col">
             <Suspense
               fallback={
@@ -205,6 +209,9 @@ function App() {
                 {/* Community section: App Shell (left rail + TopBar + Outlet) */}
                 <Route path="/community" element={<AppShellLayout />}>
                   <Route index element={<CommunityHubPage />} />
+                  <Route path="explore" element={<Navigate to="/community/articles/explore" replace />} />
+                  <Route path="articles/explore" element={<ExplorePage />} />
+                  <Route path="articles/trending" element={<TrendingPage />} />
                   <Route path="articles" element={<HomePage />} />
                   <Route path="articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
                   <Route path="articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />

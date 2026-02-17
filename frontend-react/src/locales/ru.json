@@ -2930,10 +2930,16 @@
     },
     "search": {
       "placeholder": "Поиск статей...",
+      "placeholderPalette": "Поиск...",
+      "shortcutMac": "⌘K",
+      "shortcutWin": "Ctrl+K",
+      "buttonTitle": "Поиск ({shortcut})",
       "typeToSearch": "Введите хотя бы 2 символа для поиска",
       "noResults": "Статьи не найдены для \"{query}\"",
+      "noResultsForSection": "По запросу «{query}» в разделе {section} ничего не найдено",
       "results": "Результаты поиска",
-      "viewAll": "Показать все результаты для \"{query}\""
+      "viewAll": "Показать все результаты для \"{query}\"",
+      "viewAllSection": "Показать все {section} по запросу «{query}»"
     },
     "filters": {
       "label": "Фильтры:",
@@ -5325,6 +5331,9 @@
     "openNav": "Открыть меню",
     "secondPanel": {
       "ariaLabel": "Навигация раздела",
+      "searchPlaceholder": "Поиск...",
+      "filters": "Фильтры",
+      "explore": "Обзор",
       "articles": {
         "feed": "Лента",
         "stats": "Сводка",

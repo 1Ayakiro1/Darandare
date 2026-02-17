@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Flame,
@@ -36,6 +36,7 @@ import type { Article } from '@/types/article'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 const PERIODS: { id: TrendingPeriod; labelKey: string }[] = [
   { id: 'day', labelKey: 'trending.timeframes.day' },
@@ -53,8 +54,11 @@ function authorDisplay(a: { tag?: string; nickname?: string; username?: string }
 export default function TrendingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
+  /** When opened from Articles second panel: no standalone header, content in main area */
+  const isInAppShell = location.pathname === '/community/articles/trending'
   const [period, setPeriod] = useState<TrendingPeriod>('week')
   const [category, setCategory] = useState<string>(t('trending.categories.all'))
   const [search, setSearch] = useState('')
@@ -137,30 +141,8 @@ export default function TrendingPage() {
   }, [articles])
   const topAuthors = (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
 
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t('common.back')}
-            </Button>
-            <Separator orientation="vertical" className="h-6" />
-            <h1 className="text-lg font-semibold">{t('trending.pageTitle')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-16" />
-      <main id="main" className="container space-y-10 pb-6 pt-6">
+  const mainContent = (
+    <>
         {/* Hero */}
         {!isHeroDismissed && (
           <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-surface-subtle p-6 shadow-sm">
@@ -546,6 +528,44 @@ export default function TrendingPage() {
             </Button>
           </div>
         </section>
+    </>
+  )
+
+  if (isInAppShell) {
+    return (
+      <ScrollArea className="h-full">
+        <div className="container space-y-10 pb-6 pt-4 px-4 sm:px-6">
+          {mainContent}
+        </div>
+      </ScrollArea>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-16 items-center justify-between px-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(-1)}
+              className="gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {t('common.back')}
+            </Button>
+            <Separator orientation="vertical" className="h-6" />
+            <h1 className="text-lg font-semibold">{t('trending.pageTitle')}</h1>
+          </div>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <AccountSheet />
+          </div>
+        </div>
+      </header>
+      <div className="h-16" />
+      <main id="main" className="container space-y-10 pb-6 pt-6">
+        {mainContent}
       </main>
     </div>
   )

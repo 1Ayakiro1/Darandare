@@ -11,9 +11,9 @@ import {
   List,
   BarChart2,
   FolderOpen,
-  TrendingUp,
   Bookmark,
   Users,
+  Compass,
 } from 'lucide-react'
 
 export const COMMUNITY_BASE = '/community'
@@ -44,6 +44,8 @@ export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
 export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community': 'appShell.nav.home',
   '/community/articles': 'home.sections.articles',
+  '/community/articles/explore': 'community.discover',
+  '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'home.sections.posts',
   '/community/discussions': 'home.sections.discussions',
   '/community/articles/create': 'appShell.title.createArticle',
@@ -60,19 +62,19 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   return undefined
 }
 
-/** Second panel: items per section (contextual sub-nav). */
+/** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: Rows },
     { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: LayoutGrid },
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.feed', icon: MessageSquare },
-    { path: '/trending', labelKey: 'appShell.secondPanel.home.trending', icon: TrendingUp },
     { path: '/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
+    { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
-    { path: '/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: BarChart2 },
+    { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: BarChart2 },
     { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],
   posts: [

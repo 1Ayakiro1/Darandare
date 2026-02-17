@@ -1,4 +1,5 @@
 export { AppShellLayout } from './AppShellLayout'
+export { AppShellLeftCluster, SIDEBAR_PANEL_DEFAULT, SIDEBAR_PANEL_MIN, SIDEBAR_PANEL_MAX, SIDEBAR_RAIL_WIDTH } from './AppShellLeftCluster'
 export { AppShellNav } from './AppShellNav'
 export { AppShellTopBar } from './AppShellTopBar'
 export { AppShellFAB } from './AppShellFAB'

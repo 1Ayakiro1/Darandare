@@ -487,8 +487,7 @@ export function AccountSheet() {
 
   return (
     <>
-      {/* Notification popover — hidden on mobile (bottom bar handles it), visible on lg+ */}
-      <NotificationPopover />
+      {/* Avatar (account menu) first, then notifications — left to right in sidebar footer */}
       {isMobile ? (
         <Drawer open={open} onOpenChange={setOpen} direction="bottom">
           <Drawer.Trigger asChild>
@@ -550,6 +549,8 @@ export function AccountSheet() {
           </SheetContent>
         </Sheet>
       )}
+      {/* Notification popover — visible on lg+ in sidebar footer (after avatar) */}
+      <NotificationPopover />
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
       <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
         <ResponsiveModal.Content className="sm:max-w-md">

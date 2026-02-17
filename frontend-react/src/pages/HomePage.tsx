@@ -24,6 +24,7 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
 import { CommunityLayout } from '@/components/community/CommunityLayout'
 import { useAppShell } from '@/components/app-shell'
+import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
 import { ArticlesMobileSidebarContent } from '@/components/community/ArticlesMobileSidebarContent'
 // import { networkingOpportunities, featuredCourses } from '@/data/mockSections' // Unused, but may be needed in future
 // Select components - temporarily unused but may be needed for future filter UI
@@ -57,7 +58,7 @@ import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopula
 
 export default function HomePage() {
   const { t } = useTranslation()
-  const { insideAppShell, setSidebarBlocks } = useAppShell()
+  const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -78,22 +79,15 @@ export default function HomePage() {
   //   }
   //   return difficultyMap[difficulty.toLowerCase()] || difficulty
   // }
-  const viewModeOptions: Array<{
-    id: 'default' | 'square'
-    label: string
-    icon: LucideIcon
-  }> = [
-    {
-      id: 'default',
-      label: t('home.viewModes.standardCards'),
-      icon: Rows,
-    },
-    {
-      id: 'square',
-      label: t('home.viewModes.gridView'),
-      icon: LayoutGrid,
-    },
-  ]
+  const viewModeOptions = useMemo<
+    Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
+  >(
+    () => [
+      { id: 'default', label: t('home.viewModes.standardCards'), icon: Rows },
+      { id: 'square', label: t('home.viewModes.gridView'), icon: LayoutGrid },
+    ],
+    [t]
+  )
   // State
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
@@ -486,19 +480,22 @@ export default function HomePage() {
     setPage(1)
   }, [])
 
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSearchInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value)
-  }
+  }, [])
 
   const handleSearchInputFocus = () => {
     setSearchInputFocused(true)
   }
 
-  const handleSearchResultClick = (articleId: string) => {
-    setShowSearchResults(false)
-    setSearchInputFocused(false)
-    navigate(`/community/articles/${articleId}`)
-  }
+  const handleSearchResultClick = useCallback(
+    (articleId: string) => {
+      setShowSearchResults(false)
+      setSearchInputFocused(false)
+      navigate(`/community/articles/${articleId}`)
+    },
+    [navigate]
+  )
   
   const handleArticleClick = useCallback((articleId: string) => {
     navigate(`/community/articles/${articleId}`)
@@ -531,12 +528,97 @@ export default function HomePage() {
   // On mobile (bottom bar visible), force grid view; otherwise use user's preference
   const effectiveViewMode = hasBottomBar ? 'square' : viewMode
 
-  // Функция для циклического переключения форматов отображения
-  const handleToggleViewMode = () => {
-    const currentIndex = viewModeOptions.findIndex((option) => option.id === viewMode)
+  // Функция для циклического переключения форматов отображения (стабильная для эффекта rightActions)
+  const handleToggleViewMode = useCallback(() => {
+    const currentIndex = viewModeOptions.findIndex((o) => o.id === viewMode)
     const nextIndex = (currentIndex + 1) % viewModeOptions.length
     setViewMode(viewModeOptions[nextIndex].id)
-  }
+  }, [viewModeOptions, viewMode, setViewMode])
+
+  // When inside App Shell, expose header actions in TopBar: search (command palette) + view mode + filters.
+  // Telegram-style: icon-only buttons, no borders/outlines.
+  useEffect(() => {
+    if (!insideAppShell) return
+
+    const currentOption = viewModeOptions.find((o) => o.id === viewMode)
+    const ViewIcon = currentOption?.icon ?? Rows
+    const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
+    const searchShortcut = isMac ? t('home.search.shortcutMac') : t('home.search.shortcutWin')
+    const searchButtonTitle = t('home.search.buttonTitle', { shortcut: searchShortcut })
+
+    const node = (
+      <div className="flex items-center gap-0.5">
+        {/* Search: icon opens command palette (Cmd+K / Ctrl+K or click). Shortcut hint only on desktop, subtle. */}
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={searchButtonTitle}
+          title={searchButtonTitle}
+        >
+          <Search className="h-5 w-5" />
+          {!hasBottomBar && (
+            <span
+              className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              aria-hidden
+            >
+              {searchShortcut}
+            </span>
+          )}
+        </button>
+
+        {/* View mode or sidebar toggle (mobile) */}
+        {hasBottomBar ? (
+          <button
+            type="button"
+            onClick={() => setIsMobileSidebarVisible((prev) => !prev)}
+            className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={isMobileSidebarVisible ? t('common.hide') : t('common.show')}
+          >
+            <ChevronUp
+              className={cn(
+                'h-5 w-5 transition-transform duration-200',
+                !isMobileSidebarVisible && 'rotate-180'
+              )}
+            />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleToggleViewMode}
+            className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={t('home.viewModes.selectViewMode')}
+            title={currentOption?.label ?? t('home.viewModes.selectViewMode')}
+          >
+            <ViewIcon className="h-5 w-5" />
+          </button>
+        )}
+
+        {/* Filters */}
+        <button
+          type="button"
+          onClick={() => setShowFilters((prev) => !prev)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={t('home.filters.title')}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+        </button>
+      </div>
+    )
+
+    setRightActions(node)
+    return () => setRightActions(null)
+  }, [
+    insideAppShell,
+    setRightActions,
+    hasBottomBar,
+    isMobileSidebarVisible,
+    t,
+    handleToggleViewMode,
+    viewModeOptions,
+    viewMode,
+  ])
 
   // const _handleDismissSpotlight = () => { // Unused, but may be needed in future
   //   setIsSpotlightDismissed(true)
@@ -681,9 +763,10 @@ export default function HomePage() {
         )}
         */}
 
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-4">
           <div className="space-y-5">
               <div className="flex items-center gap-3">
+                {!insideAppShell && (
                 <div className="relative flex-1 min-w-0" ref={searchContainerRef}>
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
                   <Input
@@ -781,7 +864,9 @@ export default function HomePage() {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                )}
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                {!insideAppShell && (
                   <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-md)] h-10 overflow-hidden">
                     {/* Desktop: view mode toggle; Mobile (bottom bar visible): sidebar toggle */}
                     {hasBottomBar ? (
@@ -791,7 +876,12 @@ export default function HomePage() {
                         className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
                         aria-label={isMobileSidebarVisible ? t('common.hide') : t('common.show')}
                       >
-                        <ChevronUp className={cn('h-4 w-4 transition-transform duration-200', !isMobileSidebarVisible && 'rotate-180')} />
+                        <ChevronUp
+                          className={cn(
+                            'h-4 w-4 transition-transform duration-200',
+                            !isMobileSidebarVisible && 'rotate-180'
+                          )}
+                        />
                       </button>
                     ) : (
                       <button
@@ -821,7 +911,8 @@ export default function HomePage() {
                       <SlidersHorizontal className="h-4 w-4" />
                     </button>
                   </div>
-                </div>
+                )}
+              </div>
               </div>
 
               {selectedTags.length > 0 && (
@@ -1036,8 +1127,8 @@ export default function HomePage() {
           </>
         )
         return insideAppShell ? (
-          <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-            <div className="space-y-6 min-w-0 w-full max-w-full">
+          <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-2 sm:pt-3 px-4 sm:px-6">
+            <div className="space-y-3 sm:space-y-4 min-w-0 w-full max-w-full">
               {feedContent}
             </div>
           </main>

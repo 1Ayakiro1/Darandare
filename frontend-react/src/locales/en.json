@@ -2949,10 +2949,16 @@
     },
     "search": {
       "placeholder": "Search articles...",
+      "placeholderPalette": "Search...",
+      "shortcutMac": "⌘K",
+      "shortcutWin": "Ctrl+K",
+      "buttonTitle": "Search ({shortcut})",
       "typeToSearch": "Type at least 2 characters to search",
       "noResults": "No articles found for \"{query}\"",
+      "noResultsForSection": "No {section} found for \"{query}\"",
       "results": "Search Results",
-      "viewAll": "View all results for \"{query}\""
+      "viewAll": "View all results for \"{query}\"",
+      "viewAllSection": "View all {section} for \"{query}\""
     },
     "filters": {
       "label": "Filters:",
@@ -5344,6 +5350,9 @@
     "openNav": "Open menu",
     "secondPanel": {
       "ariaLabel": "Section navigation",
+      "searchPlaceholder": "Search...",
+      "filters": "Filters",
+      "explore": "Discover",
       "articles": {
         "feed": "Feed",
         "stats": "Stats",

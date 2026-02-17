@@ -113,6 +113,7 @@ import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useAppShell } from '@/components/app-shell/AppShellContext'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
@@ -238,16 +239,12 @@ export default function ArticlePage() {
     }
   }, [id])
 
-  // Reset progress bar when switching articles
-  useLayoutEffect(() => {
-    setReadingProgress(0)
-    setSmoothedProgress(0)
-  }, [id])
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { toast } = useToast()
   const { t, language } = useTranslation()
   const queryClient = useQueryClient()
+  const { insideAppShell, setPageTitle, setLeftActions } = useAppShell()
 
   // Helper функция для обработки RateLimitError
   const handleRateLimitError = (error: any) => {
@@ -303,9 +300,6 @@ export default function ArticlePage() {
   const editInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const articleContentRef = useRef<HTMLDivElement | null>(null)
-  const progressSettledRef = useRef(false)
-  const [readingProgress, setReadingProgress] = useState(0)
-  const [smoothedProgress, setSmoothedProgress] = useState(0)
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
   const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
   const [addToCollectionOpen, setAddToCollectionOpen] = useState(false)
@@ -340,13 +334,6 @@ export default function ArticlePage() {
     }
     return 'original'
   })
-  // Show reading progress bar
-  const [showProgress, setShowProgress] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('articleShowProgress') !== 'false'
-    }
-    return true
-  })
   // Date display: 'relative' (1 min ago) | 'absolute' (Jan 27, 2026)
   const [dateDisplay, setDateDisplay] = useState<'relative' | 'absolute'>(() => {
     if (typeof window !== 'undefined') {
@@ -369,7 +356,6 @@ export default function ArticlePage() {
     setHeaderStyle('overlay')
     setContentWidth('standard')
     setEditedStyle('underline')
-    setShowProgress(true)
     setDateDisplay('relative')
     setPreviewStyle('original')
   }, [])
@@ -390,10 +376,6 @@ export default function ArticlePage() {
   useEffect(() => {
     localStorage.setItem('articlePreviewStyle', previewStyle)
   }, [previewStyle])
-
-  useEffect(() => {
-    localStorage.setItem('articleShowProgress', String(showProgress))
-  }, [showProgress])
 
   useEffect(() => {
     localStorage.setItem('articleDateDisplay', dateDisplay)
@@ -439,6 +421,28 @@ export default function ArticlePage() {
   })
 
   useDocumentTitle(article?.title)
+
+  // When inside AppShell (community layout), drive TopBar title + back button instead of rendering own header
+  useEffect(() => {
+    if (!insideAppShell) return
+    setPageTitle(article?.title ?? t('article.pageTitle'))
+    setLeftActions(
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => navigate(-1)}
+        className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
+        aria-label={t('common.back')}
+      >
+        <ArrowLeft className="h-4 w-4 shrink-0" />
+        <span className="hidden sm:inline">{t('common.back')}</span>
+      </Button>
+    )
+    return () => {
+      setPageTitle(null)
+      setLeftActions(null)
+    }
+  }, [insideAppShell, article?.title, t, navigate, setPageTitle, setLeftActions])
 
   // Простой инкремент просмотров через 10 секунд
   useEffect(() => {
@@ -588,114 +592,6 @@ export default function ArticlePage() {
       })
     }
   }, [article])
-
-  // Track reading progress
-  useEffect(() => {
-    if (!article) {
-      setReadingProgress(0)
-      setSmoothedProgress(0)
-      progressSettledRef.current = false
-      return
-    }
-
-    setReadingProgress(0)
-    setSmoothedProgress(0)
-    progressSettledRef.current = false
-
-    const handleScroll = () => {
-      // Ignore scroll until settled (prevents wrong value from scroll restoration on reload)
-      if (!progressSettledRef.current) return
-      if (!articleContentRef.current) {
-        setReadingProgress(0)
-        return
-      }
-
-      const element = articleContentRef.current
-      const rect = element.getBoundingClientRect()
-      const windowHeight = window.innerHeight || document.documentElement.clientHeight
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-
-      const elementTop = scrollTop + rect.top
-      const elementHeight = element.scrollHeight || element.offsetHeight || rect.height
-      const elementBottom = elementTop + elementHeight
-      const viewportTop = scrollTop
-      const viewportBottom = scrollTop + windowHeight
-
-      let progress = 0
-      if (viewportBottom < elementTop) {
-        progress = 0
-      } else if (viewportTop >= elementBottom) {
-        progress = 100
-      } else {
-        const scrolledIntoArticle = Math.max(0, viewportTop - elementTop)
-        const totalScrollable = Math.max(1, elementHeight - windowHeight)
-        progress = Math.min(100, Math.max(0, (scrolledIntoArticle / totalScrollable) * 100))
-      }
-
-      setReadingProgress(progress)
-    }
-
-    let ticking = false
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll()
-          ticking = false
-        })
-        ticking = true
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', handleScroll, { passive: true })
-
-    // Allow progress updates only after scroll restoration has settled (don't scroll here - user may have already scrolled)
-    const settleId = setTimeout(() => {
-      progressSettledRef.current = true
-      handleScroll()
-    }, 400)
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', handleScroll)
-      clearTimeout(settleId)
-    }
-  }, [article])
-
-  // Smooth progress animation with lerp
-  useEffect(() => {
-    const targetProgress = readingProgress
-
-    // When target is 0 and we're far from it (e.g. switching articles), snap immediately
-    if (targetProgress === 0 && smoothedProgress > 10) {
-      setSmoothedProgress(0)
-      return
-    }
-
-    let animationFrameId: number
-    let currentValue = smoothedProgress
-
-    const animate = () => {
-      const difference = targetProgress - currentValue
-
-      if (Math.abs(difference) < 0.5) {
-        setSmoothedProgress(targetProgress)
-        return
-      }
-
-      currentValue += difference * 0.08
-      setSmoothedProgress(currentValue)
-      animationFrameId = requestAnimationFrame(animate)
-    }
-
-    animationFrameId = requestAnimationFrame(animate)
-
-    return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId)
-      }
-    }
-  }, [readingProgress])
 
   const {
     data: commentsResponse,
@@ -2278,7 +2174,7 @@ export default function ArticlePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <ArticlePageHeader onBack={() => navigate(-1)} />
+        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </main>
@@ -2294,7 +2190,7 @@ export default function ArticlePage() {
 
     return (
       <div className="min-h-screen bg-background">
-        <ArticlePageHeader onBack={() => navigate('/community/articles')} />
+        {!insideAppShell && <ArticlePageHeader onBack={() => navigate('/community/articles')} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
           <Card className={cn(
             'border-dashed',
@@ -2342,7 +2238,7 @@ export default function ArticlePage() {
   if (!article) {
     return (
       <div className="min-h-screen bg-background">
-        <ArticlePageHeader onBack={() => navigate(-1)} />
+        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </main>
@@ -2359,24 +2255,7 @@ export default function ArticlePage() {
   return (
     <TooltipProvider delayDuration={150}>
     <div className="min-h-screen bg-background">
-      <ArticlePageHeader onBack={() => navigate(-1)} />
-      {showProgress && (
-        <motion.div
-          className="sticky top-14 sm:top-16 z-40 left-0 right-0 h-0.5 overflow-hidden pointer-events-none bg-surface-subtle relative"
-          aria-hidden
-          animate={{ opacity: smoothedProgress >= 100 ? 0 : 1 }}
-          transition={{ duration: 0.25 }}
-        >
-          <motion.div
-            className="absolute inset-y-0 left-0 w-full bg-primary/35"
-            style={{ transformOrigin: 'left' }}
-            initial={false}
-            animate={{ scaleX: Math.max(0, smoothedProgress) / 100 }}
-            transition={{ type: 'spring', stiffness: 80, damping: 25 }}
-          />
-        </motion.div>
-      )}
-
+      {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
       <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
@@ -2671,9 +2550,6 @@ export default function ArticlePage() {
                                   <SelectItem value="icon">{t('article.editedIcon')}</SelectItem>
                                 </SelectContent>
                               </Select>
-                            </SettingRow>
-                            <SettingRow label={t('article.showProgress')} htmlFor="display-progress">
-                              <Switch id="display-progress" checked={showProgress} onCheckedChange={setShowProgress} className="shrink-0" />
                             </SettingRow>
                             <SettingRow label={t('article.dateDisplay')}>
                               <Select value={dateDisplay} onValueChange={(v) => setDateDisplay(v as 'relative' | 'absolute')}>
@@ -3032,7 +2908,7 @@ export default function ArticlePage() {
               </Button>
               {/* Display settings button */}
               <Tooltip>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="sm"
