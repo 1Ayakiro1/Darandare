@@ -6,11 +6,11 @@
 import { useState } from 'react'
 import { useLocation, useSearchParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { CaretDown, CaretRight } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
-import { getCategoryIcon } from './discussionCategoryIcons'
+import { getGroupIcon } from './discussionCategoryIcons'
 import { getSectionFromPath, SECOND_PANEL_CONFIG } from './constants'
 
 const linkBase =
@@ -32,6 +32,7 @@ export function AppShellSecondPanel() {
     queryFn: getDiscussionCategories,
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
+    refetchOnMount: 'always',
     enabled: section === 'discussions',
   })
 
@@ -105,6 +106,7 @@ export function AppShellSecondPanel() {
                   `discussions.categoryGroups.${group.group_name}`
                     ? t(`discussions.categoryGroups.${group.group_name}`)
                     : group.group_name
+                const GroupIcon = getGroupIcon(group.group_name)
                 return (
                   <div key={group.group_name} className="mt-2">
                     <button
@@ -116,17 +118,26 @@ export function AppShellSecondPanel() {
                       )}
                       aria-expanded={!isCollapsed}
                     >
+                      <GroupIcon
+                        size={16}
+                        weight="regular"
+                        className="shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
+                      <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground truncate flex-1 min-w-0">
+                        {groupLabel}
+                      </span>
                       {isCollapsed ? (
                         <CaretRight size={16} weight="regular" className="shrink-0 text-muted-foreground" />
                       ) : (
                         <CaretDown size={16} weight="regular" className="shrink-0 text-muted-foreground" />
                       )}
-                      <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground truncate">
-                        {groupLabel}
-                      </span>
                     </button>
-                    {!isCollapsed && (
-                      <div className="ml-1 mt-0.5 flex flex-col gap-0.5">
+                    <div
+                      className="grid transition-[grid-template-rows] duration-200 ease-out"
+                      style={{ gridTemplateRows: isCollapsed ? '0fr' : '1fr' }}
+                    >
+                      <div className="ml-1 mt-0.5 flex min-h-0 flex-col gap-0.5 overflow-hidden">
                         {group.categories.map((cat) => {
                           const isActive = channelParam === cat.slug
                           const to = `/community/discussions?channel=${encodeURIComponent(cat.slug)}`
@@ -134,7 +145,6 @@ export function AppShellSecondPanel() {
                             t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
                               ? t(`discussions.categories.${cat.slug}`)
                               : cat.name
-                          const CategoryIcon = getCategoryIcon(cat.slug)
                           return (
                             <Link
                               key={cat.id}
@@ -147,9 +157,9 @@ export function AppShellSecondPanel() {
                               aria-current={isActive ? 'page' : undefined}
                               title={cat.description ?? undefined}
                             >
-                              <CategoryIcon
-                                size={18}
-                                weight={isActive ? 'fill' : 'regular'}
+                              <Hash
+                                size={16}
+                                weight="regular"
                                 className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}
                                 aria-hidden
                               />
@@ -160,7 +170,7 @@ export function AppShellSecondPanel() {
                           )
                         })}
                       </div>
-                    )}
+                    </div>
                   </div>
                 )
               })

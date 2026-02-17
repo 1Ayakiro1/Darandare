@@ -5463,7 +5463,8 @@
       "Community": "Community",
       "Projects": "Projects",
       "Support": "Support",
-      "Learning": "Learning"
+      "Learning": "Learning",
+      "Events": "Events"
     },
     "categories": {
       "free-talk": "Free talk",
@@ -5498,7 +5499,13 @@
       "testing": "Testing",
       "tooling": "Tooling",
       "docs-writing": "Docs & Writing",
-      "startups-ideas": "Startups & Ideas"
+      "startups-ideas": "Startups & Ideas",
+      "side-projects": "Side projects",
+      "collaboration": "Collaboration",
+      "ideas-feedback": "Ideas & Feedback",
+      "conferences": "Conferences",
+      "meetups": "Meetups",
+      "webinars": "Webinars"
     },
     "sidebar": {
       "unanswered": "Unanswered Questions",

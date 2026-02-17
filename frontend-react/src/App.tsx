@@ -129,11 +129,11 @@ if (typeof window !== 'undefined') {
   setupCachePersistence(queryClient)
 }
 
-/** Hides footer and bottom bar on admin and article view pages */
+/** Shows footer and bottom bar only on the landing page */
 function ConditionalFooter() {
   const location = useLocation()
-  if (location.pathname.startsWith('/admin')) return null
-  if (/^\/community\/articles\/[^/]+$/.test(location.pathname)) return null
+  const isLanding = location.pathname === '/' || location.pathname === ''
+  if (!isLanding) return null
   return (
     <>
       <SiteFooter />

@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 import { getDiscussionCategories } from '@/api/discussionCategories';
-import { getCategoryIcon } from '@/components/app-shell/discussionCategoryIcons';
+import { Hash } from '@phosphor-icons/react';
+import { getGroupIcon } from '@/components/app-shell/discussionCategoryIcons';
 
 interface DiscussionChannelsProps {
   activeCategorySlug?: string | null;
@@ -28,6 +29,7 @@ export function DiscussionChannels({
     queryFn: getDiscussionCategories,
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
+    refetchOnMount: 'always',
   });
 
   const toggleGroup = (groupName: string) => {
@@ -77,32 +79,37 @@ export function DiscussionChannels({
       {/* Category groups */}
       {groups.map((group) => {
         const isCollapsed = collapsedGroups.has(group.group_name);
+        const GroupIcon = getGroupIcon(group.group_name);
         return (
           <div key={group.group_name} className="mb-1">
             {/* Group header */}
             <button
               type="button"
-              className="group w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:text-foreground transition-colors focus:outline-none"
+              className="group w-full flex items-center gap-2 px-2 py-1.5 text-left hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-[var(--radius-sm)]"
               onClick={() => toggleGroup(group.group_name)}
+              aria-expanded={!isCollapsed}
             >
+              <GroupIcon size={14} weight="regular" className="shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground group-hover:text-foreground flex-1 min-w-0 truncate">
+                {t(`discussions.categoryGroups.${group.group_name}`) !== `discussions.categoryGroups.${group.group_name}`
+                  ? t(`discussions.categoryGroups.${group.group_name}`)
+                  : group.group_name}
+              </span>
               {isCollapsed ? (
                 <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
               ) : (
                 <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
               )}
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground group-hover:text-foreground">
-                {t(`discussions.categoryGroups.${group.group_name}`) !== `discussions.categoryGroups.${group.group_name}`
-                  ? t(`discussions.categoryGroups.${group.group_name}`)
-                  : group.group_name}
-              </span>
             </button>
 
             {/* Channels */}
-            {!isCollapsed && (
-              <div className="ml-1 space-y-0.5">
+            <div
+              className="grid transition-[grid-template-rows] duration-200 ease-out"
+              style={{ gridTemplateRows: isCollapsed ? '0fr' : '1fr' }}
+            >
+              <div className="ml-1 min-h-0 space-y-0.5 overflow-hidden">
                 {group.categories.map((cat) => {
                   const isActive = activeCategorySlug === cat.slug;
-                  const CategoryIcon = getCategoryIcon(cat.slug);
                   return (
                     <button
                       key={cat.id}
@@ -114,7 +121,15 @@ export function DiscussionChannels({
                       onClick={() => onCategorySelect(cat.slug)}
                       title={cat.description ?? undefined}
                     >
-                      <CategoryIcon size={14} weight={isActive ? 'fill' : 'regular'} className="shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
+                      <Hash
+                        size={14}
+                        weight="regular"
+                        className={cn(
+                          'shrink-0',
+                          isActive ? 'text-primary' : 'text-muted-foreground/60 group-hover:text-muted-foreground'
+                        )}
+                        aria-hidden
+                      />
                       <span
                         className={cn(
                           'text-sm truncate',
@@ -131,7 +146,7 @@ export function DiscussionChannels({
                   );
                 })}
               </div>
-            )}
+            </div>
           </div>
         );
       })}

@@ -5444,7 +5444,8 @@
       "Community": "Сообщество",
       "Projects": "Проекты",
       "Support": "Поддержка",
-      "Learning": "Обучение"
+      "Learning": "Обучение",
+      "Events": "События"
     },
     "categories": {
       "free-talk": "Свободное общение",
@@ -5479,7 +5480,13 @@
       "testing": "Тестирование",
       "tooling": "Инструменты",
       "docs-writing": "Документация и тексты",
-      "startups-ideas": "Стартапы и идеи"
+      "startups-ideas": "Стартапы и идеи",
+      "side-projects": "Пет-проекты",
+      "collaboration": "Коллаборации",
+      "ideas-feedback": "Идеи и фидбек",
+      "conferences": "Конференции",
+      "meetups": "Митапы",
+      "webinars": "Вебинары"
     },
     "sidebar": {
       "unanswered": "Вопросы без ответа",

@@ -1,81 +1,33 @@
 /**
- * Phosphor icon mapping for discussion categories by slug.
- * Used in AppShellSecondPanel and DiscussionChannels for consistent semantics.
+ * Phosphor icon mapping for discussion category groups (Общее, Разработка, Карьера, etc.).
+ * Icons are shown only on group headers, not on individual channels.
+ * Used in AppShellSecondPanel and DiscussionChannels.
+ *
+ * Bundle: only ~7 icons; loaded with the community app-shell chunk.
  */
 import type { Icon } from '@phosphor-icons/react'
 import {
   Hash,
   ChatsCircle,
-  HandWaving,
-  Smiley,
-  TrendUp,
   Code,
-  ComputerTower,
-  CloudArrowUp,
-  DeviceMobile,
-  Database,
-  Robot,
-  ShieldCheck,
-  GameController,
-  GitBranch,
   Briefcase,
-  Microphone,
-  Coffee,
-  Globe,
-  GraduationCap,
-  PresentationChart,
-  GitMerge,
   Users,
-  Trophy,
   Question,
-  Bug,
-  Lightbulb,
   BookOpen,
-  Book,
-  Certificate,
-  Palette,
-  Wrench,
-  TestTube,
-  FileCode,
-  RocketLaunch,
+  Calendar,
 } from '@phosphor-icons/react'
 
-const slugToIcon: Record<string, Icon> = {
-  'free-talk': ChatsCircle,
-  introductions: HandWaving,
-  'off-topic': Smiley,
-  'news-trends': TrendUp,
-  frontend: Code,
-  backend: ComputerTower,
-  devops: CloudArrowUp,
-  mobile: DeviceMobile,
-  databases: Database,
-  'ai-ml': Robot,
-  security: ShieldCheck,
-  'game-dev': GameController,
-  'open-source': GitBranch,
-  'job-search': Briefcase,
-  interviews: Microphone,
-  freelance: Coffee,
-  'remote-work': Globe,
-  mentorship: GraduationCap,
-  showcase: PresentationChart,
-  'code-review': GitMerge,
-  'looking-for-team': Users,
-  hackathons: Trophy,
-  'beginner-questions': Question,
-  'bug-reports': Bug,
-  suggestions: Lightbulb,
-  tutorials: BookOpen,
-  'books-resources': Book,
-  certifications: Certificate,
-  design: Palette,
-  testing: TestTube,
-  tooling: Wrench,
-  'docs-writing': FileCode,
-  'startups-ideas': RocketLaunch,
+const groupNameToIcon: Record<string, Icon> = {
+  General: ChatsCircle,
+  Development: Code,
+  Career: Briefcase,
+  Community: Users,
+  Support: Question,
+  Learning: BookOpen,
+  Projects: Users,
+  Events: Calendar,
 }
 
-export function getCategoryIcon(slug: string): Icon {
-  return slugToIcon[slug] ?? Hash
+export function getGroupIcon(groupName: string): Icon {
+  return groupNameToIcon[groupName] ?? Hash
 }
