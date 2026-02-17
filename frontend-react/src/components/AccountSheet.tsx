@@ -199,7 +199,7 @@ export function AccountSheet() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto">
-        <div className="w-full min-w-0 shrink-0 px-4 py-5 text-left sm:px-6 sm:py-6 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]">
+        <div className="flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pt-2 pb-4 text-left sm:px-5 sm:pt-3 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]">
             {/* Profile + XP: один блок (аватар, ник, уровень + прогресс) */}
             <Card className="overflow-hidden border-border/60">
               <CardContent className="p-3">
@@ -275,7 +275,7 @@ export function AccountSheet() {
             </Card>
 
             {/* Two cards: streak (left) and subscription (right) — Mangalib style */}
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Card className="overflow-hidden border-border/60">
                 <CardContent className="flex flex-col gap-0.5 p-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -323,21 +323,21 @@ export function AccountSheet() {
             {/* CTA: Подробнее о Premium */}
             {isMobile ? (
               <Drawer.Close asChild>
-                <Button variant="default" size="sm" className="mt-3 w-full" onClick={() => navigate('/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/settings/billing')}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
               </Drawer.Close>
             ) : (
               <SheetClose asChild>
-                <Button variant="default" size="sm" className="mt-3 w-full" onClick={() => navigate('/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/settings/billing')}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
               </SheetClose>
             )}
 
-            <Accordion type="single" collapsible defaultValue="profile" className="mt-6 w-full text-left">
+            <Accordion type="single" collapsible defaultValue="profile" className="w-full text-left">
               <AccordionItem value="profile" className="border-b border-border/60">
                 <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
                   {t('accountSheet.sectionProfile')}
@@ -474,7 +474,7 @@ export function AccountSheet() {
             <Button
               variant="destructive"
               size="sm"
-              className="mt-6 w-full"
+              className="w-full"
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
