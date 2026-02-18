@@ -156,6 +156,42 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/social': 'header.socialNetworks',
 }
 
+/** Admin path segment -> i18n label key (for breadcrumbs). */
+export const ADMIN_SEGMENT_TO_LABEL: Record<string, string> = {
+  dashboard: 'admin.nav.dashboard',
+  users: 'admin.nav.users',
+  subscriptions: 'admin.nav.subscriptions',
+  moderation: 'admin.nav.moderation',
+  content: 'admin.nav.content',
+  reports: 'admin.nav.reports',
+  finance: 'admin.nav.finance',
+  audit: 'admin.nav.audit',
+  news: 'admin.nav.news',
+  notifications: 'admin.nav.notifications',
+  feedback: 'admin.nav.feedback',
+  settings: 'admin.nav.settings',
+  tasks: 'admin.nav.tasks',
+}
+
+export interface AdminBreadcrumbItem {
+  path: string
+  labelKey: string
+}
+
+/** Build breadcrumb items for admin routes (for TopBar). */
+export function getAdminBreadcrumbs(pathname: string): AdminBreadcrumbItem[] {
+  if (!pathname.startsWith('/admin')) return []
+  const segments = pathname.slice('/admin'.length).split('/').filter(Boolean)
+  const crumbs: AdminBreadcrumbItem[] = [{ path: '/admin', labelKey: 'admin.title' }]
+  let acc = '/admin'
+  for (const seg of segments) {
+    acc += `/${seg}`
+    const labelKey = ADMIN_SEGMENT_TO_LABEL[seg]
+    if (labelKey) crumbs.push({ path: acc, labelKey })
+  }
+  return crumbs
+}
+
 export function getTitleKeyForPath(pathname: string): string | undefined {
   if (PATH_TO_TITLE_KEY[pathname]) return PATH_TO_TITLE_KEY[pathname]
   if (pathname.startsWith('/community/articles/') && pathname.includes('/edit')) return 'common.edit'

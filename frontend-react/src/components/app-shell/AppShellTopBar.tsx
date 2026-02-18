@@ -1,13 +1,21 @@
 /**
- * Top bar for App Shell: hamburger (mobile), page title and optional right-side actions.
+ * Top bar for App Shell: hamburger (mobile), page title or admin breadcrumbs, and optional right-side actions.
  * Search, Discover, notifications and account live in the left rail / second panel.
  */
-import { useLocation } from 'react-router-dom'
+import { useLocation, Link } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 import { useAppShell } from './AppShellContext'
-import { getTitleKeyForPath } from './constants'
+import { getTitleKeyForPath, getAdminBreadcrumbs } from './constants'
 
 interface AppShellTopBarProps {
   /** Callback when hamburger is clicked (mobile: open drawer) */
@@ -23,8 +31,13 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
   const location = useLocation()
   const { pageTitle, leftActions, rightActions } = useAppShell()
 
+  const isAdmin = location.pathname.startsWith('/admin')
+  const adminCrumbs = isAdmin ? getAdminBreadcrumbs(location.pathname) : []
+
   const titleKey = pageTitle !== null ? null : getTitleKeyForPath(location.pathname)
   const title = pageTitle ?? (titleKey ? t(titleKey) : '')
+
+  const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
@@ -47,12 +60,35 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
       )}
 
       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-        <h1
-          className="min-w-0 flex-1 truncate text-base font-semibold text-foreground sm:text-lg"
-          id="app-shell-page-title"
-        >
-          {title}
-        </h1>
+        {showAdminBreadcrumbs ? (
+          <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('admin.title')}>
+            <BreadcrumbList className="text-base sm:text-lg font-semibold">
+              {adminCrumbs.map((crumb, i) => (
+                <span key={crumb.path} className="contents">
+                  {i > 0 && <BreadcrumbSeparator />}
+                  <BreadcrumbItem>
+                    {i < adminCrumbs.length - 1 ? (
+                      <BreadcrumbLink asChild>
+                        <Link to={crumb.path}>{t(crumb.labelKey)}</Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      <BreadcrumbPage className="font-semibold text-foreground">
+                        {pageTitle !== null ? pageTitle : t(crumb.labelKey)}
+                      </BreadcrumbPage>
+                    )}
+                  </BreadcrumbItem>
+                </span>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
+        ) : (
+          <h1
+            className="min-w-0 flex-1 truncate text-base font-semibold text-foreground sm:text-lg"
+            id="app-shell-page-title"
+          >
+            {title}
+          </h1>
+        )}
 
         {rightActions && (
           <div className="flex shrink-0 items-center gap-1.5">

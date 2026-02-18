@@ -5527,6 +5527,7 @@
   },
   "admin": {
     "title": "Админ-панель",
+    "navLabel": "Админ",
     "nav": {
       "overview": "Обзор",
       "dashboard": "Дашборд",

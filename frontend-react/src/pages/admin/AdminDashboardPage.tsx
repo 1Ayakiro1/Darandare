@@ -149,9 +149,6 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-6">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
@@ -180,11 +177,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.dashboard.title')}</h2>
-      </div>
-
       {/* Stat cards */}
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <StatCard

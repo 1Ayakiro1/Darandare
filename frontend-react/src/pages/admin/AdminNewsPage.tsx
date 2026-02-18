@@ -10,10 +10,7 @@ export default function AdminNewsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.news.title')}</h1>
-        </div>
+      <div className="flex items-center justify-end">
         <Button onClick={() => navigate('/community/articles/create')}>
           <Plus className="h-4 w-4 mr-2" />
           {t('admin.news.create')}

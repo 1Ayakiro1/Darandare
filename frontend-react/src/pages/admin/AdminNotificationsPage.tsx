@@ -160,10 +160,7 @@ export default function AdminNotificationsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-          {t('admin.notifications.title')}
-        </h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <Button onClick={() => setBroadcastOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
           {t('admin.notifications.newBroadcast')}

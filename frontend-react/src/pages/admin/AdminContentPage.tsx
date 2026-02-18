@@ -134,10 +134,6 @@ export default function AdminContentPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.content.title')}</h1>
-      </div>
-
       <div className="space-y-4">
         <PillsGroup
           layoutId="admin-content-type-pill"

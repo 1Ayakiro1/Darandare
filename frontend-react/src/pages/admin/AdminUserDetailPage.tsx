@@ -16,12 +16,14 @@ import {
 } from '@/components/ui/table';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAppShell } from '@/components/app-shell/AppShellContext';
 import type { AdminUserDetail } from '@/types/admin';
 
 export default function AdminUserDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { setPageTitle } = useAppShell();
   const [data, setData] = useState<AdminUserDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -32,6 +34,11 @@ export default function AdminUserDetailPage() {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (data?.profile?.username) setPageTitle(data.profile.username);
+    return () => setPageTitle(null);
+  }, [data?.profile?.username, setPageTitle]);
 
   if (loading) {
     return (
@@ -62,10 +69,7 @@ export default function AdminUserDetailPage() {
         <Button variant="ghost" size="icon" onClick={() => navigate('/admin/users')}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{profile.username}</h1>
-          <p className="text-muted-foreground text-sm">{profile.id}</p>
-        </div>
+        <p className="text-muted-foreground text-sm">{profile.id}</p>
       </div>
 
       {/* Profile card */}

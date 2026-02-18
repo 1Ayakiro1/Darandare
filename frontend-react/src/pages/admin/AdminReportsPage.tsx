@@ -121,10 +121,6 @@ export default function AdminReportsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t('admin.reports.title')}</h1>
-      </div>
-
       <div className="flex items-center gap-4">
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
           <SelectTrigger className="w-40">
