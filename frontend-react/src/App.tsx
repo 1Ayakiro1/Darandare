@@ -230,7 +230,7 @@ function App() {
                   <Route path="notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                   <Route path="settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                   <Route path="settings/:section" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-                  <Route path="more" element={<Navigate to="/feedback" replace />} />
+                  <Route path="more" element={<Navigate to="/news" replace />} />
                 </Route>
 
                 {/* Old route redirects (static paths) */}
