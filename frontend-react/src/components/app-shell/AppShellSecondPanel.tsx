@@ -11,7 +11,11 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getGroupIcon } from './discussionCategoryIcons'
-import { getSectionFromPath, SECOND_PANEL_CONFIG } from './constants'
+import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS } from './constants'
+import type { AdminSecondPanelItem } from './constants'
+import { useAdminRole } from '@/hooks/useAdminRole'
+import { useAdminStats } from '@/hooks/useAdminStats'
+import { Badge } from '@/components/ui/badge'
 
 const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
@@ -26,6 +30,8 @@ export function AppShellSecondPanel() {
   const items = SECOND_PANEL_CONFIG[section]
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
+  const { canAccess } = useAdminRole()
+  const { pendingCount, reportsCount } = useAdminStats()
 
   const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ['discussion-categories'],
@@ -66,13 +72,73 @@ export function AppShellSecondPanel() {
     )
   }
 
+  const getAdminItemBadge = (item: AdminSecondPanelItem): number | undefined => {
+    if (item.badgeKey === 'moderation') return pendingCount
+    if (item.badgeKey === 'reports') return reportsCount
+    return undefined
+  }
+
+  const renderAdminItem = (item: AdminSecondPanelItem, isActive: boolean) => {
+    const Icon = item.icon
+    const badge = getAdminItemBadge(item)
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        className={cn(linkBase, isActive && 'bg-surface-hover')}
+        aria-current={isActive ? 'page' : undefined}
+      >
+        <Icon
+          size={20}
+          weight={isActive ? 'fill' : 'regular'}
+          className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}
+          aria-hidden
+        />
+        <span className="text-foreground truncate flex-1 min-w-0">{t(item.labelKey)}</span>
+        {badge !== undefined && badge > 0 ? (
+          <Badge
+            variant="secondary"
+            className="h-5 min-w-[20px] px-1.5 text-[10px] font-semibold rounded-full shrink-0"
+          >
+            {badge}
+          </Badge>
+        ) : null}
+      </Link>
+    )
+  }
+
   return (
     <div className="flex h-full flex-col min-h-0">
       <nav
         className="flex flex-1 flex-col gap-1 overflow-y-auto pt-4 px-3 pb-3 min-h-0"
         aria-label={t('appShell.secondPanel.ariaLabel')}
       >
-        {section === 'discussions' ? (
+        {section === 'admin' ? (
+          <>
+            {ADMIN_SECOND_PANEL_GROUPS.map((group) => {
+              if (!canAccess(group.level)) return null
+              const visibleItems = group.items.filter((item) => canAccess(item.level))
+              if (visibleItems.length === 0) return null
+              return (
+                <div key={group.groupLabelKey} className="mt-2 first:mt-0">
+                  <div
+                    className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                    role="presentation"
+                  >
+                    {t(group.groupLabelKey)}
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    {visibleItems.map((item) => {
+                      const isActive =
+                        pathname === item.path || (item.path !== '/admin' && pathname.startsWith(item.path + '/'))
+                      return renderAdminItem(item, isActive)
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </>
+        ) : section === 'discussions' ? (
           <>
             {/* Все обсуждения, Закладки, Мои темы */}
             {items.map((item) => {

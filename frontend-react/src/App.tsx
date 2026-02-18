@@ -81,7 +81,6 @@ function SettingsRedirect() {
   const { section } = useParams<{ section: string }>()
   return <Navigate to={section ? `/community/settings/${section}` : '/community/settings'} replace />
 }
-import { AdminLayout } from '@/components/admin/AdminLayout'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 /**
@@ -294,7 +293,7 @@ function App() {
                   <Route index element={<SocialLinksPage />} />
                 </Route>
                 {/* Admin routes — nested layout with sidebar */}
-                <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
+                <Route path="/admin" element={<AdminProtectedRoute><AppShellLayout /></AdminProtectedRoute>}>
                   <Route index element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="dashboard" element={<AdminDashboardPage />} />
                   <Route path="users" element={<AdminUsersPage />} />

@@ -33,11 +33,19 @@ import {
   GitBranch,
   ShieldCheck,
   ShareNetwork,
+  Layout,
+  FileText,
+  Warning,
+  CurrencyDollar,
+  Scroll,
+  Gear,
+  ListChecks,
+  ClipboardText,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
 
-export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions' | 'settings' | 'more'
+export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions' | 'settings' | 'more' | 'admin'
 
 export interface AppShellNavItem {
   path: string
@@ -50,6 +58,70 @@ export interface SecondPanelItem {
   labelKey: string
   icon: Icon
 }
+
+export type AdminPanelLevel = 'owner' | 'admin' | 'moderator'
+export type AdminPanelBadgeKey = 'moderation' | 'reports'
+
+export interface AdminSecondPanelItem {
+  path: string
+  labelKey: string
+  icon: Icon
+  level: AdminPanelLevel
+  badgeKey?: AdminPanelBadgeKey
+}
+
+export interface AdminSecondPanelGroup {
+  groupLabelKey: string
+  level: AdminPanelLevel
+  items: AdminSecondPanelItem[]
+}
+
+/** Admin second panel: groups and items with role level and optional badge key. */
+export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
+  {
+    groupLabelKey: 'admin.nav.overview',
+    level: 'moderator',
+    items: [
+      { path: '/admin/dashboard', labelKey: 'admin.nav.dashboard', icon: Layout, level: 'moderator' },
+    ],
+  },
+  {
+    groupLabelKey: 'admin.nav.management',
+    level: 'moderator',
+    items: [
+      { path: '/admin/users', labelKey: 'admin.nav.users', icon: Users, level: 'moderator' },
+      { path: '/admin/subscriptions', labelKey: 'admin.nav.subscriptions', icon: CreditCard, level: 'admin' },
+      { path: '/admin/moderation', labelKey: 'admin.nav.moderation', icon: ClipboardText, level: 'moderator', badgeKey: 'moderation' },
+      { path: '/admin/content', labelKey: 'admin.nav.content', icon: FileText, level: 'moderator' },
+      { path: '/admin/reports', labelKey: 'admin.nav.reports', icon: Warning, level: 'moderator', badgeKey: 'reports' },
+    ],
+  },
+  {
+    groupLabelKey: 'admin.nav.analytics',
+    level: 'moderator',
+    items: [
+      { path: '/admin/finance', labelKey: 'admin.nav.finance', icon: CurrencyDollar, level: 'owner' },
+      { path: '/admin/audit', labelKey: 'admin.nav.audit', icon: Scroll, level: 'admin' },
+    ],
+  },
+  {
+    groupLabelKey: 'admin.nav.communication',
+    level: 'moderator',
+    items: [
+      { path: '/admin/news', labelKey: 'admin.nav.news', icon: Newspaper, level: 'admin' },
+      { path: '/admin/notifications', labelKey: 'admin.nav.notifications', icon: Bell, level: 'admin' },
+      { path: '/admin/feedback', labelKey: 'admin.nav.feedback', icon: ChatCircle, level: 'moderator' },
+    ],
+  },
+  {
+    groupLabelKey: 'admin.nav.system',
+    level: 'moderator',
+    items: [
+      { path: '/admin/settings', labelKey: 'admin.nav.settings', icon: Gear, level: 'owner' },
+      { path: '/admin/tasks', labelKey: 'admin.nav.tasks', icon: ListChecks, level: 'moderator' },
+    ],
+  },
+]
 
 /** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
@@ -137,8 +209,8 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset },
     { path: '/changes', labelKey: 'header.changes', icon: GitBranch },
     { path: '/social', labelKey: 'header.socialNetworks', icon: ShareNetwork },
-    { path: '/admin', labelKey: 'admin.title', icon: ShieldCheck },
   ],
+  admin: [],
 }
 
 const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/changes', '/social'] as const
@@ -148,18 +220,18 @@ export function isMoreSectionPath(pathname: string): boolean {
   const base = pathname.split('?')[0]
   if (base === '/community/more' || base.startsWith('/community/more/')) return true
   if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return true
-  if (base.startsWith('/admin')) return true
   return false
 }
 
 /** Resolve current section from pathname for second panel config. */
 export function getSectionFromPath(pathname: string): AppShellSectionId {
   const base = pathname.split('?')[0]
+  if (base.startsWith('/admin')) return 'admin'
   if (base === '/community' || base === '/community/') return 'home'
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'
   if (base.startsWith('/community/settings')) return 'settings'
-  if (base === '/community/more' || base.startsWith('/community/more/') || MORE_PATHS.includes(base as (typeof MORE_PATHS)[number]) || base.startsWith('/admin')) return 'more'
+  if (base === '/community/more' || base.startsWith('/community/more/') || MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return 'more'
   return 'home'
 }

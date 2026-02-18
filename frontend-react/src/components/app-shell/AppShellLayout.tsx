@@ -3,7 +3,7 @@
  * Left block is one module (AppShellLeftCluster): rail + resizable panel + footer bar.
  */
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Drawer } from '@/components/ui/drawer'
 import { AppShellProvider } from './AppShellContext'
@@ -17,6 +17,8 @@ const MOBILE_BREAKPOINT = '(max-width: 1023px)'
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const location = useLocation()
+  const isAdminContext = location.pathname.startsWith('/admin')
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
@@ -36,7 +38,13 @@ function AppShellLayoutInner() {
           role="main"
           tabIndex={-1}
         >
-          <Outlet />
+          {isAdminContext ? (
+            <div className="p-3 sm:p-4 md:p-6">
+              <Outlet />
+            </div>
+          ) : (
+            <Outlet />
+          )}
           <AppShellFAB />
         </div>
       </div>

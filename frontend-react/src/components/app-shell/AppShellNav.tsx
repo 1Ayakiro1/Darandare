@@ -5,10 +5,14 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
+import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { APP_SHELL_NAV_ITEMS, isMoreSectionPath } from './constants'
 import { AccountSheet } from '@/components/AccountSheet'
+import { useAdminRole } from '@/hooks/useAdminRole'
+import { useAdminStats } from '@/hooks/useAdminStats'
+import { Badge } from '@/components/ui/badge'
 
 export type AppShellNavVariant = 'rail' | 'drawer'
 
@@ -33,6 +37,8 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
   const location = useLocation()
   const navigate = useNavigate()
   const isDrawer = variant === 'drawer'
+  const { isModerator } = useAdminRole()
+  const { totalBadge } = useAdminStats()
 
   const handleClick = (path: string) => {
     navigate(path)
@@ -141,6 +147,88 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
           </button>
         )
       })}
+
+      {/* Admin (moderator+ only): rail + drawer, badge when pending + reports > 0 */}
+      {isModerator && (() => {
+        const adminPath = '/admin'
+        const isAdminActive = location.pathname.startsWith(adminPath)
+        const showBadge = totalBadge > 0
+        return isDrawer ? (
+          <button
+            key={adminPath}
+            type="button"
+            onClick={() => handleClick(adminPath)}
+            className={cn(
+              navLinkClass,
+              'justify-start px-4',
+              isAdminActive && 'bg-surface-hover'
+            )}
+            aria-current={isAdminActive ? 'page' : undefined}
+            aria-label={t('admin.title')}
+          >
+            <ShieldCheck
+              size={20}
+              weight={isAdminActive ? 'fill' : 'regular'}
+              className={cn('shrink-0', isAdminActive ? 'text-foreground' : 'text-muted-foreground')}
+              aria-hidden
+            />
+            <span className="text-foreground text-sm font-medium flex-1 truncate">{t('admin.title')}</span>
+            {showBadge && (
+              <Badge
+                variant="secondary"
+                className="h-5 min-w-[20px] px-1.5 text-[10px] font-semibold rounded-full shrink-0"
+              >
+                {totalBadge}
+              </Badge>
+            )}
+          </button>
+        ) : (
+          <button
+            key={adminPath}
+            type="button"
+            onClick={() => handleClick(adminPath)}
+            className={cn(railItemClass, isAdminActive && 'relative')}
+            aria-current={isAdminActive ? 'page' : undefined}
+            aria-label={t('admin.title')}
+          >
+            {isAdminActive && (
+              <span
+                className="absolute -left-[18px] top-1.5 h-11 w-0.5 rounded-full bg-primary pointer-events-none"
+                aria-hidden
+              />
+            )}
+            <motion.span
+              className={cn(
+                'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                isAdminActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
+              )}
+              whileHover={{ scale: 1.06, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
+              whileTap={{
+                scale: 0.88,
+                transition: { type: 'spring', stiffness: 400, damping: 18 },
+              }}
+            >
+              <ShieldCheck
+                size={24}
+                weight={isAdminActive ? 'fill' : 'regular'}
+                className={cn('shrink-0', isAdminActive ? 'text-primary' : 'text-muted-foreground')}
+                aria-hidden
+              />
+              {showBadge && (
+                <Badge
+                  variant="secondary"
+                  className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 text-[9px] font-semibold rounded-full flex items-center justify-center"
+                >
+                  {totalBadge}
+                </Badge>
+              )}
+            </motion.span>
+            <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+              {t('admin.title')}
+            </span>
+          </button>
+        )
+      })()}
 
       {/* Spacer to push optional bottom block down */}
       <div className="min-h-0 flex-1" />
