@@ -74,14 +74,12 @@ export function AppShellSecondPanel() {
       >
         {section === 'discussions' ? (
           <>
-            {/* Все обсуждения, Закладки, Мои темы, Предложить тему */}
+            {/* Все обсуждения, Закладки, Мои темы */}
             {items.map((item) => {
               const itemPath = item.path.split('?')[0]
               const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
               let isActive: boolean
-              if (itemPath === '/community/discussions/create') {
-                isActive = pathname === '/community/discussions/create'
-              } else if (itemPath === '/reading-list') {
+              if (itemPath === '/reading-list') {
                 isActive = pathname === '/reading-list'
               } else if (itemTab === 'mine') {
                 isActive = pathname === '/community/discussions' && tabParam === 'mine'

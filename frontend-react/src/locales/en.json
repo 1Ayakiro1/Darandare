@@ -4134,6 +4134,7 @@
     "noNotificationsDescription": "Once notifications are enabled, you'll receive updates from the community and editorial team.",
     "popover": {
       "noUnread": "You're all caught up!",
+      "nothingNew": "Nothing new!",
       "readAll": "Read all",
       "viewAll": "View all notifications",
       "justNow": "just now",
@@ -5337,6 +5338,7 @@
   "appShell": {
     "nav": {
       "home": "Home",
+      "more": "More",
       "ariaLabel": "Community navigation"
     },
     "title": {

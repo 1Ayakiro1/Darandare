@@ -36,13 +36,13 @@ export function HotkeysListener() {
             navigate('/community/articles')
             break
           case 'goToNotifications':
-            navigate('/notifications')
+            navigate('/community/notifications')
             break
           case 'goToReadingList':
             navigate('/reading-list')
             break
           case 'goToSettings':
-            navigate('/settings/profile')
+            navigate('/community/settings/profile')
             break
           case 'goToProfile':
             if (user?.id) navigate(`/profile/${user.id}`)

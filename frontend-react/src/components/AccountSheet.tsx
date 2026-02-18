@@ -5,22 +5,13 @@ import {
   Bell,
   Bookmark,
   FileText,
-  HelpCircle,
   LogOut,
-  MessageCircle,
   PenSquare,
-  Scale,
-  Send,
   Settings,
-  Share2,
   User,
   Flame,
   Users,
-  MessageSquare,
-  Newspaper,
-  GitBranch,
   Sparkles,
-  ShieldCheck,
   X,
   FolderPlus,
   Crown,
@@ -53,19 +44,11 @@ import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
-import { useAdminRole } from '@/hooks/useAdminRole'
 import { useSubscription } from '@/hooks/useSubscription'
 import { toast } from '@/components/ui/use-toast'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { NotificationPopover } from '@/components/NotificationPopover'
-import { ResponsiveModal } from '@/components/ui/responsive-modal'
-
-const communityLinks = [
-  { key: 'discord', icon: MessageCircle, href: 'https://discord.gg/9aR7KyjAYX' },
-  { key: 'telegram', icon: Send, href: 'https://t.me/AetherisNews' },
-]
-
 export interface AccountSheetProps {
   /** When false, do not render NotificationPopover (e.g. when it is rendered separately in sidebar footer). Default true. */
   renderNotificationPopover?: boolean
@@ -76,9 +59,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
   const navigate = useNavigate()
   const location = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
-  const { isModerator } = useAdminRole()
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
-  const [isSocialModalOpen, setIsSocialModalOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const { user, logout } = useAuthStore((state) => ({
     user: state.user,
@@ -292,7 +273,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
               </Card>
               {isMobile ? (
                 <Drawer.Close asChild>
-                  <button type="button" onClick={() => navigate('/settings/billing')} className="text-left">
+                  <button type="button" onClick={() => navigate('/community/settings/billing')} className="text-left">
                     <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -308,7 +289,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
                 </Drawer.Close>
               ) : (
                 <SheetClose asChild>
-                  <button type="button" onClick={() => navigate('/settings/billing')} className="text-left">
+                  <button type="button" onClick={() => navigate('/community/settings/billing')} className="text-left">
                     <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -328,14 +309,14 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
             {/* CTA: Подробнее о Premium */}
             {isMobile ? (
               <Drawer.Close asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/community/settings/billing')}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
               </Drawer.Close>
             ) : (
               <SheetClose asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/community/settings/billing')}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
@@ -353,7 +334,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
                       <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.viewProfile')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/notifications')} className="justify-between">
+                    <NavItem onClick={() => navigate('/community/notifications')} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Bell className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.notifications')}
@@ -368,16 +349,10 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
                       <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.friends')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}>
+                    <NavItem onClick={() => navigate('/community/settings/profile', { state: { from: location.pathname } })}>
                       <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
                     </NavItem>
-                    {isModerator && (
-                      <NavItem onClick={() => navigate('/admin')}>
-                        <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        {t('admin.title')}
-                      </NavItem>
-                    )}
                     <NavItem onClick={() => navigate('/achievements')} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -426,53 +401,6 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="platform" className="border-b border-border/60">
-                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
-                  {t('accountSheet.sectionPlatform')}
-                </AccordionTrigger>
-                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
-                  <nav className="space-y-1">
-                    <NavItem onClick={() => navigate('/news')}>
-                      <Newspaper className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('header.news')}
-                    </NavItem>
-                    <NavItem onClick={() => navigate('/changes')}>
-                      <GitBranch className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('header.changes')}
-                    </NavItem>
-                    <NavItem onClick={() => navigate('/rules')}>
-                      <Scale className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('header.rules')}
-                    </NavItem>
-                    <NavItem onClick={() => navigate('/faq')}>
-                      <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('header.faq')}
-                    </NavItem>
-                    <NavItem onClick={() => setIsSocialModalOpen(true)}>
-                      <Share2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('header.socialNetworks')}
-                    </NavItem>
-                  </nav>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="support" className="border-b border-border/60">
-                <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
-                  {t('accountSheet.sectionSupport')}
-                </AccordionTrigger>
-                <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
-                  <nav className="space-y-1">
-                    <NavItem onClick={() => navigate('/feedback')}>
-                      <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.feedback')}
-                    </NavItem>
-                    <NavItem onClick={() => toast({ title: t('common.inDevelopment') })}>
-                      <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.helpCenter')}
-                    </NavItem>
-                  </nav>
-                </AccordionContent>
-              </AccordionItem>
             </Accordion>
 
             {/* Red logout button at bottom — Mangalib style */}
@@ -557,33 +485,6 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
       {/* Notification popover — visible on lg+ in sidebar footer (after avatar); can be rendered separately when renderNotificationPopover=false */}
       {renderNotificationPopover && <NotificationPopover />}
       <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
-      <ResponsiveModal open={isSocialModalOpen} onOpenChange={setIsSocialModalOpen}>
-        <ResponsiveModal.Content className="sm:max-w-md">
-          <ResponsiveModal.Header>
-            <ResponsiveModal.Title>{t('header.socialNetworks')}</ResponsiveModal.Title>
-            <ResponsiveModal.Description>
-              {t('header.socialNetworksDescription')}
-            </ResponsiveModal.Description>
-          </ResponsiveModal.Header>
-          <div className="flex items-center justify-center gap-4 py-4">
-            {communityLinks.map((link) => {
-              const Icon = link.icon
-              return (
-                <a
-                  key={link.key}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-2 p-4 rounded-[var(--radius-md)] border border-border hover:bg-accent transition-colors"
-                >
-                  <Icon className="h-6 w-6" />
-                  <span className="text-sm font-medium">{t(`header.${link.key}`)}</span>
-                </a>
-              )
-            })}
-          </div>
-        </ResponsiveModal.Content>
-      </ResponsiveModal>
     </>
   )
 }

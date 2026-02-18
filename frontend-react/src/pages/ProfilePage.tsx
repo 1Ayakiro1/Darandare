@@ -1019,7 +1019,7 @@ export default function ProfilePage() {
                   <Button
                     size="sm"
                     className="min-h-[44px] min-w-[44px] rounded-[var(--radius-sm)] p-0 sm:min-w-0 sm:px-4 focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={() => navigate('/settings/profile', { state: { from: location.pathname } })}
+                    onClick={() => navigate('/community/settings/profile', { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
                     <Settings className="h-4 w-4 mr-0 sm:mr-2 shrink-0" />

@@ -204,7 +204,7 @@ export default function PricingPage() {
 
     // Already subscribed
     if (isVoyager) {
-      navigate('/settings/billing')
+      navigate('/community/settings/billing')
       return
     }
 

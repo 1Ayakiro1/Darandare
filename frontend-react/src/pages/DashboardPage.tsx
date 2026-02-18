@@ -873,7 +873,7 @@ function ProfileWidget({ size, user, level, createSafeClickHandler }: { size: Wi
           <Button variant="outline" size="sm" className="flex-1 text-xs sm:text-sm h-8 sm:h-9" onClick={createSafeClickHandler(() => navigate(`/profile/${user.uuid || user.id}`))}>
             Профиль
           </Button>
-          <Button variant="outline" size="sm" className="flex-1 text-xs sm:text-sm h-8 sm:h-9" onClick={createSafeClickHandler(() => navigate('/settings'))}>
+          <Button variant="outline" size="sm" className="flex-1 text-xs sm:text-sm h-8 sm:h-9" onClick={createSafeClickHandler(() => navigate('/community/settings'))}>
             Настройки
           </Button>
         </div>

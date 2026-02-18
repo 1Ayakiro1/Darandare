@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { AppShellLayout } from '@/components/app-shell'
 import { setupCachePersistence } from '@/lib/queryCache'
 import { Toaster } from '@/components/ui/toaster'
@@ -41,6 +41,7 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
 const FeedbackPage = lazy(() => import('@/pages/FeedbackPage'))
+const SocialLinksPage = lazy(() => import('@/pages/SocialLinksPage'))
 const AchievementsPage = lazy(() => import('@/pages/AchievementsPage'))
 const FAQPage = lazy(() => import('@/pages/FAQPage'))
 const TermsOfServicePage = lazy(() => import('@/pages/TermsOfServicePage'))
@@ -75,6 +76,11 @@ import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { AdminProtectedRoute } from '@/components/AdminProtectedRoute'
+
+function SettingsRedirect() {
+  const { section } = useParams<{ section: string }>()
+  return <Navigate to={section ? `/community/settings/${section}` : '/community/settings'} replace />
+}
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
@@ -221,6 +227,10 @@ function App() {
                   <Route path="discussions" element={<DiscussionsPage />} />
                   <Route path="discussions/create" element={<ProtectedRoute><CreateDiscussionPage /></ProtectedRoute>} />
                   <Route path="discussions/:id" element={<DiscussionDetailPage />} />
+                  <Route path="notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+                  <Route path="settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                  <Route path="settings/:section" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                  <Route path="more" element={<Navigate to="/feedback" replace />} />
                 </Route>
 
                 {/* Old route redirects (static paths) */}
@@ -249,24 +259,40 @@ function App() {
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route path="/auth/desktop-callback" element={<DesktopCallbackPage />} />
                 <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/settings/*" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+                <Route path="/settings" element={<Navigate to="/community/settings" replace />} />
+                <Route path="/settings/:section" element={<SettingsRedirect />} />
                 <Route path="/reading-list" element={<ProtectedRoute><ReadingListPage /></ProtectedRoute>} />
                 <Route path="/collections" element={<ProtectedRoute><CollectionsListPage /></ProtectedRoute>} />
                 <Route path="/collections/:id" element={<ProtectedRoute><CollectionDetailPage /></ProtectedRoute>} />
-                <Route path="/help" element={<InDevelopmentPage />} />
                 <Route path="/drafts" element={<ProtectedRoute><DraftsPage /></ProtectedRoute>} />
-                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+                <Route path="/notifications" element={<Navigate to="/community/notifications" replace />} />
                 <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
                 <Route path="/friends" element={<InDevelopmentPage />} />
                 <Route path="/friends/*" element={<InDevelopmentPage />} />
-                <Route path="/feedback" element={<FeedbackPage />} />
+                <Route path="/feedback" element={<AppShellLayout />}>
+                  <Route index element={<FeedbackPage />} />
+                </Route>
                 <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
                 <Route path="/legal/terms" element={<TermsOfServicePage />} />
                 <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
-                <Route path="/news" element={<NewsPage />} />
-                <Route path="/changes" element={<ChangesPage />} />
-                <Route path="/rules" element={<RulesPage />} />
-                <Route path="/faq" element={<FAQPage />} />
+                <Route path="/news" element={<AppShellLayout />}>
+                  <Route index element={<NewsPage />} />
+                </Route>
+                <Route path="/changes" element={<AppShellLayout />}>
+                  <Route index element={<ChangesPage />} />
+                </Route>
+                <Route path="/rules" element={<AppShellLayout />}>
+                  <Route index element={<RulesPage />} />
+                </Route>
+                <Route path="/faq" element={<AppShellLayout />}>
+                  <Route index element={<FAQPage />} />
+                </Route>
+                <Route path="/help" element={<AppShellLayout />}>
+                  <Route index element={<InDevelopmentPage />} />
+                </Route>
+                <Route path="/social" element={<AppShellLayout />}>
+                  <Route index element={<SocialLinksPage />} />
+                </Route>
                 {/* Admin routes — nested layout with sidebar */}
                 <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
                   <Route index element={<Navigate to="/admin/dashboard" replace />} />

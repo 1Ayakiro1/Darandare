@@ -229,7 +229,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
                 className={cn(navClass, 'w-full justify-start')}
                 onClick={() => {
                   onOpenChange(false)
-                  navigate('/settings/friends')
+                  navigate('/community/settings/friends')
                 }}
               >
                 <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />

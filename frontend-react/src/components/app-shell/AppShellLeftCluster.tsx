@@ -4,10 +4,14 @@
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { Settings } from 'lucide-react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { AppShellNav } from './AppShellNav'
 import { AppShellSecondPanel } from './AppShellSecondPanel'
+import { useAuthStore } from '@/stores/authStore'
+import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 
 export const SIDEBAR_RAIL_WIDTH = 80
@@ -17,8 +21,12 @@ export const SIDEBAR_PANEL_DEFAULT = 240
 const RESIZE_HANDLE_WIDTH = 4
 
 export function AppShellLeftCluster() {
+  const { t } = useTranslation()
   const [panelWidth, setPanelWidth] = useState(SIDEBAR_PANEL_DEFAULT)
   const panelRef = useRef<HTMLDivElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
+  const footerCardRef = useRef<HTMLDivElement>(null)
+  const user = useAuthStore((s) => s.user)
 
   const handleResizeMove = useCallback((e: MouseEvent) => {
     const el = panelRef.current
@@ -61,6 +69,7 @@ export function AppShellLeftCluster() {
 
   return (
     <aside
+      ref={asideRef}
       className={cn(
         'hidden h-screen shrink-0 flex-col overflow-hidden lg:flex',
         'border-r border-border/50',
@@ -117,25 +126,55 @@ export function AppShellLeftCluster() {
         />
       </div>
 
-      {/* Footer: rail 80px = avatar centered; panel = notification button with padding */}
-      <div
-        className="flex shrink-0 flex-row items-stretch overflow-hidden border-t border-border/50"
-        style={{ height: SIDEBAR_RAIL_WIDTH }}
-      >
+      {/* Footer: minimal strip with inset + rounding */}
+      <div className="shrink-0 px-2 pb-2 pt-1">
         <div
-          className="flex shrink-0 items-center justify-center"
-          style={{ width: SIDEBAR_RAIL_WIDTH }}
+          ref={footerCardRef}
+          className={cn(
+            'flex h-16 flex-row items-center overflow-hidden rounded-[var(--radius-lg)] border border-border/60',
+            'bg-surface-subtle shadow-sm transition-all duration-300'
+          )}
         >
-          <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0">
-            <AccountSheet renderNotificationPopover={false} />
+          <div
+            className="flex shrink-0 items-center justify-center px-2 py-2"
+            style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
+          >
+            <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0 [&_button]:rounded-[var(--radius-md)]">
+              <AccountSheet renderNotificationPopover={false} />
+            </div>
           </div>
-        </div>
-        <div
-          className="flex shrink-0 items-center pl-3"
-          style={{ width: panelWidth }}
-        >
-          <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0">
-            <NotificationPopover />
+          <div
+            className="flex min-w-0 flex-1 items-center justify-between gap-2.5 pr-2.5"
+            style={{ width: panelWidth }}
+          >
+            <div className="flex min-w-0 flex-1 items-center py-1">
+              {user ? (
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden text-left">
+                  <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
+                    {user.nickname}
+                  </span>
+                  {user.tag != null && user.tag !== '' && (
+                    <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
+                      @{user.tag}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
+              <Link
+                to="/community/settings"
+                className={cn(
+                  'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
+                  'hover:bg-surface-hover active:bg-muted/80',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                )}
+                aria-label={t('accountSheet.settings')}
+              >
+                <Settings className="h-[22px] w-[22px] shrink-0" aria-hidden />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

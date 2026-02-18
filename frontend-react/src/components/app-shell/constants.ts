@@ -17,12 +17,27 @@ import {
   Compass,
   SquaresFour,
   User,
-  PlusCircle,
+  Palette,
+  Translate,
+  Keyboard,
+  SlidersHorizontal,
+  Shield,
+  Bell,
+  Monitor,
+  CreditCard,
+  DotsThreeCircle,
+  ChatCircle,
+  Scales,
+  Question,
+  Lifebuoy,
+  GitBranch,
+  ShieldCheck,
+  ShareNetwork,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
 
-export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions'
+export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions' | 'settings' | 'more'
 
 export interface AppShellNavItem {
   path: string
@@ -36,12 +51,13 @@ export interface SecondPanelItem {
   icon: Icon
 }
 
-/** Main nav: Home, Articles, Posts (MegaphoneSimple), Discussions (ChatsTeardrop). */
+/** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
   { path: '/community', labelKey: 'appShell.nav.home', icon: House },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
   { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
+  { path: '/community/more', labelKey: 'appShell.nav.more', icon: DotsThreeCircle },
 ]
 
 /** Pathname -> i18n key for TopBar page title */
@@ -52,9 +68,20 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'appShell.secondPanel.posts.feed',
   '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
+  '/community/notifications': 'notifications.title',
+  '/community/settings': 'settings.title',
+  '/community/more': 'appShell.nav.more',
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
+  '/feedback': 'accountSheet.feedback',
+  '/news': 'header.news',
+  '/rules': 'header.rules',
+  '/faq': 'header.faq',
+  '/help': 'accountSheet.helpCenter',
+  '/changes': 'header.changes',
+  '/admin': 'admin.title',
+  '/social': 'header.socialNetworks',
 }
 
 export function getTitleKeyForPath(pathname: string): string | undefined {
@@ -63,6 +90,8 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (pathname.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
   if (pathname.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
   if (pathname.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
+  if (pathname.startsWith('/community/settings')) return 'settings.title'
+  if (pathname.startsWith('/admin')) return 'admin.title'
   return undefined
 }
 
@@ -88,8 +117,39 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
     { path: '/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
-    { path: '/community/discussions/create', labelKey: 'appShell.secondPanel.discussions.suggestTopic', icon: PlusCircle },
   ],
+  settings: [
+    { path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
+    { path: '/community/settings/appearance', labelKey: 'settings.appearance.title', icon: Palette },
+    { path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
+    { path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
+    { path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
+    { path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield },
+    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell },
+    { path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
+    { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
+  ],
+  more: [
+    { path: '/feedback', labelKey: 'accountSheet.feedback', icon: ChatCircle },
+    { path: '/news', labelKey: 'header.news', icon: Newspaper },
+    { path: '/rules', labelKey: 'header.rules', icon: Scales },
+    { path: '/faq', labelKey: 'header.faq', icon: Question },
+    { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Lifebuoy },
+    { path: '/changes', labelKey: 'header.changes', icon: GitBranch },
+    { path: '/social', labelKey: 'header.socialNetworks', icon: ShareNetwork },
+    { path: '/admin', labelKey: 'admin.title', icon: ShieldCheck },
+  ],
+}
+
+const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/changes', '/social'] as const
+
+/** Whether pathname belongs to the "More" section (for nav active state). */
+export function isMoreSectionPath(pathname: string): boolean {
+  const base = pathname.split('?')[0]
+  if (base === '/community/more' || base.startsWith('/community/more/')) return true
+  if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return true
+  if (base.startsWith('/admin')) return true
+  return false
 }
 
 /** Resolve current section from pathname for second panel config. */
@@ -99,5 +159,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'
+  if (base.startsWith('/community/settings')) return 'settings'
+  if (base === '/community/more' || base.startsWith('/community/more/') || MORE_PATHS.includes(base as (typeof MORE_PATHS)[number]) || base.startsWith('/admin')) return 'more'
   return 'home'
 }

@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
-import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/lib/utils'
@@ -20,18 +18,18 @@ import { NotificationsSettings } from '@/pages/settings/NotificationsSettings'
 import { SessionsSettings } from '@/pages/settings/SessionsSettings'
 import { BillingSettings } from '@/pages/settings/BillingSettings'
 
-// Custom hook for responsive breakpoint
+const SETTINGS_BASE = '/community/settings'
+
+// Custom hook for responsive breakpoint (match app shell mobile)
 function useIsMobile(breakpoint = 1024) {
   const [isMobile, setIsMobile] = useState(
     typeof window !== 'undefined' ? window.innerWidth < breakpoint : false
   )
-
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < breakpoint)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [breakpoint])
-
   return isMobile
 }
 
@@ -64,166 +62,93 @@ function SettingsContent({ section }: { section: string }) {
 export default function SettingsPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const entryPathRef = useRef<string | null>(null)
+  const { section: sectionParam } = useParams<{ section: string }>()
   const { t } = useTranslation()
   useDocumentTitle(t('settings.title'))
   const isMobile = useIsMobile()
-  
-  // For mobile: null = show menu, string = show that section
-  const [mobileActiveSection, setMobileActiveSection] = useState<string | null>(null)
 
-  // Parse current section from URL (for desktop)
-  const currentSection = location.pathname.split('/').pop() || 'profile'
-  
-  // Build nav items with labels
-  const settingsNav = settingsNavItems.map(item => ({
+  const pathname = location.pathname
+  const currentSection = sectionParam ?? 'profile'
+  const isSettingsListRoute = pathname === SETTINGS_BASE || pathname === `${SETTINGS_BASE}/`
+
+  const settingsNav = settingsNavItems.map((item) => ({
     ...item,
     label: t(`settings.${item.id}.title`) || item.id.charAt(0).toUpperCase() + item.id.slice(1),
   }))
 
-  // Track entry path for back navigation
-  useEffect(() => {
-    if (!entryPathRef.current) {
-      const state = location.state as { from?: string } | null
-      entryPathRef.current = state?.from ?? '/'
-    }
-  }, [location.state])
-
-  // Handle back to previous page (exit settings)
-  const handleBackToApp = () => {
-    const fallback = entryPathRef.current ?? '/'
-    navigate(fallback, { replace: true })
-  }
-
-  // Handle section navigation (desktop)
   const handleSectionNavigate = (sectionId: string) => {
-    if (isMobile) {
-      setMobileActiveSection(sectionId)
-    } else {
-    const targetPath = `/settings/${sectionId}`
-    if (location.pathname !== targetPath) {
-      navigate(targetPath, {
-        replace: true,
-        state: { from: entryPathRef.current ?? '/' },
-      })
-      }
+    navigate(`${SETTINGS_BASE}/${sectionId}`, { replace: true })
+  }
+
+  const handleMobileBackToList = () => {
+    navigate(SETTINGS_BASE, { replace: true })
+  }
+
+  // Desktop: ensure a section in URL so second panel highlights correctly
+  useEffect(() => {
+    if (!isMobile && (pathname === SETTINGS_BASE || pathname === `${SETTINGS_BASE}/`)) {
+      navigate(`${SETTINGS_BASE}/profile`, { replace: true })
     }
-  }
-
-  // Handle back from section to menu (mobile only)
-  const handleMobileBack = () => {
-    setMobileActiveSection(null)
-  }
-
-  // Get current section label for mobile header
-  const currentSectionLabel = settingsNav.find(
-    item => item.id === (isMobile ? mobileActiveSection : currentSection)
-  )?.label
+  }, [isMobile, pathname, navigate])
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={isMobile && mobileActiveSection ? handleMobileBack : handleBackToApp}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-              aria-label={t('common.back')}
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">
-              {isMobile && mobileActiveSection
-                ? currentSectionLabel
-                : t('settings.title')}
-            </h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
+    <div className="container py-4 sm:py-6 px-4 sm:px-6">
+      {/* Mobile: list of sections */}
+      {isMobile && isSettingsListRoute && (
+        <nav className="space-y-1" aria-label={t('settings.title')}>
+          {settingsNav.map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSectionNavigate(item.id)}
+                className={cn(
+                  'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors min-h-[44px]',
+                  'hover:bg-surface-hover active:bg-muted',
+                  item.inDevelopment && 'opacity-40'
+                )}
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle">
+                  <Icon className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <span className="flex-1 text-sm font-medium">{item.label}</span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+              </button>
+            )
+          })}
+        </nav>
+      )}
 
-      <div className="container py-4 sm:py-6 px-4 sm:px-6">
-        {/* Mobile: Discord-style navigation */}
-        {isMobile && !mobileActiveSection && (
-          <nav className="space-y-1">
-                  {settingsNav.map((item) => {
-                    const Icon = item.icon
-                    return (
-                <button
-                        key={item.id}
-                  type="button"
-                        onClick={() => handleSectionNavigate(item.id)}
-                        className={cn(
-                    'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors',
-                    'hover:bg-surface-hover active:bg-muted',
-                    item.inDevelopment && 'opacity-40'
-                  )}
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle">
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <span className="flex-1 text-sm font-medium">{item.label}</span>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-                </button>
-              )
-            })}
-          </nav>
-        )}
-
-        {/* Mobile: Section content */}
-        {isMobile && mobileActiveSection && (
+      {/* Mobile: section content with back to list */}
+      {isMobile && !isSettingsListRoute && (
+        <div className="space-y-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleMobileBackToList}
+            className="gap-2 -ml-2 min-h-[44px] min-w-[44px]"
+            aria-label={t('common.back')}
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span>{t('common.back')}</span>
+          </Button>
           <TooltipProvider delayDuration={150}>
             <div className="space-y-6">
-              <SettingsContent section={mobileActiveSection} />
+              <SettingsContent section={currentSection} />
             </div>
           </TooltipProvider>
-        )}
+        </div>
+      )}
 
-        {/* Desktop: Side-by-side layout */}
-        {!isMobile && (
-          <div className="grid gap-6 lg:grid-cols-[200px_1fr] xl:grid-cols-[240px_1fr]">
-            {/* Sidebar */}
-            <aside>
-              <nav className="sticky top-20 space-y-0.5">
-              {settingsNav.map((item) => {
-                const Icon = item.icon
-                const isActive = currentSection === item.id
-                
-                return (
-                  <Button
-                    key={item.id}
-                    variant={isActive ? 'secondary' : 'ghost'}
-                      className={cn(
-                        'w-full justify-start gap-2 h-10 text-sm',
-                        item.inDevelopment && 'opacity-40'
-                      )}
-                    onClick={() => handleSectionNavigate(item.id)}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate flex-1 text-left">{item.label}</span>
-                  </Button>
-                )
-              })}
-            </nav>
-          </aside>
-
-            {/* Content */}
-            <TooltipProvider delayDuration={150}>
-              <main id="main" className="min-w-0 space-y-6">
-                <SettingsContent section={currentSection} />
-              </main>
-            </TooltipProvider>
-                </div>
-              )}
-            </div>
-          </div>
+      {/* Desktop: only content; nav is in AppShellSecondPanel */}
+      {!isMobile && (
+        <TooltipProvider delayDuration={150}>
+          <main className="min-w-0 space-y-6">
+            <SettingsContent section={currentSection} />
+          </main>
+        </TooltipProvider>
+      )}
+    </div>
   )
 }

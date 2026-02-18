@@ -2,7 +2,6 @@ import { useMemo, useCallback, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft,
   Bell,
   MessageCircle,
   Heart,
@@ -19,7 +18,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 
-import { AccountSheet } from '@/components/AccountSheet'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
@@ -132,7 +130,7 @@ function getNotificationNavigationPath(notification: Notification): string {
       }
       return '/'
     case 'system_announcement':
-      return '/notifications'
+      return '/community/notifications'
     default:
       return '/'
   }
@@ -387,30 +385,6 @@ export default function NotificationsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate(-1)}
-                className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('notifications.back')}</span>
-              </Button>
-              <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-              <div className="min-w-0">
-                <h1 className="text-sm sm:text-lg font-semibold truncate">{t('notifications.title')}</h1>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-  
-              <AccountSheet />
-            </div>
-          </div>
-        </header>
-        <div className="h-14 sm:h-16" />
         <div className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
           <Card>
             <CardContent className="flex items-center justify-center py-8 sm:py-12 md:py-16">
@@ -483,46 +457,7 @@ export default function NotificationsPage() {
           </div>
         )
       })()}
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">{t('notifications.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg font-semibold truncate">{t('notifications.title')}</h1>
-              <p className="text-xs text-muted-foreground hidden sm:block">
-                {t('notifications.description')}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-              onClick={handleMarkAllAsRead}
-              disabled={unreadCount === 0 || markAllAsReadMutation.isPending}
-            >
-              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">{t('notifications.markAllAsRead')}</span>
-            </Button>
-
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
-
-      <main id="main" className="container py-4 sm:py-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <main id="main" className="container py-4 sm:py-6 px-4 sm:px-6">
         <section className="space-y-3 sm:space-y-4 md:space-y-6">
           <Card className="border-border/60 bg-muted/30">
             <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 gap-2 sm:gap-0 p-3 sm:p-4 md:p-6">
@@ -534,9 +469,21 @@ export default function NotificationsPage() {
                     : t('notifications.allCaughtUp')}
                 </CardDescription>
               </div>
-              <Badge variant={unreadCount > 0 ? 'default' : 'secondary'} className="rounded-[var(--radius-sm)] shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
-                {unreadCount > 0 ? t('notifications.new', { count: unreadCount }) : t('notifications.zeroNew')}
-              </Badge>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
+                  onClick={handleMarkAllAsRead}
+                  disabled={unreadCount === 0 || markAllAsReadMutation.isPending}
+                >
+                  <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  {t('notifications.markAllAsRead')}
+                </Button>
+                <Badge variant={unreadCount > 0 ? 'default' : 'secondary'} className="rounded-[var(--radius-sm)] shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
+                  {unreadCount > 0 ? t('notifications.new', { count: unreadCount }) : t('notifications.zeroNew')}
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-1.5 sm:gap-2 md:gap-3 text-xs p-3 sm:p-4 md:p-6 pt-0">
               <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">

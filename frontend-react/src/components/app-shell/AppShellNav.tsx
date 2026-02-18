@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
-import { APP_SHELL_NAV_ITEMS } from './constants'
+import { APP_SHELL_NAV_ITEMS, isMoreSectionPath } from './constants'
 import { AccountSheet } from '@/components/AccountSheet'
 
 export type AppShellNavVariant = 'rail' | 'drawer'
@@ -74,7 +74,9 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
         const isActive =
           item.path === '/community'
             ? location.pathname === '/community'
-            : location.pathname.startsWith(item.path)
+            : item.path === '/community/more'
+              ? isMoreSectionPath(location.pathname)
+              : location.pathname.startsWith(item.path)
         if (isDrawer) {
           return (
             <button

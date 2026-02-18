@@ -5,18 +5,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 // sanitizeHtml no longer needed with BlockNote
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, X, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import { Save, Eye, ImagePlus, RefreshCw, X, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/use-toast'
 
-import { AccountSheet } from '@/components/AccountSheet'
 import { BlockNoteArticleEditor } from '@/components/BlockNoteArticleEditor'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { getWelcomeBlocks } from '@/lib/blocknoteWelcomeContent'
@@ -2247,44 +2245,6 @@ export default function CreateArticlePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header — identical to SettingsPage */}
-      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => safeNavigate(-1)}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-              aria-label={t('common.back')}
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">
-              {isEditing ? t('createArticle.editingTitle') : t('createArticle.pageTitle')}
-            </h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {isMobile && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleSaveDraft}
-                disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-                className="h-9 w-9 shrink-0"
-                aria-label={t('createArticle.saveDraft')}
-              >
-                <Save className="h-4 w-4" />
-              </Button>
-            )}
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16 shrink-0" />
-
       <div className={cn(
         "flex-1 flex flex-col min-h-0 container py-4 sm:py-6 px-4 sm:px-6",
         isMobile ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
@@ -2470,17 +2430,15 @@ export default function CreateArticlePage() {
             "shrink-0 mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
             isMobile && "sticky z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
           )}>
-            {!isMobile && (
-              <Button
-                variant="outline"
-                onClick={handleSaveDraft}
-                className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-1 sm:order-none"
-                disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-              >
-                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
-              </Button>
-            )}
+            <Button
+              variant="outline"
+              onClick={handleSaveDraft}
+              className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-1 sm:order-none"
+              disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
+            >
+              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
+            </Button>
             <div className="flex gap-2 order-1 sm:order-none sm:ml-auto">
               {currentStep > 0 && (
                 <Button
