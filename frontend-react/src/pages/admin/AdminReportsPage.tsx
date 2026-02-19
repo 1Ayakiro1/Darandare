@@ -147,7 +147,7 @@ export default function AdminReportsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: 'Not implemented yet' });
+              toast({ title: t('common.notImplemented') });
               setSelectedReports(new Set());
             }}
           >
@@ -157,7 +157,7 @@ export default function AdminReportsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: 'Not implemented yet' });
+              toast({ title: t('common.notImplemented') });
               setSelectedReports(new Set());
             }}
           >
@@ -213,11 +213,19 @@ export default function AdminReportsPage() {
                         <span className="text-sm">{report.profiles?.username || '—'}</span>
                       </div>
                     </TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{report.target_type}</Badge></TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {(() => {
+                          const key = `admin.reports.targetTypes.${report.target_type}`;
+                          const label = t(key);
+                          return label !== key ? label : report.target_type;
+                        })()}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="text-sm">{report.reason}</TableCell>
                     <TableCell>
                       <Badge variant={statusColors[report.status] as any || 'secondary'} className="text-xs">
-                        {report.status}
+                        {report.status === 'open' ? t('admin.reports.open') : report.status === 'reviewing' ? t('admin.reports.reviewing') : report.status === 'resolved' ? t('admin.reports.resolvedStatus') : report.status === 'dismissed' ? t('admin.reports.dismissedStatus') : report.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">

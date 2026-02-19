@@ -1,6 +1,6 @@
 /**
  * Comments API using Supabase REST API
- * Замена для comments-graphql.ts
+ * Supabase API
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';

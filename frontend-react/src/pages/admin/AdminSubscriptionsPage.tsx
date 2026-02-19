@@ -105,7 +105,7 @@ export default function AdminSubscriptionsPage() {
     } catch (error) {
       toast({
         title: t('admin.subscriptions.error'),
-        description: error instanceof Error ? error.message : 'Unknown error',
+        description: error instanceof Error ? error.message : t('common.unknownError'),
         variant: 'destructive',
       })
     } finally {
@@ -158,7 +158,7 @@ export default function AdminSubscriptionsPage() {
     } catch (error) {
       toast({
         title: t('admin.subscriptions.actionError'),
-        description: error instanceof Error ? error.message : 'Unknown error',
+        description: error instanceof Error ? error.message : t('common.unknownError'),
         variant: 'destructive',
       })
     } finally {
@@ -202,7 +202,11 @@ export default function AdminSubscriptionsPage() {
           </Badge>
         )
       default:
-        return <Badge variant="outline">{status}</Badge>
+        return (
+          <Badge variant="outline">
+            {t('admin.subscriptions.statusUnknown')}
+          </Badge>
+        )
     }
   }
 
@@ -314,7 +318,7 @@ export default function AdminSubscriptionsPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                toast({ title: 'Not implemented yet' })
+                toast({ title: t('common.notImplemented') })
                 setSelectedSubs(new Set())
               }}
             >
@@ -324,7 +328,7 @@ export default function AdminSubscriptionsPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                toast({ title: 'Not implemented yet' })
+                toast({ title: t('common.notImplemented') })
                 setSelectedSubs(new Set())
               }}
             >
@@ -389,7 +393,13 @@ export default function AdminSubscriptionsPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm capitalize">{sub.plan}</span>
+                      <span className="text-sm">
+                      {(() => {
+                        const key = `admin.subscriptions.plans.${sub.plan}`
+                        const label = t(key)
+                        return label !== key ? label : sub.plan
+                      })()}
+                    </span>
                     </TableCell>
                     <TableCell>
                       <span className="text-sm">{t(`admin.subscriptions.period.${sub.billing_period}`)}</span>

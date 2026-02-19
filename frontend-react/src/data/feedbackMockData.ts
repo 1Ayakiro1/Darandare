@@ -1,8 +1,8 @@
 /**
  * ⚠️ ВРЕМЕННЫЕ МОК-ДАННЫЕ
  * Этот файл содержит временные мок-данные для разработки.
- * В будущем будет заменен на реальные API запросы к KeystoneJS backend.
- * TODO: Заменить на GraphQL запросы к backend
+ * В будущем будет заменен на реальные API запросы (Supabase/API).
+ * TODO: Заменить на Supabase/API
  * 
  * FEEDBACK MOCK DATA
  * ===================
@@ -59,7 +59,7 @@
  * 3. UPDATE FRONTEND API LAYER:
  *    Create frontend-react/src/api/feedback.ts:
  *    ```typescript
- *    import { api } from './axios'
+ *    import { supabase } from '@/lib/supabase'
  * 
  *    export interface Feedback {
  *      id: string

@@ -172,7 +172,7 @@ export function AppShellLeftCluster() {
                 )}
                 aria-label={t('accountSheet.settings')}
               >
-                <Gear className="h-[22px] w-[22px] shrink-0" aria-hidden />
+                <Gear className="h-6 w-6 shrink-0" aria-hidden />
               </Link>
             </div>
           </div>

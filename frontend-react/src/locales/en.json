@@ -81,7 +81,10 @@
     "sortBy": "Sort by",
     "clearAll": "Clear all",
     "selected": "{count} selected",
-    "addReaction": "Add reaction"
+    "addReaction": "Add reaction",
+    "notImplemented": "Not implemented yet",
+    "unknownError": "Unknown error",
+    "unknown": "Unknown"
   },
   "time": {
     "justNow": "just now",
@@ -2749,6 +2752,15 @@
       "error": "Error",
       "errorGeneric": "Something went wrong. Please try again later.",
       "paymentHistory": "Payment history",
+      "cancelConfirmTitle": "Cancel subscription?",
+      "cancelConfirmDescription": "Your subscription will stay active until the end of the current billing period. After that, Voyager features will be limited.",
+      "keepSubscription": "Keep subscription",
+      "confirmCancel": "Cancel anyway",
+      "loadError": "Failed to load subscription data.",
+      "retry": "Retry",
+      "noPaymentsYet": "No payments yet",
+      "noPaymentsHint": "Payment history will appear here after your first payment.",
+      "needHelpCta": "Contact support",
       "status": {
         "paid": "Paid",
         "refunded": "Refunded",
@@ -5566,8 +5578,15 @@
       "prev": "Previous",
       "next": "Next",
       "page": "Page",
+      "pageOf": "{current} / {total}",
       "back": "Back",
       "noResults": "No results found"
+    },
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "user": "User",
+      "owner": "Owner"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -5632,7 +5651,19 @@
       "expired": "Expired",
       "expiresAt": "Expires",
       "payments": "Payments",
-      "articles": "Articles"
+      "articles": "Articles",
+      "viewsCount": "{count} views",
+      "plans": {
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "quarter": "Quarterly"
+      },
+      "subscriptionStatus": {
+        "active": "Active",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "past_due": "Past due"
+      }
     },
     "subscriptions": {
       "pageTitle": "Subscription Management",
@@ -5682,7 +5713,13 @@
       "empty": "No subscriptions yet",
       "pageInfo": "Page {page} of {total}",
       "cancelSelected": "Cancel Selected",
-      "expireSelected": "Expire Selected"
+      "expireSelected": "Expire Selected",
+      "statusUnknown": "Unknown",
+      "plans": {
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "quarter": "Quarterly"
+      }
     },
     "moderation": {
       "title": "Moderation Queue",
@@ -5722,6 +5759,7 @@
       "statusApproved": "Approved",
       "statusPending": "Pending",
       "statusRejected": "Rejected",
+      "statusOther": "Other",
       "approveSelected": "Approve Selected",
       "rejectSelected": "Reject Selected",
       "deleteSelected": "Delete Selected"
@@ -5748,7 +5786,14 @@
       "dismissTitle": "Dismiss Report",
       "adminNotePlaceholder": "Add a note (optional)...",
       "dismissSelected": "Dismiss Selected",
-      "resolveSelected": "Resolve Selected"
+      "resolveSelected": "Resolve Selected",
+      "targetTypes": {
+        "article": "Article",
+        "comment": "Comment",
+        "user": "User",
+        "post": "Post",
+        "discussion": "Discussion"
+      }
     },
     "finance": {
       "title": "Finance & Payments",
@@ -5762,11 +5807,57 @@
       "amount": "Amount",
       "status": "Status",
       "period": "Period",
-      "date": "Date"
+      "date": "Date",
+      "statusSucceeded": "Succeeded",
+      "statusPending": "Pending",
+      "statusFailed": "Failed"
     },
     "audit": {
       "title": "Audit Log",
-      "description": "Track all admin and system actions"
+      "description": "Track all admin and system actions",
+      "actions": {
+        "user": {
+          "ban": "Ban user",
+          "unban": "Unban user"
+        },
+        "notifications": {
+          "broadcast": "Broadcast notification"
+        },
+        "settings": {
+          "update": "Update settings"
+        },
+        "subscription": {
+          "create": "Create subscription"
+        },
+        "content": {
+          "delete": "Delete content"
+        },
+        "report": {
+          "resolved": "Report resolved"
+        },
+        "reactivated": "Reactivated",
+        "activated": "Activated",
+        "payment_created": "Payment created",
+        "admin_extended": "Extended by admin",
+        "admin_expired": "Expired (admin)",
+        "cancelled": "Cancelled"
+      },
+      "sources": {
+        "admin": "Admin",
+        "subscription": "Subscription"
+      },
+      "ipLabel": "IP",
+      "targetTypes": {
+        "notification": "Notification",
+        "report": "Report",
+        "comment": "Comment",
+        "setting": "Setting",
+        "subscription": "Subscription",
+        "user": "User",
+        "article": "Article",
+        "post": "Post",
+        "discussion": "Discussion"
+      }
     },
     "news": {
       "title": "News Management",
@@ -5805,7 +5896,15 @@
       "readStatus": "Read",
       "date": "Date",
       "read": "Read",
-      "unread": "Unread"
+      "unread": "Unread",
+      "unknownUser": "Unknown",
+      "types": {
+        "system_announcement": "System",
+        "like": "Like",
+        "comment": "Comment",
+        "follow": "Follow",
+        "mention": "Mention"
+      }
     },
     "feedback": {
       "title": "Feedback",
@@ -5818,7 +5917,19 @@
       "status": "Status",
       "adminNote": "Admin Note",
       "adminNotePlaceholder": "Internal note...",
-      "updated": "Feedback updated"
+      "updated": "Feedback updated",
+      "types": {
+        "bug": "Bug",
+        "feature": "Feature",
+        "improvement": "Improvement",
+        "other": "Other"
+      },
+      "statuses": {
+        "open": "Open",
+        "in_progress": "In Progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      }
     },
     "settings": {
       "title": "System Settings",

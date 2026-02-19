@@ -1,13 +1,13 @@
 /**
  * ⚠️ ВРЕМЕННЫЕ МОК-ДАННЫЕ
  * Этот файл содержит временные мок-данные для разработки.
- * В будущем будет заменен на реальные API запросы к KeystoneJS backend.
- * TODO: Заменить на GraphQL запросы к backend
+ * В будущем будет заменен на реальные API запросы (Supabase/API).
+ * TODO: Заменить на Supabase/API
  * 
  * NOTE FOR FUTURE DEVELOPERS / AUTOMATIONS:
  *
  * This file contains temporary mock data for the Networking, Courses, and Developers sections.
- * When integrating with the real backend (KeystoneJS), follow these steps:
+ * When integrating with the real backend (Supabase/API), follow these steps:
  *
  * 1. Create the necessary content types in Strapi (or your preferred CMS):
  *    - Networking opportunity (title, summary, tags, contact method, availability, location, status, compensation, meta flags).

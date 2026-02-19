@@ -57,9 +57,12 @@ declare module 'react-grid-layout' {
 }
 
 interface ImportMetaEnv {
-  readonly VITE_API_BASE_URL: string
+  readonly VITE_SUPABASE_URL: string
+  readonly VITE_SUPABASE_ANON_KEY: string
   readonly VITE_FRONTEND_URL?: string
   readonly VITE_IMGBB_API_KEY?: string
+  /** @deprecated Backend is Supabase; unused */
+  readonly VITE_API_BASE_URL?: string
   readonly DEV: boolean
   readonly MODE: string
   readonly PROD: boolean

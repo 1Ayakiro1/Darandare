@@ -185,7 +185,7 @@ export default function AdminUsersPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: 'Not implemented yet' });
+              toast({ title: t('common.notImplemented') });
               setSelectedUsers(new Set());
             }}
           >
@@ -195,7 +195,7 @@ export default function AdminUsersPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: 'Not implemented yet' });
+              toast({ title: t('common.notImplemented') });
               setSelectedUsers(new Set());
             }}
           >
@@ -261,7 +261,13 @@ export default function AdminUsersPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-xs">{user.role}</Badge>
+                      <Badge variant="outline" className="text-xs">
+                      {(() => {
+                        const key = `admin.roles.${user.role}`;
+                        const label = t(key);
+                        return label !== key ? label : user.role;
+                      })()}
+                    </Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {new Date(user.created_at).toLocaleDateString()}

@@ -1,6 +1,6 @@
 /**
  * Follow API using Supabase REST API
- * Замена для follow-graphql.ts
+ * Supabase API
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';

@@ -97,11 +97,9 @@ export default function AdminFinancePage() {
       </div>
 
       {/* Payments table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('admin.finance.allPayments')}</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
+      <div>
+        <h2 className="text-base font-semibold mb-3">{t('admin.finance.allPayments')}</h2>
+        <div className="rounded-lg border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -142,7 +140,7 @@ export default function AdminFinancePage() {
                     <TableCell className="font-medium">{p.amount} {p.currency?.toUpperCase()}</TableCell>
                     <TableCell>
                       <Badge variant={p.status === 'succeeded' ? 'default' : p.status === 'pending' ? 'outline' : 'secondary'} className="text-xs">
-                        {p.status}
+                        {p.status === 'succeeded' ? t('admin.finance.statusSucceeded') : p.status === 'pending' ? t('admin.finance.statusPending') : p.status === 'failed' ? t('admin.finance.statusFailed') : p.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm">{p.billing_period || '—'}</TableCell>
@@ -152,8 +150,8 @@ export default function AdminFinancePage() {
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">

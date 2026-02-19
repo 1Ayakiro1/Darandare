@@ -83,7 +83,13 @@ export default function AdminUserDetailPage() {
             <div className="flex-1 space-y-1">
               <div className="flex items-center gap-2">
                 <p className="text-lg font-medium">{profile.username}</p>
-                <Badge variant="outline">{profile.role}</Badge>
+                <Badge variant="outline">
+                {(() => {
+                  const key = `admin.roles.${profile.role}`;
+                  const label = t(key);
+                  return label !== key ? label : profile.role;
+                })()}
+              </Badge>
                 {profile.blocked && <Badge variant="destructive">{t('admin.users.banned')}</Badge>}
               </div>
               {profile.nickname && <p className="text-sm text-muted-foreground">{profile.nickname}</p>}
@@ -106,12 +112,22 @@ export default function AdminUserDetailPage() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('admin.users.plan')}</span>
-                  <span className="font-medium">{data.subscription.plan}</span>
+                  <span className="font-medium">
+                  {(() => {
+                    const key = `admin.users.plans.${data.subscription.plan}`;
+                    const label = t(key);
+                    return label !== key ? label : data.subscription.plan;
+                  })()}
+                </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('admin.users.status')}</span>
                   <Badge variant={data.subscription.status === 'active' ? 'default' : 'secondary'}>
-                    {data.subscription.status}
+                    {(() => {
+                      const key = `admin.users.subscriptionStatus.${data.subscription.status}`;
+                      const label = t(key);
+                      return label !== key ? label : data.subscription.status;
+                    })()}
                   </Badge>
                 </div>
                 <div className="flex justify-between">
@@ -161,11 +177,9 @@ export default function AdminUserDetailPage() {
 
       {/* Payments */}
       {data.payments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{t('admin.users.payments')}</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
+        <div>
+          <h3 className="text-base font-semibold mb-3">{t('admin.users.payments')}</h3>
+          <div className="rounded-lg border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -180,7 +194,9 @@ export default function AdminUserDetailPage() {
                   <TableRow key={p.id}>
                     <TableCell className="font-medium">{p.amount} {p.currency?.toUpperCase()}</TableCell>
                     <TableCell>
-                      <Badge variant={p.status === 'succeeded' ? 'default' : 'secondary'}>{p.status}</Badge>
+                      <Badge variant={p.status === 'succeeded' ? 'default' : 'secondary'}>
+                      {p.status === 'succeeded' ? t('admin.finance.statusSucceeded') : p.status === 'pending' ? t('admin.finance.statusPending') : p.status === 'failed' ? t('admin.finance.statusFailed') : p.status}
+                    </Badge>
                     </TableCell>
                     <TableCell>{p.billing_period || '—'}</TableCell>
                     <TableCell className="text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</TableCell>
@@ -188,8 +204,8 @@ export default function AdminUserDetailPage() {
                 ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Articles */}
@@ -205,9 +221,11 @@ export default function AdminUserDetailPage() {
                   <span className="font-medium truncate flex-1">{a.title}</span>
                   <div className="flex items-center gap-2 ml-4">
                     {a.moderation_status !== 'approved' && (
-                      <Badge variant="outline">{a.moderation_status}</Badge>
+                      <Badge variant="outline">
+                        {a.moderation_status === 'pending_review' ? t('admin.content.statusPending') : a.moderation_status === 'rejected' ? t('admin.content.statusRejected') : a.moderation_status}
+                      </Badge>
                     )}
-                    <span className="text-muted-foreground text-xs">{a.views || 0} views</span>
+                    <span className="text-muted-foreground text-xs">{t('admin.users.viewsCount', { count: String(a.views || 0) })}</span>
                   </div>
                 </div>
               ))}

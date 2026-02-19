@@ -161,9 +161,11 @@ export default function AdminTasksPage() {
         ),
         cell: ({ row }) => {
           const status = row.getValue<string>('status');
+          const key = `admin.tasks.statuses.${status}`;
+          const label = t(key);
           return (
             <span className="text-xs capitalize">
-              {t(`admin.tasks.statuses.${status}`) || status.replace('_', ' ')}
+              {label !== key ? label : status.replace('_', ' ')}
             </span>
           );
         },
@@ -182,9 +184,11 @@ export default function AdminTasksPage() {
         ),
         cell: ({ row }) => {
           const priority = row.getValue<string>('priority');
+          const key = `admin.tasks.priorities.${priority}`;
+          const label = t(key);
           return (
             <Badge variant={priorityColors[priority] as any} className="text-xs">
-              {t(`admin.tasks.priorities.${priority}`) || priority}
+              {label !== key ? label : priority}
             </Badge>
           );
         },
@@ -202,13 +206,14 @@ export default function AdminTasksPage() {
           />
         ),
         cell: ({ row }) => {
-          const label = row.getValue<string | undefined>('label');
-          return label ? (
+          const labelVal = row.getValue<string | undefined>('label');
+          if (!labelVal) return '—';
+          const key = `admin.tasks.labels.${labelVal}`;
+          const translated = t(key);
+          return (
             <Badge variant="outline" className="text-xs">
-              {t(`admin.tasks.labels.${label}`) || label}
+              {translated !== key ? translated : labelVal}
             </Badge>
-          ) : (
-            '—'
           );
         },
         enableSorting: false,
@@ -269,7 +274,11 @@ export default function AdminTasksPage() {
                         <Check className="h-3.5 w-3.5 text-primary" />
                       )}
                       <span className="capitalize">
-                        {t(`admin.tasks.statuses.${status}`) || status.replace('_', ' ')}
+                        {(() => {
+                          const k = `admin.tasks.statuses.${status}`;
+                          const l = t(k);
+                          return l !== k ? l : status.replace('_', ' ');
+                        })()}
                       </span>
                     </DropdownMenuItem>
                   ))}

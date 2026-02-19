@@ -139,8 +139,20 @@ export default function AdminFeedbackPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="font-medium text-sm">{item.title}</span>
-                      <Badge variant={typeColors[item.type] as any} className="text-xs">{item.type}</Badge>
-                      <Badge variant={statusColors[item.status] as any} className="text-xs">{item.status}</Badge>
+                      <Badge variant={typeColors[item.type] as any} className="text-xs">
+                        {(() => {
+                          const key = `admin.feedback.types.${item.type}`;
+                          const label = t(key);
+                          return label !== key ? label : item.type;
+                        })()}
+                      </Badge>
+                      <Badge variant={statusColors[item.status] as any} className="text-xs">
+                        {(() => {
+                          const key = `admin.feedback.statuses.${item.status}`;
+                          const label = t(key);
+                          return label !== key ? label : item.status;
+                        })()}
+                      </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">{item.description}</p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">

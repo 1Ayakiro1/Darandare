@@ -273,7 +273,7 @@ export default function AdminDashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="revenue"
-                      name={t('admin.dashboard.revenueLabel') || 'Revenue'}
+                      name={t('admin.dashboard.revenueLabel')}
                       stroke="hsl(var(--primary))"
                       fillOpacity={1}
                       fill="url(#gradientRevenue)"
@@ -323,19 +323,19 @@ export default function AdminDashboardPage() {
                   />
                   <Bar
                     dataKey="users"
-                    name={t('admin.dashboard.usersLabel') || 'Users'}
+                    name={t('admin.dashboard.usersLabel')}
                     fill="hsl(var(--primary))"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="articles"
-                    name={t('admin.dashboard.articlesLabel') || 'Articles'}
+                    name={t('admin.dashboard.articlesLabel')}
                     fill="hsl(var(--primary) / 0.5)"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="posts"
-                    name={t('admin.dashboard.postsLabel') || 'Posts'}
+                    name={t('admin.dashboard.postsLabel')}
                     fill="hsl(var(--primary) / 0.25)"
                     radius={[4, 4, 0, 0]}
                   />
@@ -359,7 +359,7 @@ export default function AdminDashboardPage() {
             className="gap-1.5"
             onClick={() => navigate('/admin/users')}
           >
-            {t('admin.dashboard.viewAll') || 'View all'}
+            {t('admin.dashboard.viewAll')}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
         </CardHeader>
@@ -382,7 +382,11 @@ export default function AdminDashboardPage() {
                   </p>
                 </div>
                 <Badge variant="outline" className="text-[10px] font-normal">
-                  {user.role}
+                  {(() => {
+                    const key = `admin.roles.${user.role}`;
+                    const label = t(key);
+                    return label !== key ? label : user.role;
+                  })()}
                 </Badge>
               </div>
             ))}

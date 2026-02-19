@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  AlertCircle,
   Crown,
   CalendarClock,
   Loader2,
+  RefreshCw,
   Rocket,
   Sparkles,
   XCircle,
@@ -11,6 +13,17 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -20,9 +33,10 @@ export function BillingSettings() {
   const { t } = useTranslation()
   const { toast } = useToast()
   const navigate = useNavigate()
-  const { subscription, payments, isVoyager, isLoading, fetchSubscription } =
+  const { subscription, payments, isVoyager, isLoading, error, fetchSubscription } =
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
 
   // Fetch subscription on mount — uses staleTime cache (5 min) to avoid unnecessary requests
   useEffect(() => {
@@ -30,6 +44,7 @@ export function BillingSettings() {
   }, [fetchSubscription])
 
   const handleCancel = async () => {
+    setCancelDialogOpen(false)
     setProcessingAction('cancel')
     try {
       await cancelSubscription()
@@ -38,10 +53,10 @@ export function BillingSettings() {
         title: t('settings.billing.cancelSuccess'),
         description: t('settings.billing.cancelSuccessDescription'),
       })
-    } catch (error) {
+    } catch (err) {
       toast({
         title: t('settings.billing.error'),
-        description: error instanceof Error ? error.message : t('settings.billing.errorGeneric'),
+        description: err instanceof Error ? err.message : t('settings.billing.errorGeneric'),
         variant: 'destructive',
       })
     } finally {
@@ -125,10 +140,60 @@ export function BillingSettings() {
     }
   }
 
+  const supportEmail =
+    import.meta.env.VITE_BILLING_SUPPORT_EMAIL ?? 'billing@aetheris.dev'
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="space-y-6">
+        <SettingsSection
+          title={t('settings.billing.title')}
+          description={t('settings.billing.description')}
+        >
+          <div className="rounded-lg border border-border/60 p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-2 min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4 shrink-0 rounded" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+                <Skeleton className="h-3 w-full max-w-[280px]" />
+              </div>
+              <Skeleton className="h-5 w-14 rounded-full shrink-0" />
+            </div>
+            <div className="flex gap-3 pt-1">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            <div className="pt-2">
+              <Skeleton className="h-8 w-32 rounded-md" />
+            </div>
+          </div>
+        </SettingsSection>
+        <SettingsSection title={t('settings.billing.paymentHistory')}>
+          <div className="rounded-lg border border-border/60 p-3 space-y-2">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        </SettingsSection>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-8 text-center">
+        <AlertCircle className="h-6 w-6 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">{t('settings.billing.loadError')}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-2"
+          onClick={() => fetchSubscription(undefined, true)}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          {t('settings.billing.retry')}
+        </Button>
       </div>
     )
   }
@@ -223,7 +288,7 @@ export function BillingSettings() {
                       variant="ghost"
                       size="sm"
                       className="gap-2 text-destructive hover:text-destructive"
-                      onClick={handleCancel}
+                      onClick={() => setCancelDialogOpen(true)}
                       disabled={processingAction !== null}
                     >
                       {processingAction === 'cancel' ? (
@@ -255,9 +320,16 @@ export function BillingSettings() {
         </div>
       </SettingsSection>
 
-      {/* Payment History */}
-      {payments.length > 0 && (
-        <SettingsSection title={t('settings.billing.paymentHistory')}>
+      {/* Payment History — always visible */}
+      <SettingsSection title={t('settings.billing.paymentHistory')}>
+        {payments.length === 0 ? (
+          <div className="rounded-lg border border-border/60 p-4 text-center">
+            <p className="text-sm text-muted-foreground">{t('settings.billing.noPaymentsYet')}</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {t('settings.billing.noPaymentsHint')}
+            </p>
+          </div>
+        ) : (
           <div className="space-y-2">
             {payments.map((payment) => (
               <div
@@ -279,15 +351,46 @@ export function BillingSettings() {
               </div>
             ))}
           </div>
-        </SettingsSection>
-      )}
+        )}
+      </SettingsSection>
 
       <div className="rounded-lg border border-border/50 bg-muted/20 p-4">
         <p className="text-sm font-medium">{t('settings.billing.needHelp')}</p>
         <p className="text-xs text-muted-foreground mt-1">
           {t('settings.billing.needHelpDescription')}
         </p>
+        <Button variant="link" size="sm" className="h-auto p-0 mt-2 font-medium" asChild>
+          <a href={`mailto:${supportEmail}`}>{t('settings.billing.needHelpCta')}</a>
+        </Button>
       </div>
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('settings.billing.cancelConfirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('settings.billing.cancelConfirmDescription')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('settings.billing.keepSubscription')}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleCancel}
+              disabled={processingAction !== null}
+            >
+              {processingAction === 'cancel' ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {t('settings.billing.processing')}
+                </>
+              ) : (
+                t('settings.billing.confirmCancel')
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

@@ -87,7 +87,10 @@
     "sortBy": "Сортировка",
     "clearAll": "Очистить все",
     "selected": "Выбрано: {count}",
-    "addReaction": "Добавить реакцию"
+    "addReaction": "Добавить реакцию",
+    "notImplemented": "Пока не реализовано",
+    "unknownError": "Неизвестная ошибка",
+    "unknown": "Неизвестно"
   },
   "time": {
     "justNow": "только что",
@@ -2736,6 +2739,15 @@
       "error": "Ошибка",
       "errorGeneric": "Что-то пошло не так. Попробуйте позже.",
       "paymentHistory": "История платежей",
+      "cancelConfirmTitle": "Отменить подписку?",
+      "cancelConfirmDescription": "Подписка останется активной до конца оплаченного периода. После этого доступ к возможностям Voyager будет ограничен.",
+      "keepSubscription": "Оставить подписку",
+      "confirmCancel": "Всё равно отменить",
+      "loadError": "Не удалось загрузить данные подписки.",
+      "retry": "Повторить",
+      "noPaymentsYet": "Платежей пока нет",
+      "noPaymentsHint": "Здесь появится история после первого платежа.",
+      "needHelpCta": "Написать в поддержку",
       "status": {
         "paid": "Оплачен",
         "refunded": "Возвращён",
@@ -5547,8 +5559,15 @@
       "prev": "Назад",
       "next": "Далее",
       "page": "Страница",
+      "pageOf": "{current} / {total}",
       "back": "Назад",
       "noResults": "Ничего не найдено"
+    },
+    "roles": {
+      "admin": "Админ",
+      "moderator": "Модератор",
+      "user": "Пользователь",
+      "owner": "Владелец"
     },
     "dashboard": {
       "title": "Дашборд",
@@ -5613,7 +5632,19 @@
       "expired": "Истекла",
       "expiresAt": "Истекает",
       "payments": "Платежи",
-      "articles": "Статьи"
+      "articles": "Статьи",
+      "viewsCount": "{count} просмотров",
+      "plans": {
+        "monthly": "Месячная",
+        "yearly": "Годовая",
+        "quarter": "Квартальная"
+      },
+      "subscriptionStatus": {
+        "active": "Активна",
+        "cancelled": "Отменена",
+        "expired": "Истекла",
+        "past_due": "Просрочена"
+      }
     },
     "subscriptions": {
       "pageTitle": "Управление подписками",
@@ -5663,7 +5694,13 @@
       "empty": "Подписок пока нет",
       "pageInfo": "Страница {page} из {total}",
       "cancelSelected": "Отменить выбранные",
-      "expireSelected": "Истечь выбранные"
+      "expireSelected": "Истечь выбранные",
+      "statusUnknown": "Неизвестно",
+      "plans": {
+        "monthly": "Месячная",
+        "yearly": "Годовая",
+        "quarter": "Квартальная"
+      }
     },
     "moderation": {
       "title": "Очередь модерации",
@@ -5703,6 +5740,7 @@
       "statusApproved": "Одобрено",
       "statusPending": "На проверке",
       "statusRejected": "Отклонено",
+      "statusOther": "Другое",
       "approveSelected": "Одобрить выбранные",
       "rejectSelected": "Отклонить выбранные",
       "deleteSelected": "Удалить выбранные"
@@ -5729,7 +5767,14 @@
       "dismissTitle": "Отклонить жалобу",
       "adminNotePlaceholder": "Добавить заметку (необязательно)...",
       "dismissSelected": "Отклонить выбранные",
-      "resolveSelected": "Решить выбранные"
+      "resolveSelected": "Решить выбранные",
+      "targetTypes": {
+        "article": "Статья",
+        "comment": "Комментарий",
+        "user": "Пользователь",
+        "post": "Пост",
+        "discussion": "Дискуссия"
+      }
     },
     "finance": {
       "title": "Финансы и платежи",
@@ -5743,11 +5788,57 @@
       "amount": "Сумма",
       "status": "Статус",
       "period": "Период",
-      "date": "Дата"
+      "date": "Дата",
+      "statusSucceeded": "Успешно",
+      "statusPending": "В обработке",
+      "statusFailed": "Ошибка"
     },
     "audit": {
       "title": "Журнал действий",
-      "description": "Отслеживание всех действий администраторов"
+      "description": "Отслеживание всех действий администраторов",
+      "actions": {
+        "user": {
+          "ban": "Бан пользователя",
+          "unban": "Разбан пользователя"
+        },
+        "notifications": {
+          "broadcast": "Рассылка уведомлений"
+        },
+        "settings": {
+          "update": "Обновление настроек"
+        },
+        "subscription": {
+          "create": "Создание подписки"
+        },
+        "content": {
+          "delete": "Удаление контента"
+        },
+        "report": {
+          "resolved": "Жалоба решена"
+        },
+        "reactivated": "Реактивирован",
+        "activated": "Активирован",
+        "payment_created": "Платёж создан",
+        "admin_extended": "Продлён админом",
+        "admin_expired": "Истёк (админ)",
+        "cancelled": "Отменён"
+      },
+      "sources": {
+        "admin": "Админ",
+        "subscription": "Подписка"
+      },
+      "ipLabel": "IP",
+      "targetTypes": {
+        "notification": "Уведомление",
+        "report": "Жалоба",
+        "comment": "Комментарий",
+        "setting": "Настройка",
+        "subscription": "Подписка",
+        "user": "Пользователь",
+        "article": "Статья",
+        "post": "Пост",
+        "discussion": "Дискуссия"
+      }
     },
     "news": {
       "title": "Управление новостями",
@@ -5786,7 +5877,15 @@
       "readStatus": "Статус",
       "date": "Дата",
       "read": "Прочитано",
-      "unread": "Не прочитано"
+      "unread": "Не прочитано",
+      "unknownUser": "Неизвестно",
+      "types": {
+        "system_announcement": "Система",
+        "like": "Лайк",
+        "comment": "Комментарий",
+        "follow": "Подписка",
+        "mention": "Упоминание"
+      }
     },
     "feedback": {
       "title": "Обратная связь",
@@ -5799,7 +5898,19 @@
       "status": "Статус",
       "adminNote": "Заметка администратора",
       "adminNotePlaceholder": "Внутренняя заметка...",
-      "updated": "Обратная связь обновлена"
+      "updated": "Обратная связь обновлена",
+      "types": {
+        "bug": "Баг",
+        "feature": "Функция",
+        "improvement": "Улучшение",
+        "other": "Другое"
+      },
+      "statuses": {
+        "open": "Открыто",
+        "in_progress": "В работе",
+        "resolved": "Решено",
+        "closed": "Закрыто"
+      }
     },
     "settings": {
       "title": "Настройки системы",

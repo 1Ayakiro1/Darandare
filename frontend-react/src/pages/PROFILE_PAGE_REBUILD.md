@@ -60,7 +60,7 @@
 ### Данные:
 
 ```ts
-import { MOCK_PROFILE_CLANS } from '@/data/mockProfileClans'
+// (ранее: mockProfileClans — удалён; при необходимости данные брать из API/профиля)
 // тип: Clan[] из @/types/explore
 ```
 

@@ -1,6 +1,6 @@
 /**
  * Auth API using Supabase Auth
- * Замена для auth-graphql.ts
+ * Supabase API
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';

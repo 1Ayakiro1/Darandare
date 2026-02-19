@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -37,9 +36,8 @@ export default function AdminAuditPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Card>
-        <CardContent className="p-0">
-          <div className="divide-y">
+      <div className="rounded-lg border overflow-x-auto">
+        <div className="divide-y">
             {loading ? (
               Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 p-4">
@@ -66,21 +64,31 @@ export default function AdminAuditPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{log.profiles?.username || log.admin_id || log.actor_id || '—'}</span>
                       <Badge variant={sourceColors[log.source || 'admin'] as any} className="text-xs">
-                        {log.action}
+                        {(() => {
+                          const label = t(`admin.audit.actions.${log.action}` as any);
+                          return (label && !label.startsWith('admin.audit')) ? label : log.action;
+                        })()}
                       </Badge>
                       {log.source && (
                         <Badge variant="outline" className="text-xs">
-                          {log.source}
+                          {(() => {
+                            const label = t(`admin.audit.sources.${log.source}` as any);
+                            return (label && !label.startsWith('admin.audit')) ? label : log.source;
+                          })()}
                         </Badge>
                       )}
                     </div>
                     {log.target_type && (
                       <p className="text-xs text-muted-foreground">
-                        {log.target_type}: {log.target_id?.slice(0, 8) || '—'}
+                        {(() => {
+                          const label = t(`admin.audit.targetTypes.${log.target_type}` as any);
+                          const typeLabel = (label && !label.startsWith('admin.audit')) ? label : log.target_type;
+                          return <>{typeLabel}: {log.target_id?.slice(0, 8) || '—'}</>;
+                        })()}
                       </p>
                     )}
                     {log.ip_address && (
-                      <p className="text-xs text-muted-foreground">IP: {log.ip_address}</p>
+                      <p className="text-xs text-muted-foreground">{t('admin.audit.ipLabel')}: {log.ip_address}</p>
                     )}
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -90,8 +98,7 @@ export default function AdminAuditPage() {
               ))
             )}
           </div>
-        </CardContent>
-      </Card>
+      </div>
 
       <div className="flex items-center justify-center gap-2">
         <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>

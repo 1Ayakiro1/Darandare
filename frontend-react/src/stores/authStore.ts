@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { cancelAllRequests, deleteTokenCookie, getTokenFromCookie } from '@/lib/axios'
+import { getTokenFromCookie, deleteTokenCookie, cancelAllRequests } from '@/lib/authCookies'
 import { getCurrentUser, signOut } from '@/api/auth'
 import type { User } from '@/types/user'
 import { useGamificationStore } from '@/stores/gamificationStore'

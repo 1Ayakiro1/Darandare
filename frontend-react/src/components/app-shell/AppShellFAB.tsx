@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PlusCircle, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
+import { PencilSimple, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import {
@@ -53,7 +53,7 @@ export function AppShellFAB() {
           )}
           aria-label={t('common.create')}
         >
-          <PlusCircle size={28} weight="regular" />
+          <PencilSimple className="h-[22px] w-[22px] shrink-0" weight="bold" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="min-w-[200px]">

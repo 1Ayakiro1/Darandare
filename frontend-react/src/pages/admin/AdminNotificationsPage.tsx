@@ -126,24 +126,27 @@ export default function AdminNotificationsPage() {
   };
 
   const getTypeBadge = (type: string) => {
+    const key = `admin.notifications.types.${type}`;
+    const label = t(key);
+    const text = label !== key ? label : type;
     switch (type) {
       case 'system_announcement':
         return (
           <Badge variant="default" className="text-[10px]">
             <Megaphone className="h-3 w-3 mr-1" />
-            System
+            {text}
           </Badge>
         );
       case 'like':
-        return <Badge variant="secondary" className="text-[10px]">Like</Badge>;
+        return <Badge variant="secondary" className="text-[10px]">{text}</Badge>;
       case 'comment':
-        return <Badge variant="secondary" className="text-[10px]">Comment</Badge>;
+        return <Badge variant="secondary" className="text-[10px]">{text}</Badge>;
       case 'follow':
-        return <Badge variant="outline" className="text-[10px]">Follow</Badge>;
+        return <Badge variant="outline" className="text-[10px]">{text}</Badge>;
       case 'mention':
-        return <Badge variant="outline" className="text-[10px]">Mention</Badge>;
+        return <Badge variant="outline" className="text-[10px]">{text}</Badge>;
       default:
-        return <Badge variant="outline" className="text-[10px]">{type}</Badge>;
+        return <Badge variant="outline" className="text-[10px]">{text}</Badge>;
     }
   };
 
@@ -166,7 +169,7 @@ export default function AdminNotificationsPage() {
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={t('admin.notifications.searchPlaceholder') || 'Search notifications...'}
+            placeholder={t('admin.notifications.searchPlaceholder')}
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -185,14 +188,12 @@ export default function AdminNotificationsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t('admin.notifications.filterAll') || 'All types'}</SelectItem>
-              <SelectItem value="system_announcement">
-                {t('admin.notifications.filterSystem') || 'System announcements'}
-              </SelectItem>
-              <SelectItem value="like">{t('admin.notifications.filterLike') || 'Likes'}</SelectItem>
-              <SelectItem value="comment">{t('admin.notifications.filterComment') || 'Comments'}</SelectItem>
-              <SelectItem value="follow">{t('admin.notifications.filterFollow') || 'Follows'}</SelectItem>
-              <SelectItem value="mention">{t('admin.notifications.filterMention') || 'Mentions'}</SelectItem>
+              <SelectItem value="all">{t('admin.notifications.filterAll')}</SelectItem>
+              <SelectItem value="system_announcement">{t('admin.notifications.filterSystem')}</SelectItem>
+              <SelectItem value="like">{t('admin.notifications.filterLike')}</SelectItem>
+              <SelectItem value="comment">{t('admin.notifications.filterComment')}</SelectItem>
+              <SelectItem value="follow">{t('admin.notifications.filterFollow')}</SelectItem>
+              <SelectItem value="mention">{t('admin.notifications.filterMention')}</SelectItem>
             </SelectContent>
           </Select>
           <span className="text-sm text-muted-foreground whitespace-nowrap">
@@ -207,11 +208,11 @@ export default function AdminNotificationsPage() {
         <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[50px]">{t('admin.notifications.type') || 'Type'}</TableHead>
-                <TableHead>{t('admin.notifications.recipient') || 'Recipient'}</TableHead>
-                <TableHead>{t('admin.notifications.content') || 'Content'}</TableHead>
-                <TableHead className="w-[80px]">{t('admin.notifications.readStatus') || 'Read'}</TableHead>
-                <TableHead className="w-[140px]">{t('admin.notifications.date') || 'Date'}</TableHead>
+                <TableHead className="w-[50px]">{t('admin.notifications.type')}</TableHead>
+                <TableHead>{t('admin.notifications.recipient')}</TableHead>
+                <TableHead>{t('admin.notifications.content')}</TableHead>
+                <TableHead className="w-[80px]">{t('admin.notifications.readStatus')}</TableHead>
+                <TableHead className="w-[140px]">{t('admin.notifications.date')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -244,7 +245,7 @@ export default function AdminNotificationsPage() {
                           </AvatarFallback>
                         </Avatar>
                         <span className="text-sm truncate max-w-[120px]">
-                          {n.profiles?.username || 'Unknown'}
+                          {n.profiles?.username || t('admin.notifications.unknownUser')}
                         </span>
                       </div>
                     </TableCell>
@@ -268,11 +269,11 @@ export default function AdminNotificationsPage() {
                     <TableCell>
                       {n.is_read ? (
                         <Badge variant="secondary" className="text-[10px]">
-                          {t('admin.notifications.read') || 'Read'}
+                          {t('admin.notifications.read')}
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-[10px]">
-                          {t('admin.notifications.unread') || 'Unread'}
+                          {t('admin.notifications.unread')}
                         </Badge>
                       )}
                     </TableCell>

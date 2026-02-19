@@ -62,7 +62,7 @@ function ContentStatusBadge({ status, t }: { status: string | undefined; t: (key
     case 'rejected':
       return <Badge variant="destructive" className="text-xs">{t('admin.content.statusRejected')}</Badge>;
     default:
-      return <Badge variant="outline" className="text-xs">{status}</Badge>;
+      return <Badge variant="outline" className="text-xs">{t('admin.content.statusOther')}</Badge>;
   }
 }
 
@@ -182,7 +182,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: 'Not implemented yet' });
+                  toast({ title: t('common.notImplemented') });
                   setSelectedItems(new Set());
                 }}
               >
@@ -192,7 +192,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: 'Not implemented yet' });
+                  toast({ title: t('common.notImplemented') });
                   setSelectedItems(new Set());
                 }}
               >
@@ -202,7 +202,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: 'Not implemented yet' });
+                  toast({ title: t('common.notImplemented') });
                   setSelectedItems(new Set());
                 }}
               >

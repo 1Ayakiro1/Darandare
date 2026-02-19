@@ -72,7 +72,6 @@
     "@tiptap/starter-kit": "^3.10.5",
     "@tiptap/suggestion": "^3.10.5",
     "@types/dompurify": "^3.0.5",
-    "axios": "^1.6.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.0",
     "cmdk": "^1.1.1",
