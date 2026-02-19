@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useParams, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
@@ -171,19 +172,16 @@ export default function EditArticlePage() {
         return result.url
       } catch (error: any) {
         lastError = error
-        logger.error(`[CreateArticlePage] Upload attempt ${attempt} failed:`, {
+        const status = getHttpStatus(error)
+        logger.error(`[EditArticlePage] Upload attempt ${attempt} failed:`, {
           error: error.message,
           code: error.code,
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          response: error.response?.data,
-          responseHeaders: error.response?.headers,
-          requestUrl: error.config?.url,
-          requestMethod: error.config?.method,
+          status,
+          response: (error as any).response?.data,
         })
         
         // Если это не сетевая ошибка или таймаут, не повторяем
-        if (error.code !== 'ECONNABORTED' && error.code !== 'ERR_NETWORK' && error.response?.status !== 408) {
+        if (error.code !== 'ECONNABORTED' && error.code !== 'ERR_NETWORK' && status !== 408) {
           logger.error('[CreateArticlePage] Non-retryable error, stopping retries')
           break
         }

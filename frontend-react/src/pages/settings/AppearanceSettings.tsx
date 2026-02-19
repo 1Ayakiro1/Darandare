@@ -58,7 +58,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { AppearanceOptionCard } from '@/components/settings/AppearanceOptionCard'
 import { ThemesGallery } from '@/components/settings/ThemesGallery'
 import { ThemeBuilderModal } from '@/components/settings/ThemeBuilderModal'
 import type { ThemeData } from '@/components/settings/CompactThemeCard'

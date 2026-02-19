@@ -53,6 +53,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
+import { getHttpStatus } from '@/lib/errors'
 import { FiltersDrawer } from '@/components/FiltersDrawer'
 import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
@@ -218,9 +219,8 @@ export default function HomePage() {
     gcTime: 30 * 60 * 1000,
     // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {
-      if (error?.response?.status >= 400 && error?.response?.status < 500) {
-        return false
-      }
+      const status = getHttpStatus(error)
+      if (status != null && status >= 400 && status < 500) return false
       return failureCount < 3
     },
   })
@@ -314,9 +314,8 @@ export default function HomePage() {
     gcTime: 10 * 60 * 1000,
     // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {
-      if (error?.response?.status >= 400 && error?.response?.status < 500) {
-        return false
-      }
+      const status = getHttpStatus(error)
+      if (status != null && status >= 400 && status < 500) return false
       return failureCount < 2
     },
   })
@@ -1046,7 +1045,7 @@ export default function HomePage() {
                 <CardContent className="flex flex-col items-center justify-center py-12 sm:py-12 text-center px-4">
                   <p className="text-lg sm:text-lg font-medium text-destructive">{t('home.articles.error')}</p>
                   <p className="mt-2 text-sm sm:text-sm text-muted-foreground">
-                    {articlesError?.response?.status === 429 
+                    {getHttpStatus(articlesError) === 429 
                       ? t('home.articles.rateLimitError')
                       : t('home.articles.errorDescription')}
                   </p>

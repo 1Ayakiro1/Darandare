@@ -84,6 +84,7 @@ function SettingsRedirect() {
   return <Navigate to={section ? `/community/settings/${section}` : '/community/settings'} replace />
 }
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { getHttpStatus } from '@/lib/errors'
 
 /**
  * QueryClient с оптимизированными настройками для высокой нагрузки
@@ -103,11 +104,8 @@ const queryClient = new QueryClient({
       refetchOnMount: false,
       // Retry логика: 3 попытки с экспоненциальной задержкой
       retry: (failureCount, error: any) => {
-        // Не ретраить на 4xx ошибки (клиентские ошибки)
-        if (error?.response?.status >= 400 && error?.response?.status < 500) {
-          return false
-        }
-        // Максимум 3 попытки для сетевых/серверных ошибок
+        const status = getHttpStatus(error)
+        if (status != null && status >= 400 && status < 500) return false
         return failureCount < 3
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
@@ -121,9 +119,8 @@ const queryClient = new QueryClient({
     mutations: {
       // Retry для мутаций только на сетевые ошибки
       retry: (failureCount, error: any) => {
-        if (error?.response?.status >= 400 && error?.response?.status < 500) {
-          return false
-        }
+        const status = getHttpStatus(error)
+        if (status != null && status >= 400 && status < 500) return false
         return failureCount < 2
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),

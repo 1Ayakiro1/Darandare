@@ -2,7 +2,14 @@
  * Кастомные классы ошибок для приложения
  */
 
-import type { RequestType } from './rateLimiter';
+export type RequestType = 'mutation' | 'query' | 'comment' | 'login' | 'upload' | 'reaction' | 'follow' | 'bookmark' | 'article-mutation' | 'profile-update';
+
+/** HTTP status from axios-style (response.status) or fetch-style (error.status). */
+export function getHttpStatus(error: unknown): number | undefined {
+  if (error == null || typeof error !== 'object') return undefined;
+  const e = error as { response?: { status?: number }; status?: number };
+  return e.response?.status ?? e.status;
+}
 
 export class RateLimitError extends Error {
   public readonly waitTime: number; // Время ожидания в секундах

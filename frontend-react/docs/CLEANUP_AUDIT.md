@@ -83,5 +83,46 @@
 - [x] Удалить `src/data/mockProfileData.tsx`.
 - [x] Обновить `PROFILE_PAGE_REBUILD.md` (убрать ссылку на mockProfileClans).
 - [x] Упростить обработчик публикации в EditArticlePage: удалить мёртвый путь ProseMirror/Slate и устаревшие комментарии/логи.
-- [ ] По желанию: удалить или оставить на будущее проверки `handleRateLimitError` в страницах.
+- [x] Оставлены проверки `handleRateLimitError` в страницах на будущее (429 с бэкенда).
 - [x] Заменить в комментариях «GraphQL/Keystone» на «Supabase/API» в `data/*` и в api-файлах (где остались пометки «замена для *-graphql»).
+- [x] Удалены неиспользуемые файлы (раздел 8.1): MeshGradient.tsx, rateLimiter.ts, editorStore.ts, types/courses.ts, types/networking.ts. Тип `RequestType` перенесён в `lib/errors.ts`.
+- [x] Удалены битые импорты `AppearanceOptionCard` из ThemeBuilderModal и AppearanceSettings (компонент не создавали).
+- [x] Проверки ошибок переведены на `getHttpStatus()` из `@/lib/errors` в App.tsx, HomePage, ArticlePage, CreateArticlePage, EditArticlePage (retry и UI).
+
+---
+
+## 8. Повторное сканирование: неиспользуемые файлы, типы и код
+
+Ниже — список того, что не используется или используется только частично (можно удалить или оставить «на будущее» по желанию).
+
+### 8.1 Неиспользуемые файлы / модули (удалены 2025-02-19)
+
+| Что | Статус |
+|-----|--------|
+| **src/components/MeshGradient.tsx** | Удалён. |
+| **src/lib/rateLimiter.ts** | Удалён; тип `RequestType` перенесён в `lib/errors.ts`. |
+| **src/stores/editorStore.ts** | Удалён. |
+| **src/types/courses.ts** | Удалён. |
+| **src/types/networking.ts** | Удалён. |
+
+### 8.2 Отсутствующий компонент (исправлено)
+
+| Где импортировалось | Решение |
+|---------------------|---------|
+| **ThemeBuilderModal.tsx**, **AppearanceSettings.tsx** | Импорты `AppearanceOptionCard` удалены (компонент в JSX не использовался). |
+
+### 8.3 Проверки ошибок (исправлено / оставлено)
+
+| Место | Статус |
+|-------|--------|
+| **Обработки статуса ошибки** в App.tsx, HomePage, ArticlePage, CreateArticlePage, EditArticlePage | Везде используется `getHttpStatus(error)` из `@/lib/errors` (поддержка и axios-style `response.status`, и fetch-style `error.status`). |
+| **Проверки `handleRateLimitError` / `instanceof RateLimitError`** в пяти страницах | Оставлены на будущее (при появлении 429 с бэкенда). |
+
+### 8.4 Используется (для справки)
+
+- **lib/errors.ts** — используется (`RateLimitError`, `RequestType`, `getHttpStatus`).
+- **data/mockSections.ts** — импорт в HomePage закомментирован; используется в DashboardPage (CoursesWidget, NetworkingWidget и др.) и в комментариях; при желании можно позже вынести типы в `types/` и оставить только данные.
+- Все перечисленные в разделе 3 **data/friendsMockData**, **data/feedbackMockData** — используются.
+- Все **hooks** (useDocumentTitle, useAdminStats, useTauriDeepLink, usePullToRefresh, useHaptic) — используются.
+- **api/admin.ts** и **api/adminPanel.ts** — оба используются (подписки и общий админ-API).
+- **theme/** и **pages/create-edit/** — используются.

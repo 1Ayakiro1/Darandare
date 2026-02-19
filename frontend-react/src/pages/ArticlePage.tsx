@@ -76,7 +76,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/use-toast'
-import { RateLimitError } from '@/lib/errors'
+import { RateLimitError, getHttpStatus } from '@/lib/errors'
 import { sanitizeHtml } from '@/lib/sanitize'
 
 import { AccountSheet } from '@/components/AccountSheet'
@@ -441,8 +441,9 @@ export default function ArticlePage() {
     gcTime: 60 * 60 * 1000,
     refetchOnMount: true,
     retry: (failureCount, err: any) => {
-      if (err?.response?.status === 404) return false
-      if (err?.response?.status >= 400 && err?.response?.status < 500) return false
+      const status = getHttpStatus(err)
+      if (status === 404) return false
+      if (status != null && status >= 400 && status < 500) return false
       return failureCount < 3
     },
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
@@ -2193,9 +2194,9 @@ export default function ArticlePage() {
 
   // Обработка ошибок с retry кнопкой
   if (error) {
-    const isNotFound = (error as any)?.response?.status === 404
-    const isRateLimit = (error as any)?.response?.status === 429
-    // const _isServerError = (error as any)?.response?.status >= 500 // Unused, but may be needed in future
+    const status = getHttpStatus(error)
+    const isNotFound = status === 404
+    const isRateLimit = status === 429
 
     return (
       <div className="min-h-screen bg-background">
