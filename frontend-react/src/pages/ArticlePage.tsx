@@ -449,11 +449,20 @@ export default function ArticlePage() {
   })
 
   const effectiveArticle = article
+  // Один пустой параграф от slateToBlockNote([]) не считаем контентом — иначе кэш списка (без content) даёт hasRealContent=true и показываются действия до загрузки тела.
+  const blocks = (article as any)?.blockNoteBlocks
+  const hasNonEmptyBlocks =
+    Array.isArray(blocks) &&
+    blocks.length > 0 &&
+    (blocks.length > 1 ||
+      (() => {
+        const b = blocks[0]
+        return (b?.content?.length ?? 0) > 0 || (b?.children?.length ?? 0) > 0
+      })())
   const hasRealContent =
     (typeof article?.content === 'string' && article.content.trim().length > 0) ||
-    (Array.isArray((article as any)?.blockNoteBlocks) && (article as any).blockNoteBlocks.length > 0) ||
+    hasNonEmptyBlocks ||
     ((article as any)?.contentJSON?.content?.length ?? 0) > 0
-  // Показывать скелетон, пока у статьи нет контента (пока не пришли blockNoteBlocks/content). Теги и комментарии скрываем до появления контента.
   const contentLoading = !!article && !hasRealContent
 
   useDocumentTitle(effectiveArticle?.title)
@@ -652,22 +661,25 @@ export default function ArticlePage() {
     refetchOnMount: true,
   })
 
-  // Загружаем комментарии только когда пользователь долистал до конца статьи (sentinel в зоне видимости)
+  useEffect(() => {
+    if (!id) return
+    setShouldLoadComments(false)
+  }, [id])
+
+  // Подгрузка комментариев, когда пользователь долистал до конца статьи (sentinel в зоне видимости)
   useEffect(() => {
     const sentinel = commentsSentinelRef.current
     if (!sentinel || !id) return
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries
-        if (entry?.isIntersecting) {
-          setShouldLoadComments(true)
-        }
+        if (entry?.isIntersecting) setShouldLoadComments(true)
       },
       { root: null, rootMargin: '100px', threshold: 0 }
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [id])
+  }, [id, contentLoading])
 
   // React to article (Phase 1: global reaction codes) с оптимистичными обновлениями
   const reactMutation = useMutation({
@@ -2166,22 +2178,14 @@ export default function ArticlePage() {
     (sharePage + 1) * SHARE_ITEMS_PER_PAGE
   )
 
-  // При начальной загрузке показываем лейаут статьи со скелетоном на месте контента (без раннего return со спиннером)
-  if (isLoading && !article) {
+  // Пока нет контента статьи — только спиннер «Загрузка статьи». Контент, теги и комментарии появляются одновременно.
+  if (contentLoading || (isLoading && !article)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
         {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
-        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-          <div className="mx-auto max-w-4xl space-y-6">
-            <Skeleton className="h-8 sm:h-9 w-48" />
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-4 w-16" />
-            </div>
-            <Separator />
-            <ArticleContentSkeleton loadingLabel={t('article.loadingContent')} />
-          </div>
+        <main id="main" className="flex-1 flex flex-col items-center justify-center w-full px-4">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-hidden />
+          <p className="mt-4 text-sm font-medium text-muted-foreground">{t('article.loading')}</p>
         </main>
       </div>
     )
@@ -2959,13 +2963,10 @@ export default function ArticlePage() {
               "mx-auto",
               contentWidth === 'narrow' && "max-w-2xl",
               contentWidth === 'standard' && "max-w-4xl",
-              contentWidth === 'wide' && "max-w-none",
-              contentLoading && "min-h-[280px]"
+              contentWidth === 'wide' && "max-w-none"
             )}
           >
-            {contentLoading ? (
-              <ArticleContentSkeleton loadingLabel={t('article.loadingContent')} />
-            ) : effectiveArticle?.blockNoteBlocks && effectiveArticle.blockNoteBlocks.length > 0 ? (
+            {effectiveArticle?.blockNoteBlocks && effectiveArticle.blockNoteBlocks.length > 0 ? (
               <BlockNoteArticleViewer blocks={effectiveArticle.blockNoteBlocks} />
             ) : (
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -2983,11 +2984,11 @@ export default function ArticlePage() {
                 )}
               </div>
             )}
+            {/* Sentinel в конце контента: подгрузка комментариев при появлении в viewport */}
+            <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
           </div>
 
-          {/* Теги и комментарии показываем только после загрузки контента статьи */}
-          {!contentLoading && (
-          <>
+          {/* Теги и комментарии — показываются вместе с контентом (при contentLoading показывается только спиннер) */}
           {/* Tags — below article content */}
           {article.tags.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
@@ -3008,9 +3009,6 @@ export default function ArticlePage() {
           )}
 
           <Separator className="my-8" />
-
-          {/* Sentinel: при появлении в viewport включается загрузка комментариев */}
-          <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
 
           {/* Comments Section */}
           <div className="space-y-3 sm:space-y-4">
@@ -3188,8 +3186,6 @@ export default function ArticlePage() {
             </>
             )}
           </div>
-          </>
-          )}
         </article>
       </main>
 

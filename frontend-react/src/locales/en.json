@@ -2669,28 +2669,15 @@
     },
     "privacy": {
       "title": "Privacy",
-      "description": "Decide how visible your profile is and what information you share with the community.",
-      "publicProfile": "Public profile",
-      "publicProfileDescription": "Allow readers who are not signed in to view your profile.",
       "showContactEmail": "Show contact email",
       "showContactEmailDescription": "Display your contact email on your profile page.",
       "showLastSeen": "Show last seen",
       "showLastSeenDescription": "Display the last time you were active to other members.",
       "allowDirectMessages": "Allow direct messages",
       "allowDirectMessagesDescription": "Let other authors reach out to you through the built-in messenger.",
-      "allowSearchIndexing": "Allow search indexing",
-      "allowSearchIndexingDescription": "Permit search engines to index your profile for discoverability.",
       "recommended": "Recommended",
       "showReadingActivity": "Show reading activity",
       "showReadingActivityDescription": "Let followers know which articles you read and bookmark.",
-      "twoFactorAuthentication": "Two-factor authentication",
-      "twoFactorAuthenticationDescription": "Protect your account with a secondary verification step at sign in.",
-      "comingSoon": "Coming soon",
-      "dataExportTitle": "Data export & account deletion",
-      "dataExportDescription": "Need a copy of your data or want to schedule account deletion? Request it and the editorial team will reach out within 48 hours.",
-      "requestExport": "Request export",
-      "requestSubmitted": "Request submitted",
-      "requestSubmittedDescription": "TODO: connect export/deletion requests to support workflow.",
       "saveSettings": "Save privacy settings",
       "preferencesSaved": "Privacy preferences saved",
       "preferencesSavedDescription": "TODO: wire these toggles into backend privacy settings."
@@ -2698,32 +2685,11 @@
     "notifications": {
       "title": "Notifications",
       "description": "Choose how and when you hear about new activity.",
-      "emailUpdates": "Email updates",
-      "mentionsReplies": "Mentions & replies",
-      "mentionsRepliesDescription": "Get an email when someone mentions you or replies to your article.",
-      "newFollowers": "New followers",
-      "newFollowersDescription": "Receive a short note when someone follows your profile.",
-      "digestSummary": "Digest summary",
-      "digestSummaryDescription": "A curated summary of comments, reactions, and saved articles.",
-      "frequency": {
-        "daily": "Daily",
-        "weekly": "Weekly",
-        "monthly": "Monthly"
-      },
       "pushNotifications": "Push notifications",
       "commentsOnArticles": "Comments on my articles",
       "commentsOnArticlesDescription": "Instant alerts when readers leave feedback on your stories.",
       "reactionsBookmarks": "Reactions & bookmarks",
       "reactionsBookmarksDescription": "Know when your stories resonate with the community.",
-      "productAnnouncements": "Product announcements",
-      "productAnnouncementsDescription": "Hear about new features and beta programs before anyone else.",
-      "securityAlerts": "Security alerts",
-      "securityAlertsDescription": "Critical alerts if someone signs in from a new device or location.",
-      "quietHours": "Quiet hours",
-      "quietHoursDescription": "Notifications are paused between 22:00 and 08:00 in your local timezone.",
-      "adjustQuietHours": "Adjust quiet hours",
-      "quietHoursUpdated": "Quiet hours updated",
-      "quietHoursUpdatedDescription": "TODO: expose a time range picker for quiet hours.",
       "saveSettings": "Save notification settings",
       "preferencesSaved": "Notification preferences saved",
       "preferencesSavedDescription": "TODO: sync notification toggles with user preferences in backend."
@@ -2736,7 +2702,7 @@
       "signOut": "Sign out",
       "signingOut": "Signing out...",
       "secureAccount": "Secure your account",
-      "secureAccountDescription": "Remove sessions you don't recognise and enable two-factor authentication in the privacy tab.",
+      "secureAccountDescription": "Remove sessions you don't recognise.",
       "signOutOtherSessions": "Sign out of other sessions",
       "sessionRevoked": "Session revoked",
       "sessionRevokedDescription": "The device has been signed out and can no longer access your account.",
@@ -5959,30 +5925,5 @@
       "medium": "Medium",
       "hard": "Hard"
     }
-  },
-  "dashboard": {
-    "all": "All",
-    "drafts": "Drafts",
-    "pending": "Pending",
-    "published": "Published",
-    "empty": "No articles found"
-  },
-  "nav": {
-    "create_article": "Write Story",
-    "my_articles": "My Articles"
-  },
-  "editor": {
-    "new_article": "New Article",
-    "edit_article": "Edit Article",
-    "save_draft": "Save Draft",
-    "saved": "Saved successfully",
-    "draft_created": "Draft created"
-  },
-  "common": {
-    "save": "Save",
-    "cancel": "Cancel",
-    "error": "Error",
-    "success": "Success",
-    "close": "Close"
   }
 }

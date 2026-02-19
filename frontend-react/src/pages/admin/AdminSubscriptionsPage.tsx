@@ -270,27 +270,10 @@ export default function AdminSubscriptionsPage() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Badge variant="outline" className="text-xs shrink-0 w-fit">
-          {t('admin.subscriptions.totalLabel', { count: String(total) })}
-        </Badge>
-      </div>
-
-      <AdminCreateFAB
-        items={[
-          {
-            labelKey: 'admin.subscriptions.create',
-            icon: <Plus className="h-4 w-4" />,
-            onClick: () => setCreateDialogOpen(true),
-          },
-        ]}
-      />
-
-      <div>
-        {/* Search */}
-        <div className="mb-6 flex gap-2">
-          <div className="relative flex-1 max-w-sm">
+    <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex gap-2 flex-1 min-w-0 max-w-sm">
+          <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t('admin.subscriptions.searchPlaceholder')}
@@ -317,6 +300,12 @@ export default function AdminSubscriptionsPage() {
             </Button>
           )}
         </div>
+        <Badge variant="outline" className="text-xs shrink-0 w-fit">
+          {t('admin.subscriptions.totalLabel', { count: String(total) })}
+        </Badge>
+      </div>
+
+      <div className="mt-4 sm:mt-6">
 
         {selectedSubs.size > 0 && (
           <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 mb-4">
@@ -665,6 +654,16 @@ export default function AdminSubscriptionsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.subscriptions.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setCreateDialogOpen(true),
+          },
+        ]}
+      />
     </div>
   )
 }

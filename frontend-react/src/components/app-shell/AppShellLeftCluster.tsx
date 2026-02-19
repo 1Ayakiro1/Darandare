@@ -5,7 +5,7 @@
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Settings } from 'lucide-react'
+import { Gear } from '@phosphor-icons/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { AppShellNav } from './AppShellNav'
@@ -172,7 +172,7 @@ export function AppShellLeftCluster() {
                 )}
                 aria-label={t('accountSheet.settings')}
               >
-                <Settings className="h-[22px] w-[22px] shrink-0" aria-hidden />
+                <Gear className="h-[22px] w-[22px] shrink-0" aria-hidden />
               </Link>
             </div>
           </div>

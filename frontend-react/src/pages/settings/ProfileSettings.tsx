@@ -494,9 +494,6 @@ export function ProfileSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <h2 className="text-lg font-semibold">{t('settings.profile.title')}</h2>
-
       {/* Section 1: Profile Preview */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.profile.yourProfile')}</Label>

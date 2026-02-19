@@ -195,6 +195,26 @@ export function getAdminBreadcrumbs(pathname: string): AdminBreadcrumbItem[] {
   return crumbs
 }
 
+export interface SettingsBreadcrumbItem {
+  path: string
+  labelKey: string
+}
+
+/** Build breadcrumb items for settings routes (for TopBar): "Настройки" > current tab. */
+export function getSettingsBreadcrumbs(pathname: string): SettingsBreadcrumbItem[] {
+  const base = pathname.split('?')[0]
+  if (!base.startsWith('/community/settings')) return []
+  if (base === '/community/settings' || base === '/community/settings/') {
+    return [{ path: '/community/settings', labelKey: 'settings.title' }]
+  }
+  const item = SECOND_PANEL_CONFIG.settings.find((i) => i.path === base)
+  if (!item) return [{ path: '/community/settings', labelKey: 'settings.title' }]
+  return [
+    { path: '/community/settings', labelKey: 'settings.title' },
+    { path: item.path, labelKey: item.labelKey },
+  ]
+}
+
 export function getTitleKeyForPath(pathname: string): string | undefined {
   if (PATH_TO_TITLE_KEY[pathname]) return PATH_TO_TITLE_KEY[pathname]
   if (pathname.startsWith('/community/articles/') && pathname.includes('/edit')) return 'common.edit'

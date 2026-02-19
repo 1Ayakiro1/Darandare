@@ -52,8 +52,6 @@ export function LanguageSettings() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold">{t('settings.language.title')}</h2>
-
       <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40 overflow-hidden">
         {languages.map((lang) => {
           const isActive = language === lang.code

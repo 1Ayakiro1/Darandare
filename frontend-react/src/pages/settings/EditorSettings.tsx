@@ -80,8 +80,6 @@ export function EditorSettings() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold">{t('settings.editor.title')}</h2>
-
       {/* Toolbar Position */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('editor.toolbarPosition')}</Label>

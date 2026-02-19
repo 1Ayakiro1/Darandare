@@ -2281,7 +2281,7 @@ export default function CreateArticlePage() {
         isMobile ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
       )}>
         <div className="flex-1 min-h-0 flex flex-col w-full">
-          <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out">
+          <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out pb-24 sm:pb-20">
             {/* Step 0: Editor with Notion-style title integrated inside */}
             {currentStep === 0 && (
               <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300 space-y-2">
@@ -2451,11 +2451,15 @@ export default function CreateArticlePage() {
             </p>
           )}
 
-          {/* Navigation — mobile: sticky at bottom (short content → fixed at bottom; long content → sticks when scrolled to); desktop: row */}
-          <div className={cn(
-            "shrink-0 mt-6 sm:mt-8 pt-6 sm:pt-6 sm:border-t sm:border-border/60 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
-            isMobile && "sticky z-40 mt-0 pt-3 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pb-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]"
-          )}>
+          {/* Плавающая панель действий внизу: sticky + тень + фон */}
+          <div
+            className={cn(
+              "sticky z-40 shrink-0 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
+              "mt-6 sm:mt-8 pt-4 sm:pt-4 pb-4 sm:pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6",
+              "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]",
+              isMobile && "bottom-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+            )}
+          >
             <Button
               variant="outline"
               onClick={handleSaveDraft}

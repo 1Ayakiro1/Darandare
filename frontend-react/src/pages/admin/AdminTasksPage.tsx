@@ -295,17 +295,7 @@ export default function AdminTasksPage() {
   const totalPages = Math.ceil(total / 50);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <AdminCreateFAB
-        items={[
-          {
-            labelKey: 'admin.tasks.create',
-            icon: <Plus className="h-4 w-4" />,
-            onClick: () => setCreateDialogOpen(true),
-          },
-        ]}
-      />
-
+    <div>
       <div className="flex flex-col gap-4">
         {!loading && tasks.length === 0 ? (
           <div className="rounded-md border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
@@ -358,7 +348,7 @@ export default function AdminTasksPage() {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             {t('admin.common.prev')}
           </Button>
@@ -416,6 +406,16 @@ export default function AdminTasksPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.tasks.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setCreateDialogOpen(true),
+          },
+        ]}
+      />
     </div>
   );
 }

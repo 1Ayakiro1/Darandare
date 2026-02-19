@@ -4575,9 +4575,6 @@ export function AppearanceSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <h2 className="text-lg font-semibold">{t('settings.appearance.title')}</h2>
-
       {/* Section 1: Theme Mode */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>

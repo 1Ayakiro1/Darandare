@@ -10,17 +10,7 @@ export default function AdminNewsPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <AdminCreateFAB
-        items={[
-          {
-            labelKey: 'admin.news.create',
-            icon: <Plus className="h-4 w-4" />,
-            onClick: () => navigate('/community/articles/create'),
-          },
-        ]}
-      />
-
+    <div>
       <Card>
         <CardContent className="py-12 text-center">
           <Newspaper className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
@@ -31,6 +21,16 @@ export default function AdminNewsPage() {
           </Button>
         </CardContent>
       </Card>
+
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.news.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => navigate('/community/articles/create'),
+          },
+        ]}
+      />
     </div>
   );
 }

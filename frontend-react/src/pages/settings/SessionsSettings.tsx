@@ -306,8 +306,6 @@ export function SessionsSettings() {
           </div>
         )
       })()}
-      <h2 className="text-lg font-semibold">{t('settings.sessions.title')}</h2>
-
       <section className="space-y-3">
         {isLoading ? (
           <SessionSkeleton />

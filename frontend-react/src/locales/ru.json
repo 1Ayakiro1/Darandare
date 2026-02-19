@@ -2656,28 +2656,15 @@
     },
     "privacy": {
       "title": "Конфиденциальность",
-      "description": "Решите, насколько видимым является ваш профиль и какую информацию вы делитесь с сообществом.",
-      "publicProfile": "Публичный профиль",
-      "publicProfileDescription": "Разрешить читателям, которые не вошли в систему, просматривать ваш профиль.",
       "showContactEmail": "Показать контактный email",
       "showContactEmailDescription": "Отображать ваш контактный email на странице профиля.",
       "showLastSeen": "Показать последний визит",
       "showLastSeenDescription": "Отображать последнее время вашей активности другим участникам.",
       "allowDirectMessages": "Разрешить прямые сообщения",
       "allowDirectMessagesDescription": "Позволить другим авторам связаться с вами через встроенный мессенджер.",
-      "allowSearchIndexing": "Разрешить индексацию поиском",
-      "allowSearchIndexingDescription": "Разрешить поисковым системам индексировать ваш профиль для обнаружения.",
       "recommended": "Рекомендуется",
       "showReadingActivity": "Показать активность чтения",
       "showReadingActivityDescription": "Пусть подписчики знают, какие статьи вы читаете и сохраняете.",
-      "twoFactorAuthentication": "Двухфакторная аутентификация",
-      "twoFactorAuthenticationDescription": "Защитите свой аккаунт с помощью дополнительного шага проверки при входе.",
-      "comingSoon": "Скоро",
-      "dataExportTitle": "Экспорт данных и удаление аккаунта",
-      "dataExportDescription": "Нужна копия ваших данных или хотите запланировать удаление аккаунта? Запросите это, и редакционная команда свяжется с вами в течение 48 часов.",
-      "requestExport": "Запросить экспорт",
-      "requestSubmitted": "Запрос отправлен",
-      "requestSubmittedDescription": "TODO: подключить запросы на экспорт/удаление к рабочему процессу поддержки.",
       "saveSettings": "Сохранить настройки конфиденциальности",
       "preferencesSaved": "Настройки конфиденциальности сохранены",
       "preferencesSavedDescription": "TODO: подключить эти переключатели к настройкам конфиденциальности в backend."
@@ -2685,32 +2672,11 @@
     "notifications": {
       "title": "Уведомления",
       "description": "Выберите, как и когда вы узнаете о новой активности.",
-      "emailUpdates": "Обновления по email",
-      "mentionsReplies": "Упоминания и ответы",
-      "mentionsRepliesDescription": "Получайте email, когда кто-то упоминает вас или отвечает на вашу статью.",
-      "newFollowers": "Новые подписчики",
-      "newFollowersDescription": "Получайте короткое уведомление, когда кто-то подписывается на ваш профиль.",
-      "digestSummary": "Сводка дайджеста",
-      "digestSummaryDescription": "Кураторская сводка комментариев, реакций и сохраненных статей.",
-      "frequency": {
-        "daily": "Ежедневно",
-        "weekly": "Еженедельно",
-        "monthly": "Ежемесячно"
-      },
       "pushNotifications": "Push-уведомления",
       "commentsOnArticles": "Комментарии к моим статьям",
       "commentsOnArticlesDescription": "Мгновенные уведомления, когда читатели оставляют отзывы на ваших историях.",
       "reactionsBookmarks": "Реакции и закладки",
       "reactionsBookmarksDescription": "Узнавайте, когда ваши истории находят отклик в сообществе.",
-      "productAnnouncements": "Объявления о продукте",
-      "productAnnouncementsDescription": "Узнавайте о новых функциях и бета-программах раньше всех.",
-      "securityAlerts": "Алерты безопасности",
-      "securityAlertsDescription": "Критические уведомления, если кто-то входит с нового устройства или местоположения.",
-      "quietHours": "Тихие часы",
-      "quietHoursDescription": "Уведомления приостановлены между 22:00 и 08:00 по вашему местному времени.",
-      "adjustQuietHours": "Настроить тихие часы",
-      "quietHoursUpdated": "Тихие часы обновлены",
-      "quietHoursUpdatedDescription": "TODO: добавить выбор диапазона времени для тихих часов.",
       "saveSettings": "Сохранить настройки уведомлений",
       "preferencesSaved": "Настройки уведомлений сохранены",
       "preferencesSavedDescription": "TODO: синхронизировать переключатели уведомлений с настройками пользователя в backend."
@@ -2723,7 +2689,7 @@
       "signOut": "Выйти",
       "signingOut": "Выход...",
       "secureAccount": "Защитите свой аккаунт",
-      "secureAccountDescription": "Удалите сессии, которые вы не узнаёте, и включите двухфакторную аутентификацию на вкладке конфиденциальности.",
+      "secureAccountDescription": "Удалите сессии, которые вы не узнаёте.",
       "signOutOtherSessions": "Выйти из других сессий",
       "sessionRevoked": "Сессия отозвана",
       "sessionRevokedDescription": "Устройство отключено и больше не имеет доступа к вашему аккаунту.",
@@ -5915,55 +5881,5 @@
     "redirecting": "Перенаправление",
     "goToLogin": "Перейти на страницу входа",
     "banExpired": "Бан истёк"
-  },
-  "nav": {
-    "create_article": "Создать статью",
-    "my_articles": "Мои статьи"
-  },
-  "editor": {
-    "title_placeholder": "Заголовок статьи",
-    "tags_placeholder": "Добавить теги...",
-    "difficulty": "Сложность",
-    "excerpt_placeholder": "Краткое описание...",
-    "publish": "Опубликовать",
-    "save_draft": "Сохранить черновик",
-    "uploading": "Загрузка...",
-    "status": {
-      "draft": "Черновик",
-      "pending": "На модерации",
-      "published": "Опубликовано"
-    },
-    "saved": "Сохранено",
-    "draft_created": "Черновик создан",
-    "levels": {
-      "easy": "Легко",
-      "medium": "Средне",
-      "hard": "Сложно"
-    }
-  },
-  "dashboard": {
-    "all": "Все",
-    "drafts": "Черновики",
-    "pending": "На модерации",
-    "published": "Опубликовано",
-    "empty": "Статей не найдено"
-  },
-  "nav": {
-    "create_article": "Написать статью",
-    "my_articles": "Мои статьи"
-  },
-  "editor": {
-    "new_article": "Новая статья",
-    "edit_article": "Редактировать",
-    "save_draft": "Сохранить черновик",
-    "saved": "Сохранено",
-    "draft_created": "Черновик создан"
-  },
-  "common": {
-    "save": "Сохранить",
-    "cancel": "Отмена",
-    "error": "Ошибка",
-    "success": "Успешно",
-    "close": "Закрыть"
   }
 }

@@ -39,7 +39,7 @@ function AppShellLayoutInner() {
           tabIndex={-1}
         >
           {isAdminContext ? (
-            <div className="w-full max-w-[1600px] mx-auto px-4 py-4 sm:px-6 sm:py-6">
+            <div className="w-full max-w-[1600px] mx-auto p-4 sm:p-6">
               <Outlet />
             </div>
           ) : (

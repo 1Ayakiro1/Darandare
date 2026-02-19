@@ -64,23 +64,6 @@ export function HotkeysSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <h2 className="text-lg font-semibold">{t('settings.hotkeys.title')}</h2>
-        <Tooltip delayDuration={200}>
-          <TooltipTrigger>
-            <button
-              type="button"
-              className="inline-flex items-center justify-center h-6 w-6 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            >
-              <Info className="h-3.5 w-3.5" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" align="start" className="max-w-xs text-xs">
-            {t('settings.hotkeys.hint')} {t('settings.hotkeys.browserNote')}
-          </TooltipContent>
-        </Tooltip>
-      </div>
-
       <section className="space-y-3">
         <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
           {actions.map(({ id, labelKey, descKey }) => {
@@ -121,10 +104,26 @@ export function HotkeysSettings() {
         </div>
       </section>
 
-      <Button variant="outline" size="sm" onClick={handleReset} className="gap-2">
-        <RotateCcw className="h-3.5 w-3.5" />
-        {t('settings.hotkeys.resetToDefaults')}
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={handleReset} className="gap-2">
+          <RotateCcw className="h-3.5 w-3.5" />
+          {t('settings.hotkeys.resetToDefaults')}
+        </Button>
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center h-9 w-9 min-h-[44px] min-w-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors border border-input"
+              aria-label={t('settings.hotkeys.hint')}
+            >
+              <Info className="h-4 w-4" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start" className="max-w-xs text-xs">
+            {t('settings.hotkeys.hint')} {t('settings.hotkeys.browserNote')}
+          </TooltipContent>
+        </Tooltip>
+      </div>
     </div>
   )
 }

@@ -15,7 +15,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useAppShell } from './AppShellContext'
-import { getTitleKeyForPath, getAdminBreadcrumbs } from './constants'
+import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
 
 interface AppShellTopBarProps {
   /** Callback when hamburger is clicked (mobile: open drawer) */
@@ -32,12 +32,15 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
   const { pageTitle, leftActions, rightActions } = useAppShell()
 
   const isAdmin = location.pathname.startsWith('/admin')
+  const isSettings = location.pathname.startsWith('/community/settings')
   const adminCrumbs = isAdmin ? getAdminBreadcrumbs(location.pathname) : []
+  const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(location.pathname) : []
 
   const titleKey = pageTitle !== null ? null : getTitleKeyForPath(location.pathname)
   const title = pageTitle ?? (titleKey ? t(titleKey) : '')
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
+  const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
@@ -68,6 +71,27 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
                   {i > 0 && <BreadcrumbSeparator />}
                   <BreadcrumbItem>
                     {i < adminCrumbs.length - 1 ? (
+                      <BreadcrumbLink asChild>
+                        <Link to={crumb.path}>{t(crumb.labelKey)}</Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      <BreadcrumbPage className="font-semibold text-foreground">
+                        {pageTitle !== null ? pageTitle : t(crumb.labelKey)}
+                      </BreadcrumbPage>
+                    )}
+                  </BreadcrumbItem>
+                </span>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
+        ) : showSettingsBreadcrumbs ? (
+          <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('settings.title')}>
+            <BreadcrumbList className="text-base sm:text-lg font-semibold">
+              {settingsCrumbs.map((crumb, i) => (
+                <span key={crumb.path} className="contents">
+                  {i > 0 && <BreadcrumbSeparator />}
+                  <BreadcrumbItem>
+                    {i < settingsCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
                         <Link to={crumb.path}>{t(crumb.labelKey)}</Link>
                       </BreadcrumbLink>

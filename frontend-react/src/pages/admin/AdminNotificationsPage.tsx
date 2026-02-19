@@ -160,17 +160,7 @@ export default function AdminNotificationsPage() {
   const totalPages = Math.ceil(total / 50);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <AdminCreateFAB
-        items={[
-          {
-            labelKey: 'admin.notifications.newBroadcast',
-            icon: <Plus className="h-4 w-4" />,
-            onClick: () => setBroadcastOpen(true),
-          },
-        ]}
-      />
-
+    <div>
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <div className="relative flex-1 max-w-sm">
@@ -212,6 +202,7 @@ export default function AdminNotificationsPage() {
       </div>
 
       {/* Notifications Table */}
+      <div className="mt-4 sm:mt-6">
       <div className="rounded-lg border overflow-x-auto">
         <Table>
             <TableHeader>
@@ -301,7 +292,7 @@ export default function AdminNotificationsPage() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2 mt-4">
           <Button
             variant="outline"
             size="sm"
@@ -323,6 +314,7 @@ export default function AdminNotificationsPage() {
           </Button>
         </div>
       )}
+      </div>
 
       {/* Broadcast Dialog */}
       <Dialog open={broadcastOpen} onOpenChange={setBroadcastOpen}>
@@ -392,6 +384,16 @@ export default function AdminNotificationsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.notifications.newBroadcast',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setBroadcastOpen(true),
+          },
+        ]}
+      />
     </div>
   );
 }
