@@ -59,7 +59,7 @@ export default function CreateArticlePage() {
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  
+  const [searchParams, setSearchParams] = useSearchParams()
   const prevLocationRef = useRef(location.pathname)
 
   const [title, setTitle] = useState('')
@@ -87,7 +87,9 @@ export default function CreateArticlePage() {
   const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
   const skipSaveDraftOnUnmountRef = useRef(false) // При удалении черновика через exit-диалог — не писать в localStorage при unmount
-  const [currentStep, setCurrentStep] = useState(0)
+  const stepParam = searchParams.get('step')
+  const initialStep = stepParam !== null ? Math.min(2, Math.max(0, parseInt(stepParam, 10) || 0)) : 0
+  const [currentStep, setCurrentStep] = useState(initialStep)
 
   const [isTitleFocused, setIsTitleFocused] = useState(false)
   const [isExcerptFocused, setIsExcerptFocused] = useState(false)
@@ -119,7 +121,6 @@ export default function CreateArticlePage() {
 
   // 639px: nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
   const isMobile = useMediaQuery('(max-width: 639px)')
-  const [searchParams, setSearchParams] = useSearchParams()
   const draftParam = searchParams.get('draft')
   // Теперь draft ID - это UUID (строка), а не число
   const draftIdFromQuery = draftParam && draftParam.trim() ? draftParam.trim() : null
@@ -787,9 +788,15 @@ export default function CreateArticlePage() {
     }
   }, [editArticleIdRef, user, isLoadingArticle, articleToEdit, navigate, toast, t])
 
-  // Reset agreement when leaving details step (step 1)
+  // Sync currentStep from URL (e.g. when user clicks step in second panel)
+  const stepFromUrl = searchParams.get('step') !== null ? Math.min(2, Math.max(0, parseInt(searchParams.get('step')!, 10) || 0)) : 0
   useEffect(() => {
-    if (currentStep !== 1) {
+    setCurrentStep(stepFromUrl)
+  }, [stepFromUrl])
+
+  // Reset agreement when leaving tags & rules step (step 2)
+  useEffect(() => {
+    if (currentStep !== 2) {
       setAgreedToTerms(false)
     }
   }, [currentStep])
@@ -2089,6 +2096,15 @@ export default function CreateArticlePage() {
   const handlePublish = async () => {
     logger.debug('[CreateArticlePage] handlePublish called')
     
+    if (!agreedToTerms) {
+      toast({
+        title: t('createArticle.guidelinesTitle'),
+        description: t('createArticle.readRulesBeforePublish'),
+        variant: 'destructive',
+      })
+      return
+    }
+
     const currentUser = useAuthStore.getState().user
 
     if (!currentUser) {
@@ -2221,7 +2237,8 @@ export default function CreateArticlePage() {
 
   const steps = [
     { id: 0, label: t('createArticle.steps.content'), icon: FileText, description: t('createArticle.steps.contentDescription') },
-    { id: 1, label: t('createArticle.steps.details'), icon: ImageIcon, description: t('createArticle.steps.detailsDescription') },
+    { id: 1, label: t('createArticle.steps.previewAndDescription'), icon: ImageIcon, description: t('createArticle.steps.previewAndDescriptionDescription') },
+    { id: 2, label: t('createArticle.steps.tagsAndRules'), icon: ImageIcon, description: t('createArticle.steps.tagsAndRulesDescription') },
   ]
 
   const handleNext = () => {
@@ -2236,11 +2253,25 @@ export default function CreateArticlePage() {
         return
       }
     }
-    if (currentStep < steps.length - 1) setCurrentStep((s) => s + 1)
+    if (currentStep < steps.length - 1) {
+      const nextStep = currentStep + 1
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('step', String(nextStep))
+        return next
+      })
+    }
   }
 
   const handlePrevious = () => {
-    if (currentStep > 0) setCurrentStep((s) => s - 1)
+    if (currentStep > 0) {
+      const prevStep = currentStep - 1
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('step', String(prevStep))
+        return next
+      })
+    }
   }
 
   return (
@@ -2270,138 +2301,133 @@ export default function CreateArticlePage() {
               </div>
             )}
 
-            {/* Step 1: Details — two columns on lg, single column on mobile (medium.com style) */}
+            {/* Step 1: Preview & description — single column, max-w for readability */}
             {currentStep === 1 && (
-              <div className="space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
-                {/* Column 1: Title, Excerpt, Tags (left column) */}
-                <div className="space-y-6 sm:space-y-8 order-1">
-                  <div className="space-y-1.5">
-                    <Label className="text-sm font-semibold">{t('createArticle.articleTitle')}{!title.trim() && <span className="text-destructive">*</span>}</Label>
-                    <div className="relative">
-                      <Input
-                        placeholder={t('createArticle.titlePlaceholder')}
-                        value={title}
-                        onChange={(e) => { setTitle(e.target.value.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
-                        onFocus={() => setIsTitleFocused(true)}
-                        onBlur={() => setIsTitleFocused(false)}
-                        className={cn(
-                          "rounded-lg border bg-background px-4 py-3 text-base sm:text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
-                          isTitleFocused ? "pr-14" : ""
-                        )}
-                        maxLength={TITLE_MAX_LENGTH}
-                      />
-                      {isTitleFocused && (
-                        <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{title.length}/{TITLE_MAX_LENGTH}</span>
+              <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-semibold">{t('createArticle.articleTitle')}{!title.trim() && <span className="text-destructive">*</span>}</Label>
+                  <div className="relative">
+                    <Input
+                      placeholder={t('createArticle.titlePlaceholder')}
+                      value={title}
+                      onChange={(e) => { setTitle(e.target.value.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
+                      onFocus={() => setIsTitleFocused(true)}
+                      onBlur={() => setIsTitleFocused(false)}
+                      className={cn(
+                        "rounded-lg border bg-background px-4 py-3 text-base sm:text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
+                        isTitleFocused ? "pr-14" : ""
                       )}
-                    </div>
+                      maxLength={TITLE_MAX_LENGTH}
+                    />
+                    {isTitleFocused && (
+                      <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{title.length}/{TITLE_MAX_LENGTH}</span>
+                    )}
                   </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="excerpt" className="text-sm font-semibold">{t('createArticle.excerpt')}{!excerpt.trim() && <span className="text-destructive">*</span>}</Label>
-                    <div className="relative">
-                      <Textarea
-                        id="excerpt"
-                        ref={excerptTextareaRef}
-                        placeholder={t('createArticle.excerptPlaceholder')}
-                        value={excerpt}
-                        onChange={(e) => { setExcerpt(e.target.value.slice(0, EXCERPT_MAX_LENGTH)); adjustTextareaHeight(); userHasEditedRef.current = true }}
-                        onFocus={() => setIsExcerptFocused(true)}
-                        onBlur={() => setIsExcerptFocused(false)}
-                        className={cn(
-                          "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
-                          isExcerptFocused ? "pr-14 pb-8" : ""
-                        )}
-                        rows={3}
-                        maxLength={EXCERPT_MAX_LENGTH}
-                      />
-                      {isExcerptFocused && (
-                        <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{excerpt.length}/{EXCERPT_MAX_LENGTH}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Tags + Difficulty — left column */}
-                  <ArticleEditorMetaFields
-                      tags={tags}
-                      tagInput={tagInput}
-                      onTagInputChange={setTagInput}
-                      onAddTag={handleAddTag}
-                      onRemoveTag={handleRemoveTag}
-                      difficulty={difficulty}
-                      onDifficultyChange={setDifficulty}
-                    showLabels
-                  />
                 </div>
 
-                {/* Column 2: Preview, Difficulty label, Rules (right column) */}
-                <div className="space-y-4 sm:space-y-6 order-2 lg:order-2">
-                  {/* Preview — compact, 16:9 */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">{t('createArticle.previewImageTitle')}</Label>
-                    {croppedImageUrl ? (
-                      <>
-                        <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-video w-full">
-                          <img src={croppedImageUrl} alt="" className="w-full h-full object-cover" />
-                        </div>
-                        <p className="text-[10px] sm:text-xs text-muted-foreground">16:9</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          <Button variant="outline" size="sm" onClick={handleAdjustCrop} disabled={!originalImageUrl || !UPLOAD_PREVIEW_ENABLED}>
-                            <Crop className="h-3 w-3 mr-1" />
-                            {t('createArticle.adjustCrop')}
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={!UPLOAD_PREVIEW_ENABLED}>
-                            <RefreshCw className="h-3 w-3 mr-1" />
-                            {t('createArticle.replaceImage')}
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => setIsExternalImageDialogOpen(true)}>
-                            <Link2 className="h-3 w-3 mr-1" />
-                            {t('createArticle.useExternalImage')}
-                          </Button>
-                          <Button variant="ghost" size="sm" className="text-destructive" onClick={resetPreviewImage}>
-                            <XCircle className="h-3 w-3 mr-1" />
-                            {t('createArticle.removeImage')}
-                          </Button>
-                        </div>
-                      </>
-                    ) : (
-                      <div
-                        className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-video w-full"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => fileInputRef.current?.click()}
-                        onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
-                      >
-                        <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
-                        <p className="text-sm font-medium">{t('createArticle.addCoverImage')}</p>
-                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">16:9</p>
-                      </div>
-                    )}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImageSelection}
-                      disabled={!UPLOAD_PREVIEW_ENABLED}
+                <div className="space-y-1.5">
+                  <Label htmlFor="excerpt" className="text-sm font-semibold">{t('createArticle.excerpt')}{!excerpt.trim() && <span className="text-destructive">*</span>}</Label>
+                  <div className="relative">
+                    <Textarea
+                      id="excerpt"
+                      ref={excerptTextareaRef}
+                      placeholder={t('createArticle.excerptPlaceholder')}
+                      value={excerpt}
+                      onChange={(e) => { setExcerpt(e.target.value.slice(0, EXCERPT_MAX_LENGTH)); adjustTextareaHeight(); userHasEditedRef.current = true }}
+                      onFocus={() => setIsExcerptFocused(true)}
+                      onBlur={() => setIsExcerptFocused(false)}
+                      className={cn(
+                        "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
+                        isExcerptFocused ? "pr-14 pb-8" : ""
+                      )}
+                      rows={3}
+                      maxLength={EXCERPT_MAX_LENGTH}
                     />
+                    {isExcerptFocused && (
+                      <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{excerpt.length}/{EXCERPT_MAX_LENGTH}</span>
+                    )}
                   </div>
+                </div>
 
-                  {/* Rules agreement */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">{t('createArticle.guidelinesTitle')}</Label>
-                    <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
-                      <div className="flex items-start gap-2">
-                        <Checkbox
-                          id="agree-terms"
-                          checked={agreedToTerms}
-                          onCheckedChange={(c) => setAgreedToTerms(c === true)}
-                          className="mt-0.5 shrink-0"
-                        />
-                        <Label htmlFor="agree-terms" className="text-xs sm:text-sm cursor-pointer leading-tight flex-1">
-                          {t('createArticle.agreeToGuidelines')}{' '}
-                          <Link to="/rules" className="text-primary underline underline-offset-2">{t('createArticle.goToRules')}</Link>
-                        </Label>
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold">{t('createArticle.previewImageTitle')}</Label>
+                  {croppedImageUrl ? (
+                    <>
+                      <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-video w-full">
+                        <img src={croppedImageUrl} alt="" className="w-full h-full object-cover" />
                       </div>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">16:9</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Button variant="outline" size="sm" onClick={handleAdjustCrop} disabled={!originalImageUrl || !UPLOAD_PREVIEW_ENABLED}>
+                          <Crop className="h-3 w-3 mr-1" />
+                          {t('createArticle.adjustCrop')}
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={!UPLOAD_PREVIEW_ENABLED}>
+                          <RefreshCw className="h-3 w-3 mr-1" />
+                          {t('createArticle.replaceImage')}
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setIsExternalImageDialogOpen(true)}>
+                          <Link2 className="h-3 w-3 mr-1" />
+                          {t('createArticle.useExternalImage')}
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-destructive" onClick={resetPreviewImage}>
+                          <XCircle className="h-3 w-3 mr-1" />
+                          {t('createArticle.removeImage')}
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <div
+                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-video w-full"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => fileInputRef.current?.click()}
+                      onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
+                    >
+                      <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
+                      <p className="text-sm font-medium">{t('createArticle.addCoverImage')}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">16:9</p>
+                    </div>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageSelection}
+                    disabled={!UPLOAD_PREVIEW_ENABLED}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: Tags & rules — single column, max-w for readability */}
+            {currentStep === 2 && (
+              <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+                <ArticleEditorMetaFields
+                  tags={tags}
+                  tagInput={tagInput}
+                  onTagInputChange={setTagInput}
+                  onAddTag={handleAddTag}
+                  onRemoveTag={handleRemoveTag}
+                  difficulty={difficulty}
+                  onDifficultyChange={setDifficulty}
+                  showLabels
+                />
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold">{t('createArticle.guidelinesTitle')}</Label>
+                  <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
+                    <div className="flex items-start gap-2">
+                      <Checkbox
+                        id="agree-terms"
+                        checked={agreedToTerms}
+                        onCheckedChange={(c) => setAgreedToTerms(c === true)}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <Label htmlFor="agree-terms" className="text-xs sm:text-sm cursor-pointer leading-tight flex-1">
+                        {t('createArticle.agreeToGuidelines')}{' '}
+                        <Link to="/rules" className="text-primary underline underline-offset-2">{t('createArticle.goToRules')}</Link>
+                      </Label>
                     </div>
                   </div>
                 </div>
@@ -2453,7 +2479,7 @@ export default function CreateArticlePage() {
               {currentStep === steps.length - 1 ? (
                 <Button
                   onClick={handlePublish}
-                  disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
+                  disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
                   className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
                 >
                   <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

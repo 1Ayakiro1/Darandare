@@ -33,6 +33,7 @@ import {
 import { toast } from '@/components/ui/use-toast';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
 
 interface AdminNotification {
   id: string;
@@ -160,12 +161,15 @@ export default function AdminNotificationsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <Button onClick={() => setBroadcastOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          {t('admin.notifications.newBroadcast')}
-        </Button>
-      </div>
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.notifications.newBroadcast',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setBroadcastOpen(true),
+          },
+        ]}
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">

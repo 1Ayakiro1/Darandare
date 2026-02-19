@@ -3087,6 +3087,9 @@
     "previewLoadError": "Load error",
     "noComments": "No comments yet",
     "beFirst": "Be the first to comment",
+    "commentsSectionTitle": "Comments",
+    "scrollToLoadComments": "Scroll to the end of the article to load comments",
+    "loadingContent": "Loading content…",
     "writeComment": "Write a comment...",
     "publish": "Publish",
     "publishing": "Publishing...",
@@ -3388,8 +3391,10 @@
     "steps": {
       "content": "Content",
       "contentDescription": "Article body",
-      "details": "Details",
-      "detailsDescription": "Title, excerpt, tags, preview"
+      "previewAndDescription": "Preview & description",
+      "previewAndDescriptionDescription": "Title, excerpt, cover",
+      "tagsAndRules": "Tags & rules",
+      "tagsAndRulesDescription": "Tags, difficulty, guidelines"
     },
     "addTag": "Add",
     "difficultyLevel": "Difficulty Level",

@@ -11,7 +11,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getGroupIcon } from './discussionCategoryIcons'
-import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS } from './constants'
+import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
 import type { AdminSecondPanelItem } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
@@ -136,6 +136,15 @@ export function AppShellSecondPanel() {
                   </div>
                 </div>
               )
+            })}
+          </>
+        ) : section === 'articles' && pathname.startsWith('/community/articles/create') ? (
+          <>
+            {CREATE_ARTICLE_STEPS.map((item, index) => {
+              const stepFromUrl = searchParams.get('step')
+              const currentStep = stepFromUrl !== null ? parseInt(stepFromUrl, 10) : 0
+              const isActive = currentStep === index
+              return renderItem(item, isActive)
             })}
           </>
         ) : section === 'discussions' ? (

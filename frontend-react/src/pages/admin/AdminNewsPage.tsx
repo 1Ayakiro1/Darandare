@@ -3,6 +3,7 @@ import { Plus, Newspaper } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
 
 export default function AdminNewsPage() {
   const { t } = useTranslation();
@@ -10,12 +11,15 @@ export default function AdminNewsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex items-center justify-end">
-        <Button onClick={() => navigate('/community/articles/create')}>
-          <Plus className="h-4 w-4 mr-2" />
-          {t('admin.news.create')}
-        </Button>
-      </div>
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.news.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => navigate('/community/articles/create'),
+          },
+        ]}
+      />
 
       <Card>
         <CardContent className="py-12 text-center">

@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   Calendar,
@@ -45,6 +46,20 @@ import {
 } from 'lucide-react'
 import { getArticle, reactToArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
+
+/** Get article from list cache when navigating from home/hub/feed so we don't refetch */
+function getArticleFromListCache(queryClient: QueryClient, articleId: string): Article | null {
+  if (!articleId) return null
+  const queries = queryClient.getQueriesData<{ data: Article[]; total: number }>({
+    queryKey: ['articles'],
+    exact: false,
+  })
+  for (const [, data] of queries) {
+    const found = data?.data?.find((a) => a.id === articleId)
+    if (found) return found
+  }
+  return null
+}
 import { 
   getArticleComments, 
   createComment, 
@@ -223,6 +238,25 @@ function ArticlePageHeader({ onBack }: { onBack: () => void }) {
   )
 }
 
+function ArticleContentSkeleton({ loadingLabel }: { loadingLabel?: string }) {
+  return (
+    <div className="space-y-4" role="status" aria-busy>
+      {loadingLabel && <span className="sr-only">{loadingLabel}</span>}
+      <Skeleton className="h-4 w-full max-w-full" />
+      <Skeleton className="h-4 w-full max-w-[95%]" />
+      <Skeleton className="h-4 w-full max-w-[98%]" />
+      <Skeleton className="h-4 w-full max-w-[90%]" />
+      <Skeleton className="h-4 w-full max-w-[70%]" />
+      <div className="pt-2" />
+      <Skeleton className="h-4 w-full max-w-full" />
+      <Skeleton className="h-4 w-full max-w-[88%]" />
+      <Skeleton className="h-4 w-full max-w-[94%]" />
+      <div className="pt-2" />
+      <Skeleton className="h-4 w-full max-w-[60%]" />
+    </div>
+  )
+}
+
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -298,6 +332,8 @@ export default function ArticlePage() {
   const editInputRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map())
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const articleContentRef = useRef<HTMLDivElement | null>(null)
+  const commentsSentinelRef = useRef<HTMLDivElement | null>(null)
+  const [shouldLoadComments, setShouldLoadComments] = useState(false)
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
   const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
   const [addToCollectionOpen, setAddToCollectionOpen] = useState(false)
@@ -390,35 +426,37 @@ export default function ArticlePage() {
     }
   }, [])
 
-  // Fetch article с оптимизированными настройками
-  // Включаем userId в queryKey, чтобы при изменении пользователя данные обновлялись
-  const { data: article, isLoading, error } = useQuery({
+  const cachedArticle = useMemo(
+    () => (id ? getArticleFromListCache(queryClient, id) : null),
+    [queryClient, id]
+  )
+
+  // Всегда запрашиваем полную статью (getArticle), чтобы контент гарантированно подгружался. Из списка показываем кэш как placeholder до прихода полных данных.
+  const { data: article, isLoading, isFetching, error } = useQuery({
     queryKey: ['article', id, user?.id],
     queryFn: () => getArticle(id as string),
     enabled: !!id,
-    // Статьи кэшируем на 10 минут (контент меняется редко)
+    placeholderData: cachedArticle ?? undefined,
     staleTime: 10 * 60 * 1000,
-    // Храним в кэше 1 час
     gcTime: 60 * 60 * 1000,
-    // Используем кеш при повторном входе (рефетч выполнит эффект ниже при необходимости)
-    refetchOnMount: false,
-    // Retry логика
-    retry: (failureCount, error: any) => {
-      // Не ретраить на 404 (статья не найдена)
-      if (error?.response?.status === 404) {
-        return false
-      }
-      // Не ретраить на другие 4xx ошибки
-      if (error?.response?.status >= 400 && error?.response?.status < 500) {
-        return false
-      }
-      // Максимум 3 попытки для сетевых/серверных ошибок
+    refetchOnMount: true,
+    retry: (failureCount, err: any) => {
+      if (err?.response?.status === 404) return false
+      if (err?.response?.status >= 400 && err?.response?.status < 500) return false
       return failureCount < 3
     },
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   })
 
-  useDocumentTitle(article?.title)
+  const effectiveArticle = article
+  const hasRealContent =
+    (typeof article?.content === 'string' && article.content.trim().length > 0) ||
+    (Array.isArray((article as any)?.blockNoteBlocks) && (article as any).blockNoteBlocks.length > 0) ||
+    ((article as any)?.contentJSON?.content?.length ?? 0) > 0
+  // Показывать скелетон, пока у статьи нет контента (пока не пришли blockNoteBlocks/content). Теги и комментарии скрываем до появления контента.
+  const contentLoading = !!article && !hasRealContent
+
+  useDocumentTitle(effectiveArticle?.title)
 
   // When inside AppShell (community layout), drive TopBar title + back button instead of rendering own header
   useEffect(() => {
@@ -442,25 +480,34 @@ export default function ArticlePage() {
     }
   }, [insideAppShell, article?.title, t, navigate, setPageTitle, setLeftActions])
 
-  // Простой инкремент просмотров через 10 секунд
+  const viewedArticleIdRef = useRef<Set<string>>(new Set())
   useEffect(() => {
-    if (!article) {
-      return
-    }
+    if (!article || !id) return
+    if (viewedArticleIdRef.current.has(id)) return
+    viewedArticleIdRef.current.add(id)
 
     const timer = setTimeout(() => {
-      incrementArticleViews(article.id, user?.id).then(() => {
-        // Обновляем данные статьи в кеше, чтобы отобразить новые просмотры
-        queryClient.invalidateQueries({ queryKey: ['article', id, user?.id] })
-      }).catch((error) => {
-        logger.warn('[ArticlePage] Failed to increment views:', error)
-      })
-    }, 10000) // 10 секунд - стандартное время для засчета просмотра
+      incrementArticleViews(article.id, user?.id)
+        .then(() => {
+          const nextViews = (article.views ?? 0) + 1
+          queryClient.setQueryData<Article>(['article', id, user?.id], { ...article, views: nextViews })
+          queryClient.setQueriesData<{ data: Article[]; total: number }>(
+            { queryKey: ['articles'], exact: false },
+            (old) => {
+              if (!old?.data) return old
+              const idx = old.data.findIndex((a) => a.id === id)
+              if (idx === -1) return old
+              const list = [...old.data]
+              list[idx] = { ...list[idx], views: nextViews }
+              return { ...old, data: list }
+            }
+          )
+        })
+        .catch((err) => logger.warn('[ArticlePage] Failed to increment views:', err))
+    }, 10000)
 
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [article?.id, user?.id])
+    return () => clearTimeout(timer)
+  }, [article?.id, id, user?.id, article, queryClient])
 
   const authorName = useMemo(
     () =>
@@ -508,7 +555,8 @@ export default function ArticlePage() {
         const needsArticleRefetch = !articleData || 
           !wasLoadedWithUser ||
           (!!articleDataWithoutUser && !articleData)
-        const needsCommentsRefetch = !commentsData
+        // Рефетчим комментарии только если они уже загружены (пользователь долистал), чтобы подтянуть userReaction
+        const needsCommentsRefetch = !!commentsData
         
         if (needsArticleRefetch) {
           // Инвалидируем старый кеш без userId и рефетчим с userId
@@ -598,12 +646,28 @@ export default function ArticlePage() {
   } = useQuery({
     queryKey: ['article-comments', id, user?.id],
     queryFn: () => getArticleComments(id as string),
-    enabled: !!id,
-    staleTime: 0, // Всегда считаем данные устаревшими для комментариев
-    gcTime: 10 * 60 * 1000, // 10 минут
-    refetchOnMount: true, // Всегда обновляем при монтировании
+    enabled: !!id && shouldLoadComments, // Загружаем комментарии только когда пользователь долистал до конца статьи
+    staleTime: 0,
+    gcTime: 10 * 60 * 1000,
+    refetchOnMount: true,
   })
 
+  // Загружаем комментарии только когда пользователь долистал до конца статьи (sentinel в зоне видимости)
+  useEffect(() => {
+    const sentinel = commentsSentinelRef.current
+    if (!sentinel || !id) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries
+        if (entry?.isIntersecting) {
+          setShouldLoadComments(true)
+        }
+      },
+      { root: null, rootMargin: '100px', threshold: 0 }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [id])
 
   // React to article (Phase 1: global reaction codes) с оптимистичными обновлениями
   const reactMutation = useMutation({
@@ -1982,13 +2046,14 @@ export default function ArticlePage() {
   }
 
   const getReadMinutes = () => {
-    if (!article) return 1
+    const source = effectiveArticle ?? article
+    if (!source) return 1
     const apiMinutesRaw =
-      article.readTimeMinutes ??
-      (article as any).read_time_minutes ??
-      (article as any).read_time ??
-      (article as any).read_minutes ??
-      (article as any).readTime ??
+      source.readTimeMinutes ??
+      (source as any).read_time_minutes ??
+      (source as any).read_time ??
+      (source as any).read_minutes ??
+      (source as any).readTime ??
       undefined
     const apiMinutesNum = Number(apiMinutesRaw)
     return Number.isFinite(apiMinutesNum) && apiMinutesNum > 0
@@ -2101,12 +2166,22 @@ export default function ArticlePage() {
     (sharePage + 1) * SHARE_ITEMS_PER_PAGE
   )
 
-  if (isLoading) {
+  // При начальной загрузке показываем лейаут статьи со скелетоном на месте контента (без раннего return со спиннером)
+  if (isLoading && !article) {
     return (
       <div className="min-h-screen bg-background">
         {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
-        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+          <div className="mx-auto max-w-4xl space-y-6">
+            <Skeleton className="h-8 sm:h-9 w-48" />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-16" />
+            </div>
+            <Separator />
+            <ArticleContentSkeleton loadingLabel={t('article.loadingContent')} />
+          </div>
         </main>
       </div>
     )
@@ -2882,20 +2957,22 @@ export default function ArticlePage() {
             ref={articleContentRef}
             className={cn(
               "mx-auto",
-              // Content width
               contentWidth === 'narrow' && "max-w-2xl",
               contentWidth === 'standard' && "max-w-4xl",
-              contentWidth === 'wide' && "max-w-none"
+              contentWidth === 'wide' && "max-w-none",
+              contentLoading && "min-h-[280px]"
             )}
           >
-            {article.blockNoteBlocks && article.blockNoteBlocks.length > 0 ? (
-              <BlockNoteArticleViewer blocks={article.blockNoteBlocks} />
+            {contentLoading ? (
+              <ArticleContentSkeleton loadingLabel={t('article.loadingContent')} />
+            ) : effectiveArticle?.blockNoteBlocks && effectiveArticle.blockNoteBlocks.length > 0 ? (
+              <BlockNoteArticleViewer blocks={effectiveArticle.blockNoteBlocks} />
             ) : (
               <div className="prose prose-neutral dark:prose-invert max-w-none">
-                {typeof article.content === 'string' ? (
+                {typeof effectiveArticle?.content === 'string' && effectiveArticle.content.length > 0 ? (
                   <div
                     className="text-foreground leading-relaxed break-words"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(effectiveArticle.content) }}
                   />
                 ) : (
                   <div className="text-foreground leading-relaxed break-words">
@@ -2908,6 +2985,9 @@ export default function ArticlePage() {
             )}
           </div>
 
+          {/* Теги и комментарии показываем только после загрузки контента статьи */}
+          {!contentLoading && (
+          <>
           {/* Tags — below article content */}
           {article.tags.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
@@ -2929,12 +3009,24 @@ export default function ArticlePage() {
 
           <Separator className="my-8" />
 
+          {/* Sentinel: при появлении в viewport включается загрузка комментариев */}
+          <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
+
           {/* Comments Section */}
           <div className="space-y-3 sm:space-y-4">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                {t('article.comments', { count: combinedComments.length })}
+                {shouldLoadComments
+                  ? t('article.comments', { count: combinedComments.length })
+                  : t('article.commentsSectionTitle')}
             </h2>
+            {!shouldLoadComments && (
+              <p className="text-sm text-muted-foreground">
+                {t('article.scrollToLoadComments')}
+              </p>
+            )}
 
+            {shouldLoadComments && (
+            <>
             <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
               {threadRootId && nodeLookup.has(threadRootId) && (
                 <div className="flex flex-1 flex-wrap items-center justify-end gap-2 text-xs">
@@ -3093,7 +3185,11 @@ export default function ArticlePage() {
               </div>
             )}
             </div>
+            </>
+            )}
           </div>
+          </>
+          )}
         </article>
       </main>
 

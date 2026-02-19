@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PillsGroup } from '@/components/ui/pills-group';
 import {
   Dialog,
   DialogContent,
@@ -91,21 +91,22 @@ export default function AdminModerationQueuePage() {
     }
   };
 
+  const pillsOptions = [
+    { value: 'articles' as const, label: (<span className="inline-flex items-center gap-1.5"><FileText className="h-3.5 w-3.5" />{t('admin.moderation.articles')}</span>) },
+    { value: 'posts' as const, label: (<span className="inline-flex items-center gap-1.5"><MessageSquare className="h-3.5 w-3.5" />{t('admin.moderation.posts')}</span>) },
+  ];
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Tabs value={tab} onValueChange={(v) => setTab(v as 'articles' | 'posts')}>
-        <TabsList>
-          <TabsTrigger value="articles" className="gap-2">
-            <FileText className="h-4 w-4" />
-            {t('admin.moderation.articles')}
-          </TabsTrigger>
-          <TabsTrigger value="posts" className="gap-2">
-            <MessageSquare className="h-4 w-4" />
-            {t('admin.moderation.posts')}
-          </TabsTrigger>
-        </TabsList>
+      <PillsGroup
+        layoutId="admin-moderation-type-pill"
+        value={tab}
+        onChange={(v) => setTab(v as 'articles' | 'posts')}
+        options={pillsOptions}
+        align="start"
+      />
 
-        <TabsContent value={tab} className="space-y-4">
+      <div className="space-y-4">
           {loading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <Card key={i}>
@@ -184,8 +185,7 @@ export default function AdminModerationQueuePage() {
               {t('admin.common.total')}: {total}
             </p>
           )}
-        </TabsContent>
-      </Tabs>
+      </div>
 
       {/* Reject dialog */}
       <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>

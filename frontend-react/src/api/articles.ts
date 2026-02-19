@@ -194,10 +194,11 @@ const computeReadTimeMinutes = (article: any): number | undefined => {
   return Number.isFinite(rounded) ? rounded : 1;
 };
 
-// Трансформация данных из Supabase в формат Article
-export function transformArticle(article: any, _userId?: string): Article {
-  const rawContent = article.content ?? { document: [] };
-
+function normalizeArticleContent(rawContent: any): {
+  content: any;
+  contentJSON: any;
+  blockNoteBlocks: any[];
+} {
   // Пытаемся распарсить JSON-строку, если content приходит строкой
   let contentJSON: any = null;
   let content: any = '';
@@ -289,6 +290,15 @@ export function transformArticle(article: any, _userId?: string): Article {
     content = '';
     contentJSON = null;
   }
+
+  return { content, contentJSON, blockNoteBlocks };
+}
+
+// Трансформация данных из Supabase в формат Article
+export function transformArticle(article: any, _userId?: string): Article {
+  const { content, contentJSON, blockNoteBlocks } = normalizeArticleContent(
+    article.content ?? { document: [] }
+  );
 
   // Преобразуем author из JSONB объекта/строки
   let parsedAuthor: any = null;
@@ -456,8 +466,6 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     const userId = user?.id;
 
     // Используем Database Function для поиска
-
-    // Supabase RPC currently supports only these parameters
     const rpcPayload: Record<string, any> = {
       p_search: search || null,
       p_tags: tags || null,
@@ -467,6 +475,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       p_take: pageSize,
       p_user_id: userId || null,
       p_hub_ids: hubIds || null,
+      p_include_content: false,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);
@@ -616,6 +625,45 @@ export async function getArticle(id: string): Promise<Article> {
     return transformArticle(data, userId)
   } catch (error: any) {
     logger.error('Error in getArticle', error);
+    throw error;
+  }
+}
+
+/**
+ * Загружает только контент статьи (без метаданных) по UUID
+ * Используется, когда статья уже есть в кэше списка, но без content
+ */
+export async function getArticleContent(
+  id: string
+): Promise<{ content: any; contentJSON: any; blockNoteBlocks: any[]; readTimeMinutes: number } | null> {
+  try {
+    if (!id) return null;
+
+    const { data, error } = await supabase.rpc('get_article_content', {
+      p_article_id: id,
+    });
+
+    if (error) {
+      logger.error('Error in getArticleContent', error);
+      throw error;
+    }
+
+    const row = (data as any[] | null)?.[0];
+    if (!row) return null;
+
+    const { content, contentJSON, blockNoteBlocks } = normalizeArticleContent(
+      row.content ?? { document: [] }
+    );
+
+    const dbMinutes = row.read_time_minutes;
+    const readTimeMinutes =
+      typeof dbMinutes === 'number' && dbMinutes > 0 && dbMinutes <= 60
+        ? dbMinutes
+        : computeReadTimeMinutes({ content, excerpt: '' } as any);
+
+    return { content, contentJSON, blockNoteBlocks, readTimeMinutes };
+  } catch (error: any) {
+    logger.error('Error in getArticleContent', error);
     throw error;
   }
 }
@@ -1366,6 +1414,8 @@ export async function searchArticles(
       p_skip: start,
       p_take: limit,
       p_user_id: userId || null,
+      p_hub_ids: null,
+      p_include_content: false,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);

@@ -9,6 +9,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { ReactionBar } from '@/components/ReactionBar';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
@@ -16,6 +17,10 @@ import type { Discussion } from '@/types/discussion';
 
 interface DiscussionCardProps {
   discussion: Discussion;
+  /** Called when user selects a reaction; optional (e.g. when not authenticated) */
+  onReact?: (discussionId: string, code: string) => void | Promise<void>;
+  /** When true, reaction buttons are disabled (e.g. not logged in) */
+  reactionsDisabled?: boolean;
 }
 
 const statusConfig = {
@@ -35,9 +40,17 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
   return new Date(dateStr).toLocaleDateString();
 }
 
-export function DiscussionCard({ discussion }: DiscussionCardProps) {
+export function DiscussionCard({
+  discussion,
+  onReact,
+  reactionsDisabled = true,
+}: DiscussionCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const handleReact = (code: string) => {
+    onReact?.(discussion.id, code);
+  };
 
   const status = statusConfig[discussion.status] || statusConfig.open;
   // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
@@ -147,6 +160,16 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
                 )}
               </div>
             )}
+
+            {/* Reactions */}
+            <div className="mb-2" onClick={(e) => e.stopPropagation()}>
+              <ReactionBar
+                userReaction={discussion.user_reaction ?? null}
+                reactionCounts={discussion.reaction_counts}
+                onReact={handleReact}
+                disabled={reactionsDisabled}
+              />
+            </div>
 
             {/* Meta row */}
             <div className="flex items-center gap-3 text-xs text-muted-foreground">

@@ -41,6 +41,8 @@ import {
   Gear,
   ListChecks,
   ClipboardText,
+  Image,
+  Tag,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
@@ -203,6 +205,13 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (pathname.startsWith('/admin')) return 'admin.title'
   return undefined
 }
+
+/** Create article wizard steps for second panel when on /community/articles/create */
+export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
+  { path: '/community/articles/create?step=0', labelKey: 'createArticle.steps.content', icon: FileText },
+  { path: '/community/articles/create?step=1', labelKey: 'createArticle.steps.previewAndDescription', icon: Image },
+  { path: '/community/articles/create?step=2', labelKey: 'createArticle.steps.tagsAndRules', icon: Tag },
+]
 
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {

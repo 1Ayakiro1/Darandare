@@ -33,6 +33,7 @@ import { DataTableColumnHeader } from '@/components/ui/data-table/data-table-col
 import { DataTableFacetedFilter } from '@/components/ui/data-table/data-table-faceted-filter';
 import { toast } from '@/components/ui/use-toast';
 import { adminPanelApi } from '@/api/adminPanel';
+import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminTask } from '@/types/admin';
 
@@ -295,12 +296,15 @@ export default function AdminTasksPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex items-center justify-end">
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          {t('admin.tasks.create')}
-        </Button>
-      </div>
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.tasks.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setCreateDialogOpen(true),
+          },
+        ]}
+      />
 
       <div className="flex flex-col gap-4">
         {!loading && tasks.length === 0 ? (

@@ -171,16 +171,16 @@ export async function getDiscussion(discussionId: string): Promise<Discussion> {
 
     const discussion = transformDiscussion(data);
 
-    // Fetch user reaction if authenticated
+    // Fetch user reaction if authenticated (from discussion_reactions)
     if (user) {
       const { data: reactionData } = await supabase
-        .from('post_reactions')
+        .from('discussion_reactions')
         .select('reaction')
-        .eq('post_id', discussionId)
+        .eq('discussion_id', discussionId)
         .eq('user_id', user.id)
         .maybeSingle();
 
-      discussion.user_reaction = (reactionData?.reaction as 'like' | 'dislike') || null;
+      discussion.user_reaction = (reactionData?.reaction as string) || null;
     }
 
     // Fetch poll if type is 'poll'
@@ -202,9 +202,9 @@ export async function getDiscussion(discussionId: string): Promise<Discussion> {
 }
 
 /**
- * Fetch poll data for a discussion
+ * Fetch poll data for a discussion (exported for use when discussion is loaded from list cache)
  */
-async function getDiscussionPoll(
+export async function getDiscussionPoll(
   discussionId: string,
   userId?: string
 ): Promise<Poll | null> {
@@ -265,6 +265,17 @@ async function getDiscussionPoll(
   } catch (err) {
     logger.error('[discussions] getDiscussionPoll failed:', err);
     return null;
+  }
+}
+
+/**
+ * Increment view count for a discussion (e.g. when opening from list cache without full refetch)
+ */
+export async function incrementDiscussionViews(discussionId: string): Promise<void> {
+  try {
+    await supabase.rpc('increment_discussion_views', { p_discussion_id: discussionId });
+  } catch (err) {
+    logger.error('[discussions] incrementDiscussionViews failed:', err);
   }
 }
 
@@ -562,6 +573,54 @@ export async function reactToReply(
     };
   } catch (err) {
     logger.error('[discussions] reactToReply failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Toggle a reaction on a discussion topic by code (e.g. 'like', 'fire', 'heart').
+ * Returns updated reaction_counts, user_reaction, likes_count, dislikes_count.
+ */
+export async function reactToDiscussion(
+  discussionId: string,
+  reactionCode: string
+): Promise<{
+  reaction_counts: Record<string, number>;
+  user_reaction: string | null;
+  likes_count: number;
+  dislikes_count: number;
+}> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase.rpc('toggle_discussion_reaction', {
+      p_discussion_id: discussionId,
+      p_user_id: user.id,
+      p_reaction: reactionCode,
+    });
+
+    if (error) {
+      logger.error('[discussions] Error reacting to discussion:', error);
+      throw error;
+    }
+
+    const result = data as {
+      reaction_counts?: Record<string, number>;
+      user_reaction?: string | null;
+      likes_count?: number;
+      dislikes_count?: number;
+    };
+    return {
+      reaction_counts: result?.reaction_counts ?? {},
+      user_reaction: result?.user_reaction ?? null,
+      likes_count: result?.likes_count ?? 0,
+      dislikes_count: result?.dislikes_count ?? 0,
+    };
+  } catch (err) {
+    logger.error('[discussions] reactToDiscussion failed:', err);
     throw err;
   }
 }

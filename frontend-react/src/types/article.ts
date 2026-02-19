@@ -55,7 +55,7 @@ export interface Article {
 }
 
 export interface ArticlesResponse {
-  articles: Article[]
+  data: Article[]
   total: number
 }
 

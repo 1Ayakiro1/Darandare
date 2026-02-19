@@ -34,6 +34,7 @@ import {
 import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB'
 import {
   listSubscriptions,
   adminExtendSubscription,
@@ -271,17 +272,20 @@ export default function AdminSubscriptionsPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <div className="flex items-center gap-2">
-          <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-1.5" />
-            <span className="hidden sm:inline">{t('admin.subscriptions.create')}</span>
-            <span className="sm:hidden">{t('common.create')}</span>
-          </Button>
-          <Badge variant="outline" className="text-xs shrink-0">
-            {t('admin.subscriptions.totalLabel', { count: String(total) })}
-          </Badge>
-        </div>
+        <Badge variant="outline" className="text-xs shrink-0 w-fit">
+          {t('admin.subscriptions.totalLabel', { count: String(total) })}
+        </Badge>
       </div>
+
+      <AdminCreateFAB
+        items={[
+          {
+            labelKey: 'admin.subscriptions.create',
+            icon: <Plus className="h-4 w-4" />,
+            onClick: () => setCreateDialogOpen(true),
+          },
+        ]}
+      />
 
       <div>
         {/* Search */}

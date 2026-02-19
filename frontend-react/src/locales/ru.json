@@ -3068,6 +3068,9 @@
     "previewLoadError": "Ошибка загрузки",
     "noComments": "Комментариев пока нет",
     "beFirst": "Будьте первым, кто прокомментирует",
+    "commentsSectionTitle": "Комментарии",
+    "scrollToLoadComments": "Прокрутите до конца статьи, чтобы загрузить комментарии",
+    "loadingContent": "Загрузка контента…",
     "writeComment": "Написать комментарий...",
     "publish": "Опубликовать",
     "publishing": "Публикация...",
@@ -3369,8 +3372,10 @@
     "steps": {
       "content": "Содержание",
       "contentDescription": "Текст статьи",
-      "details": "Детали",
-      "detailsDescription": "Заголовок, описание, теги, превью"
+      "previewAndDescription": "Превью и описание",
+      "previewAndDescriptionDescription": "Заголовок, описание, обложка",
+      "tagsAndRules": "Теги и правила",
+      "tagsAndRulesDescription": "Теги, сложность, рекомендации"
     },
     "addTag": "Добавить",
     "difficultyLevel": "Уровень сложности",

@@ -34,7 +34,7 @@ import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
-import { getDiscussions } from '@/api/discussions';
+import { getDiscussions, reactToDiscussion } from '@/api/discussions';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
@@ -119,6 +119,45 @@ export default function DiscussionsPage() {
   }, [discussions]);
 
   // Handlers
+  const handleDiscussionReact = async (discussionId: string, code: string) => {
+    try {
+      const result = await reactToDiscussion(discussionId, code);
+      queryClient.setQueryData(
+        [
+          'discussions',
+          page,
+          PAGE_SIZE,
+          sort,
+          typeFilter,
+          statusFilter,
+          searchQuery,
+          tagFilter,
+          categorySlug,
+          user?.id,
+        ],
+        (old: { discussions: typeof discussions; total: number } | undefined) => {
+          if (!old) return old;
+          return {
+            ...old,
+            discussions: old.discussions.map((d) =>
+              d.id === discussionId
+                ? {
+                    ...d,
+                    likes_count: result.likes_count,
+                    dislikes_count: result.dislikes_count,
+                    reaction_counts: result.reaction_counts,
+                    user_reaction: result.user_reaction ?? null,
+                  }
+                : d
+            ),
+          };
+        }
+      );
+    } catch {
+      // ignore
+    }
+  };
+
   const handleTypeChange = (newType: DiscussionType | 'all') => {
     setTypeFilter(newType);
     setSearchParams((prev) => {
@@ -509,7 +548,12 @@ export default function DiscussionsPage() {
         ) : (
           <div className="space-y-3">
             {discussions.map((discussion) => (
-              <DiscussionCard key={discussion.id} discussion={discussion} />
+              <DiscussionCard
+                key={discussion.id}
+                discussion={discussion}
+                onReact={handleDiscussionReact}
+                reactionsDisabled={!user}
+              />
             ))}
           </div>
         )}

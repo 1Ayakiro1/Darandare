@@ -91,6 +91,8 @@ export default function HomePage() {
     ],
     [t]
   )
+  const tRef = useRef(t)
+  tRef.current = t
   // State
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
@@ -569,15 +571,15 @@ export default function HomePage() {
 
   // When inside App Shell, expose header actions in TopBar: search (command palette) + view mode + filters.
   // Telegram-style: icon-only buttons, no borders/outlines.
+  // Use tRef and viewMode only (no t/viewModeOptions in deps) to avoid "Maximum update depth" when t identity changes every render.
   useEffect(() => {
     if (!insideAppShell) return
 
-    const currentOption = viewModeOptions.find((o) => o.id === viewMode)
-    const ViewIcon = currentOption?.icon ?? Rows
+    const ViewIcon = viewMode === 'square' ? LayoutGrid : Rows
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
-    const searchShortcut = isMac ? t('home.search.shortcutMac') : t('home.search.shortcutWin')
-    const searchButtonTitle = t('home.search.buttonTitle', { shortcut: searchShortcut })
+    const searchShortcut = isMac ? tRef.current('home.search.shortcutMac') : tRef.current('home.search.shortcutWin')
+    const searchButtonTitle = tRef.current('home.search.buttonTitle', { shortcut: searchShortcut })
 
     const node = (
       <div className="flex items-center gap-0.5">
@@ -606,7 +608,7 @@ export default function HomePage() {
             type="button"
             onClick={() => setIsMobileSidebarVisible((prev) => !prev)}
             className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            aria-label={isMobileSidebarVisible ? t('common.hide') : t('common.show')}
+            aria-label={isMobileSidebarVisible ? tRef.current('common.hide') : tRef.current('common.show')}
           >
             <ChevronUp
               className={cn(
@@ -620,8 +622,8 @@ export default function HomePage() {
             type="button"
             onClick={handleToggleViewMode}
             className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            aria-label={t('home.viewModes.selectViewMode')}
-            title={currentOption?.label ?? t('home.viewModes.selectViewMode')}
+            aria-label={tRef.current('home.viewModes.selectViewMode')}
+            title={viewMode === 'square' ? tRef.current('home.viewModes.gridView') : tRef.current('home.viewModes.standardCards')}
           >
             <ViewIcon className="h-5 w-5" />
           </button>
@@ -632,7 +634,7 @@ export default function HomePage() {
           type="button"
           onClick={() => setShowFilters((prev) => !prev)}
           className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={t('home.filters.title')}
+          aria-label={tRef.current('home.filters.title')}
         >
           <SlidersHorizontal className="h-5 w-5" />
         </button>
@@ -646,9 +648,7 @@ export default function HomePage() {
     setRightActions,
     hasBottomBar,
     isMobileSidebarVisible,
-    t,
     handleToggleViewMode,
-    viewModeOptions,
     viewMode,
   ])
 

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   MessageSquare,
@@ -29,15 +30,35 @@ import { useAuthStore } from '@/stores/authStore';
 import {
   getDiscussion,
   getDiscussionReplies,
+  getDiscussionPoll,
+  incrementDiscussionViews,
   createReply,
   deleteReply,
   reactToReply,
+  reactToDiscussion,
   acceptReply,
 } from '@/api/discussions';
 import { PollWidget } from '@/components/community/PollWidget';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
-import type { DiscussionReply } from '@/types/discussion';
+import type { Discussion, DiscussionReply, DiscussionsResponse } from '@/types/discussion';
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
+
+/** Get discussion from list cache when navigating from /discussions so we don't refetch the topic */
+function getDiscussionFromListCache(
+  queryClient: QueryClient,
+  discussionId: string
+): Discussion | null {
+  if (!discussionId) return null;
+  const queries = queryClient.getQueriesData<DiscussionsResponse>({
+    queryKey: ['discussions'],
+    exact: false,
+  });
+  for (const [, data] of queries) {
+    const d = data?.discussions?.find((x) => x.id === discussionId);
+    if (d) return d;
+  }
+  return null;
+}
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
   const now = Date.now();
@@ -73,10 +94,15 @@ export default function DiscussionDetailPage() {
     label?: string;
   } | null>(null);
 
+  const cachedDiscussion = useMemo(
+    () => (id ? getDiscussionFromListCache(queryClient, id) : null),
+    [queryClient, id]
+  );
+
   const discussionQuery = useQuery({
     queryKey: ['discussion', id],
     queryFn: () => getDiscussion(id!),
-    enabled: !!id,
+    enabled: !!id && !cachedDiscussion,
   });
 
   const repliesQuery = useQuery({
@@ -85,8 +111,23 @@ export default function DiscussionDetailPage() {
     enabled: !!id,
   });
 
-  const discussion = discussionQuery.data;
+  const pollQuery = useQuery({
+    queryKey: ['discussion-poll', id],
+    queryFn: () => getDiscussionPoll(id!, user?.id),
+    enabled: !!id && !!cachedDiscussion && (cachedDiscussion?.type === 'poll'),
+  });
+
+  const discussion = cachedDiscussion ?? discussionQuery.data;
   const replies = repliesQuery.data || [];
+  const effectivePoll = discussion?.type === 'poll' ? (pollQuery.data ?? discussion.poll) : discussion?.poll;
+
+  const viewedFromCacheRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!id || !cachedDiscussion) return;
+    if (viewedFromCacheRef.current.has(id)) return;
+    viewedFromCacheRef.current.add(id);
+    incrementDiscussionViews(id);
+  }, [id, cachedDiscussion?.id]);
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
 
@@ -147,6 +188,25 @@ export default function DiscussionDetailPage() {
           );
         }
       );
+    } catch {
+      // silently fail
+    }
+  };
+
+  const handleReactToDiscussion = async (code: string) => {
+    if (!user || !id) return;
+    try {
+      const result = await reactToDiscussion(id, code);
+      queryClient.setQueryData(['discussion', id], (old: typeof discussion | undefined) => {
+        if (!old) return old;
+        return {
+          ...old,
+          likes_count: result.likes_count,
+          dislikes_count: result.dislikes_count,
+          reaction_counts: result.reaction_counts,
+          user_reaction: result.user_reaction ?? null,
+        };
+      });
     } catch {
       // silently fail
     }
@@ -273,9 +333,9 @@ export default function DiscussionDetailPage() {
             </div>
 
             {/* Poll */}
-            {discussion.poll && (
+            {effectivePoll && (
               <div className="mb-4">
-                <PollWidget poll={discussion.poll} />
+                <PollWidget poll={effectivePoll} />
               </div>
             )}
 
@@ -294,6 +354,16 @@ export default function DiscussionDetailPage() {
                 ))}
               </div>
             )}
+
+            {/* Reactions on topic */}
+            <div className="mb-4">
+              <ReactionBar
+                userReaction={discussion.user_reaction ?? null}
+                reactionCounts={discussion.reaction_counts}
+                onReact={handleReactToDiscussion}
+                disabled={!user}
+              />
+            </div>
 
             {/* Actions */}
             <div className="flex items-center gap-1 border-t pt-3">
