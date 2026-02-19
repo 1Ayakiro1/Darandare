@@ -1,9 +1,15 @@
-import { Calendar, Clock, User, Eye, ImageOff, XCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { Calendar, Clock, User, Eye, ImageOff, XCircle, Bell } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ReactionBar } from '@/components/ReactionBar'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useAuthStore } from '@/stores/authStore'
+import { reactToArticle } from '@/api/articles'
 import { stripHtml } from '@/lib/utils'
 import { memo, useEffect, useRef, useState } from 'react'
 
@@ -13,6 +19,10 @@ interface ArticleCardProps {
   onArticleClick?: (articleId: string) => void
   onMouseEnter?: () => void
   hidePreview?: boolean
+  /** Subscribed hub IDs (to show Subscribe only for unsubscribed hubs) */
+  subscribedHubIds?: string[]
+  /** Called when user clicks Subscribe to hub; use to toggle subscription and show toast */
+  onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void
 }
 
 export const ArticleCard = memo(function ArticleCard({
@@ -21,11 +31,28 @@ export const ArticleCard = memo(function ArticleCard({
   onArticleClick,
   onMouseEnter,
   hidePreview = false,
+  subscribedHubIds = [],
+  onSubscribeToHub,
 }: ArticleCardProps) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const user = useAuthStore((s) => s.user)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
+  const [isReacting, setIsReacting] = useState(false)
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
+
+  const handleReaction = async (code: string) => {
+    if (!user || isReacting) return
+    setIsReacting(true)
+    try {
+      await reactToArticle(article.id, code)
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+      queryClient.invalidateQueries({ queryKey: ['article', article.id] })
+    } finally {
+      setIsReacting(false)
+    }
+  }
 
   // Сброс только при реальной смене URL превью (не при перерендере с тем же URL)
   useEffect(() => {
@@ -204,21 +231,70 @@ export const ArticleCard = memo(function ArticleCard({
               )}
             </div>
           )}
+
+          {article.hubs && article.hubs.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+              {article.hubs.map((hub) => {
+                const isSubscribed = subscribedHubIds.includes(hub.id)
+                return (
+                  <span key={hub.id} className="inline-flex items-center gap-1">
+                    <Link
+                      to={`/community/hubs/${hub.slug}`}
+                      className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
+                    >
+                      {hub.name}
+                    </Link>
+                    {onSubscribeToHub && !isSubscribed && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 min-w-[44px] px-2 text-xs gap-1"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          onSubscribeToHub(hub)
+                        }}
+                        aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                      >
+                        <Bell className="h-3 w-3" />
+                        {t('feedSettings.subscribe')}
+                      </Button>
+                    )}
+                  </span>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Footer: smaller gap (mt-2) to reduce excess bottom space; py-4 keeps footer area comfortable */}
-        <footer className="mt-2 px-6 py-4 border-t border-border/50 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <Eye className="h-4 w-4" />
-              <span className="font-medium">{viewsCount}</span>
-            </div>
+        <footer className="mt-2 px-6 py-4 border-t border-border/50 flex flex-col gap-3 shrink-0">
+          <div
+            className="flex items-center gap-2 flex-wrap"
+            onClick={(e) => e.stopPropagation()}
+            role="group"
+            aria-label="Reactions"
+          >
+            <ReactionBar
+              userReaction={article.userReaction ?? null}
+              reactionCounts={article.reaction_counts}
+              onReact={handleReaction}
+              disabled={!user || isReacting}
+            />
           </div>
-          {article.difficulty && (
-            <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
-              {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
-            </Badge>
-          )}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <Eye className="h-4 w-4" />
+                <span className="font-medium">{viewsCount}</span>
+              </div>
+            </div>
+            {article.difficulty && (
+              <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
+                {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+              </Badge>
+            )}
+          </div>
         </footer>
       </div>
     </Card>

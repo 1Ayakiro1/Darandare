@@ -20,6 +20,7 @@
     "on": "On",
     "off": "Off",
     "save": "Save",
+    "saving": "Saving…",
     "cancel": "Cancel",
     "apply": "Apply",
     "reset": "Reset",
@@ -79,7 +80,8 @@
     "filters": "Filters",
     "sortBy": "Sort by",
     "clearAll": "Clear all",
-    "selected": "{count} selected"
+    "selected": "{count} selected",
+    "addReaction": "Add reaction"
   },
   "time": {
     "justNow": "just now",
@@ -5335,6 +5337,25 @@
     "totalPosts": "Total posts",
     "totalDiscussions": "Total discussions"
   },
+  "feedSettings": {
+    "description": "Subscribe to topics you care about. Your feed will show articles and posts from these hubs.",
+    "noHubs": "No hubs in this group",
+    "subscribeTo": "Subscribe to {name}",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "subscribedSuccess": "Subscribed to {name}",
+    "noContentInHub": "No articles or posts in this hub yet.",
+    "articlesSection": "Articles",
+    "postsSection": "Posts",
+    "myHubsTitle": "My hubs",
+    "manage": "Manage",
+    "myHubsEmpty": "No subscriptions yet"
+  },
+  "onboarding": {
+    "chooseTopics": "Choose topics you care about",
+    "later": "Later",
+    "subscriptionsSaved": "Subscriptions saved"
+  },
   "appShell": {
     "nav": {
       "home": "Home",
@@ -5360,6 +5381,7 @@
         "stats": "Leaderboard",
         "collections": "Collections"
       },
+      "configureFeed": "My hubs",
       "posts": {
         "feed": "Feed"
       },

@@ -9,8 +9,6 @@ import {
   Calendar,
   Clock,
   User,
-  Heart,
-  ThumbsDown,
   Share2,
   Bookmark,
   Copy,
@@ -26,7 +24,6 @@ import {
   Minimize2,
   MoreHorizontal,
   Plus,
-  Minus,
   Info,
   Flag,
   Pencil,
@@ -46,7 +43,7 @@ import {
   X,
   FolderPlus,
 } from 'lucide-react'
-import { getArticle, reactArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
+import { getArticle, reactToArticle, deleteArticle, incrementArticleView, incrementArticleViews } from '@/api/articles'
 import type { Article, ArticlesResponse } from '@/types/article'
 import { 
   getArticleComments, 
@@ -74,6 +71,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
+import { ReactionBar } from '@/components/ReactionBar'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -607,109 +605,73 @@ export default function ArticlePage() {
   })
 
 
-  // React to article с оптимистичными обновлениями
+  // React to article (Phase 1: global reaction codes) с оптимистичными обновлениями
   const reactMutation = useMutation({
-    mutationFn: ({ reaction }: { reaction: 'like' | 'dislike' }) => {
+    mutationFn: ({ reaction }: { reaction: string }) => {
       if (!article) {
         throw new Error('Статья ещё не загружена')
       }
-      return reactArticle(article.id, reaction)
+      return reactToArticle(article.id, reaction)
     },
     onMutate: async ({ reaction }) => {
-      // Оптимистичное обновление: сразу обновляем UI
       if (!article || !user) return
 
       const currentArticle = queryClient.getQueryData<Article>(['article', id, user.id])
       if (!currentArticle) return
 
-      const previousReaction = currentArticle.userReaction
-      const previousLikes = currentArticle.likes || 0
-      const previousDislikes = currentArticle.dislikes || 0
+      const previousReaction = currentArticle.userReaction ?? null
+      const newUserReaction = previousReaction === reaction ? null : reaction
 
-      // Определяем новое состояние
-      let newUserReaction: 'like' | 'dislike' | null = null
-      let newLikes = previousLikes
-      let newDislikes = previousDislikes
-
-      if (previousReaction === reaction) {
-        // Удаляем реакцию (toggle off)
-        newUserReaction = null
-        if (reaction === 'like') {
-          newLikes = Math.max(0, previousLikes - 1)
-        } else {
-          newDislikes = Math.max(0, previousDislikes - 1)
-        }
-      } else {
-        // Добавляем или изменяем реакцию
-        newUserReaction = reaction
-        if (reaction === 'like') {
-          // Если была дизлайк, убираем её
-          if (previousReaction === 'dislike') {
-            newDislikes = Math.max(0, previousDislikes - 1)
-          }
-          // Добавляем лайк (если его не было)
-          if (previousReaction !== 'like') {
-            newLikes = previousLikes + 1
-          }
-        } else {
-          // Если был лайк, убираем его
-          if (previousReaction === 'like') {
-            newLikes = Math.max(0, previousLikes - 1)
-          }
-          // Добавляем дизлайк (если его не было)
-          if (previousReaction !== 'dislike') {
-            newDislikes = previousDislikes + 1
-          }
-        }
+      const counts = { ...(currentArticle.reaction_counts || {}) }
+      if (previousReaction && counts[previousReaction] != null) {
+        counts[previousReaction] = Math.max(0, (counts[previousReaction] ?? 0) - 1)
+      }
+      if (newUserReaction) {
+        counts[newUserReaction] = (counts[newUserReaction] ?? 0) + 1
       }
 
-      // Моментально обновляем кеш для мгновенного отображения
+      const positiveCodes = ['like', 'fire', 'heart', 'think', 'celebrate']
+      const likes = positiveCodes.reduce((sum, code) => sum + (counts[code] ?? 0), 0)
       const optimisticArticle = {
         ...currentArticle,
         userReaction: newUserReaction,
-        likes: newLikes,
-        dislikes: newDislikes,
+        reaction_counts: counts,
+        likes,
+        dislikes: counts['dislike'] ?? 0,
       }
 
       queryClient.setQueryData(['article', id, user.id], optimisticArticle)
-
       return { previousArticle: currentArticle }
     },
     onSuccess: (updatedArticle, _variables) => {
-      // Синхронизируем с сервером после успешного ответа
       const currentArticle = queryClient.getQueryData<Article>(['article', id, user?.id])
       const articleWithPreservedFields = {
         ...updatedArticle,
         author: currentArticle?.author || updatedArticle.author,
         content: currentArticle?.content || updatedArticle.content || '',
         contentJSON: currentArticle?.contentJSON || updatedArticle.contentJSON,
-        // Используем userReaction с сервера для точности
         userReaction: updatedArticle.userReaction ?? null,
+        reaction_counts: updatedArticle.reaction_counts,
         likes: updatedArticle.likes ?? currentArticle?.likes ?? 0,
         dislikes: updatedArticle.dislikes ?? currentArticle?.dislikes ?? 0,
       }
       queryClient.setQueryData(['article', id, user?.id], articleWithPreservedFields)
-      
-      // Также обновляем кеш на главной странице, если статья там есть
+
       queryClient.setQueriesData<ArticlesResponse>(
         { queryKey: ['articles'], exact: false },
         (oldData) => {
-          if (!oldData?.articles) return oldData
-          const articleIndex = oldData.articles.findIndex(a => a.id === id)
-          if (articleIndex === -1) return oldData
-          
-          const updatedArticles = [...oldData.articles]
-          updatedArticles[articleIndex] = {
-            ...updatedArticles[articleIndex],
+          if (!oldData?.data) return oldData
+          const idx = oldData.data.findIndex((a) => a.id === id)
+          if (idx === -1) return oldData
+          const list = [...oldData.data]
+          list[idx] = {
+            ...list[idx],
             userReaction: updatedArticle.userReaction ?? null,
+            reaction_counts: updatedArticle.reaction_counts,
             likes: updatedArticle.likes ?? 0,
             dislikes: updatedArticle.dislikes ?? 0,
           }
-          
-          return {
-            ...oldData,
-            articles: updatedArticles,
-          }
+          return { ...oldData, data: list }
         }
       )
     },
@@ -732,7 +694,7 @@ export default function ArticlePage() {
   })
 
 
-  const handleReaction = (reaction: 'like' | 'dislike') => {
+  const handleReaction = (reaction: string) => {
     if (!user) {
       setIsAuthRequiredDialogOpen(true)
       return
@@ -1102,25 +1064,25 @@ export default function ArticlePage() {
   }
 
   const reactCommentMutation = useMutation({
-    mutationFn: ({ commentId, reaction }: { commentId: string; reaction: 'like' | 'dislike' }) => {
+    mutationFn: ({ commentId, reaction }: { commentId: string; reaction: string }) => {
       return reactToComment(commentId, reaction)
     },
     onSuccess: (updatedComment) => {
-      // Обновляем кэш комментариев (включая userReaction)
-      // Сохраняем author и parentId из существующего комментария, так как мутация не возвращает эти поля
-      // Важно: сохраняем parentId (строка), а не parent (объект), так как commentGraph использует parentId для построения дерева
       queryClient.setQueryData(['article-comments', id, user?.id], (old: any) => {
         if (!old) return old
         const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] => {
           return comments.map((comment) => {
             if (comment.id === updatedComment.id) {
-              // Сохраняем все критичные поля для иерархии из существующего комментария
               const existingParentId = comment.parentId !== undefined ? comment.parentId : null
               return {
                 ...updatedComment,
-                author: comment.author || updatedComment.author, // Сохраняем author из существующего комментария
-                parentId: existingParentId, // Критично: всегда используем parentId из существующего комментария для сохранения иерархии
-                createdAt: comment.createdAt || updatedComment.createdAt, // Сохраняем createdAt для правильной сортировки
+                author: comment.author || updatedComment.author,
+                parentId: existingParentId,
+                createdAt: comment.createdAt || updatedComment.createdAt,
+                reactionCounts: updatedComment.reactionCounts,
+                userReaction: updatedComment.userReaction ?? null,
+                likes: updatedComment.likes,
+                dislikes: updatedComment.dislikes,
               }
             }
             return comment
@@ -1427,15 +1389,12 @@ export default function ArticlePage() {
           minute: '2-digit',
         })
 
-  const handleCommentReaction = (commentId: string, reaction: 'up' | 'down') => {
+  const handleCommentReaction = (commentId: string, code: string) => {
     if (!user) {
       setIsAuthRequiredDialogOpen(true)
       return
     }
-
-    // Преобразуем 'up'/'down' в 'like'/'dislike' для API
-    const apiReaction = reaction === 'up' ? 'like' : 'dislike'
-    reactCommentMutation.mutate({ commentId, reaction: apiReaction })
+    reactCommentMutation.mutate({ commentId, reaction: code })
   }
 
   const handleCommentAction = (
@@ -1877,43 +1836,14 @@ export default function ArticlePage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleCommentReaction(node.id, 'up')}
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <ReactionBar
+                    userReaction={node.userReaction ?? null}
+                    reactionCounts={node.reactionCounts}
+                    onReact={(code) => handleCommentReaction(node.id, code)}
                     disabled={!user || reactCommentMutation.isPending}
-                    aria-label={t('article.support')}
-                    className={cn(
-                      'px-1 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground disabled:opacity-50',
-                      node.userReaction === 'like' && 'text-primary',
-                      node.userReaction === 'dislike' && 'opacity-50'
-                    )}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <span className="inline-flex items-center justify-center min-w-[1.25rem] text-xs text-muted-foreground tabular-nums cursor-default">
-                        {(node.likes || 0) - (node.dislikes || 0)}
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" sideOffset={6} className="text-xs tabular-nums">
-                      +{node.likes || 0} / −{node.dislikes || 0}
-                    </TooltipContent>
-                  </Tooltip>
-                  <button
-                    type="button"
-                    onClick={() => handleCommentReaction(node.id, 'down')}
-                    disabled={!user || reactCommentMutation.isPending}
-                    aria-label={t('article.against')}
-                    className={cn(
-                      'px-1 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground disabled:opacity-50',
-                      node.userReaction === 'dislike' && 'text-primary',
-                      node.userReaction === 'like' && 'opacity-50'
-                    )}
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
+                    primaryReactionCode="heart"
+                  />
                 </div>
               </div>
               {activeReply?.parentId === node.id && (
@@ -2846,44 +2776,12 @@ export default function ArticlePage() {
           <div className="space-y-4 sm:space-y-6">
             {/* Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <Button
-                variant={article.userReaction === 'like' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleReaction('like')}
+              <ReactionBar
+                userReaction={article.userReaction ?? null}
+                reactionCounts={article.reaction_counts}
+                onReact={handleReaction}
                 disabled={reactMutation.isPending}
-                className={cn(
-                  "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
-                  article.userReaction === 'like' && "bg-primary hover:bg-primary/90"
-                )}
-                aria-pressed={article.userReaction === 'like'}
-              >
-                <Heart
-                  className={cn(
-                    "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
-                    article.userReaction === 'like' && "fill-current text-primary-foreground"
-                  )}
-                />
-                <span>{article.likes || 0}</span>
-              </Button>
-              <Button
-                variant={article.userReaction === 'dislike' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleReaction('dislike')}
-                disabled={reactMutation.isPending}
-                className={cn(
-                  "gap-1.5 sm:gap-2 transition-colors text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3",
-                  article.userReaction === 'dislike' && "bg-primary hover:bg-primary/90"
-                )}
-                aria-pressed={article.userReaction === 'dislike'}
-              >
-                <ThumbsDown
-                  className={cn(
-                    "h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all",
-                    article.userReaction === 'dislike' && "fill-current text-primary-foreground"
-                  )}
-                />
-                <span>{article.dislikes || 0}</span>
-              </Button>
+              />
               {article && (
                 <Button
                   variant={isInReadingListOrCollection ? 'default' : 'outline'}

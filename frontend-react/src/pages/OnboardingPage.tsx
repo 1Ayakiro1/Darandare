@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/components/ui/use-toast'
 import { supabase as supabaseClient } from '@/lib/supabase'
 import { uploadImage } from '@/lib/upload'
 import { updateProfile } from '@/api/profile'
 import { useThemeStore } from '@/stores/themeStore'
 import { logger } from '@/lib/logger'
+import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
+import { useTranslation } from '@/hooks/useTranslation'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const NICKNAME_MIN = 3
 const uuidToNumber = (uuid: string): number => {
@@ -24,13 +29,18 @@ const uuidToNumber = (uuid: string): number => {
   return Math.abs(hash)
 }
 
+type Step = 1 | 2
+
 export default function OnboardingPage() {
   const navigate = useNavigate()
   const { toast } = useToast()
+  const { t } = useTranslation()
   const setUser = useAuthStore((s) => s.setUser)
   const authUser = useAuthStore((s) => s.user)
   const { setTheme } = useThemeStore()
+  const queryClient = useQueryClient()
 
+  const [step, setStep] = useState<Step>(1)
   const [nickname, setNickname] = useState('')
   const [tag, setTag] = useState('')
   const [bio, setBio] = useState('')
@@ -42,6 +52,8 @@ export default function OnboardingPage() {
   const [coverUrlInput, setCoverUrlInput] = useState('')
   const [themeChoice, setThemeChoice] = useState<'light' | 'dark' | 'system'>('system')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  /** Step 2: selected hub IDs */
+  const [selectedHubIds, setSelectedHubIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     if (!authUser) {
@@ -145,26 +157,12 @@ export default function OnboardingPage() {
         authUser?.uuid || (authUser as any)?.id
       )
 
-      // Отмечаем профиль как подтвержденный (profiles.confirmed = true)
-      let confirmed = false
+      // Do not set confirmed yet — wait for step 2 (hubs) or "Later"
       const profileId =
         profile.user.uuid ||
         (typeof profile.user.id === 'string' ? profile.user.id : undefined) ||
         (authUser as any)?.uuid ||
         (authUser as any)?.id
-
-      if (profileId) {
-        const { error: confirmError } = await supabaseClient
-          .from('profiles')
-          .update({ confirmed: true })
-          .eq('id', profileId)
-
-        if (confirmError) {
-          logger.warn('Failed to mark profile as confirmed after onboarding', confirmError)
-        } else {
-          confirmed = true
-        }
-      }
 
       const userIdNumber = (() => {
         if (typeof profile.user.id === 'number') return profile.user.id
@@ -174,7 +172,7 @@ export default function OnboardingPage() {
         return 0
       })()
 
-      // обновляем юзера в сторах (минимально)
+      // обновляем юзера в сторах (confirmed still false until step 2)
       setUser({
         id: userIdNumber,
         uuid: profile.user.uuid || (typeof profile.user.id === 'string' ? profile.user.id : undefined),
@@ -191,7 +189,7 @@ export default function OnboardingPage() {
         updatedAt: new Date().toISOString(),
         status: 'active',
         isVerified: false,
-        confirmed,
+        confirmed: false,
         isProfilePublic: true,
         showEmail: false,
         showLastSeen: false,
@@ -203,24 +201,11 @@ export default function OnboardingPage() {
 
       setTheme(themeChoice)
 
-      // Помечаем локально, что онбординг пройден
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('onboarding_completed', 'true')
-      }
-      // Ставим флаг в user_metadata, чтобы не показывать онбординг повторно даже без localStorage
-      try {
-        await supabaseClient.auth.updateUser({
-          data: { onboarding_completed: true },
-        })
-      } catch (err) {
-        logger.warn('Failed to set onboarding flag in user metadata', err)
-      }
-
       toast({
         title: 'Profile saved',
-        description: 'Welcome aboard!',
+        description: 'Welcome! Choose topics you care about (optional).',
       })
-      navigate('/community/articles', { replace: true })
+      setStep(2)
     } catch (error: any) {
       logger.error('Onboarding submit failed', error)
       toast({
@@ -231,6 +216,118 @@ export default function OnboardingPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const markConfirmedAndNavigate = async () => {
+    const profileId =
+      authUser?.uuid || (authUser as any)?.id
+    if (profileId) {
+      await supabaseClient
+        .from('profiles')
+        .update({ confirmed: true })
+        .eq('id', profileId)
+    }
+    const u = useAuthStore.getState().user
+    if (u) setUser({ ...u, confirmed: true })
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('onboarding_completed', 'true')
+    }
+    try {
+      await supabaseClient.auth.updateUser({ data: { onboarding_completed: true } })
+    } catch (err) {
+      logger.warn('Failed to set onboarding flag in user metadata', err)
+    }
+    queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] })
+    queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] })
+    navigate('/community/articles', { replace: true })
+  }
+
+  const handleLater = () => {
+    markConfirmedAndNavigate()
+  }
+
+  const handleSaveHubs = async () => {
+    setIsSubmitting(true)
+    try {
+      await setHubSubscriptions(Array.from(selectedHubIds))
+      toast({ title: t('onboarding.subscriptionsSaved') })
+      await markConfirmedAndNavigate()
+    } catch (err: any) {
+      logger.error('Onboarding save hubs failed', err)
+      toast({
+        title: 'Failed to save subscriptions',
+        description: err?.message || 'Please try again',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
+    queryKey: ['hub-groups-with-hubs'],
+    queryFn: getHubGroupsWithHubs,
+    ...hubsQueryOptions,
+    enabled: step === 2,
+  })
+
+  const toggleHub = (hubId: string) => {
+    setSelectedHubIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(hubId)) next.delete(hubId)
+      else next.add(hubId)
+      return next
+    })
+  }
+
+  if (step === 2) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-2xl">
+          <Card className="p-6 sm:p-8 bg-muted/30 border-border">
+            <h1 className="text-xl sm:text-2xl font-semibold mb-2">{t('onboarding.chooseTopics')}</h1>
+            <p className="text-sm text-muted-foreground mb-6">{t('feedSettings.description')}</p>
+            {hubsLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {hubGroups.map((group) => (
+                  <div key={group.id} className="space-y-2">
+                    <h2 className="text-sm font-semibold text-foreground">{group.name}</h2>
+                    <div className="flex flex-col gap-2 pl-2">
+                      {group.hubs.map((hub) => (
+                        <div
+                          key={hub.id}
+                          className="flex items-center justify-between gap-3 min-h-[44px] rounded-md border border-border/60 px-3 py-2"
+                        >
+                          <span className="text-sm">{hub.name}</span>
+                          <Switch
+                            checked={selectedHubIds.has(hub.id)}
+                            onCheckedChange={() => toggleHub(hub.id)}
+                            aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button variant="outline" onClick={handleLater} disabled={isSubmitting}>
+                {t('onboarding.later')}
+              </Button>
+              <Button onClick={handleSaveHubs} disabled={isSubmitting}>
+                {isSubmitting ? t('common.saving') : t('common.save')}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -4,7 +4,7 @@
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,14 +23,18 @@ import { PostCard } from '@/components/community/PostCard';
 import { PostEditor } from '@/components/community/PostEditor';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
+import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs';
 import { SidebarPopularPosts } from '@/components/community/sidebar/SidebarPopularPosts';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
+import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs';
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
+import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions } from '@/api/hubs';
+import { useToast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import type { PostSortOption } from '@/types/post';
 
@@ -69,6 +73,31 @@ export default function PostsPage() {
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
+
+  const { data: subscribedHubIds = [] } = useQuery({
+    queryKey: ['subscribed-hub-ids'],
+    queryFn: getSubscribedHubIds,
+    ...hubsQueryOptions,
+    enabled: !!user?.id,
+  });
+
+  const toggleHubMutation = useMutation({
+    mutationFn: toggleHubSubscription,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] });
+      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] });
+    },
+  });
+
+  const { toast } = useToast();
+  const handleSubscribeToHub = (hub: { id: string; name: string; slug: string }) => {
+    toggleHubMutation.mutate(hub.id, {
+      onSuccess: () => {
+        toast({ title: t('feedSettings.subscribedSuccess', { name: hub.name }) });
+      },
+    });
+  };
 
   const posts = data?.posts ?? [];
   const total = data?.total ?? 0;
@@ -117,6 +146,7 @@ export default function PostsPage() {
     if (!insideAppShell) return;
     setSidebarBlocks(
       <>
+        <SidebarMyHubs />
         <SidebarPopularPosts limit={5} />
         <SidebarPopularTags tags={popularTags} selectedTag={tagFilter || ''} onTagClick={handleTagClick} />
       </>
@@ -145,6 +175,7 @@ export default function PostsPage() {
   // Sidebar blocks
   const sidebarBlocks = (
     <>
+      <SidebarMyHubs />
       <SidebarPopularPosts />
       <SidebarPopularTags
         tags={popularTags}
@@ -165,6 +196,8 @@ export default function PostsPage() {
 
   const mobileSidebar = (
     <MobileHorizontalSidebar>
+      {/* My Hubs card */}
+      <MobileSidebarMyHubs />
       {/* Popular Posts card */}
       <MobileSidebarCard>
         <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
@@ -362,7 +395,12 @@ export default function PostsPage() {
         ) : (
           <div className="space-y-3">
             {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard
+                key={post.id}
+                post={post}
+                subscribedHubIds={subscribedHubIds}
+                onSubscribeToHub={user ? handleSubscribeToHub : undefined}
+              />
             ))}
           </div>
         )}

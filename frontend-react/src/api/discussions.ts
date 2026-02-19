@@ -54,7 +54,11 @@ function transformDiscussion(raw: unknown): Discussion {
     published_at: String(r.published_at || r.created_at),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
-    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+    user_reaction: (r.user_reaction as string) || null,
+    reaction_counts:
+      typeof r.reaction_counts === 'object' && r.reaction_counts !== null
+        ? (r.reaction_counts as Record<string, number>)
+        : undefined,
     poll: null,
   };
 }
@@ -84,7 +88,11 @@ function transformReply(raw: unknown): DiscussionReply {
     dislikes_count: Number(r.dislikes_count) || 0,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
-    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+    user_reaction: (r.user_reaction as string) || null,
+    reaction_counts:
+      typeof r.reaction_counts === 'object' && r.reaction_counts !== null
+        ? (r.reaction_counts as Record<string, number>)
+        : undefined,
   };
 }
 
@@ -425,7 +433,6 @@ export async function getDiscussionReplies(discussionId: string): Promise<Discus
 
     const replies = (data || []).map(transformReply);
 
-    // Batch-fetch user reactions (avoid N+1)
     if (user && replies.length > 0) {
       const replyIds = replies.map((r) => r.id);
       const { data: reactions } = await supabase
@@ -437,7 +444,7 @@ export async function getDiscussionReplies(discussionId: string): Promise<Discus
       if (reactions) {
         const reactionMap = new Map(reactions.map((r) => [r.reply_id, r.reaction]));
         replies.forEach((r) => {
-          r.user_reaction = (reactionMap.get(r.id) as 'like' | 'dislike') || null;
+          r.user_reaction = (reactionMap.get(r.id) as string) || null;
         });
       }
     }
@@ -512,12 +519,18 @@ export async function deleteReply(replyId: string): Promise<void> {
 // --- Reactions ---
 
 /**
- * Toggle reaction on a discussion reply
+ * Toggle a reaction on a discussion reply by code (e.g. 'heart', 'like').
+ * Returns updated reaction_counts, user_reaction, likes_count, dislikes_count.
  */
 export async function reactToReply(
   replyId: string,
-  reaction: 'like' | 'dislike'
-): Promise<{ likes_count: number; dislikes_count: number; action: string }> {
+  reactionCode: string
+): Promise<{
+  reaction_counts: Record<string, number>;
+  user_reaction: string | null;
+  likes_count: number;
+  dislikes_count: number;
+}> {
   try {
     const {
       data: { user },
@@ -527,7 +540,7 @@ export async function reactToReply(
     const { data, error } = await supabase.rpc('toggle_discussion_reply_reaction', {
       p_reply_id: replyId,
       p_user_id: user.id,
-      p_reaction: reaction,
+      p_reaction: reactionCode,
     });
 
     if (error) {
@@ -535,7 +548,18 @@ export async function reactToReply(
       throw error;
     }
 
-    return data as { likes_count: number; dislikes_count: number; action: string };
+    const result = data as {
+      reaction_counts?: Record<string, number>;
+      user_reaction?: string | null;
+      likes_count?: number;
+      dislikes_count?: number;
+    };
+    return {
+      reaction_counts: result?.reaction_counts ?? {},
+      user_reaction: result?.user_reaction ?? null,
+      likes_count: result?.likes_count ?? 0,
+      dislikes_count: result?.dislikes_count ?? 0,
+    };
   } catch (err) {
     logger.error('[discussions] reactToReply failed:', err);
     throw err;

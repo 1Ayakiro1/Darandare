@@ -48,7 +48,8 @@ export interface Discussion {
   created_at: string;
   updated_at: string;
   category_id: string | null;
-  user_reaction?: 'like' | 'dislike' | null;
+  user_reaction?: string | null;
+  reaction_counts?: Record<string, number>;
   poll?: Poll | null;
 }
 
@@ -64,7 +65,8 @@ export interface DiscussionReply {
   dislikes_count: number;
   created_at: string;
   updated_at: string;
-  user_reaction?: 'like' | 'dislike' | null;
+  user_reaction?: string | null;
+  reaction_counts?: Record<string, number>;
   replies?: DiscussionReply[];
 }
 

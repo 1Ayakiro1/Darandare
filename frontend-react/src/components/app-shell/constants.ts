@@ -140,6 +140,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'appShell.secondPanel.posts.feed',
   '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
+  '/community/feed-settings': 'appShell.secondPanel.configureFeed',
   '/community/notifications': 'notifications.title',
   '/community/settings': 'settings.title',
   '/community/more': 'appShell.nav.more',
@@ -214,12 +215,14 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   articles: [
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
+    { path: '/community/feed-settings', labelKey: 'appShell.secondPanel.configureFeed', icon: SlidersHorizontal },
     { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: ChartBar },
     { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],
   posts: [
     { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: List },
+    { path: '/community/feed-settings', labelKey: 'appShell.secondPanel.configureFeed', icon: SlidersHorizontal },
   ],
   discussions: [
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
@@ -264,6 +267,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   const base = pathname.split('?')[0]
   if (base.startsWith('/admin')) return 'admin'
   if (base === '/community' || base === '/community/') return 'home'
+  if (base === '/community/feed-settings') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'

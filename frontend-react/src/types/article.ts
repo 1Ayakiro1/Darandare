@@ -35,7 +35,10 @@ export interface Article {
   likes?: number
   dislikes?: number
   commentsCount?: number
-  userReaction?: 'like' | 'dislike' | null
+  /** Current user's reaction code (e.g. 'like', 'fire'). Phase 1: global codes. */
+  userReaction?: string | null
+  /** Per-code counts from reaction_types (e.g. { like: 5, fire: 2 }) */
+  reaction_counts?: Record<string, number>
   isBookmarked?: boolean
   previewImage?: string
   previewImageId?: number | null
@@ -47,6 +50,8 @@ export interface Article {
   language?: string
   readTimeMinutes?: number
   reactionsCount?: number
+  /** Hubs (topics) this article belongs to */
+  hubs?: { id: string; name: string; slug: string }[]
 }
 
 export interface ArticlesResponse {

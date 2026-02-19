@@ -38,7 +38,8 @@ export interface Comment {
   parentId?: string | null;
   likes?: number;
   dislikes?: number;
-  userReaction?: 'like' | 'dislike' | null;
+  userReaction?: string | null;
+  reactionCounts?: Record<string, number>;
 }
 
 interface CommentMeta {
@@ -70,7 +71,11 @@ function transformComment(raw: any, _userId?: string): Comment {
     parentId: raw.parent_id ? String(raw.parent_id) : null,
     likes: raw.likes_count || 0,
     dislikes: raw.dislikes_count || 0,
-    userReaction: raw.user_reaction || null,
+    userReaction: (raw.user_reaction as string) || null,
+    reactionCounts:
+      typeof raw.reaction_counts === 'object' && raw.reaction_counts !== null
+        ? (raw.reaction_counts as Record<string, number>)
+        : undefined,
   };
 }
 
@@ -291,22 +296,22 @@ export async function deleteComment(id: string): Promise<boolean> {
 }
 
 /**
- * Реакция на комментарий (like/dislike)
+ * Toggle a reaction on a comment by code (e.g. 'heart', 'like', 'fire').
+ * Returns updated Comment with reactionCounts and userReaction.
  */
 export async function reactToComment(
   commentId: string,
-  reaction: 'like' | 'dislike'
+  reactionCode: string
 ): Promise<Comment> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (!user) {
       throw new Error('Not authenticated');
     }
 
     const validatedCommentId = validateUuid(commentId);
 
-    // Получаем текущие агрегаты, обновляем локально без дополнительных count-запросов
     const { data: commentRow, error: fetchCommentError } = await supabase
       .from('comments')
       .select(
@@ -315,90 +320,89 @@ export async function reactToComment(
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar
+          avatar,
+          tag
         )
         `
       )
       .eq('id', validatedCommentId)
-      .maybeSingle()
+      .maybeSingle();
 
     if (fetchCommentError || !commentRow) {
-      logger.warn('Comment not found after reaction, returning fallback', fetchCommentError);
-      return transformComment({
-        id: validatedCommentId,
-        text: '',
-        created_at: new Date().toISOString(),
-        author: { id: user.id, username: user.email || '' },
-        parent_id: null,
-        likes_count: 0,
-        dislikes_count: 0,
-        user_reaction: reaction,
-      }, user.id);
+      logger.warn('Comment not found for reaction', fetchCommentError);
+      return transformComment(
+        {
+          id: validatedCommentId,
+          text: '',
+          created_at: new Date().toISOString(),
+          author: { id: user.id, username: user.email || '' },
+          parent_id: null,
+          likes_count: 0,
+          dislikes_count: 0,
+          user_reaction: reactionCode,
+          reaction_counts: {},
+        },
+        user.id
+      );
     }
 
-    // Пробуем вызвать серверную функцию для установки реакции и пересчёта
-    const { data: rpcData, error: rpcError } = await supabase.rpc('set_comment_reaction', {
-      p_comment_id: validatedCommentId,
-      p_user_id: user.id,
-      p_reaction: reaction,
-    })
-
-    console.log('[reactToComment] RPC call result:', {
-      rpcData,
-      rpcError,
-      rpcDataType: typeof rpcData,
-      isArray: Array.isArray(rpcData),
-      arrayLength: Array.isArray(rpcData) ? rpcData.length : 'N/A'
-    })
+    const { data: rpcData, error: rpcError } = await supabase.rpc(
+      'toggle_comment_reaction',
+      {
+        p_comment_id: validatedCommentId,
+        p_user_id: user.id,
+        p_reaction: reactionCode,
+      }
+    );
 
     if (!rpcError && rpcData) {
-      // RPC возвращает JSON объект, а не массив
-      const rpc = rpcData
-      const userReaction = rpc.user_reaction as 'like' | 'dislike' | null
-
-      console.log('[reactToComment] Processing RPC response:', {
-        likes_count: rpc.likes_count,
-        dislikes_count: rpc.dislikes_count,
-        user_reaction: userReaction
-      })
-
+      const rpc = rpcData as {
+        reaction_counts?: Record<string, number>;
+        user_reaction?: string | null;
+        likes_count?: number;
+        dislikes_count?: number;
+      };
       return transformComment(
         {
           ...commentRow,
+          reaction_counts: rpc.reaction_counts ?? commentRow.reaction_counts ?? {},
           likes_count: rpc.likes_count ?? commentRow.likes_count ?? 0,
           dislikes_count: rpc.dislikes_count ?? commentRow.dislikes_count ?? 0,
-          user_reaction: userReaction,
+          user_reaction: rpc.user_reaction ?? null,
         },
         user.id
-      )
+      );
     }
 
     if (rpcError) {
-      logger.warn('RPC set_comment_reaction failed, falling back to local toggle', rpcError)
+      logger.warn('toggle_comment_reaction failed', rpcError);
     }
 
-    // Фолбэк: локально пересчитываем (если RPC недоступен)
-    const prev = commentRow.user_reaction as 'like' | 'dislike' | null
-    let newLikes = commentRow.likes_count || 0
-    let newDislikes = commentRow.dislikes_count || 0
-
-    if (prev === 'like') newLikes -= 1
-    else if (prev === 'dislike') newDislikes -= 1
-
-    if (prev !== reaction) {
-      if (reaction === 'like') newLikes += 1
-      else newDislikes += 1
-    }
+    const prev = (commentRow.user_reaction as string) || null;
+    const counts: Record<string, number> =
+      typeof commentRow.reaction_counts === 'object' && commentRow.reaction_counts
+        ? { ...(commentRow.reaction_counts as Record<string, number>) }
+        : {};
+    if (prev) counts[prev] = Math.max(0, (counts[prev] ?? 1) - 1);
+    if (prev !== reactionCode) counts[reactionCode] = (counts[reactionCode] ?? 0) + 1;
+    const newLikes =
+      (counts['like'] ?? 0) +
+      (counts['fire'] ?? 0) +
+      (counts['heart'] ?? 0) +
+      (counts['think'] ?? 0) +
+      (counts['celebrate'] ?? 0);
+    const newDislikes = counts['dislike'] ?? 0;
 
     return transformComment(
       {
         ...commentRow,
+        reaction_counts: counts,
         likes_count: newLikes,
         dislikes_count: newDislikes,
-        user_reaction: prev === reaction ? null : reaction,
+        user_reaction: prev === reactionCode ? null : reactionCode,
       },
       user.id
-    )
+    );
   } catch (error: any) {
     logger.error('Error in reactToComment', error);
     throw error;

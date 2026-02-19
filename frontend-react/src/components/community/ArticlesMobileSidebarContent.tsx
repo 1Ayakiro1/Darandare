@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MobileHorizontalSidebar, MobileSidebarCard } from './MobileHorizontalSidebar';
+import { MobileSidebarMyHubs } from './MobileSidebarMyHubs';
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
@@ -62,6 +63,8 @@ export function ArticlesMobileSidebarContent({
 
   return (
     <MobileHorizontalSidebar>
+      {/* My Hubs Card */}
+      <MobileSidebarMyHubs />
       {/* Trending Card */}
       <MobileSidebarCard>
         <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">

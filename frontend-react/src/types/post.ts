@@ -25,7 +25,11 @@ export interface Post {
   published_at: string;
   created_at: string;
   updated_at: string;
-  user_reaction?: 'like' | 'dislike' | null;
+  user_reaction?: string | null;
+  /** Per-code reaction counts (e.g. { like: 5, fire: 2 }) */
+  reaction_counts?: Record<string, number>;
+  /** Hubs (topics) this post belongs to */
+  hubs?: { id: string; name: string; slug: string }[];
 }
 
 export interface PostComment {
@@ -39,7 +43,7 @@ export interface PostComment {
   dislikes_count: number;
   created_at: string;
   updated_at: string;
-  user_reaction?: 'like' | 'dislike' | null;
+  user_reaction?: string | null;
   replies?: PostComment[];
 }
 
@@ -70,4 +74,6 @@ export interface PostsQueryParams {
   sort?: PostSortOption;
   page?: number;
   limit?: number;
+  /** Filter by these hub IDs (subscribed hubs for "my feed") */
+  hubIds?: string[];
 }

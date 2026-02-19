@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
   SlidersHorizontal,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
+import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions } from '@/api/hubs'
 import type { Article } from '@/types/article'
 import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
@@ -47,6 +48,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useToast } from '@/components/ui/use-toast'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -55,6 +57,7 @@ import { FiltersDrawer } from '@/components/FiltersDrawer'
 import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
+import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -219,6 +222,34 @@ export default function HomePage() {
       return failureCount < 3
     },
   })
+
+  const { data: subscribedHubIds = [] } = useQuery({
+    queryKey: ['subscribed-hub-ids'],
+    queryFn: getSubscribedHubIds,
+    ...hubsQueryOptions,
+    enabled: !!user?.id,
+  })
+
+  const toggleHubMutation = useMutation({
+    mutationFn: toggleHubSubscription,
+    onSuccess: (_, hubId) => {
+      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] })
+      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] })
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+    },
+  })
+
+  const { toast } = useToast()
+  const handleSubscribeToHub = useCallback(
+    (hub: { id: string; name: string; slug: string }) => {
+      toggleHubMutation.mutate(hub.id, {
+        onSuccess: () => {
+          toast({ title: t('feedSettings.subscribedSuccess', { name: hub.name }) })
+        },
+      })
+    },
+    [toggleHubMutation, toast, t]
+  )
 
   const handlePullToRefresh = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ['articles'] })
@@ -396,6 +427,7 @@ export default function HomePage() {
     if (!insideAppShell) return
     setSidebarBlocks(
       <>
+        <SidebarMyHubs />
         <SidebarTrending />
         <SidebarTopAuthors />
         <SidebarPopularTags
@@ -1061,6 +1093,8 @@ export default function HomePage() {
                         article={article}
                         onTagClick={handleTagClick}
                         onArticleClick={handleArticleClick}
+                        subscribedHubIds={subscribedHubIds}
+                        onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                       />
                     ))}
                   </div>
@@ -1148,6 +1182,7 @@ export default function HomePage() {
             activeSection="articles"
             sidebarBlocks={
               <>
+                <SidebarMyHubs />
                 <SidebarTrending />
                 <SidebarTopAuthors />
                 <SidebarPopularTags

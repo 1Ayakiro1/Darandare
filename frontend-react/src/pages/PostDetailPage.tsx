@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ThumbsUp,
-  ThumbsDown,
   MessageCircle,
   Share2,
   ArrowLeft,
@@ -12,6 +10,7 @@ import {
   Loader2,
   Flag,
 } from 'lucide-react';
+import { ReactionBar } from '@/components/ReactionBar';
 import { SiteHeader } from '@/components/SiteHeader';
 import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +18,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
@@ -76,18 +74,19 @@ export default function PostDetailPage() {
   const post = postQuery.data;
   const comments = commentsQuery.data || [];
 
-  const handleReaction = async (reaction: 'like' | 'dislike') => {
+  const handleReaction = async (code: string) => {
     if (!user || !post || isReacting) return;
     setIsReacting(true);
     try {
-      const result = await reactToPost(post.id, reaction);
+      const result = await reactToPost(post.id, code);
       queryClient.setQueryData(['post', id], (old: Post | undefined) => {
         if (!old) return old;
         return {
           ...old,
           likes_count: result.likes_count,
           dislikes_count: result.dislikes_count,
-          user_reaction: result.action === 'removed' ? null : reaction,
+          reaction_counts: result.reaction_counts,
+          user_reaction: result.user_reaction ?? null,
         };
       });
     } catch {
@@ -238,33 +237,13 @@ export default function PostDetailPage() {
             )}
 
             {/* Actions */}
-            <div className="flex items-center gap-1 border-t pt-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  'gap-1.5',
-                  post.user_reaction === 'like' && 'text-primary'
-                )}
-                onClick={() => handleReaction('like')}
+            <div className="flex items-center gap-1 border-t pt-3 flex-wrap">
+              <ReactionBar
+                userReaction={post.user_reaction ?? null}
+                reactionCounts={post.reaction_counts}
+                onReact={handleReaction}
                 disabled={!user || isReacting}
-              >
-                <ThumbsUp className="h-4 w-4" />
-                {post.likes_count}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  'gap-1.5',
-                  post.user_reaction === 'dislike' && 'text-destructive'
-                )}
-                onClick={() => handleReaction('dislike')}
-                disabled={!user || isReacting}
-              >
-                <ThumbsDown className="h-4 w-4" />
-                {post.dislikes_count}
-              </Button>
+              />
               <Button variant="ghost" size="sm" className="gap-1.5">
                 <MessageCircle className="h-4 w-4" />
                 {comments.length}

@@ -6,8 +6,6 @@ import {
   MessageSquare,
   HelpCircle,
   BarChart3,
-  ThumbsUp,
-  ThumbsDown,
   Share2,
   CheckCircle2,
   Send,
@@ -16,6 +14,7 @@ import {
   Eye,
   Flag,
 } from 'lucide-react';
+import { ReactionBar } from '@/components/ReactionBar';
 import { SiteHeader } from '@/components/SiteHeader';
 import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -127,10 +126,10 @@ export default function DiscussionDetailPage() {
     }
   };
 
-  const handleReactToReply = async (replyId: string, reaction: 'like' | 'dislike') => {
+  const handleReactToReply = async (replyId: string, code: string) => {
     if (!user) return;
     try {
-      const result = await reactToReply(replyId, reaction);
+      const result = await reactToReply(replyId, code);
       queryClient.setQueryData(
         ['discussion-replies', id],
         (old: DiscussionReply[] | undefined) => {
@@ -141,7 +140,8 @@ export default function DiscussionDetailPage() {
                   ...r,
                   likes_count: result.likes_count,
                   dislikes_count: result.dislikes_count,
-                  user_reaction: result.action === 'removed' ? null : reaction,
+                  reaction_counts: result.reaction_counts,
+                  user_reaction: result.user_reaction ?? null,
                 }
               : r
           );
@@ -417,33 +417,14 @@ export default function DiscussionDetailPage() {
                           </span>
                         </div>
                         <div className="mb-2 whitespace-pre-wrap text-sm">{reply.content}</div>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className={cn(
-                              'h-7 gap-1 px-1.5 text-xs',
-                              reply.user_reaction === 'like' && 'text-primary'
-                            )}
-                            onClick={() => handleReactToReply(reply.id, 'like')}
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <ReactionBar
+                            userReaction={reply.user_reaction ?? null}
+                            reactionCounts={reply.reaction_counts}
+                            onReact={(code) => handleReactToReply(reply.id, code)}
                             disabled={!user}
-                          >
-                            <ThumbsUp className="h-3 w-3" />
-                            {reply.likes_count > 0 && reply.likes_count}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className={cn(
-                              'h-7 gap-1 px-1.5 text-xs',
-                              reply.user_reaction === 'dislike' && 'text-destructive'
-                            )}
-                            onClick={() => handleReactToReply(reply.id, 'dislike')}
-                            disabled={!user}
-                          >
-                            <ThumbsDown className="h-3 w-3" />
-                            {reply.dislikes_count > 0 && reply.dislikes_count}
-                          </Button>
+                            primaryReactionCode="heart"
+                          />
                           {/* Accept button (only for Q&A, only for author) */}
                           {isAuthor &&
                             discussion.type === 'question' &&

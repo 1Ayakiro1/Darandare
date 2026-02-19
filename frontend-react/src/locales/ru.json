@@ -26,6 +26,7 @@
     "on": "Вкл",
     "off": "Выкл",
     "save": "Сохранить",
+    "saving": "Сохранение…",
     "cancel": "Отмена",
     "apply": "Применить",
     "reset": "Сбросить",
@@ -85,7 +86,8 @@
     "filters": "Фильтры",
     "sortBy": "Сортировка",
     "clearAll": "Очистить все",
-    "selected": "Выбрано: {count}"
+    "selected": "Выбрано: {count}",
+    "addReaction": "Добавить реакцию"
   },
   "time": {
     "justNow": "только что",
@@ -5316,6 +5318,25 @@
     "totalPosts": "Всего постов",
     "totalDiscussions": "Всего обсуждений"
   },
+  "feedSettings": {
+    "description": "Подпишитесь на интересные темы — в ленте будут статьи и посты из выбранных хабов.",
+    "noHubs": "В этой группе пока нет хабов",
+    "subscribeTo": "Подписаться на {name}",
+    "subscribe": "Подписаться",
+    "unsubscribe": "Отписаться",
+    "subscribedSuccess": "Вы подписаны на {name}",
+    "noContentInHub": "В этом хабе пока нет статей и постов.",
+    "articlesSection": "Статьи",
+    "postsSection": "Посты",
+    "myHubsTitle": "Мои хабы",
+    "manage": "Управлять",
+    "myHubsEmpty": "Подписок пока нет"
+  },
+  "onboarding": {
+    "chooseTopics": "Выберите интересные темы",
+    "later": "Позже",
+    "subscriptionsSaved": "Подписки сохранены"
+  },
   "appShell": {
     "nav": {
       "home": "Главная",
@@ -5341,6 +5362,7 @@
         "stats": "Таблица лидеров",
         "collections": "Коллекции"
       },
+      "configureFeed": "Мои хабы",
       "posts": {
         "feed": "Лента"
       },

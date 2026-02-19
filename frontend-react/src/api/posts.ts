@@ -47,7 +47,18 @@ function transformPost(raw: unknown): Post {
     published_at: String(r.published_at || r.created_at),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
-    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+    user_reaction: (r.user_reaction as string) || null,
+    reaction_counts:
+      typeof r.reaction_counts === 'object' && r.reaction_counts !== null
+        ? (r.reaction_counts as Record<string, number>)
+        : undefined,
+    hubs: Array.isArray(r.hubs)
+      ? (r.hubs as { id?: string; name?: string; slug?: string }[]).map((h) => ({
+          id: String(h?.id ?? ''),
+          name: String(h?.name ?? ''),
+          slug: String(h?.slug ?? ''),
+        }))
+      : undefined,
   };
 }
 
@@ -75,7 +86,7 @@ function transformPostComment(raw: unknown): PostComment {
     dislikes_count: Number(r.dislikes_count) || 0,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
-    user_reaction: (r.user_reaction as 'like' | 'dislike') || null,
+    user_reaction: (r.user_reaction as string) || null,
   };
 }
 
@@ -101,6 +112,7 @@ export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResp
       p_skip: skip,
       p_take: limit,
       p_user_id: user?.id || null,
+      p_hub_ids: params.hubIds?.length ? params.hubIds : null,
     });
 
     if (error) {
@@ -266,12 +278,18 @@ export async function deletePost(postId: string): Promise<void> {
 // --- Post Reactions ---
 
 /**
- * Toggle a like/dislike reaction on a post
+ * Toggle a reaction on a post by code (e.g. 'like', 'fire', 'heart').
+ * Returns updated reaction_counts, user_reaction, likes_count, dislikes_count.
  */
 export async function reactToPost(
   postId: string,
-  reaction: 'like' | 'dislike'
-): Promise<{ likes_count: number; dislikes_count: number; action: string }> {
+  reactionCode: string
+): Promise<{
+  reaction_counts: Record<string, number>;
+  user_reaction: string | null;
+  likes_count: number;
+  dislikes_count: number;
+}> {
   try {
     const {
       data: { user },
@@ -281,7 +299,7 @@ export async function reactToPost(
     const { data, error } = await supabase.rpc('toggle_post_reaction', {
       p_post_id: postId,
       p_user_id: user.id,
-      p_reaction: reaction,
+      p_reaction: reactionCode,
     });
 
     if (error) {
@@ -289,7 +307,18 @@ export async function reactToPost(
       throw error;
     }
 
-    return data as { likes_count: number; dislikes_count: number; action: string };
+    const result = data as {
+      reaction_counts?: Record<string, number>;
+      user_reaction?: string | null;
+      likes_count?: number;
+      dislikes_count?: number;
+    };
+    return {
+      reaction_counts: result?.reaction_counts ?? {},
+      user_reaction: result?.user_reaction ?? null,
+      likes_count: result?.likes_count ?? 0,
+      dislikes_count: result?.dislikes_count ?? 0,
+    };
   } catch (err) {
     logger.error('[posts] reactToPost failed:', err);
     throw err;

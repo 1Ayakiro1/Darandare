@@ -228,6 +228,8 @@ export type Database = {
           author: any;
           user_reaction: string | null;
           total_count: number;
+          hubs?: unknown;
+          reaction_counts?: Record<string, number>;
         }[];
       };
       get_article_with_details: {

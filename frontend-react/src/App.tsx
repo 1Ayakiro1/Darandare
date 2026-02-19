@@ -36,6 +36,8 @@ const CreateDiscussionPage = lazy(() => import('@/pages/CreateDiscussionPage'))
 const CreateArticlePage = lazy(() => import('@/pages/CreateArticlePage'))
 const EditArticlePage = lazy(() => import('@/pages/EditArticlePage'))
 const ExplorePage = lazy(() => import('@/pages/ExplorePage'))
+const FeedSettingsPage = lazy(() => import('@/pages/FeedSettingsPage'))
+const HubPage = lazy(() => import('@/pages/HubPage'))
 
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
@@ -221,6 +223,8 @@ function App() {
                   <Route path="articles/create" element={<ProtectedRoute><CreateArticlePage /></ProtectedRoute>} />
                   <Route path="articles/:id/edit" element={<ProtectedRoute><EditArticlePage /></ProtectedRoute>} />
                   <Route path="articles/:id" element={<ArticlePage />} />
+                  <Route path="feed-settings" element={<ProtectedRoute><FeedSettingsPage /></ProtectedRoute>} />
+                  <Route path="hubs/:hubSlug" element={<HubPage />} />
                   <Route path="posts" element={<PostsPage />} />
                   <Route path="posts/:id" element={<PostDetailPage />} />
                   <Route path="discussions" element={<DiscussionsPage />} />

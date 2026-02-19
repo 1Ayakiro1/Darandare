@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
-  ThumbsUp,
-  ThumbsDown,
   MessageCircle,
   Share2,
   MoreHorizontal,
   Pin,
+  Bell,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { ReactionBar } from '@/components/ReactionBar';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { reactToPost } from '@/api/posts';
@@ -22,6 +21,10 @@ import type { Post } from '@/types/post';
 interface PostCardProps {
   post: Post;
   onUpdate?: (post: Post) => void;
+  /** Subscribed hub IDs (to show Subscribe only for unsubscribed hubs) */
+  subscribedHubIds?: string[];
+  /** Called when user clicks Subscribe to hub */
+  onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void;
 }
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
@@ -35,7 +38,7 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
   return new Date(dateStr).toLocaleDateString();
 }
 
-export function PostCard({ post, onUpdate }: PostCardProps) {
+export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -51,20 +54,17 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
 
   const needsTruncation = localPost.content.length > 280;
 
-  const handleReaction = async (reaction: 'like' | 'dislike') => {
+  const handleReaction = async (code: string) => {
     if (!user || isReacting) return;
     setIsReacting(true);
     try {
-      const result = await reactToPost(localPost.id, reaction);
-      const newReaction =
-        result.action === 'removed'
-          ? null
-          : (reaction as 'like' | 'dislike');
-      const updated = {
+      const result = await reactToPost(localPost.id, code);
+      const updated: Post = {
         ...localPost,
         likes_count: result.likes_count,
         dislikes_count: result.dislikes_count,
-        user_reaction: newReaction,
+        reaction_counts: result.reaction_counts,
+        user_reaction: result.user_reaction ?? null,
       };
       setLocalPost(updated);
       onUpdate?.(updated);
@@ -178,34 +178,52 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
           </div>
         )}
 
+        {/* Hubs + Subscribe */}
+        {localPost.hubs && localPost.hubs.length > 0 && (
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {localPost.hubs.map((hub) => {
+              const isSubscribed = subscribedHubIds.includes(hub.id);
+              return (
+                <span key={hub.id} className="inline-flex items-center gap-1">
+                  <Link
+                    to={`/community/hubs/${hub.slug}`}
+                    className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
+                  >
+                    {hub.name}
+                  </Link>
+                  {onSubscribeToHub && !isSubscribed && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 min-h-[44px] min-w-[44px] px-2 text-xs gap-1"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onSubscribeToHub(hub);
+                      }}
+                      aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                    >
+                      <Bell className="h-3 w-3" />
+                      {t('feedSettings.subscribe')}
+                    </Button>
+                  )}
+                </span>
+              );
+            })}
+          </div>
+        )}
+
         {/* Actions bar */}
-        <div className="-mb-1 mt-3 flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn(
-              'h-8 gap-1.5 px-2 text-xs',
-              localPost.user_reaction === 'like' && 'text-primary'
-            )}
-            onClick={() => handleReaction('like')}
+        <div className="-mb-1 mt-3 flex items-center gap-1 flex-wrap" onClick={(e) => e.stopPropagation()}>
+          <ReactionBar
+            userReaction={localPost.user_reaction ?? null}
+            reactionCounts={localPost.reaction_counts}
+            onReact={handleReaction}
             disabled={!user || isReacting}
-          >
-            <ThumbsUp className="h-3.5 w-3.5" />
-            {localPost.likes_count > 0 && localPost.likes_count}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn(
-              'h-8 gap-1.5 px-2 text-xs',
-              localPost.user_reaction === 'dislike' && 'text-destructive'
-            )}
-            onClick={() => handleReaction('dislike')}
-            disabled={!user || isReacting}
-          >
-            <ThumbsDown className="h-3.5 w-3.5" />
-            {localPost.dislikes_count > 0 && localPost.dislikes_count}
-          </Button>
+          />
           <Button
             variant="ghost"
             size="sm"

@@ -33,6 +33,8 @@ export interface ArticleQueryParams {
   minReadMinutes?: number;
   minReactions?: number;
   minViews?: number;
+  /** Filter by these hub IDs (subscribed hubs for "my feed") */
+  hubIds?: string[];
 }
 
 const applyClientFilters = (articles: Article[], filters: Partial<ArticleQueryParams>): Article[] => {
@@ -406,9 +408,20 @@ export function transformArticle(article: any, _userId?: string): Article {
     readTimeMinutes,
     reactionsCount,
     commentsCount: 0, // Будет загружено отдельно если нужно
-    userReaction: article.user_reaction || null,
+    userReaction: article.user_reaction ?? null,
+    reaction_counts:
+      typeof article.reaction_counts === 'object' && article.reaction_counts !== null
+        ? (article.reaction_counts as Record<string, number>)
+        : undefined,
     isBookmarked: false, // Будет загружено отдельно если нужно
     status: article.published_at ? 'published' : 'draft',
+    hubs: Array.isArray(article.hubs)
+      ? article.hubs.map((h: { id?: string; name?: string; slug?: string }) => ({
+          id: String(h?.id ?? ''),
+          name: String(h?.name ?? ''),
+          slug: String(h?.slug ?? ''),
+        }))
+      : undefined,
   };
 }
 
@@ -429,8 +442,9 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const publishedFrom = params?.publishedFrom || undefined;
   const publishedTo = params?.publishedTo || undefined;
   const minReadMinutes = typeof params?.minReadMinutes === 'number' ? params?.minReadMinutes : undefined;
-  const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
+    const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
   const minViews = typeof params?.minViews === 'number' ? params?.minViews : undefined;
+  const hubIds = params?.hubIds?.length ? params.hubIds : undefined;
 
   try {
 
@@ -452,6 +466,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       p_skip: (page - 1) * pageSize,
       p_take: pageSize,
       p_user_id: userId || null,
+      p_hub_ids: hubIds || null,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);
@@ -967,20 +982,23 @@ function normalizeArticleId(id: string): NormalizedArticleId {
   throw new Error(`Invalid article ID format (expected UUID or numeric): ${id}`);
 }
 
+/**
+ * Set or remove reaction on an article (Phase 1: any global reaction code).
+ * Trigger sync_article_reaction_counts updates reaction_counts and likes_count/dislikes_count.
+ */
 export async function reactToArticle(
   articleId: string,
-  reaction: 'like' | 'dislike'
+  reactionCode: string
 ): Promise<Article> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (!user) {
       throw new Error('Not authenticated');
     }
 
     const validatedArticleId = normalizeArticleId(articleId);
 
-    // Проверяем текущую реакцию
     const { data: existing, error: existingError } = await supabase
       .from('article_reactions')
       .select('reaction')
@@ -993,10 +1011,8 @@ export async function reactToArticle(
       throw existingError;
     }
 
-    let finalUserReaction: 'like' | 'dislike' | null = null;
-
-    if (existing && existing.reaction === reaction) {
-      // Удаляем реакцию (toggle off)
+    let newUserReaction: string | null = null;
+    if (existing && existing.reaction === reactionCode) {
       const { error: deleteError } = await supabase
         .from('article_reactions')
         .delete()
@@ -1007,16 +1023,15 @@ export async function reactToArticle(
         logger.error('Error deleting article reaction', deleteError);
         throw deleteError;
       }
-      finalUserReaction = null;
+      newUserReaction = null;
     } else {
-      // Добавляем или изменяем реакцию
       const { error: upsertError } = await supabase
         .from('article_reactions')
         .upsert(
           {
             article_id: validatedArticleId,
             user_id: user.id,
-            reaction,
+            reaction: reactionCode,
           },
           { onConflict: 'article_id,user_id' }
         );
@@ -1025,60 +1040,11 @@ export async function reactToArticle(
         logger.error('Error upserting article reaction', upsertError);
         throw upsertError;
       }
-      finalUserReaction = reaction;
+      newUserReaction = reactionCode;
     }
 
-    // Пересчёт лайков/дизлайков и обновление агрегатов в articles
-    const [
-      { count: likesCountRaw, error: likesError },
-      { count: dislikesCountRaw, error: dislikesError },
-    ] = await Promise.all([
-      supabase
-        .from('article_reactions')
-        .select('*', { count: 'exact', head: true })
-        .eq('article_id', validatedArticleId)
-        .eq('reaction', 'like'),
-      supabase
-        .from('article_reactions')
-        .select('*', { count: 'exact', head: true })
-        .eq('article_id', validatedArticleId)
-        .eq('reaction', 'dislike'),
-    ]);
-
-    if (likesError) {
-      logger.error('Error fetching likes count', likesError);
-      throw likesError;
-    }
-    if (dislikesError) {
-      logger.error('Error fetching dislikes count', dislikesError);
-      throw dislikesError;
-    }
-
-    const likesCount = likesCountRaw ?? 0;
-    const dislikesCount = dislikesCountRaw ?? 0;
-
-    const { error: updateAggError } = await supabase
-      .from('articles')
-      .update({
-        likes_count: likesCount,
-        dislikes_count: dislikesCount,
-      })
-      .eq('id', validatedArticleId);
-
-    if (updateAggError) {
-      logger.error('Error updating article aggregates', updateAggError);
-      throw updateAggError;
-    }
-
-    // Возвращаем свежую статью с обновленными значениями
     const article = await getArticle(articleId);
-
-    return {
-      ...article,
-      likes: likesCount,
-      dislikes: dislikesCount,
-      userReaction: finalUserReaction,
-    };
+    return { ...article, userReaction: newUserReaction };
   } catch (error: any) {
     logger.error('Error in reactToArticle', error);
     throw error;

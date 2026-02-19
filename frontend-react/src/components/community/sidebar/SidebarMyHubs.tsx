@@ -1,0 +1,93 @@
+/**
+ * Sidebar block: My Hubs — up to 5–7 subscribed hubs with link to hub page and "Manage" to feed-settings.
+ */
+import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from '@/hooks/useTranslation';
+import { useAuthStore } from '@/stores/authStore';
+import { getSubscribedHubs, hubsQueryOptions } from '@/api/hubs';
+import { SidebarCard, SidebarCardHeader } from './SidebarCard';
+
+const MAX_HUBS = 7;
+
+export function SidebarMyHubs() {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const user = useAuthStore((s) => s.user);
+
+  const { data: hubs = [], isLoading } = useQuery({
+    queryKey: ['subscribed-hubs'],
+    queryFn: getSubscribedHubs,
+    ...hubsQueryOptions,
+    enabled: !!user?.id,
+  });
+
+  const displayHubs = hubs.slice(0, MAX_HUBS);
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <SidebarCard>
+      <SidebarCardHeader
+        title={t('feedSettings.myHubsTitle')}
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="min-h-[44px] min-w-[44px] text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+            onClick={() => navigate('/community/feed-settings')}
+            aria-label={t('feedSettings.manage')}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        }
+      />
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-full rounded-[var(--radius-md)]" />
+          ))}
+        </div>
+      ) : displayHubs.length === 0 ? (
+        <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 bg-surface-subtle py-6 text-center">
+          <p className="text-xs text-muted-foreground mb-2">{t('feedSettings.myHubsEmpty')}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-[44px]"
+            onClick={() => navigate('/community/feed-settings')}
+          >
+            {t('feedSettings.manage')}
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-1">
+          {displayHubs.map((hub) => (
+            <Link
+              key={hub.id}
+              to={`/community/hubs/${hub.slug}`}
+              className="block min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <span className="text-[13px] font-medium text-foreground hover:text-primary transition-colors">
+                {hub.name}
+              </span>
+            </Link>
+          ))}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start mt-1 min-h-[44px] text-xs text-muted-foreground"
+            onClick={() => navigate('/community/feed-settings')}
+          >
+            {t('feedSettings.manage')}
+          </Button>
+        </div>
+      )}
+    </SidebarCard>
+  );
+}
