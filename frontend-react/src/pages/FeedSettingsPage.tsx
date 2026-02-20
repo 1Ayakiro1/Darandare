@@ -1,10 +1,12 @@
 /**
  * Feed Settings (My Hubs) — choose which hubs to follow for personalized feed
  */
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { getHubGroupsWithHubs, toggleHubSubscription, hubsQueryOptions } from '@/api/hubs';
+import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs';
+import { useHubSubscription } from '@/hooks/useHubSubscription';
+import { queryKeys } from '@/lib/queryConstants';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -14,28 +16,17 @@ import { cn } from '@/lib/utils';
 
 export default function FeedSettingsPage() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { insideAppShell } = useAppShell();
+  const { toggleMutation } = useHubSubscription();
   useDocumentTitle(t('appShell.secondPanel.configureFeed'));
 
   const { data: groups = [], isLoading } = useQuery({
-    queryKey: ['hub-groups-with-hubs'],
+    queryKey: queryKeys.hubGroupsWithHubs(),
     queryFn: getHubGroupsWithHubs,
     ...hubsQueryOptions,
   });
 
-  const toggleMutation = useMutation({
-    mutationFn: toggleHubSubscription,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] });
-      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] });
-      queryClient.invalidateQueries({ queryKey: ['subscribed-hubs'] });
-      queryClient.invalidateQueries({ queryKey: ['articles'] });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-    },
-  });
-
-  const handleToggle = (hubId: string, current: boolean) => {
+  const handleToggle = (hubId: string) => {
     toggleMutation.mutate(hubId);
   };
 
@@ -98,7 +89,7 @@ export default function FeedSettingsPage() {
                         </div>
                         <Switch
                           checked={hub.subscribed}
-                          onCheckedChange={() => handleToggle(hub.id, hub.subscribed)}
+                          onCheckedChange={() => handleToggle(hub.id)}
                           disabled={toggleMutation.isPending}
                           aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
                           className="shrink-0"

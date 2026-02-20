@@ -514,13 +514,6 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/DashboardPage.tsx": [
-    {
-      "title": "t('dashboard.editMode')",
-      "description": "t('dashboard.editModeDescription')",
-      "variant": "'default'"
-    }
-  ],
   "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ArticlePage.tsx": [
     {
       "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",

@@ -1,6 +1,6 @@
 /**
  * Утилита для преобразования Slate JSON в HTML
- * KeystoneJS document field использует Slate формат
+ * Legacy document field uses Slate format.
  * 
  * Поддерживаемые типы блоков:
  * - paragraph
@@ -58,7 +58,7 @@ export function slateToHtml(slateContent: any): string {
       console.log('[slateToHtml] Processing as array, blocks count:', blocks.length);
     }
   } else if (typeof slateContent === 'object' && slateContent !== null) {
-    // KeystoneJS может возвращать document в разных форматах
+    // Legacy API may return document in different shapes
     if (slateContent.document) {
       // Формат: { document: [...] } или { document: { children: [...] } }
       if (Array.isArray(slateContent.document)) {
@@ -339,7 +339,7 @@ function renderBlock(node: SlateNode): string {
       return `<blockquote${blockquoteAttrs}>${blockquoteContent}</blockquote>`;
 
           case 'code-block':
-          case 'code': // KeystoneJS использует 'code', а не 'code-block'
+          case 'code': // Legacy Slate uses 'code' (not 'code-block')
           case 'codeBlock': // TipTap формат
             // Code block может содержать текст напрямую или через children
             let codeContent = '';
@@ -438,7 +438,7 @@ function renderBlock(node: SlateNode): string {
       `;
 
     case 'bulleted-list':
-    case 'unordered-list': // KeystoneJS использует 'unordered-list', а не 'bulleted-list'
+    case 'unordered-list': // Legacy Slate uses 'unordered-list' (not 'bulleted-list')
     case 'bullet-list':
     case 'bulletList': // TipTap формат
     case 'ul':
@@ -548,7 +548,7 @@ function renderBlock(node: SlateNode): string {
       return `<td>${cellContent || ''}</td>`;
 
     case 'layout':
-      // KeystoneJS layout для колонок (2 или 3 колонки)
+      // Legacy layout for columns (2 or 3)
       // Структура: { type: 'layout', layout: [1, 1] или [1, 1, 1], children: [layout-area, layout-area, ...] }
       const layoutType = node.layout || [1, 1];
       const layoutAttrs = getBlockIdAttrs(node, children);

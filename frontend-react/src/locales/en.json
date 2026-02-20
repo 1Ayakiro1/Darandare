@@ -59,6 +59,7 @@
     "optional": "optional",
     "and": "and",
     "clear": "Clear",
+    "moreOptions": "More",
     "upload": "Upload",
     "rateLimitExceeded": "Too many requests",
     "waitOneSecond": "Please wait 1 second before the next action",
@@ -3087,6 +3088,7 @@
     "telegram": "Telegram",
     "whatsapp": "WhatsApp",
     "cancel": "Cancel",
+    "open": "Open article",
     "edit": "Edit",
     "delete": "Delete",
     "deleteArticle": "Delete Article",
@@ -3391,6 +3393,8 @@
     "showLess": "Show less",
     "showMore": "Show more content",
     "tagsLabel": "Tags",
+    "hubsLabel": "Hubs",
+    "hubsDescription": "Choose topics for the article — they will appear on the card",
     "difficultyLabel": "Difficulty",
     "excerptLabel": "Excerpt",
     "statistics": "Statistics",
@@ -4474,12 +4478,6 @@
         "description": "Your friends' activity will appear here"
       }
     }
-  },
-  "dashboard": {
-    "pageTitle": "Dashboard",
-    "editMode": "Edit mode",
-    "editModeDescription": "You are in edit mode. Turn it off to interact with widgets.",
-    "configureWidgetsTooltip": "Configure widgets"
   },
   "editor": {
     "imageDescription": "Image description",

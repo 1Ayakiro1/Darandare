@@ -2,13 +2,29 @@
  * Articles API using Supabase REST API
  * Supabase API
  */
+import type { QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { queryKeys } from '@/lib/queryConstants';
 import { logger } from '@/lib/logger';
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
 import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
+
+/** Get article from list cache when navigating from home/hub/feed so we don't refetch */
+export function getArticleFromListCache(queryClient: QueryClient, articleId: string): Article | null {
+  if (!articleId) return null;
+  const queries = queryClient.getQueriesData<{ data: Article[]; total: number }>({
+    queryKey: queryKeys.articles(),
+    exact: false,
+  });
+  for (const [, data] of queries) {
+    const found = data?.data?.find((a) => a.id === articleId);
+    if (found) return found;
+  }
+  return null;
+}
 
 // Re-export types
 export type { ArticleDifficulty, ArticleSortOption } from '@/types/article';
@@ -273,13 +289,13 @@ function normalizeArticleContent(rawContent: any): {
     else if (rawContent.type === 'doc') {
       contentJSON = rawContent;
     } else if (rawContent.document && Array.isArray(rawContent.document)) {
-      // Старый формат KeystoneJS { document: [...] }
+      // Legacy document format { document: [...] }
       contentJSON = { type: 'doc', content: rawContent.document };
-      // Попытка конвертировать KeystoneJS (Slate) в BlockNote
+      // Legacy Slate → BlockNote conversion
       try {
         blockNoteBlocks = slateToBlockNote(rawContent.document);
       } catch (e) {
-        logger.error('Error converting KeystoneJS to BlockNote', e);
+        logger.error('Error converting legacy Slate to BlockNote', e);
       }
     } else {
       // Другой объект - возможно уже правильный формат
@@ -615,14 +631,26 @@ export async function getArticle(id: string): Promise<Article> {
 
     // Проверяем, что черновики видны только автору
     if (!data.published_at) {
-      // Если статья - черновик, проверяем, что текущий пользователь - автор
       if (!userId || data.author_id !== userId) {
         throw new Error('Article not found')
       }
     }
 
+    // Прямой select не возвращает hubs — подгружаем из article_hubs + hubs
+    const { data: hubRows } = await supabase
+      .from('article_hubs')
+      .select('hubs!inner(id, name, slug)')
+      .eq('article_id', articleId)
+    const hubs = Array.isArray(hubRows)
+      ? hubRows.map((r: any) => ({
+          id: String(r.hubs?.id ?? r.hub_id),
+          name: String(r.hubs?.name ?? ''),
+          slug: String(r.hubs?.slug ?? ''),
+        }))
+      : []
+    const dataWithHubs = { ...data, hubs }
 
-    return transformArticle(data, userId)
+    return transformArticle(dataWithHubs, userId)
   } catch (error: any) {
     logger.error('Error in getArticle', error);
     throw error;
@@ -779,10 +807,12 @@ export async function createArticle(input: {
   previewImage?: string | null;
   publishedAt?: string | null;
   category?: string | null;
+  /** Hub IDs to link article to (writes to article_hubs) */
+  hubIds?: string[];
 }): Promise<Article> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (!user) {
       throw new Error('Not authenticated');
     }
@@ -799,7 +829,6 @@ export async function createArticle(input: {
       throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
     }
 
-    // Создаем статью
     const insertData = {
       title: input.title,
       content: input.content,
@@ -811,7 +840,6 @@ export async function createArticle(input: {
       category: input.category || null,
       author_id: user.id,
     };
-
 
     const { data, error } = await supabase
       .from('articles')
@@ -831,6 +859,17 @@ export async function createArticle(input: {
     if (error) {
       logger.error('Error creating article', error);
       throw error;
+    }
+
+    const articleId = data.id;
+    if (input.hubIds?.length) {
+      const { error: hubsError } = await supabase
+        .from('article_hubs')
+        .insert(input.hubIds.map((hub_id) => ({ article_id: articleId, hub_id })));
+      if (hubsError) {
+        logger.error('Error linking article to hubs', hubsError);
+        throw hubsError;
+      }
     }
 
     return transformArticle(data, user.id);
@@ -854,6 +893,8 @@ export async function updateArticle(
     previewImage?: string | null;
     publishedAt?: string | null;
     category?: string | null;
+    /** Hub IDs to set for article (replaces article_hubs) */
+    hubIds?: string[];
   }
 ): Promise<Article> {
   try {
@@ -936,6 +977,19 @@ export async function updateArticle(
     if (error) {
       logger.error('Error updating article', error);
       throw error;
+    }
+
+    if (input.hubIds !== undefined) {
+      await supabase.from('article_hubs').delete().eq('article_id', articleId);
+      if (input.hubIds.length > 0) {
+        const { error: hubsError } = await supabase
+          .from('article_hubs')
+          .insert(input.hubIds.map((hub_id) => ({ article_id: articleId, hub_id })));
+        if (hubsError) {
+          logger.error('Error updating article hubs', hubsError);
+          throw hubsError;
+        }
+      }
     }
 
     return transformArticle(data, user.id);

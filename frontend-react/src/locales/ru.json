@@ -65,6 +65,7 @@
     "optional": "необязательно",
     "and": "и",
     "clear": "Очистить",
+    "moreOptions": "Ещё",
     "upload": "Загрузить",
     "rateLimitExceeded": "Слишком много запросов",
     "waitOneSecond": "Подождите 1 секунду перед следующим действием",
@@ -3068,6 +3069,7 @@
     "telegram": "Telegram",
     "whatsapp": "WhatsApp",
     "cancel": "Отмена",
+    "open": "Открыть статью",
     "edit": "Редактировать",
     "delete": "Удалить",
     "deleteArticle": "Удалить статью",
@@ -3372,6 +3374,8 @@
     "showLess": "Показать меньше",
     "showMore": "Показать больше контента",
     "tagsLabel": "Теги",
+    "hubsLabel": "Хабы",
+    "hubsDescription": "Выберите темы статьи — они отобразятся на карточке",
     "difficultyLabel": "Сложность",
     "excerptLabel": "Описание",
     "statistics": "Статистика",
@@ -4455,12 +4459,6 @@
         "description": "Активность ваших друзей появится здесь"
       }
     }
-  },
-  "dashboard": {
-    "pageTitle": "Панель управления",
-    "editMode": "Режим редактирования",
-    "editModeDescription": "Вы находитесь в режиме редактирования. Отключите его, чтобы взаимодействовать с виджетами.",
-    "configureWidgetsTooltip": "Настроить виджеты"
   },
   "editor": {
     "imageDescription": "Описание изображения",

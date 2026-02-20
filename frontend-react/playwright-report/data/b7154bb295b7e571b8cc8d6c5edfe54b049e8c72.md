@@ -1,0 +1,208 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic "Loading" [ref=e2]
+  - generic [ref=e5]:
+    - link "Skip to main content" [ref=e6] [cursor=pointer]:
+      - /url: "#main"
+    - main [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e10]:
+          - button "Go to Aetheris home" [ref=e12] [cursor=pointer]: Aetheris
+          - generic [ref=e13]:
+            - button "Pricing" [ref=e14] [cursor=pointer]
+            - button "Sign In" [ref=e15] [cursor=pointer]
+        - generic [ref=e18]:
+          - generic [ref=e19]:
+            - heading "Aetheris" [level=1] [ref=e20]:
+              - generic [ref=e21]: Aetheris
+            - paragraph [ref=e22]: Our community is the embodiment of eternity, boundless and multifaceted. Elegance and ideas are our unique feature.
+            - generic [ref=e23]:
+              - button "Start free" [ref=e24] [cursor=pointer]:
+                - text: Start free
+                - img
+              - button "Pricing" [ref=e25] [cursor=pointer]
+          - generic [ref=e28]:
+            - img [ref=e31]
+            - generic [ref=e32]:
+              - heading "Why I rewrote the service from Go to Rust" [level=2] [ref=e33]: Why I rewrote the service from Go to Rust
+              - generic [ref=e36]:
+                - generic [ref=e37]:
+                  - generic [ref=e38]: G
+                  - generic [ref=e39]: gist_dev
+                - generic [ref=e40]: ·
+                - generic [ref=e41]: 2h ago
+              - generic [ref=e42]:
+                - generic [ref=e43]: Rust
+                - generic [ref=e44]: Performance
+              - generic [ref=e45]:
+                - generic [ref=e46]:
+                  - img [ref=e47]
+                  - generic [ref=e50]: 8 min
+                - generic [ref=e51]:
+                  - img [ref=e52]
+                  - generic [ref=e55]: 1.2k
+        - generic [ref=e57]:
+          - generic [ref=e58]: React
+          - generic [ref=e60]: TypeScript
+          - generic [ref=e62]: Next.js
+          - generic [ref=e64]: Tailwind CSS
+          - generic [ref=e66]: Node.js
+          - generic [ref=e68]: Python
+          - generic [ref=e70]: Go
+          - generic [ref=e72]: Rust
+          - generic [ref=e74]: Docker
+          - generic [ref=e76]: Kubernetes
+          - generic [ref=e78]: PostgreSQL
+          - generic [ref=e80]: Redis
+          - generic [ref=e82]: GraphQL
+          - generic [ref=e84]: REST API
+          - generic [ref=e86]: WebSocket
+          - generic [ref=e88]: AI/ML
+          - generic [ref=e90]: DevOps
+          - generic [ref=e92]: Cloud
+          - generic [ref=e94]: Microservices
+          - generic [ref=e96]: System Design
+          - generic [ref=e98]: Git
+          - generic [ref=e100]: Linux
+          - generic [ref=e102]: CI/CD
+          - generic [ref=e104]: Testing
+          - generic [ref=e106]: Security
+          - generic [ref=e108]: Frontend
+          - generic [ref=e110]: Backend
+          - generic [ref=e112]: Full-stack
+          - generic [ref=e114]: Mobile Development
+          - generic [ref=e116]: Game Development
+          - generic [ref=e118]: Blockchain
+          - generic [ref=e120]: IoT
+          - generic [ref=e122]: AR
+          - generic [ref=e124]: VR
+          - generic [ref=e126]: Quantum Computing
+          - generic [ref=e128]: Agile
+          - generic [ref=e130]: Scrum
+          - generic [ref=e132]: Open Source
+          - generic [ref=e134]: API
+          - generic [ref=e136]: Databases
+          - generic [ref=e138]: React
+          - generic [ref=e140]: TypeScript
+          - generic [ref=e142]: Next.js
+          - generic [ref=e144]: Tailwind CSS
+          - generic [ref=e146]: Node.js
+          - generic [ref=e148]: Python
+          - generic [ref=e150]: Go
+          - generic [ref=e152]: Rust
+          - generic [ref=e154]: Docker
+          - generic [ref=e156]: Kubernetes
+          - generic [ref=e158]: PostgreSQL
+          - generic [ref=e160]: Redis
+          - generic [ref=e162]: GraphQL
+          - generic [ref=e164]: REST API
+          - generic [ref=e166]: WebSocket
+          - generic [ref=e168]: AI/ML
+          - generic [ref=e170]: DevOps
+          - generic [ref=e172]: Cloud
+          - generic [ref=e174]: Microservices
+          - generic [ref=e176]: System Design
+          - generic [ref=e178]: Git
+          - generic [ref=e180]: Linux
+          - generic [ref=e182]: CI/CD
+          - generic [ref=e184]: Testing
+          - generic [ref=e186]: Security
+          - generic [ref=e188]: Frontend
+          - generic [ref=e190]: Backend
+          - generic [ref=e192]: Full-stack
+          - generic [ref=e194]: Mobile Development
+          - generic [ref=e196]: Game Development
+          - generic [ref=e198]: Blockchain
+          - generic [ref=e200]: IoT
+          - generic [ref=e202]: AR
+          - generic [ref=e204]: VR
+          - generic [ref=e206]: Quantum Computing
+          - generic [ref=e208]: Agile
+          - generic [ref=e210]: Scrum
+          - generic [ref=e212]: Open Source
+          - generic [ref=e214]: API
+          - generic [ref=e216]: Databases
+        - generic [ref=e220]:
+          - button "Play video" [ref=e223] [cursor=pointer]:
+            - img [ref=e224]
+          - generic [ref=e226]:
+            - heading "Your new home" [level=2] [ref=e227]
+            - paragraph [ref=e228]: Seriously, we packed everything in here. Even more than needed
+            - generic [ref=e229]:
+              - img [ref=e230]
+              - generic [ref=e233]: Write. Read. Discuss.
+        - generic [ref=e235]:
+          - heading "So, are you in? Registration in 10 seconds" [level=2] [ref=e236]:
+            - text: So,
+            - generic [ref=e237]: are you in?
+            - text: Registration in 10 seconds
+          - paragraph [ref=e238]: Click the button, choose Google/GitHub/Discord, done. Welcome to Aetheris. Seriously, you don't even need to enter an email.
+          - button "Register free" [ref=e239] [cursor=pointer]:
+            - text: Register free
+            - img
+    - contentinfo [ref=e240]:
+      - generic [ref=e241]:
+        - generic [ref=e242]:
+          - generic [ref=e243]:
+            - generic [ref=e244]:
+              - img [ref=e245]
+              - heading "Aetheris" [level=3] [ref=e247]
+            - paragraph [ref=e248]: A platform for developers where you can share knowledge, find like-minded people, and grow professionally.
+            - generic [ref=e249]:
+              - img [ref=e250]
+              - generic [ref=e252]: Made with love for the community
+          - generic [ref=e253]:
+            - heading "Navigation" [level=4] [ref=e254]
+            - navigation [ref=e255]:
+              - button "Forum" [ref=e256] [cursor=pointer]:
+                - img [ref=e257]
+                - generic [ref=e259]: Forum
+              - button "Networking" [ref=e260] [cursor=pointer]:
+                - img [ref=e261]
+                - generic [ref=e265]: Networking
+              - button "Courses" [ref=e266] [cursor=pointer]:
+                - img [ref=e267]
+                - generic [ref=e270]: Courses
+              - button "Developers" [ref=e271] [cursor=pointer]:
+                - img [ref=e272]
+                - generic [ref=e276]: Developers
+          - generic [ref=e277]:
+            - heading "Resources" [level=4] [ref=e278]
+            - navigation [ref=e279]:
+              - button "Help Center" [ref=e280] [cursor=pointer]
+              - button "Trending" [ref=e281] [cursor=pointer]
+              - button "Achievements" [ref=e282] [cursor=pointer]
+              - button "Feedback" [ref=e283] [cursor=pointer]
+          - generic [ref=e284]:
+            - heading "Contacts" [level=4] [ref=e285]
+            - generic [ref=e286]:
+              - link "Discord" [ref=e287] [cursor=pointer]:
+                - /url: https://discord.gg/9aR7KyjAYX
+                - img [ref=e288]
+                - generic [ref=e290]: Discord
+              - link "Telegram" [ref=e291] [cursor=pointer]:
+                - /url: https://t.me/AetherisNews
+                - img [ref=e292]
+                - generic [ref=e295]: Telegram
+              - link "GitHub" [ref=e296] [cursor=pointer]:
+                - /url: https://github.com
+                - img [ref=e297]
+                - generic [ref=e300]: GitHub
+              - link "Twitter" [ref=e301] [cursor=pointer]:
+                - /url: https://twitter.com
+                - img [ref=e302]
+                - generic [ref=e304]: Twitter
+              - link "Email" [ref=e305] [cursor=pointer]:
+                - /url: mailto:contact@aetheris.com
+                - img [ref=e306]
+                - generic [ref=e309]: Email
+        - generic [ref=e310]:
+          - paragraph [ref=e311]: © 2026 Aetheris. All rights reserved.
+          - generic [ref=e312]:
+            - generic [ref=e313]: Powered by
+            - generic [ref=e314]: passion
+    - region "Notifications (F8)":
+      - list
+```

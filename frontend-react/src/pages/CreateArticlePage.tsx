@@ -32,8 +32,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
-import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
+import { useDraftSync } from '@/hooks/useDraftSync'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
@@ -42,12 +42,11 @@ import {
   CONTENT_MAX_LENGTH,
   EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
-  TAG_MAX_LENGTH,
-  MAX_TAGS,
   DRAFT_SAVE_COOLDOWN,
   UPLOAD_PREVIEW_ENABLED,
   MAX_IMAGE_SIZE,
 } from '@/pages/create-edit/constants'
+import { CreateArticleStepContent, CreateArticleStepMeta, CreateArticleStepPreview } from '@/pages/create-edit'
 import { createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
@@ -68,6 +67,7 @@ export default function CreateArticlePage() {
   const [excerpt, setExcerpt] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
+  const [selectedHubIds, setSelectedHubIds] = useState<string[]>([])
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate')
   const [isPublishing, setIsPublishing] = useState(false)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
@@ -79,15 +79,8 @@ export default function CreateArticlePage() {
   const [zoom, setZoom] = useState(1)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
   const [isProcessingImage, setIsProcessingImage] = useState(false)
-  const [isSavingDraft, setIsSavingDraft] = useState(false)
-  const [isLoadingDraft, setIsLoadingDraft] = useState(false)
   const [draftId, setDraftId] = useState<string | null>(null)
-  const [autoSaveTimeout, setAutoSaveTimeout] = useState<ReturnType<typeof setTimeout> | null>(null)
   const [existingPreviewImageId, setExistingPreviewImageId] = useState<string | null>(null)
-  const [lastDraftSaveTime, setLastDraftSaveTime] = useState<number>(0)
-  const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
-  const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
-  const skipSaveDraftOnUnmountRef = useRef(false) // При удалении черновика через exit-диалог — не писать в localStorage при unmount
   const stepParam = searchParams.get('step')
   const initialStep = stepParam !== null ? Math.min(2, Math.max(0, parseInt(stepParam, 10) || 0)) : 0
   const [currentStep, setCurrentStep] = useState(initialStep)
@@ -103,7 +96,6 @@ export default function CreateArticlePage() {
   const originalImageUrlRef = useRef<string | null>(null)
   const selectedImageUrlRef = useRef<string | null>(null)
   const croppedImageUrlRef = useRef<string | null>(null)
-  const loadedDraftIdRef = useRef<string | null>(null)
   const pendingCropOpenRef = useRef(false)
 
   const effectiveImageUrl = selectedImageUrl ?? originalImageUrl
@@ -119,6 +111,31 @@ export default function CreateArticlePage() {
     () => existingPreviewImageId || selectedImageUrl || originalImageUrl || null,
     [existingPreviewImageId, selectedImageUrl, originalImageUrl]
   )
+
+  const {
+    isSavingDraft,
+    isLoadingDraft,
+    lastDraftSaveTime,
+    saveDraft,
+    loadDraft,
+    markPublished,
+    markSkipSaveOnUnmount,
+    loadedDraftIdRef,
+    publishedSuccessfullyRef,
+    skipSaveDraftOnUnmountRef,
+    isUnmountingRef,
+  } = useDraftSync({
+    draftId,
+    setDraftId,
+    title,
+    blocks,
+    excerpt,
+    tags,
+    difficulty,
+    resolvePreviewUrl,
+    searchParams,
+    setSearchParams,
+  })
 
   // 639px: nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
   const isMobile = useMediaQuery('(max-width: 639px)')
@@ -311,88 +328,20 @@ export default function CreateArticlePage() {
   
   // Ctrl+S для сохранения в черновики
   useEffect(() => {
-    const handleKeyDown = async (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault()
-        
-        const contentPayload = {
-          format: 'blocknote',
-          blocks: blocks
-        }
-        
-        const draftTitle = (title || t('createArticle.untitledDraft')).trim()
-        const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle
-        
-        const difficultyMap: Record<string, 'easy' | 'medium' | 'hard'> = {
-          beginner: 'easy',
-          intermediate: 'medium',
-          advanced: 'hard',
-        }
-        
-        const draftPayload: any = {
-          title: finalDraftTitle,
-          content: contentPayload,
-          excerpt: (excerpt || ' ').trim(),
-          tags: tags,
-          difficulty: difficultyMap[difficulty] || 'medium',
-        }
-        
-        const previewImage = resolvePreviewUrl()
-        if (previewImage) {
-          draftPayload.previewImage = previewImage
-          draftPayload.preview_image = previewImage
-          draftPayload.cover_url = previewImage
-        }
-        
-        try {
-          if (draftId) {
-            await updateDraft(draftId, draftPayload)
-            logger.debug('[CreateArticlePage] Updated draft via Ctrl+S:', { draftId })
-          } else {
-            const newDraft = await createDraft(draftPayload)
-            setDraftId(newDraft.id)
-            logger.debug('[CreateArticlePage] Created draft via Ctrl+S:', { draftId: newDraft.id })
-          }
-          
-          queryClient.invalidateQueries({ queryKey: ['drafts'] })
-          
-          // Сбрасываем флаг — изменения сохранены
-          userHasEditedRef.current = false
-          
-          // Помечаем черновик как намеренно сохраненный, чтобы DraftRecoveryProvider не показывал панель
-          try {
-            const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
-            draftKeys.forEach(k => {
-              // Устанавливаем флаг в sessionStorage перед очисткой localStorage
-              sessionStorage.setItem(`draft_intentionally_saved_${k}`, 'true')
-              localStorage.removeItem(k)
-            })
-          } catch (err) {
-            logger.warn('[CreateArticlePage] Failed to clear localStorage:', err)
-          }
-          
-          toast({
-            title: t('draftRecovery.saved'),
-            description: t('draftRecovery.savedDescription'),
-          })
-        } catch (error: any) {
-          logger.error('[CreateArticlePage] Failed to save draft via Ctrl+S:', error)
-          toast({
-            title: t('draftRecovery.saveError'),
-            description: error?.message || t('draftRecovery.saveErrorDescription'),
-            variant: 'destructive',
-          })
-        }
+        userHasEditedRef.current = false
+        saveDraft()
       }
     }
-    
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [blocks, difficulty, draftId, excerpt, queryClient, resolvePreviewUrl, t, tags, title, toast])
+  }, [saveDraft])
   
   // Обработчик: Удалить и выйти
   const handleExitDelete = useCallback(() => {
-    skipSaveDraftOnUnmountRef.current = true // Не сохранять в localStorage при unmount
+    markSkipSaveOnUnmount()
     // Очищаем localStorage - удаляем все ключи, начинающиеся с 'draft_'
     try {
       const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
@@ -448,82 +397,13 @@ export default function CreateArticlePage() {
   
   // Обработчик: Сохранить в черновик и выйти
   const handleExitSaveDraft = useCallback(async () => {
-    // Закрываем диалог сразу, чтобы не мешать сохранению
     setShowExitDialog(false)
     try {
-      const contentPayload = {
-        format: 'blocknote',
-        blocks: blocks
-      }
-      
-      const difficultyMap: Record<string, 'easy' | 'medium' | 'hard'> = {
-        beginner: 'easy',
-        intermediate: 'medium',
-        advanced: 'hard',
-      }
-      
-      const draftTitle = (title || t('createArticle.untitledDraft')).trim()
-      const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle
-      
-      const draftPayload: any = {
-        title: finalDraftTitle,
-        content: contentPayload,
-        excerpt: (excerpt || ' ').trim(),
-        tags: tags,
-        difficulty: difficultyMap[difficulty] || 'medium',
-      }
-      
-      const previewImage = resolvePreviewUrl()
-      if (previewImage) {
-        draftPayload.previewImage = previewImage
-        draftPayload.preview_image = previewImage
-        draftPayload.cover_url = previewImage
-      }
-      
-      // Сохраняем черновик
-      if (draftId) {
-        await updateDraft(draftId, draftPayload)
-      } else {
-        await createDraft(draftPayload)
-      }
-      
-      queryClient.invalidateQueries({ queryKey: ['drafts'] })
-      
-      // Помечаем черновик как намеренно сохраненный, чтобы DraftRecoveryProvider не показывал панель
-      try {
-        const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
-        draftKeys.forEach(k => {
-          // Устанавливаем флаг в sessionStorage перед очисткой localStorage
-          sessionStorage.setItem(`draft_intentionally_saved_${k}`, 'true')
-          localStorage.removeItem(k)
-        })
-      } catch (e) {
-        logger.warn('[CreateArticlePage] Failed to clear localStorage:', e)
-      }
-      
-      // Очищаем localStorage после сохранения
-      try {
-        const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
-        draftKeys.forEach(k => {
-          sessionStorage.setItem(`draft_intentionally_saved_${k}`, 'true')
-          localStorage.removeItem(k)
-        })
-      } catch (e) {
-        logger.warn('[CreateArticlePage] Failed to clear localStorage:', e)
-      }
-
-      toast({
-        title: t('draftRecovery.saved'),
-        description: t('draftRecovery.savedDescription'),
-      })
-      
-      setShowExitDialog(false)
+      await saveDraft()
       userHasEditedRef.current = false
-      
       if (pendingNavigationUrl !== null) {
         allowNavigationRef.current = true
         if (typeof pendingNavigationUrl === 'number') {
-          // Для кнопки Back всегда переходим на /community/articles (страницу статей)
           navigate('/community/articles')
         } else {
           navigate(pendingNavigationUrl)
@@ -537,7 +417,7 @@ export default function CreateArticlePage() {
         variant: 'destructive',
       })
     }
-  }, [blocks, difficulty, draftId, excerpt, navigate, pendingNavigationUrl, queryClient, resolvePreviewUrl, t, tags, title, toast])
+  }, [navigate, pendingNavigationUrl, saveDraft, t, toast])
   
   // ============================================================================
 
@@ -799,352 +679,6 @@ export default function CreateArticlePage() {
     }
   }, [currentStep])
 
-  // Автоматическое сохранение черновика при изменении контента (debounced)
-  useEffect(() => {
-    // Очищаем предыдущий таймаут
-    if (autoSaveTimeout) {
-      clearTimeout(autoSaveTimeout)
-    }
-
-    // Не сохраняем если:
-    // - Пользователь не авторизован
-    // - Нет контента (ни заголовка, ни текста)
-    // - Идет загрузка черновика
-    // - Идет сохранение черновика
-    // Не сохраняем, если:
-    // 1. Пользователь не авторизован
-    // 2. Нет контента
-    // 3. Идет загрузка черновика
-    // 4. Уже идет сохранение (чтобы избежать дубликатов)
-    // 5. Идет размонтирование компонента
-    if (!user || (title.trim().length === 0 && blocks.length === 0) || isLoadingDraft || isSavingDraft || isUnmountingRef.current) {
-      return
-    }
-
-    // Сначала сохраняем в localStorage сразу (для быстрого восстановления)
-    // Это делается независимо от сохранения на бэкенд
-    try {
-      const currentTitle = title
-      const currentBlocks = blocks
-      const currentExcerpt = excerpt
-      const currentTags = tags
-      const currentDifficulty = difficulty
-      const currentDraftId = draftId
-      
-      const hasContent = currentTitle.trim() || currentBlocks.length > 0 || currentExcerpt.trim()
-      if (hasContent) {
-        const previewImage = resolvePreviewUrl()
-        const localStorageKey = `draft_${currentDraftId || 'new'}`
-        const localStorageData = {
-          title: currentTitle,
-          excerpt: currentExcerpt,
-          tags: currentTags,
-          difficulty: currentDifficulty,
-          previewImage: previewImage || undefined,
-          contentBlocks: currentBlocks,
-          format: 'blocknote',
-          draftId: currentDraftId,
-          savedAt: new Date().toISOString(),
-        }
-        localStorage.setItem(localStorageKey, JSON.stringify(localStorageData))
-        logger.debug('[CreateArticlePage] Auto-saved to localStorage:', { key: localStorageKey })
-      }
-    } catch (localStorageError) {
-      logger.warn('[CreateArticlePage] Failed to auto-save to localStorage:', localStorageError)
-    }
-
-    // Устанавливаем новый таймаут для автоматического сохранения на бэкенд (через 3 секунды после последнего изменения)
-    const timeout = setTimeout(async () => {
-      // Проверяем cooldown для предотвращения спама
-      const now = Date.now()
-      const timeSinceLastSave = now - lastDraftSaveTime
-      if (timeSinceLastSave < DRAFT_SAVE_COOLDOWN) {
-        logger.debug('[CreateArticlePage] Auto-save skipped due to cooldown:', {
-          timeSinceLastSave,
-          cooldown: DRAFT_SAVE_COOLDOWN,
-        })
-        return
-      }
-      
-      try {
-        // Получаем актуальные значения из refs и state
-        const currentTitle = title
-        const currentBlocks = blocks
-        const currentExcerpt = excerpt
-        const currentTags = tags
-        const currentDifficulty = difficulty
-        const currentPreviewImage = resolvePreviewUrl()
-        const currentDraftId = draftId
-
-        // Функция для преобразования difficulty из frontend в backend формат
-        const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
-          const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
-            beginner: 'easy',
-            intermediate: 'medium',
-            advanced: 'hard',
-          };
-          return mapping[diff] || 'medium';
-        };
-
-        const draftTitle = currentTitle.trim() || t('createArticle.untitledDraft');
-        const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
-        
-        const contentPayload = {
-            format: 'blocknote',
-            blocks: currentBlocks
-        }
-        
-        const draftData: any = {
-          title: finalDraftTitle,
-          content: contentPayload,
-          excerpt: currentExcerpt.trim() || ' ', // Используем пробел вместо null для черновиков
-          tags: currentTags,
-          difficulty: mapDifficultyToBackend(currentDifficulty),
-        }
-
-        // Добавляем previewImage только если он есть
-        if (currentPreviewImage) {
-          draftData.previewImage = currentPreviewImage
-          draftData.preview_image = currentPreviewImage // snake_case
-          draftData.cover_url = currentPreviewImage // полное имя поля в базе
-        }
-
-        // ВАЖНО: Сначала сохраняем в localStorage для быстрого восстановления при потере соединения
-        // Это делается ВСЕГДА, даже если не будет сохранения на бэкенд
-        const localStorageKey = `draft_${currentDraftId || 'new'}`
-        try {
-          const localStorageData = {
-            title: currentTitle,
-            excerpt: currentExcerpt,
-            tags: currentTags,
-            difficulty: currentDifficulty,
-            previewImage: currentPreviewImage || undefined,
-            contentBlocks: currentBlocks,
-            format: 'blocknote',
-            draftId: currentDraftId,
-            savedAt: new Date().toISOString(),
-          }
-          localStorage.setItem(localStorageKey, JSON.stringify(localStorageData))
-          logger.debug('[CreateArticlePage] Saved draft to localStorage (auto-save):', { key: localStorageKey })
-        } catch (localStorageError) {
-          logger.warn('[CreateArticlePage] Failed to save draft to localStorage:', localStorageError)
-          // Продолжаем сохранение на бэкенд даже если localStorage не работает
-        }
-
-        // Затем сохраняем черновик на бэкенд (если не идет размонтирование)
-        // НЕ создаем новый черновик, если уже идет размонтирование
-        if (isUnmountingRef.current) {
-          logger.debug('[CreateArticlePage] Skipping backend save on unmount during auto-save')
-          return
-        }
-        
-        let saved: Article
-        if (currentDraftId) {
-          try {
-            // Пытаемся обновить существующий черновик
-            saved = await updateDraft(currentDraftId, draftData)
-            logger.debug('[CreateArticlePage] Updated existing draft:', { id: saved.id })
-          } catch (error: any) {
-            // Если черновик не найден, проверяем существование перед созданием нового
-            if (error?.message?.includes('Draft not found') || error?.message?.includes('not found')) {
-              logger.warn('[CreateArticlePage] Draft not found, checking for existing drafts before creating new one:', { currentDraftId })
-              
-              // Проверяем, нет ли уже черновика с таким же содержимым
-              try {
-                const { getDrafts } = await import('@/api/drafts')
-                const existingDrafts = await getDrafts(0, 10)
-                
-                // Ищем черновик с таким же заголовком и автором
-                const similarDraft = existingDrafts.find(d => 
-                  d.title.trim() === finalDraftTitle.trim() && 
-                  d.author.id === user.id
-                )
-                
-                if (similarDraft) {
-                  logger.debug('[CreateArticlePage] Found similar draft, updating it instead:', { id: similarDraft.id })
-                  saved = await updateDraft(similarDraft.id, draftData)
-                  setDraftId(saved.id)
-                } else {
-                  // Создаем новый только если нет похожего
-                  logger.warn('[CreateArticlePage] Creating new draft after not found:', { currentDraftId })
-                  saved = await createDraft(draftData)
-                  setDraftId(saved.id)
-                }
-              } catch (checkError) {
-                // Если проверка не удалась, создаем новый
-                logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one:', checkError)
-                saved = await createDraft(draftData)
-                setDraftId(saved.id)
-              }
-              
-              // Обновляем localStorage с новым ID
-              try {
-                const newLocalStorageKey = `draft_${saved.id}`
-                const oldKey = `draft_${currentDraftId}`
-                const oldData = localStorage.getItem(oldKey)
-                if (oldData) {
-                  const parsedData = JSON.parse(oldData)
-                  parsedData.draftId = saved.id
-                  localStorage.setItem(newLocalStorageKey, JSON.stringify(parsedData))
-                  localStorage.removeItem(oldKey)
-                }
-              } catch (localStorageError) {
-                logger.warn('[CreateArticlePage] Failed to update localStorage after draft recreation:', localStorageError)
-              }
-            } else {
-              throw error
-            }
-          }
-        } else {
-          // Если нет draftId, проверяем существование похожего черновика перед созданием
-          try {
-            const { getDrafts } = await import('@/api/drafts')
-            const existingDrafts = await getDrafts(0, 10)
-            
-            // Ищем черновик с таким же заголовком и автором
-            const similarDraft = existingDrafts.find(d => 
-              d.title.trim() === finalDraftTitle.trim() && 
-              d.author.id === user.id &&
-              // Проверяем, что это действительно похожий черновик (недавно обновленный)
-              (d.updatedAt ? new Date(d.updatedAt).getTime() > Date.now() - 60000 : false) // В течение последней минуты
-            )
-            
-            if (similarDraft) {
-              logger.debug('[CreateArticlePage] Found similar draft, updating it instead of creating new:', { id: similarDraft.id })
-              saved = await updateDraft(similarDraft.id, draftData)
-              setDraftId(saved.id)
-            } else {
-              // Создаем новый только если нет похожего
-              logger.debug('[CreateArticlePage] Creating new draft (no similar found)')
-              saved = await createDraft(draftData)
-              setDraftId(saved.id)
-            }
-          } catch (checkError) {
-            // Если проверка не удалась, создаем новый
-            logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one:', checkError)
-            saved = await createDraft(draftData)
-            setDraftId(saved.id)
-          }
-        }
-
-        setDraftId(saved.id)
-        setLastDraftSaveTime(Date.now())
-        
-        // Обновляем localStorage с актуальным ID
-        if (saved.id) {
-          try {
-            const newLocalStorageKey = `draft_${saved.id}`
-            const oldKey = currentDraftId ? `draft_${currentDraftId}` : localStorageKey
-            const oldData = localStorage.getItem(oldKey)
-            if (oldData) {
-              const parsedData = JSON.parse(oldData)
-              parsedData.draftId = saved.id
-              localStorage.setItem(newLocalStorageKey, JSON.stringify(parsedData))
-              if (oldKey !== newLocalStorageKey) {
-                localStorage.removeItem(oldKey) // Удаляем старый ключ
-              }
-            }
-          } catch (error) {
-            logger.warn('[CreateArticlePage] Failed to update localStorage key:', error)
-          }
-        }
-        
-        // Обновляем URL в query params
-        const nextParams = new URLSearchParams(searchParams)
-        nextParams.set('draft', saved.id)
-        setSearchParams(nextParams, { replace: true })
-        loadedDraftIdRef.current = String(saved.id)
-
-        // Инвалидируем кэш черновиков, чтобы они сразу появились в списке
-        queryClient.invalidateQueries({ queryKey: ['drafts'] })
-
-        logger.debug('[CreateArticlePage] Auto-saved draft:', { id: saved.id })
-      } catch (error: any) {
-        logger.error('[CreateArticlePage] Failed to auto-save draft:', error)
-        // Если черновик не найден, пытаемся создать новый (только для автосохранения)
-        // НЕ создаем новый черновик, если уже идет размонтирование
-        if ((error?.message?.includes('Draft not found') || error?.message?.includes('not found')) && !isUnmountingRef.current) {
-          try {
-            logger.warn('[CreateArticlePage] Draft not found in auto-save, creating new one')
-            // Пересоздаем данные для сохранения из текущего state
-            const retryTitle = title
-            const retryBlocks = blocks
-            const retryExcerpt = excerpt
-            const retryTags = tags
-            const retryDifficulty = difficulty
-            const retryPreviewImage = resolvePreviewUrl()
-            
-            const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
-              const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
-                beginner: 'easy',
-                intermediate: 'medium',
-                advanced: 'hard',
-              };
-              return mapping[diff] || 'medium';
-            };
-            
-            const retryDraftTitle = retryTitle.trim() || t('createArticle.untitledDraft');
-            const retryFinalDraftTitle = retryDraftTitle.length < 10 ? retryDraftTitle.padEnd(10, ' ') : retryDraftTitle;
-            
-            const retryContentPayload = {
-                format: 'blocknote',
-                blocks: retryBlocks
-            }
-            
-            const retryDraftData: any = {
-              title: retryFinalDraftTitle,
-              content: retryContentPayload,
-              excerpt: retryExcerpt.trim() || ' ',
-              tags: retryTags,
-              difficulty: mapDifficultyToBackend(retryDifficulty),
-            }
-            
-            if (retryPreviewImage) {
-              retryDraftData.previewImage = retryPreviewImage
-              retryDraftData.preview_image = retryPreviewImage
-              retryDraftData.cover_url = retryPreviewImage
-            }
-            
-            const newDraft = await createDraft(retryDraftData)
-            setDraftId(newDraft.id)
-            setLastDraftSaveTime(Date.now())
-            // Обновляем localStorage с новым ID
-            try {
-              const newLocalStorageKey = `draft_${newDraft.id}`
-              const oldKey = `draft_${retryDraftId || 'new'}`
-              const oldData = localStorage.getItem(oldKey)
-              if (oldData) {
-                const parsedData = JSON.parse(oldData)
-                parsedData.draftId = newDraft.id
-                localStorage.setItem(newLocalStorageKey, JSON.stringify(parsedData))
-                if (oldKey !== newLocalStorageKey) {
-                  localStorage.removeItem(oldKey)
-                }
-              }
-            } catch (localStorageError) {
-              logger.warn('[CreateArticlePage] Failed to update localStorage after auto-save draft recreation:', localStorageError)
-            }
-            logger.debug('[CreateArticlePage] Auto-saved new draft after recreation:', { id: newDraft.id })
-          } catch (createError) {
-            logger.error('[CreateArticlePage] Failed to create new draft in auto-save:', createError)
-          }
-        }
-        // Не показываем toast при ошибке автосохранения, чтобы не раздражать пользователя
-      }
-    }, 3000) // 3 секунды задержка
-
-    setAutoSaveTimeout(timeout)
-
-    // Очищаем таймаут при размонтировании
-    return () => {
-      if (timeout) {
-        clearTimeout(timeout)
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, blocks, excerpt, tags, difficulty, existingPreviewImageId, draftId, user, isLoadingDraft, isSavingDraft])
-
-
   const estimateReadTime = (blocks: Block[]) => {
     const text = getPlainTextFromBlocks(blocks)
     const wordsPerMinute = 200
@@ -1153,12 +687,8 @@ export default function CreateArticlePage() {
   }
 
   const handleSaveDraft = async () => {
-    // Закрываем диалог выхода сразу, чтобы он не мешал сохранению
     setShowExitDialog(false)
-    
-    const currentUser = useAuthStore.getState().user
-
-    if (!currentUser) {
+    if (!user) {
       toast({
         title: t('createArticle.authRequired'),
         description: t('createArticle.authRequiredToSave'),
@@ -1204,188 +734,21 @@ export default function CreateArticlePage() {
       return
     }
 
-    setIsSavingDraft(true)
-
+    let previewImageUrl: string | null = null
     try {
-      let previewImageUrl: string | null = null
-
-      try {
-        previewImageUrl = await uploadPreviewImageAsset()
-        logger.debug('[CreateArticlePage] Preview image uploaded for draft:', { previewImageUrl })
-      } catch (error) {
-        logger.error('[CreateArticlePage] Preview upload failed, continuing without image:', error)
-        // Продолжаем сохранение черновика даже если загрузка изображения не удалась
-        // Используем existingPreviewImageId если есть
-        previewImageUrl = resolvePreviewUrl()
-        toast({
-          title: t('createArticle.imageUploadFailed'),
-          description: t('createArticle.imageUploadFailedDescription'),
-          variant: 'destructive',
-        })
-        // НЕ прерываем сохранение - продолжаем без изображения
-      }
-
-      // Функция для преобразования difficulty из frontend в backend формат
-      const mapDifficultyToBackend = (diff: 'beginner' | 'intermediate' | 'advanced'): 'easy' | 'medium' | 'hard' => {
-        const mapping: Record<'beginner' | 'intermediate' | 'advanced', 'easy' | 'medium' | 'hard'> = {
-          beginner: 'easy',
-          intermediate: 'medium',
-          advanced: 'hard',
-        };
-        return mapping[diff] || 'medium';
-      };
-
-      // Формируем данные для сохранения (не передаем previewImage, если его нет)
-      // Для черновиков используем дефолтные значения если поля пустые, чтобы избежать ошибок валидации
-      const draftTitle = title.trim() || t('createArticle.untitledDraft');
-      // Убеждаемся, что title имеет минимум 10 символов для черновика (если меньше, добавляем пробелы)
-      const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle;
-      
-      const contentPayload = {
-        format: 'blocknote',
-        blocks: blocks
-      }
-      
-      const draftData: any = {
-        title: finalDraftTitle,
-        content: contentPayload,
-        excerpt: excerpt.trim() || ' ', // Используем пробел вместо null для черновиков
-        tags,
-        difficulty: mapDifficultyToBackend(difficulty),
-      }
-
-      // Добавляем previewImage только если он есть
-      if (previewImageUrl) {
-        draftData.previewImage = previewImageUrl
-        draftData.preview_image = previewImageUrl // snake_case для бэка
-        draftData.cover_url = previewImageUrl // явное поле в таблице
-      }
-
-      let saved: Article
-      if (draftId) {
-        try {
-          // Пытаемся обновить существующий черновик
-          saved = await updateDraft(draftId, draftData)
-          logger.debug('[CreateArticlePage] Updated existing draft (manual save):', { id: saved.id })
-        } catch (error: any) {
-          // Если черновик не найден, проверяем существование похожего перед созданием
-          if (error?.message?.includes('Draft not found') || error?.message?.includes('not found')) {
-            logger.warn('[CreateArticlePage] Draft not found, checking for existing drafts before creating:', { draftId })
-            
-            try {
-              const { getDrafts } = await import('@/api/drafts')
-              const existingDrafts = await getDrafts(0, 10)
-              
-              // Ищем черновик с таким же заголовком и автором
-              const similarDraft = existingDrafts.find(d => 
-                d.title.trim() === finalDraftTitle.trim() && 
-                d.author.id === currentUser.id
-              )
-              
-              if (similarDraft) {
-                logger.debug('[CreateArticlePage] Found similar draft, updating it instead:', { id: similarDraft.id })
-                saved = await updateDraft(similarDraft.id, draftData)
-                setDraftId(saved.id)
-              } else {
-                // Создаем новый только если нет похожего
-                logger.warn('[CreateArticlePage] Creating new draft after not found:', { draftId })
-                saved = await createDraft(draftData)
-                setDraftId(saved.id)
-              }
-            } catch (checkError) {
-              // Если проверка не удалась, создаем новый
-              logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one:', checkError)
-              saved = await createDraft(draftData)
-              setDraftId(saved.id)
-            }
-          } else {
-            throw error
-          }
-        }
-      } else {
-        // Если нет draftId, проверяем существование похожего черновика перед созданием
-        try {
-          const { getDrafts } = await import('@/api/drafts')
-          const existingDrafts = await getDrafts(0, 10)
-          
-          // Ищем черновик с таким же заголовком и автором
-          const similarDraft = existingDrafts.find(d => 
-            d.title.trim() === finalDraftTitle.trim() && 
-            d.author.id === currentUser.id
-          )
-          
-          if (similarDraft) {
-            logger.debug('[CreateArticlePage] Found similar draft, updating it instead of creating new (manual save):', { id: similarDraft.id })
-            saved = await updateDraft(similarDraft.id, draftData)
-            setDraftId(saved.id)
-          } else {
-            // Создаем новый только если нет похожего
-            logger.debug('[CreateArticlePage] Creating new draft (no similar found, manual save)')
-            saved = await createDraft(draftData)
-            setDraftId(saved.id)
-          }
-        } catch (checkError) {
-          // Если проверка не удалась, создаем новый
-          logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one (manual save):', checkError)
-          saved = await createDraft(draftData)
-          setDraftId(saved.id)
-        }
-      }
-
-      setDraftId(saved.id)
-      setLastDraftSaveTime(Date.now())
-      // Сохраняем URL изображения (теперь это строка, а не ID)
-      setExistingPreviewImageId(saved.previewImage || null)
-      if (saved.previewImage) {
-        setCroppedImageUrl(saved.previewImage)
-        croppedImageUrlRef.current = saved.previewImage
-      }
-
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('draft', saved.id)
-      setSearchParams(nextParams, { replace: true })
-      loadedDraftIdRef.current = String(saved.id)
-
-      // Инвалидируем кэш черновиков, чтобы они сразу появились в списке
-      queryClient.invalidateQueries({ queryKey: ['drafts'] })
-
-      // Помечаем черновик как намеренно сохраненный, чтобы DraftRecoveryProvider не показывал плашку
-      try {
-        const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
-        draftKeys.forEach(k => {
-          sessionStorage.setItem(`draft_intentionally_saved_${k}`, 'true')
-        })
-        // Очищаем localStorage после сохранения в базу
-        draftKeys.forEach(k => {
-          localStorage.removeItem(k)
-        })
-      } catch (e) {
-        logger.warn('[CreateArticlePage] Failed to set intentionally saved flag:', e)
-      }
-
-      // Сбрасываем флаг редактирования - это предотвратит показ диалога при навигации
-      userHasEditedRef.current = false
-
+      previewImageUrl = await uploadPreviewImageAsset()
+      logger.debug('[CreateArticlePage] Preview image uploaded for draft:', { previewImageUrl })
+    } catch (error) {
+      logger.error('[CreateArticlePage] Preview upload failed, continuing without image:', error)
+      previewImageUrl = resolvePreviewUrl()
       toast({
-        title: t('createArticle.draftSaved'),
-        description: t('createArticle.draftSavedDescription'),
-      })
-    } catch (error: unknown) {
-      logger.error('Failed to save draft', error)
-      const message =
-        typeof error === 'object' && error && 'response' in error
-          ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message
-          : error instanceof Error
-            ? error.message
-            : undefined
-      toast({
-        title: t('createArticle.unableToSaveDraft'),
-        description: message || t('createArticle.unableToSaveDraftDescription'),
+        title: t('createArticle.imageUploadFailed'),
+        description: t('createArticle.imageUploadFailedDescription'),
         variant: 'destructive',
       })
-    } finally {
-      setIsSavingDraft(false)
     }
+    await saveDraft({ previewImageUrl: previewImageUrl ?? undefined })
+    userHasEditedRef.current = false
   }
 
   const resetPreviewImage = useCallback(() => {
@@ -1543,121 +906,39 @@ export default function CreateArticlePage() {
       loadedDraftIdRef.current = null
       return
     }
-
-    // Если этот черновик уже загружен, не загружаем снова
     if (loadedDraftIdRef.current === draftIdFromQuery) {
       logger.debug('[CreateArticlePage] Draft already loaded, skipping:', { draftId: draftIdFromQuery })
       return
     }
-
     let cancelled = false
-
-    const loadDraft = async () => {
-      setIsLoadingDraft(true)
-      try {
-        logger.debug('[CreateArticlePage] Loading draft from database:', { draftId: draftIdFromQuery })
-        const draft = await getDraft(draftIdFromQuery)
-        if (cancelled || !draft) {
-          logger.warn('[CreateArticlePage] Draft not found or cancelled:', { draftId: draftIdFromQuery, draft })
-          return
-        }
-
-        logger.debug('[CreateArticlePage] Draft loaded successfully, populating fields:', { 
-          draftId: draft.id,
-          hasTitle: !!draft.title,
-          hasContent: !!draft.content,
-          hasContentJSON: !!draft.contentJSON
-        })
-
-        loadedDraftIdRef.current = draftIdFromQuery
-        setDraftId(draft.id)
-        setTitle(draft.title ?? '')
-        
-        // Load draft content into BlockNote blocks
-        if (draft.content) {
-          try {
-            const rawContent = typeof draft.content === 'string' ? JSON.parse(draft.content) : draft.content
-            
-            // Check if already in BlockNote format
-            if (rawContent && rawContent.format === 'blocknote' && Array.isArray(rawContent.blocks)) {
-              logger.debug('[CreateArticlePage] Draft content is BlockNote format')
-              setBlocks(rawContent.blocks)
-            } else if (Array.isArray(rawContent)) {
-              // Legacy Slate format — convert
-              logger.debug('[CreateArticlePage] Converting Slate draft content to BlockNote')
-              setBlocks(slateToBlockNote(rawContent))
-          } else {
-              logger.debug('[CreateArticlePage] Unknown draft content format, using empty blocks')
-              setBlocks([])
-            }
-            } catch (e) {
-            logger.warn('[CreateArticlePage] Failed to parse draft content:', e)
-            setBlocks([])
-          }
-        } else if (draft.contentJSON) {
-          // Legacy contentJSON field — try to convert
-          try {
-            const jsonContent = typeof draft.contentJSON === 'string' ? JSON.parse(draft.contentJSON) : draft.contentJSON
-            if (Array.isArray(jsonContent)) {
-              setBlocks(slateToBlockNote(jsonContent))
-            } else if (jsonContent?.format === 'blocknote' && Array.isArray(jsonContent.blocks)) {
-              setBlocks(jsonContent.blocks)
-            } else {
-              setBlocks([])
-            }
-          } catch (e) {
-            logger.warn('[CreateArticlePage] Failed to parse draft contentJSON:', e)
-            setBlocks([])
-          }
-        } else {
-          logger.debug('[CreateArticlePage] No content found, clearing fields')
-          setBlocks([])
-        }
-        
-        setExcerpt(draft.excerpt ?? '')
-        setTags(draft.tags ?? [])
-        const nextDifficulty =
-          draft.difficulty && ['beginner', 'intermediate', 'advanced'].includes(draft.difficulty)
-            ? (draft.difficulty as typeof difficulty)
-            : 'intermediate'
-        setDifficulty(nextDifficulty)
-        setExistingPreviewImageId(draft.previewImage || null)
-        setCroppedImageBlob(null)
-        setCroppedAreaPixels(null)
-        if (draft.previewImage) {
-          setOriginalImageUrl(draft.previewImage)
-          setSelectedImageUrl(draft.previewImage)
-          setCroppedImageUrl(draft.previewImage)
-          croppedImageUrlRef.current = draft.previewImage
-        } else {
-          setOriginalImageUrl(null)
-          setSelectedImageUrl(null)
-          setCroppedImageUrl(null)
-        }
-        
-        logger.debug('[CreateArticlePage] Draft fields populated successfully')
-      } catch (error) {
-        logger.error('[CreateArticlePage] Failed to load draft:', error)
-        if (!cancelled) {
-          toast({
-            title: t('createArticle.unableToLoadDraft'),
-            description: t('createArticle.unableToLoadDraftDescription'),
-            variant: 'destructive',
-          })
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingDraft(false)
-        }
+    loadDraft(draftIdFromQuery).then((data) => {
+      if (cancelled || !data) return
+      loadedDraftIdRef.current = draftIdFromQuery
+      setDraftId(draftIdFromQuery)
+      setTitle(data.title)
+      setBlocks(data.blocks)
+      setExcerpt(data.excerpt)
+      setTags(data.tags)
+      setDifficulty(data.difficulty)
+      setExistingPreviewImageId(data.previewImage || null)
+      setCroppedImageBlob(null)
+      setCroppedAreaPixels(null)
+      if (data.previewImage) {
+        setOriginalImageUrl(data.previewImage)
+        setSelectedImageUrl(data.previewImage)
+        setCroppedImageUrl(data.previewImage)
+        croppedImageUrlRef.current = data.previewImage
+      } else {
+        setOriginalImageUrl(null)
+        setSelectedImageUrl(null)
+        setCroppedImageUrl(null)
       }
-    }
-
-    void loadDraft()
-
+      logger.debug('[CreateArticlePage] Draft fields populated successfully')
+    })
     return () => {
       cancelled = true
     }
-  }, [draftIdFromQuery, toast, t])
+  }, [draftIdFromQuery, loadDraft])
 
   // Сброс draftId при создании новой статьи (без параметров draft/edit)
   useEffect(() => {
@@ -2182,6 +1463,7 @@ export default function CreateArticlePage() {
         previewImage: previewImageUrl,
         category,
         publishedAt: new Date().toISOString(),
+        hubIds: selectedHubIds.length > 0 ? selectedHubIds : undefined,
       }
 
       let resultArticle: Article;
@@ -2192,7 +1474,7 @@ export default function CreateArticlePage() {
         resultArticle = await createArticle(articleData)
       }
 
-      publishedSuccessfullyRef.current = true
+      markPublished()
       
       // Полностью удаляем кеш статей чтобы при следующем визите на ленту данные загрузились с сервера.
       // invalidateQueries не достаточно — персистентный кеш (localStorage) всё равно восстановит старые данные.
@@ -2280,156 +1562,62 @@ export default function CreateArticlePage() {
       )}>
         <div className="flex-1 min-h-0 flex flex-col w-full">
           <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out pb-24 sm:pb-20">
-            {/* Step 0: Editor with Notion-style title integrated inside */}
             {currentStep === 0 && (
-              <div className="animate-in fade-in-0 slide-in-from-right-4 duration-300 space-y-2">
-                <BlockNoteArticleEditor
-                  initialContent={blocks.length > 0 ? blocks : getWelcomeBlocks(t)}
-                  onChange={(newBlocks) => {
-                    setBlocks(newBlocks)
-                    userHasEditedRef.current = true
-                  }}
-                  onUploadMedia={handleUploadMedia}
-                  className="min-h-[500px]"
-                  title={title}
-                  onTitleChange={(v) => { setTitle(v.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
-                  titlePlaceholder={t('createArticle.titlePlaceholder')}
-                  titleMaxLength={TITLE_MAX_LENGTH}
-                />
-              </div>
+              <CreateArticleStepContent
+                blocks={blocks}
+                onBlocksChange={(newBlocks) => {
+                  setBlocks(newBlocks)
+                  userHasEditedRef.current = true
+                }}
+                title={title}
+                onTitleChange={(v) => {
+                  setTitle(v.slice(0, TITLE_MAX_LENGTH))
+                  userHasEditedRef.current = true
+                }}
+                onUploadMedia={handleUploadMedia}
+                onMarkEdited={() => { userHasEditedRef.current = true }}
+                getWelcomeBlocks={getWelcomeBlocks}
+                t={t}
+              />
             )}
-
-            {/* Step 1: Preview & description — single column, max-w for readability */}
             {currentStep === 1 && (
-              <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <div className="space-y-1.5">
-                  <Label className="text-sm font-semibold">{t('createArticle.articleTitle')}{!title.trim() && <span className="text-destructive">*</span>}</Label>
-                  <div className="relative">
-                    <Input
-                      placeholder={t('createArticle.titlePlaceholder')}
-                      value={title}
-                      onChange={(e) => { setTitle(e.target.value.slice(0, TITLE_MAX_LENGTH)); userHasEditedRef.current = true }}
-                      onFocus={() => setIsTitleFocused(true)}
-                      onBlur={() => setIsTitleFocused(false)}
-                      className={cn(
-                        "rounded-lg border bg-background px-4 py-3 text-base sm:text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
-                        isTitleFocused ? "pr-14" : ""
-                      )}
-                      maxLength={TITLE_MAX_LENGTH}
-                    />
-                    {isTitleFocused && (
-                      <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{title.length}/{TITLE_MAX_LENGTH}</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="excerpt" className="text-sm font-semibold">{t('createArticle.excerpt')}{!excerpt.trim() && <span className="text-destructive">*</span>}</Label>
-                  <div className="relative">
-                    <Textarea
-                      id="excerpt"
-                      ref={excerptTextareaRef}
-                      placeholder={t('createArticle.excerptPlaceholder')}
-                      value={excerpt}
-                      onChange={(e) => { setExcerpt(e.target.value.slice(0, EXCERPT_MAX_LENGTH)); adjustTextareaHeight(); userHasEditedRef.current = true }}
-                      onFocus={() => setIsExcerptFocused(true)}
-                      onBlur={() => setIsExcerptFocused(false)}
-                      className={cn(
-                        "min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all",
-                        isExcerptFocused ? "pr-14 pb-8" : ""
-                      )}
-                      rows={3}
-                      maxLength={EXCERPT_MAX_LENGTH}
-                    />
-                    {isExcerptFocused && (
-                      <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">{excerpt.length}/{EXCERPT_MAX_LENGTH}</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-sm font-semibold">{t('createArticle.previewImageTitle')}</Label>
-                  {croppedImageUrl ? (
-                    <>
-                      <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-video w-full">
-                        <img src={croppedImageUrl} alt="" className="w-full h-full object-cover" />
-                      </div>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">16:9</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Button variant="outline" size="sm" onClick={handleAdjustCrop} disabled={!originalImageUrl || !UPLOAD_PREVIEW_ENABLED}>
-                          <Crop className="h-3 w-3 mr-1" />
-                          {t('createArticle.adjustCrop')}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={!UPLOAD_PREVIEW_ENABLED}>
-                          <RefreshCw className="h-3 w-3 mr-1" />
-                          {t('createArticle.replaceImage')}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => setIsExternalImageDialogOpen(true)}>
-                          <Link2 className="h-3 w-3 mr-1" />
-                          {t('createArticle.useExternalImage')}
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-destructive" onClick={resetPreviewImage}>
-                          <XCircle className="h-3 w-3 mr-1" />
-                          {t('createArticle.removeImage')}
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <div
-                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-video w-full"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => fileInputRef.current?.click()}
-                      onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
-                    >
-                      <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
-                      <p className="text-sm font-medium">{t('createArticle.addCoverImage')}</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">16:9</p>
-                    </div>
-                  )}
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleImageSelection}
-                    disabled={!UPLOAD_PREVIEW_ENABLED}
-                  />
-                </div>
-              </div>
+              <CreateArticleStepMeta
+                title={title}
+                onTitleChange={(v) => { setTitle(v); userHasEditedRef.current = true }}
+                excerpt={excerpt}
+                onExcerptChange={(v) => { setExcerpt(v); userHasEditedRef.current = true }}
+                isTitleFocused={isTitleFocused}
+                onTitleFocusChange={setIsTitleFocused}
+                isExcerptFocused={isExcerptFocused}
+                onExcerptFocusChange={setIsExcerptFocused}
+                excerptTextareaRef={excerptTextareaRef}
+                onAdjustTextareaHeight={adjustTextareaHeight}
+                croppedImageUrl={croppedImageUrl}
+                fileInputRef={fileInputRef}
+                onImageSelection={handleImageSelection}
+                onAdjustCrop={handleAdjustCrop}
+                onResetPreviewImage={resetPreviewImage}
+                onOpenExternalImageDialog={() => setIsExternalImageDialogOpen(true)}
+                originalImageUrl={originalImageUrl}
+                uploadPreviewEnabled={UPLOAD_PREVIEW_ENABLED}
+                t={t}
+              />
             )}
-
-            {/* Step 2: Tags & rules — single column, max-w for readability */}
             {currentStep === 2 && (
-              <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <ArticleEditorMetaFields
-                  tags={tags}
-                  tagInput={tagInput}
-                  onTagInputChange={setTagInput}
-                  onAddTag={handleAddTag}
-                  onRemoveTag={handleRemoveTag}
-                  difficulty={difficulty}
-                  onDifficultyChange={setDifficulty}
-                  showLabels
-                />
-                <div className="space-y-2">
-                  <Label className="text-sm font-semibold">{t('createArticle.guidelinesTitle')}</Label>
-                  <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
-                    <div className="flex items-start gap-2">
-                      <Checkbox
-                        id="agree-terms"
-                        checked={agreedToTerms}
-                        onCheckedChange={(c) => setAgreedToTerms(c === true)}
-                        className="mt-0.5 shrink-0"
-                      />
-                      <Label htmlFor="agree-terms" className="text-xs sm:text-sm cursor-pointer leading-tight flex-1">
-                        {t('createArticle.agreeToGuidelines')}{' '}
-                        <Link to="/rules" className="text-primary underline underline-offset-2">{t('createArticle.goToRules')}</Link>
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <CreateArticleStepPreview
+                tags={tags}
+                tagInput={tagInput}
+                onTagInputChange={setTagInput}
+                onAddTag={handleAddTag}
+                onRemoveTag={handleRemoveTag}
+                difficulty={difficulty}
+                onDifficultyChange={setDifficulty}
+                selectedHubIds={selectedHubIds}
+                onHubIdsChange={setSelectedHubIds}
+                agreedToTerms={agreedToTerms}
+                onAgreedToTermsChange={setAgreedToTerms}
+                t={t}
+              />
             )}
 
           </div>

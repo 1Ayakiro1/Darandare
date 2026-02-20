@@ -97,10 +97,27 @@
 - Supabase: offline → auto reconnect
 - @Magic MCP "global error handler" → Sentry integration
 
+## 🧪 Тесты (обязательно при любой новой/изменённой логике)
+- **Когда:** сразу после реализации или изменения функции, хука, компонента, API-функции, стора. Тесты пишем в том же коммите/задаче, что и код.
+- **Где:** тест-файл рядом с исходником: `utils.ts` → `utils.test.ts`; `ArticleCard.tsx` → `ArticleCard.test.tsx`. Для API: `src/api/__tests__/articles.test.ts` рядом с модулем.
+- **Стек:** Vitest + `@testing-library/react` для компонентов. Раннер: `npm run test` / `npm run test:run` (frontend-react).
+- **Формат (единый стиль):**
+  - Импорты: `describe`, `it`, `expect`, `vi`, `beforeEach` из `vitest`; для компонентов — `render`, `screen` из `@testing-library/react`.
+  - Группировка: один `describe('имя модуля или компонента')`, внутри — отдельные `it('что именно проверяем')` с одной мыслью на тест.
+  - Утверждения: `expect(...).toBe()`, `.toEqual()`, `.toContain()`, `.toBeInTheDocument()` и т.д. Без лишней логики в тесте.
+  - Чистые функции (lib): тесты без моков, только вызов функции и проверка результата.
+  - Сторы: вызов `store.getState().setX()` и проверка `getState()`; при зависимости от других модулей — `vi.mock('@/theme/themeStoreUtils')` и т.п.
+  - Хуки: обёртка в компонент или `renderHook`, моки зависимостей через `vi.mock`.
+  - Компоненты: обёртка в `QueryClientProvider` + `MemoryRouter` при необходимости; моки `useTranslation`, `useAuthStore`, API — через `vi.mock`. Использовать `createTestQueryClient`, `AllThemesProvider` из `@/test/test-utils`.
+  - API (Supabase): не дергать реальный бэкенд. `vi.mock('@/lib/supabase', () => ({ ... }))` с возвратом фикстур; тестировать обработку ответа и маппинг в тип приложения.
+- **Ориентир по стилю:** смотреть существующие тесты в frontend-react/src (lib/*.test.ts, stores/*.test.ts, hooks/*.test.tsx, components/*.test.tsx, api/__tests__/*.test.ts) и краткое описание в frontend-react/docs/TESTING_OVERVIEW.md.
+- **Проверка:** после добавления/правки тестов запускать `npm run test:run` в frontend-react и убедиться, что все проходят.
+
 ## 🧪 Testing Workflow
-1. @playwright → E2E критичных фич (auth/payments)
-2. @Serena MCP execute vitest → unit тесты
-3. @supabase validate schema changes
+1. При реализации фичи — сразу тесты в описанном формате (см. блок «Тесты (обязательно)»).
+2. @playwright → E2E критичных фич (auth/payments).
+3. @Serena MCP execute vitest → unit/component тесты.
+4. @supabase validate schema changes
 
 ## 🔍 SEO + Аналитика (форум)
 - Динамические meta/OG: react-helmet-async

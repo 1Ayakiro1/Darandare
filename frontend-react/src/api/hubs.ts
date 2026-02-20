@@ -3,10 +3,8 @@
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
+import { DEFAULT_STALE_TIME, DEFAULT_GC_TIME, queryKeys } from '@/lib/queryConstants';
 import type { HubGroup, HubWithSubscription, HubRef } from '@/types/hub';
-
-const STALE_TIME = 5 * 60 * 1000;
-const GC_TIME = 10 * 60 * 1000;
 
 /** Fetch hub groups with hubs and current user's subscription status */
 export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
@@ -166,6 +164,15 @@ export async function getHubBySlug(slug: string): Promise<HubRef & { description
 }
 
 export const hubsQueryOptions = {
-  staleTime: STALE_TIME,
-  gcTime: GC_TIME,
+  staleTime: DEFAULT_STALE_TIME,
+  gcTime: DEFAULT_GC_TIME,
 } as const;
+
+/** Query keys to invalidate after toggle hub subscription (for useHubSubscription and OnboardingPage) */
+export const HUB_SUBSCRIPTION_INVALIDATE_KEYS: readonly unknown[][] = [
+  queryKeys.subscribedHubIds(),
+  queryKeys.hubGroupsWithHubs(),
+  queryKeys.articles(),
+  queryKeys.posts(),
+  queryKeys.subscribedHubs(),
+];

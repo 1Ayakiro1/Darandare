@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
   SlidersHorizontal,
@@ -13,7 +13,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
-import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions } from '@/api/hubs'
+import { useHubSubscription } from '@/hooks/useHubSubscription'
+import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants'
 import type { Article } from '@/types/article'
 import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
@@ -45,7 +46,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
+import { ArticleCardSquareSkeleton } from '@/components/skeletons/ArticleCardSquareSkeleton'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useToast } from '@/components/ui/use-toast'
@@ -59,6 +61,7 @@ import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
+import { HomePageFilterChips } from '@/components/home/HomePageFilterChips'
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -214,9 +217,8 @@ export default function HomePage() {
       }
     },
     refetchOnWindowFocus: false,
-    // Keep articles fresh for 5 minutes — switching sections won't trigger refetch
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
     // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {
       const status = getHttpStatus(error)
@@ -225,38 +227,12 @@ export default function HomePage() {
     },
   })
 
-  const { data: subscribedHubIds = [] } = useQuery({
-    queryKey: ['subscribed-hub-ids'],
-    queryFn: getSubscribedHubIds,
-    ...hubsQueryOptions,
-    enabled: !!user?.id,
-  })
-
-  const toggleHubMutation = useMutation({
-    mutationFn: toggleHubSubscription,
-    onSuccess: (_, hubId) => {
-      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] })
-      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] })
-      queryClient.invalidateQueries({ queryKey: ['articles'] })
-    },
-  })
-
-  const { toast } = useToast()
-  const handleSubscribeToHub = useCallback(
-    (hub: { id: string; name: string; slug: string }) => {
-      toggleHubMutation.mutate(hub.id, {
-        onSuccess: () => {
-          toast({ title: t('feedSettings.subscribedSuccess', { name: hub.name }) })
-        },
-      })
-    },
-    [toggleHubMutation, toast, t]
-  )
+  const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription()
 
   const handlePullToRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: ['articles'] })
-    await queryClient.invalidateQueries({ queryKey: ['trending-articles-snapshot'] })
-    await queryClient.invalidateQueries({ queryKey: ['trending-authors-snapshot'] })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix() })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingAuthorsSnapshotPrefix() })
   }, [queryClient])
 
   const { pullDistance, isRefreshing } = usePullToRefresh({
@@ -265,10 +241,10 @@ export default function HomePage() {
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
-    queryKey: ['trending-articles-snapshot', 'week', user?.id],
+    queryKey: queryKeys.trendingArticlesSnapshot('week', user?.id),
     queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
     retry: (failureCount, error: unknown) => {
       if (error && typeof error === 'object' && 'response' in error) {
         const res = (error as { response?: { status?: number } }).response
@@ -279,10 +255,10 @@ export default function HomePage() {
   })
 
   const { data: trendingAuthorsData = [], isLoading: loadingTrendingAuthors } = useQuery({
-    queryKey: ['trending-authors-snapshot', 'week'],
+    queryKey: queryKeys.trendingAuthorsSnapshot('week'),
     queryFn: () => getTrendingAuthors('week', 5),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
     retry: (failureCount, error: unknown) => {
       if (error && typeof error === 'object' && 'response' in error) {
         const res = (error as { response?: { status?: number } }).response
@@ -947,86 +923,28 @@ export default function HomePage() {
               </div>
               </div>
 
-              {selectedTags.length > 0 && (
-                <div className="flex flex-wrap items-start gap-2">
-                  <span className="text-xs sm:text-sm text-muted-foreground">{t('home.filters.label')}</span>
-                  {selectedTags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-xs sm:text-xs break-words overflow-wrap-anywhere"
-                      style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
-                      onClick={() => handleTagClick(tag)}
-                    >
-                      {tag} ×
-                    </Badge>
-                  ))}
-                  <Button variant="ghost" size="sm" onClick={handleClearFilters} className="h-7 text-xs px-2 sm:px-3">
-                    {t('home.filters.clearAll')}
-                  </Button>
-                </div>
-              )}
-              {difficultyFilter !== 'all' && (
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                  <span className="text-muted-foreground">{t('home.filters.difficulty')}</span>
-                  <Badge variant="outline" className="capitalize text-xs">
-                    {t(`home.filtersDrawer.${difficultyFilter}`)}
-                  </Badge>
-                  <Button variant="ghost" size="sm" onClick={() => setDifficultyFilter('all')} className="h-7 px-2 sm:px-3 text-xs">
-                    {t('home.filters.reset')}
-                  </Button>
-                </div>
-              )}
-              {(categoryFilter !== 'all' || languageFilter !== 'all' || authorFilter.trim() || publishedFrom || publishedTo || minReadMinutes !== '' || minReactions !== '' || minViews !== '') && (
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                  <span className="text-muted-foreground">{t('home.filters.more')}</span>
-                  {categoryFilter !== 'all' && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.category')}: {categoryFilter}
-                    </Badge>
-                  )}
-                  {languageFilter !== 'all' && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.language')}: {languageFilter.toUpperCase()}
-                    </Badge>
-                  )}
-                  {authorFilter.trim() && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.author')}: {authorFilter.trim()}
-                    </Badge>
-                  )}
-                  {(publishedFrom || publishedTo) && (
-                    <Badge variant="outline" className="text-xs">
-                      {publishedFrom || '—'} → {publishedTo || '—'}
-                    </Badge>
-                  )}
-                  {minReadMinutes !== '' && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.minReadMinutes')}: {minReadMinutes}
-                    </Badge>
-                  )}
-                  {minReactions !== '' && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.minReactions')}: {minReactions}
-                    </Badge>
-                  )}
-                  {minViews !== '' && (
-                    <Badge variant="outline" className="text-xs">
-                      {t('home.filtersDrawer.minViews')}: {minViews}
-                    </Badge>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={handleClearFilters} className="h-7 text-xs px-2 sm:px-3">
-                    {t('home.filters.clearAll')}
-                  </Button>
-                </div>
-              )}
+              <HomePageFilterChips
+                selectedTags={selectedTags}
+                onTagRemove={(tag) => setSelectedTags((prev) => prev.filter((t) => t !== tag))}
+                difficultyFilter={difficultyFilter}
+                onDifficultyReset={() => setDifficultyFilter('all')}
+                categoryFilter={categoryFilter}
+                languageFilter={languageFilter}
+                authorFilter={authorFilter}
+                publishedFrom={publishedFrom}
+                publishedTo={publishedTo}
+                minReadMinutes={minReadMinutes}
+                minReactions={minReactions}
+                minViews={minViews}
+                onClear={handleClearFilters}
+              />
             </div>
           )}
 
             <div data-main-feed>
             {isLoading ? (
               effectiveViewMode === 'square' ? (
-                <div className="columns-2 sm:columns-2 gap-3">
+                <div className="columns-1 sm:columns-2 gap-3">
                   {Array.from({ length: pageSize }).map((_, i) => (
                     <div key={i} className="break-inside-avoid mb-3">
                       <ArticleCardSquareSkeleton />
@@ -1052,7 +970,7 @@ export default function HomePage() {
                   <Button 
                     variant="outline" 
                     onClick={() => {
-                      queryClient.invalidateQueries({ queryKey: ['articles'] })
+                      queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
                     }} 
                     className="mt-4 h-10 sm:h-10 text-sm sm:text-sm"
                   >
@@ -1073,7 +991,7 @@ export default function HomePage() {
             ) : (
               <>
                 {effectiveViewMode === 'square' ? (
-                  <div className="columns-2 sm:columns-2 gap-3">
+                  <div className="columns-1 sm:columns-2 gap-3">
                     {articles.map((article) => (
                       <div key={article.id} className="break-inside-avoid mb-3">
                         <ArticleCardSquare
@@ -1307,65 +1225,3 @@ export default function HomePage() {
 //     </Card>
 //   )
 // }
-
-// Skeleton Components
-function ArticleCardSkeleton() {
-  return (
-    <Card className="border border-border/60 bg-surface-subtle overflow-hidden flex flex-col">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/50" />
-      <div className="flex flex-1 flex-col min-h-0">
-        <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-0 space-y-3 sm:space-y-4">
-          <div className="space-y-2 sm:space-y-3">
-            <Skeleton className="h-6 sm:h-7 w-full max-w-[85%]" />
-            <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-              <Skeleton className="h-3.5 w-20 sm:w-24" />
-              <Skeleton className="h-3.5 w-16 sm:w-20" />
-              <Skeleton className="h-3.5 w-14 sm:w-16" />
-            </div>
-          </div>
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
-          <div className="flex items-center gap-2 flex-wrap">
-            <Skeleton className="h-6 w-16 rounded-[var(--radius-sm)]" />
-            <Skeleton className="h-6 w-20 rounded-[var(--radius-sm)]" />
-            <Skeleton className="h-6 w-14 rounded-[var(--radius-sm)]" />
-          </div>
-        </div>
-        <footer className="mt-2 px-4 sm:px-6 py-3 sm:py-4 border-t border-border/50 flex items-center justify-between shrink-0">
-          <Skeleton className="h-3.5 w-16 sm:w-20" />
-          <Skeleton className="h-5 w-16 sm:w-20 rounded-[var(--radius-sm)]" />
-        </footer>
-      </div>
-    </Card>
-  )
-}
-
-function ArticleCardSquareSkeleton() {
-  return (
-    <Card className="border border-border/60 bg-surface-subtle h-full flex flex-col overflow-hidden">
-      <Skeleton className="aspect-video w-full rounded-none shrink-0 border-b border-border/50" />
-      <div className="flex flex-1 flex-col min-h-0">
-        <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-0 space-y-2 sm:space-y-3 flex-1 min-h-0">
-          <div className="space-y-2">
-            <Skeleton className="h-5 sm:h-6 w-full" />
-            <Skeleton className="h-5 sm:h-6 w-5/6" />
-            <Skeleton className="h-3.5 sm:h-4 w-full mt-1 sm:mt-2" />
-            <Skeleton className="h-3.5 sm:h-4 w-4/5" />
-          </div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Skeleton className="h-5 w-14 sm:w-16 rounded-[var(--radius-sm)]" />
-            <Skeleton className="h-5 w-20 rounded-[var(--radius-sm)]" />
-          </div>
-        </div>
-        <footer className="mt-2 px-4 sm:px-5 py-3 border-t border-border/50 flex items-center justify-between shrink-0">
-          <Skeleton className="h-3 w-12 sm:w-16" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-3 w-14 sm:w-16" />
-            <Skeleton className="h-3 w-10 sm:w-12" />
-          </div>
-        </footer>
-      </div>
-    </Card>
-  )
-}
-

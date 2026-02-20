@@ -2,16 +2,18 @@
  * Hub page — single hub (topic) with subscribe button and feed of articles/posts
  */
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { getHubBySlug, toggleHubSubscription, getSubscribedHubIds, hubsQueryOptions } from '@/api/hubs';
+import { getHubBySlug } from '@/api/hubs';
+import { useHubSubscription } from '@/hooks/useHubSubscription';
+import { queryKeys } from '@/lib/queryConstants';
 import { getArticles } from '@/api/articles';
 import { getPosts } from '@/api/posts';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/components/ui/use-toast';
+import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton';
 import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
 import { useAppShell } from '@/components/app-shell';
@@ -22,57 +24,30 @@ export default function HubPage() {
   const { hubSlug } = useParams<{ hubSlug: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { insideAppShell } = useAppShell();
   const user = useAuthStore((s) => s.user);
+  const { subscribedHubIds, toggleMutation, handleSubscribeToHub } = useHubSubscription();
 
   const { data: hub, isLoading: hubLoading } = useQuery({
-    queryKey: ['hub-by-slug', hubSlug],
+    queryKey: queryKeys.hubBySlug(hubSlug!),
     queryFn: () => getHubBySlug(hubSlug!),
     enabled: !!hubSlug,
   });
 
-  const { data: subscribedIds = [] } = useQuery({
-    queryKey: ['subscribed-hub-ids'],
-    queryFn: getSubscribedHubIds,
-    ...hubsQueryOptions,
-    enabled: !!user?.id,
-  });
-
   const hubId = hub?.id;
-  const isSubscribed = hubId ? subscribedIds.includes(hubId) : false;
+  const isSubscribed = hubId ? subscribedHubIds.includes(hubId) : false;
 
   const { data: articlesData, isLoading: articlesLoading } = useQuery({
-    queryKey: ['articles', 'hub', hubId],
+    queryKey: queryKeys.articlesHub(hubId),
     queryFn: () => getArticles({ hubIds: hubId ? [hubId] : [], pageSize: 20 }),
     enabled: !!hubId,
   });
 
   const { data: postsData, isLoading: postsLoading } = useQuery({
-    queryKey: ['posts', 'hub', hubId],
+    queryKey: queryKeys.postsHub(hubId),
     queryFn: () => getPosts({ hubIds: hubId ? [hubId] : [], limit: 20 }),
     enabled: !!hubId,
   });
-
-  const toggleMutation = useMutation({
-    mutationFn: toggleHubSubscription,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] });
-      queryClient.invalidateQueries({ queryKey: ['hub-by-slug', hubSlug] });
-      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] });
-      queryClient.invalidateQueries({ queryKey: ['articles'] });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-    },
-  });
-
-  const { toast } = useToast();
-  const handleSubscribeToHub = (h: { id: string; name: string; slug: string }) => {
-    toggleMutation.mutate(h.id, {
-      onSuccess: () => {
-        toast({ title: t('feedSettings.subscribedSuccess', { name: h.name }) });
-      },
-    });
-  };
 
   useDocumentTitle(hub ? `${hub.name} | ${t('appShell.secondPanel.configureFeed')}` : t('appShell.secondPanel.configureFeed'));
 
@@ -111,7 +86,7 @@ export default function HubPage() {
                 variant={isSubscribed ? 'secondary' : 'default'}
                 size="sm"
                 className="min-h-[44px] shrink-0 gap-2"
-                onClick={() => toggleMutation.mutate(hub.id)}
+                onClick={() => handleSubscribeToHub(hub)}
                 disabled={toggleMutation.isPending}
                 aria-label={isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribeTo', { name: hub.name })}
               >
@@ -125,8 +100,8 @@ export default function HubPage() {
 
       {!hubId ? null : articlesLoading && postsLoading ? (
         <div className="space-y-4">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
+          <ArticleCardSkeleton />
+          <ArticleCardSkeleton />
         </div>
       ) : !hasContent ? (
         <p className="text-sm text-muted-foreground py-8 text-center">
@@ -143,7 +118,7 @@ export default function HubPage() {
                     key={article.id}
                     article={article}
                     onArticleClick={(id) => navigate(`/community/articles/${id}`)}
-                    subscribedHubIds={subscribedIds}
+                    subscribedHubIds={subscribedHubIds}
                     onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                   />
                 ))}
@@ -158,7 +133,7 @@ export default function HubPage() {
                   <PostCard
                     key={post.id}
                     post={post}
-                    subscribedHubIds={subscribedIds}
+                    subscribedHubIds={subscribedHubIds}
                     onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                   />
                 ))}

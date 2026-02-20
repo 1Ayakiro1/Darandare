@@ -32,6 +32,8 @@ import {
   deleteCollection,
 } from '@/api/collections'
 import { useToast } from '@/components/ui/use-toast'
+import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
+import { getErrorMessage } from '@/lib/getErrorMessage'
 import { logger } from '@/lib/logger'
 import type { Collection } from '@/types/collection'
 
@@ -41,6 +43,7 @@ export default function CollectionsListPage() {
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const { toast } = useToast()
+  const handleRateLimitError = useRateLimitHandler()
   const [createOpen, setCreateOpen] = useState(false)
   const [editCollection, setEditCollection] = useState<Collection | null>(null)
   const [formTitle, setFormTitle] = useState('')
@@ -73,10 +76,11 @@ export default function CollectionsListPage() {
       navigate(`/collections/${data.id}`)
     },
     onError: (error) => {
+      if (handleRateLimitError(error)) return
       logger.error('Create collection failed', error)
       toast({
         title: t('common.error'),
-        description: t('collections.createError'),
+        description: getErrorMessage(error, t),
         variant: 'destructive',
       })
     },
@@ -98,10 +102,11 @@ export default function CollectionsListPage() {
       toast({ title: t('collections.updated') })
     },
     onError: (error) => {
+      if (handleRateLimitError(error)) return
       logger.error('Update collection failed', error)
       toast({
         title: t('common.error'),
-        description: t('collections.updateError'),
+        description: getErrorMessage(error, t),
         variant: 'destructive',
       })
     },
@@ -114,10 +119,11 @@ export default function CollectionsListPage() {
       toast({ title: t('collections.deleted') })
     },
     onError: (error) => {
+      if (handleRateLimitError(error)) return
       logger.error('Delete collection failed', error)
       toast({
         title: t('common.error'),
-        description: t('collections.deleteError'),
+        description: getErrorMessage(error, t),
         variant: 'destructive',
       })
     },

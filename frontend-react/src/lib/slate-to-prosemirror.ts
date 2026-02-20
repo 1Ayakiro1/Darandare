@@ -1,8 +1,8 @@
 /**
  * Утилита для преобразования Slate JSON в ProseMirror JSON (для TipTap)
  * Это обратная конвертация от ProseMirror → Slate
- * 
- * KeystoneJS хранит документы в Slate формате, но TipTap использует ProseMirror
+ *
+ * Legacy content is stored in Slate format; TipTap uses ProseMirror.
  * Эта функция позволяет использовать TipTap Editor для отображения контента
  */
 
@@ -351,7 +351,7 @@ function convertSlateToProseMirror(node: SlateNode): any {
       return imageResult
 
     case 'layout':
-      // KeystoneJS layout → TipTap columns
+      // Legacy layout → TipTap columns
       const layoutAreas = children.filter((child: any) => child.type === 'layout-area')
       const columns = layoutAreas.map((area: any) => ({
         type: 'column',

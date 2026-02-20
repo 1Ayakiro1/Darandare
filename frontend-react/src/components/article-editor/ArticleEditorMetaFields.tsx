@@ -1,9 +1,13 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
+import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
+import { queryKeys } from '@/lib/queryConstants'
 import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
 import { cn } from '@/lib/utils'
 
@@ -17,7 +21,10 @@ export interface ArticleEditorMetaFieldsProps {
   onRemoveTag: (tag: string) => void
   difficulty: DifficultyLevel
   onDifficultyChange: (level: DifficultyLevel) => void
-  /** Show section labels (tags, difficulty). Default true. */
+  /** Selected hub IDs for the article (optional — shows hub selector when provided) */
+  selectedHubIds?: string[]
+  onHubIdsChange?: (ids: string[]) => void
+  /** Show section labels (tags, difficulty, hubs). Default true. */
   showLabels?: boolean
 }
 
@@ -33,13 +40,76 @@ export function ArticleEditorMetaFields({
   onRemoveTag,
   difficulty,
   onDifficultyChange,
+  selectedHubIds = [],
+  onHubIdsChange,
   showLabels = true,
 }: ArticleEditorMetaFieldsProps) {
   const { t } = useTranslation()
   const [isTagInputFocused, setIsTagInputFocused] = useState(false)
 
+  const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
+    queryKey: queryKeys.hubGroupsWithHubs(),
+    queryFn: getHubGroupsWithHubs,
+    ...hubsQueryOptions,
+  })
+
+  const toggleHub = (hubId: string) => {
+    if (!onHubIdsChange) return
+    if (selectedHubIds.includes(hubId)) {
+      onHubIdsChange(selectedHubIds.filter((id) => id !== hubId))
+    } else {
+      onHubIdsChange([...selectedHubIds, hubId])
+    }
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+      {/* Hubs — optional; show when onHubIdsChange is provided */}
+      {onHubIdsChange && (
+        <div className="space-y-2">
+          {showLabels && (
+            <div>
+              <Label className="text-sm font-semibold">{t('createArticle.hubsLabel')}</Label>
+              <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
+                {t('createArticle.hubsDescription')}
+              </p>
+            </div>
+          )}
+          {hubsLoading ? (
+            <Skeleton className="h-20 w-full rounded-lg" />
+          ) : (
+            <div className="space-y-3">
+              {hubGroups.map((group) => (
+                <div key={group.id} className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    {group.name}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.hubs.map((hub) => {
+                      const isSelected = selectedHubIds.includes(hub.id)
+                      return (
+                        <Badge
+                          key={hub.id}
+                          variant={isSelected ? 'default' : 'outline'}
+                          className={cn(
+                            'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
+                            'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2',
+                            'min-h-[44px] min-w-[44px] inline-flex items-center justify-center'
+                          )}
+                          onClick={() => toggleHub(hub.id)}
+                        >
+                          {hub.name}
+                        </Badge>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Tags — compact, Badge-style like homepage; счётчик только при фокусе */}
       <div className="space-y-2">
         {showLabels && <Label className="text-sm font-semibold">{t('createArticle.tagsLabel')}</Label>}

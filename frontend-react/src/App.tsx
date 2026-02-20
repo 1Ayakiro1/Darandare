@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { AppShellLayout } from '@/components/app-shell'
 import { setupCachePersistence } from '@/lib/queryCache'
+import { DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants'
 import { Toaster } from '@/components/ui/toaster'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
 import { useSessionGuard } from '@/hooks/useSessionGuard'
@@ -40,7 +41,6 @@ const FeedSettingsPage = lazy(() => import('@/pages/FeedSettingsPage'))
 const HubPage = lazy(() => import('@/pages/HubPage'))
 
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
-const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
 const FeedbackPage = lazy(() => import('@/pages/FeedbackPage'))
 const SocialLinksPage = lazy(() => import('@/pages/SocialLinksPage'))
@@ -110,9 +110,9 @@ const queryClient = new QueryClient({
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
       // Время, в течение которого данные считаются свежими (5 минут)
-      staleTime: 5 * 60 * 1000,
+      staleTime: DEFAULT_STALE_TIME,
       // Время хранения в кэше (30 минут)
-      gcTime: 30 * 60 * 1000, // ранее cacheTime
+      gcTime: LONG_GC_TIME,
       // Таймаут запроса (30 секунд)
       networkMode: 'online',
     },
@@ -272,7 +272,6 @@ function App() {
                 <Route path="/feedback" element={<AppShellLayout />}>
                   <Route index element={<FeedbackPage />} />
                 </Route>
-                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
                 <Route path="/legal/terms" element={<TermsOfServicePage />} />
                 <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/news" element={<AppShellLayout />}>

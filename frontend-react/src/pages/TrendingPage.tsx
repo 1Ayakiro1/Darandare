@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   getTrendingArticles,
@@ -398,7 +399,7 @@ export default function TrendingPage() {
           <div className="space-y-3">
             {loadingArticles ? (
               [1, 2, 3, 4, 5].map((i) => (
-                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+                <ArticleCardSkeleton key={i} />
               ))
             ) : restArticles.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">

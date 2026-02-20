@@ -4,13 +4,13 @@
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import {
   Pagination,
   PaginationContent,
@@ -33,8 +33,8 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
-import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions } from '@/api/hubs';
-import { useToast } from '@/components/ui/use-toast';
+import { useHubSubscription } from '@/hooks/useHubSubscription';
+import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
 import type { PostSortOption } from '@/types/post';
 
@@ -45,8 +45,8 @@ export default function PostsPage() {
   const { insideAppShell, setSidebarBlocks } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription();
 
   useDocumentTitle(t('posts.title'));
 
@@ -61,7 +61,7 @@ export default function PostsPage() {
 
   // Query
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['posts', page, PAGE_SIZE, sort, searchQuery, tagFilter, user?.id],
+    queryKey: queryKeys.postsList(page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id),
     queryFn: () =>
       getPosts({
         search: searchQuery || undefined,
@@ -70,34 +70,9 @@ export default function PostsPage() {
         page,
         limit: PAGE_SIZE,
       }),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
   });
-
-  const { data: subscribedHubIds = [] } = useQuery({
-    queryKey: ['subscribed-hub-ids'],
-    queryFn: getSubscribedHubIds,
-    ...hubsQueryOptions,
-    enabled: !!user?.id,
-  });
-
-  const toggleHubMutation = useMutation({
-    mutationFn: toggleHubSubscription,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] });
-      queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] });
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-    },
-  });
-
-  const { toast } = useToast();
-  const handleSubscribeToHub = (hub: { id: string; name: string; slug: string }) => {
-    toggleHubMutation.mutate(hub.id, {
-      onSuccess: () => {
-        toast({ title: t('feedSettings.subscribedSuccess', { name: hub.name }) });
-      },
-    });
-  };
 
   const posts = data?.posts ?? [];
   const total = data?.total ?? 0;
@@ -169,7 +144,7 @@ export default function PostsPage() {
   };
 
   const handlePostCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ['posts'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
   };
 
   // Sidebar blocks
@@ -349,23 +324,7 @@ export default function PostsPage() {
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Card key={i} className="border border-border/60 bg-surface-subtle overflow-hidden">
-                <div className="p-4 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-9 w-9 rounded-full" />
-                    <div className="space-y-1">
-                      <Skeleton className="h-3.5 w-24" />
-                      <Skeleton className="h-3 w-16" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-4/5" />
-                  <div className="flex gap-2">
-                    <Skeleton className="h-6 w-14 rounded-[var(--radius-sm)]" />
-                    <Skeleton className="h-6 w-14 rounded-[var(--radius-sm)]" />
-                  </div>
-                </div>
-              </Card>
+              <PostCardSkeleton key={i} />
             ))}
           </div>
         ) : isError ? (

@@ -86,116 +86,10 @@ import { useBottomBarStore } from '@/stores/bottomBarStore'
 import { BottomBarSettings } from '@/components/settings/BottomBarSettings'
 import { themeModeOptions } from './settingsConstants'
 import { PillsGroup } from '@/components/ui/pills-group'
-
-const viewModeOptions = (t: (key: string) => string): Array<{
-  value: 'default' | 'square'
-  label: string
-  description: string
-  icon: typeof Rows
-}> => [
-  {
-    value: 'default',
-    label: t('settings.appearance.standardCards') || 'Standard cards',
-    description: t('settings.appearance.standardCardsDescription') || 'Balanced layout with imagery',
-    icon: Rows,
-  },
-  {
-    value: 'square',
-    label: t('settings.appearance.gridView') || 'Grid view',
-    description: t('settings.appearance.gridViewDescription') || 'Visual tiles for inspiration',
-    icon: LayoutGrid,
-  },
-]
-
-const getAccentGroups = (t: (key: string) => string): Array<{ id: string; label: string; description: string; accents: AccentColor[] }> => [
-  {
-    id: 'vivid',
-    label: t('settings.appearance.accentGroups.vivid.label') || 'Vivid energy',
-    description: t('settings.appearance.accentGroups.vivid.description') || 'High-contrast tones that stand out in busy layouts.',
-    accents: ['red', 'crimson', 'ruby', 'scarlet', 'cherry', 'burgundy', 'wine', 'maroon', 'vermillion', 'magenta', 'fuchsia', 'violet', 'indigo', 'cobalt', 'azure'],
-  },
-  {
-    id: 'botanical',
-    label: t('settings.appearance.accentGroups.botanical.label') || 'Fresh & botanical',
-    description: t('settings.appearance.accentGroups.botanical.description') || 'Nature-inspired greens and blues suited to calm products.',
-    accents: ['cyan', 'turquoise', 'seafoam', 'teal', 'emerald', 'mint', 'green', 'forest', 'sage', 'olive', 'chartreuse', 'jade', 'moss-green', 'aqua', 'cerulean', 'sapphire'],
-  },
-  {
-    id: 'warm',
-    label: t('settings.appearance.accentGroups.warm.label') || 'Warm & welcoming',
-    description: t('settings.appearance.accentGroups.warm.description') || 'Sunset oranges and blush tones for storytelling moments.',
-    accents: ['rose', 'peach', 'coral', 'sunset', 'brown', 'bronze', 'amber', 'saffron', 'gold', 'salmon', 'honey', 'butter', 'canary', 'lemon', 'tangerine', 'apricot', 'copper', 'rust', 'khaki', 'tan', 'beige', 'vanilla', 'champagne'],
-  },
-  {
-    id: 'cool',
-    label: t('settings.appearance.accentGroups.cool.label') || 'Cool & calm',
-    description: t('settings.appearance.accentGroups.cool.description') || 'Serene blues and purples for peaceful interfaces.',
-    accents: ['orchid', 'plum', 'lavender', 'purple', 'navy', 'blue', 'ocean', 'sky', 'cerulean', 'sapphire', 'royal', 'periwinkle', 'amethyst', 'mauve', 'lilac', 'wisteria', 'aqua'],
-  },
-  {
-    id: 'muted',
-    label: t('settings.appearance.accentGroups.muted.label') || 'Sophisticated neutrals',
-    description: t('settings.appearance.accentGroups.muted.description') || 'Soft plums and greys that stay out of the way.',
-    accents: ['pure', 'silver', 'mono', 'graphite', 'platinum', 'titanium', 'steel', 'iron', 'chrome', 'nickel', 'pewter', 'brass', 'aluminum'],
-  },
-  {
-    id: 'playful',
-    label: t('settings.appearance.accentGroups.playful.label') || 'Playful & vibrant',
-    description: t('settings.appearance.accentGroups.playful.description') || 'Bright, fun colors for energetic and creative spaces.',
-    accents: ['pink', 'lime', 'yellow', 'orange', 'neon-pink', 'neon-green', 'neon-blue', 'neon-yellow', 'neon-cyan', 'neon-orange', 'neon-purple', 'pastel-pink', 'pastel-blue', 'pastel-green', 'pastel-yellow', 'pastel-purple', 'pastel-orange'],
-  },
-]
-
-const getSurfaceGroups = (t: (key: string) => string): Array<{ id: string; label: string; description: string; palettes: SurfaceStyle[] }> => [
-  {
-    id: 'luminous',
-    label: t('settings.appearance.surfaceGroups.luminous.label') || 'Bright & airy',
-    description: t('settings.appearance.surfaceGroups.luminous.description') || 'High-key canvases for daylight dashboards and editorial homes.',
-    palettes: ['snow', 'ivory', 'cream', 'daylight', 'geometrydash', 'glacier', 'zenith', 'harbor', 'lumen', 'pearl', 'cloud', 'moonlight', 'luxury', 'tropical', 'marble', 'granite', 'quartz', 'crystal', 'diamond', 'opal', 'starlight', 'firelight', 'candlelight'],
-  },
-  {
-    id: 'earthy',
-    label: t('settings.appearance.surfaceGroups.earthy.label') || 'Warm & grounded',
-    description: t('settings.appearance.surfaceGroups.earthy.description') || 'Organic neutrals that pair well with writing-led experiences.',
-    palettes: ['canyon', 'terracotta', 'csgo', 'ember', 'terraria', 'sunset', 'sand', 'minecraft', 'moss', 'wood', 'oak', 'mahogany', 'cherrywood', 'maple', 'desert', 'valley', 'meadow', 'garden'],
-  },
-  {
-    id: 'expressive',
-    label: t('settings.appearance.surfaceGroups.expressive.label') || 'Soft & expressive',
-    description: t('settings.appearance.surfaceGroups.expressive.description') || 'Gradient-ready palettes with gentle colour cast for calm products.',
-    palettes: ['aurora', 'mist', 'fog', 'smoke', 'nebula', 'twilight', 'cyberpunk', 'solstice', 'neon', 'laser', 'plasma', 'hologram', 'matrix', 'cyber', 'retro', 'vintage'],
-  },
-  {
-    id: 'neutral',
-    label: t('settings.appearance.surfaceGroups.neutral.label') || 'Neutral greys',
-    description: t('settings.appearance.surfaceGroups.neutral.description') || 'Versatile grey tones for balanced, professional interfaces.',
-    palettes: ['default', 'ash', 'slate', 'charcoal', 'stone', 'city', 'urban', 'library', 'museum', 'gallery', 'studio'],
-  },
-  {
-    id: 'deep',
-    label: t('settings.appearance.surfaceGroups.deep.label') || 'Deep focus',
-    description: t('settings.appearance.surfaceGroups.deep.description') || 'Immersive dark surfaces for reading in low light.',
-    palettes: ['midnight', 'obsidian', 'noir', 'dota', 'onyx', 'shadow', 'storm', 'abyss', 'deep', 'pitch', 'coal', 'jet', 'carbon', 'void', 'nightfall', 'inkwell', 'eclipse', 'cosmos', 'fnaf-dark', 'outlast-horror', 'phasmophobia-eerie'],
-  },
-  {
-    id: 'nature',
-    label: t('settings.appearance.surfaceGroups.nature.label') || 'Nature & landscapes',
-    description: t('settings.appearance.surfaceGroups.nature.description') || 'Natural environments and landscapes.',
-    palettes: ['arctic', 'jungle', 'lake', 'river', 'beach', 'mountain', 'garden'],
-  },
-  {
-    id: 'premium',
-    label: t('settings.appearance.surfaceGroups.premium.label') || 'Premium & elegant',
-    description: t('settings.appearance.surfaceGroups.premium.description') || 'Luxurious and sophisticated surfaces.',
-    palettes: ['premium', 'royal', 'elegant', 'sophisticated', 'velvet', 'silk', 'leather'],
-  },
-  {
-    id: 'gaming',
-    label: t('settings.appearance.surfaceGroups.gaming.label') || 'Gaming & anime',
-    description: t('settings.appearance.surfaceGroups.gaming.description') || 'Gaming and anime-inspired surfaces.',
-    palettes: ['jujutsu-kaisen', 'one-piece-joy', '90s-muted', 'programming-terminal'],
-  },
-]
+import { getAccentGroups, getSurfaceGroups, typographyOptions, contrastOptions, motionOptions, depthOptions } from './appearanceOptions'
+import { AppearanceSectionThemeMode } from '@/components/settings/AppearanceSectionThemeMode'
+import { AppearanceSectionCurrentTheme } from '@/components/settings/AppearanceSectionCurrentTheme'
+import { AppearanceSectionDensity } from '@/components/settings/AppearanceSectionDensity'
 
 function BottomBarToggle() {
   const { t } = useTranslation()
@@ -381,89 +275,10 @@ export function AppearanceSettings() {
   const activeSurface = surfaceOptions.find((option) => option.value === surface)
   const typographyLabel = t(`settings.appearance.typographyScales.${typography}.label`) || (TYPOGRAPHY_SCALES[typography]?.label ?? 'Default')
 
-  const typographyOptions = useMemo(
-    () => [
-      {
-        value: 'default' as TypographyScale,
-        label: t('settings.appearance.typographyScales.default.label') || TYPOGRAPHY_SCALES.default.label,
-        description: t('settings.appearance.typographyScales.default.description') || TYPOGRAPHY_SCALES.default.description,
-        icon: Rows,
-      },
-      {
-        value: 'comfortable' as TypographyScale,
-        label: t('settings.appearance.typographyScales.comfortable.label') || TYPOGRAPHY_SCALES.comfortable.label,
-        description: t('settings.appearance.typographyScales.comfortable.description') || TYPOGRAPHY_SCALES.comfortable.description,
-        icon: Monitor,
-      },
-      {
-        value: 'compact' as TypographyScale,
-        label: t('settings.appearance.typographyScales.compact.label') || TYPOGRAPHY_SCALES.compact.label,
-        description: t('settings.appearance.typographyScales.compact.description') || TYPOGRAPHY_SCALES.compact.description,
-        icon: Smartphone,
-      },
-    ],
-    [t]
-  )
-
-  const contrastOptions = useMemo(
-    () => [
-      {
-        value: 'standard' as ContrastMode,
-        label: t('settings.appearance.contrast.standard'),
-        description: t('settings.appearance.contrast.standardDescription'),
-        icon: Eye,
-      },
-      {
-        value: 'bold' as ContrastMode,
-        label: t('settings.appearance.contrast.bold'),
-        description: t('settings.appearance.contrast.boldDescription'),
-        icon: AlertTriangle,
-      },
-    ],
-    [t]
-  )
-
-  const motionOptions = useMemo(
-    () => [
-      {
-        value: 'default' as MotionPreference,
-        label: t('settings.appearance.motion.animated'),
-        description: t('settings.appearance.motion.animatedDescription'),
-        icon: RefreshCw,
-      },
-      {
-        value: 'reduced' as MotionPreference,
-        label: t('settings.appearance.motion.reduced'),
-        description: t('settings.appearance.motion.reducedDescription'),
-        icon: EyeOff,
-      },
-    ],
-    [t]
-  )
-
-  const depthOptions = useMemo(
-    () => [
-      {
-        value: 'flat' as DepthStyle,
-        label: t('settings.appearance.depthOptions.flat'),
-        description: t('settings.appearance.depthOptions.flatDescription'),
-        icon: Shield,
-      },
-      {
-        value: 'soft' as DepthStyle,
-        label: t('settings.appearance.depthOptions.soft'),
-        description: t('settings.appearance.depthOptions.softDescription'),
-        icon: ShieldCheck,
-      },
-      {
-        value: 'elevated' as DepthStyle,
-        label: t('settings.appearance.depthOptions.elevated'),
-        description: t('settings.appearance.depthOptions.elevatedDescription'),
-        icon: Crown,
-      },
-    ],
-    [t]
-  )
+  const typographyOptionsList = useMemo(() => typographyOptions(t), [t])
+  const contrastOptionsList = useMemo(() => contrastOptions(t), [t])
+  const motionOptionsList = useMemo(() => motionOptions(t), [t])
+  const depthOptionsList = useMemo(() => depthOptions(t), [t])
 
   const [themeName, setThemeName] = useState('')
   const [importValue, setImportValue] = useState('')
@@ -1227,7 +1042,7 @@ export function AppearanceSettings() {
           name: t('settings.appearance.themes.fallout.name'),
           description: t('settings.appearance.themes.fallout.description'),
           accent: 'lime' as AccentColor,
-          surface: 'storm' as SurfaceStyle,
+          surface: 'programming-terminal' as SurfaceStyle,
           radius: 0.5,
           typography: 'default' as TypographyScale,
           contrast: 'bold' as ContrastMode,
@@ -4321,7 +4136,7 @@ export function AppearanceSettings() {
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground truncate">
-            R{Math.round(theme.radius * 16)} · {TYPOGRAPHY_SCALES[theme.typography]?.label ?? theme.typography} · {contrastOptions.find((o) => o.value === theme.contrast)?.label ?? theme.contrast}
+            R{Math.round(theme.radius * 16)} · {TYPOGRAPHY_SCALES[theme.typography]?.label ?? theme.typography} · {contrastOptionsList.find((o) => o.value === theme.contrast)?.label ?? theme.contrast}
           </p>
           <div className="flex items-center gap-1">
             <Button
@@ -4572,160 +4387,25 @@ export function AppearanceSettings() {
     [allThemes, applyTheme]
   )
 
+  const activeThemeName = hasUnsavedChanges
+    ? (t('settings.appearance.unsavedTheme') || 'Несохраненная тема')
+    : (activeThemeData?.name || t('settings.appearance.customTheme') || 'Custom Theme')
+
   return (
     <div className="space-y-6">
-      {/* Section 1: Theme Mode */}
-      <section className="space-y-3">
-        <Label className="text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>
-        <PillsGroup
-          layoutId="theme-mode-pill"
-          value={theme}
-          onChange={setTheme}
-          options={themeModeOptions.map((opt) => ({
-            value: opt.value,
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                <opt.icon className="h-3.5 w-3.5" />
-                {t(`settings.appearance.${opt.value}`)}
-              </span>
-            ),
-          }))}
-          align="start"
-          inline
-          compact
-          className="!mb-0"
-        />
-      </section>
+      <AppearanceSectionThemeMode />
 
       <Separator />
 
-      {/* Section 2: Current Theme - Compact */}
-      <section className="space-y-3">
-        <Label className="text-sm font-semibold">{t('settings.appearance.currentTheme') || 'Current Theme'}</Label>
-        
-        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
-          {/* Mini theme preview */}
-          <div 
-            className="relative w-12 h-12 overflow-hidden shadow-sm shrink-0"
-            style={{ 
-              backgroundColor: activeSurface ? `hsl(${activeSurface.tone.background})` : 'hsl(var(--background))',
-              borderRadius: `${Math.max(4, radius * 8)}px`,
-              border: `1px solid ${activeSurface ? `hsl(${activeSurface.tone.muted})` : 'hsl(var(--border))'}`,
-            }}
-          >
-            {/* Diagonal gradient bands */}
-            <div className="absolute inset-0">
-              {(() => {
-                const accents = [activeAccent?.tone, secondaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.values?.[resolvedTheme]?.primary : null, tertiaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.values?.[resolvedTheme]?.primary : null].filter(Boolean) as string[]
-                if (accents.length === 0) accents.push('221.2 83.2% 53.3%')
-                return accents.map((hsl, i) => (
-                  <div
-                    key={i}
-                    className="absolute"
-                    style={{
-                      background: `hsl(${hsl})`,
-                      width: '150%',
-                      height: `${100 / accents.length}%`,
-                      top: `${(i * 100) / accents.length}%`,
-                      left: '-25%',
-                      transform: 'skewY(-12deg)',
-                      transformOrigin: 'top left',
-                      opacity: 0.85 - i * 0.15,
-                    }}
-                  />
-                ))
-              })()}
-            </div>
-            {/* Corner dots */}
-            <div className="absolute bottom-1 right-1 flex gap-0.5">
-              {(() => {
-                const accents = [activeAccent?.tone, secondaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.values?.[resolvedTheme]?.primary : null, tertiaryAccent ? ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.values?.[resolvedTheme]?.primary : null].filter(Boolean) as string[]
-                if (accents.length === 0) accents.push('221.2 83.2% 53.3%')
-                return accents.slice(0, 3).map((hsl, i) => (
-                  <div key={i} className="rounded-full" style={{ width: 4, height: 4, backgroundColor: `hsl(${hsl})`, border: '1px solid rgba(255,255,255,0.3)' }} />
-                ))
-              })()}
-            </div>
-          </div>
-          
-          {/* Theme name */}
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium truncate">
-              {hasUnsavedChanges 
-                ? (t('settings.appearance.unsavedTheme') || 'Несохраненная тема')
-                : (activeThemeData?.name || t('settings.appearance.customTheme') || 'Custom Theme')}
-            </p>
-            <Tooltip delayDuration={300}>
-              <TooltipTrigger asChild>
-                <p className="text-xs text-muted-foreground truncate cursor-help">
-                  <span className="underline decoration-dotted decoration-muted-foreground/50 underline-offset-2">
-                    {activeAccent?.label ?? t('settings.appearance.custom')} · {activeSurface?.label ?? t('settings.appearance.custom')}
-                  </span>
-                </p>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" align="start" className="max-w-xs">
-                <div className="space-y-1 text-xs">
-                  <div><strong>{t('settings.appearance.accent')}:</strong> {activeAccent?.label ?? accent}</div>
-                  {secondaryAccent && (
-                    <div><strong>{t('settings.appearance.secondaryAccent')}:</strong> {ACCENT_COLOR_PRESETS.find(p => p.value === secondaryAccent)?.label ?? secondaryAccent}</div>
-                  )}
-                  {tertiaryAccent && (
-                    <div><strong>{t('settings.appearance.tertiaryAccent')}:</strong> {ACCENT_COLOR_PRESETS.find(p => p.value === tertiaryAccent)?.label ?? tertiaryAccent}</div>
-                  )}
-                  <div><strong>{t('settings.appearance.surface')}:</strong> {activeSurface?.label ?? surface}</div>
-                  <div><strong>{t('settings.appearance.radius')}:</strong> {Math.round(radius * 16)}px</div>
-                  <div><strong>{t('settings.appearance.typography')}:</strong> {TYPOGRAPHY_SCALES[typography]?.label ?? typography}</div>
-                  <div><strong>{t('settings.appearance.contrastLabel')}:</strong> {t(`settings.appearance.contrast.${contrast}`) || contrast}</div>
-                  <div><strong>{t('settings.appearance.density')}:</strong> {density === 1 ? t('settings.appearance.default') : `${density > 1 ? '+' : ''}${Math.round((density - 1) * 100)}%`}</div>
-                  <div><strong>{t('settings.appearance.depthShadows')}:</strong> {t(`settings.appearance.depthOptions.${depth}`) || depth}</div>
-                  <div><strong>{t('settings.appearance.motionTitle')}:</strong> {motion === 'default' ? t('settings.appearance.default') : (t(`settings.appearance.motion.${motion}`) || motion)}</div>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          
-          {/* Buttons */}
-          <div className="flex gap-2 shrink-0">
-            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={openGallery}>
-              <Palette className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t('settings.appearance.browseThemes') || 'Browse'}</span>
-            </Button>
-            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={() => setIsThemeBuilderOpen(true)}>
-              <Sliders className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t('settings.appearance.customize') || 'Edit'}</span>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <AppearanceSectionCurrentTheme
+        activeThemeName={activeThemeName}
+        onOpenGallery={openGallery}
+        onOpenBuilder={() => setIsThemeBuilderOpen(true)}
+      />
 
       <Separator />
 
-      {/* Section 3: Content Density - Simplified */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label className="text-sm font-semibold">
-            {t('settings.appearance.contentDensity.title')} <span className="font-normal text-muted-foreground">({densityLabel})</span>
-          </Label>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setDensity(1)}
-            disabled={densityIsDefault}
-            aria-label={t('settings.appearance.contentDensity.resetLabel')}
-            className="h-8 w-8"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-        <Slider
-          value={[density]}
-          min={0.85}
-          max={1.15}
-          step={0.05}
-          onValueChange={(value) => setDensity(value[0] ?? density)}
-          aria-label={t('settings.appearance.contentDensity.adjustLabel')}
-        />
-      </section>
+      <AppearanceSectionDensity />
 
       <Separator />
 

@@ -48,6 +48,7 @@ import {
   UPLOAD_PREVIEW_ENABLED,
   MAX_IMAGE_SIZE,
 } from '@/pages/create-edit/constants'
+import { EditArticleStepBasicInfo, EditArticleStepContent, EditArticleStepTags } from '@/pages/create-edit'
 import { normalizeRichText, getPlainTextFromHtml, createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
@@ -65,6 +66,7 @@ export default function EditArticlePage() {
   const [excerpt, setExcerpt] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
+  const [selectedHubIds, setSelectedHubIds] = useState<string[]>([])
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate')
   const [isPublishing, setIsPublishing] = useState(false)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
@@ -118,7 +120,8 @@ export default function EditArticlePage() {
     }
   }, [id])
   
-  // На странице редактирования не используем draft параметры
+  // На странице редактирования не используем draft параметры.
+  // D1: Draft logic here could be unified with useDraftSync (edit mode) in future if we add articleId binding.
   const draftIdFromQuery = null
   const [isLoadingArticle, setIsLoadingArticle] = useState(false)
   const [articleToEdit, setArticleToEdit] = useState<any>(null)
@@ -317,6 +320,10 @@ export default function EditArticlePage() {
             }
             if (article.difficulty && difficultyMap[article.difficulty]) {
               setDifficulty(difficultyMap[article.difficulty])
+            }
+
+            if (article.hubs?.length) {
+              setSelectedHubIds(article.hubs.map((h) => h.id))
             }
             
             // Устанавливаем превью изображение
@@ -1838,8 +1845,9 @@ export default function EditArticlePage() {
         excerpt: excerpt.trim(),
         tags,
         difficulty: mapDifficultyToBackend(difficulty),
+        hubIds: selectedHubIds,
       }
-      
+
       // Добавляем previewImage только если он есть (опциональное поле)
       if (previewImageUrl) {
         articleData.previewImage = previewImageUrl
@@ -2169,101 +2177,33 @@ export default function EditArticlePage() {
               transform: 'translateX(0)',
             }}
           >
-            {/* Step 0: Basic Info (Title and Excerpt) */}
             {currentStep === 0 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-          <div className="space-y-1.5 sm:space-y-2">
-                  <Label className="text-xs sm:text-sm font-medium text-muted-foreground flex items-center gap-1">
-                    {t('createArticle.articleTitle')}
-                    {!title.trim() && <span className="text-destructive">*</span>}
-                  </Label>
-            <div className="relative">
-            <Input
-                      placeholder={isTitleFocused || title.trim() ? '' : t('createArticle.titlePlaceholder')}
-              value={title}
-                onChange={(e) => {
-                  const newValue = e.target.value.slice(0, TITLE_MAX_LENGTH)
-                  setTitle(newValue)
-                }}
-                onFocus={() => setIsTitleFocused(true)}
-                onBlur={() => setIsTitleFocused(false)}
-                      className="text-xl sm:text-2xl lg:text-3xl font-bold border-0 px-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:outline-none focus-visible:outline-none placeholder:text-muted-foreground/50 bg-transparent shadow-none break-words pr-16 sm:pr-20"
-                      style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
-                      maxLength={TITLE_MAX_LENGTH}
+              <EditArticleStepBasicInfo
+                title={title}
+                onTitleChange={setTitle}
+                excerpt={excerpt}
+                onExcerptChange={setExcerpt}
+                isTitleFocused={isTitleFocused}
+                onTitleFocusChange={setIsTitleFocused}
+                isExcerptFocused={isExcerptFocused}
+                onExcerptFocusChange={setIsExcerptFocused}
+                excerptTextareaRef={excerptTextareaRef}
+                onAdjustTextareaHeight={adjustTextareaHeight}
+                t={t}
               />
-              <div className="absolute bottom-2 right-0 text-[10px] sm:text-xs text-muted-foreground">
-                {title.length}/{TITLE_MAX_LENGTH}
-              </div>
-            </div>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                    {t('createArticle.titleHint')}
-                  </p>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-1.5 sm:space-y-2">
-                  <Label htmlFor="excerpt" className="text-xs sm:text-sm font-medium flex items-center gap-1">
-                    {t('createArticle.excerpt')}
-                    {!excerpt.trim() && <span className="text-destructive">*</span>}
-                  </Label>
-            <div className="relative">
-              <Textarea
-              id="excerpt"
-                ref={excerptTextareaRef}
-                placeholder={isExcerptFocused || excerpt.trim() ? '' : t('createArticle.excerptPlaceholder')}
-              value={excerpt}
-                onChange={(e) => {
-                  const newValue = e.target.value.slice(0, EXCERPT_MAX_LENGTH)
-                  setExcerpt(newValue)
-                  adjustTextareaHeight()
-                }}
-                onFocus={() => setIsExcerptFocused(true)}
-                onBlur={() => setIsExcerptFocused(false)}
-                className="text-sm sm:text-base min-h-[80px] sm:min-h-[100px] resize-none break-words pr-12 sm:pr-16"
-                rows={3}
-                maxLength={EXCERPT_MAX_LENGTH}
-              />
-              <div className="absolute bottom-2 right-2 text-[10px] sm:text-xs text-muted-foreground">
-                {excerpt.length}/{EXCERPT_MAX_LENGTH}
-          </div>
-            </div>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">
-                    {t('createArticle.excerptHint')}
-                  </p>
-          </div>
-              </div>
             )}
-
-            {/* Step 1: Content */}
             {currentStep === 1 && (
-              <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
-                <BlockNoteArticleEditor
-                  initialContent={blocks}
-                  onChange={(newBlocks) => {
-                    setBlocks(newBlocks)
-                    publishedSuccessfullyRef.current = false
-                  }}
-                  onUploadMedia={handleUploadMedia}
-                  className="min-h-[500px]"
-                />
-                <p
-                  className={cn(
-                    "text-xs tabular-nums text-right",
-                    getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH
-                      ? "text-destructive"
-                      : "text-muted-foreground"
-                  )}
-                  aria-live="polite"
-                >
-                  {getPlainTextFromBlocks(blocks).length.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
-                </p>
-          </div>
+              <EditArticleStepContent
+                blocks={blocks}
+                onBlocksChange={(newBlocks) => {
+                  setBlocks(newBlocks)
+                  publishedSuccessfullyRef.current = false
+                }}
+                onUploadMedia={handleUploadMedia}
+              />
             )}
-
-            {/* Step 2: Metadata */}
             {currentStep === 2 && (
-              <ArticleEditorMetaFields
+              <EditArticleStepTags
                 tags={tags}
                 tagInput={tagInput}
                 onTagInputChange={setTagInput}
@@ -2271,6 +2211,8 @@ export default function EditArticlePage() {
                 onRemoveTag={handleRemoveTag}
                 difficulty={difficulty}
                 onDifficultyChange={setDifficulty}
+                selectedHubIds={selectedHubIds}
+                onHubIdsChange={setSelectedHubIds}
               />
             )}
 

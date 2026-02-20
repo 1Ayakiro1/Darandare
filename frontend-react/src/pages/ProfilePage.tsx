@@ -46,7 +46,6 @@ import { Progress } from '@/components/ui/progress'
 import { AccountSheet } from '@/components/AccountSheet'
 import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { ReportDialog } from '@/components/ReportDialog'
 import { useGamificationStore } from '@/stores/gamificationStore'
@@ -60,11 +59,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useToast } from '@/components/ui/use-toast'
-import { RateLimitError } from '@/lib/errors'
+import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton'
+import { LevelCard } from '@/components/profile/LevelCard'
+import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard'
 
 const HEADER_CLASS =
   'fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
@@ -77,126 +79,6 @@ const CARD_BASE =
 const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm'
 const EMPTY_STATE =
   'flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border/60 bg-surface-subtle py-16 px-4'
-
-function ProfileSkeleton() {
-  return (
-    <div className="space-y-4 sm:space-y-6 animate-pulse">
-      <section className="space-y-4">
-        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle">
-          <div className="aspect-[16/9] sm:aspect-[3/1] md:aspect-[21/8] w-full bg-surface-subtle0" />
-        </div>
-        <div className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4 sm:p-5 md:p-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 lg:gap-8">
-          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-            <div className="h-14 w-14 rounded-[var(--radius-sm)] bg-muted shrink-0 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]" />
-            <div className="flex flex-1 flex-col gap-2">
-              <div className="h-5 w-36 bg-muted rounded sm:w-44" />
-              <div className="h-4 w-28 bg-muted/80 rounded" />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <div className="h-9 w-9 rounded-[var(--radius-sm)] bg-muted shrink-0" />
-            <div className="h-9 w-24 rounded-[var(--radius-sm)] bg-muted shrink-0" />
-          </div>
-        </div>
-        </div>
-      </section>
-      <div className="relative flex gap-2 overflow-x-auto pb-1">
-        <Skeleton className="h-10 w-24 rounded-[var(--radius-md)] shrink-0" />
-        <Skeleton className="h-10 w-28 rounded-[var(--radius-md)] shrink-0" />
-        <Skeleton className="h-10 w-24 rounded-[var(--radius-md)] shrink-0" />
-      </div>
-      {/* Мобильный сайдбар: горизонтальная прокрутка карточек — skeleton */}
-      <div className="lg:hidden overflow-hidden">
-        <div className="flex h-[12rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="snap-start shrink-0 w-[280px] h-full rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden flex flex-col"
-            >
-              <div className="p-4 flex flex-col flex-1">
-                <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50">
-                  <Skeleton className="h-4 w-20" />
-                </div>
-                <div className="space-y-2 flex-1">
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-2 w-3/4" />
-                  <Skeleton className="h-2 w-1/2" />
-                  <Skeleton className="h-2 w-2/3" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="space-y-4">
-        <div className={cn(CARD_BASE, 'h-48')} />
-        <div className={cn(CARD_BASE, 'h-48')} />
-      </div>
-    </div>
-  )
-}
-
-function LevelCard({
-  level,
-  xpProgress,
-  xpCurrent,
-  xpRequired,
-  streak,
-  fillHeight,
-}: {
-  level: number
-  xpProgress: number
-  xpCurrent: number
-  xpRequired: number
-  streak: number
-  fillHeight?: boolean
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
-      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
-        <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-border/50 shrink-0">
-          <span className="text-sm font-semibold text-foreground">{t('profile.level', { level })}</span>
-        </div>
-        {fillHeight ? (
-          <ScrollableWithVerticalFade>
-            <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">{t('profile.progress')}</span>
-            <span className="font-medium">{xpProgress}%</span>
-          </div>
-          <Progress value={xpProgress} className="h-1.5" />
-          <p className="text-[10px] text-muted-foreground">
-            {xpCurrent} / {xpRequired} {t('profile.xp')} · {t('profile.xpRemaining', { xp: Math.max(xpRequired - xpCurrent, 0) })}
-          </p>
-            </div>
-          </ScrollableWithVerticalFade>
-        ) : (
-          <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">{t('profile.progress')}</span>
-            <span className="font-medium">{xpProgress}%</span>
-          </div>
-          <Progress value={xpProgress} className="h-1.5" />
-          <p className="text-[10px] text-muted-foreground">
-            {xpCurrent} / {xpRequired} {t('profile.xp')} · {t('profile.xpRemaining', { xp: Math.max(xpRequired - xpCurrent, 0) })}
-          </p>
-        </div>
-        )}
-        {streak > 0 && (
-          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
-            <Flame className="h-4 w-4 shrink-0 text-orange-500" />
-            <div>
-              <p className="text-[10px] text-muted-foreground">{t('profile.activityStreak')}</p>
-              <p className="text-xs font-semibold">{t('profile.streakDays', { count: streak })}</p>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
 function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ id: string; title: string; unlocked: boolean }>; fillHeight?: boolean }) {
   const { t } = useTranslation()
@@ -394,57 +276,6 @@ function ActivityFeedCard({
   )
 }
 
-/** Карточка статистики — стиль как LevelCard/AchievementsCard (followers вынесены в блок профиля) */
-function StatsCard({
-  articles,
-  likes,
-  comments,
-  fillHeight,
-}: { articles: number; likes: number; comments: number; fillHeight?: boolean }) {
-  const { t } = useTranslation()
-  const items = [
-    { icon: NotebookPen, value: articles, label: t('profile.articlesCount') },
-    { icon: Heart, value: likes, label: t('profile.likesCount') },
-    { icon: MessageSquare, value: comments, label: t('profile.commentsCount') },
-  ]
-  return (
-    <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>
-      <div className={cn('p-4', fillHeight && 'flex flex-col flex-1 min-h-0')}>
-        <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
-          <span className="text-sm font-semibold text-foreground">{t('profile.statsLabel')}</span>
-        </div>
-        {fillHeight ? (
-          <ScrollableWithVerticalFade>
-            <div className="space-y-1">
-          {items.map(({ icon: Icon, value, label }) => (
-            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
-              <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
-              <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
-                <span className="text-xs text-muted-foreground truncate">{label}</span>
-                <span className="text-xs font-semibold text-foreground shrink-0">{value}</span>
-              </div>
-            </div>
-          ))}
-            </div>
-          </ScrollableWithVerticalFade>
-        ) : (
-          <div className="space-y-1">
-          {items.map(({ icon: Icon, value, label }) => (
-            <div key={label} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
-              <Icon className="h-3.5 w-3.5 shrink-0 text-primary opacity-80" />
-              <div className="flex flex-1 items-baseline justify-between gap-2 min-w-0">
-                <span className="text-xs text-muted-foreground truncate">{label}</span>
-                <span className="text-xs font-semibold text-foreground shrink-0">{value}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -452,21 +283,7 @@ export default function ProfilePage() {
   const currentUser = useAuthStore((s) => s.user)
   const { toast } = useToast()
   const { t } = useTranslation()
-
-  const handleRateLimitError = (error: unknown) => {
-    if (error instanceof RateLimitError) {
-      toast({
-        title: t('common.rateLimitExceeded'),
-        description: error.waitTime > 0
-          ? (error.waitTime === 1 ? t('common.waitOneSecond') : t('common.waitSeconds', { seconds: error.waitTime }))
-          : t('common.waitAMoment'),
-        variant: 'destructive',
-        dedupeKey: 'rate-limit',
-      })
-      return true
-    }
-    return false
-  }
+  const handleRateLimitError = useRateLimitHandler()
 
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
@@ -1181,7 +998,7 @@ export default function ProfilePage() {
                     </div>
                   )}
                   <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
-                    <StatsCard
+                    <ProfileStatsCard
                       fillHeight
                       articles={profile.stats.publishedArticles}
                       likes={profile.stats.totalLikes}
@@ -1213,7 +1030,7 @@ export default function ProfilePage() {
               <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
               <AchievementsCard achievements={achievements} />
               {isOwnProfile && activityFeed.length > 0 && <ActivityFeedCard activities={activityFeed} />}
-              <StatsCard
+              <ProfileStatsCard
                 articles={profile.stats.publishedArticles}
                 likes={profile.stats.totalLikes}
                 comments={profile.stats.totalComments}

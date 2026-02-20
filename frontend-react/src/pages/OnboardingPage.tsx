@@ -15,6 +15,7 @@ import { updateProfile } from '@/api/profile'
 import { useThemeStore } from '@/stores/themeStore'
 import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
+import { queryKeys } from '@/lib/queryConstants'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -237,8 +238,8 @@ export default function OnboardingPage() {
     } catch (err) {
       logger.warn('Failed to set onboarding flag in user metadata', err)
     }
-    queryClient.invalidateQueries({ queryKey: ['subscribed-hub-ids'] })
-    queryClient.invalidateQueries({ queryKey: ['hub-groups-with-hubs'] })
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIds() })
+    queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubs() })
     navigate('/community/articles', { replace: true })
   }
 
@@ -265,7 +266,7 @@ export default function OnboardingPage() {
   }
 
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
-    queryKey: ['hub-groups-with-hubs'],
+    queryKey: queryKeys.hubGroupsWithHubs(),
     queryFn: getHubGroupsWithHubs,
     ...hubsQueryOptions,
     enabled: step === 2,

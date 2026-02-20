@@ -1,7 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { Calendar, Clock, User, Eye, ImageOff, XCircle, Bell } from 'lucide-react'
+import { Calendar, Clock, Eye, ImageOff, XCircle, Bell, MoreHorizontal } from 'lucide-react'
 import { Card } from '@/components/ui/card'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -128,84 +135,158 @@ export const ArticleCard = memo(function ArticleCard({
     (article as any).stats?.views ??
     0
 
+  const firstUnsubscribedHub = article.hubs?.find((h) => !subscribedHubIds.includes(h.id))
+
   return (
     <Card
-      className="group relative overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-300 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      className="group relative overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-150 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      tabIndex={0}
+      role="article"
+      aria-label={article.title}
       onClick={() => onArticleClick?.(article.id)}
       onMouseEnter={onMouseEnter}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onArticleClick?.(article.id)
+        }
+      }}
     >
-      {!hidePreview && (
-        <div className="relative w-full overflow-hidden border-b border-border/50 bg-surface-subtle">
-          <div className="relative aspect-video w-full overflow-hidden">
-            {article.previewImage && (
-              <img
-                src={article.previewImage}
-                alt=""
-                className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
-                loading="lazy"
-                onLoad={() => setPreviewLoaded(true)}
-                onError={() => setPreviewError(true)}
-              />
-            )}
-            <div
-              className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/80 text-muted-foreground ${!article.previewImage || !previewLoaded || previewError ? 'flex' : 'hidden'}`}
-            >
-              {!article.previewImage && (
+      {/* Header: avatar, author name, hubs under name, subscribe + menu */}
+      <header className="flex items-start justify-between gap-3 px-4 pt-4 pb-2" onClick={(e) => e.stopPropagation()}>
+        <div className="flex min-w-0 flex-1 gap-3">
+          <Link
+            to={article.author?.uuid ? `/profile/${article.author.uuid}` : '#'}
+            className="shrink-0 rounded-full ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Avatar className="h-10 w-10 rounded-full border border-border/60">
+              {article.author?.avatar ? (
+                <AvatarImage src={article.author.avatar} alt="" className="rounded-full" />
+              ) : null}
+              <AvatarFallback className="rounded-full text-sm font-medium text-muted-foreground">
+                {authorName.slice(0, 2).toUpperCase() || '?'}
+              </AvatarFallback>
+            </Avatar>
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground truncate">{authorName}</p>
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+              {article.hubs && article.hubs.length > 0 ? (
                 <>
-                  <ImageOff className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
-                  <span className="text-xs">{t('article.noPreview')}</span>
+                  {article.hubs.map((hub, i) => (
+                    <span key={hub.id} className="inline-flex items-center gap-1">
+                      {i > 0 && <span className="text-muted-foreground/70">·</span>}
+                      <Link
+                        to={`/community/hubs/${hub.slug}`}
+                        className="hover:text-foreground transition-colors"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {hub.name}
+                      </Link>
+                    </span>
+                  ))}
+                  <span className="text-muted-foreground/70">·</span>
                 </>
-              )}
-              {article.previewImage && !previewLoaded && !previewError && (
-                <div className="absolute inset-0 preview-loading-track bg-muted/80" aria-hidden>
-                  <div className="preview-loading-dot" />
-                </div>
-              )}
-              {article.previewImage && previewError && (
-                <>
-                  <XCircle className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 opacity-60" aria-hidden />
-                  <span className="text-xs">{t('article.previewLoadError')}</span>
-                </>
-              )}
+              ) : null}
+              <span>{formatRelativeTime(article.createdAt)}</span>
             </div>
           </div>
-          {article.previewImage && previewLoaded && !previewError && (
-            <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
-          )}
         </div>
-      )}
+        <div className="flex items-center gap-1 shrink-0">
+          {firstUnsubscribedHub && onSubscribeToHub && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] min-w-[44px] sm:min-w-0 sm:px-3 text-xs gap-1.5"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                onSubscribeToHub(firstUnsubscribedHub)
+              }}
+              aria-label={t('feedSettings.subscribeTo', { name: firstUnsubscribedHub.name })}
+            >
+              <Bell className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t('feedSettings.subscribe')}</span>
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-full"
+                aria-label={t('common.moreOptions') || 'More options'}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onSelect={() => onArticleClick?.(article.id)}>
+                {t('article.open') ?? 'Open article'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => {
+                  navigator.clipboard?.writeText(window.location.origin + `/article/${article.id}`)
+                }}
+              >
+                {t('article.copyLink') ?? 'Copy link'}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
 
       <div className="flex flex-col flex-1 min-h-0">
-        {/* Body: same padding top/sides, no bottom — footer has its own */}
-        <div className="px-6 pt-6 pb-0 space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                {article.title}
-              </h2>
-            </div>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5" />
-                <span className="font-medium">{authorName}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5" />
-                <span>{formatRelativeTime(article.createdAt)}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5" />
-                <span>
-                  {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
-                </span>
-              </div>
-            </div>
-          </div>
+        <div className="px-4 pb-0 space-y-3">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word px-0" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+            {article.title}
+          </h2>
 
           {(article.excerpt || article.content) && (
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed line-clamp-3">
               {article.excerpt ?? stripHtml(String(article.content || ''))}
             </p>
+          )}
+
+          {!hidePreview && article.previewImage && (
+            <div className="relative w-full overflow-hidden rounded-md border border-border/50 bg-surface-subtle">
+              <div className="relative aspect-video w-full overflow-hidden">
+                <img
+                  src={article.previewImage}
+                  alt=""
+                  className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
+                  loading="lazy"
+                  onLoad={() => setPreviewLoaded(true)}
+                  onError={() => setPreviewError(true)}
+                />
+                <div
+                  className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/80 text-muted-foreground ${!previewLoaded || previewError ? 'flex' : 'hidden'}`}
+                >
+                  {!previewLoaded && !previewError && (
+                    <div className="absolute inset-0 preview-loading-track bg-muted/80" aria-hidden>
+                      <div className="preview-loading-dot" />
+                    </div>
+                  )}
+                  {previewError && (
+                    <>
+                      <XCircle className="h-10 w-10 shrink-0 opacity-60" aria-hidden />
+                      <span className="text-xs">{t('article.previewLoadError')}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              {previewLoaded && !previewError && (
+                <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
+              )}
+            </div>
+          )}
+          {!hidePreview && !article.previewImage && (
+            <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border/50 bg-muted/80 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+              <ImageOff className="h-10 w-10 shrink-0 opacity-60" aria-hidden />
+              <span className="text-xs">{t('article.noPreview')}</span>
+            </div>
           )}
 
           {article.tags.length > 0 && (
@@ -214,12 +295,12 @@ export const ArticleCard = memo(function ArticleCard({
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 break-words overflow-wrap-anywhere hover:bg-primary/20 hover:scale-110 hover:ring-2 hover:ring-primary/30"
-                  style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+                  className="inline-flex items-center rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent cursor-pointer transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   onClick={(e) => {
                     e.stopPropagation()
                     onTagClick?.(tag)
                   }}
+                  aria-label={t('article.filterByTag', { tag }) || `Tag: ${tag}`}
                 >
                   {tag}
                 </Badge>
@@ -231,44 +312,9 @@ export const ArticleCard = memo(function ArticleCard({
               )}
             </div>
           )}
-
-          {article.hubs && article.hubs.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
-              {article.hubs.map((hub) => {
-                const isSubscribed = subscribedHubIds.includes(hub.id)
-                return (
-                  <span key={hub.id} className="inline-flex items-center gap-1">
-                    <Link
-                      to={`/community/hubs/${hub.slug}`}
-                      className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
-                    >
-                      {hub.name}
-                    </Link>
-                    {onSubscribeToHub && !isSubscribed && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 min-w-[44px] px-2 text-xs gap-1"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onSubscribeToHub(hub)
-                        }}
-                        aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
-                      >
-                        <Bell className="h-3 w-3" />
-                        {t('feedSettings.subscribe')}
-                      </Button>
-                    )}
-                  </span>
-                )
-              })}
-            </div>
-          )}
         </div>
 
-        {/* Footer: smaller gap (mt-2) to reduce excess bottom space; py-4 keeps footer area comfortable */}
-        <footer className="mt-2 px-6 py-4 border-t border-border/50 flex flex-col gap-3 shrink-0">
+        <footer className="mt-2 px-4 py-4 border-t border-border/50 flex flex-col gap-3 shrink-0">
           <div
             className="flex items-center gap-2 flex-wrap"
             onClick={(e) => e.stopPropagation()}

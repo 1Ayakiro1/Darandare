@@ -27,8 +27,8 @@ import type { NotificationCategory, NotificationType, Notification } from '@/typ
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
 import { logger } from '@/lib/logger'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { RateLimitError } from '@/lib/errors'
 import { useToast } from '@/components/ui/use-toast'
+import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 
 function getNotificationIcon(type: NotificationType) {
   switch (type) {
@@ -149,32 +149,7 @@ export default function NotificationsPage() {
     onRefresh: handlePullToRefresh,
     enabled: isMobile,
   })
-
-  // Helper функция для обработки RateLimitError
-  const handleRateLimitError = (error: any) => {
-    if (error instanceof RateLimitError) {
-      const waitTime = error.waitTime
-      if (waitTime > 0) {
-        toast({
-          title: t('common.rateLimitExceeded') || 'Слишком много запросов',
-          description: waitTime === 1
-            ? t('common.waitOneSecond') || 'Подождите 1 секунду перед следующим действием'
-            : t('common.waitSeconds', { seconds: waitTime }) || `Подождите ${waitTime} секунд перед следующим действием`,
-          variant: 'destructive',
-          dedupeKey: 'rate-limit', // Дедупликация для rate limit тостов
-        })
-      } else {
-        toast({
-          title: t('common.rateLimitExceeded') || 'Слишком много запросов',
-          description: t('common.waitAMoment') || 'Вы слишком часто отправляете запросы. Подождите немного.',
-          variant: 'destructive',
-          dedupeKey: 'rate-limit', // Дедупликация для rate limit тостов
-        })
-      }
-      return true
-    }
-    return false
-  }
+  const handleRateLimitError = useRateLimitHandler()
 
   // Fetch notifications
   const { data: notifications = [], isLoading } = useQuery({

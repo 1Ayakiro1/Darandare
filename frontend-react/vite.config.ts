@@ -62,5 +62,11 @@ export default defineConfig({
     // ⚠️ Прокси удален - бэкенд теперь полностью на Supabase
     // Все API вызовы идут напрямую через @supabase/supabase-js
   },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
+  },
 })
 
