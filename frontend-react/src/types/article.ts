@@ -52,7 +52,11 @@ export interface Article {
   reactionsCount?: number
   /** Hubs (topics) this article belongs to */
   hubs?: { id: string; name: string; slug: string }[]
+  /** Content format: article, tutorial, discuss, news */
+  publicationType?: PublicationType
 }
+
+export type PublicationType = 'article' | 'tutorial' | 'discuss' | 'news'
 
 export interface ArticlesResponse {
   data: Article[]
@@ -67,6 +71,7 @@ export interface CreateArticleRequest {
   status: string
   preview_image?: number | null
   difficulty?: string
+  publicationType?: PublicationType
 }
 
 export type ArticleDifficulty = 'beginner' | 'intermediate' | 'advanced'

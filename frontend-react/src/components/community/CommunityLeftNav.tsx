@@ -2,7 +2,7 @@
  * Left rail navigation for Community section (desktop).
  * Renders section switcher (Articles / Posts / Discussions) and optional extra content (e.g. DiscussionChannels).
  */
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Rows, LayoutGrid, MessageSquare, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';

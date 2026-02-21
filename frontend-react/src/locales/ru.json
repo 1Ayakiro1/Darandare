@@ -3252,6 +3252,14 @@
     },
     "category": "Категория статьи",
     "categoryDescription": "Выберите категорию для вашей статьи",
+    "publicationTypeLabel": "Тип публикации",
+    "publicationTypeDescription": "Укажите формат: статья, туториал, обсуждение или новость",
+    "publicationTypeOptions": {
+      "article": "Статья",
+      "tutorial": "Туториал",
+      "discuss": "Обсуждение",
+      "news": "Новость"
+    },
     "previewImageUpload": "Превью изображения",
     "previewImageUploadDescription": "Загрузите изображение или отредактируйте текущее превью",
     "upload": "Загрузить",

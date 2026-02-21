@@ -3,7 +3,7 @@
  * Navigates to /auth/callback with the same hash/query so AuthCallbackPage can set the session.
  */
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { isTauriApp } from '@/lib/tauri'
 
 export function useTauriDeepLink() {

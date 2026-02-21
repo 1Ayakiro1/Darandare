@@ -2,7 +2,7 @@
  * Popular posts sidebar block (for Posts page).
  * Shows trending posts by reactions in the last 24h.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { TrendingUp, ThumbsUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';

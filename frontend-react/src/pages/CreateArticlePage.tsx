@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, useLocation, Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
+import { updateDraft } from '@/api/drafts'
 import { useDraftSync } from '@/hooks/useDraftSync'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
@@ -45,6 +46,7 @@ import {
   DRAFT_SAVE_COOLDOWN,
   UPLOAD_PREVIEW_ENABLED,
   MAX_IMAGE_SIZE,
+  MAX_TAGS,
 } from '@/pages/create-edit/constants'
 import { CreateArticleStepContent, CreateArticleStepMeta, CreateArticleStepPreview } from '@/pages/create-edit'
 import { createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
@@ -68,6 +70,7 @@ export default function CreateArticlePage() {
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
   const [selectedHubIds, setSelectedHubIds] = useState<string[]>([])
+  const [publicationType, setPublicationType] = useState<'article' | 'tutorial' | 'discuss' | 'news'>('article')
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate')
   const [isPublishing, setIsPublishing] = useState(false)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
@@ -1462,6 +1465,7 @@ export default function CreateArticlePage() {
         difficulty,
         previewImage: previewImageUrl,
         category,
+        publicationType,
         publishedAt: new Date().toISOString(),
         hubIds: selectedHubIds.length > 0 ? selectedHubIds : undefined,
       }
@@ -1612,6 +1616,8 @@ export default function CreateArticlePage() {
                 onRemoveTag={handleRemoveTag}
                 difficulty={difficulty}
                 onDifficultyChange={setDifficulty}
+                publicationType={publicationType}
+                onPublicationTypeChange={setPublicationType}
                 selectedHubIds={selectedHubIds}
                 onHubIdsChange={setSelectedHubIds}
                 agreedToTerms={agreedToTerms}
@@ -1711,9 +1717,9 @@ export default function CreateArticlePage() {
             </div>
             <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
               {showExitDeleteConfirm ? (
-                <p className="text-sm text-muted-foreground" id="exit-unsaved-description">{t('draftRecovery.deleteConfirmDescription')}</p>
+                <p className="text-sm text-muted-foreground">{t('draftRecovery.deleteConfirmDescription')}</p>
               ) : (
-                <div id="exit-unsaved-description" className="text-sm text-muted-foreground space-y-3" role="region" aria-label={t('draftRecovery.title')}>
+                <div className="text-sm text-muted-foreground space-y-3" role="region" aria-label={t('draftRecovery.title')}>
                   <p>{t('createArticle.unsavedChangesWarning')}</p>
                   {title && (
                     <div className="flex items-center gap-2 sm:gap-3 text-sm bg-muted/30 p-3 rounded-lg border border-border/50 min-w-0">
@@ -1759,6 +1765,7 @@ export default function CreateArticlePage() {
               hideCloseButton
             >
               <DialogTitle className="sr-only" id="exit-unsaved-title">{t('draftRecovery.title')}</DialogTitle>
+              <DialogDescription id="exit-unsaved-description" className="sr-only">{t('createArticle.unsavedChangesWarning')}</DialogDescription>
               {exitDialogContent}
             </DialogContent>
           </Dialog>

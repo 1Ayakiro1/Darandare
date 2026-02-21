@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FileText, Clock, PencilLine, Trash2, ArrowLeft } from 'lucide-react'
 import { logger } from '@/lib/logger'

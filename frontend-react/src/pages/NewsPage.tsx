@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { PenSquare } from 'lucide-react'
 import { getArticles, type ArticleSortOption } from '@/api/articles'

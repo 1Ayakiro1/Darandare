@@ -2,7 +2,7 @@
  * Top bar for App Shell: hamburger (mobile), page title or admin breadcrumbs, and optional right-side actions.
  * Search, Discover, notifications and account live in the left rail / second panel.
  */
-import { useLocation, Link } from 'react-router-dom'
+import { useLocation, Link } from 'react-router'
 import { Menu } from 'lucide-react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'

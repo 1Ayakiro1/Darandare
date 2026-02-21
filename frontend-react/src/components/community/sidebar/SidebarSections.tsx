@@ -2,7 +2,7 @@
  * Sections navigation block for the sidebar.
  * Renders Articles / Posts / Discussions buttons with active state.
  */
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Rows, LayoutGrid, MessageSquare, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';

@@ -3,9 +3,10 @@
  */
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 import type { DifficultyLevel } from '@/components/article-editor/ArticleEditorMetaFields'
+import type { PublicationType } from '@/types/article'
 
 export interface CreateArticleStepPreviewProps {
   tags: string[]
@@ -15,6 +16,8 @@ export interface CreateArticleStepPreviewProps {
   onRemoveTag: (tag: string) => void
   difficulty: DifficultyLevel
   onDifficultyChange: (level: DifficultyLevel) => void
+  publicationType?: PublicationType
+  onPublicationTypeChange?: (value: PublicationType) => void
   selectedHubIds?: string[]
   onHubIdsChange?: (ids: string[]) => void
   agreedToTerms: boolean
@@ -30,6 +33,8 @@ export function CreateArticleStepPreview({
   onRemoveTag,
   difficulty,
   onDifficultyChange,
+  publicationType = 'article',
+  onPublicationTypeChange,
   selectedHubIds = [],
   onHubIdsChange,
   agreedToTerms,
@@ -46,6 +51,8 @@ export function CreateArticleStepPreview({
         onRemoveTag={onRemoveTag}
         difficulty={difficulty}
         onDifficultyChange={onDifficultyChange}
+        publicationType={publicationType}
+        onPublicationTypeChange={onPublicationTypeChange}
         selectedHubIds={selectedHubIds}
         onHubIdsChange={onHubIdsChange}
         showLabels

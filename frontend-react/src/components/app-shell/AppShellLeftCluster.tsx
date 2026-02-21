@@ -4,7 +4,7 @@
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Gear } from '@phosphor-icons/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'

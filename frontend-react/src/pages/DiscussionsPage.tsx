@@ -3,7 +3,7 @@
  * 3-column layout: channels (left) + content (center) + sidebar (right).
  */
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, Menu, Rows, HelpCircle, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';

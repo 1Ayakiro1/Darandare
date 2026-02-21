@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { getCurrentUser } from '@/api/auth'
 import { supabase } from '@/lib/supabase'

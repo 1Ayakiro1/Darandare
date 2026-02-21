@@ -3,7 +3,7 @@
  * Shown on hub and list pages; opens menu or navigates to create.
  */
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { PencilSimple, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'

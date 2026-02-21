@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { FileText, Trash2, Edit, Save, AlertCircle } from 'lucide-react'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'

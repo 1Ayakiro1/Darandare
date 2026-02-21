@@ -1,7 +1,7 @@
 /**
  * Sidebar block: My Hubs — up to 5–7 subscribed hubs with link to hub page and "Manage" to feed-settings.
  */
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';

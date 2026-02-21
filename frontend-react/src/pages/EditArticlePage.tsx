@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams, useParams, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, useParams, Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
@@ -67,6 +67,7 @@ export default function EditArticlePage() {
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
   const [selectedHubIds, setSelectedHubIds] = useState<string[]>([])
+  const [publicationType, setPublicationType] = useState<'article' | 'tutorial' | 'discuss' | 'news'>('article')
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate')
   const [isPublishing, setIsPublishing] = useState(false)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
@@ -324,6 +325,10 @@ export default function EditArticlePage() {
 
             if (article.hubs?.length) {
               setSelectedHubIds(article.hubs.map((h) => h.id))
+            }
+
+            if (article.publicationType && ['article', 'tutorial', 'discuss', 'news'].includes(article.publicationType)) {
+              setPublicationType(article.publicationType)
             }
             
             // Устанавливаем превью изображение
@@ -1845,6 +1850,7 @@ export default function EditArticlePage() {
         excerpt: excerpt.trim(),
         tags,
         difficulty: mapDifficultyToBackend(difficulty),
+        publicationType,
         hubIds: selectedHubIds,
       }
 
@@ -2211,6 +2217,8 @@ export default function EditArticlePage() {
                 onRemoveTag={handleRemoveTag}
                 difficulty={difficulty}
                 onDifficultyChange={setDifficulty}
+                publicationType={publicationType}
+                onPublicationTypeChange={setPublicationType}
                 selectedHubIds={selectedHubIds}
                 onHubIdsChange={setSelectedHubIds}
               />

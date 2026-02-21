@@ -4,7 +4,7 @@ import { ArticleCard } from './ArticleCard'
 import type { Article } from '@/types/article'
 import { createTestQueryClient, AllThemesProvider } from '@/test/test-utils'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),

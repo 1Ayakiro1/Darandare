@@ -3,8 +3,10 @@
 
 ## Проект Overview
 **Название:** Aetheris IT Forum (frontend-react/)
-**Стек:** React 18 + Vite + TypeScript + shadcn/ui + Supabase + Zustand + TanStack Query + Motion + Cloudflare (R2/Turnstile/WAF)
-**Архитектура:** src/pages/, src/components/, src/api/, src/stores/, src/hooks/, src/lib/, src/types/
+**Стек:** React 18 + Vite + TypeScript + React Router v7 + shadcn/ui + Supabase + Zustand + TanStack Query + Motion + TipTap (редактор) + Cloudflare (R2/Turnstile/WAF)
+**Архитектура:** app/ (entry.client.tsx, root.tsx, routes/ file-based) + src/ (components/, api/, stores/, hooks/, lib/, types/, locales/)
+**Роутинг:** React Router v7, file-based: app/routes/*.tsx, react-router.config.ts, appDirectory: 'app'
+**Vite:** optimizeDeps.include из vite.optimize-deps-include.ts, noDiscovery: true (стабильные хеши, без 504 Outdated Optimize Dep). Не включать @tiptap/extension-drag-handle (опциональные peer-зависимости не стоят).
 **Язык:** RU диалоги, EN типы/комментарии
     
 ## 🛠️ MCP Иерархия (12 серверов — все активны)
@@ -39,8 +41,9 @@
 
 ## 🌐 i18n + Роутинг
 - useTranslation(): 'pages.profile.title' → src/locales/{en,ru}.json
-- Страницы: src/pages/[feature]/index.tsx + loading.tsx + ErrorBoundary
-- Роутинг: React Router v6 → App.tsx
+- Маршруты: app/routes/*.tsx (file-based), layout — app/routes/_appshell.tsx, root — app/root.tsx
+- Entry: app/entry.client.tsx (hydrateRoot на #root), index.html без main.tsx
+- Роутинг: React Router v7 (createBrowserRouter из @react-router/dev)
 
 ## 🔥 Конкретные MCP команды для Aetheris
 
@@ -149,17 +152,25 @@ P1 MCP (playwright/Serena/Sequential): 500-800 токенов
 ## 📝 Структура проекта (для Cursor)
 ```
 frontend-react/
+├── app/
+│   ├── entry.client.tsx   # Точка входа, hydrateRoot(#root)
+│   ├── root.tsx           # Root layout, провайдеры
+│   ├── routes.ts          # Сгенерированные маршруты (не редактировать)
+│   └── routes/            # File-based маршруты (*.tsx)
 ├── src/
-│   ├── pages/          # Маршруты + loading.tsx
-│   ├── components/     # shadcn/ui + features
-│   ├── api/            # TanStack Query hooks
-│   ├── stores/         # Zustand
-│   ├── hooks/          # Custom hooks
-│   ├── lib/            # utils/supabase/i18n
-│   ├── types/          # Database + API
-│   └── locales/        # en/ru.json
-├── supabase-migrations/ # Миграции
-└── .cursorrules        # ← ЭТОТ ФАЙЛ
+│   ├── components/        # shadcn/ui + features (в т.ч. RichTextEditor на TipTap)
+│   ├── api/               # TanStack Query hooks
+│   ├── stores/            # Zustand
+│   ├── hooks/             # Custom hooks
+│   ├── lib/               # utils/supabase/i18n
+│   ├── types/             # Database + API
+│   ├── extensions/       # TipTap extensions (не использовать @tiptap/extension-drag-handle)
+│   └── locales/           # en/ru.json
+├── supabase-migrations/
+├── vite.config.ts
+├── vite.optimize-deps-include.ts  # Список deps для pre-bundle (без extension-drag-handle)
+├── react-router.config.ts
+└── .cursorrules
 ```
 "При использовании инструмента store_memory (или save_entities), всегда проверяй, нет ли в памяти устаревшей или конфликтующей информации. Если информация о текущем проекте изменилась (например, я перешел с использования Redux на Zustand), сначала используй delete_memory (или remove_entities), чтобы удалить старые записи. Держи записи максимально лаконичными, чтобы не раздувать контекст."
 

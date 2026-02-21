@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { Home, Search, PenSquare, Bell, User, Bookmark, MessageSquare, Users, Calendar, Trophy, Award, Settings as SettingsIcon, FileText, Rows, MessageSquareText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'

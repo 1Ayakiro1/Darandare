@@ -2,7 +2,7 @@
  * Unanswered questions sidebar block (for Discussions page).
  * Shows questions that need answers to encourage engagement.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { HelpCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';

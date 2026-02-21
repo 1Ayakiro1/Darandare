@@ -2,7 +2,7 @@
  * Mobile horizontal sidebar content for Articles page.
  * Renders 3 cards: Trending, Top Authors, Tags.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

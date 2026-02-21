@@ -114,7 +114,7 @@ export function BlockNoteArticleEditor({
   return (
     <div
       className={cn("blocknote-editor-wrapper relative min-h-[500px]", className)}
-      style={{ fontFamily: 'var(--bn-font-family, "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
+      style={{ fontFamily: 'var(--bn-font-family, "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
     >
       {onTitleChange != null && (
         <div className="relative">

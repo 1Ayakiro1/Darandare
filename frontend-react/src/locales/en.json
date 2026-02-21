@@ -3271,6 +3271,14 @@
     },
     "category": "Article category",
     "categoryDescription": "Select a category for your article",
+    "publicationTypeLabel": "Publication type",
+    "publicationTypeDescription": "Choose how to label this content: article, tutorial, discussion, or news",
+    "publicationTypeOptions": {
+      "article": "Article",
+      "tutorial": "Tutorial",
+      "discuss": "Discuss",
+      "news": "News"
+    },
     "previewImageUpload": "Preview image",
     "previewImageUploadDescription": "Upload an image or edit the current preview",
     "upload": "Upload",

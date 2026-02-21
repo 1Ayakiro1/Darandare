@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router'
 import { Github, Twitter, Mail, Heart, Code2, MessageSquare, UsersRound, GraduationCap, Send, MessageCircle } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { useTranslation } from '@/hooks/useTranslation'

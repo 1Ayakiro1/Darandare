@@ -9,13 +9,14 @@ const __dirname = dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5173;
 
-// Отдаем статические файлы из dist
-app.use(express.static(join(__dirname, 'dist')));
+// React Router v7 outputs to dist/client; static files and index.html live there
+const clientDir = join(__dirname, 'dist', 'client');
+app.use(express.static(clientDir));
 
-// Для всех остальных роутов отдаем index.html (SPA fallback)
+// SPA fallback: serve index.html for any non-file route
 app.get('*', (req, res) => {
   try {
-    const indexPath = join(__dirname, 'dist', 'index.html');
+    const indexPath = join(clientDir, 'index.html');
     const indexHtml = readFileSync(indexPath, 'utf-8');
     res.setHeader('Content-Type', 'text/html');
     res.send(indexHtml);
@@ -27,6 +28,6 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📦 Serving static files from: ${join(__dirname, 'dist')}`);
+  console.log(`📦 Serving static files from: ${clientDir}`);
 });
 

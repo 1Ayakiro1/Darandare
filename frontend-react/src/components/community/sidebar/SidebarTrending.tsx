@@ -2,7 +2,7 @@
  * Trending articles sidebar block.
  * Self-contained with its own useQuery.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';

@@ -3,7 +3,7 @@
  * Shows section cards, quick access links, and discussion channels.
  * Works on both mobile and desktop.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Rows, LayoutGrid, MessageSquare, TrendingUp, Bookmark, Users } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { SiteHeader } from '@/components/SiteHeader';

@@ -42,6 +42,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
   loadFromStorage: () => {
+    if (typeof window === 'undefined') return
     try {
       const raw = localStorage.getItem('auth.user')
       if (raw) {
@@ -120,8 +121,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     try {
-      deleteTokenCookie()
-      document.cookie = 'refreshToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax'
+      if (typeof document !== 'undefined') {
+        deleteTokenCookie()
+        document.cookie = 'refreshToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax'
+      }
     } catch (error) {
       logger.warn('Failed to clear auth cookies:', error)
     }

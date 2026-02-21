@@ -4,7 +4,7 @@
  * Rendered only on desktop (lg+); hidden on mobile.
  */
 import { useState } from 'react'
-import { useLocation, useSearchParams, Link } from 'react-router-dom'
+import { useLocation, useSearchParams, Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'

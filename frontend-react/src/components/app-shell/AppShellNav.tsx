@@ -2,8 +2,8 @@
  * Shared nav block for App Shell: logo, Home, Articles, Posts, Discuss, and avatar at bottom.
  * Used in left rail (desktop) and in mobile Drawer; variant controls spacing/size.
  */
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Link } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'

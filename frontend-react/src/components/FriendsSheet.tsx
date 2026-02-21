@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import {
   Sheet,
   SheetContent,

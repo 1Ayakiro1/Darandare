@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aetheris-web",
+  "compatibility_date": "2024-01-01",
+  "main": "workers/app.ts",
+  "vars": {}
+}

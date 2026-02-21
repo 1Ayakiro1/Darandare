@@ -3,7 +3,7 @@
  * 2-column layout matching the Articles page style.
  */
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';

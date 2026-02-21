@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
+import { useNavigate } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence } from 'motion/react'
@@ -36,11 +35,8 @@ const TECH_TAG_KEYS = [
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { t } = useTranslation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  const seoTitle = t('forumLanding.seo.title')
-  const seoDescription = t('forumLanding.seo.description')
   // Video loads only on Play click — zero requests until user interacts
   const [videoPlaying, setVideoPlaying] = useState(false)
   const [videoLoaded, setVideoLoaded] = useState(false)
@@ -88,21 +84,8 @@ export default function ForumLandingPage() {
     [isMobile]
   )
 
-  const canonicalUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${location.pathname}`
-      : ''
-
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
-        <title>{seoTitle}</title>
-        <meta name="description" content={seoDescription} />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDescription} />
-        <meta property="og:type" content="website" />
-        {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-      </Helmet>
       <SiteHeader transparent />
 
       {/* Hero Section - Asymmetric */}

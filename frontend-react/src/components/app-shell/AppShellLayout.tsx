@@ -3,7 +3,7 @@
  * Left block is one module (AppShellLeftCluster): rail + resizable panel + footer bar.
  */
 import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Drawer } from '@/components/ui/drawer'
 import { AppShellProvider } from './AppShellContext'

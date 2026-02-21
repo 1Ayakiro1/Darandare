@@ -4,7 +4,7 @@
  * Tabs default to current section (getSectionFromPath); fallback to articles.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Rows, LayoutGrid, MessageSquare } from 'lucide-react'
 import { searchArticles } from '@/api/articles'

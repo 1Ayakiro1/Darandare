@@ -10,6 +10,7 @@ import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
 import { cn } from '@/lib/utils'
+import type { PublicationType } from '@/types/article'
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced'
 
@@ -21,6 +22,9 @@ export interface ArticleEditorMetaFieldsProps {
   onRemoveTag: (tag: string) => void
   difficulty: DifficultyLevel
   onDifficultyChange: (level: DifficultyLevel) => void
+  /** Publication type: article, tutorial, discuss, news */
+  publicationType?: PublicationType
+  onPublicationTypeChange?: (value: PublicationType) => void
   /** Selected hub IDs for the article (optional — shows hub selector when provided) */
   selectedHubIds?: string[]
   onHubIdsChange?: (ids: string[]) => void
@@ -40,12 +44,15 @@ export function ArticleEditorMetaFields({
   onRemoveTag,
   difficulty,
   onDifficultyChange,
+  publicationType = 'article',
+  onPublicationTypeChange,
   selectedHubIds = [],
   onHubIdsChange,
   showLabels = true,
 }: ArticleEditorMetaFieldsProps) {
   const { t } = useTranslation()
   const [isTagInputFocused, setIsTagInputFocused] = useState(false)
+  const publicationTypes: PublicationType[] = ['article', 'tutorial', 'discuss', 'news']
 
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
     queryKey: queryKeys.hubGroupsWithHubs(),
@@ -64,6 +71,32 @@ export function ArticleEditorMetaFields({
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
+      {/* Publication type — optional; show when onPublicationTypeChange is provided */}
+      {onPublicationTypeChange && (
+        <div className="space-y-2">
+          {showLabels && (
+            <div>
+              <Label className="text-sm font-semibold">{t('createArticle.publicationTypeLabel')}</Label>
+              <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
+                {t('createArticle.publicationTypeDescription')}
+              </p>
+            </div>
+          )}
+          <PillsGroup
+            layoutId="article-publication-type-pill"
+            value={publicationType}
+            onChange={onPublicationTypeChange}
+            compact
+            inline
+            options={publicationTypes.map((type) => ({
+              value: type,
+              label: t(`createArticle.publicationTypeOptions.${type}`),
+            }))}
+            unselectedVariant="card"
+          />
+        </div>
+      )}
+
       {/* Hubs — optional; show when onHubIdsChange is provided */}
       {onHubIdsChange && (
         <div className="space-y-2">

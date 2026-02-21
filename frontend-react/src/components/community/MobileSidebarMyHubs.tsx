@@ -2,7 +2,7 @@
  * Mobile sidebar card: My Hubs — subscribed hubs + link to feed settings.
  * Reused in Articles and Posts mobile sidebars.
  */
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';

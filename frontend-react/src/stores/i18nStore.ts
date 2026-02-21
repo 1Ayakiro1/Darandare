@@ -34,16 +34,14 @@ function getStoredLanguage(): Language {
   return 'en'
 }
 
-const DEFAULT_LANGUAGE: Language = getStoredLanguage()
-
-if (typeof document !== 'undefined') {
-  document.documentElement.lang = DEFAULT_LANGUAGE
-}
+// Use fixed initial so server and first client render match (avoids hydration mismatch).
+// Persist will rehydrate after mount; initialize() applies stored/detected lang.
+const INITIAL_LANGUAGE_FOR_HYDRATION: Language = 'en'
 
 export const useI18nStore = create<I18nState>()(
   persist(
     (set) => ({
-      language: DEFAULT_LANGUAGE,
+      language: INITIAL_LANGUAGE_FOR_HYDRATION,
       ruTranslations: null,
 
       setLanguage: (language: Language) => {
@@ -59,6 +57,7 @@ export const useI18nStore = create<I18nState>()(
 
       initialize: () => {
         if (typeof document !== 'undefined') {
+          document.documentElement.lang = getStoredLanguage()
           // Получаем сохраненный язык
           const stored = localStorage.getItem('aetheris-i18n')
           if (stored) {
@@ -66,7 +65,7 @@ export const useI18nStore = create<I18nState>()(
               const parsed = JSON.parse(stored)
               if (parsed.state?.language && (parsed.state.language === 'ru' || parsed.state.language === 'en')) {
                 document.documentElement.lang = parsed.state.language
-                // Zustand persist автоматически восстановит состояние, поэтому здесь не нужно set
+                maybePreloadRu()
                 return
               }
             } catch {
@@ -78,8 +77,8 @@ export const useI18nStore = create<I18nState>()(
           const browserLang = navigator.language.toLowerCase()
           const detectedLang: Language = browserLang.startsWith('ru') ? 'ru' : 'en'
           document.documentElement.lang = detectedLang
-          // Устанавливаем язык в store (persist сохранит его автоматически)
           set({ language: detectedLang })
+          maybePreloadRu()
         }
       },
     }),
@@ -91,10 +90,20 @@ export const useI18nStore = create<I18nState>()(
   )
 )
 
-// Ранняя подгрузка ru.json при сохранённом русском — уменьшает мигание до загрузки переводов
-if (typeof window !== 'undefined' && DEFAULT_LANGUAGE === 'ru') {
-  import('@/locales/ru.json').then((m) => {
-    useI18nStore.getState().setRuTranslations(m.default as TranslationsMap)
-  }).catch(() => {})
+// Preload ru.json when stored language is ru (after persist rehydration or in initialize).
+// Not at module load with getStoredLanguage() — would differ from server and break hydration.
+function maybePreloadRu() {
+  if (typeof window === 'undefined') return
+  const lang = getStoredLanguage()
+  if (lang === 'ru') {
+    import('@/locales/ru.json').then((m) => {
+      useI18nStore.getState().setRuTranslations(m.default as TranslationsMap)
+    }).catch(() => {})
+  }
+}
+if (typeof window !== 'undefined') {
+  useI18nStore.persist.onFinishHydration(() => {
+    maybePreloadRu()
+  })
 }
 

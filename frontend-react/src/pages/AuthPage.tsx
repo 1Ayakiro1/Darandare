@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'motion/react'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import type { TurnstileInstance } from '@marsidev/react-turnstile'

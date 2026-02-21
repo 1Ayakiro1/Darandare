@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Calendar, Clock, Eye, ImageOff, XCircle, Bell, MoreHorizontal } from 'lucide-react'
 import { Card } from '@/components/ui/card'

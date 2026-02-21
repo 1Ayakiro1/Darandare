@@ -1,7 +1,7 @@
 /**
  * Hub page — single hub (topic) with subscribe button and feed of articles/posts
  */
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';

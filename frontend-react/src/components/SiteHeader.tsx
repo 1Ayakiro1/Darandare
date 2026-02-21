@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { useState, useEffect } from 'react'
 import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck, Rows, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'

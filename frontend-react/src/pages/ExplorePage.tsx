@@ -2,7 +2,7 @@
  * Explore / Discover page: trending, top authors, popular tags.
  * Reuses the same sidebar blocks previously shown in DiscoverSheet; linked from second panel.
  */
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'

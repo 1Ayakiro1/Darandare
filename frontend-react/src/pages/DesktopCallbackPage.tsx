@@ -4,11 +4,9 @@
  * so the Tauri app receives the tokens. Fallback link lets user open the app by click.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ExternalLink, AlertCircle, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Helmet } from 'react-helmet-async'
-
 const DEEP_LINK_SCHEME = 'com.aetheris.forum://auth/callback'
 
 export default function DesktopCallbackPage() {
@@ -66,14 +64,7 @@ export default function DesktopCallbackPage() {
   }
 
   return (
-    <>
-      {deepLinkUrl && (
-        <Helmet>
-          {/* Meta refresh для автоматического открытия deep link (работает в большинстве браузеров) */}
-          <meta httpEquiv="refresh" content={`0;url=${deepLinkUrl}`} />
-        </Helmet>
-      )}
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="flex flex-col items-center gap-6 text-center max-w-md">
           <p className="text-muted-foreground">
             Открываем приложение Aetheris…
@@ -97,6 +88,5 @@ export default function DesktopCallbackPage() {
           )}
         </div>
       </div>
-    </>
   )
 }

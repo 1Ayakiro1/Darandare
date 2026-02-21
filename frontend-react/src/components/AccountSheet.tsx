@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Bell,
   Bookmark,

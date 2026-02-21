@@ -448,6 +448,10 @@ export function transformArticle(article: any, _userId?: string): Article {
           slug: String(h?.slug ?? ''),
         }))
       : undefined,
+    publicationType:
+      article.publication_type && ['article', 'tutorial', 'discuss', 'news'].includes(article.publication_type)
+        ? (article.publication_type as 'article' | 'tutorial' | 'discuss' | 'news')
+        : 'article',
   };
 }
 
@@ -807,6 +811,8 @@ export async function createArticle(input: {
   previewImage?: string | null;
   publishedAt?: string | null;
   category?: string | null;
+  /** Content format: article, tutorial, discuss, news */
+  publicationType?: 'article' | 'tutorial' | 'discuss' | 'news';
   /** Hub IDs to link article to (writes to article_hubs) */
   hubIds?: string[];
 }): Promise<Article> {
@@ -829,7 +835,7 @@ export async function createArticle(input: {
       throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
     }
 
-    const insertData = {
+    const insertData: Record<string, unknown> = {
       title: input.title,
       content: input.content,
       excerpt: input.excerpt,
@@ -838,10 +844,11 @@ export async function createArticle(input: {
       preview_image: input.previewImage || null,
       published_at: input.publishedAt || null,
       category: input.category || null,
+      publication_type: input.publicationType || 'article',
       author_id: user.id,
     };
 
-    const { data, error } = await supabase
+    let result = await supabase
       .from('articles')
       .insert(insertData)
       .select(`
@@ -856,6 +863,25 @@ export async function createArticle(input: {
       `)
       .single();
 
+    if (result.error?.code === 'PGRST204' && result.error?.message?.includes('publication_type')) {
+      delete insertData.publication_type;
+      result = await supabase
+        .from('articles')
+        .insert(insertData)
+        .select(`
+          *,
+          author:profiles!articles_author_id_fkey (
+            id,
+            username,
+            nickname,
+            tag,
+            avatar
+          )
+        `)
+        .single();
+    }
+
+    const { data, error } = result;
     if (error) {
       logger.error('Error creating article', error);
       throw error;
@@ -893,6 +919,8 @@ export async function updateArticle(
     previewImage?: string | null;
     publishedAt?: string | null;
     category?: string | null;
+    /** Content format: article, tutorial, discuss, news */
+    publicationType?: 'article' | 'tutorial' | 'discuss' | 'news';
     /** Hub IDs to set for article (replaces article_hubs) */
     hubIds?: string[];
   }
@@ -950,7 +978,7 @@ export async function updateArticle(
     }
 
     // Обновляем статью
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     if (input.title !== undefined) updateData.title = input.title;
     if (input.content !== undefined) updateData.content = input.content;
     if (input.excerpt !== undefined) updateData.excerpt = input.excerpt;
@@ -959,8 +987,9 @@ export async function updateArticle(
     if (input.previewImage !== undefined) updateData.preview_image = input.previewImage;
     if (input.publishedAt !== undefined) updateData.published_at = input.publishedAt;
     if (input.category !== undefined) updateData.category = input.category;
+    if (input.publicationType !== undefined) updateData.publication_type = input.publicationType;
 
-    const { data, error } = await supabase
+    let updateResult = await supabase
       .from('articles')
       .update(updateData)
       .eq('id', articleId)
@@ -974,6 +1003,24 @@ export async function updateArticle(
       `)
       .single();
 
+    if (updateResult.error?.code === 'PGRST204' && updateResult.error?.message?.includes('publication_type')) {
+      delete updateData.publication_type;
+      updateResult = await supabase
+        .from('articles')
+        .update(updateData)
+        .eq('id', articleId)
+        .select(`
+          *,
+          author:profiles!articles_author_id_fkey (
+            id,
+            username,
+            avatar
+          )
+        `)
+        .single();
+    }
+
+    const { data, error } = updateResult;
     if (error) {
       logger.error('Error updating article', error);
       throw error;

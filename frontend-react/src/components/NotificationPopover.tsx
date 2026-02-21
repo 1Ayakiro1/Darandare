@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type RefObject } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
@@ -145,6 +145,11 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (typeof document !== 'undefined' && document.body) setPortalTarget(document.body)
+  }, [])
 
   const [isOpen, setIsOpen] = useState(false)
   const [bellPressed, setBellPressed] = useState(false)
@@ -342,8 +347,9 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
         </AnimatePresence>
       </button>
 
-      {/* Panel (portal) */}
-      {createPortal(
+      {/* Panel (portal) — only after mount so document.body exists (avoids "Target container is not a DOM element") */}
+      {portalTarget &&
+      createPortal(
         <AnimatePresence>
           {isOpen && panelPos && (
             <>
@@ -426,7 +432,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
             </>
           )}
         </AnimatePresence>,
-        document.body,
+        portalTarget,
       )}
     </>
   )

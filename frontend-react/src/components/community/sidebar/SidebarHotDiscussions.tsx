@@ -2,7 +2,7 @@
  * Hot discussions sidebar block (for Discussions page).
  * Shows the most active discussions in the last 24h.
  */
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, MessageSquare } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
