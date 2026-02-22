@@ -1199,7 +1199,10 @@ export default function ArticlePage() {
           {/* Preview Zoom Dialog */}
           {previewSrc && (
             <Dialog open={previewZoomOpen} onOpenChange={setPreviewZoomOpen}>
-              <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none">
+              <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none" aria-describedby="preview-zoom-description">
+                <DialogDescription id="preview-zoom-description" className="sr-only">
+                  {t('article.previewZoomDescription')}
+                </DialogDescription>
                 <button
                   type="button"
                   onClick={() => setPreviewZoomOpen(false)}

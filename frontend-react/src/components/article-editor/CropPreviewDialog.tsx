@@ -2,7 +2,7 @@ import type { Area } from 'react-easy-crop'
 import Cropper from 'react-easy-crop'
 import { Check, ImageIcon, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { Slider } from '@/components/ui/slider'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -146,7 +146,11 @@ export function CropPreviewDialog({
       <DialogContent
         className="max-w-4xl w-[95vw] sm:w-full p-0 gap-0 flex flex-col max-h-[90vh] overflow-hidden"
         hideCloseButton
+        aria-describedby="crop-preview-description"
       >
+        <DialogDescription id="crop-preview-description" className="sr-only">
+          {t('createArticle.refineHeroImage')}
+        </DialogDescription>
         {content}
       </DialogContent>
     </Dialog>

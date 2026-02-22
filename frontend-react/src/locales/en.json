@@ -3029,6 +3029,7 @@
     "readTime": "min",
     "views": "views",
     "viewPreview": "View full preview",
+    "previewZoomDescription": "Enlarged preview of the article image",
     "settings": "Display settings",
     "displaySettings": "Display Settings",
     "displaySettingsDescription": "Choose how article header is displayed",
