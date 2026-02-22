@@ -37,12 +37,17 @@ export default function handleRequest(
         console.error(error);
       },
     }
-  ).then((stream) => {
-    clearTimeout(timeoutId);
-    responseHeaders.set("Content-Type", "text/html");
-    return new Response(stream, {
-      status: responseStatusCode,
-      headers: responseHeaders,
+  )
+    .then((stream) => {
+      clearTimeout(timeoutId);
+      responseHeaders.set("Content-Type", "text/html");
+      return new Response(stream, {
+        status: responseStatusCode,
+        headers: responseHeaders,
+      });
+    })
+    .catch((err) => {
+      clearTimeout(timeoutId);
+      throw err;
     });
-  });
 }
