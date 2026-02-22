@@ -11,6 +11,7 @@ import { OPTIMIZE_DEPS_INCLUDE } from "./vite.optimize-deps-include"
 dns.setDefaultResultOrder("verbatim")
 
 const forCloudflare = process.env.CLOUDFLARE === "1" || process.env.CLOUDFLARE === "true"
+const forTauri = process.env.BUILD_FOR_TAURI === "1" || process.env.BUILD_FOR_TAURI === "true"
 
 /** Ensure 500 responses include DOCTYPE (avoid Quirks Mode in Firefox) and log when 500 is sent. */
 function vitePluginSSRErrorDoc() {
@@ -135,10 +136,78 @@ function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
+/** In dev, clear #root and server-injected links so client <Links /> is the only source; avoids hydration mismatch when RR serves SSR HTML. Also strip preload/modulepreload so unused resources don't trigger console warnings (Tauri entry does not load RR manifest/root). */
+const SPA_CLEAR_SCRIPT =
+  '<script>(function(){var d=document;var r=d.getElementById("root");if(r)r.innerHTML="";var links=d.head.querySelectorAll("link");for(var i=links.length-1;i>=0;i--){var rel=(links[i].rel||"").toLowerCase();if(rel==="stylesheet"||rel==="modulepreload"||rel.indexOf("preload")!==-1)links[i].remove();}})();</script>'
+
+/** Our client entry path for script src (Vite dev serves it from project root). */
+const ENTRY_CLIENT_PATH = "/app/entry.client.tsx"
+
+function vitePluginInjectSpaClearScript() {
+  return {
+    name: "vite-plugin-inject-spa-clear-script",
+    configureServer(server: { httpServer?: import("node:http").Server | null }) {
+      const httpServer = server.httpServer
+      if (!httpServer) return
+      httpServer.prependListener("request", (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => {
+        const url = req.url ?? ""
+        const pathname = url.split("?")[0]
+        // Only when URL has ?tauri=1 (Tauri devUrl). Do NOT use User-Agent — some browsers/envs send "tauri" and then the app never loads in the browser.
+        const isTauri = url.includes("tauri=1")
+        const isDocumentLike =
+          pathname === "" ||
+          pathname === "/" ||
+          (!pathname.includes(".") && !pathname.startsWith("/@") && !pathname.startsWith("/node_modules"))
+        // Only intercept response when we might modify (tauri=1). For browser requests we don't touch res at all so the document is never modified.
+        if (!isTauri) return
+        if (!isDocumentLike) return
+        const chunks: Buffer[] = []
+        const origWrite = res.write.bind(res)
+        const origEnd = res.end.bind(res)
+        res.write = function (chunk: unknown, ...args: unknown[]) {
+          if (chunk != null) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
+          return true
+        }
+        res.end = function (chunk?: unknown, ...args: unknown[]) {
+          if (chunk != null) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
+          const body = Buffer.concat(chunks).toString("utf8")
+          const isHtml = res.statusCode === 200 && body.trimStart().startsWith("<!")
+          const willModify = isHtml && body.length > 0
+          if (!res.headersSent) res.setHeader("Cache-Control", "no-store, must-revalidate")
+          if (willModify) {
+            let injected = body.replace(/<\/body\s*>/i, SPA_CLEAR_SCRIPT + "</body>")
+            // Strip modulepreload / preload links for app modules so browser doesn't preload them and warn (Tauri entry doesn't load them)
+            injected = injected.replace(/<link\s+[^>]+>/gi, (tag) => {
+              const relMatch = tag.match(/rel\s*=\s*["']([^"']*)["']/i)
+              const rel = (relMatch?.[1] ?? "").toLowerCase()
+              const hrefMatch = tag.match(/href\s*=\s*["']([^"']*)["']/i)
+              const href = hrefMatch?.[1] ?? ""
+              if (rel === "stylesheet" || rel === "modulepreload") return ""
+              if (rel === "preload" && (/@id|virtual|root\.tsx/.test(href))) return ""
+              return tag
+            })
+            let entryReplaced = false
+            injected = injected.replace(/<script\s+[^>]+>/gi, (tag) => {
+              if (entryReplaced) return tag
+              if (!/type\s*=\s*["']module["']/i.test(tag)) return tag
+              if (/src\s*=\s*["']\/@vite/i.test(tag)) return tag
+              entryReplaced = true
+              return `<script type="module" src="${ENTRY_CLIENT_PATH}">`
+            })
+            return origEnd(injected, ...(args as [any]))
+          }
+          return origEnd(Buffer.concat(chunks), ...(args as [any]))
+        }
+      })
+    },
+  }
+}
+
 export default defineConfig(({ command }) => ({
   plugins: [
     ...(process.env.VITEST ? [] : [vitePluginSSRErrorDoc()]),
     ...(process.env.VITEST ? [] : [reactRouter()]),
+    ...(command === "serve" && !process.env.VITEST ? [vitePluginInjectSpaClearScript()] : []),
     ...(forCloudflare ? [cloudflare()] : []),
     // No @vitejs/plugin-react: it duplicates React Refresh with RR's HMR and causes "RefreshRuntime has already been declared". Vite's esbuild handles JSX.
     // PWA plugin always loaded so ReloadPrompt can import virtual:pwa-register/react; in dev SW is disabled to avoid serving cached HTML.
@@ -147,18 +216,20 @@ export default defineConfig(({ command }) => ({
       injectRegister: null,
       manifest: false,
       devOptions: { enabled: false },
-      workbox: command === "build" ? {
+      // Disable Workbox for Tauri: SW requires http/https, and navigateFallback can return index.html for chunk 404 → MIME type error + reload loop
+      workbox: command === "build" && !forTauri ? {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "/index.html",
-        // Never serve index.html for assets (avoids Safari "text/html is not a valid JavaScript MIME type")
         navigateFallbackDenylist: [/^\/api/, /\/assets\//, /\/sw\.js$/, /\/workbox-/, /\/manifest\.json$/],
       } : undefined,
     }),
   ],
+  base: forTauri ? "./" : "/",
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      ...(forTauri ? { "virtual:pwa-register/react": path.resolve(__dirname, "src/pwa-register-stub.ts") } : {}),
     },
     dedupe: [
       "react",
@@ -182,6 +253,8 @@ export default defineConfig(({ command }) => ({
     ],
   },
   build: {
+    // Avoid "Can't resolve original location of error" sourcemap warnings (Radix/shadcn and similar)
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks(id) {

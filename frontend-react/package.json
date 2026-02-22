@@ -9,7 +9,7 @@
     "dev:fast": "vite",
     "dev:clean": "rm -rf node_modules/.vite && vite",
     "build": "vite build && node scripts/generate-spa-index.js",
-    "build:tauri": "BUILD_FOR_TAURI=1 vite build",
+    "build:tauri": "rm -rf dist && BUILD_FOR_TAURI=1 vite build && node scripts/generate-spa-index.js",
     "build:cloudflare": "CLOUDFLARE=1 vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",

@@ -4,11 +4,20 @@ import { toast } from '@/components/ui/use-toast'
 import { ToastAction } from '@/components/ui/toast'
 import { useTranslation } from '@/hooks/useTranslation'
 
+const isTauri = typeof window !== 'undefined' && !!(window as unknown as { __TAURI__?: unknown }).__TAURI__
+
 /**
  * Listens for Service Worker updates and shows a toast
  * prompting the user to reload for the latest version.
+ * No-op in Tauri (no SW support on asset/local protocol).
  */
 export function ReloadPrompt() {
+  if (isTauri) return null
+
+  return <ReloadPromptInner />
+}
+
+function ReloadPromptInner() {
   const { t } = useTranslation()
 
   const {

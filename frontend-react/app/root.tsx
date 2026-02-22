@@ -1,6 +1,7 @@
 import '@/index.css'
 import type { ReactNode } from 'react'
 import { Suspense, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Outlet, useLocation, Scripts, ScrollRestoration, Links } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from 'react-helmet-async'
@@ -49,18 +50,40 @@ export function HydrateFallback() {
   )
 }
 
-/** RR7-style: same document shell on server and client so hydrateRoot(document) matches. */
+/** SPA layout in browser only (server has no document). Ensures we never render full <html>/<head> on client — avoids hydration mismatch when dev/Tauri load SSR HTML then our entry does createRoot. */
+const isSpaLayout = typeof document !== 'undefined'
+
+function useCanPortal() {
+  if (typeof document === 'undefined') return { head: false, body: false }
+  const head = document.head
+  const body = document.body
+  return {
+    head: !!(head && typeof head.isConnected === 'boolean' && head.isConnected),
+    body: !!(body && typeof body.isConnected === 'boolean' && body.isConnected),
+  }
+}
+
+/** RR7-style: full document for SSR (hydrateRoot). For SPA we only render content and portal Links/Scripts into head/body. */
 export function Layout({ children }: { children: ReactNode }) {
+  const canPortal = useCanPortal()
+  if (isSpaLayout) {
+    return (
+      <>
+        {canPortal.head ? createPortal(<Links />, document.head!) : null}
+        {children}
+        <ScrollRestoration />
+        {canPortal.body ? createPortal(<Scripts />, document.body!) : null}
+      </>
+    )
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <head suppressHydrationWarning>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <Links />
-        {/* No <Meta /> here: server/client meta output differed and caused "Expected server HTML to contain a matching <meta>" and hydration failure. Title/meta set client-side or from index.html. */}
       </head>
       <body suppressHydrationWarning>
-        {/* Dev: unregister SW so document is always from server and __reactRouterContext is present */}
         <script
           dangerouslySetInnerHTML={{
             __html: `if(location.hostname==='localhost'&&location.port==='5173'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})})}`,

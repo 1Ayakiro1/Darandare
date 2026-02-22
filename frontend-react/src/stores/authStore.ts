@@ -72,12 +72,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const token = getTokenFromCookie()
       logger.debug('🔐 Token from cookie:', !!token)
 
-      if (!token) {
-        logger.debug('🔐 No token found, skipping user fetch')
-        set({ initializing: false })
-        return
-      }
-
+      // Try getCurrentUser even without cookie: Supabase OAuth stores session in localStorage,
+      // so we can restore user from supabase.auth.getUser() when cookie is missing.
       logger.debug('🔐 Fetching current user...')
       const user = await getCurrentUser()
       if (user) {
