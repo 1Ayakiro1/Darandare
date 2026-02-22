@@ -48,6 +48,7 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isReacting, setIsReacting] = useState(false)
+  const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   const handleReaction = async (code: string) => {
