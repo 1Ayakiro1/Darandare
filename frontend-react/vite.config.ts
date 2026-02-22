@@ -150,7 +150,8 @@ export default defineConfig(({ command }) => ({
       devOptions: { enabled: false },
       // Disable Workbox for Tauri: SW requires http/https, and navigateFallback can return index.html for chunk 404 → MIME type error + reload loop
       workbox: command === "build" && !forTauri ? {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // Only precache client assets; server/ chunks must not be in SW (they exceed size and are not for browser).
+        globPatterns: ["client/**/*.{js,css,html,ico,png,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api/, /\/assets\//, /\/sw\.js$/, /\/workbox-/, /\/manifest\.json$/],
