@@ -159,6 +159,10 @@ export default defineConfig(({ command }) => ({
     }),
   ],
   base: forTauri ? "./" : "/",
+  // Inline CLOUDFLARE so entry.server.tsx branches correctly in server bundle (Node vs Workers).
+  define: {
+    "process.env.CLOUDFLARE": JSON.stringify(process.env.CLOUDFLARE ?? ""),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
