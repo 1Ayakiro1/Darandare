@@ -11,7 +11,7 @@
 - **Команды:**
   - `npm run build:cloudflare` — сборка под Cloudflare.
   - `npm run deploy:cloudflare` — сборка + деплой через Wrangler.
-- **Конфиг:** `wrangler.jsonc` (имя Worker: `aetheris-web`, entry: `workers/app.ts`).
+- **Конфиг:** `wrangler.jsonc` (имя Worker: `aetheris-web`, entry: `workers/app.ts`, `compatibility_date` ≥ 2024-09-23 и `nodejs_compat` для SSR).
 
 Тебе не нужно создавать новый Worker через C3 — проект уже настроен. Нужно только аккаунт Cloudflare и авторизация Wrangler.
 
