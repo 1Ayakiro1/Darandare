@@ -6,6 +6,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryConstants';
 import { logger } from '@/lib/logger';
+import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
@@ -841,7 +842,7 @@ export async function createArticle(input: {
       excerpt: input.excerpt,
       tags: input.tags,
       difficulty: input.difficulty,
-      preview_image: input.previewImage || null,
+      preview_image: stripBlobUrlForApi(input.previewImage) ?? null,
       published_at: input.publishedAt || null,
       category: input.category || null,
       publication_type: input.publicationType || 'article',
@@ -984,7 +985,7 @@ export async function updateArticle(
     if (input.excerpt !== undefined) updateData.excerpt = input.excerpt;
     if (input.tags !== undefined) updateData.tags = input.tags;
     if (input.difficulty !== undefined) updateData.difficulty = input.difficulty;
-    if (input.previewImage !== undefined) updateData.preview_image = input.previewImage;
+    if (input.previewImage !== undefined) updateData.preview_image = stripBlobUrlForApi(input.previewImage) ?? null;
     if (input.publishedAt !== undefined) updateData.published_at = input.publishedAt;
     if (input.category !== undefined) updateData.category = input.category;
     if (input.publicationType !== undefined) updateData.publication_type = input.publicationType;

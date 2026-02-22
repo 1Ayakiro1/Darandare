@@ -46,6 +46,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { ArticleCardSquareSkeleton } from '@/components/skeletons/ArticleCardSquareSkeleton'
 import { cn } from '@/lib/utils'
@@ -825,13 +826,13 @@ export default function HomePage() {
                               className="w-full px-4 py-3 text-left hover:bg-surface-hover transition-colors border-b border-border/50 last:border-b-0"
                             >
                               <div className="flex items-start gap-3">
-                                {article.previewImage && (
+                                {(() => { const src = normalizeR2Url(article.previewImage); return src ? (
                                   <img
-                                    src={article.previewImage}
+                                    src={src}
                                     alt={article.title}
                                     className="w-12 h-12 sm:w-16 sm:h-16 rounded-[var(--radius-md)] object-cover shrink-0"
                                   />
-                                )}
+                                ) : null; })()}
                                 <div className="flex-1 min-w-0 space-y-1">
                                   <p className="text-sm sm:text-base font-semibold text-foreground break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
                                     {article.title}

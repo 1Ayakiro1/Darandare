@@ -4,6 +4,7 @@
  */
 import { supabase } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
+import { stripBlobUrlForApi } from '@/lib/r2-url-helper'
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants'
 import type { Article } from '@/types/article'
@@ -185,7 +186,7 @@ export async function createDraft(data: {
         content: contentString, // content как text (JSON строка)
         summary: data.excerpt, // excerpt -> summary
         tags: data.tags,
-        cover_url: data.previewImage || null, // preview_image -> cover_url
+        cover_url: stripBlobUrlForApi(data.previewImage) ?? null, // never persist blob URLs
         author_id: user.id,
       })
       .select(`
@@ -263,7 +264,7 @@ export async function updateDraft(
     }
     if (data.excerpt !== undefined) updateData.summary = data.excerpt; // excerpt -> summary
     if (data.tags !== undefined) updateData.tags = data.tags;
-    if (data.previewImage !== undefined) updateData.cover_url = data.previewImage; // preview_image -> cover_url
+    if (data.previewImage !== undefined) updateData.cover_url = stripBlobUrlForApi(data.previewImage) ?? null;
 
     const { data: draft, error } = await supabase
       .from('drafts')

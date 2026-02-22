@@ -44,6 +44,7 @@ import {
   FolderPlus,
 } from 'lucide-react'
 import { getArticle, reactToArticle, deleteArticle, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { queryKeys } from '@/lib/queryConstants'
 import type { Article, ArticlesResponse } from '@/types/article'
 import { useAuthStore } from '@/stores/authStore'
@@ -988,11 +989,12 @@ export default function ArticlePage() {
     )
   }
 
-  const previewSrc =
+  const rawPreview =
     article.previewImage ||
     (article as any)?.preview_image ||
     (article as any)?.cover_url ||
     null
+  const previewSrc = normalizeR2Url(rawPreview) ?? null
 
   return (
     <TooltipProvider delayDuration={150}>

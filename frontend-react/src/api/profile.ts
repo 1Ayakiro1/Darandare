@@ -4,6 +4,7 @@
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
+import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 import type { UserProfile } from '@/types/profile';
 import type { Article } from '@/types/article';
 import { transformArticle } from './articles';
@@ -442,8 +443,9 @@ export async function updateProfile(
       updateData.avatar_url = input.avatar; // дублируем в snake_case колонку
     }
     if (input.coverImage !== undefined) {
-      updateData.cover_image = input.coverImage;
-      updateData.cover_url = input.coverImage; // дублируем в snake_case колонку
+      const safe = stripBlobUrlForApi(input.coverImage) ?? null;
+      updateData.cover_image = safe;
+      updateData.cover_url = safe;
     }
     if (input.tag !== undefined) {
       const trimmedTag = input.tag.trim();

@@ -18,6 +18,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { reactToArticle } from '@/api/articles'
 import { stripHtml } from '@/lib/utils'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { memo, useEffect, useRef, useState } from 'react'
 
 interface ArticleCardProps {
@@ -250,11 +251,11 @@ export const ArticleCard = memo(function ArticleCard({
             </p>
           )}
 
-          {!hidePreview && article.previewImage && (
+          {!hidePreview && previewSrc && (
             <div className="relative w-full overflow-hidden rounded-md border border-border/50 bg-surface-subtle">
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
-                  src={article.previewImage}
+                  src={previewSrc}
                   alt=""
                   className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
                   loading="lazy"
@@ -278,11 +279,11 @@ export const ArticleCard = memo(function ArticleCard({
                 </div>
               </div>
               {previewLoaded && !previewError && (
-                <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
+                <ArticlePreviewZoom src={previewSrc} alt={article.title} />
               )}
             </div>
           )}
-          {!hidePreview && !article.previewImage && (
+          {!hidePreview && !previewSrc && (
             <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border/50 bg-muted/80 flex flex-col items-center justify-center gap-2 text-muted-foreground">
               <ImageOff className="h-10 w-10 shrink-0 opacity-60" aria-hidden />
               <span className="text-xs">{t('article.noPreview')}</span>

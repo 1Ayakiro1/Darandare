@@ -8,6 +8,7 @@ import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { stripHtml } from '@/lib/utils'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 
 interface ArticleCardSquareProps {
   article: Article
@@ -25,6 +26,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
   const { t } = useTranslation()
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
+  const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   useEffect(() => {
@@ -144,11 +146,11 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
               {article.excerpt ?? stripHtml(String(article.content || ''))}
             </p>
           </div>
-          {article.previewImage && (
+          {previewSrc && (
             <div className="mt-2 relative w-full overflow-hidden rounded-md border border-border/50 bg-surface-subtle">
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
-                  src={article.previewImage}
+                  src={previewSrc}
                   alt=""
                   className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
                   loading="lazy"
@@ -170,11 +172,11 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
                 </div>
               </div>
               {previewLoaded && !previewError && (
-                <ArticlePreviewZoom src={article.previewImage} alt={article.title} />
+                <ArticlePreviewZoom src={previewSrc} alt={article.title} />
               )}
             </div>
           )}
-          {!article.previewImage && (
+          {!previewSrc && (
             <div className="mt-2 relative aspect-video w-full overflow-hidden rounded-md border border-border/50 bg-muted/80 flex flex-col items-center justify-center gap-1 text-muted-foreground">
               <ImageOff className="h-8 w-8 shrink-0 opacity-60" aria-hidden />
               <span className="text-[10px]">{t('article.noPreview')}</span>

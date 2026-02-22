@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { toast } from '@/components/ui/use-toast'
 import { ToastAction } from '@/components/ui/toast'
@@ -6,14 +6,24 @@ import { useTranslation } from '@/hooks/useTranslation'
 
 const isTauri = typeof window !== 'undefined' && !!(window as unknown as { __TAURI__?: unknown }).__TAURI__
 
+/** Skip SW on workers.dev (registration fails with "The operation is insecure") and in non-secure contexts. */
+const shouldRegisterSW =
+  typeof window !== 'undefined' &&
+  window.isSecureContext &&
+  !window.location.hostname.endsWith('.workers.dev')
+
 /**
- * Listens for Service Worker updates and shows a toast
- * prompting the user to reload for the latest version.
- * No-op in Tauri (no SW support on asset/local protocol).
+ * Listens for Service Worker updates and shows a toast to reload.
+ * No-op in Tauri; no-op on workers.dev / non-secure (avoids SW registration error).
+ * Renders after mount to avoid React #421 (Suspense boundary update before hydration finished).
  */
 export function ReloadPrompt() {
-  if (isTauri) return null
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
+  if (isTauri || !shouldRegisterSW || !mounted) return null
   return <ReloadPromptInner />
 }
 

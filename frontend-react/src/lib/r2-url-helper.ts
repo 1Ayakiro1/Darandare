@@ -7,11 +7,24 @@ const r2PublicUrl = import.meta.env.VITE_R2_PUBLIC_URL;
 const r2BucketName = import.meta.env.VITE_R2_BUCKET_NAME;
 
 /**
+ * Blob URLs are origin-bound. Never persist them (another origin cannot load blob:...).
+ * Use when saving cover/preview/avatar to API; returns null for blob URLs.
+ */
+export function stripBlobUrlForApi(url: string | null | undefined): string | null | undefined {
+  if (url == null) return url;
+  if (typeof url !== 'string') return url;
+  if (url.startsWith('blob:')) return null;
+  return url;
+}
+
+/**
  * Преобразовать старый R2 URL в новый формат с Public Development URL
- * Если URL уже в правильном формате или не является R2 URL, возвращает исходный URL
+ * Если URL уже в правильном формате или не является R2 URL, возвращает исходный URL.
+ * Blob URLs возвращаются как null (нельзя использовать с другого origin).
  */
 export function normalizeR2Url(url: string | null | undefined): string | null {
   if (!url) return null;
+  if (url.startsWith('blob:')) return null;
 
   // Если уже используется правильный публичный URL, возвращаем как есть
   if (r2PublicUrl && url.includes(r2PublicUrl)) {

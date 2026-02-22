@@ -18,6 +18,7 @@ import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { getSectionFromPath } from '@/components/app-shell/constants'
 import {
   Command,
@@ -280,13 +281,13 @@ export function SearchCommandPalette() {
                 className="min-h-[44px] py-3"
               >
                 <div className="flex w-full items-start gap-3">
-                  {article.previewImage && (
+                  {(() => { const src = normalizeR2Url(article.previewImage); return src ? (
                     <img
-                      src={article.previewImage}
+                      src={src}
                       alt=""
                       className="h-12 w-12 shrink-0 rounded-[var(--radius-md)] object-cover"
                     />
-                  )}
+                  ) : null; })()}
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-sm font-semibold text-foreground line-clamp-2">
                       {article.title}
