@@ -208,6 +208,8 @@ export default defineConfig(({ command }) => ({
   },
   ssr: {
     noExternal: ['react-helmet-async'],
+    // Cloudflare Workers: resolve react-dom/server to browser build (renderToReadableStream), not Node (renderToPipeableStream)
+    ...(forCloudflare ? { resolve: { conditions: ['worker', 'import', 'module', 'browser', 'default'] } } : {}),
   },
   server: {
     port: 5173,
