@@ -2,6 +2,8 @@
 
 **Цель:** развернуть фронтенд Aetheris на Cloudflare Pages с учётом текущего стека (React Router 7, Vite, Supabase, R2, Turnstile), best practices и возможностей плагина Cloudflare.
 
+> **Глубокий анализ (2025-02):** см. **[CLOUDFLARE_PAGES_DEPLOY_ANALYSIS.md](./CLOUDFLARE_PAGES_DEPLOY_ANALYSIS.md)** — разбор проекта, документации Cloudflare (в т.ч. через MCP), практик, рисков и чеклист без написания кода. Этот файл остаётся пошаговой инструкцией и чеклистом; анализ дополняет его контекстом и источниками.
+
 ---
 
 ## 1. Текущее состояние проекта

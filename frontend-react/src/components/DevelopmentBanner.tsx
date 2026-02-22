@@ -1,8 +1,7 @@
 /**
  * ⚠️ ВРЕМЕННЫЙ КОМПОНЕНТ ДЛЯ РАЗРАБОТКИ
  * DevelopmentBanner используется для пометки незавершенных страниц.
- * Будет удален перед production релизом.
- * TODO: Удалить перед production
+ * В production не отображается (import.meta.env.PROD). Удалить компонент полностью при снятии пометки «в разработке» со страниц.
  */
 
 import { useState } from 'react'
@@ -33,7 +32,7 @@ export function DevelopmentBanner({ storageKey, className = '' }: DevelopmentBan
     }
   }
 
-  if (!isVisible) return null
+  if (import.meta.env.PROD || !isVisible) return null
 
   return (
     <div className={`relative border-b border-dashed border-muted-foreground/30 bg-surface-subtle py-1.5 ${className}`}>

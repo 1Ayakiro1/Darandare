@@ -15,7 +15,7 @@ const root = join(__dirname, '..');
 const clientDir = join(root, 'dist', 'client');
 const assetsDir = join(clientDir, 'assets');
 
-/** Swap I and l in hash to fix request/manifest mismatch (I vs l) that causes 404 → index.html → MIME error → reload loop in Tauri */
+/** Workaround for Tauri asset protocol: some environments (font cache / WebView) request chunk with I/l swapped in hash; duplicating assets avoids 404 → index.html → wrong MIME → reload loop. Can be removed if no longer reproducible. */
 function swapIlInHash(s) {
   return s.replace(/I/g, '\u200b').replace(/l/g, 'I').replace(/\u200b/g, 'l');
 }
@@ -63,7 +63,7 @@ const outPath = join(clientDir, 'index.html');
 
 const forTauri = process.env.BUILD_FOR_TAURI === '1' || process.env.BUILD_FOR_TAURI === 'true';
 
-// Preloader snippet to inject: styles (into head) and div (at start of body)
+// Preloader snippet to inject when RR index has no preloader. Must match app/critical-head-content.ts + root.tsx Layout (same structure for hydration).
 const PRELOADER_STYLES = `
   <style>
     html:has(#app-preloader:not([data-hidden])) { overflow: hidden; }

@@ -1,8 +1,8 @@
 import '@/index.css'
 import type { ReactNode } from 'react'
 import { Suspense, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { Outlet, useLocation, Scripts, ScrollRestoration, Links } from 'react-router'
+import { THEME_SCRIPT, PRELOADER_STYLES } from './critical-head-content'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from 'react-helmet-async'
 import { queryClient } from '@/lib/queryClient'
@@ -50,37 +50,25 @@ export function HydrateFallback() {
   )
 }
 
-/** SPA layout in browser only (server has no document). Ensures we never render full <html>/<head> on client — avoids hydration mismatch when dev/Tauri load SSR HTML then our entry does createRoot. */
-const isSpaLayout = typeof document !== 'undefined'
-
-function useCanPortal() {
-  if (typeof document === 'undefined') return { head: false, body: false }
-  const head = document.head
-  const body = document.body
-  return {
-    head: !!(head && typeof head.isConnected === 'boolean' && head.isConnected),
-    body: !!(body && typeof body.isConnected === 'boolean' && body.isConnected),
-  }
-}
-
-/** RR7-style: full document for SSR (hydrateRoot). For SPA we only render content and portal Links/Scripts into head/body. */
+/** Single document layout for server and client so hydrateRoot(document) matches. */
 export function Layout({ children }: { children: ReactNode }) {
-  const canPortal = useCanPortal()
-  if (isSpaLayout) {
-    return (
-      <>
-        {canPortal.head ? createPortal(<Links />, document.head!) : null}
-        {children}
-        <ScrollRestoration />
-        {canPortal.body ? createPortal(<Scripts />, document.body!) : null}
-      </>
-    )
-  }
   return (
     <html lang="en" suppressHydrationWarning>
       <head suppressHydrationWarning>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/svg+xml" href="/aetheris_logo.svg" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="preload" href="/aetheris_logo.svg" as="image" crossOrigin="anonymous" />
+        <meta name="theme-color" content="#f2f2f2" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Aetheris" />
+        <title>Aetheris</title>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: PRELOADER_STYLES }} />
         <Links />
       </head>
       <body suppressHydrationWarning>
@@ -89,6 +77,9 @@ export function Layout({ children }: { children: ReactNode }) {
             __html: `if(location.hostname==='localhost'&&location.port==='5173'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})})}`,
           }}
         />
+        <div id="app-preloader" aria-hidden="false" aria-label="Loading">
+          <div className="preloader-logo" />
+        </div>
         <div id="root">
           {children}
         </div>

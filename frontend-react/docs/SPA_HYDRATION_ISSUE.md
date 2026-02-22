@@ -1,3 +1,5 @@
+> **Исторический документ.** Сейчас используется `hydrateRoot(document)` и единый Layout; подмена HTML и `?tauri=1` убраны. Текст ниже сохранён для контекста и best practices.
+
 # Почему ломается SPA и гидрация (React Router 7 + Tauri / dev)
 
 ## Как Tauri работает с фронтендом (best practices)

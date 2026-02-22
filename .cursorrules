@@ -1,179 +1,40 @@
 ```markdown
-# 🎯 Aetheris IT Forum — Полные Cursor Rules v4 (все 12 MCP)
+# Aetheris IT Forum — Cursor Rules
 
-## Проект Overview
-**Название:** Aetheris IT Forum (frontend-react/)
-**Стек:** React 18 + Vite + TypeScript + React Router v7 + shadcn/ui + Supabase + Zustand + TanStack Query + Motion + TipTap (редактор) + Cloudflare (R2/Turnstile/WAF)
-**Архитектура:** app/ (entry.client.tsx, root.tsx, routes/ file-based) + src/ (components/, api/, stores/, hooks/, lib/, types/, locales/)
-**Роутинг:** React Router v7, file-based: app/routes/*.tsx, react-router.config.ts, appDirectory: 'app'
-**Vite:** optimizeDeps.include из vite.optimize-deps-include.ts, noDiscovery: true (стабильные хеши, без 504 Outdated Optimize Dep). Не включать @tiptap/extension-drag-handle (опциональные peer-зависимости не стоят).
-**Язык:** RU диалоги, EN типы/комментарии
-    
-## 🛠️ MCP Иерархия (12 серверов — все активны)
+## Проект
+- **Название:** Aetheris IT Forum (frontend в `frontend-react/`)
+- **Стек:** React 18, Vite, TypeScript, React Router 7, shadcn/ui, Supabase, Zustand, TanStack Query, Motion, Cloudflare (R2/Turnstile/WAF). Редакторы: TipTap (посты/обсуждения), BlockNote (статьи). Десктоп: Tauri.
+- **Архитектура:** `app/` (entry.client.tsx, root.tsx, routes/ file-based, critical-head-content.ts) + `src/` (components/, api/, stores/, hooks/, lib/, types/, extensions/, locales/).
+- **Роутинг:** React Router 7, file-based: `app/routes/*.tsx`, `react-router.config.ts` (appDirectory: 'app', ssr: false). Точка входа: `app/entry.client.tsx` — `hydrateRoot(document, <HydratedRouter />)` (полная гидрация документа, без createRoot).
+- **Vite:** optimizeDeps из `vite.optimize-deps-include.ts` (стабильные хеши). В список не включать опциональные peer (например @tiptap/extension-drag-handle).
+- **Tauri:** dev — `tauri dev` (devUrl: localhost:5173); build — `npm run build:tauri` → Vite build + `scripts/generate-spa-index.js` (прелоадер, пути, workaround I/l для WebView). Контекст: `docs/TECH_DEBT_AND_NEXT_STEPS_REPORT.md`, `docs/REMAINING_DEBT_CHECKLIST.md`.
+- **Язык:** RU в диалогах/UI, EN в типах и комментариях.
 
-### 🔥 P0: Обязательно (каждый запрос)
-- @shadcn → UI компоненты (table/form/card/dialog)
-- @supabase → БД (users/posts/friends/notifications)
-- @firecrawl-mcp → Анализ конкурентов/docs → готовый код
-- @tavily-remote-mcp → "React forum [feature] shadcn motion 2026"
-- @motion → Анимации (hover/entrance/transitions)
-- @Cloudflare MCP → R2 storage/Turnstile/WAF/CDN
+## MCP (по контексту)
+- P0: shadcn, supabase, firecrawl, tavily, motion, Cloudflare — UI, БД, поиск, анимации, CDN.
+- P1: playwright (E2E), context7 (доки), Sequential Thinking, Memory, Magic, Serena — тесты, рефакторинг, поиск по коду.
+Использовать точечно; не перегружать контекст.
 
-### ⚡ P1: По контексту (умно выбирать)
-- @playwright → E2E тесты (auth/CRUD/payments)
-- @context7 → React/TanStack/Zustand доки
-- @Sequential Thinking → Алгоритмы (рекомендации/поиск)
-- @Memory MCP → Контекст сессий/долгие диалоги
-- @Magic MCP → Авто-рефакторинг/оптимизация
-- @Serena MCP → Семантический поиск кода/LSP (98% экономия токенов)
+## UI и код
+- Компоненты: @/components/ui/*, cn() из @/lib/utils. Тема: themeStore (Zustand), light/dark + акцент.
+- Анимации: motion, entrance ~0.3s, hover scale 1.05, focus-visible. Touch: min 44x44px.
+- Состояние: Zustand — точные селекторы useStore(s => s.field). TanStack Query: src/api/*, staleTime 5m, gcTime 10m.
+- i18n: useTranslation(), ключи из src/locales/{en,ru}.json.
 
-## 🎨 UI/Компоненты + Motion (STRICT)
-1. @shadcn [компонент] → скопируй → className + пропсы
-2. @motion → анимации: entrance(0.3s), hover(scale 1.05), focus-visible
-3. Импорты: @/components/ui/* + cn() из @/lib/utils
-4. Тема: themeStore (Zustand) → light/dark + акцент
-5. Touch: min-w-[44px], motion drag/gestures
+## Роутинг и entry
+- Маршруты: app/routes/*.tsx (file-based), layout — _appshell.tsx, root — app/root.tsx. Не редактировать сгенерированный app/routes.ts.
+- Entry: app/entry.client.tsx — только hydrateRoot(document, <StrictMode><HydratedRouter /></StrictMode>). Без createRoot, без Tauri-флагов и подмены HTML. Критичный head/body (тема, прелоадер) — app/critical-head-content.ts, используется в root.tsx и дублируется в index.html / generate-spa-index.js.
 
-## 💾 API + Состояние (TanStack + Zustand)
-- Zustand: useStore(s => s.field) — ТОЧЕННЫЕ селекторы
-- TanStack Query: src/api/*.tsx, staleTime: 5*60*1000, gcTime: 10*60*1000
-- Supabase: @/lib/supabase + типы Database из @/types/
+## Тесты
+- При новой/изменённой логике — тесты в том же коммите. Рядом с файлом: utils.ts → utils.test.ts, ArticleCard.tsx → ArticleCard.test.tsx; API: src/api/__tests__/*.test.ts.
+- Стек: Vitest, @testing-library/react. Запуск: npm run test / npm run test:run (в frontend-react). Стиль и обёртки: docs/TESTING_OVERVIEW.md, @/test/test-utils (createTestQueryClient, AllThemesProvider). Supabase в тестах — vi.mock, без реального бэкенда.
 
-## 🌐 i18n + Роутинг
-- useTranslation(): 'pages.profile.title' → src/locales/{en,ru}.json
-- Маршруты: app/routes/*.tsx (file-based), layout — app/routes/_appshell.tsx, root — app/root.tsx
-- Entry: app/entry.client.tsx (hydrateRoot на #root), index.html без main.tsx
-- Роутинг: React Router v7 (createBrowserRouter из @react-router/dev)
+## Остальное
+- Ошибки: ErrorBoundary на страницах, retry в TanStack Query. Supabase — offline reconnect.
+- SEO: react-helmet-async, meta/OG, JSON-LD. Deploy: Cloudflare Pages/Workers, bundle <100kb gzipped main.
+- Память: при store_memory проверять устаревшие записи (например смена Redux → Zustand); удалять конфликтующие, хранить кратко.
 
-## 🔥 Конкретные MCP команды для Aetheris
-
-### 🔍 Анализ конкурентов
-```
-@firecrawl-mcp scrape https://habr.com/ru/forums/react → "forum UX → shadcn+motion components"
-@tavily-remote-mcp "React social platform friends list shadcn motion Cloudflare 2026" → full page
+## Структура (ключевое)
+frontend-react/: app/ (entry.client.tsx, root.tsx, critical-head-content.ts, routes.ts — не редактировать, routes/), src/ (components/, api/, stores/, hooks/, lib/, types/, extensions/, locales/), scripts/generate-spa-index.js, supabase-migrations/, vite.config.ts, vite.optimize-deps-include.ts, react-router.config.ts. Доки: docs/TECH_DEBT_AND_NEXT_STEPS_REPORT.md, docs/REMAINING_DEBT_CHECKLIST.md.
 ```
 
-### 🗄️ БД + Cloudflare
-```
-@supabase "friends relation schema" → типы + миграция
-@Cloudflare MCP "R2 avatars upload" → CDN integration
-@Cloudflare MCP "Turnstile auth protection" → form security
-```
-
-### 🎨 UI + Анимации
-```
-@shadcn data-table + @motion → animated posts table pagination
-@motion "friend list entrance hover effects" → card animations
-@shadcn card + @motion → user profile с аватаркой + skeleton
-```
-
-### 🐛 Debug + Оптимизация
-```
-@Serena MCP find_symbol "useFriendsStore" → Zustand стор
-@Serena MCP analyze "posts query slow" → TanStack оптимизация
-@Magic MCP refactor "src/api/posts.tsx" → performance
-```
-
-### 🧪 Тестирование
-```
-@playwright test "login → create post → friend request"
-@Serena MCP execute "vitest src/hooks/" → analyze failing tests
-```
-
-## ⚡ Performance Checklist (MCP автоматизация)
-- @motion spring physics → 60fps animations
-- TanStack Query: staleTime 5m, gcTime 10m, retry: 3
-- @Cloudflare MCP R2 → CDN + caching headers
-- Suspense + @shadcn Skeleton для ВСЕХ страниц
-- Code splitting: <100kb main chunk
-
-## 📱 Mobile + A11y (P0)
-- Touch targets: min 44x44px + motion gestures
-- Focus: focus-visible:ring-2 ring-accent
-- ARIA: labels для всех интерактивов
-- Семантика: article(posts), section(page), nav(menu/sidebar)
-- xs-first: container queries > media queries
-
-## 🛡️ Error Handling
-- ErrorBoundary для каждой страницы
-- TanStack Query error boundaries + retry
-- Supabase: offline → auto reconnect
-- @Magic MCP "global error handler" → Sentry integration
-
-## 🧪 Тесты (обязательно при любой новой/изменённой логике)
-- **Когда:** сразу после реализации или изменения функции, хука, компонента, API-функции, стора. Тесты пишем в том же коммите/задаче, что и код.
-- **Где:** тест-файл рядом с исходником: `utils.ts` → `utils.test.ts`; `ArticleCard.tsx` → `ArticleCard.test.tsx`. Для API: `src/api/__tests__/articles.test.ts` рядом с модулем.
-- **Стек:** Vitest + `@testing-library/react` для компонентов. Раннер: `npm run test` / `npm run test:run` (frontend-react).
-- **Формат (единый стиль):**
-  - Импорты: `describe`, `it`, `expect`, `vi`, `beforeEach` из `vitest`; для компонентов — `render`, `screen` из `@testing-library/react`.
-  - Группировка: один `describe('имя модуля или компонента')`, внутри — отдельные `it('что именно проверяем')` с одной мыслью на тест.
-  - Утверждения: `expect(...).toBe()`, `.toEqual()`, `.toContain()`, `.toBeInTheDocument()` и т.д. Без лишней логики в тесте.
-  - Чистые функции (lib): тесты без моков, только вызов функции и проверка результата.
-  - Сторы: вызов `store.getState().setX()` и проверка `getState()`; при зависимости от других модулей — `vi.mock('@/theme/themeStoreUtils')` и т.п.
-  - Хуки: обёртка в компонент или `renderHook`, моки зависимостей через `vi.mock`.
-  - Компоненты: обёртка в `QueryClientProvider` + `MemoryRouter` при необходимости; моки `useTranslation`, `useAuthStore`, API — через `vi.mock`. Использовать `createTestQueryClient`, `AllThemesProvider` из `@/test/test-utils`.
-  - API (Supabase): не дергать реальный бэкенд. `vi.mock('@/lib/supabase', () => ({ ... }))` с возвратом фикстур; тестировать обработку ответа и маппинг в тип приложения.
-- **Ориентир по стилю:** смотреть существующие тесты в frontend-react/src (lib/*.test.ts, stores/*.test.ts, hooks/*.test.tsx, components/*.test.tsx, api/__tests__/*.test.ts) и краткое описание в frontend-react/docs/TESTING_OVERVIEW.md.
-- **Проверка:** после добавления/правки тестов запускать `npm run test:run` в frontend-react и убедиться, что все проходят.
-
-## 🧪 Testing Workflow
-1. При реализации фичи — сразу тесты в описанном формате (см. блок «Тесты (обязательно)»).
-2. @playwright → E2E критичных фич (auth/payments).
-3. @Serena MCP execute vitest → unit/component тесты.
-4. @supabase validate schema changes
-
-## 🔍 SEO + Аналитика (форум)
-- Динамические meta/OG: react-helmet-async
-- JSON-LD: schema.org Article/Forum
-- PostHog/Amplitude: key events (view/create/subscribe)
-- @sitemap.xml + robots.txt
-
-## 🚀 Deploy Checklist
-- Окружения: dev/staging/prod API URLs
-- Vercel/Render preview URLs на PR
-- @Cloudflare MCP health checks
-- Bundle size: <100kb gzipped main chunk
-
-## ✅ Перед коммитом (MCP автоматизация)
-```
-@supabase "validate schema changes"
-@playwright "test critical user flows"  
-@Serena MCP "codebase consistency check"
-@firecrawl-mcp "analyze production → compare dev"
-```
-
-## 🎯 MCP Token Economy Guide
-```
-P0 MCP (shadcn/supabase/firecrawl/tavily/motion/Cloudflare): 1-2k токенов/запрос
-P1 MCP (playwright/Serena/Sequential): 500-800 токенов
-❌ НЕТ перегрузки контекста — точечный вызов!
-```
-
-## 📝 Структура проекта (для Cursor)
-```
-frontend-react/
-├── app/
-│   ├── entry.client.tsx   # Точка входа, hydrateRoot(#root)
-│   ├── root.tsx           # Root layout, провайдеры
-│   ├── routes.ts          # Сгенерированные маршруты (не редактировать)
-│   └── routes/            # File-based маршруты (*.tsx)
-├── src/
-│   ├── components/        # shadcn/ui + features (в т.ч. RichTextEditor на TipTap)
-│   ├── api/               # TanStack Query hooks
-│   ├── stores/            # Zustand
-│   ├── hooks/             # Custom hooks
-│   ├── lib/               # utils/supabase/i18n
-│   ├── types/             # Database + API
-│   ├── extensions/       # TipTap extensions (не использовать @tiptap/extension-drag-handle)
-│   └── locales/           # en/ru.json
-├── supabase-migrations/
-├── vite.config.ts
-├── vite.optimize-deps-include.ts  # Список deps для pre-bundle (без extension-drag-handle)
-├── react-router.config.ts
-└── .cursorrules
-```
-"При использовании инструмента store_memory (или save_entities), всегда проверяй, нет ли в памяти устаревшей или конфликтующей информации. Если информация о текущем проекте изменилась (например, я перешел с использования Redux на Zustand), сначала используй delete_memory (или remove_entities), чтобы удалить старые записи. Держи записи максимально лаконичными, чтобы не раздувать контекст."
-
----
-*Экономия токенов: MCP → готовый код → минимум объяснений. Все 12 MCP активны и оптимизированы.*
-```
