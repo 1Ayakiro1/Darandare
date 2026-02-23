@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate, useLocation, useParams } from 'react-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -6,7 +6,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
+import { COMMUNITY_PAGE_CONTENT_CLASS, TABLET_BREAKPOINT } from '@/lib/constants'
 import { settingsNavItems } from '@/pages/settings/settingsConstants'
 import { ProfileSettings } from '@/pages/settings/ProfileSettings'
 import { AppearanceSettings } from '@/pages/settings/AppearanceSettings'
@@ -19,19 +21,6 @@ import { SessionsSettings } from '@/pages/settings/SessionsSettings'
 import { BillingSettings } from '@/pages/settings/BillingSettings'
 
 const SETTINGS_BASE = '/community/settings'
-
-// Custom hook for responsive breakpoint (match app shell mobile)
-function useIsMobile(breakpoint = 1024) {
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < breakpoint : false
-  )
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < breakpoint)
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [breakpoint])
-  return isMobile
-}
 
 // Settings content renderer
 function SettingsContent({ section }: { section: string }) {
@@ -65,7 +54,7 @@ export default function SettingsPage() {
   const { section: sectionParam } = useParams<{ section: string }>()
   const { t } = useTranslation()
   useDocumentTitle(t('settings.title'))
-  const isMobile = useIsMobile()
+  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
 
   const pathname = location.pathname
   const currentSection = sectionParam ?? 'profile'
@@ -73,7 +62,7 @@ export default function SettingsPage() {
 
   const settingsNav = settingsNavItems.map((item) => ({
     ...item,
-    label: t(`settings.${item.id}.title`) || item.id.charAt(0).toUpperCase() + item.id.slice(1),
+    label: t(item.labelKey) || item.id.charAt(0).toUpperCase() + item.id.slice(1),
   }))
 
   const handleSectionNavigate = (sectionId: string) => {
@@ -92,7 +81,7 @@ export default function SettingsPage() {
   }, [isMobile, pathname, navigate])
 
   return (
-    <div className="container py-4 sm:py-6 px-4 sm:px-6">
+    <div className={COMMUNITY_PAGE_CONTENT_CLASS}>
       {/* Mobile: list of sections */}
       {isMobile && isSettingsListRoute && (
         <nav className="space-y-1" aria-label={t('settings.title')}>
@@ -109,8 +98,8 @@ export default function SettingsPage() {
                   item.inDevelopment && 'opacity-40'
                 )}
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle">
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle [&_svg]:text-muted-foreground">
+                  <Icon size={18} weight="regular" aria-hidden />
                 </div>
                 <span className="flex-1 text-sm font-medium">{item.label}</span>
                 <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
@@ -144,9 +133,9 @@ export default function SettingsPage() {
       {/* Desktop: only content; nav is in AppShellSecondPanel */}
       {!isMobile && (
         <TooltipProvider delayDuration={150}>
-          <main className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-6">
             <SettingsContent section={currentSection} />
-          </main>
+          </div>
         </TooltipProvider>
       )}
     </div>

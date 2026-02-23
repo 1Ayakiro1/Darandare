@@ -4,12 +4,14 @@ import {
   getUnreadCount,
   markAsRead,
   markAllAsRead,
+  deleteNotification,
 } from '../notifications'
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
 const notificationId = 'n1111111-2222-4000-8000-333333333333'
 
 const updateCalls: unknown[] = []
+const deleteCalls: { id?: string; user_id?: string }[] = []
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
@@ -82,6 +84,20 @@ vi.mock('@/lib/supabase', () => ({
               }),
             }
           },
+          delete: () => ({
+            eq: (col: string, val: string) => {
+              deleteCalls.push({ [col]: val })
+              return {
+                eq: (col2: string, val2: string) => {
+                  deleteCalls[deleteCalls.length - 1] = {
+                    ...deleteCalls[deleteCalls.length - 1],
+                    [col2]: val2,
+                  }
+                  return Promise.resolve({ data: null, error: null })
+                },
+              }
+            },
+          }),
         }
       }
       return {}
@@ -93,6 +109,7 @@ describe('notifications API (mocked Supabase, verify payloads)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     updateCalls.length = 0
+    deleteCalls.length = 0
   })
 
   it('getNotifications returns array', async () => {
@@ -120,5 +137,12 @@ describe('notifications API (mocked Supabase, verify payloads)', () => {
     expect(updateCalls).toHaveLength(1)
     const row = updateCalls[0] as Record<string, unknown>
     expect(row.is_read).toBe(true)
+  })
+
+  it('deleteNotification sends delete with id and user_id', async () => {
+    const result = await deleteNotification(notificationId)
+    expect(result).toBe(true)
+    expect(deleteCalls).toHaveLength(1)
+    expect(deleteCalls[0]).toMatchObject({ id: notificationId, user_id: mockUserId })
   })
 })

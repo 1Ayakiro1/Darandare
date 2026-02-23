@@ -1,34 +1,8 @@
-import {
-  User,
-  Palette,
-  Languages,
-  Keyboard,
-  Sliders,
-  Shield,
-  Bell,
-  Monitor,
-  CreditCard,
-  Sun,
-  Moon,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Sun, Moon, Monitor } from 'lucide-react'
 import type { ThemeMode } from '@/stores/themeStore'
 
-export const settingsNavItems: Array<{
-  id: string
-  icon: LucideIcon
-  inDevelopment?: boolean
-}> = [
-  { id: 'profile', icon: User },
-  { id: 'appearance', icon: Palette },
-  { id: 'language', icon: Languages },
-  { id: 'hotkeys', icon: Keyboard },
-  { id: 'editor', icon: Sliders },
-  { id: 'privacy', icon: Shield, inDevelopment: true },
-  { id: 'notifications', icon: Bell, inDevelopment: true },
-  { id: 'sessions', icon: Monitor },
-  { id: 'billing', icon: CreditCard, inDevelopment: true },
-]
+/** Re-export from app-shell: single source of truth for settings nav (id, path, labelKey, icon, inDevelopment). */
+export { SETTINGS_NAV_ITEMS as settingsNavItems } from '@/components/app-shell/constants'
 
 export const themeModeOptions: Array<{
   value: ThemeMode

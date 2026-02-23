@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { EDITOR_MOBILE_BREAKPOINT } from "@/lib/constants";
 import "@blocknote/shadcn/style.css";
 import { Block, BlockNoteSchema, createCodeBlockSpec, createHeadingBlockSpec, PartialBlock } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
@@ -8,6 +9,7 @@ import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton, Sug
 import { BlockNoteView } from "@blocknote/shadcn";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
+import { useBlocknoteEditorSettingsStore } from "@/stores/blocknoteEditorSettingsStore";
 import { logger } from "@/lib/logger";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
@@ -48,9 +50,13 @@ export function BlockNoteArticleEditor({
   titlePlaceholder = "Untitled",
   titleMaxLength,
 }: BlockNoteArticleEditorProps) {
-  const isMobile = useMediaQuery("(max-width: 639px)");
+  const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT);
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
-  const { language } = useTranslation();
+  const spellcheck = useBlocknoteEditorSettingsStore((s) => s.spellcheck);
+  const formattingToolbar = useBlocknoteEditorSettingsStore((s) => s.formattingToolbar);
+  const linkToolbar = useBlocknoteEditorSettingsStore((s) => s.linkToolbar);
+  const sideMenuFromStore = useBlocknoteEditorSettingsStore((s) => s.sideMenu);
+  const { language, t } = useTranslation();
   const [isTitleFocused, setIsTitleFocused] = useState(false);
 
   const dictionary = useMemo(
@@ -82,17 +88,17 @@ export function BlockNoteArticleEditor({
   }, []); // No deps — uses ref for latest callback
 
   // Create the editor instance (schema includes code block syntax highlighting).
-  // Include resolvedTheme in deps so editor (and Shiki plugin) is recreated on theme change —
-  // Shiki reads document.documentElement.classList at parser creation time.
+  // resolvedTheme in deps: editor (and Shiki) recreated on theme change. spellcheck in deps: domAttributes.editor.spellcheck
+  // is read at creation time only, so we recreate the editor when the user toggles spell check in settings.
   const editor = useCreateBlockNote(
     {
       schema: schemaWithCodeHighlight,
       initialContent: initialContent && initialContent.length > 0 ? initialContent : undefined,
       uploadFile,
       dictionary,
-      domAttributes: { editor: { spellcheck: "false" } },
+      domAttributes: { editor: { spellcheck: spellcheck ? "true" : "false" } },
     },
-    [dictionary, resolvedTheme]
+    [dictionary, resolvedTheme, spellcheck]
   );
 
   // Handle content changes
@@ -115,6 +121,8 @@ export function BlockNoteArticleEditor({
     <div
       className={cn("blocknote-editor-wrapper relative min-h-[500px]", className)}
       style={{ fontFamily: 'var(--bn-font-family, "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif)' } as React.CSSProperties}
+      role="region"
+      aria-label={t("editor.articleContentRegionLabel")}
     >
       {onTitleChange != null && (
         <div className="relative">
@@ -146,14 +154,14 @@ export function BlockNoteArticleEditor({
         editable={editable}
         onChange={handleOnChange}
         theme={resolvedTheme}
-        formattingToolbar={true}
-        linkToolbar={true}
+        formattingToolbar={formattingToolbar}
+        linkToolbar={linkToolbar}
         sideMenu={false}
         slashMenu={false}
         className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
       >
         <SuggestionMenuController triggerCharacter="/" getItems={slashMenuGetItems} />
-        {!isMobile && (
+        {!isMobile && sideMenuFromStore && (
           <SideMenuController
             sideMenu={(props) => (
               <SideMenu {...props}>

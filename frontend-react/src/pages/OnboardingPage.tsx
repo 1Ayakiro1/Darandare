@@ -95,8 +95,8 @@ export default function OnboardingPage() {
     const url = avatarUrlInput.trim()
     if (!url.startsWith('http')) {
       toast({
-        title: 'Invalid avatar URL',
-        description: 'Use a full http/https link',
+        title: t('onboarding.invalidAvatarUrl'),
+        description: t('onboarding.invalidAvatarUrlDescription'),
         variant: 'destructive',
       })
       return
@@ -109,8 +109,8 @@ export default function OnboardingPage() {
     const url = coverUrlInput.trim()
     if (!url.startsWith('http')) {
       toast({
-        title: 'Invalid cover URL',
-        description: 'Use a full http/https link',
+        title: t('onboarding.invalidCoverUrl'),
+        description: t('onboarding.invalidCoverUrlDescription'),
         variant: 'destructive',
       })
       return
@@ -128,8 +128,8 @@ export default function OnboardingPage() {
   const handleSubmit = async () => {
     if (!isValid) {
       toast({
-        title: 'Fill required fields',
-        description: 'Nickname (>=3) and tag (3-24 letters/numbers/underscore) are required.',
+        title: t('onboarding.fillRequiredFields'),
+        description: t('onboarding.fillRequiredFieldsDescription'),
         variant: 'destructive',
       })
       return
@@ -203,15 +203,15 @@ export default function OnboardingPage() {
       setTheme(themeChoice)
 
       toast({
-        title: 'Profile saved',
-        description: 'Welcome! Choose topics you care about (optional).',
+        title: t('onboarding.profileSaved'),
+        description: t('onboarding.profileSavedDescription'),
       })
       setStep(2)
     } catch (error: any) {
       logger.error('Onboarding submit failed', error)
       toast({
-        title: 'Failed to save profile',
-        description: error?.message || 'Please try again',
+        title: t('onboarding.failedToSaveProfile'),
+        description: error?.message || t('onboarding.pleaseTryAgain'),
         variant: 'destructive',
       })
     } finally {
@@ -256,8 +256,8 @@ export default function OnboardingPage() {
     } catch (err: any) {
       logger.error('Onboarding save hubs failed', err)
       toast({
-        title: 'Failed to save subscriptions',
-        description: err?.message || 'Please try again',
+        title: t('onboarding.failedToSaveSubscriptions'),
+        description: err?.message || t('onboarding.pleaseTryAgain'),
         variant: 'destructive',
       })
     } finally {

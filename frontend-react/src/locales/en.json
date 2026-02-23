@@ -2673,30 +2673,30 @@
     },
     "privacy": {
       "title": "Privacy",
-      "showContactEmail": "Show contact email",
+      "showContactEmail": "Show contact email on my profile page",
       "showContactEmailDescription": "Display your contact email on your profile page.",
-      "showLastSeen": "Show last seen",
+      "showLastSeen": "Show last active time to other members",
       "showLastSeenDescription": "Display the last time you were active to other members.",
-      "allowDirectMessages": "Allow direct messages",
+      "allowDirectMessages": "Allow direct messages from other authors",
       "allowDirectMessagesDescription": "Let other authors reach out to you through the built-in messenger.",
       "recommended": "Recommended",
-      "showReadingActivity": "Show reading activity",
+      "showReadingActivity": "Show followers which articles I read and bookmark",
       "showReadingActivityDescription": "Let followers know which articles you read and bookmark.",
-      "saveSettings": "Save privacy settings",
+      "saveSettings": "Save",
       "preferencesSaved": "Privacy preferences saved",
-      "preferencesSavedDescription": "TODO: wire these toggles into backend privacy settings."
+      "preferencesSavedDescription": "Settings saved."
     },
     "notifications": {
       "title": "Notifications",
       "description": "Choose how and when you hear about new activity.",
       "pushNotifications": "Push notifications",
-      "commentsOnArticles": "Comments on my articles",
+      "commentsOnArticles": "Notify me when someone comments on my articles",
       "commentsOnArticlesDescription": "Instant alerts when readers leave feedback on your stories.",
-      "reactionsBookmarks": "Reactions & bookmarks",
+      "reactionsBookmarks": "Notify me about reactions and bookmarks on my articles",
       "reactionsBookmarksDescription": "Know when your stories resonate with the community.",
-      "saveSettings": "Save notification settings",
+      "saveSettings": "Save",
       "preferencesSaved": "Notification preferences saved",
-      "preferencesSavedDescription": "TODO: sync notification toggles with user preferences in backend."
+      "preferencesSavedDescription": "Settings saved."
     },
     "sessions": {
       "title": "Active sessions",
@@ -2810,9 +2810,11 @@
     "editor": {
       "title": "Editor Settings",
       "description": "Customize the appearance and functionality of the article editor",
-      "buttonsEnabled": "enabled",
-      "noButtonsEnabled": "No buttons enabled",
-      "buttonsDescription": "Toggle which buttons appear on the editor toolbar"
+      "spellcheck": "Spell check",
+      "formattingToolbar": "Formatting toolbar",
+      "linkToolbar": "Link toolbar",
+      "sideMenu": "Side menu (drag blocks)",
+      "resetToDefaults": "Reset editor settings"
     }
   },
   "header": {
@@ -3609,6 +3611,8 @@
     "captchaError": "Security verification failed. Please try again.",
     "oauthOpenedExternally": "Sign in opened in new window",
     "completeAuthInBrowser": "Complete authentication in the opened browser window",
+    "signedInSuccess": "You're signed in",
+    "signedInSuccessDescription": "Welcome to Aetheris",
     "completeCheckBelow": "Complete the check below to continue",
     "or": "or",
     "continueAsGuest": "Continue as guest",
@@ -4130,6 +4134,16 @@
     },
     "noNotifications": "No notifications yet",
     "noNotificationsDescription": "Once notifications are enabled, you'll receive updates from the community and editorial team.",
+    "emptyDescription": "Updates from articles and comments will appear here.",
+    "action": {
+      "viewComment": "To comment",
+      "viewArticle": "To article",
+      "viewProfile": "To profile",
+      "viewNotification": "To notification",
+      "viewPost": "To post",
+      "viewDiscussion": "To discussion",
+      "delete": "Delete notification"
+    },
     "popover": {
       "noUnread": "You're all caught up!",
       "nothingNew": "Nothing new!",
@@ -4155,7 +4169,13 @@
       "commentLikeFirst": "{actor} liked your comment",
       "commentLikeThreshold": "Your comment reached {threshold} likes",
       "unknown": "New notification",
-      "systemAnnouncement": "Platform announcement"
+      "systemAnnouncement": "Platform announcement",
+      "postComment": "{actor} commented on a post",
+      "postReaction": "{actor} reacted to a post",
+      "discussionReply": "{actor} replied in a discussion",
+      "discussionReplyAccepted": "{actor} accepted your answer in a discussion",
+      "discussionMention": "{actor} mentioned you in a discussion",
+      "pollEnded": "Poll ended"
     },
     "official": "Platform"
   },
@@ -4489,6 +4509,7 @@
     }
   },
   "editor": {
+    "articleContentRegionLabel": "Article content",
     "imageDescription": "Image description",
     "tocPlaceholder": "Go to section",
     "noMatchesFor": "No matches for \"{query}\"",
@@ -4583,28 +4604,6 @@
     "slashImageDesc": "Insert image by URL",
     "settings": "Editor Settings",
     "settingsDescription": "Customize the appearance and functionality of the editor",
-    "toolbarPosition": "Toolbar Position",
-    "toolbarPositionLeft": "Left",
-    "toolbarPositionRight": "Right",
-    "toolbarPositionTop": "Top",
-    "toolbarPositionBottom": "Bottom",
-    "toolbarPositionFloating": "Floating",
-    "enableSnapToEdge": "Snap to screen edges",
-    "toolbarButtons": "Toolbar Buttons",
-    "toolbarButtonBold": "Bold",
-    "toolbarButtonItalic": "Italic",
-    "toolbarButtonStrikethrough": "Strikethrough",
-    "toolbarButtonUnderline": "Underline",
-    "toolbarButtonCode": "Code",
-    "toolbarButtonTextColor": "Text Color",
-    "toolbarButtonHighlight": "Highlight",
-    "toolbarButtonFontSize": "Font Size",
-    "toolbarButtonTextAlignment": "Text Alignment",
-    "toolbarButtonLink": "Link",
-    "toolbarButtonImage": "Image",
-    "toolbarButtonVideo": "Video",
-    "toolbarButtonAudio": "Audio",
-    "toolbarButtonClearFormat": "Clear Formatting",
     "selectFromFile": "Select from File",
     "openFileExplorer": "Open File Explorer",
     "hotkeys": "Hotkeys",
@@ -5334,6 +5333,9 @@
     "subscribe": "Subscribe",
     "unsubscribe": "Unsubscribe",
     "subscribedSuccess": "Subscribed to {name}",
+    "subscribersCount": "{count} subscribers",
+    "sortNewest": "Newest first",
+    "sortPopular": "Most popular",
     "noContentInHub": "No articles or posts in this hub yet.",
     "articlesSection": "Articles",
     "postsSection": "Posts",
@@ -5344,7 +5346,18 @@
   "onboarding": {
     "chooseTopics": "Choose topics you care about",
     "later": "Later",
-    "subscriptionsSaved": "Subscriptions saved"
+    "subscriptionsSaved": "Subscriptions saved",
+    "invalidAvatarUrl": "Invalid avatar URL",
+    "invalidAvatarUrlDescription": "Use a full http/https link",
+    "invalidCoverUrl": "Invalid cover URL",
+    "invalidCoverUrlDescription": "Use a full http/https link",
+    "fillRequiredFields": "Fill required fields",
+    "fillRequiredFieldsDescription": "Nickname (>=3) and tag (3-24 letters/numbers/underscore) are required.",
+    "profileSaved": "Profile saved",
+    "profileSavedDescription": "Welcome! Choose topics you care about (optional).",
+    "failedToSaveProfile": "Failed to save profile",
+    "pleaseTryAgain": "Please try again",
+    "failedToSaveSubscriptions": "Failed to save subscriptions"
   },
   "appShell": {
     "nav": {

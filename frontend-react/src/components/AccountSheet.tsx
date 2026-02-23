@@ -42,6 +42,7 @@ import { FriendsSheet } from '@/components/FriendsSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
+import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { useSubscription } from '@/hooks/useSubscription'
@@ -66,11 +67,11 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
     logout: state.logout,
   }))
   const { data: unreadNotifications = 0 } = useQuery({
-    queryKey: ['notifications', 'unreadCount'],
+    queryKey: queryKeys.notificationsUnreadCount(),
     queryFn: getUnreadCount,
     enabled: !!user,
-    staleTime: 1 * 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })

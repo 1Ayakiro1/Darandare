@@ -20,6 +20,8 @@
 - Анимации: motion, entrance ~0.3s, hover scale 1.05, focus-visible. Touch: min 44x44px.
 - Состояние: Zustand — точные селекторы useStore(s => s.field). TanStack Query: src/api/*, staleTime 5m, gcTime 10m.
 - i18n: useTranslation(), ключи из src/locales/{en,ru}.json.
+- Диалоги: DialogContent должен иметь DialogDescription или aria-describedby (a11y, предупреждения Radix).
+- Create/Edit статья: константы (TAG_MAX_LENGTH, MAX_TAGS, TITLE_MAX_LENGTH и др.) — из @/pages/create-edit/constants; при использовании в CreateArticlePage/EditArticlePage — импортировать оттуда.
 
 ## Роутинг и entry
 - Маршруты: app/routes/*.tsx (file-based), layout — _appshell.tsx, root — app/root.tsx. Не редактировать сгенерированный app/routes.ts.
@@ -29,12 +31,16 @@
 - При новой/изменённой логике — тесты в том же коммите. Рядом с файлом: utils.ts → utils.test.ts, ArticleCard.tsx → ArticleCard.test.tsx; API: src/api/__tests__/*.test.ts.
 - Стек: Vitest, @testing-library/react. Запуск: npm run test / npm run test:run (в frontend-react). Стиль и обёртки: docs/TESTING_OVERVIEW.md, @/test/test-utils (createTestQueryClient, AllThemesProvider). Supabase в тестах — vi.mock, без реального бэкенда.
 
+## Хранилище изображений
+- Два провайдера: Supabase Storage и Cloudflare R2. Выбор через VITE_STORAGE_PROVIDER (supabase | r2) в .env.
+- При R2: обязательна CORS-политика на бакете, иначе загрузка из браузера блокируется. Готовый JSON: frontend-react/r2-cors.json. Доки: docs/R2_CORS_SETUP.md, docs/R2_NEW_BUCKET_SETUP.md. Настройка бакета (свой аккаунт/токены) выполняется отдельно.
+
 ## Остальное
 - Ошибки: ErrorBoundary на страницах, retry в TanStack Query. Supabase — offline reconnect.
 - SEO: react-helmet-async, meta/OG, JSON-LD. Deploy: Cloudflare Pages/Workers, bundle <100kb gzipped main.
 - Память: при store_memory проверять устаревшие записи (например смена Redux → Zustand); удалять конфликтующие, хранить кратко.
 
 ## Структура (ключевое)
-frontend-react/: app/ (entry.client.tsx, root.tsx, critical-head-content.ts, routes.ts — не редактировать, routes/), src/ (components/, api/, stores/, hooks/, lib/, types/, extensions/, locales/), scripts/generate-spa-index.js, supabase-migrations/, vite.config.ts, vite.optimize-deps-include.ts, react-router.config.ts. Доки: docs/TECH_DEBT_AND_NEXT_STEPS_REPORT.md, docs/REMAINING_DEBT_CHECKLIST.md.
+frontend-react/: app/ (entry.client.tsx, root.tsx, critical-head-content.ts, routes.ts — не редактировать, routes/), src/ (components/, api/, stores/, hooks/, lib/, types/, extensions/, locales/), scripts/generate-spa-index.js, supabase-migrations/, vite.config.ts, vite.optimize-deps-include.ts, react-router.config.ts, r2-cors.json (CORS для R2). Доки: docs/TECH_DEBT_AND_NEXT_STEPS_REPORT.md, docs/REMAINING_DEBT_CHECKLIST.md, docs/R2_CORS_SETUP.md, docs/R2_NEW_BUCKET_SETUP.md.
 ```
 

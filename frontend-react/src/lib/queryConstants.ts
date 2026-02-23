@@ -12,16 +12,21 @@ export const DEFAULT_GC_TIME = 10 * 60 * 1000;
 /** Long gc time: 30 minutes (lists, feeds) */
 export const LONG_GC_TIME = 30 * 60 * 1000;
 
+/** Notifications: short stale so badge/list stay fresh; gc same as other lists */
+export const NOTIFICATIONS_STALE_TIME = 5 * 1000; // 5 seconds
+export const NOTIFICATIONS_GC_TIME = LONG_GC_TIME;
+
 export const queryKeys = {
   subscribedHubIds: () => ['subscribed-hub-ids'] as const,
   hubGroupsWithHubs: () => ['hub-groups-with-hubs'] as const,
   hubBySlug: (slug: string) => ['hub-by-slug', slug] as const,
+  hubById: (id: string) => ['hub-by-id', id] as const,
   articles: () => ['articles'] as const,
-  articlesHub: (hubId: string | undefined) => ['articles', 'hub', hubId] as const,
+  articlesHub: (hubId: string | undefined, sort?: string) => ['articles', 'hub', hubId, sort] as const,
   posts: () => ['posts'] as const,
   postsList: (page: number, pageSize: number, sort: string, searchQuery: string, tagFilter: string | null, userId: string | undefined) =>
     ['posts', page, pageSize, sort, searchQuery, tagFilter, userId] as const,
-  postsHub: (hubId: string | undefined) => ['posts', 'hub', hubId] as const,
+  postsHub: (hubId: string | undefined, sort?: string) => ['posts', 'hub', hubId, sort] as const,
   subscribedHubs: () => ['subscribed-hubs'] as const,
   article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
   trendingArticlesSnapshot: (period: string, userId?: string | null) => ['trending-articles-snapshot', period, userId] as const,
@@ -29,4 +34,6 @@ export const queryKeys = {
   /** Prefix for invalidation (matches all periods/users) */
   trendingArticlesSnapshotPrefix: () => ['trending-articles-snapshot'] as const,
   trendingAuthorsSnapshotPrefix: () => ['trending-authors-snapshot'] as const,
+  notifications: () => ['notifications'] as const,
+  notificationsUnreadCount: () => ['notifications', 'unreadCount'] as const,
 } as const;

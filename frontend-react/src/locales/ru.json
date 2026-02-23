@@ -2660,30 +2660,30 @@
     },
     "privacy": {
       "title": "Конфиденциальность",
-      "showContactEmail": "Показать контактный email",
+      "showContactEmail": "Показывать контактный email на странице профиля",
       "showContactEmailDescription": "Отображать ваш контактный email на странице профиля.",
-      "showLastSeen": "Показать последний визит",
+      "showLastSeen": "Показывать время последней активности другим участникам",
       "showLastSeenDescription": "Отображать последнее время вашей активности другим участникам.",
-      "allowDirectMessages": "Разрешить прямые сообщения",
+      "allowDirectMessages": "Разрешить личные сообщения от других авторов",
       "allowDirectMessagesDescription": "Позволить другим авторам связаться с вами через встроенный мессенджер.",
       "recommended": "Рекомендуется",
-      "showReadingActivity": "Показать активность чтения",
+      "showReadingActivity": "Показывать подписчикам, какие статьи читаю и сохраняю",
       "showReadingActivityDescription": "Пусть подписчики знают, какие статьи вы читаете и сохраняете.",
-      "saveSettings": "Сохранить настройки конфиденциальности",
+      "saveSettings": "Сохранить",
       "preferencesSaved": "Настройки конфиденциальности сохранены",
-      "preferencesSavedDescription": "TODO: подключить эти переключатели к настройкам конфиденциальности в backend."
+      "preferencesSavedDescription": "Настройки сохранены."
     },
     "notifications": {
       "title": "Уведомления",
       "description": "Выберите, как и когда вы узнаете о новой активности.",
       "pushNotifications": "Push-уведомления",
-      "commentsOnArticles": "Комментарии к моим статьям",
+      "commentsOnArticles": "Уведомлять о новых комментариях к моим статьям",
       "commentsOnArticlesDescription": "Мгновенные уведомления, когда читатели оставляют отзывы на ваших историях.",
-      "reactionsBookmarks": "Реакции и закладки",
+      "reactionsBookmarks": "Уведомлять о реакциях и добавлении моих статей в закладки",
       "reactionsBookmarksDescription": "Узнавайте, когда ваши истории находят отклик в сообществе.",
-      "saveSettings": "Сохранить настройки уведомлений",
+      "saveSettings": "Сохранить",
       "preferencesSaved": "Настройки уведомлений сохранены",
-      "preferencesSavedDescription": "TODO: синхронизировать переключатели уведомлений с настройками пользователя в backend."
+      "preferencesSavedDescription": "Настройки сохранены."
     },
     "sessions": {
       "title": "Активные сессии",
@@ -2797,9 +2797,11 @@
     "editor": {
       "title": "Настройки редактора",
       "description": "Настройте внешний вид и функциональность редактора статей",
-      "buttonsEnabled": "включено",
-      "noButtonsEnabled": "Нет включённых кнопок",
-      "buttonsDescription": "Выберите, какие кнопки отображать на панели редактора"
+      "spellcheck": "Проверка орфографии",
+      "formattingToolbar": "Панель форматирования",
+      "linkToolbar": "Панель ссылок",
+      "sideMenu": "Боковое меню (перетаскивание блоков)",
+      "resetToDefaults": "Сбросить настройки редактора"
     }
   },
   "header": {
@@ -3590,6 +3592,8 @@
     "captchaError": "Ошибка проверки безопасности. Попробуйте ещё раз.",
     "oauthOpenedExternally": "Вход открыт в новом окне",
     "completeAuthInBrowser": "Завершите авторизацию в открывшемся окне браузера",
+    "signedInSuccess": "Вы вошли в аккаунт",
+    "signedInSuccessDescription": "Добро пожаловать в Aetheris",
     "completeCheckBelow": "Пройдите проверку ниже, чтобы продолжить",
     "or": "или",
     "continueAsGuest": "Продолжить как гость",
@@ -4111,6 +4115,16 @@
     },
     "noNotifications": "Уведомлений пока нет",
     "noNotificationsDescription": "После включения уведомлений вы будете получать обновления от сообщества и редакционной команды.",
+    "emptyDescription": "Здесь появятся обновления от статей и комментариев.",
+    "action": {
+      "viewComment": "К комментарию",
+      "viewArticle": "К статье",
+      "viewProfile": "В профиль",
+      "viewNotification": "К уведомлению",
+      "viewPost": "К посту",
+      "viewDiscussion": "К обсуждению",
+      "delete": "Удалить уведомление"
+    },
     "popover": {
       "noUnread": "Нет непрочитанных!",
       "nothingNew": "Ничего нового!",
@@ -4136,7 +4150,13 @@
       "commentLikeFirst": "{actor} лайкнул ваш комментарий",
       "commentLikeThreshold": "Ваш комментарий набрал {threshold} лайков",
       "unknown": "Новое уведомление",
-      "systemAnnouncement": "Объявление от платформы"
+      "systemAnnouncement": "Объявление от платформы",
+      "postComment": "{actor} прокомментировал пост",
+      "postReaction": "{actor} отреагировал на пост",
+      "discussionReply": "{actor} ответил в обсуждении",
+      "discussionReplyAccepted": "{actor} принял ваш ответ в обсуждении",
+      "discussionMention": "{actor} упомянул вас в обсуждении",
+      "pollEnded": "Опрос завершён"
     },
     "official": "Платформа"
   },
@@ -4470,6 +4490,7 @@
     }
   },
   "editor": {
+    "articleContentRegionLabel": "Содержимое статьи",
     "imageDescription": "Описание изображения",
     "tocPlaceholder": "Перейти к разделу",
     "noMatchesFor": "Нет совпадений для «{query}»",
@@ -4564,28 +4585,6 @@
     "slashImageDesc": "Вставить изображение по URL",
     "settings": "Настройки редактора",
     "settingsDescription": "Настройте внешний вид и функциональность редактора",
-    "toolbarPosition": "Расположение тулбара",
-    "toolbarPositionLeft": "Слева",
-    "toolbarPositionRight": "Справа",
-    "toolbarPositionTop": "Сверху",
-    "toolbarPositionBottom": "Снизу",
-    "toolbarPositionFloating": "Плавающий",
-    "enableSnapToEdge": "Привязка к краям экрана",
-    "toolbarButtons": "Кнопки тулбара",
-    "toolbarButtonBold": "Жирный",
-    "toolbarButtonItalic": "Курсив",
-    "toolbarButtonStrikethrough": "Зачёркнутый",
-    "toolbarButtonUnderline": "Подчёркнутый",
-    "toolbarButtonCode": "Код",
-    "toolbarButtonTextColor": "Цвет текста",
-    "toolbarButtonHighlight": "Выделение",
-    "toolbarButtonFontSize": "Размер шрифта",
-    "toolbarButtonTextAlignment": "Выравнивание",
-    "toolbarButtonLink": "Ссылка",
-    "toolbarButtonImage": "Изображение",
-    "toolbarButtonVideo": "Видео",
-    "toolbarButtonAudio": "Аудио",
-    "toolbarButtonClearFormat": "Очистить форматирование",
     "selectFromFile": "Выбрать из файла",
     "openFileExplorer": "Открыть проводник",
     "hotkeys": "Горячие клавиши",
@@ -5315,6 +5314,9 @@
     "subscribe": "Подписаться",
     "unsubscribe": "Отписаться",
     "subscribedSuccess": "Вы подписаны на {name}",
+    "subscribersCount": "{count} подписчиков",
+    "sortNewest": "Сначала новые",
+    "sortPopular": "По популярности",
     "noContentInHub": "В этом хабе пока нет статей и постов.",
     "articlesSection": "Статьи",
     "postsSection": "Посты",
@@ -5325,7 +5327,18 @@
   "onboarding": {
     "chooseTopics": "Выберите интересные темы",
     "later": "Позже",
-    "subscriptionsSaved": "Подписки сохранены"
+    "subscriptionsSaved": "Подписки сохранены",
+    "invalidAvatarUrl": "Некорректная ссылка на аватар",
+    "invalidAvatarUrlDescription": "Укажите полную ссылку http или https",
+    "invalidCoverUrl": "Некорректная ссылка на обложку",
+    "invalidCoverUrlDescription": "Укажите полную ссылку http или https",
+    "fillRequiredFields": "Заполните обязательные поля",
+    "fillRequiredFieldsDescription": "Никнейм (не менее 3 символов) и тег (3–24 буквы, цифры или подчёркивание) обязательны.",
+    "profileSaved": "Профиль сохранён",
+    "profileSavedDescription": "Добро пожаловать! Выберите интересные темы (необязательно).",
+    "failedToSaveProfile": "Не удалось сохранить профиль",
+    "pleaseTryAgain": "Попробуйте ещё раз",
+    "failedToSaveSubscriptions": "Не удалось сохранить подписки"
   },
   "appShell": {
     "nav": {

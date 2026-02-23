@@ -4,7 +4,7 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { DEFAULT_STALE_TIME, DEFAULT_GC_TIME, queryKeys } from '@/lib/queryConstants';
-import type { HubGroup, HubWithSubscription, HubRef } from '@/types/hub';
+import type { HubGroup, HubWithSubscription, HubRef, HubWithDetails } from '@/types/hub';
 
 /** Fetch hub groups with hubs and current user's subscription status */
 export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
@@ -28,12 +28,20 @@ export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
 
   const { data: hubs, error: hubsError } = await supabase
     .from('hubs')
-    .select('id, group_id, name, slug, description, sort_order')
+    .select('id, group_id, name, slug, description, sort_order, image_url')
     .order('sort_order', { ascending: true });
 
   if (hubsError) {
     logger.error('[hubs] getHubGroupsWithHubs hubs', hubsError);
     throw hubsError;
+  }
+
+  const { data: countRows } = await supabase.rpc('get_hub_subscriber_counts');
+  const subscribersCountMap = new Map<string, number>();
+  if (Array.isArray(countRows)) {
+    countRows.forEach((r: { hub_id: string; subscribers_count: number }) => {
+      subscribersCountMap.set(String(r.hub_id), Number(r.subscribers_count));
+    });
   }
 
   let subscribedHubIds: Set<string> = new Set();
@@ -54,6 +62,8 @@ export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
     description: h.description ?? null,
     sort_order: h.sort_order,
     group_id: String(h.group_id),
+    image_url: (h as { image_url?: string }).image_url ?? null,
+    subscribers_count: subscribersCountMap.get(String(h.id)) ?? 0,
     subscribed: subscribedHubIds.has(String(h.id)),
   })) as HubWithSubscription[];
 
@@ -143,23 +153,45 @@ export async function setHubSubscriptions(hubIds: string[]): Promise<void> {
   }
 }
 
-/** Get hub by slug (for hub page) */
-export async function getHubBySlug(slug: string): Promise<HubRef & { description?: string } | null> {
-  const { data, error } = await supabase
-    .from('hubs')
-    .select('id, name, slug, description')
-    .eq('slug', slug)
-    .maybeSingle();
+/** Get hub by slug with details (for hub page) */
+export async function getHubBySlug(slug: string): Promise<HubWithDetails | null> {
+  const { data, error } = await supabase.rpc('get_hub_details', {
+    p_slug: slug,
+    p_id: null,
+  });
   if (error) {
     logger.error('[hubs] getHubBySlug', error);
     throw error;
   }
-  if (!data) return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return null;
+  return mapHubDetailsRow(row);
+}
+
+/** Get hub by id with details (for popover) */
+export async function getHubById(id: string): Promise<HubWithDetails | null> {
+  const { data, error } = await supabase.rpc('get_hub_details', {
+    p_slug: null,
+    p_id: id,
+  });
+  if (error) {
+    logger.error('[hubs] getHubById', error);
+    throw error;
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return null;
+  return mapHubDetailsRow(row);
+}
+
+function mapHubDetailsRow(row: Record<string, unknown>): HubWithDetails {
   return {
-    id: String(data.id),
-    name: data.name,
-    slug: data.slug,
-    description: data.description ?? undefined,
+    id: String(row.id),
+    name: String(row.name),
+    slug: String(row.slug),
+    description: row.description != null ? String(row.description) : null,
+    image_url: row.image_url != null ? String(row.image_url) : null,
+    banner_url: row.banner_url != null ? String(row.banner_url) : null,
+    subscribers_count: Number(row.subscribers_count) || 0,
   };
 }
 
@@ -175,4 +207,6 @@ export const HUB_SUBSCRIPTION_INVALIDATE_KEYS: readonly unknown[][] = [
   queryKeys.articles(),
   queryKeys.posts(),
   queryKeys.subscribedHubs(),
+  ['hub-by-id'],
+  ['hub-by-slug'],
 ];

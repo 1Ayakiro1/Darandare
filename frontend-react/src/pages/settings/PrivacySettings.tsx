@@ -71,7 +71,6 @@ export function PrivacySettings() {
         <div className="space-y-1">
           <SettingsRow
             label={t('settings.privacy.showContactEmail')}
-            description={t('settings.privacy.showContactEmailDescription')}
             toggle={{
               value: privacy.showEmail,
               onChange: handleToggle('showEmail'),
@@ -80,7 +79,6 @@ export function PrivacySettings() {
           />
           <SettingsRow
             label={t('settings.privacy.showLastSeen')}
-            description={t('settings.privacy.showLastSeenDescription')}
             toggle={{
               value: privacy.showLastSeen,
               onChange: handleToggle('showLastSeen'),
@@ -89,7 +87,6 @@ export function PrivacySettings() {
           />
           <SettingsRow
             label={t('settings.privacy.allowDirectMessages')}
-            description={t('settings.privacy.allowDirectMessagesDescription')}
             toggle={{
               value: privacy.allowMessages,
               onChange: handleToggle('allowMessages'),
@@ -98,7 +95,6 @@ export function PrivacySettings() {
           />
           <SettingsRow
             label={t('settings.privacy.showReadingActivity')}
-            description={t('settings.privacy.showReadingActivityDescription')}
             toggle={{
               value: privacy.shareActivity,
               onChange: handleToggle('shareActivity'),
@@ -123,7 +119,7 @@ export function PrivacySettings() {
           className="gap-2"
         >
           {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t('settings.privacy.saveSettings')}
+          {t('common.save')}
         </Button>
       </div>
     </div>

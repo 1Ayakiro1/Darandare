@@ -95,13 +95,15 @@ export function Layout({ children }: { children: ReactNode }) {
 function ConditionalFooter() {
   const location = useLocation()
   const isLanding = location.pathname === '/' || location.pathname === ''
-  if (!isLanding) return null
-  return (
-    <>
-      <SiteFooter />
-      <BottomBar />
-    </>
-  )
+  if (isLanding) {
+    return (
+      <>
+        <SiteFooter />
+        <BottomBar />
+      </>
+    )
+  }
+  return <BottomBar />
 }
 
 function NotificationRealtimeProvider() {

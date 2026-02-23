@@ -406,7 +406,7 @@ export function SocialLinksModal({
               {t('settings.profile.saving')}
             </>
           ) : (
-            t('settings.profile.saveChanges')
+            t('common.save')
           )}
         </Button>
       </div>

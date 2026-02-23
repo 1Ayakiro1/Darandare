@@ -50,7 +50,9 @@ function transformNotification(raw: any): Notification {
 }
 
 /**
- * Получить список уведомлений с пагинацией
+ * Fetch notifications for the current user with offset pagination.
+ * Future: consider adding optional filters (read/unread, since timestamp, type)
+ * and cursor-based pagination for stable paging and smaller payloads.
  */
 export async function getNotifications(skip: number = 0, take: number = 50): Promise<Notification[]> {
   try {

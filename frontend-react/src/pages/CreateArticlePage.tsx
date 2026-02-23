@@ -21,6 +21,7 @@ import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { getWelcomeBlocks } from '@/lib/blocknoteWelcomeContent'
 import { slateToBlockNote } from '@/lib/slate-to-blocknote'
 import type { Block } from '@blocknote/core'
+import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import {
@@ -141,8 +142,8 @@ export default function CreateArticlePage() {
     setSearchParams,
   })
 
-  // 639px: nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
-  const isMobile = useMediaQuery('(max-width: 639px)')
+  // EDITOR_MOBILE_BREAKPOINT (639px): nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
+  const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT)
   const draftParam = searchParams.get('draft')
   // Теперь draft ID - это UUID (строка), а не число
   const draftIdFromQuery = draftParam && draftParam.trim() ? draftParam.trim() : null

@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
+import { HubCardPopover } from '@/components/community/HubCardPopover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ReactionBar } from '@/components/ReactionBar'
@@ -179,13 +180,15 @@ export const ArticleCard = memo(function ArticleCard({
                   {article.hubs.map((hub, i) => (
                     <span key={hub.id} className="inline-flex items-center gap-1">
                       {i > 0 && <span className="text-muted-foreground/70">·</span>}
-                      <Link
-                        to={`/community/hubs/${hub.slug}`}
-                        className="hover:text-foreground transition-colors"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {hub.name}
-                      </Link>
+                      <HubCardPopover hub={hub}>
+                        <Link
+                          to={`/community/hubs/${hub.slug}`}
+                          className="hover:text-foreground transition-colors"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {hub.name}
+                        </Link>
+                      </HubCardPopover>
                     </span>
                   ))}
                   <span className="text-muted-foreground/70">·</span>

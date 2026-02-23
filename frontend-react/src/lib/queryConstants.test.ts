@@ -24,15 +24,23 @@ describe('queryConstants', () => {
     it('hubBySlug returns key with slug', () => {
       expect(queryKeys.hubBySlug('react')).toEqual(['hub-by-slug', 'react'])
     })
+    it('hubById returns key with id', () => {
+      expect(queryKeys.hubById('hub-uuid')).toEqual(['hub-by-id', 'hub-uuid'])
+    })
     it('articles returns expected key', () => {
       expect(queryKeys.articles()).toEqual(['articles'])
     })
-    it('articlesHub includes hubId', () => {
-      expect(queryKeys.articlesHub('hub-1')).toEqual(['articles', 'hub', 'hub-1'])
-      expect(queryKeys.articlesHub(undefined)).toEqual(['articles', 'hub', undefined])
+    it('articlesHub includes hubId and optional sort', () => {
+      expect(queryKeys.articlesHub('hub-1')).toEqual(['articles', 'hub', 'hub-1', undefined])
+      expect(queryKeys.articlesHub('hub-1', 'newest')).toEqual(['articles', 'hub', 'hub-1', 'newest'])
+      expect(queryKeys.articlesHub(undefined)).toEqual(['articles', 'hub', undefined, undefined])
     })
     it('posts returns expected key', () => {
       expect(queryKeys.posts()).toEqual(['posts'])
+    })
+    it('postsHub includes hubId and optional sort', () => {
+      expect(queryKeys.postsHub('hub-1')).toEqual(['posts', 'hub', 'hub-1', undefined])
+      expect(queryKeys.postsHub('hub-1', 'popular')).toEqual(['posts', 'hub', 'hub-1', 'popular'])
     })
     it('postsList returns key with all params', () => {
       expect(queryKeys.postsList(1, 10, 'newest', '', null, undefined)).toEqual([

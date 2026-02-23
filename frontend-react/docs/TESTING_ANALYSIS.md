@@ -44,7 +44,7 @@
   - `lib/constants.ts`
   - `lib/r2-url-helper.ts` (по возможности без реального S3)
   - Части `lib/image-crop.ts` (чистая математика)
-- **stores:** Zustand отлично тестируется без React (getState().setUser(...), getState().logout() и т.д.). Кандидаты: `authStore`, `themeStore`, `editorSettingsStore`, `queryKeys`-зависимая логика.
+- **stores:** Zustand отлично тестируется без React (getState().setUser(...), getState().logout() и т.д.). Кандидаты: `authStore`, `themeStore`, `blocknoteEditorSettingsStore`, `queryKeys`-зависимая логика.
 - **hooks:** по одному-два теста на хук: моки для Supabase/Query/useTranslation. Уже есть пример: `useRateLimitHandler`. Далее: `useDocumentTitle`, `useTranslation` (базовые кейсы), при желании — части `useDraftSync`/`useHubSubscription` с моками.
 
 **Инструменты:** Vitest, при необходимости `@testing-library/react` для хуков. Без DOM там, где не нужен (чистые функции).

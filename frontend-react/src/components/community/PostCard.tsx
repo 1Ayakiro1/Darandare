@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ReactionBar } from '@/components/ReactionBar';
+import { HubCardPopover } from '@/components/community/HubCardPopover';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { reactToPost } from '@/api/posts';
@@ -188,12 +189,14 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
               const isSubscribed = subscribedHubIds.includes(hub.id);
               return (
                 <span key={hub.id} className="inline-flex items-center gap-1">
-                  <Link
-                    to={`/community/hubs/${hub.slug}`}
-                    className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
-                  >
-                    {hub.name}
-                  </Link>
+                  <HubCardPopover hub={hub}>
+                    <Link
+                      to={`/community/hubs/${hub.slug}`}
+                      className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
+                    >
+                      {hub.name}
+                    </Link>
+                  </HubCardPopover>
                   {onSubscribeToHub && !isSubscribed && (
                     <Button
                       variant="ghost"

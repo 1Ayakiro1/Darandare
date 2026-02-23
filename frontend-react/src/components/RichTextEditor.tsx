@@ -92,8 +92,36 @@ import { BlockAnchor, getBlockAnchors, type AnchorData } from '@/extensions/bloc
 // import DragHandle from '@tiptap/extension-drag-handle' // Требует дополнительные зависимости
 import { DragHandle } from '@/extensions/drag-handle' // Используем кастомную реализацию
 import { ImageResize } from '@/extensions/image-resize'
-import { useEditorSettingsStore, type EditorHotkeyActionId, type ToolbarButtonId } from '@/stores/editorSettingsStore'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
+
+// Defaults for TipTap toolbar (no persistence; RichTextEditor is not used in app currently)
+type ToolbarPosition = 'left' | 'right' | 'top' | 'bottom' | 'floating'
+type ToolbarButtonId =
+  | 'bold' | 'italic' | 'strikethrough' | 'underline' | 'code' | 'textColor' | 'highlight'
+  | 'fontSize' | 'textAlignment' | 'link' | 'image' | 'video' | 'audio' | 'clearFormat'
+type EditorHotkeyActionId =
+  | 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'undo' | 'redo' | 'link'
+  | 'heading1' | 'heading2' | 'heading3' | 'bulletList' | 'orderedList' | 'blockquote'
+
+const _isMac = typeof navigator !== 'undefined' && /Mac|iP(?:hone|ad|od)/.test(navigator.platform)
+const _Mod = _isMac ? 'Meta' : 'Ctrl'
+const DEFAULT_TOOLBAR_POSITION: ToolbarPosition = 'left'
+const DEFAULT_TOOLBAR_BUTTONS: Record<ToolbarButtonId, boolean> = {
+  bold: true, italic: true, strikethrough: true, underline: true, code: true,
+  textColor: true, highlight: true, fontSize: true, textAlignment: true,
+  link: true, image: true, video: true, audio: true, clearFormat: true,
+}
+const DEFAULT_TOOLBAR_FLOATING = { x: 0, y: 0, width: 56, height: 400 }
+const DEFAULT_ENABLE_SNAP_TO_EDGE = true
+const DEFAULT_HOTKEYS: Record<EditorHotkeyActionId, string> = {
+  bold: `${_Mod}+B`, italic: `${_Mod}+I`, underline: `${_Mod}+U`, strikethrough: `${_Mod}+Shift+X`,
+  code: `${_Mod}+E`, undo: `${_Mod}+Z`, redo: _isMac ? `${_Mod}+Shift+Z` : `${_Mod}+Y`,
+  link: `${_Mod}+K`, heading1: `${_Mod}+Alt+1`, heading2: `${_Mod}+Alt+2`, heading3: `${_Mod}+Alt+3`,
+  bulletList: `${_Mod}+Shift+7`, orderedList: `${_Mod}+Shift+8`, blockquote: `${_Mod}+Shift+B`,
+}
+function getDefaultHotkey(id: EditorHotkeyActionId): string {
+  return DEFAULT_HOTKEYS[id] ?? ''
+}
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
@@ -115,13 +143,24 @@ type SlashCommandItem = {
   command: (props: { editor: Editor; range: Range }) => void
 }
 
-// Компонент для настройки одной горячей клавиши
-function EditorHotkeyItem({ id, labelKey }: { id: EditorHotkeyActionId; labelKey: string }) {
+// Компонент для настройки одной горячей клавиши (reads from defaults; changes do not persist)
+function EditorHotkeyItem({
+  id,
+  labelKey,
+  getHotkey,
+  setHotkey,
+  hotkeys,
+}: {
+  id: EditorHotkeyActionId
+  labelKey: string
+  getHotkey: (action: EditorHotkeyActionId) => string
+  setHotkey: (action: EditorHotkeyActionId, combo: string) => void
+  hotkeys: Record<EditorHotkeyActionId, string>
+}) {
   const { t } = useTranslation()
   const { toast } = useToast()
-  const editorSettings = useEditorSettingsStore()
   const [recording, setRecording] = useState(false)
-  const combo = editorSettings.getHotkey(id)
+  const combo = getHotkey(id)
 
   useEffect(() => {
     if (!recording) return
@@ -134,7 +173,7 @@ function EditorHotkeyItem({ id, labelKey }: { id: EditorHotkeyActionId; labelKey
       const newCombo = keyEventToCombo(e)
       e.preventDefault()
       e.stopPropagation()
-      const prev = Object.entries(editorSettings.hotkeys).find(([k, v]) => v === newCombo && v && k !== id)
+      const prev = Object.entries(hotkeys).find(([k, v]) => v === newCombo && v && k !== id)
       if (prev) {
         toast({
           title: t('settings.hotkeys.reassigned'),
@@ -142,12 +181,12 @@ function EditorHotkeyItem({ id, labelKey }: { id: EditorHotkeyActionId; labelKey
           variant: 'default',
         })
       }
-      editorSettings.setHotkey(id, newCombo)
+      setHotkey(id, newCombo)
       setRecording(false)
     }
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [recording, id, editorSettings, t, toast])
+  }, [recording, id, hotkeys, t, toast, getHotkey, setHotkey])
 
   return (
     <button
@@ -175,28 +214,36 @@ function EditorHotkeyItem({ id, labelKey }: { id: EditorHotkeyActionId; labelKey
   )
 }
 
-// Компонент для секции настроек горячих клавиш
-function EditorHotkeySettings() {
+// Компонент для секции настроек горячих клавиш (defaults only; no persistence)
+function EditorHotkeySettings({
+  getHotkey,
+  setHotkey,
+  hotkeys,
+}: {
+  getHotkey: (action: EditorHotkeyActionId) => string
+  setHotkey: (action: EditorHotkeyActionId, combo: string) => void
+  hotkeys: Record<EditorHotkeyActionId, string>
+}) {
   const { t } = useTranslation()
 
   return (
     <div className="space-y-2">
       <Label className="text-sm font-medium">{t('editor.hotkeys')}</Label>
       <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
-        <EditorHotkeyItem id="bold" labelKey="editor.hotkeyBold" />
-        <EditorHotkeyItem id="italic" labelKey="editor.hotkeyItalic" />
-        <EditorHotkeyItem id="underline" labelKey="editor.hotkeyUnderline" />
-        <EditorHotkeyItem id="strikethrough" labelKey="editor.hotkeyStrikethrough" />
-        <EditorHotkeyItem id="code" labelKey="editor.hotkeyCode" />
-        <EditorHotkeyItem id="undo" labelKey="editor.hotkeyUndo" />
-        <EditorHotkeyItem id="redo" labelKey="editor.hotkeyRedo" />
-        <EditorHotkeyItem id="link" labelKey="editor.hotkeyLink" />
-        <EditorHotkeyItem id="heading1" labelKey="editor.hotkeyHeading1" />
-        <EditorHotkeyItem id="heading2" labelKey="editor.hotkeyHeading2" />
-        <EditorHotkeyItem id="heading3" labelKey="editor.hotkeyHeading3" />
-        <EditorHotkeyItem id="bulletList" labelKey="editor.hotkeyBulletList" />
-        <EditorHotkeyItem id="orderedList" labelKey="editor.hotkeyOrderedList" />
-        <EditorHotkeyItem id="blockquote" labelKey="editor.hotkeyBlockquote" />
+        <EditorHotkeyItem id="bold" labelKey="editor.hotkeyBold" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="italic" labelKey="editor.hotkeyItalic" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="underline" labelKey="editor.hotkeyUnderline" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="strikethrough" labelKey="editor.hotkeyStrikethrough" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="code" labelKey="editor.hotkeyCode" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="undo" labelKey="editor.hotkeyUndo" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="redo" labelKey="editor.hotkeyRedo" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="link" labelKey="editor.hotkeyLink" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="heading1" labelKey="editor.hotkeyHeading1" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="heading2" labelKey="editor.hotkeyHeading2" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="heading3" labelKey="editor.hotkeyHeading3" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="bulletList" labelKey="editor.hotkeyBulletList" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="orderedList" labelKey="editor.hotkeyOrderedList" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
+        <EditorHotkeyItem id="blockquote" labelKey="editor.hotkeyBlockquote" getHotkey={getHotkey} setHotkey={setHotkey} hotkeys={hotkeys} />
       </div>
     </div>
   )
@@ -619,7 +666,25 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   articleId: _articleId,
 }, ref) => {
   const { t } = useTranslation()
-  const editorSettings = useEditorSettingsStore()
+  const [toolbarPosition, setToolbarPosition] = useState<ToolbarPosition>(DEFAULT_TOOLBAR_POSITION)
+  const [toolbarFloating, setToolbarFloating] = useState(DEFAULT_TOOLBAR_FLOATING)
+  const editorSettings = useMemo(
+    () => ({
+      toolbarPosition,
+      toolbarFloating,
+      toolbarButtons: DEFAULT_TOOLBAR_BUTTONS,
+      enableSnapToEdge: DEFAULT_ENABLE_SNAP_TO_EDGE,
+      hotkeys: DEFAULT_HOTKEYS,
+      getHotkey: getDefaultHotkey,
+      setHotkey: (_action: EditorHotkeyActionId, _combo: string) => {},
+      setToolbarPosition: (pos: ToolbarPosition) => setToolbarPosition(pos),
+      setToolbarFloating: (partial: Partial<typeof DEFAULT_TOOLBAR_FLOATING>) =>
+        setToolbarFloating((prev) => ({ ...prev, ...partial })),
+      setToolbarButton: (_id: ToolbarButtonId, _visible: boolean) => {},
+      setEnableSnapToEdge: (_enable: boolean) => {},
+    }),
+    [toolbarPosition, toolbarFloating]
+  )
   const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false)
   const [linkValue, setLinkValue] = useState('')
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false)
@@ -627,7 +692,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   const [imageAlt, setImageAlt] = useState('')
   const [isEditorSettingsOpen, setIsEditorSettingsOpen] = useState(false)
   const [editorSettingsAccordion, setEditorSettingsAccordion] = useState<string>('toolbar')
-  const isMobileEditor = useMediaQuery(`(max-width: ${MOBILE_BREAKPOINT}px)`)
+  const isMobileEditor = useMediaQuery(MOBILE_BREAKPOINT)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [isAnchorDialogOpen, setIsAnchorDialogOpen] = useState(false)
@@ -2857,7 +2922,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="pt-1">
-                      <EditorHotkeySettings />
+                      <EditorHotkeySettings getHotkey={editorSettings.getHotkey} setHotkey={editorSettings.setHotkey} hotkeys={editorSettings.hotkeys} />
                     </div>
                   </AccordionContent>
                 </AccordionItem>

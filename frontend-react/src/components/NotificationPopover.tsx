@@ -3,17 +3,7 @@ import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import {
-  Bell as BellLucide,
-  Check,
-  ArrowRight,
-  MessageCircle,
-  Heart,
-  Users,
-  FileText,
-  Loader2,
-  Megaphone,
-} from 'lucide-react'
+import { Check, ArrowRight, Loader2, Megaphone } from 'lucide-react'
 import { Bell } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -23,94 +13,14 @@ import {
   getUnreadCount,
   markAsRead,
 } from '@/api/notifications'
-import type { Notification, NotificationType } from '@/types/notification'
+import type { Notification } from '@/types/notification'
 import { cn } from '@/lib/utils'
-
-// ─── helpers ──────────────────────────────────────────
-
-function getNotificationIcon(type: NotificationType) {
-  switch (type) {
-    case 'comment':
-    case 'comment_reply':
-      return MessageCircle
-    case 'article_like':
-    case 'comment_like':
-      return Heart
-    case 'follow':
-      return Users
-    case 'article_published':
-      return FileText
-    case 'system_announcement':
-      return Megaphone
-    default:
-      return BellLucide
-  }
-}
-
-function formatNotificationMessage(
-  notification: Notification,
-  t: (key: string, params?: Record<string, unknown>) => string,
-): string {
-  const actorName = notification.actor.username
-  const threshold = notification.metadata?.threshold
-
-  switch (notification.type) {
-    case 'comment':
-      return t('notifications.messages.comment', { actor: actorName })
-    case 'comment_reply':
-      return t('notifications.messages.commentReply', { actor: actorName })
-    case 'follow':
-      return t('notifications.messages.follow', { actor: actorName })
-    case 'article_published':
-      return t('notifications.messages.articlePublished', { actor: actorName })
-    case 'article_like':
-      if (!threshold || threshold === 1) {
-        return t('notifications.messages.articleLikeFirst', { actor: actorName })
-      }
-      return t('notifications.messages.articleLikeThreshold', { threshold })
-    case 'comment_like':
-      if (!threshold || threshold === 1) {
-        return t('notifications.messages.commentLikeFirst', { actor: actorName })
-      }
-      return t('notifications.messages.commentLikeThreshold', { threshold })
-    case 'system_announcement': {
-      const title = notification.metadata?.title as string || ''
-      const message = notification.metadata?.message as string || ''
-      return title ? `${title}${message ? ': ' + message : ''}` : (message || t('notifications.messages.systemAnnouncement'))
-    }
-    default:
-      return t('notifications.messages.unknown')
-  }
-}
-
-function getNotificationNavigationPath(notification: Notification): string {
-  switch (notification.type) {
-    case 'comment':
-    case 'comment_reply':
-      if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
-      }
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
-      return '/'
-    case 'article_like':
-    case 'article_published':
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
-      return '/'
-    case 'comment_like':
-      if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
-      }
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
-      return '/'
-    case 'follow':
-      if (notification.actor?.id) return `/profile/${notification.actor.id}`
-      return '/'
-    case 'system_announcement':
-      return '/community/notifications'
-    default:
-      return '/'
-  }
-}
+import {
+  getNotificationIcon,
+  formatNotificationMessage,
+  getNotificationNavigationPath,
+} from '@/lib/notifications'
+import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 
 function timeAgo(createdAt: string, t: (key: string, params?: Record<string, unknown>) => string): string {
   const now = Date.now()
@@ -164,51 +74,68 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     maxHeight?: number
   } | null>(null)
 
-  // ── data ──
+  // ── data (same key as NotificationsPage so list is shared) ──
   const { data: unreadCount = 0 } = useQuery({
-    queryKey: ['notifications', 'unreadCount'],
+    queryKey: queryKeys.notificationsUnreadCount(),
     queryFn: getUnreadCount,
-    staleTime: 5_000,
-    gcTime: 5 * 60 * 1000,
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })
 
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: ['notifications', 'popover'],
-    queryFn: () => getNotifications(0, 20),
-    staleTime: 10_000,
+    queryKey: queryKeys.notifications(),
+    queryFn: () => getNotifications(0, 100),
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
     enabled: isOpen,
     refetchOnMount: true,
   })
 
   const unreadNotifications = notifications.filter((n) => !n.isRead).slice(0, POPOVER_MAX_ITEMS)
 
-  // ── mutations ──
+  // ── mutations (update same cache as page) ──
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: ['notifications'] })
-      const prev = queryClient.getQueryData<Notification[]>(['notifications', 'popover'])
-      if (prev) {
-        queryClient.setQueryData<Notification[]>(
-          ['notifications', 'popover'],
-          prev.map((n) => (n.id === notificationId ? { ...n, isRead: true, readAt: new Date().toISOString() } : n)),
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
+      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousUnreadCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
+      if (previousNotifications) {
+        const readAt = new Date().toISOString()
+        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
+          old?.map((n) => (n.id === notificationId ? { ...n, isRead: true, readAt } : n))
         )
       }
-      queryClient.setQueryData<number>(['notifications', 'unreadCount'], (old) =>
-        Math.max(0, (old ?? 1) - 1),
-      )
-      return { prev }
+      if (previousUnreadCount !== undefined) {
+        queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), (old) =>
+          old === undefined ? 0 : Math.max(0, old - 1)
+        )
+      }
+      return { previousNotifications, previousUnreadCount }
     },
     onError: (_err, _id, context) => {
-      if (context?.prev) {
-        queryClient.setQueryData(['notifications', 'popover'], context.prev)
+      if (context?.previousNotifications) {
+        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
       }
-      queryClient.invalidateQueries({ queryKey: ['notifications', 'unreadCount'] })
+      if (context?.previousUnreadCount !== undefined) {
+        queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
+      }
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    onSuccess: (updatedNotification, notificationId) => {
+      queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) => {
+        if (!old) return old
+        return old.map((n) =>
+          n.id === notificationId
+            ? { ...n, isRead: updatedNotification.isRead, readAt: updatedNotification.readAt }
+            : n
+        )
+      })
+      queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), (old) =>
+        old === undefined ? 0 : Math.max(0, old - 1)
+      )
     },
   })
 

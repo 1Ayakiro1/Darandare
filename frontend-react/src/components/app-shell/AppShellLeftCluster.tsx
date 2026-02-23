@@ -81,18 +81,20 @@ export function AppShellLeftCluster() {
     >
       {/* Body: rail | panel | resize handle */}
       <div className="flex min-h-0 flex-1 flex-row">
-        {/* Rail: fixed width, logo at top then nav items */}
+        {/* Rail: fixed width, logo at top then nav items; scrolls when content overflows */}
         <div
-          className="flex shrink-0 flex-col overflow-hidden border-r border-border/50"
+          className="flex min-h-0 shrink-0 flex-col border-r border-border/50"
           style={{ width: SIDEBAR_RAIL_WIDTH }}
         >
-          <AppShellNav variant="rail" showAccount={false} showLogo={true} />
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <AppShellNav variant="rail" showAccount={false} showLogo={true} />
+          </div>
         </div>
 
-        {/* Resizable panel: no right border (root owns the outer edge) */}
+        {/* Resizable panel: no right border (root owns the outer edge); scrolls when content overflows */}
         <div
           ref={panelRef}
-          className="flex shrink-0 flex-col overflow-hidden"
+          className="flex min-h-0 shrink-0 flex-col overflow-hidden"
           style={{ width: panelWidth }}
         >
           <AppShellSecondPanel />

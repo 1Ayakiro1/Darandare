@@ -9,6 +9,8 @@ export interface Hub {
   description?: string | null;
   sort_order: number;
   group_id: string;
+  image_url?: string | null;
+  subscribers_count?: number;
 }
 
 export interface HubGroup {
@@ -27,4 +29,15 @@ export interface HubRef {
   id: string;
   name: string;
   slug: string;
+}
+
+/** Hub with full details for hub page and popover (from get_hub_details RPC) */
+export interface HubWithDetails {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image_url?: string | null;
+  banner_url?: string | null;
+  subscribers_count: number;
 }

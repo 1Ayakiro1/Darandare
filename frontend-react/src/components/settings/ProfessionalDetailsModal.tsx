@@ -550,7 +550,7 @@ export function ProfessionalDetailsModal({
               {t('settings.profile.saving')}
             </>
           ) : (
-            t('settings.profile.saveChanges')
+            t('common.save')
           )}
         </Button>
       </div>

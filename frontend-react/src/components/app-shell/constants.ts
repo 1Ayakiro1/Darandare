@@ -233,6 +233,24 @@ export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
   { path: '/community/articles/create?step=2', labelKey: 'createArticle.steps.tagsAndRules', icon: Tag },
 ]
 
+/** Single source of truth for settings nav: id, path, labelKey, icon, inDevelopment. Used by second panel and SettingsPage. */
+export interface SettingsNavItem extends SecondPanelItem {
+  id: string
+  inDevelopment?: boolean
+}
+
+export const SETTINGS_NAV_ITEMS: SettingsNavItem[] = [
+  { id: 'profile', path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
+  { id: 'appearance', path: '/community/settings/appearance', labelKey: 'settings.appearance.title', icon: Palette },
+  { id: 'language', path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
+  { id: 'hotkeys', path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
+  { id: 'editor', path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
+  { id: 'privacy', path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield, inDevelopment: true },
+  { id: 'notifications', path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell, inDevelopment: true },
+  { id: 'sessions', path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
+  { id: 'billing', path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard, inDevelopment: true },
+]
+
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
@@ -258,17 +276,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
   ],
-  settings: [
-    { path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
-    { path: '/community/settings/appearance', labelKey: 'settings.appearance.title', icon: Palette },
-    { path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
-    { path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
-    { path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
-    { path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield },
-    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell },
-    { path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
-    { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
-  ],
+  settings: SETTINGS_NAV_ITEMS.map(({ path, labelKey, icon }) => ({ path, labelKey, icon })),
   more: [
     { path: '/news', labelKey: 'header.news', icon: Newspaper },
     { path: '/feedback', labelKey: 'accountSheet.feedback', icon: ChatCircle },

@@ -58,6 +58,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { getHttpStatus } from '@/lib/errors'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
+import { useScrollToComment } from '@/hooks/useScrollToComment'
 import { sanitizeHtml } from '@/lib/sanitize'
 
 import { AccountSheet } from '@/components/AccountSheet'
@@ -123,6 +124,8 @@ export default function ArticlePage() {
       history.scrollRestoration = prev
     }
   }, [id])
+
+  useScrollToComment()
 
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)

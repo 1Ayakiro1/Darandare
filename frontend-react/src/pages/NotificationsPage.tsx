@@ -3,15 +3,12 @@ import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
-  MessageCircle,
-  Heart,
-  Users,
   Check,
-  FileText,
   Eye,
   Loader2,
   ArrowDown,
   Megaphone,
+  Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,122 +16,24 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 
 import { cn } from '@/lib/utils'
+import { COMMUNITY_PAGE_CONTENT_CLASS, MOBILE_BREAKPOINT } from '@/lib/constants'
 import { useTranslation } from '@/hooks/useTranslation'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { MOBILE_BREAKPOINT } from '@/lib/constants'
-import type { NotificationCategory, NotificationType, Notification } from '@/types/notification'
-import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
+import type { NotificationCategory, Notification } from '@/types/notification'
+import { getNotifications, getUnreadCount, markAsRead, markAllAsRead, deleteNotification } from '@/api/notifications'
+import { useToast } from '@/components/ui/use-toast'
 import { logger } from '@/lib/logger'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { useToast } from '@/components/ui/use-toast'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
-
-function getNotificationIcon(type: NotificationType) {
-  switch (type) {
-    case 'comment':
-    case 'comment_reply':
-      return MessageCircle
-    case 'article_like':
-    case 'comment_like':
-      return Heart
-    case 'follow':
-      return Users
-    case 'article_published':
-      return FileText
-    case 'system_announcement':
-      return Megaphone
-    default:
-      return Bell
-  }
-}
-
-function formatNotificationMessage(notification: Notification, t: (key: string, params?: Record<string, any>) => string): string {
-  const actorName = notification.actor.username
-  const threshold = notification.metadata?.threshold
-
-  switch (notification.type) {
-    case 'comment':
-      return t('notifications.messages.comment', { actor: actorName }) || `${actorName} прокомментировал вашу статью`
-    case 'comment_reply':
-      return t('notifications.messages.commentReply', { actor: actorName }) || `${actorName} ответил на ваш комментарий`
-    case 'follow':
-      return t('notifications.messages.follow', { actor: actorName }) || `${actorName} подписался на вас`
-    case 'article_published':
-      return t('notifications.messages.articlePublished', { actor: actorName }) || `${actorName} опубликовал новую статью`
-    case 'article_like':
-      if (!threshold || threshold === 1) {
-        return t('notifications.messages.articleLikeFirst', { actor: actorName }) || `${actorName} лайкнул вашу статью`
-      }
-      return t('notifications.messages.articleLikeThreshold', { threshold }) || `Ваша статья набрала ${threshold} лайков`
-    case 'comment_like':
-      if (!threshold || threshold === 1) {
-        return t('notifications.messages.commentLikeFirst', { actor: actorName }) || `${actorName} лайкнул ваш комментарий`
-      }
-      return t('notifications.messages.commentLikeThreshold', { threshold }) || `Ваш комментарий набрал ${threshold} лайков`
-    case 'system_announcement': {
-      const title = notification.metadata?.title || ''
-      const message = notification.metadata?.message || ''
-      return title ? `${title}${message ? ` — ${message}` : ''}` : (message || t('notifications.messages.systemAnnouncement') || 'Объявление от платформы')
-    }
-    default:
-      return t('notifications.messages.unknown') || 'Новое уведомление'
-  }
-}
-
-function getNotificationCategory(createdAt: string): NotificationCategory {
-  const now = new Date()
-  const notificationDate = new Date(createdAt)
-  const diffMs = now.getTime() - notificationDate.getTime()
-  const diffDays = diffMs / (1000 * 60 * 60 * 24)
-
-  if (diffDays < 1) {
-    return 'today'
-  } else if (diffDays < 7) {
-    return 'this-week'
-  } else {
-    return 'earlier'
-  }
-}
-
-function getNotificationNavigationPath(notification: Notification): string {
-  switch (notification.type) {
-    case 'comment':
-    case 'comment_reply':
-      // Для комментариев переходим к конкретному комментарию
-      if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
-      }
-      if (notification.article?.id) {
-        return `/community/articles/${notification.article.id}`
-      }
-      return '/'
-    case 'article_like':
-    case 'article_published':
-      if (notification.article?.id) {
-        return `/community/articles/${notification.article.id}`
-      }
-      return '/'
-    case 'comment_like':
-      // Для лайков комментариев переходим к конкретному комментарию
-      if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
-      }
-      if (notification.article?.id) {
-        return `/community/articles/${notification.article.id}`
-      }
-      return '/'
-    case 'follow':
-      if (notification.actor?.id) {
-        return `/profile/${notification.actor.id}`
-      }
-      return '/'
-    case 'system_announcement':
-      return '/community/notifications'
-    default:
-      return '/'
-  }
-}
+import {
+  getNotificationIcon,
+  formatNotificationMessage,
+  getNotificationCategory,
+  getNotificationNavigationPath,
+  getNotificationActionLabelKey,
+} from '@/lib/notifications'
+import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 
 export default function NotificationsPage() {
   const { t } = useTranslation()
@@ -143,7 +42,7 @@ export default function NotificationsPage() {
   const { toast } = useToast()
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
   const handlePullToRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
   }, [queryClient])
   const { pullDistance, isRefreshing } = usePullToRefresh({
     onRefresh: handlePullToRefresh,
@@ -153,10 +52,10 @@ export default function NotificationsPage() {
 
   // Fetch notifications
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: ['notifications'],
+    queryKey: queryKeys.notifications(),
     queryFn: () => getNotifications(0, 100),
-    staleTime: 5_000, // 5 секунд — данные считаются свежими, затем могут быть обновлены
-    gcTime: 30 * 60 * 1000, // 30 минут — время хранения в кэше
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
@@ -164,9 +63,10 @@ export default function NotificationsPage() {
 
   // Fetch unread count
   const { data: unreadCount = 0 } = useQuery({
-    queryKey: ['notifications', 'unreadCount'],
+    queryKey: queryKeys.notificationsUnreadCount(),
     queryFn: getUnreadCount,
-    staleTime: 5_000, // 5 секунд — счётчик должен обновляться часто
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
@@ -176,57 +76,46 @@ export default function NotificationsPage() {
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
     onMutate: async (notificationId) => {
-      // Отменяем ВСЕ исходящие запросы, чтобы они не перезаписали оптимистичное обновление
-      await queryClient.cancelQueries({ queryKey: ['notifications'] })
-      await queryClient.cancelQueries({ queryKey: ['notifications', 'unreadCount'] })
-      
-      // Сохраняем предыдущее значение для отката
-      const previousNotifications = queryClient.getQueryData<Notification[]>(['notifications'])
-      const previousUnreadCount = queryClient.getQueryData<number>(['notifications', 'unreadCount'])
-      
-      // Оптимистично обновляем уведомление
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
+
+      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousUnreadCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
+
       if (previousNotifications) {
         const readAt = new Date().toISOString()
-        queryClient.setQueryData<Notification[]>(['notifications'], (old) =>
+        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
           old?.map((n) =>
             n.id === notificationId ? { ...n, isRead: true, readAt } : n
           )
-        , {
-          // Помечаем данные как свежие, чтобы предотвратить автоматический refetch
-          updatedAt: Date.now(),
-        })
+        , { updatedAt: Date.now() })
       }
-      
-      // Оптимистично обновляем счетчик
+
       if (previousUnreadCount !== undefined) {
-        queryClient.setQueryData<number>(['notifications', 'unreadCount'], (old) => {
+        queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), (old) => {
           if (old === undefined) return 0
           return Math.max(0, old - 1)
-        }, {
-          updatedAt: Date.now(),
-        })
+        }, { updatedAt: Date.now() })
       }
-      
+
       return { previousNotifications, previousUnreadCount }
     },
     onError: (err, _notificationId, context) => {
       if (handleRateLimitError(err)) {
-        // Откатываем изменения при rate limit ошибке
         if (context?.previousNotifications) {
-          queryClient.setQueryData(['notifications'], context.previousNotifications)
+          queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
         }
         if (context?.previousUnreadCount !== undefined) {
-          queryClient.setQueryData(['notifications', 'unreadCount'], context.previousUnreadCount)
+          queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
         }
         return
       }
       logger.error('[NotificationsPage] markAsRead onError:', err)
-      // Откатываем изменения при ошибке
       if (context?.previousNotifications) {
-        queryClient.setQueryData(['notifications'], context.previousNotifications)
+        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
       }
       if (context?.previousUnreadCount !== undefined) {
-        queryClient.setQueryData(['notifications', 'unreadCount'], context.previousUnreadCount)
+        queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
       }
     },
     onSuccess: (updatedNotification, notificationId) => {
@@ -234,43 +123,23 @@ export default function NotificationsPage() {
         notificationId,
         updatedNotification,
       })
-      
-      // Обновляем данные уведомления из ответа сервера
-      // Это гарантирует, что данные синхронизированы с БД
-      queryClient.setQueryData<Notification[]>(['notifications'], (old) => {
+
+      queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) => {
         if (!old) {
           logger.warn('[NotificationsPage] No old notifications data to update')
           return old
         }
-        const updated = old.map((n) =>
+        return old.map((n) =>
           n.id === notificationId
-            ? {
-                ...n,
-                isRead: updatedNotification.isRead,
-                readAt: updatedNotification.readAt,
-              }
+            ? { ...n, isRead: updatedNotification.isRead, readAt: updatedNotification.readAt }
             : n
         )
-        logger.debug('[NotificationsPage] Updated notifications in cache:', {
-          before: old.find((n) => n.id === notificationId),
-          after: updated.find((n) => n.id === notificationId),
-        })
-        return updated
-      }, {
-        // Помечаем данные как свежие, чтобы предотвратить автоматический refetch
-        updatedAt: Date.now(),
-      })
-      
-      // Обновляем счетчик непрочитанных
-      queryClient.setQueryData<number>(['notifications', 'unreadCount'], (old) => {
+      }, { updatedAt: Date.now() })
+
+      queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), (old) => {
         if (old === undefined) return 0
-        const newCount = Math.max(0, old - 1)
-        logger.debug('[NotificationsPage] Updated unread count:', { old, new: newCount })
-        return newCount
-      }, {
-        // Помечаем данные как свежие, чтобы предотвратить автоматический refetch
-        updatedAt: Date.now(),
-      })
+        return Math.max(0, old - 1)
+      }, { updatedAt: Date.now() })
     },
   })
 
@@ -278,41 +147,76 @@ export default function NotificationsPage() {
   const markAllAsReadMutation = useMutation({
     mutationFn: markAllAsRead,
     onMutate: async () => {
-      // Отменяем исходящие запросы
-      await queryClient.cancelQueries({ queryKey: ['notifications'] })
-      
-      // Сохраняем предыдущее значение для отката
-      const previousNotifications = queryClient.getQueryData<Notification[]>(['notifications'])
-      
-      // Оптимистично обновляем все уведомления
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
       if (previousNotifications) {
         const now = new Date().toISOString()
-        queryClient.setQueryData<Notification[]>(['notifications'], (old) =>
+        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
           old?.map((n) => ({ ...n, isRead: true, readAt: now }))
         )
       }
-      
       return { previousNotifications }
     },
     onError: (err, _variables, context) => {
       if (handleRateLimitError(err)) {
-        // Откатываем изменения при rate limit ошибке
         if (context?.previousNotifications) {
-          queryClient.setQueryData(['notifications'], context.previousNotifications)
+          queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
         }
         return
       }
-      // Откатываем изменения при ошибке
       if (context?.previousNotifications) {
-        queryClient.setQueryData(['notifications'], context.previousNotifications)
+        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
       }
     },
     onSuccess: () => {
-      // После пометки всех как прочитанных обновляем счетчик
-      queryClient.setQueryData<number>(['notifications', 'unreadCount'], 0)
-      // Оптимистичное обновление уже обновило все уведомления в списке
+      queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), 0)
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
     },
   })
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteNotification,
+    onMutate: async (notificationId) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
+      const previousList = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
+      const removed = previousList?.find((n) => n.id === notificationId)
+      if (previousList) {
+        queryClient.setQueryData<Notification[]>(
+          queryKeys.notifications(),
+          previousList.filter((n) => n.id !== notificationId)
+        )
+      }
+      if (previousCount !== undefined && removed && !removed.isRead) {
+        queryClient.setQueryData<number>(
+          queryKeys.notificationsUnreadCount(),
+          Math.max(0, previousCount - 1)
+        )
+      }
+      return { previousList, previousCount }
+    },
+    onError: (err, _id, context) => {
+      if (context?.previousList) {
+        queryClient.setQueryData(queryKeys.notifications(), context.previousList)
+      }
+      if (context?.previousCount !== undefined) {
+        queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousCount)
+      }
+      toast({
+        variant: 'destructive',
+        title: t('common.error') || 'Error',
+        description: err instanceof Error ? err.message : String(err),
+      })
+    },
+  })
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      deleteMutation.mutate(id)
+    },
+    [deleteMutation]
+  )
 
   const categoryLabels: Record<NotificationCategory, string> = {
     today: t('notifications.groups.today'),
@@ -360,7 +264,7 @@ export default function NotificationsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen app-surface">
-        <div className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+        <div className={COMMUNITY_PAGE_CONTENT_CLASS}>
           <Card>
             <CardContent className="flex items-center justify-center py-8 sm:py-12 md:py-16">
               <p className="text-xs sm:text-sm text-muted-foreground">{t('common.loading') || 'Loading...'}</p>
@@ -432,7 +336,7 @@ export default function NotificationsPage() {
           </div>
         )
       })()}
-      <main id="main" className="container py-4 sm:py-6 px-4 sm:px-6">
+      <div className={COMMUNITY_PAGE_CONTENT_CLASS} role="region" aria-label={t('notifications.title')}>
         <section className="space-y-3 sm:space-y-4 md:space-y-6">
           <Card className="border-border/60 bg-muted/30">
             <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 gap-2 sm:gap-0 p-3 sm:p-4 md:p-6">
@@ -444,36 +348,24 @@ export default function NotificationsPage() {
                     : t('notifications.allCaughtUp')}
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
-                  onClick={handleMarkAllAsRead}
-                  disabled={unreadCount === 0 || markAllAsReadMutation.isPending}
-                >
-                  <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  {t('notifications.markAllAsRead')}
-                </Button>
-                <Badge variant={unreadCount > 0 ? 'default' : 'secondary'} className="rounded-[var(--radius-sm)] shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
-                  {unreadCount > 0 ? t('notifications.new', { count: unreadCount }) : t('notifications.zeroNew')}
-                </Badge>
-              </div>
+              {unreadCount > 0 && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
+                    onClick={handleMarkAllAsRead}
+                    disabled={markAllAsReadMutation.isPending}
+                  >
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    {t('notifications.markAllAsRead')}
+                  </Button>
+                  <Badge variant="default" className="rounded-[var(--radius-sm)] shrink-0 text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 h-5 sm:h-6">
+                    {t('notifications.new', { count: unreadCount })}
+                  </Badge>
+                </div>
+              )}
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-1.5 sm:gap-2 md:gap-3 text-xs p-3 sm:p-4 md:p-6 pt-0">
-              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
-                {t('notifications.categories.comments')}
-              </Badge>
-              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
-                {t('notifications.categories.reactions')}
-              </Badge>
-              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
-                {t('notifications.categories.editorial')}
-              </Badge>
-              <Badge variant="secondary" className="rounded-[var(--radius-sm)] px-1.5 sm:px-2 md:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs">
-                {t('notifications.categories.followers')}
-              </Badge>
-            </CardContent>
           </Card>
 
           {(['today', 'this-week', 'earlier'] as NotificationCategory[]).map((category) => {
@@ -496,6 +388,7 @@ export default function NotificationsPage() {
                       key={notification.id}
                       notification={notification}
                       onMarkRead={handleMarkRead}
+                      onDelete={handleDelete}
                     />
                   ))}
                 </div>
@@ -509,7 +402,7 @@ export default function NotificationsPage() {
                 <Bell className="mb-3 sm:mb-4 h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
                 <CardTitle className="text-sm sm:text-base md:text-lg">{t('notifications.noNotifications')}</CardTitle>
                 <CardDescription className="mt-2 max-w-sm text-xs sm:text-sm">
-                  {t('notifications.noNotificationsDescription')}
+                  {t('notifications.emptyDescription')}
                 </CardDescription>
                 <Button className="mt-4 sm:mt-6 h-8 sm:h-9 md:h-10 text-xs sm:text-sm" onClick={() => navigate('/')}>
                   {t('notifications.browseArticles')}
@@ -518,7 +411,7 @@ export default function NotificationsPage() {
             </Card>
           )}
         </section>
-      </main>
+      </div>
     </div>
   )
 }
@@ -526,9 +419,10 @@ export default function NotificationsPage() {
 interface NotificationRowProps {
   notification: Notification & { message?: string; isUnread?: boolean }
   onMarkRead: (id: string) => void
+  onDelete: (id: string) => void
 }
 
-const NotificationRow = memo(function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
+const NotificationRow = memo(function NotificationRow({ notification, onMarkRead, onDelete }: NotificationRowProps) {
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const navigate = useNavigate()
@@ -539,43 +433,11 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
   }, [notification.id, notification.isRead, onMarkRead])
 
   const handleView = useCallback(() => {
-    // Помечаем уведомление как прочитанное при переходе
     if (!notification.isRead) {
       onMarkRead(notification.id)
     }
     const path = getNotificationNavigationPath(notification)
-    
-    // Если путь содержит хеш (для комментариев), используем специальную навигацию
-    if (path.includes('#')) {
-      const [basePath, hash] = path.split('#')
-      navigate(basePath)
-      // Прокручиваем к комментарию после загрузки страницы
-      const scrollToComment = () => {
-        const element = document.getElementById(hash)
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          // Подсвечиваем комментарий на короткое время
-          element.classList.add('highlight-comment')
-          setTimeout(() => {
-            element.classList.remove('highlight-comment')
-          }, 2000)
-          return true
-        }
-        return false
-      }
-      
-      // Пробуем сразу, если страница уже загружена
-      setTimeout(() => {
-        if (!scrollToComment()) {
-          // Если элемент еще не загружен, ждем еще немного
-          setTimeout(() => {
-            scrollToComment()
-          }, 1000)
-        }
-      }, 500)
-    } else {
-      navigate(path)
-    }
+    navigate(path)
   }, [notification, navigate, onMarkRead])
 
   // Функция для обрезки названия статьи
@@ -651,16 +513,16 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
         </div>
       </CardContent>
 
-      {/* Кнопки в правом верхнем углу */}
       <div className="absolute top-1.5 sm:top-2 md:top-3 right-1.5 sm:right-2 md:right-3 flex items-center gap-0.5 sm:gap-1 md:gap-2">
         <Button
           variant="ghost"
           size="sm"
           className="text-[10px] sm:text-xs h-6 sm:h-7 px-1 sm:px-1.5 md:px-2 gap-0.5 sm:gap-1"
           onClick={handleView}
+          aria-label={t(getNotificationActionLabelKey(notification.type))}
         >
           <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-          <span className="hidden sm:inline">{t('notifications.view')}</span>
+          <span className="hidden sm:inline">{t(getNotificationActionLabelKey(notification.type))}</span>
         </Button>
         <Button
           variant={!notification.isRead ? 'default' : 'outline'}
@@ -671,6 +533,15 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
           aria-label={!notification.isRead ? t('notifications.markAsRead') : t('notifications.alreadyRead')}
         >
           <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6 sm:h-7 sm:w-7 text-muted-foreground hover:text-destructive"
+          onClick={() => onDelete(notification.id)}
+          aria-label={t('notifications.action.delete')}
+        >
+          <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
         </Button>
       </div>
     </Card>

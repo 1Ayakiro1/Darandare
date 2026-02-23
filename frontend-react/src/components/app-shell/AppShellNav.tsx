@@ -241,8 +241,8 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
         )
       })()}
 
-      {/* Spacer to push optional bottom block down */}
-      <div className="min-h-0 flex-1" />
+      {/* Spacer to push optional bottom block down (omit in rail so nav can scroll when content overflows) */}
+      {isDrawer && <div className="min-h-0 flex-1" />}
 
       {/* Avatar (opens AccountSheet) – can be rendered in shared bottom bar instead */}
       {showAccount && (
@@ -265,7 +265,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
 
   return (
     <nav
-      className="flex h-full w-full flex-col gap-3.5 py-4 w-[80px] items-center px-2"
+      className="flex min-h-0 w-full flex-col gap-3.5 py-4 w-[80px] items-center px-2"
       aria-label={ariaLabel}
     >
       {content}

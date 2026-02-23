@@ -17,6 +17,7 @@
 | Файл | Что проверяют |
 |------|----------------|
 | **utils.test.ts** | `cn()` — склеивание CSS-классов и tailwind-merge (конфликт `p-4` и `p-2` → остаётся `p-2`). `stripHtml()` — выкидывает теги, `<script>`, `<style>`, лишние пробелы. |
+| **notifications.test.ts** | Хелперы уведомлений: `getNotificationIcon`, `formatNotificationMessage`, `getNotificationCategory`, `getNotificationNavigationPath`, `getNotificationActionLabelKey` — типы, сообщения, пути, категории по дате. |
 | **errors.test.ts** | Доставание кода HTTP из объекта ошибки (`getHttpStatus`). Класс `RateLimitError` — имя, текст сообщения, поля `waitTime` / `type`. |
 | **getErrorMessage.test.ts** | Как из разных видов ошибки (null, строка, объект с `message`, объект с `response.data.error.message`) получается одна строка для показа пользователю. |
 | **sanitize.test.ts** | Санитизация HTML: безопасные теги остаются, `<script>` и опасные атрибуты (`onerror` и т.п.) вырезаются. |
@@ -30,7 +31,7 @@
 | Файл | Что проверяют |
 |------|----------------|
 | **themeStore.test.ts** | Вызов `setTheme('dark')` → в сторе theme и resolvedTheme становятся `dark`. `setAccent`, `setRadius` — обновление и (для radius) ограничение значения. Утилиты темы замоканы, реальное применение темы не проверяется. |
-| **editorSettingsStore.test.ts** | Позиция тулбара, видимость кнопок, хоткеи, плавающий тулбар, «привязка к краю», сброс настроек — всё сохраняется и читается из стора. |
+| **blocknoteEditorSettingsStore.test.ts** | Проверка орфографии, панель форматирования, панель ссылок, боковое меню, сброс настроек — всё сохраняется и читается из стора. |
 
 ### Хуки
 
@@ -50,7 +51,7 @@
 | **api/__tests__/follow.test.ts** | `followUser`/`unfollowUser` вызывают RPC `toggle_follow` с `p_follower_id` и `p_following_id`. Валидация UUID. |
 | **api/__tests__/drafts.test.ts** | `createDraft`/`updateDraft`/`deleteDraft` — проверка payload (insert/update/delete с нужными полями). |
 | **api/__tests__/comments.test.ts** | `getArticleComments`, `createComment` (payload в insert), `reactToComment` (RPC `toggle_comment_reaction` с `p_comment_id`, `p_user_id`, `p_reaction`). |
-| **api/__tests__/notifications.test.ts** | `getNotifications`, `getUnreadCount`, `markAsRead`/`markAllAsRead` — проверка payload при update. |
+| **api/__tests__/notifications.test.ts** | `getNotifications`, `getUnreadCount`, `markAsRead`/`markAllAsRead` — проверка payload при update. `deleteNotification` — вызов delete с `id` и `user_id`. |
 | **api/__tests__/profile.test.ts** | `getUserProfileMinimal`, `getUserProfile` — ответ от мока, без реального бэкенда. |
 
 ### Компоненты интерфейса
@@ -69,6 +70,7 @@
 | Файл | Что проверяют |
 |------|----------------|
 | **pages/AuthPage.test.tsx** | Рендер формы входа: заголовок, кнопки провайдеров. a11y: кнопка «Continue with Google» имеет доступное имя (aria-label). |
+| **pages/NotificationsPage.test.tsx** | Рендер страницы уведомлений: заголовок inbox, список (один элемент из мока), кнопка «Отметить прочитанным» с aria-label; по клику вызывается мутация markAsRead с id уведомления. |
 
 ### E2E (Playwright)
 

@@ -112,7 +112,7 @@
 | `src/components/DevelopmentBanner.tsx` | TODO: удалить перед production | Удалить или скрывать по флагу окружения. |
 | `src/pages/FeedbackPage.tsx` | TODO: Replace with API call | Заменить на вызов API. |
 | `src/pages/EditArticlePage.tsx`, `CreateArticlePage.tsx` | «Временно отключаем загрузку в наше хранилище» | Либо включить обратно, либо удалить код. |
-| `src/components/RichTextEditor.tsx` | Details временно отключен | Включить при готовности или задокументировать причину. |
+| `src/components/RichTextEditor.tsx` | Details временно отключен; редактор статей — BlockNote, настройки редактора в `blocknoteEditorSettingsStore`. | Включить Details при готовности; RichTextEditor оставлен с дефолтами на случай будущего использования. |
 | `todo.md` | «Отключил trc при билде — небольшой костыль» | Восстановить проверку типов и пофиксить ошибки. |
 | `vite.config.ts` | Комментарий «No @vitejs/plugin-react: it duplicates React Refresh with RR's HMR» | Не костыль — следование доке RR (не ставить plugin-react вместе с RR plugin). |
 

@@ -61,7 +61,6 @@ export function NotificationsSettings() {
         <div className="space-y-1">
           <SettingsRow
             label={t('settings.notifications.commentsOnArticles')}
-            description={t('settings.notifications.commentsOnArticlesDescription')}
             toggle={{
               value: preferences.pushComments,
               onChange: handleToggle('pushComments'),
@@ -70,7 +69,6 @@ export function NotificationsSettings() {
           />
           <SettingsRow
             label={t('settings.notifications.reactionsBookmarks')}
-            description={t('settings.notifications.reactionsBookmarksDescription')}
             toggle={{
               value: preferences.pushReactions,
               onChange: handleToggle('pushReactions'),
@@ -95,7 +93,7 @@ export function NotificationsSettings() {
           className="gap-2"
         >
           {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t('settings.notifications.saveSettings')}
+          {t('common.save')}
         </Button>
       </div>
     </div>

@@ -3,15 +3,27 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
 import { logger } from '@/lib/logger'
+import { queryKeys } from '@/lib/queryConstants'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
+const POLL_INTERVAL_MS = 30_000
+const BACKOFF_BASE_MS = 1_000
+const BACKOFF_MAX_MS = 30_000
+
+function getBackoffDelay(attempt: number): number {
+  const delay = Math.min(BACKOFF_BASE_MS * 2 ** attempt, BACKOFF_MAX_MS)
+  return delay
+}
+
 /**
- * Subscribes to Realtime INSERT events on the notifications table.
- * When a new notification arrives, invalidates the TanStack Query cache
- * so the unread count badge and notification list update instantly.
+ * Subscribes to Realtime INSERT and UPDATE on the notifications table.
+ * - INSERT: new notification → invalidate list and unread count.
+ * - UPDATE: e.g. mark-as-read on another device → invalidate so UI syncs.
  *
- * Also sets up a 10-second polling interval as a reliable fallback
- * in case the WebSocket connection fails (e.g. on localhost).
+ * Polling: runs only when tab is hidden or Realtime is in error state,
+ * at POLL_INTERVAL_MS, to avoid unnecessary requests when WebSocket is healthy.
+ *
+ * On subscribe failure or CHANNEL_ERROR, retries with exponential backoff (1s, 2s, 4s…, max 30s).
  */
 export function useNotificationRealtime() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -19,10 +31,12 @@ export function useNotificationRealtime() {
   const queryClient = useQueryClient()
   const channelRef = useRef<RealtimeChannel | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const realtimeOkRef = useRef(false)
+  const retryCountRef = useRef(0)
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
-      // Cleanup when logged out
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current)
         channelRef.current = null
@@ -31,29 +45,47 @@ export function useNotificationRealtime() {
         clearInterval(intervalRef.current)
         intervalRef.current = null
       }
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current)
+        retryTimeoutRef.current = null
+      }
+      realtimeOkRef.current = false
+      retryCountRef.current = 0
       return
     }
 
     const userId = String(user.id)
     let cancelled = false
 
-    // ---- Polling fallback (10s) — reliable on all environments ----
-    // Invalidates BOTH the unread count AND the full notification list
-    intervalRef.current = setInterval(() => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] })
-    }, 10_000)
+    function invalidate() {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
+    }
 
-    // ---- Realtime subscription — instant when WebSocket works ----
+    function startPollingWhenNeeded() {
+      if (intervalRef.current) return
+      intervalRef.current = setInterval(() => {
+        const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
+        if (hidden || !realtimeOkRef.current) {
+          invalidate()
+        }
+      }, POLL_INTERVAL_MS)
+    }
+
+    function stopPolling() {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
+        intervalRef.current = null
+      }
+    }
+
     async function subscribeRealtime() {
+      if (channelRef.current || cancelled) return
       try {
-        // Wait for the Supabase auth session to be fully restored
         const {
           data: { session },
         } = await supabase.auth.getSession()
-
         if (!session?.access_token || cancelled) return
 
-        // Explicitly pass the JWT to the Realtime connection
         supabase.realtime.setAuth(session.access_token)
 
         const channel = supabase
@@ -66,29 +98,73 @@ export function useNotificationRealtime() {
               table: 'notifications',
               filter: `user_id=eq.${userId}`,
             },
-            (_payload) => {
-              logger.debug('New notification received via Realtime')
-              // Invalidate both the list and the unread count
-              queryClient.invalidateQueries({ queryKey: ['notifications'] })
+            () => {
+              logger.debug('Notifications Realtime: INSERT')
+              invalidate()
+            }
+          )
+          .on(
+            'postgres_changes',
+            {
+              event: 'UPDATE',
+              schema: 'public',
+              table: 'notifications',
+              filter: `user_id=eq.${userId}`,
+            },
+            () => {
+              logger.debug('Notifications Realtime: UPDATE')
+              invalidate()
             }
           )
           .subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-              logger.debug('Notifications Realtime: subscribed successfully')
+              realtimeOkRef.current = true
+              retryCountRef.current = 0
+              logger.debug('Notifications Realtime: subscribed')
             } else if (status === 'CHANNEL_ERROR') {
-              logger.warn('Notifications Realtime: channel error, relying on polling fallback')
+              realtimeOkRef.current = false
+              logger.warn('Notifications Realtime: channel error')
+              startPollingWhenNeeded()
+              scheduleRetry()
             }
           })
 
         channelRef.current = channel
       } catch (error) {
-        logger.warn('Notifications Realtime: failed to subscribe, relying on polling fallback', error)
+        logger.warn('Notifications Realtime: failed to subscribe', error)
+        realtimeOkRef.current = false
+        startPollingWhenNeeded()
+        scheduleRetry()
       }
     }
 
+    function scheduleRetry() {
+      if (cancelled || retryTimeoutRef.current) return
+      const delay = getBackoffDelay(retryCountRef.current)
+      retryCountRef.current += 1
+      retryTimeoutRef.current = setTimeout(() => {
+        retryTimeoutRef.current = null
+        if (cancelled) return
+        channelRef.current = null
+        void subscribeRealtime()
+      }, delay)
+    }
+
+    realtimeOkRef.current = false
     void subscribeRealtime()
 
-    // Also refresh the Realtime token when auth state changes
+    const onVisibilityChange = () => {
+      if (typeof document === 'undefined') return
+      if (document.visibilityState === 'visible' && realtimeOkRef.current) {
+        stopPolling()
+      } else if (document.visibilityState === 'hidden') {
+        startPollingWhenNeeded()
+      }
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange)
+    }
+
     const {
       data: { subscription: authSub },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -100,15 +176,19 @@ export function useNotificationRealtime() {
     return () => {
       cancelled = true
       authSub.unsubscribe()
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange)
+      }
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current)
+        retryTimeoutRef.current = null
+      }
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current)
         channelRef.current = null
       }
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
+      realtimeOkRef.current = false
+      stopPolling()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user?.id])
+  }, [isAuthenticated, user?.id, queryClient])
 }

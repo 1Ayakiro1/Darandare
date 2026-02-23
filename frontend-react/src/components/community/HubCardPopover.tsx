@@ -1,0 +1,127 @@
+/**
+ * Hub hover card: shows hub avatar, name, @slug, description, subscribers, Subscribe on hover (or tap) over hub link.
+ */
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Bell, Folder } from 'lucide-react';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { getHubById } from '@/api/hubs';
+import { useHubSubscription } from '@/hooks/useHubSubscription';
+import { queryKeys } from '@/lib/queryConstants';
+import { useTranslation } from '@/hooks/useTranslation';
+import { normalizeR2Url } from '@/lib/r2-url-helper';
+import type { HubRef } from '@/types/hub';
+
+interface HubCardPopoverProps {
+  hub: HubRef;
+  /** Trigger content (e.g. hub name); defaults to hub.name inside a Link */
+  children?: React.ReactNode;
+  /** Optional class for the trigger wrapper */
+  className?: string;
+}
+
+function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
+  const { t } = useTranslation();
+  const { data: hubDetails, isLoading } = useQuery({
+    queryKey: queryKeys.hubById(hubId),
+    queryFn: () => getHubById(hubId),
+    enabled: open,
+    staleTime: 2 * 60 * 1000,
+  });
+  const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription();
+  const isSubscribed = subscribedHubIds.includes(hubId);
+
+  if (!open) return null;
+  if (isLoading || !hubDetails) {
+    return (
+      <div className="flex items-center gap-3 p-1">
+        <div className="h-12 w-12 shrink-0 rounded-full bg-muted animate-pulse" />
+        <div className="flex-1 space-y-1">
+          <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+          <div className="h-3 w-16 rounded bg-muted animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  const avatarUrl = normalizeR2Url(hubDetails.image_url ?? '') ?? undefined;
+  const initials = hubDetails.name.slice(0, 2).toUpperCase() || '?';
+  const description = hubDetails.description
+    ? hubDetails.description.length > 120
+      ? hubDetails.description.slice(0, 120) + '…'
+      : hubDetails.description
+    : null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start gap-3">
+        <Avatar className="h-12 w-12 shrink-0 rounded-lg">
+          <AvatarImage src={avatarUrl} alt={hubDetails.name} className="rounded-lg" />
+          <AvatarFallback className="rounded-lg bg-muted text-sm">
+            {avatarUrl ? initials : <Folder className="h-5 w-5 text-muted-foreground" />}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-foreground truncate">{hubDetails.name}</p>
+          <p className="text-xs text-muted-foreground">@{hubDetails.slug}</p>
+          {description && (
+            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{description}</p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('feedSettings.subscribersCount', { count: hubDetails.subscribers_count })}
+          </p>
+        </div>
+      </div>
+      <Button
+        variant={isSubscribed ? 'secondary' : 'default'}
+        size="sm"
+        className="w-full min-h-[44px] gap-2"
+        onClick={(e) => {
+          e.preventDefault();
+          handleSubscribeToHub({ id: hubDetails.id, name: hubDetails.name, slug: hubDetails.slug });
+        }}
+        aria-label={
+          isSubscribed
+            ? t('feedSettings.unsubscribe')
+            : t('feedSettings.subscribeTo', { name: hubDetails.name })
+        }
+      >
+        <Bell className="h-4 w-4" />
+        {isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribe')}
+      </Button>
+    </div>
+  );
+}
+
+export function HubCardPopover({ hub, children, className }: HubCardPopoverProps) {
+  const [open, setOpen] = useState(false);
+
+  const trigger =
+    children ?? (
+      <Link
+        to={`/community/hubs/${hub.slug}`}
+        className="hover:text-foreground transition-colors"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {hub.name}
+      </Link>
+    );
+
+  return (
+    <HoverCard openDelay={300} closeDelay={150} onOpenChange={setOpen}>
+      <HoverCardTrigger asChild className={className}>
+        {trigger}
+      </HoverCardTrigger>
+      <HoverCardContent side="top" align="start" className="w-80">
+        <HubCardContent hubId={hub.id} open={open} />
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
