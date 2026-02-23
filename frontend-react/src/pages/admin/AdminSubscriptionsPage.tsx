@@ -102,9 +102,7 @@ export default function AdminSubscriptionsPage() {
       setTotal(data.total)
       setSelectedSubs(new Set())
     } catch (error) {
-      toast.error(t('admin.subscriptions.error'), {
-        description: error instanceof Error ? error.message : t('common.unknownError'),
-      })
+      toast.error(error instanceof Error ? error.message : t('admin.subscriptions.error'))
     } finally {
       setLoading(false)
     }
@@ -150,9 +148,7 @@ export default function AdminSubscriptionsPage() {
       setSelectedSubs(new Set())
       await fetchData()
     } catch (error) {
-      toast.error(t('admin.subscriptions.actionError'), {
-        description: error instanceof Error ? error.message : t('common.unknownError'),
-      })
+      toast.error(error instanceof Error ? error.message : t('admin.subscriptions.actionError'))
     } finally {
       setActionLoading(false)
     }
@@ -248,10 +244,7 @@ export default function AdminSubscriptionsPage() {
         error instanceof Error ? error.message : String(error)
       // Backend also returns duplicate error — show localized version
       const isDuplicate = message.toLowerCase().includes('already has an active subscription')
-      toast.error(
-        isDuplicate ? t('admin.subscriptions.duplicateSubscription') : t('common.error'),
-        { description: isDuplicate ? undefined : message }
-      )
+      toast.error(isDuplicate ? t('admin.subscriptions.duplicateSubscription') : (message || t('common.error')))
     } finally {
       setCreateLoading(false)
     }

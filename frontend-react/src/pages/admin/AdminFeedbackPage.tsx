@@ -77,7 +77,7 @@ export default function AdminFeedbackPage() {
       setEditDialogOpen(false);
       fetchFeedback();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 

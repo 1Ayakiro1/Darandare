@@ -3825,14 +3825,10 @@ export function AppearanceSettings() {
     
     if (isFavorite) {
       newFavorites.delete(themeId)
-      toast.success(t('settings.appearance.themeRemovedFromFavorites'), {
-        description: t('settings.appearance.themeRemovedFromFavoritesDescription'),
-      })
+      toast.success(t('settings.appearance.themeRemovedFromFavorites'))
     } else {
       newFavorites.add(themeId)
-      toast.success(t('settings.appearance.themeAddedToFavorites'), {
-        description: t('settings.appearance.themeAddedToFavoritesDescription'),
-      })
+      toast.success(t('settings.appearance.themeAddedToFavorites'))
     }
     
     setFavoriteThemeIds(newFavorites)
@@ -3947,9 +3943,7 @@ export function AppearanceSettings() {
   // Keeping handleApplyTheme for ThemesGallery callback
   const _handleCreateTheme = () => {
     if (!themeName.trim()) {
-      toast.error(t('settings.appearance.themeNameRequired'), {
-        description: t('settings.appearance.themeNameRequiredDescription'),
-      })
+      toast.error(t('settings.appearance.themeNameRequired'))
       return
     }
 
@@ -3973,9 +3967,7 @@ export function AppearanceSettings() {
     setCustomThemes(updated)
     localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
     setThemeName('')
-    toast.success(t('settings.appearance.themeCreated'), {
-      description: t('settings.appearance.themeCreatedDescription', { name: newTheme.name }),
-    })
+    toast.success(t('settings.appearance.themeCreated'))
   }
 
   const handleApplyTheme = (theme: typeof allThemes[number]) => {
@@ -4002,9 +3994,7 @@ export function AppearanceSettings() {
     const updated = customThemes.filter((t) => t.id !== themeId)
     setCustomThemes(updated)
     localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
-    toast.success(t('settings.appearance.themeDeleted'), {
-      description: t('settings.appearance.themeDeletedDescription'),
-    })
+    toast.success(t('settings.appearance.themeDeleted'))
   }
 
   const _handleImportTheme = () => {
@@ -4030,16 +4020,12 @@ export function AppearanceSettings() {
         setMotion(parsed.motion)
         setImportValue('')
         setShowImportDialog(false)
-        toast.success(t('settings.appearance.themeImported'), {
-          description: t('settings.appearance.themeImportedDescription'),
-        })
+        toast.success(t('settings.appearance.themeImported'))
       } else {
         throw new Error('Invalid theme format')
       }
     } catch (error) {
-      toast.error(t('settings.appearance.importFailed'), {
-        description: t('settings.appearance.importFailedDescription'),
-      })
+      toast.error(t('settings.appearance.importFailed'))
     }
   }
 
@@ -4248,9 +4234,7 @@ export function AppearanceSettings() {
     setDensity(1)
     setDepth('soft')
     setMotion('default')
-    toast.success(t('settings.appearance.themeReset'), {
-      description: t('settings.appearance.themeResetDescription'),
-    })
+    toast.success(t('settings.appearance.themeReset'))
   }
 
   // Legacy preview items - kept for reference

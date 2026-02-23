@@ -174,9 +174,7 @@ function EditorHotkeyItem({
       e.stopPropagation()
       const prev = Object.entries(hotkeys).find(([k, v]) => v === newCombo && v && k !== id)
       if (prev) {
-        toast(t('settings.hotkeys.reassigned'), {
-          description: t('settings.hotkeys.reassignedDescription', { other: t(`editor.hotkey${(prev[0] as string).charAt(0).toUpperCase() + (prev[0] as string).slice(1)}`) }),
-        })
+        toast(t('settings.hotkeys.reassigned'))
       }
       setHotkey(id, newCombo)
       setRecording(false)

@@ -105,16 +105,14 @@ export default function AdminNotificationsPage() {
           audience: broadcastAudience,
         }
       );
-      toast.success(t('admin.notifications.sent'), {
-        description: `${t('admin.notifications.sentTo')} ${result.sent} ${t('admin.notifications.users')}`,
-      });
+      toast.success(t('admin.notifications.sent'));
       setBroadcastTitle('');
       setBroadcastMessage('');
       setBroadcastOpen(false);
       fetchNotifications();
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
-      toast.error(t('common.error'), { description: message });
+      toast.error(message || t('common.error'));
     } finally {
       setSending(false);
     }

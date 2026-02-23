@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
@@ -80,7 +81,7 @@ export default function FeedSettingsPage() {
                         )}
                       >
                         <div className="min-w-0 flex-1">
-                          <span className="font-medium text-sm">{hub.name}</span>
+                          <span className="font-medium text-sm">{getHubDisplayName(hub, t)}</span>
                           {hub.description && (
                             <p className="text-xs text-muted-foreground mt-0.5 truncate">
                               {hub.description}
@@ -91,7 +92,7 @@ export default function FeedSettingsPage() {
                           checked={hub.subscribed}
                           onCheckedChange={() => handleToggle(hub.id)}
                           disabled={toggleMutation.isPending}
-                          aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                          aria-label={t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
                           className="shrink-0"
                         />
                       </label>

@@ -55,9 +55,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       // Помечаем как обработанный ПЕРЕД закрытием
       onProcessed?.(localStorageKey)
       
-      toast.success(t('draftRecovery.deleted'), {
-        description: t('draftRecovery.deletedDescription'),
-      })
+      toast.success(t('draftRecovery.deleted'))
       
       // Небольшая задержка перед закрытием, чтобы состояние успело обновиться
       setTimeout(() => {
@@ -65,9 +63,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       }, 100)
     } catch (error) {
       logger.error('[DraftRecoveryDialog] Failed to delete draft:', error)
-      toast.error(t('draftRecovery.deleteError'), {
-        description: t('draftRecovery.deleteErrorDescription'),
-      })
+      toast.error(t('draftRecovery.deleteError'))
     } finally {
       setIsDeleting(false)
     }
@@ -219,9 +215,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
         logger.warn('[DraftRecoveryDialog] Failed to clear localStorage after saving:', localStorageError)
       }
 
-      toast.success(t('draftRecovery.saved'), {
-        description: t('draftRecovery.savedDescription'),
-      })
+      toast.success(t('draftRecovery.saved'))
       
       // Небольшая задержка перед закрытием, чтобы состояние успело обновиться
       setTimeout(() => {
@@ -229,9 +223,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       }, 100)
     } catch (error: any) {
       logger.error('[DraftRecoveryDialog] Failed to save draft:', error)
-      toast.error(t('draftRecovery.saveError'), {
-        description: error?.message || t('draftRecovery.saveErrorDescription'),
-      })
+      toast.error(error?.message || t('draftRecovery.saveError'))
     } finally {
       setIsSaving(false)
     }

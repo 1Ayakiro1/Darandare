@@ -16,6 +16,7 @@ import { getHubById } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
 import { useTranslation } from '@/hooks/useTranslation';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { useHubPopoverStore } from '@/stores/hubPopoverStore';
 import type { HubRef } from '@/types/hub';
@@ -54,7 +55,8 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
   }
 
   const avatarUrl = normalizeR2Url(hubDetails.image_url ?? '') ?? undefined;
-  const initials = hubDetails.name.slice(0, 2).toUpperCase() || '?';
+  const displayName = getHubDisplayName(hubDetails, t);
+  const initials = displayName.slice(0, 2).toUpperCase() || '?';
   const description = hubDetails.description
     ? hubDetails.description.length > 120
       ? hubDetails.description.slice(0, 120) + '…'
@@ -65,13 +67,13 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <Avatar className="h-12 w-12 shrink-0 rounded-lg">
-          <AvatarImage src={avatarUrl} alt={hubDetails.name} className="rounded-lg" />
+          <AvatarImage src={avatarUrl} alt={displayName} className="rounded-lg" />
           <AvatarFallback className="rounded-lg bg-muted text-sm">
             {avatarUrl ? initials : <Folder className="h-5 w-5 text-muted-foreground" />}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-foreground truncate">{hubDetails.name}</p>
+          <p className="font-semibold text-foreground truncate">{displayName}</p>
           <p className="text-xs text-muted-foreground">@{hubDetails.slug}</p>
           {description && (
             <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{description}</p>
@@ -87,12 +89,12 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
         className="w-full min-h-[44px] gap-2"
         onClick={(e) => {
           e.preventDefault();
-          handleSubscribeToHub({ id: hubDetails.id, name: hubDetails.name, slug: hubDetails.slug });
+          handleSubscribeToHub({ id: hubDetails.id, name: displayName, slug: hubDetails.slug });
         }}
         aria-label={
           isSubscribed
             ? t('feedSettings.unsubscribe')
-            : t('feedSettings.subscribeTo', { name: hubDetails.name })
+            : t('feedSettings.subscribeTo', { name: displayName })
         }
       >
         <Bell className="h-4 w-4" />
@@ -103,6 +105,7 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
 }
 
 export function HubCardPopover({ hub, children, className }: HubCardPopoverProps) {
+  const { t } = useTranslation();
   const openHubId = useHubPopoverStore((s) => s.openHubId);
   const setOpenHubId = useHubPopoverStore((s) => s.setOpenHubId);
   const open = openHubId === hub.id;
@@ -114,7 +117,7 @@ export function HubCardPopover({ hub, children, className }: HubCardPopoverProps
         className="hover:text-foreground transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
-        {hub.name}
+        {getHubDisplayName(hub, t)}
       </Link>
     );
 

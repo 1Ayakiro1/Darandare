@@ -6,6 +6,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { getHubBySlug } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
@@ -62,7 +63,7 @@ export default function HubPage() {
     enabled: !!hubId,
   });
 
-  useDocumentTitle(hub ? `${hub.name} | ${t('appShell.secondPanel.configureFeed')}` : t('appShell.secondPanel.configureFeed'));
+  useDocumentTitle(hub ? `${getHubDisplayName(hub, t)} | ${t('appShell.secondPanel.configureFeed')}` : t('appShell.secondPanel.configureFeed'));
 
   if (hubSlug && !hubLoading && !hub) {
     return (
@@ -101,15 +102,15 @@ export default function HubPage() {
               <Avatar className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-lg">
                 <AvatarImage
                   src={normalizeR2Url(hub.image_url ?? '') ?? undefined}
-                  alt={hub.name}
+                  alt={getHubDisplayName(hub, t)}
                   className="rounded-lg"
                 />
                 <AvatarFallback className="rounded-lg bg-muted text-lg">
-                  {hub.image_url ? (hub.name.slice(0, 2).toUpperCase() || '?') : <Folder className="h-6 w-6 text-muted-foreground" />}
+                  {hub.image_url ? (getHubDisplayName(hub, t).slice(0, 2).toUpperCase() || '?') : <Folder className="h-6 w-6 text-muted-foreground" />}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{hub.name}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{getHubDisplayName(hub, t)}</h1>
                 <p className="text-sm text-muted-foreground">@{hub.slug}</p>
                 {hub.description && (
                   <p className="mt-1 text-sm text-muted-foreground">{hub.description}</p>
@@ -126,7 +127,7 @@ export default function HubPage() {
                 className="min-h-[44px] shrink-0 gap-2"
                 onClick={() => handleSubscribeToHub(hub)}
                 disabled={toggleMutation.isPending}
-                aria-label={isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribeTo', { name: hub.name })}
+                aria-label={isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
               >
                 {isSubscribed ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
                 {isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribe')}

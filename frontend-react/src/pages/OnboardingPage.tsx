@@ -17,6 +17,7 @@ import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { useTranslation } from '@/hooks/useTranslation'
+import { getHubDisplayName } from '@/lib/hub-i18n'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const NICKNAME_MIN = 3
@@ -93,9 +94,7 @@ export default function OnboardingPage() {
   const applyAvatarUrl = () => {
     const url = avatarUrlInput.trim()
     if (!url.startsWith('http')) {
-      toast.error(t('onboarding.invalidAvatarUrl'), {
-        description: t('onboarding.invalidAvatarUrlDescription'),
-      })
+      toast.error(t('onboarding.invalidAvatarUrl'))
       return
     }
     setAvatarFile(null)
@@ -105,9 +104,7 @@ export default function OnboardingPage() {
   const applyCoverUrl = () => {
     const url = coverUrlInput.trim()
     if (!url.startsWith('http')) {
-      toast.error(t('onboarding.invalidCoverUrl'), {
-        description: t('onboarding.invalidCoverUrlDescription'),
-      })
+      toast.error(t('onboarding.invalidCoverUrl'))
       return
     }
     setCoverFile(null)
@@ -122,9 +119,7 @@ export default function OnboardingPage() {
 
   const handleSubmit = async () => {
     if (!isValid) {
-      toast.error(t('onboarding.fillRequiredFields'), {
-        description: t('onboarding.fillRequiredFieldsDescription'),
-      })
+      toast.error(t('onboarding.fillRequiredFields'))
       return
     }
 
@@ -195,15 +190,11 @@ export default function OnboardingPage() {
 
       setTheme(themeChoice)
 
-      toast.success(t('onboarding.profileSaved'), {
-        description: t('onboarding.profileSavedDescription'),
-      })
+      toast.success(t('onboarding.profileSaved'))
       setStep(2)
     } catch (error: any) {
       logger.error('Onboarding submit failed', error)
-      toast.error(t('onboarding.failedToSaveProfile'), {
-        description: error?.message || t('onboarding.pleaseTryAgain'),
-      })
+      toast.error(error?.message || t('onboarding.failedToSaveProfile'))
     } finally {
       setIsSubmitting(false)
     }
@@ -245,9 +236,7 @@ export default function OnboardingPage() {
       await markConfirmedAndNavigate()
     } catch (err: any) {
       logger.error('Onboarding save hubs failed', err)
-      toast.error(t('onboarding.failedToSaveSubscriptions'), {
-        description: err?.message || t('onboarding.pleaseTryAgain'),
-      })
+      toast.error(err?.message || t('onboarding.failedToSaveSubscriptions'))
     } finally {
       setIsSubmitting(false)
     }
@@ -292,11 +281,11 @@ export default function OnboardingPage() {
                           key={hub.id}
                           className="flex items-center justify-between gap-3 min-h-[44px] rounded-md border border-border/60 px-3 py-2"
                         >
-                          <span className="text-sm">{hub.name}</span>
+                          <span className="text-sm">{getHubDisplayName(hub, t)}</span>
                           <Switch
                             checked={selectedHubIds.has(hub.id)}
                             onCheckedChange={() => toggleHub(hub.id)}
-                            aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                            aria-label={t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
                           />
                         </div>
                       ))}

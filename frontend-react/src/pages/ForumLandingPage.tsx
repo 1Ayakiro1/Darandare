@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence } from 'motion/react'
-import { SiteHeader } from '@/components/SiteHeader'
 import { SplittingText } from '@/components/SplittingText'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
@@ -86,9 +85,7 @@ export default function ForumLandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader transparent />
-
-      {/* Hero Section - Asymmetric */}
+      {/* Hero Section - Asymmetric (no header on landing; app shell only on app routes) */}
       <section className="relative overflow-hidden">
         {/* Subtle background decoration — blur-2xl for perf on mobile */}
         <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary/3 rounded-full blur-2xl pointer-events-none hidden lg:block" />

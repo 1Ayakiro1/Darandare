@@ -29,7 +29,7 @@ export default function AdminSettingsPage() {
       setSettings((prev) => ({ ...prev, [key]: value }));
       toast.success(t('admin.settings.saved'));
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     } finally {
       setSaving(null);
     }

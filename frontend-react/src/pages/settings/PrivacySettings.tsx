@@ -58,9 +58,7 @@ export function PrivacySettings() {
     await new Promise((resolve) => setTimeout(resolve, 500))
     initialRef.current = privacy
     setSaving(false)
-    toast.success(t('settings.privacy.preferencesSaved'), {
-      description: t('settings.privacy.preferencesSavedDescription'),
-    })
+    toast.success(t('settings.privacy.preferencesSaved'))
   }
 
   return (

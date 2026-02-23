@@ -218,13 +218,9 @@ export function ArticleSharePanel({
         clearTimeout(copyTimeoutRef.current)
       }
       copyTimeoutRef.current = setTimeout(() => setCopySuccess(false), 2000)
-      toast.success(t('article.linkCopied'), {
-        description: t('article.linkCopiedDescription'),
-      })
+      toast.success(t('article.linkCopied'))
     } catch {
-      toast.error(t('article.copyError'), {
-        description: t('article.copyErrorDescription'),
-      })
+      toast.error(t('article.copyError'))
     }
   }, [url, toast, t])
 
@@ -236,14 +232,10 @@ export function ArticleSharePanel({
         url,
       })
       onOpenChange(false)
-      toast.success(t('article.shared'), {
-        description: t('article.sharedDescription'),
-      })
+      toast.success(t('article.shared'))
     } catch (err: unknown) {
       if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') return
-      toast.error(t('article.shareFailed'), {
-        description: t('article.shareFailedDescription'),
-      })
+      toast.error(t('article.shareFailed'))
     }
   }, [url, articleTitle, shareTitle, canUseNativeShare, onOpenChange, toast, t])
 

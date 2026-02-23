@@ -14,7 +14,6 @@ import {
   FolderOpen,
   Bookmark,
   Users,
-  Compass,
   SquaresFour,
   User,
   Palette,
@@ -250,7 +249,6 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   articles: [
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
     { path: '/community/feed-settings', labelKey: 'appShell.secondPanel.configureFeed', icon: SlidersHorizontal },
-    { path: '/community/articles/explore', labelKey: 'appShell.secondPanel.explore', icon: Compass },
     { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: ChartBar },
     { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],

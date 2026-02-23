@@ -430,7 +430,7 @@ export default function ProfilePage() {
   const followMutation = useMutation({
     mutationFn: () => followUser(profileId!),
     onSuccess: () => {
-      toast.success(t('profile.followed'), { description: t('profile.followedDescription') })
+      toast.success(t('profile.followed'))
       queryClient.invalidateQueries({ queryKey: ['follow-status', profileId, currentUser?.uuid] })
     },
     onError: (err: unknown) => {
@@ -445,7 +445,7 @@ export default function ProfilePage() {
   const unfollowMutation = useMutation({
     mutationFn: () => unfollowUser(profileId!),
     onSuccess: () => {
-      toast.success(t('profile.unfollowed'), { description: t('profile.unfollowedDescription') })
+      toast.success(t('profile.unfollowed'))
       queryClient.invalidateQueries({ queryKey: ['follow-status', profileId, currentUser?.uuid] })
     },
     onError: (err: unknown) => {
@@ -461,10 +461,10 @@ export default function ProfilePage() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/profile/${profileId}`)
       setCopied(true)
-      toast.success(t('profile.linkCopied'), { description: t('profile.linkCopiedDescription') })
+      toast.success(t('profile.linkCopied'))
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error(t('common.error'), { description: t('profile.copyError') })
+      toast.error(t('profile.copyError'))
     }
   }
 

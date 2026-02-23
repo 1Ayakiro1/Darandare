@@ -229,9 +229,7 @@ export default function NotificationsPage() {
       if (context?.previousCount !== undefined) {
         queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousCount)
       }
-      toast.error(t('common.error') || 'Error', {
-        description: err instanceof Error ? err.message : String(err),
-      })
+      toast.error(err instanceof Error ? err.message : t('common.error'))
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })

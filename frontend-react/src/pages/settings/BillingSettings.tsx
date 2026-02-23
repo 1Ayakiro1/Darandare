@@ -48,13 +48,9 @@ export function BillingSettings() {
     try {
       await cancelSubscription()
       await fetchSubscription(undefined, true) // force refresh after action
-      toast.success(t('settings.billing.cancelSuccess'), {
-        description: t('settings.billing.cancelSuccessDescription'),
-      })
+      toast.success(t('settings.billing.cancelSuccess'))
     } catch (err) {
-      toast.error(t('settings.billing.error'), {
-        description: err instanceof Error ? err.message : t('settings.billing.errorGeneric'),
-      })
+      toast.error(err instanceof Error ? err.message : t('settings.billing.error'))
     } finally {
       setProcessingAction(null)
     }
@@ -65,13 +61,9 @@ export function BillingSettings() {
     try {
       await reactivateSubscription()
       await fetchSubscription(undefined, true) // force refresh after action
-      toast.success(t('settings.billing.reactivateSuccess'), {
-        description: t('settings.billing.reactivateSuccessDescription'),
-      })
+      toast.success(t('settings.billing.reactivateSuccess'))
     } catch (error) {
-      toast.error(t('settings.billing.error'), {
-        description: error instanceof Error ? error.message : t('settings.billing.errorGeneric'),
-      })
+      toast.error(error instanceof Error ? error.message : t('settings.billing.error'))
     } finally {
       setProcessingAction(null)
     }

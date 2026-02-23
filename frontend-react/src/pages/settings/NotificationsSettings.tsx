@@ -48,9 +48,7 @@ export function NotificationsSettings() {
     await new Promise((resolve) => setTimeout(resolve, 500))
     initialRef.current = preferences
     setSaving(false)
-    toast.success(t('settings.notifications.preferencesSaved'), {
-      description: t('settings.notifications.preferencesSavedDescription'),
-    })
+    toast.success(t('settings.notifications.preferencesSaved'))
   }
 
   return (

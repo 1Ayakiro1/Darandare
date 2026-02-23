@@ -62,7 +62,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="preload" href="/aetheris_logo.svg" as="image" crossOrigin="anonymous" />
-        <meta name="theme-color" content="#f2f2f2" />
+        <meta name="theme-color" content="#f2f2f2" suppressHydrationWarning />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Aetheris" />

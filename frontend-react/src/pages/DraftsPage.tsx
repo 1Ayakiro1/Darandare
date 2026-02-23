@@ -77,23 +77,20 @@ export default function DraftsPage() {
     mutationFn: deleteDraft,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['drafts'] })
-      toast.success(t('drafts.deleted'), {
-        description: t('drafts.deletedDescription'),
-      })
+      toast.success(t('drafts.deleted'))
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) {
         return
       }
       logger.error('[DraftsPage] Failed to delete draft', error)
-      toast.error(t('drafts.deleteError'), {
-        description:
-          typeof error === 'object' && error && 'response' in error
-            ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message
-            : error instanceof Error
-              ? error.message
-              : t('drafts.deleteErrorDescription'),
-      })
+      const msg =
+        typeof error === 'object' && error && 'response' in error
+          ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message
+          : error instanceof Error
+            ? error.message
+            : t('drafts.deleteError')
+      toast.error(msg)
     },
   })
 
@@ -171,9 +168,7 @@ export default function DraftsPage() {
       const draft = await getDraft(String(draftId))
       
       if (!draft) {
-        toast.error(t('drafts.draftNotFound'), {
-          description: t('drafts.draftNotFoundDescription'),
-        })
+        toast.error(t('drafts.draftNotFound'))
         // Обновляем список черновиков, чтобы убрать несуществующий
         queryClient.invalidateQueries({ queryKey: ['drafts'] })
         return
@@ -182,9 +177,7 @@ export default function DraftsPage() {
       navigate(`/community/articles/create?draft=${draftId}`)
     } catch (error: any) {
       logger.error('[DraftsPage] Failed to verify draft before continuing:', error)
-      toast.error(t('drafts.draftNotFound'), {
-        description: error?.message || t('drafts.draftNotFoundDescription'),
-      })
+toast.error(error?.message || t('drafts.draftNotFound'))
       // Обновляем список черновиков, чтобы убрать несуществующий
       queryClient.invalidateQueries({ queryKey: ['drafts'] })
     }

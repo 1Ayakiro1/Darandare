@@ -39,9 +39,7 @@ export function LanguageSettings() {
     await new Promise((resolve) => setTimeout(resolve, 300))
 
     setSaving(false)
-    toast.success(t('settings.language.languageSaved'), {
-      description: t('settings.language.languageDescription'),
-    })
+    toast.success(t('settings.language.languageSaved'))
 
     setTimeout(() => {
       window.location.reload()

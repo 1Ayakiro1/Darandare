@@ -348,9 +348,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
     }
     setThemeName('')
-    toast.success(t('settings.appearance.themeCreated') || 'Theme created', {
-      description: newTheme.name,
-    })
+    toast.success(t('settings.appearance.themeCreated') || 'Theme created')
   }
 
   const handleDeleteTheme = (id: string) => {
@@ -378,9 +376,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       depth: theme.depth,
       motion: theme.motion,
     })
-    toast.success(t('settings.appearance.themeApplied') || 'Theme applied', {
-      description: theme.name,
-    })
+    toast.success(t('settings.appearance.themeApplied') || 'Theme applied')
   }
 
   const handleImport = () => {

@@ -52,7 +52,7 @@ export function ReportDialog({
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        toast.error(t('common.error'), { description: t('report.loginRequired') });
+        toast.error(t('report.loginRequired'));
         return;
       }
 
@@ -79,12 +79,12 @@ export function ReportDialog({
         throw new Error(data.error || 'Failed to submit report');
       }
 
-      toast.success(t('report.submitted'), { description: t('report.submittedDescription') });
+      toast.success(t('report.submitted'));
       onOpenChange(false);
       setDescription('');
       setReason('spam');
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     } finally {
       setSubmitting(false);
     }

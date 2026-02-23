@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ReactionBar } from '@/components/ReactionBar';
 import { HubCardPopover } from '@/components/community/HubCardPopover';
 import { useTranslation } from '@/hooks/useTranslation';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { reactToPost } from '@/api/posts';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
@@ -194,7 +195,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                       to={`/community/hubs/${hub.slug}`}
                       className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
                     >
-                      {hub.name}
+                      {getHubDisplayName(hub, t)}
                     </Link>
                   </HubCardPopover>
                   {onSubscribeToHub && !isSubscribed && (
@@ -207,7 +208,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                         e.stopPropagation();
                         onSubscribeToHub(hub);
                       }}
-                      aria-label={t('feedSettings.subscribeTo', { name: hub.name })}
+                      aria-label={t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
                     >
                       <Bell className="h-3 w-3" />
                       {t('feedSettings.subscribe')}

@@ -106,7 +106,7 @@ export default function AdminReportsPage() {
       setSelectedReports(new Set());
       fetchReports();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 

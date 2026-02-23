@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getTrendingAuthors } from '@/api/articles';
+import { getTrendingAuthors, type TrendingPeriod } from '@/api/articles';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
@@ -34,13 +34,22 @@ function authorBanner(a: Record<string, unknown> | null): string | null {
   );
 }
 
-export function SidebarTopAuthors() {
+const DEFAULT_TOP_AUTHORS_PERIOD: TrendingPeriod = 'week';
+
+interface SidebarTopAuthorsProps {
+  /** Hide the "go to trending" action (e.g. when already on the leaderboard page). */
+  hideAction?: boolean;
+  /** Period for trending data. When provided (e.g. from TrendingPage), data is fetched and cached per period. */
+  period?: TrendingPeriod;
+}
+
+export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PERIOD }: SidebarTopAuthorsProps = {}) {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   const { data: authorsDataRaw = [], isLoading } = useQuery({
-    queryKey: ['trending-authors-snapshot', 'week'],
-    queryFn: () => getTrendingAuthors('week', 5),
+    queryKey: ['trending-authors-snapshot', period],
+    queryFn: () => getTrendingAuthors(period, 5),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
@@ -54,14 +63,16 @@ export function SidebarTopAuthors() {
       <SidebarCardHeader
         title={t('trending.topAuthors.title')}
         action={
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-            onClick={() => navigate('/trending')}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+          hideAction ? undefined : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+              onClick={() => navigate('/trending')}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          )
         }
       />
       {isLoading ? (

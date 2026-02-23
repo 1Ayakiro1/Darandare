@@ -8,7 +8,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
 import type { ReactionType } from '@/types/reactions';
-import { Button } from '@/components/ui/button';
 import {
   Popover,
   PopoverContent,
@@ -119,9 +118,13 @@ export function ReactionBar({
     setPickerOpen(false);
   };
 
+  const pillBase =
+    'inline-flex items-center justify-center gap-1.5 h-8 min-w-[2rem] px-2.5 rounded-[var(--radius-md)] text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
+  const touchWrapper = 'flex items-center justify-center min-h-[44px] min-w-[44px]';
+
   return (
     <div
-      className={cn('flex items-center gap-1 flex-wrap', className)}
+      className={cn('flex items-center gap-2 flex-wrap', className)}
       role="group"
       aria-label="Reactions"
     >
@@ -130,49 +133,52 @@ export function ReactionBar({
           const count = reactionCounts[r.code] ?? 0;
           const isActive = userReaction === r.code;
           return (
-            <Button
-              key={r.id}
-              type="button"
-              variant={isActive ? 'default' : 'outline'}
-              size="sm"
-              className={cn(
-                'min-h-[44px] min-w-[44px] gap-1.5 px-2.5 text-xs sm:text-sm h-8 sm:h-9',
-                isActive && 'bg-primary hover:bg-primary/90'
-              )}
-              onClick={() => onReact(r.code)}
-              disabled={disabled}
-              aria-label={r.label}
-              aria-pressed={isActive}
-            >
-              <span className="text-base leading-none" aria-hidden>
-                {r.emoji}
-              </span>
-              {count > 0 && <span>{count}</span>}
-            </Button>
+            <span key={r.id} className={touchWrapper}>
+              <button
+                type="button"
+                className={cn(
+                  pillBase,
+                  isActive
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'bg-muted hover:bg-muted/80 border border-transparent'
+                )}
+                onClick={() => onReact(r.code)}
+                disabled={disabled}
+                aria-label={r.label}
+                aria-pressed={isActive}
+              >
+                <span className="text-base leading-none" aria-hidden>
+                  {r.emoji}
+                </span>
+                {count > 0 && <span>{count}</span>}
+              </button>
+            </span>
           );
         })}
 
         {showAddButton && !disabled && (
-          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="min-h-[44px] min-w-[44px] h-8 sm:h-9 p-0 shrink-0"
-                    aria-label={t('common.addReaction')}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-              </TooltipTrigger>
-              <TooltipContent side="top">
-                {t('common.addReaction')}
-              </TooltipContent>
-            </Tooltip>
-            <PopoverContent
+          <span className={touchWrapper}>
+            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        pillBase,
+                        'shrink-0 px-2.5 bg-muted hover:bg-muted/80 border border-transparent data-[state=open]:bg-muted/90 data-[state=open]:ring-2 data-[state=open]:ring-ring/50'
+                      )}
+                      aria-label={t('common.addReaction')}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  {t('common.addReaction')}
+                </TooltipContent>
+              </Tooltip>
+              <PopoverContent
               side="top"
               align="start"
               sideOffset={6}
@@ -184,7 +190,8 @@ export function ReactionBar({
                 disabled={disabled}
               />
             </PopoverContent>
-          </Popover>
+            </Popover>
+          </span>
         )}
       </TooltipProvider>
     </div>

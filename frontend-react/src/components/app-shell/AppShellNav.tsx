@@ -4,7 +4,6 @@
  */
 import { useLocation, useNavigate } from 'react-router'
 import { Link } from 'react-router'
-import { motion } from 'motion/react'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -123,16 +122,12 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                 aria-hidden
               />
             )}
-            <motion.span
+            <span
               className={cn(
-                'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                'group-hover:scale-[1.06] group-active:scale-[0.88]',
                 isActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
               )}
-              whileHover={{ scale: 1.06, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
-              whileTap={{
-                scale: 0.88,
-                transition: { type: 'spring', stiffness: 400, damping: 18 },
-              }}
             >
               <Icon
                 size={24}
@@ -140,7 +135,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                 className={cn('shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')}
                 aria-hidden
               />
-            </motion.span>
+            </span>
             <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
               {t(item.labelKey)}
             </span>
@@ -206,16 +201,12 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                     aria-hidden
                   />
                 )}
-                <motion.span
+                <span
                   className={cn(
-                    'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                    'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                    'group-hover:scale-[1.06] group-active:scale-[0.88]',
                     isAdminActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
                   )}
-                  whileHover={{ scale: 1.06, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
-                  whileTap={{
-                    scale: 0.88,
-                    transition: { type: 'spring', stiffness: 400, damping: 18 },
-                  }}
                 >
                   <ShieldCheck
                     size={24}
@@ -231,7 +222,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                       {totalBadge}
                     </Badge>
                   )}
-                </motion.span>
+                </span>
                 <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
                   {adminLabel}
                 </span>

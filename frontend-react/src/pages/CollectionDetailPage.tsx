@@ -95,7 +95,7 @@ export default function CollectionDetailPage() {
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Update collection failed', error)
-      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
+      toast.error(getErrorMessage(error, t) || t('common.error'))
     },
   })
 
@@ -110,7 +110,7 @@ export default function CollectionDetailPage() {
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Delete collection failed', error)
-      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
+      toast.error(getErrorMessage(error, t) || t('common.error'))
     },
   })
 
@@ -125,7 +125,7 @@ export default function CollectionDetailPage() {
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Remove from collection failed', error)
-      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
+      toast.error(getErrorMessage(error, t) || t('common.error'))
     },
   })
 

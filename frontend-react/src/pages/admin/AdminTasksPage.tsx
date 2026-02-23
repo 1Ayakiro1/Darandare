@@ -97,7 +97,7 @@ export default function AdminTasksPage() {
       setNewTask({ title: '', description: '', priority: 'medium', label: '', status: 'todo' });
       fetchTasks();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 
@@ -106,7 +106,7 @@ export default function AdminTasksPage() {
       await adminPanelApi('tasks.update', { task_id: taskId, status: newStatus });
       fetchTasks();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 
@@ -116,7 +116,7 @@ export default function AdminTasksPage() {
       toast.success(t('admin.tasks.deleted'));
       fetchTasks();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 

@@ -54,6 +54,16 @@ export interface Article {
   hubs?: { id: string; name: string; slug: string }[]
   /** Content format: article, tutorial, discuss, news */
   publicationType?: PublicationType
+
+  /** Legacy API / raw response fallbacks — prefer camelCase fields above */
+  author_username?: string
+  read_time_minutes?: number
+  read_time?: number
+  views_count?: number
+  view_count?: number
+  viewsCount?: number
+  stats?: { views?: number }
+  username?: string
 }
 
 export type PublicationType = 'article' | 'tutorial' | 'discuss' | 'news'

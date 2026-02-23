@@ -1,10 +1,8 @@
 import { Link } from 'react-router'
-import { Calendar, Clock, Eye, ImageOff, XCircle } from 'lucide-react'
+import { Clock, Eye } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
-import { HubCardPopover } from '@/components/community/HubCardPopover'
-import { Badge } from '@/components/ui/badge'
+import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
 import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -83,7 +81,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 
   return (
     <Card
-      className="group overflow-hidden border border-border/60 bg-surface-subtle transition-all duration-150 cursor-pointer h-full flex flex-col hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      className="group overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle shadow-sm transition-all duration-150 cursor-pointer h-full flex flex-col hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
       tabIndex={0}
       role="article"
       aria-label={article.title}
@@ -96,138 +94,75 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
         }
       }}
     >
-      {/* Header: avatar, author name, hubs under name (like reference) */}
-      <header className="flex items-start gap-2 px-3 pt-3 pb-1" onClick={(e) => e.stopPropagation()}>
+      {/* Header: avatar + author + meta (one compact block) */}
+      <header className="flex items-center gap-2.5 p-4 pb-2" onClick={(e) => e.stopPropagation()}>
         <Link
           to={article.author?.uuid ? `/profile/${article.author.uuid}` : '#'}
-          className="shrink-0 rounded-full ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="shrink-0 rounded-[var(--radius-md)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           onClick={(e) => e.stopPropagation()}
         >
-          <Avatar className="h-8 w-8 rounded-full border border-border/60">
+          <Avatar className="h-9 w-9 rounded-[var(--radius-md)] border border-border/60">
             {article.author?.avatar ? (
-              <AvatarImage src={article.author.avatar} alt="" className="rounded-full" />
+              <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
             ) : null}
-            <AvatarFallback className="rounded-full text-xs font-medium text-muted-foreground">
+            <AvatarFallback className="rounded-[var(--radius-md)] text-xs font-medium text-muted-foreground">
               {authorName.slice(0, 2).toUpperCase() || '?'}
             </AvatarFallback>
           </Avatar>
         </Link>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground text-sm truncate">{authorName}</p>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground flex-wrap">
-            {article.hubs && article.hubs.length > 0 ? (
-              <>
-                {article.hubs.map((hub, i) => (
-                  <span key={hub.id} className="inline-flex items-center gap-0.5">
-                    {i > 0 && <span className="text-muted-foreground/70">·</span>}
-                    <HubCardPopover hub={hub}>
-                      <Link
-                        to={`/community/hubs/${hub.slug}`}
-                        className="hover:text-foreground transition-colors truncate max-w-[80px] sm:max-w-[100px]"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {hub.name}
-                      </Link>
-                    </HubCardPopover>
-                  </span>
-                ))}
-                <span className="text-muted-foreground/70">·</span>
-              </>
-            ) : null}
-            <span>{formatRelativeTime(article.createdAt)}</span>
-          </div>
+          <ArticleCardMeta
+            hubs={article.hubs}
+            createdAt={article.createdAt}
+            formatRelativeTime={formatRelativeTime}
+            compact
+          />
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col min-h-0">
-        <div className="px-3 pb-0 flex flex-col flex-1 min-h-0">
-          <div className="space-y-1.5 flex-1 min-h-0">
-            <h3 className="font-semibold tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word text-sm" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-              {article.title}
-            </h3>
-            <p className="text-xs text-muted-foreground line-clamp-2">
-              {article.excerpt ?? stripHtml(String(article.content || ''))}
-            </p>
-          </div>
-          {previewSrc && (
-            <div className="mt-2 relative w-full overflow-hidden rounded-md border border-border/50 bg-surface-subtle">
-              <div className="relative aspect-video w-full overflow-hidden">
-                <img
-                  src={previewSrc}
-                  alt=""
-                  className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${previewLoaded && !previewError ? 'opacity-100' : 'opacity-0'}`}
-                  loading="lazy"
-                  onLoad={() => setPreviewLoaded(true)}
-                  onError={() => setPreviewError(true)}
-                />
-                <div className={`absolute inset-0 flex flex-col items-center justify-center gap-1 bg-muted/80 text-muted-foreground ${!previewLoaded || previewError ? 'flex' : 'hidden'}`}>
-                  {!previewLoaded && !previewError && (
-                    <div className="absolute inset-0 preview-loading-track bg-muted/80" aria-hidden>
-                      <div className="preview-loading-dot" />
-                    </div>
-                  )}
-                  {previewError && (
-                    <>
-                      <XCircle className="h-8 w-8 shrink-0 opacity-60" aria-hidden />
-                      <span className="text-[10px]">{t('article.previewLoadError')}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              {previewLoaded && !previewError && (
-                <ArticlePreviewZoom src={previewSrc} alt={article.title} />
-              )}
-            </div>
-          )}
-          {!previewSrc && (
-            <div className="mt-2 relative aspect-video w-full overflow-hidden rounded-md border border-border/50 bg-muted/80 flex flex-col items-center justify-center gap-1 text-muted-foreground">
-              <ImageOff className="h-8 w-8 shrink-0 opacity-60" aria-hidden />
-              <span className="text-[10px]">{t('article.noPreview')}</span>
-            </div>
-          )}
-          {article.tags.length > 0 && (
-            <div className="flex items-start gap-1.5 flex-wrap mt-auto pt-3">
-              {article.tags.slice(0, 2).map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="inline-flex items-center rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent cursor-pointer transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onTagClick?.(tag)
-                  }}
-                  aria-label={t('article.filterByTag', { tag }) || `Tag: ${tag}`}
-                >
-                  {tag}
-                </Badge>
-              ))}
-              {article.tags.length > 2 && (
-                <Badge variant="secondary" className="rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent">
-                  +{article.tags.length - 2}
-                </Badge>
-              )}
-            </div>
-          )}
-        </div>
-
-        <footer className="mt-2 px-3 py-2 border-t border-border/50 flex items-center justify-between gap-2 shrink-0 text-[10px] text-muted-foreground">
-          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-            <div className="flex items-center gap-1">
-              <Eye className="h-3 w-3 shrink-0" />
-              <span>{article.views ?? (article as any).views_count ?? (article as any).view_count ?? (article as any).viewsCount ?? (article as any).stats?.views ?? 0}</span>
-            </div>
-            <span className="text-border shrink-0">·</span>
-            <div className="flex items-center gap-1">
-              <Clock className="h-3 w-3 shrink-0" />
-              <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <Calendar className="h-3 w-3 shrink-0" />
-            <span>{formatRelativeTime(article.createdAt)}</span>
-          </div>
-        </footer>
+      {/* Body: title, excerpt, preview, tags */}
+      <div className="flex flex-1 flex-col min-h-0 px-4 pb-0">
+        <h3 className="text-base font-semibold leading-tight tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere mb-1.5" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+          {article.title}
+        </h3>
+        <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
+          {article.excerpt ?? stripHtml(String(article.content || ''))}
+        </p>
+        <ArticleCardPreview
+          src={previewSrc}
+          alt=""
+          title={article.title}
+          loaded={previewLoaded}
+          error={previewError}
+          onLoad={() => setPreviewLoaded(true)}
+          onError={() => setPreviewError(true)}
+          compact
+          loadErrorLabel={t('article.previewLoadError')}
+          noPreviewLabel={t('article.noPreview')}
+          className="mb-3"
+        />
+        <ArticleCardTags
+          tags={article.tags}
+          maxVisible={2}
+          onTagClick={onTagClick}
+          ariaLabelForTag={(tag) => t('article.filterByTag', { tag }) || `Tag: ${tag}`}
+          className="mt-auto"
+        />
       </div>
+
+      {/* Footer: views + read time only (time already in header meta) */}
+      <footer className="px-4 py-3 mt-auto border-t border-border/50 flex items-center gap-2 shrink-0 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <Eye className="h-3.5 w-3.5 shrink-0" />
+          {article.views ?? (article as any).views_count ?? (article as any).view_count ?? (article as any).viewsCount ?? (article as any).stats?.views ?? 0}
+        </span>
+        <span className="text-border">·</span>
+        <span className="flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5 shrink-0" />
+          {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
+        </span>
+      </footer>
     </Card>
   )
 })

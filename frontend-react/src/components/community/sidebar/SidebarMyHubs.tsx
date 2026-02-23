@@ -7,6 +7,7 @@ import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { getSubscribedHubs, hubsQueryOptions } from '@/api/hubs';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
@@ -74,7 +75,7 @@ export function SidebarMyHubs() {
               className="block min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <span className="text-[13px] font-medium text-foreground hover:text-primary transition-colors">
-                {hub.name}
+                {getHubDisplayName(hub, t)}
               </span>
             </Link>
           ))}

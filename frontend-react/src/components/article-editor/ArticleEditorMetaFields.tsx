@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
+import { getHubDisplayName } from '@/lib/hub-i18n'
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
@@ -131,7 +132,7 @@ export function ArticleEditorMetaFields({
                           )}
                           onClick={() => toggleHub(hub.id)}
                         >
-                          {hub.name}
+                          {getHubDisplayName(hub, t)}
                         </Badge>
                       )
                     })}

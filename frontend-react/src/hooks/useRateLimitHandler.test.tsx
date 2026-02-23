@@ -31,14 +31,7 @@ describe('useRateLimitHandler', () => {
     const error = new RateLimitError(5, 'mutation')
     expect(handler(error)).toBe(true)
     expect(mockToastWarning).toHaveBeenCalledTimes(1)
-    expect(mockToastWarning).toHaveBeenCalledWith(
-      'common.rateLimitExceeded',
-      expect.objectContaining({
-        description: expect.any(String),
-        id: 'rate-limit',
-      })
-    )
-    expect(mockToastWarning.mock.calls[0][1].description.length).toBeGreaterThan(0)
+    expect(mockToastWarning).toHaveBeenCalledWith('common.rateLimitExceeded', { id: 'rate-limit' })
   })
 
   it('returns true and shows toast when error is RateLimitError with waitTime 0', () => {
@@ -47,13 +40,7 @@ describe('useRateLimitHandler', () => {
     const error = new RateLimitError(0, 'query')
     expect(handler(error)).toBe(true)
     expect(mockToastWarning).toHaveBeenCalledTimes(1)
-    expect(mockToastWarning).toHaveBeenCalledWith(
-      'common.rateLimitExceeded',
-      expect.objectContaining({
-        description: expect.any(String),
-        id: 'rate-limit',
-      })
-    )
+    expect(mockToastWarning).toHaveBeenCalledWith('common.rateLimitExceeded', { id: 'rate-limit' })
   })
 
   it('returns false and does not show toast for non-RateLimitError', () => {

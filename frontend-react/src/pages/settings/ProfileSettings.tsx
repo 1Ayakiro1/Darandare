@@ -209,24 +209,18 @@ export function ProfileSettings() {
 
     const trimmedNickname = nickname.trim()
     if (trimmedNickname.length < 3) {
-      toast.error(t('settings.profile.nicknameTooShort'), {
-        description: t('settings.profile.nicknameTooShortDescription'),
-      })
+      toast.error(t('settings.profile.nicknameTooShort'))
       return
     }
 
     const trimmedTag = tag.trim()
     if (trimmedTag.length > 0 && !/^[a-zA-Z0-9_]{3,24}$/.test(trimmedTag)) {
-      toast.error(t('settings.profile.tagInvalid'), {
-        description: t('settings.profile.tagInvalidDescription'),
-      })
+      toast.error(t('settings.profile.tagInvalid'))
       return
     }
 
     if (bio.length > BIO_LIMIT) {
-      toast.error(t('settings.profile.bioTooLong'), {
-        description: t('settings.profile.bioTooLongDescription', { limit: BIO_LIMIT }),
-      })
+      toast.error(t('settings.profile.bioTooLong'))
       return
     }
 
@@ -286,16 +280,12 @@ export function ProfileSettings() {
 
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
 
-      toast.success(t('settings.profile.profileUpdated'), {
-        description: t('settings.profile.description'),
-      })
+      toast.success(t('settings.profile.profileUpdated'))
       
       setIsEditProfileOpen(false)
     } catch (error: unknown) {
       logger.error('Failed to update profile', error)
-      toast.error(t('settings.profile.profileUpdateFailed'), {
-        description: t('settings.profile.profileUpdateFailed'),
-      })
+      toast.error(t('settings.profile.profileUpdateFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -338,9 +328,7 @@ export function ProfileSettings() {
     })
     
     setContactSaving(false)
-    toast.success(t('settings.profile.contactDetailsSaved'), {
-      description: t('settings.profile.description'),
-    })
+    toast.success(t('settings.profile.contactDetailsSaved'))
     setIsSocialLinksOpen(false)
   }
 
@@ -392,9 +380,7 @@ export function ProfileSettings() {
     })
     
     setProfessionalSaving(false)
-    toast.success(t('settings.profile.professionalProfileSaved'), {
-      description: t('settings.profile.description'),
-    })
+    toast.success(t('settings.profile.professionalProfileSaved'))
     setIsProfessionalOpen(false)
   }
 

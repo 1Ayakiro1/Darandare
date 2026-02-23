@@ -96,9 +96,7 @@ export default function AuthCallbackPage() {
 
         setUser(user)
 
-        toast.success(t('auth.signedInSuccess'), {
-          description: t('auth.signedInSuccessDescription'),
-        })
+        toast.success(t('auth.signedInSuccess'))
 
         // Очищаем hash из URL
         window.history.replaceState({}, document.title, window.location.pathname)

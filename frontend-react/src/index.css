@@ -67,6 +67,11 @@
     --radius-md: min(var(--radius), 0.75rem);
     --radius-lg: var(--radius);
 
+    /* Card spacing: 8px grid (1rem = 16px). Single source of truth for card layout. */
+    --card-padding-block: 1rem;
+    --card-padding-inline: 1rem;
+    --card-section-gap: 1rem;
+
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
        from --background and --muted. No more JS HSL math for these. */
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));

@@ -45,7 +45,7 @@ export default function ReadingListPage() {
         return
       }
       logger.error('Failed to remove bookmark:', error)
-      toast.error(t('common.error'), { description: t('readingList.removeError') })
+      toast.error(t('readingList.removeError'))
     },
   })
 
@@ -67,7 +67,7 @@ export default function ReadingListPage() {
         return
       }
       logger.error('Failed to clear all bookmarks:', error)
-      toast.error(t('common.error'), { description: t('readingList.clearError') })
+      toast.error(t('readingList.clearError'))
     },
   })
 

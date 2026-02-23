@@ -53,7 +53,6 @@ function ReloadPromptInner() {
     if (!needRefresh) return
 
     toast.info(t('pwa.updateAvailable'), {
-      description: t('pwa.updateDescription'),
       duration: Infinity,
       action: { label: t('pwa.reload'), onClick: () => updateServiceWorker(true) },
     })

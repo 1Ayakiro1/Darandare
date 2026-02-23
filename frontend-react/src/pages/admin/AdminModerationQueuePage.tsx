@@ -59,7 +59,7 @@ export default function AdminModerationQueuePage() {
       toast.success(t('admin.moderation.approved'));
       fetchQueue();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     } finally {
       setProcessing(null);
     }
@@ -85,7 +85,7 @@ export default function AdminModerationQueuePage() {
       setRejectDialogOpen(false);
       fetchQueue();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     } finally {
       setProcessing(null);
     }

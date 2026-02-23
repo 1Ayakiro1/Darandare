@@ -122,9 +122,7 @@ export function useDraftSync(params: UseDraftSyncParams) {
         }
       } catch (error) {
         logger.error('[useDraftSync] Failed to load draft:', error)
-        toast.error(t('createArticle.unableToLoadDraft'), {
-          description: t('createArticle.unableToLoadDraftDescription'),
-        })
+        toast.error(t('createArticle.unableToLoadDraft'))
         return null
       } finally {
         setIsLoadingDraft(false)
@@ -224,30 +222,22 @@ export function useDraftSync(params: UseDraftSyncParams) {
   const saveDraft = useCallback(
     async (options?: { previewImageUrl?: string | null }): Promise<void> => {
       if (!user) {
-        toast.error(t('createArticle.authRequired'), {
-          description: t('createArticle.authRequiredToSave'),
-        })
+        toast.error(t('createArticle.authRequired'))
         return
       }
       const now = Date.now()
       if (now - lastDraftSaveTime < DRAFT_SAVE_COOLDOWN) {
         const remaining = Math.ceil((DRAFT_SAVE_COOLDOWN - (now - lastDraftSaveTime)) / 1000)
-        toast.warning(t('createArticle.saveCooldown') || 'Please wait', {
-          description: t('createArticle.saveCooldownDescription', { seconds: remaining }) || `Wait ${remaining}s`,
-        })
+        toast.warning(t('createArticle.saveCooldown') || 'Please wait')
         return
       }
       setIsSavingDraft(true)
       try {
         await performSave(options ?? {})
-        toast.success(t('draftRecovery.saved'), {
-          description: t('draftRecovery.savedDescription'),
-        })
+        toast.success(t('draftRecovery.saved'))
       } catch (error: any) {
         logger.error('[useDraftSync] Save failed:', error)
-        toast.error(t('draftRecovery.saveError'), {
-          description: error?.message || t('draftRecovery.saveErrorDescription'),
-        })
+        toast.error(error?.message || t('draftRecovery.saveError'))
       } finally {
         setIsSavingDraft(false)
       }

@@ -40,9 +40,7 @@ export function HotkeysSettings() {
       e.stopPropagation()
       const prev = Object.entries(keybinds).find(([, v]) => v === combo && v)
       if (prev && prev[0] !== recording) {
-        toast(t('settings.hotkeys.reassigned'), {
-          description: t('settings.hotkeys.reassignedDescription', { other: t('settings.hotkeys.' + prev[0]) }),
-        })
+        toast(t('settings.hotkeys.reassigned'))
       }
       setKeybind(recording, combo)
       setRecording(null)
@@ -53,9 +51,7 @@ export function HotkeysSettings() {
 
   const handleReset = () => {
     resetToDefaults()
-    toast.success(t('settings.hotkeys.resetDone'), {
-      description: t('settings.hotkeys.resetDoneDescription'),
-    })
+    toast.success(t('settings.hotkeys.resetDone'))
   }
 
   return (

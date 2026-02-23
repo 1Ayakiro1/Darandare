@@ -157,9 +157,7 @@ export function SessionsSettings() {
     onSuccess: (_data, sessionId) => {
       // Refetch to get the authoritative list from the server
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
-      toast.success(t('settings.sessions.sessionRevoked'), {
-        description: t('settings.sessions.sessionRevokedDescription'),
-      })
+      toast.success(t('settings.sessions.sessionRevoked'))
       // Broadcast so the revoked device signs out immediately
       void broadcastRevocation({ session_ids: [sessionId] })
     },
@@ -191,9 +189,7 @@ export function SessionsSettings() {
     },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
-      toast.success(t('settings.sessions.otherSessionsSignedOut'), {
-        description: t('settings.sessions.otherSessionsSignedOutDescription'),
-      })
+      toast.success(t('settings.sessions.otherSessionsSignedOut'))
       // Broadcast so all other devices sign out immediately
       try {
         const {

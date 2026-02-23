@@ -129,7 +129,7 @@ export default function AdminUsersPage() {
       setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     } finally {
       setProcessing(false);
     }
@@ -142,7 +142,7 @@ export default function AdminUsersPage() {
       setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 

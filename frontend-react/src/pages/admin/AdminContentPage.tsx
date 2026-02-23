@@ -116,7 +116,7 @@ export default function AdminContentPage() {
       setSelectedItems(new Set());
       fetchContent();
     } catch (e: any) {
-      toast.error(t('common.error'), { description: e.message });
+      toast.error(e.message || t('common.error'));
     }
   };
 

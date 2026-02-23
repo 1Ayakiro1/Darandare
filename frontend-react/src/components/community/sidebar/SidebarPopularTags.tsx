@@ -13,19 +13,22 @@ interface SidebarPopularTagsProps {
   tags?: string[];
   selectedTags?: string[];
   onTagClick?: (tag: string) => void;
+  /** Optional i18n key for header (e.g. trending.topTags). Default: home.tags.title */
+  titleKey?: string;
 }
 
 export function SidebarPopularTags({
   tags,
   selectedTags = [],
   onTagClick,
+  titleKey = 'home.tags.title',
 }: SidebarPopularTagsProps) {
   const { t } = useTranslation();
   const displayTags = tags && tags.length > 0 ? tags : DEFAULT_TAGS;
 
   return (
     <SidebarCard>
-      <SidebarCardHeader title={t('home.tags.title')} />
+      <SidebarCardHeader title={t(titleKey)} />
       <div className="flex flex-wrap gap-2">
         {displayTags.map((tag) => {
           const isActive = selectedTags.includes(tag);

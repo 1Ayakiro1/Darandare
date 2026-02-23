@@ -115,9 +115,7 @@ export default function PricingPage() {
           setAwaitingPayment(false)
           // Clean URL params
           setSearchParams({}, { replace: true })
-          toast.success(t('pricing.paymentSuccess'), {
-            description: t('pricing.subscriptionActivated'),
-          })
+          toast.success(t('pricing.paymentSuccess'))
         }
       }, 3000)
 
@@ -215,7 +213,7 @@ export default function PricingPage() {
       window.location.href = result.confirmation_url
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Payment error'
-      toast.error(t('pricing.paymentError'), { description: message })
+      toast.error(message || t('pricing.paymentError'))
       setPurchasing(false)
     }
   }

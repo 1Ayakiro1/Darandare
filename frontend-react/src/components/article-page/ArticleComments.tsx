@@ -291,16 +291,12 @@ export function ArticleComments({
         setCommentText('')
       }
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast.success(t('article.commentSaved'), {
-        description: t('article.commentSavedDescription'),
-      })
+      toast.success(t('article.commentSaved'))
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast.error(t('article.commentError') || 'Ошибка', {
-        description: getErrorMessage(error, t),
-      })
+      toast.error(getErrorMessage(error, t) || t('article.commentError'))
     },
   })
 
@@ -309,15 +305,11 @@ export function ArticleComments({
       updateComment(commentId, { text }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast.success(t('article.commentUpdated') || 'Комментарий обновлен', {
-        description: t('article.commentUpdatedDescription') || 'Комментарий успешно обновлен',
-      })
+      toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast.error(t('article.commentError') || 'Ошибка', {
-        description: getErrorMessage(error, t),
-      })
+      toast.error(getErrorMessage(error, t) || t('article.commentError'))
     },
   })
 
@@ -326,15 +318,11 @@ export function ArticleComments({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
       setDeletingCommentId(null)
-      toast.success(t('article.commentDeleted') || 'Комментарий удален', {
-        description: t('article.commentDeletedDescription') || 'Комментарий успешно удален',
-      })
+      toast.success(t('article.commentDeleted') || 'Комментарий удален')
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast.error(t('article.commentError') || 'Ошибка', {
-        description: getErrorMessage(error, t),
-      })
+      toast.error(getErrorMessage(error, t) || t('article.commentError'))
     },
   })
 
@@ -366,9 +354,7 @@ export function ArticleComments({
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast.error(t('article.reactionError') || 'Ошибка', {
-        description: getErrorMessage(error, t),
-      })
+      toast.error(getErrorMessage(error, t) || t('article.reactionError'))
     },
   })
 
@@ -413,16 +399,12 @@ export function ArticleComments({
 
   const handleSaveEdit = () => {
     if (!editingCommentId || !editingText.trim()) {
-      toast.error(t('article.commentError') || 'Ошибка', {
-        description: t('article.commentEmpty') || 'Комментарий не может быть пустым',
-      })
+      toast.error(t('article.commentEmpty') || t('article.commentError'))
       return
     }
     const trimmedText = editingText.trim()
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
-        description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-      })
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный')
       return
     }
     updateCommentMutation.mutate(
@@ -451,15 +433,11 @@ export function ArticleComments({
     if (!ensureCommentAuth()) return
     const trimmedText = commentText.trim()
     if (!trimmedText) {
-      toast.error(t('article.emptyComment'), {
-        description: t('article.emptyCommentDescription'),
-      })
+      toast.error(t('article.emptyComment'))
       return
     }
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
-        description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-      })
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный')
       return
     }
     createCommentMutation.mutate({ text: trimmedText, parentId: null })
@@ -481,15 +459,11 @@ export function ArticleComments({
     if (!ensureCommentAuth()) return
     const trimmedText = replyText.trim()
     if (!trimmedText) {
-      toast.error(t('article.emptyComment'), {
-        description: t('article.emptyCommentDescription'),
-      })
+      toast.error(t('article.emptyComment'))
       return
     }
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
-        description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-      })
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный')
       return
     }
     createCommentMutation.mutate({ text: trimmedText, parentId: activeReply.parentId })
