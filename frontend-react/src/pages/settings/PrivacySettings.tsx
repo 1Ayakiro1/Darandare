@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingsRow } from '@/components/settings/SettingsRow'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -17,7 +17,6 @@ type PrivacyState = {
 export function PrivacySettings() {
   const { t } = useTranslation()
   const { user } = useAuthStore((state) => ({ user: state.user }))
-  const { toast } = useToast()
 
   const baseSettings = useMemo<PrivacyState>(
     () => ({
@@ -59,8 +58,7 @@ export function PrivacySettings() {
     await new Promise((resolve) => setTimeout(resolve, 500))
     initialRef.current = privacy
     setSaving(false)
-    toast({
-      title: t('settings.privacy.preferencesSaved'),
+    toast.success(t('settings.privacy.preferencesSaved'), {
       description: t('settings.privacy.preferencesSavedDescription'),
     })
   }

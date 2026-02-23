@@ -6,9 +6,7 @@ import type { UseDraftSyncParams } from './useDraftSync'
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: () => ({ user: { id: 'user-1' } }),
 }))
-vi.mock('@/components/ui/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
-}))
+vi.mock('sonner', () => ({ toast: vi.fn() }))
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))

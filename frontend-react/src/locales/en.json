@@ -2687,7 +2687,7 @@
       "preferencesSavedDescription": "Settings saved."
     },
     "notifications": {
-      "title": "Notifications",
+      "title": "Notification settings",
       "description": "Choose how and when you hear about new activity.",
       "pushNotifications": "Push notifications",
       "commentsOnArticles": "Notify me when someone comments on my articles",
@@ -4113,6 +4113,8 @@
   },
   "notifications": {
     "title": "Notifications",
+    "filterAll": "All",
+    "filterUnread": "Unread",
     "back": "Back",
     "description": "Stay up to date with reactions, comments, and editorial updates.",
     "markAllAsRead": "Mark all as read",
@@ -4126,6 +4128,14 @@
       "reactions": "Reactions",
       "editorial": "Editorial",
       "followers": "Followers"
+    },
+    "types": {
+      "comment": "Comments",
+      "commentReply": "Comment replies",
+      "follow": "Followers",
+      "articleLike": "Article likes",
+      "discussionReply": "Discussion replies",
+      "systemAnnouncement": "Announcements"
     },
     "groups": {
       "today": "Today",

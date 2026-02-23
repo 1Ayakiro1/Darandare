@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingsRow } from '@/components/settings/SettingsRow'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 
 type NotificationState = {
@@ -13,7 +13,6 @@ type NotificationState = {
 
 export function NotificationsSettings() {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const baseState = useMemo<NotificationState>(
     () => ({
       pushComments: true,
@@ -49,8 +48,7 @@ export function NotificationsSettings() {
     await new Promise((resolve) => setTimeout(resolve, 500))
     initialRef.current = preferences
     setSaving(false)
-    toast({
-      title: t('settings.notifications.preferencesSaved'),
+    toast.success(t('settings.notifications.preferencesSaved'), {
       description: t('settings.notifications.preferencesSavedDescription'),
     })
   }

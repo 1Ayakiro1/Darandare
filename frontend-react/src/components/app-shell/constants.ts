@@ -43,11 +43,16 @@ import {
   ClipboardText,
   Image,
   Tag,
+  Heart,
+  EnvelopeOpen,
+  ArrowBendUpRight,
+  UserPlus,
+  Broadcast,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
 
-export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions' | 'settings' | 'more' | 'admin'
+export type AppShellSectionId = 'home' | 'articles' | 'posts' | 'discussions' | 'settings' | 'notifications' | 'more' | 'admin'
 
 export interface AppShellNavItem {
   path: string
@@ -233,24 +238,6 @@ export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
   { path: '/community/articles/create?step=2', labelKey: 'createArticle.steps.tagsAndRules', icon: Tag },
 ]
 
-/** Single source of truth for settings nav: id, path, labelKey, icon, inDevelopment. Used by second panel and SettingsPage. */
-export interface SettingsNavItem extends SecondPanelItem {
-  id: string
-  inDevelopment?: boolean
-}
-
-export const SETTINGS_NAV_ITEMS: SettingsNavItem[] = [
-  { id: 'profile', path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
-  { id: 'appearance', path: '/community/settings/appearance', labelKey: 'settings.appearance.title', icon: Palette },
-  { id: 'language', path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
-  { id: 'hotkeys', path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
-  { id: 'editor', path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
-  { id: 'privacy', path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield, inDevelopment: true },
-  { id: 'notifications', path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell, inDevelopment: true },
-  { id: 'sessions', path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
-  { id: 'billing', path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard, inDevelopment: true },
-]
-
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
@@ -276,20 +263,40 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
   ],
-  settings: SETTINGS_NAV_ITEMS.map(({ path, labelKey, icon }) => ({ path, labelKey, icon })),
+  notifications: [
+    { path: '/community/notifications', labelKey: 'notifications.filterAll', icon: Bell },
+    { path: '/community/notifications?filter=unread', labelKey: 'notifications.filterUnread', icon: EnvelopeOpen },
+    { path: '/community/notifications?type=comment', labelKey: 'notifications.types.comment', icon: ChatCircle },
+    { path: '/community/notifications?type=comment_reply', labelKey: 'notifications.types.commentReply', icon: ArrowBendUpRight },
+    { path: '/community/notifications?type=follow', labelKey: 'notifications.types.follow', icon: UserPlus },
+    { path: '/community/notifications?type=article_like', labelKey: 'notifications.types.articleLike', icon: Heart },
+    { path: '/community/notifications?type=discussion_reply', labelKey: 'notifications.types.discussionReply', icon: ChatsTeardrop },
+    { path: '/community/notifications?type=system_announcement', labelKey: 'notifications.types.systemAnnouncement', icon: Broadcast },
+    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: SlidersHorizontal },
+  ],
+  settings: [
+    { path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
+    { path: '/community/settings/appearance', labelKey: 'settings.appearance.title', icon: Palette },
+    { path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
+    { path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
+    { path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
+    { path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield },
+    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell },
+    { path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
+    { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
+  ],
   more: [
     { path: '/news', labelKey: 'header.news', icon: Newspaper },
     { path: '/feedback', labelKey: 'accountSheet.feedback', icon: ChatCircle },
     { path: '/rules', labelKey: 'header.rules', icon: Scales },
     { path: '/faq', labelKey: 'header.faq', icon: Question },
     { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset },
-    { path: '/changes', labelKey: 'header.changes', icon: GitBranch },
     { path: '/social', labelKey: 'header.socialNetworks', icon: ShareNetwork },
   ],
   admin: [],
 }
 
-const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/changes', '/social'] as const
+const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/social'] as const
 
 /** Whether pathname belongs to the "More" section (for nav active state). */
 export function isMoreSectionPath(pathname: string): boolean {
@@ -309,6 +316,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base.startsWith('/community/posts')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'
   if (base.startsWith('/community/settings')) return 'settings'
+  if (base === '/community/notifications') return 'notifications'
   if (base === '/community/more' || base.startsWith('/community/more/') || MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return 'more'
   return 'home'
 }

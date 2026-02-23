@@ -54,7 +54,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { getHttpStatus } from '@/lib/errors'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
@@ -129,7 +129,6 @@ export default function ArticlePage() {
 
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
-  const { toast } = useToast()
   const { t, language } = useTranslation()
   const queryClient = useQueryClient()
   const { insideAppShell, setPageTitle, setLeftActions } = useAppShell()
@@ -554,10 +553,8 @@ export default function ArticlePage() {
         return
       }
       logger.error('Failed to react to article:', error)
-      toast({
-        title: t('article.reactionError') || 'Ошибка',
+      toast.error(t('article.reactionError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -569,10 +566,8 @@ export default function ArticlePage() {
       return
     }
     if (!article) {
-      toast({
-        title: t('article.wait'),
+      toast.warning(t('article.wait'), {
         description: t('article.waitDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -655,15 +650,13 @@ export default function ArticlePage() {
       queryClient.invalidateQueries({ queryKey: ['collections'] })
       queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleId] })
       setAddToCollectionOpen(false)
-      toast({ title: t('collections.addedToCollection') })
+      toast.success(t('collections.addedToCollection'))
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Add to collection failed', error)
-      toast({
-        title: t('common.error'),
+      toast.error(t('common.error'), {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -682,10 +675,8 @@ export default function ArticlePage() {
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Create collection failed', error)
-      toast({
-        title: t('common.error'),
+      toast.error(t('common.error'), {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -729,20 +720,16 @@ export default function ArticlePage() {
     // Debounce: ждем 300ms перед выполнением
     bookmarkTimeoutRef.current = setTimeout(() => {
     if (!user) {
-      toast({
-          title: t('article.authRequired'),
+      toast.warning(t('article.authRequired'), {
           description: t('article.authRequiredToBookmark'),
-        variant: 'destructive',
       })
         navigate('/auth')
       return
     }
 
       if (!article?.id) {
-    toast({
-          title: t('article.wait'),
+    toast.warning(t('article.wait'), {
           description: t('article.waitDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -755,8 +742,7 @@ export default function ArticlePage() {
         {
           onSuccess: () => {
             // Используем сохраненное значение wasSaved для правильного toast
-    toast({
-              title: wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater'),
+    toast.success(wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater'), {
       description: wasSaved
                 ? t('article.removedFromReadingListDescription')
                 : t('article.savedForLaterDescription'),
@@ -767,10 +753,8 @@ export default function ArticlePage() {
               return
             }
             logger.error('Failed to toggle bookmark:', error)
-            toast({
-              title: t('common.error'),
+            toast.error(t('common.error'), {
               description: t('article.bookmarkError'),
-              variant: 'destructive',
             })
           },
         }
@@ -788,10 +772,8 @@ export default function ArticlePage() {
       queryClient.removeQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
       removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article')
-      toast({
-        title: t('article.deleted') || 'Статья удалена',
+      toast.success(t('article.deleted') || 'Статья удалена', {
         description: t('article.deletedDescription') || 'Статья успешно удалена',
-        variant: 'default',
       })
       setIsDeleteArticleDialogOpen(false)
       navigate('/community/articles')
@@ -799,10 +781,8 @@ export default function ArticlePage() {
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
       logger.error('Failed to delete article:', error)
-      toast({
-        title: t('article.articleError') || 'Ошибка',
+      toast.error(t('article.articleError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })

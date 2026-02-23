@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { supabase as supabaseClient } from '@/lib/supabase'
 import { uploadImage } from '@/lib/upload'
 import { updateProfile } from '@/api/profile'
@@ -34,7 +34,6 @@ type Step = 1 | 2
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
-  const { toast } = useToast()
   const { t } = useTranslation()
   const setUser = useAuthStore((s) => s.setUser)
   const authUser = useAuthStore((s) => s.user)
@@ -94,10 +93,8 @@ export default function OnboardingPage() {
   const applyAvatarUrl = () => {
     const url = avatarUrlInput.trim()
     if (!url.startsWith('http')) {
-      toast({
-        title: t('onboarding.invalidAvatarUrl'),
+      toast.error(t('onboarding.invalidAvatarUrl'), {
         description: t('onboarding.invalidAvatarUrlDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -108,10 +105,8 @@ export default function OnboardingPage() {
   const applyCoverUrl = () => {
     const url = coverUrlInput.trim()
     if (!url.startsWith('http')) {
-      toast({
-        title: t('onboarding.invalidCoverUrl'),
+      toast.error(t('onboarding.invalidCoverUrl'), {
         description: t('onboarding.invalidCoverUrlDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -127,10 +122,8 @@ export default function OnboardingPage() {
 
   const handleSubmit = async () => {
     if (!isValid) {
-      toast({
-        title: t('onboarding.fillRequiredFields'),
+      toast.error(t('onboarding.fillRequiredFields'), {
         description: t('onboarding.fillRequiredFieldsDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -202,17 +195,14 @@ export default function OnboardingPage() {
 
       setTheme(themeChoice)
 
-      toast({
-        title: t('onboarding.profileSaved'),
+      toast.success(t('onboarding.profileSaved'), {
         description: t('onboarding.profileSavedDescription'),
       })
       setStep(2)
     } catch (error: any) {
       logger.error('Onboarding submit failed', error)
-      toast({
-        title: t('onboarding.failedToSaveProfile'),
+      toast.error(t('onboarding.failedToSaveProfile'), {
         description: error?.message || t('onboarding.pleaseTryAgain'),
-        variant: 'destructive',
       })
     } finally {
       setIsSubmitting(false)
@@ -251,14 +241,12 @@ export default function OnboardingPage() {
     setIsSubmitting(true)
     try {
       await setHubSubscriptions(Array.from(selectedHubIds))
-      toast({ title: t('onboarding.subscriptionsSaved') })
+      toast.success(t('onboarding.subscriptionsSaved'))
       await markConfirmedAndNavigate()
     } catch (err: any) {
       logger.error('Onboarding save hubs failed', err)
-      toast({
-        title: t('onboarding.failedToSaveSubscriptions'),
+      toast.error(t('onboarding.failedToSaveSubscriptions'), {
         description: err?.message || t('onboarding.pleaseTryAgain'),
-        variant: 'destructive',
       })
     } finally {
       setIsSubmitting(false)

@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type PreferredContactMethod } from '@/stores/profileDetailsStore'
 import { updateUserProfile, getUserProfile } from '@/api/profile'
@@ -31,7 +31,6 @@ const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
 
 export function ProfileSettings() {
-  const { toast } = useToast()
   const queryClient = useQueryClient()
   const { t } = useTranslation()
   const { user, setUser } = useAuthStore((state) => ({
@@ -210,29 +209,23 @@ export function ProfileSettings() {
 
     const trimmedNickname = nickname.trim()
     if (trimmedNickname.length < 3) {
-      toast({
-        title: t('settings.profile.nicknameTooShort'),
+      toast.error(t('settings.profile.nicknameTooShort'), {
         description: t('settings.profile.nicknameTooShortDescription'),
-        variant: 'destructive',
       })
       return
     }
 
     const trimmedTag = tag.trim()
     if (trimmedTag.length > 0 && !/^[a-zA-Z0-9_]{3,24}$/.test(trimmedTag)) {
-      toast({
-        title: t('settings.profile.tagInvalid'),
+      toast.error(t('settings.profile.tagInvalid'), {
         description: t('settings.profile.tagInvalidDescription'),
-        variant: 'destructive',
       })
       return
     }
 
     if (bio.length > BIO_LIMIT) {
-      toast({
-        title: t('settings.profile.bioTooLong'),
+      toast.error(t('settings.profile.bioTooLong'), {
         description: t('settings.profile.bioTooLongDescription', { limit: BIO_LIMIT }),
-        variant: 'destructive',
       })
       return
     }
@@ -293,18 +286,15 @@ export function ProfileSettings() {
 
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
 
-      toast({
-        title: t('settings.profile.profileUpdated'),
+      toast.success(t('settings.profile.profileUpdated'), {
         description: t('settings.profile.description'),
       })
       
       setIsEditProfileOpen(false)
     } catch (error: unknown) {
       logger.error('Failed to update profile', error)
-      toast({
-        title: t('settings.profile.profileUpdateFailed'),
+      toast.error(t('settings.profile.profileUpdateFailed'), {
         description: t('settings.profile.profileUpdateFailed'),
-        variant: 'destructive',
       })
     } finally {
       setIsSaving(false)
@@ -348,8 +338,7 @@ export function ProfileSettings() {
     })
     
     setContactSaving(false)
-    toast({
-      title: t('settings.profile.contactDetailsSaved'),
+    toast.success(t('settings.profile.contactDetailsSaved'), {
       description: t('settings.profile.description'),
     })
     setIsSocialLinksOpen(false)
@@ -403,8 +392,7 @@ export function ProfileSettings() {
     })
     
     setProfessionalSaving(false)
-    toast({
-      title: t('settings.profile.professionalProfileSaved'),
+    toast.success(t('settings.profile.professionalProfileSaved'), {
       description: t('settings.profile.description'),
     })
     setIsProfessionalOpen(false)

@@ -34,7 +34,7 @@ import {
   mockFriendStats,
 } from '@/data/friendsMockData'
 import { useTranslation } from '@/hooks/useTranslation'
-import { toast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 interface FriendsSheetProps {
@@ -216,7 +216,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
                 className={cn(navClass, 'w-full justify-start')}
                 onClick={() => {
                   onOpenChange(false)
-                  toast({ title: t('common.inDevelopment') })
+                  toast.info(t('common.inDevelopment'))
                 }}
               >
                 <UserPlus className="h-4 w-4 shrink-0 text-muted-foreground" />

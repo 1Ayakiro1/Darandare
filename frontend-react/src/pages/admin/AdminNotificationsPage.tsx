@@ -30,7 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
@@ -105,8 +105,7 @@ export default function AdminNotificationsPage() {
           audience: broadcastAudience,
         }
       );
-      toast({
-        title: t('admin.notifications.sent'),
+      toast.success(t('admin.notifications.sent'), {
         description: `${t('admin.notifications.sentTo')} ${result.sent} ${t('admin.notifications.users')}`,
       });
       setBroadcastTitle('');
@@ -115,11 +114,7 @@ export default function AdminNotificationsPage() {
       fetchNotifications();
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
-      toast({
-        title: t('common.error'),
-        description: message,
-        variant: 'destructive',
-      });
+      toast.error(t('common.error'), { description: message });
     } finally {
       setSending(false);
     }

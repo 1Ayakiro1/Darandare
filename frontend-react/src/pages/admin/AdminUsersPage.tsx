@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminUser } from '@/types/admin';
@@ -124,12 +124,12 @@ export default function AdminUsersPage() {
         params.custom_hours = Number(customHours);
       }
       await adminPanelApi('users.ban', params);
-      toast({ title: t('admin.users.banSuccess') });
+      toast.success(t('admin.users.banSuccess'));
       setBanDialogOpen(false);
       setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     } finally {
       setProcessing(false);
     }
@@ -138,11 +138,11 @@ export default function AdminUsersPage() {
   const handleUnban = async (userId: string) => {
     try {
       await adminPanelApi('users.unban', { user_id: userId });
-      toast({ title: t('admin.users.unbanSuccess') });
+      toast.success(t('admin.users.unbanSuccess'));
       setSelectedUsers(new Set());
       fetchUsers();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 
@@ -185,7 +185,7 @@ export default function AdminUsersPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: t('common.notImplemented') });
+              toast.info(t('common.notImplemented'));
               setSelectedUsers(new Set());
             }}
           >
@@ -195,7 +195,7 @@ export default function AdminUsersPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: t('common.notImplemented') });
+              toast.info(t('common.notImplemented'));
               setSelectedUsers(new Set());
             }}
           >

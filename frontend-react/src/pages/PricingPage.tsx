@@ -23,7 +23,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useSubscription } from '@/hooks/useSubscription'
 import { createPayment } from '@/api/subscription'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import type { BillingPeriod } from '@/types/subscription'
 
 type PlanId = 'free' | 'voyager'
@@ -75,7 +75,6 @@ export default function PricingPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { t } = useTranslation()
-  const { toast } = useToast()
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('month')
   const [purchasing, setPurchasing] = useState(false)
   const [awaitingPayment, setAwaitingPayment] = useState(false)
@@ -116,8 +115,7 @@ export default function PricingPage() {
           setAwaitingPayment(false)
           // Clean URL params
           setSearchParams({}, { replace: true })
-          toast({
-            title: t('pricing.paymentSuccess'),
+          toast.success(t('pricing.paymentSuccess'), {
             description: t('pricing.subscriptionActivated'),
           })
         }
@@ -134,7 +132,7 @@ export default function PricingPage() {
         clearTimeout(timeout)
       }
     }
-  }, [paymentStatus, paymentId, fetchSubscription, stopPolling, setSearchParams, toast, t])
+  }, [paymentStatus, paymentId, fetchSubscription, stopPolling, setSearchParams, t])
 
   // --- Price calculations ---
   const getDiscountForPlan = (planId: PlanId): string | null => {
@@ -217,11 +215,7 @@ export default function PricingPage() {
       window.location.href = result.confirmation_url
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Payment error'
-      toast({
-        title: t('pricing.paymentError'),
-        description: message,
-        variant: 'destructive',
-      })
+      toast.error(t('pricing.paymentError'), { description: message })
       setPurchasing(false)
     }
   }

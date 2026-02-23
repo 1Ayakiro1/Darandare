@@ -7,8 +7,8 @@ import type { Block } from '@blocknote/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { createDraft, updateDraft, getDraft, getDrafts } from '@/api/drafts'
 import type { Article } from '@/types/article'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
-import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
 import { slateToBlockNote } from '@/lib/slate-to-blocknote'
@@ -52,7 +52,6 @@ export function useDraftSync(params: UseDraftSyncParams) {
 
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { t } = useTranslation()
 
   const [isSavingDraft, setIsSavingDraft] = useState(false)
@@ -123,17 +122,15 @@ export function useDraftSync(params: UseDraftSyncParams) {
         }
       } catch (error) {
         logger.error('[useDraftSync] Failed to load draft:', error)
-        toast({
-          title: t('createArticle.unableToLoadDraft'),
+        toast.error(t('createArticle.unableToLoadDraft'), {
           description: t('createArticle.unableToLoadDraftDescription'),
-          variant: 'destructive',
         })
         return null
       } finally {
         setIsLoadingDraft(false)
       }
     },
-    [t, toast]
+    [t]
   )
 
   const performSave = useCallback(
@@ -227,42 +224,35 @@ export function useDraftSync(params: UseDraftSyncParams) {
   const saveDraft = useCallback(
     async (options?: { previewImageUrl?: string | null }): Promise<void> => {
       if (!user) {
-        toast({
-          title: t('createArticle.authRequired'),
+        toast.error(t('createArticle.authRequired'), {
           description: t('createArticle.authRequiredToSave'),
-          variant: 'destructive',
         })
         return
       }
       const now = Date.now()
       if (now - lastDraftSaveTime < DRAFT_SAVE_COOLDOWN) {
         const remaining = Math.ceil((DRAFT_SAVE_COOLDOWN - (now - lastDraftSaveTime)) / 1000)
-        toast({
-          title: t('createArticle.saveCooldown') || 'Please wait',
+        toast.warning(t('createArticle.saveCooldown') || 'Please wait', {
           description: t('createArticle.saveCooldownDescription', { seconds: remaining }) || `Wait ${remaining}s`,
-          variant: 'destructive',
         })
         return
       }
       setIsSavingDraft(true)
       try {
         await performSave(options ?? {})
-        toast({
-          title: t('draftRecovery.saved'),
+        toast.success(t('draftRecovery.saved'), {
           description: t('draftRecovery.savedDescription'),
         })
       } catch (error: any) {
         logger.error('[useDraftSync] Save failed:', error)
-        toast({
-          title: t('draftRecovery.saveError'),
+        toast.error(t('draftRecovery.saveError'), {
           description: error?.message || t('draftRecovery.saveErrorDescription'),
-          variant: 'destructive',
         })
       } finally {
         setIsSavingDraft(false)
       }
     },
-    [user, lastDraftSaveTime, performSave, t, toast]
+    [user, lastDraftSaveTime, performSave, t]
   )
 
   // Auto-save effect

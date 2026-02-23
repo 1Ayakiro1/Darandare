@@ -5,14 +5,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions, HUB_SUBSCRIPTION_INVALIDATE_KEYS } from '@/api/hubs';
 import { queryKeys } from '@/lib/queryConstants';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 
 export function useHubSubscription() {
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const { t } = useTranslation();
 
   const { data: subscribedHubIds = [], isLoading: isLoadingSubscribed } = useQuery({
@@ -34,7 +33,7 @@ export function useHubSubscription() {
   const handleSubscribeToHub = (hub: { id: string; name: string; slug: string }) => {
     toggleMutation.mutate(hub.id, {
       onSuccess: () => {
-        toast({ title: t('feedSettings.subscribedSuccess', { name: hub.name }) });
+        toast.success(t('feedSettings.subscribedSuccess', { name: hub.name }));
       },
     });
   };

@@ -6,23 +6,18 @@ import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Drawer } from '@/components/ui/drawer'
-import { useBottomBarStore } from '@/stores/bottomBarStore'
-import { cn } from '@/lib/utils'
-import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { AppShellProvider } from './AppShellContext'
 import { AppShellLeftCluster } from './AppShellLeftCluster'
 import { AppShellNav } from './AppShellNav'
 import { AppShellTopBar } from './AppShellTopBar'
 import { AppShellFAB } from './AppShellFAB'
+import { TABLET_BREAKPOINT } from '@/lib/constants'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
   const isAdminContext = location.pathname.startsWith('/admin')
-  const bottomBarEnabled = useBottomBarStore((s) => s.enabled)
-  const isLanding = location.pathname === '/' || location.pathname === ''
-  const bottomBarVisible = isMobile && !isLanding && bottomBarEnabled
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
@@ -36,13 +31,9 @@ function AppShellLayoutInner() {
         />
 
         <div
-          id="main"
+          id="app-shell-scroll"
           data-app-shell-scroll
-          className={cn(
-            'relative flex-1 overflow-auto',
-            bottomBarVisible && 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
-          )}
-          role="main"
+          className="relative flex-1 overflow-auto"
           tabIndex={-1}
         >
           {isAdminContext ? (

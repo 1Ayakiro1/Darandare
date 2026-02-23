@@ -58,7 +58,7 @@ export function useNotificationRealtime() {
     let cancelled = false
 
     function invalidate() {
-      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
     }
 
     function startPollingWhenNeeded() {

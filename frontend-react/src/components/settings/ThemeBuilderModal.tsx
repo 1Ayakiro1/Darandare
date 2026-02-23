@@ -29,7 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Switch } from '@/components/ui/switch'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import {
@@ -168,7 +168,6 @@ interface CustomTheme {
 }
 
 export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, customThemes: externalCustomThemes, onSaveTheme: externalOnSaveTheme, onDeleteTheme: externalOnDeleteTheme }: ThemeBuilderModalProps) {
-  const { toast } = useToast()
   const { t } = useTranslation()
 
   // Theme store — granular selectors to avoid full-store re-renders
@@ -322,10 +321,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
 
   const handleCreateTheme = () => {
     if (!themeName.trim()) {
-      toast({
-        title: t('settings.appearance.enterThemeName') || 'Enter a theme name',
-        variant: 'destructive',
-      })
+      toast.error(t('settings.appearance.enterThemeName') || 'Enter a theme name')
       return
     }
 
@@ -352,8 +348,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
     }
     setThemeName('')
-    toast({
-      title: t('settings.appearance.themeCreated') || 'Theme created',
+    toast.success(t('settings.appearance.themeCreated') || 'Theme created', {
       description: newTheme.name,
     })
   }
@@ -365,9 +360,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       const updated = customThemes.filter((theme) => theme.id !== id)
       setCustomThemes(updated)
       localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
-      toast({
-        title: t('settings.appearance.themeDeleted') || 'Theme deleted',
-      })
+      toast.success(t('settings.appearance.themeDeleted') || 'Theme deleted')
     }
   }
 
@@ -385,8 +378,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       depth: theme.depth,
       motion: theme.motion,
     })
-    toast({
-      title: t('settings.appearance.themeApplied') || 'Theme applied',
+    toast.success(t('settings.appearance.themeApplied') || 'Theme applied', {
       description: theme.name,
     })
   }
@@ -404,14 +396,9 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
       if (config.motion) setMotion(config.motion)
       setShowImportDialog(false)
       setImportValue('')
-      toast({
-        title: t('settings.appearance.themeImported') || 'Theme imported',
-      })
+      toast.success(t('settings.appearance.themeImported') || 'Theme imported')
     } catch {
-      toast({
-        title: t('settings.appearance.invalidJson') || 'Invalid JSON',
-        variant: 'destructive',
-      })
+      toast.error(t('settings.appearance.invalidJson') || 'Invalid JSON')
     }
   }
 
@@ -680,7 +667,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
               onClick={() => {
                 const config = { accent, surface, radius, typography, contrast, density, depth, motion }
                 navigator.clipboard.writeText(JSON.stringify(config, null, 2))
-                toast({ title: t('settings.appearance.themeExported') || 'Exported' })
+                toast.success(t('settings.appearance.themeExported') || 'Exported')
               }}
             >
               <Copy className="h-4 w-4 mr-2 shrink-0" />

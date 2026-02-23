@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminFeedbackItem } from '@/types/admin';
@@ -73,11 +73,11 @@ export default function AdminFeedbackPage() {
         status: editStatus,
         admin_note: editNote,
       });
-      toast({ title: t('admin.feedback.updated') });
+      toast.success(t('admin.feedback.updated'));
       setEditDialogOpen(false);
       fetchFeedback();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 

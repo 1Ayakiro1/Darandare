@@ -2,8 +2,8 @@
  * Top bar for App Shell: hamburger (mobile), page title or admin breadcrumbs, and optional right-side actions.
  * Search, Discover, notifications and account live in the left rail / second panel.
  */
-import { useLocation, Link, useNavigate } from 'react-router'
-import { Menu, ArrowLeft } from 'lucide-react'
+import { useLocation, Link } from 'react-router'
+import { Menu } from 'lucide-react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,22 +26,17 @@ interface AppShellTopBarProps {
   isDrawerOpen?: boolean
 }
 
-const SETTINGS_BASE = '/community/settings'
-
 export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShellTopBarProps) {
   const { t } = useTranslation()
   const location = useLocation()
-  const navigate = useNavigate()
   const { pageTitle, leftActions, rightActions } = useAppShell()
 
-  const pathname = location.pathname
-  const isAdmin = pathname.startsWith('/admin')
-  const isSettings = pathname.startsWith('/community/settings')
-  const isSettingsSubsection = isSettings && pathname !== SETTINGS_BASE && pathname !== `${SETTINGS_BASE}/`
-  const adminCrumbs = isAdmin ? getAdminBreadcrumbs(pathname) : []
-  const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(pathname) : []
+  const isAdmin = location.pathname.startsWith('/admin')
+  const isSettings = location.pathname.startsWith('/community/settings')
+  const adminCrumbs = isAdmin ? getAdminBreadcrumbs(location.pathname) : []
+  const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(location.pathname) : []
 
-  const titleKey = pageTitle !== null ? null : getTitleKeyForPath(pathname)
+  const titleKey = pageTitle !== null ? null : getTitleKeyForPath(location.pathname)
   const title = pageTitle ?? (titleKey ? t(titleKey) : '')
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
@@ -49,17 +44,6 @@ export function AppShellTopBar({ onMenuClick, isMobile, isDrawerOpen }: AppShell
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
-      {isMobile && isSettingsSubsection && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md active:scale-[0.98] active:opacity-90"
-          onClick={() => navigate(SETTINGS_BASE)}
-          aria-label={t('common.back')}
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-      )}
       {isMobile && (
         <Button
           variant="ghost"

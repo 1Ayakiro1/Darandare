@@ -58,12 +58,18 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, hideCloseButton, ...props }, ref) => (
+>(({ side = "right", className, children, hideCloseButton, onPointerDownOutside, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
       className={cn(sheetVariants({ side }), className)}
+      onPointerDownOutside={(e) => {
+        if (e.target instanceof Element && e.target.closest('[data-sonner-toast]')) {
+          e.preventDefault()
+        }
+        onPointerDownOutside?.(e)
+      }}
       {...props}
     >
       {children}

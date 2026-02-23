@@ -31,7 +31,7 @@ import {
   updateCollection,
   deleteCollection,
 } from '@/api/collections'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { logger } from '@/lib/logger'
@@ -42,7 +42,6 @@ export default function CollectionsListPage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const handleRateLimitError = useRateLimitHandler()
   const [createOpen, setCreateOpen] = useState(false)
   const [editCollection, setEditCollection] = useState<Collection | null>(null)
@@ -72,17 +71,13 @@ export default function CollectionsListPage() {
       setCreateOpen(false)
       setFormTitle('')
       setFormDescription('')
-      toast({ title: t('collections.created') })
+      toast.success(t('collections.created'))
       navigate(`/collections/${data.id}`)
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Create collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 
@@ -99,16 +94,12 @@ export default function CollectionsListPage() {
       setEditCollection(null)
       setFormTitle('')
       setFormDescription('')
-      toast({ title: t('collections.updated') })
+      toast.success(t('collections.updated'))
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Update collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 
@@ -116,16 +107,12 @@ export default function CollectionsListPage() {
     mutationFn: deleteCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] })
-      toast({ title: t('collections.deleted') })
+      toast.success(t('collections.deleted'))
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Delete collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 

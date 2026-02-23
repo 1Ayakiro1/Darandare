@@ -31,7 +31,7 @@ import {
 import { DataTable } from '@/components/ui/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/ui/data-table/data-table-column-header';
 import { DataTableFacetedFilter } from '@/components/ui/data-table/data-table-faceted-filter';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -92,12 +92,12 @@ export default function AdminTasksPage() {
         label: newTask.label || null,
         status: newTask.status,
       });
-      toast({ title: t('admin.tasks.created') });
+      toast.success(t('admin.tasks.created'));
       setCreateDialogOpen(false);
       setNewTask({ title: '', description: '', priority: 'medium', label: '', status: 'todo' });
       fetchTasks();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 
@@ -106,17 +106,17 @@ export default function AdminTasksPage() {
       await adminPanelApi('tasks.update', { task_id: taskId, status: newStatus });
       fetchTasks();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 
   const handleDelete = async (taskId: string) => {
     try {
       await adminPanelApi('tasks.delete', { task_id: taskId });
-      toast({ title: t('admin.tasks.deleted') });
+      toast.success(t('admin.tasks.deleted'));
       fetchTasks();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 

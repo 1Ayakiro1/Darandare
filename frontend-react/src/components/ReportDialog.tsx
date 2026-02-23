@@ -18,7 +18,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 import { supabase } from '@/lib/supabase';
 
@@ -52,7 +52,7 @@ export function ReportDialog({
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        toast({ title: t('common.error'), description: t('report.loginRequired'), variant: 'destructive' });
+        toast.error(t('common.error'), { description: t('report.loginRequired') });
         return;
       }
 
@@ -79,12 +79,12 @@ export function ReportDialog({
         throw new Error(data.error || 'Failed to submit report');
       }
 
-      toast({ title: t('report.submitted'), description: t('report.submittedDescription') });
+      toast.success(t('report.submitted'), { description: t('report.submittedDescription') });
       onOpenChange(false);
       setDescription('');
       setReason('spam');
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     } finally {
       setSubmitting(false);
     }

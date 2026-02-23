@@ -74,7 +74,9 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     maxHeight?: number
   } | null>(null)
 
-  // ── data (same key as NotificationsPage so list is shared) ──
+  const listKeyAll = queryKeys.notificationsList({})
+
+  // ── data (popover always shows "all"; shares cache with page when page shows all) ──
   const { data: unreadCount = 0 } = useQuery({
     queryKey: queryKeys.notificationsUnreadCount(),
     queryFn: getUnreadCount,
@@ -85,7 +87,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
   })
 
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: queryKeys.notifications(),
+    queryKey: listKeyAll,
     queryFn: () => getNotifications(0, 100),
     staleTime: NOTIFICATIONS_STALE_TIME,
     gcTime: NOTIFICATIONS_GC_TIME,
@@ -95,17 +97,17 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
 
   const unreadNotifications = notifications.filter((n) => !n.isRead).slice(0, POPOVER_MAX_ITEMS)
 
-  // ── mutations (update same cache as page) ──
+  // ── mutations (invalidate prefix so all list variants and page stay in sync) ──
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
       await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
-      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousNotifications = queryClient.getQueryData<Notification[]>(listKeyAll)
       const previousUnreadCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
       if (previousNotifications) {
         const readAt = new Date().toISOString()
-        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
+        queryClient.setQueryData<Notification[]>(listKeyAll, (old) =>
           old?.map((n) => (n.id === notificationId ? { ...n, isRead: true, readAt } : n))
         )
       }
@@ -118,14 +120,14 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     },
     onError: (_err, _id, context) => {
       if (context?.previousNotifications) {
-        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
+        queryClient.setQueryData(listKeyAll, context.previousNotifications)
       }
       if (context?.previousUnreadCount !== undefined) {
         queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
       }
     },
     onSuccess: (updatedNotification, notificationId) => {
-      queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) => {
+      queryClient.setQueryData<Notification[]>(listKeyAll, (old) => {
         if (!old) return old
         return old.map((n) =>
           n.id === notificationId
@@ -136,6 +138,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
       queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), (old) =>
         old === undefined ? 0 : Math.max(0, old - 1)
       )
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
     },
   })
 

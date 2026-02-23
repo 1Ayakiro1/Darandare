@@ -35,32 +35,30 @@ vi.mock('@/lib/supabase', () => ({
                 }),
               }
             }
-            return {
-              eq: () => ({
-                order: () => ({
-                  range: () =>
-                    Promise.resolve({
-                      data: [
-                        {
-                          id: notificationId,
-                          type: 'comment',
-                          actor_id: mockUserId,
-                          actor: { id: mockUserId, username: 'u', avatar_url: null },
-                          article_id: null,
-                          article: null,
-                          comment_id: null,
-                          comment: null,
-                          is_read: false,
-                          read_at: null,
-                          created_at: '2024-01-01T00:00:00Z',
-                          metadata: null,
-                        },
-                      ],
-                      error: null,
-                    }),
-                }),
-              }),
+            const listResponse = {
+              data: [
+                {
+                  id: notificationId,
+                  type: 'comment',
+                  actor_id: mockUserId,
+                  actor: { id: mockUserId, username: 'u', avatar_url: null },
+                  article_id: null,
+                  article: null,
+                  comment_id: null,
+                  comment: null,
+                  is_read: false,
+                  read_at: null,
+                  created_at: '2024-01-01T00:00:00Z',
+                  metadata: null,
+                },
+              ],
+              error: null,
             }
+            const chain = {
+              eq: () => chain,
+              order: () => ({ range: () => Promise.resolve(listResponse) }),
+            }
+            return chain
           },
           update: (row: unknown) => {
             updateCalls.push(row)

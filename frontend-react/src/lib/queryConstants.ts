@@ -3,6 +3,14 @@
  * Use these instead of magic numbers and raw key arrays for consistent cache and invalidation.
  */
 
+import type { NotificationType } from '@/types/notification';
+
+/** Filter params for notifications list (URL → API). Use prefix ['notifications'] for invalidation. */
+export interface NotificationsListFilter {
+  filter?: 'all' | 'unread';
+  type?: NotificationType;
+}
+
 /** Default stale time: 5 minutes */
 export const DEFAULT_STALE_TIME = 5 * 60 * 1000;
 
@@ -34,6 +42,8 @@ export const queryKeys = {
   /** Prefix for invalidation (matches all periods/users) */
   trendingArticlesSnapshotPrefix: () => ['trending-articles-snapshot'] as const,
   trendingAuthorsSnapshotPrefix: () => ['trending-authors-snapshot'] as const,
-  notifications: () => ['notifications'] as const,
+  /** Prefix for invalidation (matches all list variants and unread count) */
+  notificationsPrefix: () => ['notifications'] as const,
+  notificationsList: (filter?: NotificationsListFilter) => ['notifications', 'list', filter ?? {}] as const,
   notificationsUnreadCount: () => ['notifications', 'unreadCount'] as const,
 } as const;

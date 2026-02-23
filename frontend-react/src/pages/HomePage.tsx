@@ -6,7 +6,6 @@ import {
   SlidersHorizontal,
   LayoutGrid,
   Rows,
-  ChevronUp,
   ArrowUp,
   ArrowDown,
   Loader2,
@@ -51,7 +50,7 @@ import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { ArticleCardSquareSkeleton } from '@/components/skeletons/ArticleCardSquareSkeleton'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -105,9 +104,8 @@ export default function HomePage() {
   const [isMobileView, setIsMobileView] = useState(
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
-  // < lg means bottom bar is visible — force grid view and show sidebar toggle
+  // < lg means bottom bar is visible — force grid view
   const hasBottomBar = useMediaQuery('(max-width: 1023px)')
-  const [isMobileSidebarVisible, setIsMobileSidebarVisible] = useState(true)
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<ArticleDifficulty | 'all'>('all')
   const [sortOption, setSortOption] = useState<ArticleSortOption>('newest')
@@ -578,22 +576,8 @@ export default function HomePage() {
           )}
         </button>
 
-        {/* View mode or sidebar toggle (mobile) */}
-        {hasBottomBar ? (
-          <button
-            type="button"
-            onClick={() => setIsMobileSidebarVisible((prev) => !prev)}
-            className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            aria-label={isMobileSidebarVisible ? tRef.current('common.hide') : tRef.current('common.show')}
-          >
-            <ChevronUp
-              className={cn(
-                'h-5 w-5 transition-transform duration-200',
-                !isMobileSidebarVisible && 'rotate-180'
-              )}
-            />
-          </button>
-        ) : (
+        {/* View mode — only on desktop (hidden on mobile) */}
+        {!hasBottomBar && (
           <button
             type="button"
             onClick={handleToggleViewMode}
@@ -623,7 +607,6 @@ export default function HomePage() {
     insideAppShell,
     setRightActions,
     hasBottomBar,
-    isMobileSidebarVisible,
     handleToggleViewMode,
     viewMode,
   ])
@@ -877,39 +860,22 @@ export default function HomePage() {
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {!insideAppShell && (
                   <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-md)] h-10 overflow-hidden">
-                    {/* Desktop: view mode toggle; Mobile (bottom bar visible): sidebar toggle */}
-                    {hasBottomBar ? (
-                      <button
-                        type="button"
-                        onClick={() => setIsMobileSidebarVisible((prev) => !prev)}
-                        className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
-                        aria-label={isMobileSidebarVisible ? t('common.hide') : t('common.show')}
-                      >
-                        <ChevronUp
-                          className={cn(
-                            'h-4 w-4 transition-transform duration-200',
-                            !isMobileSidebarVisible && 'rotate-180'
-                          )}
-                        />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleToggleViewMode}
-                        className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
-                        aria-label={t('home.viewModes.selectViewMode')}
-                        title={(() => {
-                          const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                          return currentOption?.label || t('home.viewModes.selectViewMode')
-                        })()}
-                      >
-                        {(() => {
-                          const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                          const Icon = currentOption?.icon
-                          return Icon ? <Icon className="h-4 w-4" /> : null
-                        })()}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={handleToggleViewMode}
+                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
+                      aria-label={t('home.viewModes.selectViewMode')}
+                      title={(() => {
+                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
+                        return currentOption?.label || t('home.viewModes.selectViewMode')
+                      })()}
+                    >
+                      {(() => {
+                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
+                        const Icon = currentOption?.icon
+                        return Icon ? <Icon className="h-4 w-4" /> : null
+                      })()}
+                    </button>
                     <div className="h-4 w-px bg-border" />
                     <button
                       type="button"
@@ -1111,19 +1077,17 @@ export default function HomePage() {
               </>
             }
             mobileSidebar={
-              isMobileSidebarVisible ? (
-                <ArticlesMobileSidebarContent
-                  sortedTrending={sortedTrending}
-                  topAuthors={topAuthors}
-                  sidebarLoadingTrending={sidebarLoadingTrending}
-                  sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
-                  popularTags={computedPopularTags}
-                  selectedTags={selectedTags}
-                  onTagClick={handleTagClick}
-                  limitAuthors={sidebarTopAuthorsLimit}
-                  limitTrending={mobileTrendingLimit}
-                />
-              ) : null
+              <ArticlesMobileSidebarContent
+                sortedTrending={sortedTrending}
+                topAuthors={topAuthors}
+                sidebarLoadingTrending={sidebarLoadingTrending}
+                sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
+                popularTags={computedPopularTags}
+                selectedTags={selectedTags}
+                onTagClick={handleTagClick}
+                limitAuthors={sidebarTopAuthorsLimit}
+                limitTrending={mobileTrendingLimit}
+              />
             }
           >
             {feedContent}

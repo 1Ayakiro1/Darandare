@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react'
+import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
-import { useToast } from '@/components/ui/use-toast'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -21,7 +21,6 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
  */
 export function useSessionGuard() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const { toast } = useToast()
   const { t } = useTranslation()
   const channelRef = useRef<RealtimeChannel | null>(null)
   const signingOutRef = useRef(false)
@@ -40,11 +39,7 @@ export function useSessionGuard() {
       logger.debug(`Session guard: forcing sign-out — ${reason}`)
 
       if (!isBanned) {
-        toast({
-          title: t('settings.sessions.sessionExpired'),
-          variant: 'destructive',
-          duration: 5000,
-        })
+        toast.error(t('settings.sessions.sessionExpired'), { duration: 5000 })
       }
 
       // Small delay so user can see the toast
@@ -55,7 +50,7 @@ export function useSessionGuard() {
         })
       }, isBanned ? 300 : 1500)
     },
-    [toast, t]
+    [t]
   )
 
   // ---- Proactive session validation (covers offline revocation) ----

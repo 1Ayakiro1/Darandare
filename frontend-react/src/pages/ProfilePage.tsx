@@ -58,7 +58,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -281,7 +281,6 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const location = useLocation()
   const currentUser = useAuthStore((s) => s.user)
-  const { toast } = useToast()
   const { t } = useTranslation()
   const handleRateLimitError = useRateLimitHandler()
 
@@ -431,16 +430,14 @@ export default function ProfilePage() {
   const followMutation = useMutation({
     mutationFn: () => followUser(profileId!),
     onSuccess: () => {
-      toast({ title: t('profile.followed'), description: t('profile.followedDescription') })
+      toast.success(t('profile.followed'), { description: t('profile.followedDescription') })
       queryClient.invalidateQueries({ queryKey: ['follow-status', profileId, currentUser?.uuid] })
     },
     onError: (err: unknown) => {
       if (handleRateLimitError(err)) return
       logger.error('Follow error:', err)
-      toast({
-        title: t('common.error'),
+      toast.error(t('common.error'), {
         description: (err as { response?: { data?: { error?: { message?: string } } }})?.response?.data?.error?.message || t('profile.followError'),
-        variant: 'destructive',
       })
     },
   })
@@ -448,16 +445,14 @@ export default function ProfilePage() {
   const unfollowMutation = useMutation({
     mutationFn: () => unfollowUser(profileId!),
     onSuccess: () => {
-      toast({ title: t('profile.unfollowed'), description: t('profile.unfollowedDescription') })
+      toast.success(t('profile.unfollowed'), { description: t('profile.unfollowedDescription') })
       queryClient.invalidateQueries({ queryKey: ['follow-status', profileId, currentUser?.uuid] })
     },
     onError: (err: unknown) => {
       if (handleRateLimitError(err)) return
       logger.error('Unfollow error:', err)
-      toast({
-        title: t('common.error'),
+      toast.error(t('common.error'), {
         description: (err as { response?: { data?: { error?: { message?: string } } }})?.response?.data?.error?.message || t('profile.unfollowError'),
-        variant: 'destructive',
       })
     },
   })
@@ -466,10 +461,10 @@ export default function ProfilePage() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/profile/${profileId}`)
       setCopied(true)
-      toast({ title: t('profile.linkCopied'), description: t('profile.linkCopiedDescription') })
+      toast.success(t('profile.linkCopied'), { description: t('profile.linkCopiedDescription') })
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: t('common.error'), description: t('profile.copyError'), variant: 'destructive' })
+      toast.error(t('common.error'), { description: t('profile.copyError') })
     }
   }
 

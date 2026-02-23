@@ -1,7 +1,7 @@
 # Глубокий анализ: замена Toast (Radix/shadcn) на Sonner
 
 **Цель:** полная замена текущей системы тостов на Sonner без костылей, техдолга и временных решений.  
-**Статус:** только анализ, код не пишется.  
+**Статус:** миграция выполнена. Тосты: Sonner (`import { toast } from 'sonner'`), тема из themeStore, richColors=false, стили только из переменных темы (см. `@/components/ui/sonner.tsx` и стили `[data-sonner-toast]` в index.css).  
 **Источники:** [Sonner](https://sonner.emilkowal.ski/), [shadcn Sonner](https://ui.shadcn.com/docs/components/radix/sonner), [Context7 emilkowalski/sonner](https://context7.com/emilkowalski/sonner), Radix Dialog + Sonner [issue #2690](https://github.com/radix-ui/primitives/issues/2690), текущий код Aetheris.
 
 ---
@@ -10,9 +10,9 @@
 
 ### 1.1. Стек
 
-- **Компоненты:** `@/components/ui/toast.tsx` (Radix UI `@radix-ui/react-toast`), `@/components/ui/use-toast.ts` (редьюсер, лимит 5, задержка удаления 5 с), `@/components/ui/toaster.tsx` (viewport + маппинг тостов).
-- **Рендер:** один `<Toaster />` в `app/root.tsx` и в `HydrateFallback`.
-- **Импорты:** ~45 файлов используют `useToast()` или `toast` из `@/components/ui/use-toast`.
+- **Компоненты (до миграции):** `@/components/ui/toast.tsx` (Radix UI), `use-toast.ts`, `toaster.tsx` — удалены.
+- **После миграции:** Sonner, обёртка `@/components/ui/sonner.tsx` (theme от themeStore, richColors=false, offset/mobileOffset). Рендер: `<Toaster />` в `app/root.tsx` и в `HydrateFallback`.
+- **Импорты:** везде `import { toast } from 'sonner'`.
 
 ### 1.2. API вызовов
 
@@ -124,7 +124,7 @@ onPointerDownOutside={(e) => {
 
 ### 3.3. Зависимости
 
-- **Удаляются:** использование `@radix-ui/react-toast` только для тостов (если больше нигде не используется). После удаления toast.tsx/use-toast/toaster — проверить, что Radix Toast нигде не импортируется.
+- **Удалено:** `@radix-ui/react-toast`, toast.tsx, use-toast.ts, toaster.tsx. Radix Toast нигде не импортируется.
 - **Добавляются:** `sonner` (и при установке через shadcn — возможна зависимость `next-themes` для примера в доки; в нашем случае theme берём из themeStore, next-themes не обязателен).
 
 Cloudflare, Supabase, остальные Cursor-плагины на выбор тост-библиотеки не влияют: тосты только на клиенте.

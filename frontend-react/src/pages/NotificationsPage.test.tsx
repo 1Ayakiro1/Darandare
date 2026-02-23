@@ -57,9 +57,7 @@ vi.mock('@/hooks/useRateLimitHandler', () => ({
   useRateLimitHandler: () => () => false,
 }))
 
-vi.mock('@/components/ui/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
-}))
+vi.mock('sonner', () => ({ toast: vi.fn() }))
 
 describe('NotificationsPage', () => {
   beforeEach(() => {

@@ -129,7 +129,7 @@ import { PillsGroup } from '@/components/ui/pills-group'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { Settings, FolderOpen } from 'lucide-react'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { formatKeyCombo, keyEventToCombo } from '@/stores/hotkeysStore'
 
 type SlashCommandItem = {
@@ -158,7 +158,6 @@ function EditorHotkeyItem({
   hotkeys: Record<EditorHotkeyActionId, string>
 }) {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const [recording, setRecording] = useState(false)
   const combo = getHotkey(id)
 
@@ -175,10 +174,8 @@ function EditorHotkeyItem({
       e.stopPropagation()
       const prev = Object.entries(hotkeys).find(([k, v]) => v === newCombo && v && k !== id)
       if (prev) {
-        toast({
-          title: t('settings.hotkeys.reassigned'),
+        toast(t('settings.hotkeys.reassigned'), {
           description: t('settings.hotkeys.reassignedDescription', { other: t(`editor.hotkey${(prev[0] as string).charAt(0).toUpperCase() + (prev[0] as string).slice(1)}`) }),
-          variant: 'default',
         })
       }
       setHotkey(id, newCombo)

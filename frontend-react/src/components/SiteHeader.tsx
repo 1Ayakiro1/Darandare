@@ -16,7 +16,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { toast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 // destinations будут динамическими через useTranslation
@@ -186,7 +186,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                     onSelect={(event) => {
                       if (isInDevelopment) {
                         event.preventDefault()
-                        toast({ title: t('common.inDevelopment') })
+                        toast.info(t('common.inDevelopment'))
                         return
                       }
                       event.preventDefault()

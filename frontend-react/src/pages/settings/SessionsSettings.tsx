@@ -13,7 +13,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
@@ -87,7 +87,6 @@ function SessionSkeleton() {
 /* ------------------------------------------------------------------ */
 export function SessionsSettings() {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const queryClient = useQueryClient()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
@@ -158,8 +157,7 @@ export function SessionsSettings() {
     onSuccess: (_data, sessionId) => {
       // Refetch to get the authoritative list from the server
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
-      toast({
-        title: t('settings.sessions.sessionRevoked'),
+      toast.success(t('settings.sessions.sessionRevoked'), {
         description: t('settings.sessions.sessionRevokedDescription'),
       })
       // Broadcast so the revoked device signs out immediately
@@ -170,10 +168,7 @@ export function SessionsSettings() {
       if (context?.previousSessions) {
         queryClient.setQueryData(['sessions'], context.previousSessions)
       }
-      toast({
-        title: t('settings.sessions.revokeError'),
-        variant: 'destructive',
-      })
+      toast.error(t('settings.sessions.revokeError'))
     },
   })
 
@@ -196,8 +191,7 @@ export function SessionsSettings() {
     },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
-      toast({
-        title: t('settings.sessions.otherSessionsSignedOut'),
+      toast.success(t('settings.sessions.otherSessionsSignedOut'), {
         description: t('settings.sessions.otherSessionsSignedOutDescription'),
       })
       // Broadcast so all other devices sign out immediately
@@ -218,10 +212,7 @@ export function SessionsSettings() {
       if (context?.previousSessions) {
         queryClient.setQueryData(['sessions'], context.previousSessions)
       }
-      toast({
-        title: t('settings.sessions.revokeError'),
-        variant: 'destructive',
-      })
+      toast.error(t('settings.sessions.revokeError'))
     },
   })
 

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
 import { createDraft } from '@/api/drafts'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 
 interface DraftData {
   title?: string
@@ -31,7 +31,6 @@ interface DraftRecoveryDialogProps {
 export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onProcessed }: DraftRecoveryDialogProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { toast } = useToast()
   const queryClient = useQueryClient()
   const [isSaving, setIsSaving] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -56,8 +55,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       // Помечаем как обработанный ПЕРЕД закрытием
       onProcessed?.(localStorageKey)
       
-      toast({
-        title: t('draftRecovery.deleted'),
+      toast.success(t('draftRecovery.deleted'), {
         description: t('draftRecovery.deletedDescription'),
       })
       
@@ -67,10 +65,8 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       }, 100)
     } catch (error) {
       logger.error('[DraftRecoveryDialog] Failed to delete draft:', error)
-      toast({
-        title: t('draftRecovery.deleteError'),
+      toast.error(t('draftRecovery.deleteError'), {
         description: t('draftRecovery.deleteErrorDescription'),
-        variant: 'destructive',
       })
     } finally {
       setIsDeleting(false)
@@ -223,8 +219,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
         logger.warn('[DraftRecoveryDialog] Failed to clear localStorage after saving:', localStorageError)
       }
 
-      toast({
-        title: t('draftRecovery.saved'),
+      toast.success(t('draftRecovery.saved'), {
         description: t('draftRecovery.savedDescription'),
       })
       
@@ -234,10 +229,8 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       }, 100)
     } catch (error: any) {
       logger.error('[DraftRecoveryDialog] Failed to save draft:', error)
-      toast({
-        title: t('draftRecovery.saveError'),
+      toast.error(t('draftRecovery.saveError'), {
         description: error?.message || t('draftRecovery.saveErrorDescription'),
-        variant: 'destructive',
       })
     } finally {
       setIsSaving(false)

@@ -12,7 +12,7 @@ import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { getDrafts, deleteDraft } from '@/api/drafts'
 import type { Article } from '@/types/article'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 
@@ -35,7 +35,6 @@ function DraftSkeleton() {
 export default function DraftsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { t } = useTranslation()
   const user = useAuthStore((state) => state.user)
   const handleRateLimitError = useRateLimitHandler()
@@ -78,8 +77,7 @@ export default function DraftsPage() {
     mutationFn: deleteDraft,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['drafts'] })
-      toast({
-        title: t('drafts.deleted'),
+      toast.success(t('drafts.deleted'), {
         description: t('drafts.deletedDescription'),
       })
     },
@@ -88,15 +86,13 @@ export default function DraftsPage() {
         return
       }
       logger.error('[DraftsPage] Failed to delete draft', error)
-      toast({
-        title: t('drafts.deleteError'),
+      toast.error(t('drafts.deleteError'), {
         description:
           typeof error === 'object' && error && 'response' in error
             ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message
             : error instanceof Error
               ? error.message
               : t('drafts.deleteErrorDescription'),
-        variant: 'destructive',
       })
     },
   })
@@ -175,10 +171,8 @@ export default function DraftsPage() {
       const draft = await getDraft(String(draftId))
       
       if (!draft) {
-        toast({
-          title: t('drafts.draftNotFound'),
+        toast.error(t('drafts.draftNotFound'), {
           description: t('drafts.draftNotFoundDescription'),
-          variant: 'destructive',
         })
         // Обновляем список черновиков, чтобы убрать несуществующий
         queryClient.invalidateQueries({ queryKey: ['drafts'] })
@@ -188,10 +182,8 @@ export default function DraftsPage() {
       navigate(`/community/articles/create?draft=${draftId}`)
     } catch (error: any) {
       logger.error('[DraftsPage] Failed to verify draft before continuing:', error)
-      toast({
-        title: t('drafts.draftNotFound'),
+      toast.error(t('drafts.draftNotFound'), {
         description: error?.message || t('drafts.draftNotFoundDescription'),
-        variant: 'destructive',
       })
       // Обновляем список черновиков, чтобы убрать несуществующий
       queryClient.invalidateQueries({ queryKey: ['drafts'] })

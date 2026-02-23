@@ -2674,7 +2674,7 @@
       "preferencesSavedDescription": "Настройки сохранены."
     },
     "notifications": {
-      "title": "Уведомления",
+      "title": "Настройки уведомлений",
       "description": "Выберите, как и когда вы узнаете о новой активности.",
       "pushNotifications": "Push-уведомления",
       "commentsOnArticles": "Уведомлять о новых комментариях к моим статьям",
@@ -4094,6 +4094,8 @@
   },
   "notifications": {
     "title": "Уведомления",
+    "filterAll": "Все",
+    "filterUnread": "Непрочитанные",
     "back": "Назад",
     "description": "Будьте в курсе реакций, комментариев и редакционных обновлений.",
     "markAllAsRead": "Отметить все как прочитанные",
@@ -4107,6 +4109,14 @@
       "reactions": "Реакции",
       "editorial": "Редакционные",
       "followers": "Подписчики"
+    },
+    "types": {
+      "comment": "Комментарии",
+      "commentReply": "Ответы на комментарии",
+      "follow": "Подписчики",
+      "articleLike": "Лайки статей",
+      "discussionReply": "Ответы в обсуждениях",
+      "systemAnnouncement": "Объявления"
     },
     "groups": {
       "today": "Сегодня",

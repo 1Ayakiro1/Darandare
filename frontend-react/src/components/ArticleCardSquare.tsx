@@ -3,6 +3,7 @@ import { Calendar, Clock, Eye, ImageOff, XCircle } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
+import { HubCardPopover } from '@/components/community/HubCardPopover'
 import { Badge } from '@/components/ui/badge'
 import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
@@ -119,13 +120,15 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
                 {article.hubs.map((hub, i) => (
                   <span key={hub.id} className="inline-flex items-center gap-0.5">
                     {i > 0 && <span className="text-muted-foreground/70">·</span>}
-                    <Link
-                      to={`/community/hubs/${hub.slug}`}
-                      className="hover:text-foreground transition-colors truncate max-w-[80px] sm:max-w-[100px]"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {hub.name}
-                    </Link>
+                    <HubCardPopover hub={hub}>
+                      <Link
+                        to={`/community/hubs/${hub.slug}`}
+                        className="hover:text-foreground transition-colors truncate max-w-[80px] sm:max-w-[100px]"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {hub.name}
+                      </Link>
+                    </HubCardPopover>
                   </span>
                 ))}
                 <span className="text-muted-foreground/70">·</span>

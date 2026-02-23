@@ -28,7 +28,7 @@ import {
   reactToComment,
 } from '@/api/comments'
 import type { Comment as RemoteComment } from '@/api/comments'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
@@ -95,7 +95,6 @@ export function ArticleComments({
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
-  const { toast } = useToast()
   const { t, language } = useTranslation()
   const queryClient = useQueryClient()
   const handleRateLimitError = useRateLimitHandler()
@@ -292,18 +291,15 @@ export function ArticleComments({
         setCommentText('')
       }
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast({
-        title: t('article.commentSaved'),
+      toast.success(t('article.commentSaved'), {
         description: t('article.commentSavedDescription'),
       })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast({
-        title: t('article.commentError') || 'Ошибка',
+      toast.error(t('article.commentError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -313,17 +309,14 @@ export function ArticleComments({
       updateComment(commentId, { text }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
-      toast({
-        title: t('article.commentUpdated') || 'Комментарий обновлен',
+      toast.success(t('article.commentUpdated') || 'Комментарий обновлен', {
         description: t('article.commentUpdatedDescription') || 'Комментарий успешно обновлен',
       })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast({
-        title: t('article.commentError') || 'Ошибка',
+      toast.error(t('article.commentError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -333,17 +326,14 @@ export function ArticleComments({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
       setDeletingCommentId(null)
-      toast({
-        title: t('article.commentDeleted') || 'Комментарий удален',
+      toast.success(t('article.commentDeleted') || 'Комментарий удален', {
         description: t('article.commentDeletedDescription') || 'Комментарий успешно удален',
       })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast({
-        title: t('article.commentError') || 'Ошибка',
+      toast.error(t('article.commentError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -376,10 +366,8 @@ export function ArticleComments({
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      toast({
-        title: t('article.reactionError') || 'Ошибка',
+      toast.error(t('article.reactionError') || 'Ошибка', {
         description: getErrorMessage(error, t),
-        variant: 'destructive',
       })
     },
   })
@@ -425,19 +413,15 @@ export function ArticleComments({
 
   const handleSaveEdit = () => {
     if (!editingCommentId || !editingText.trim()) {
-      toast({
-        title: t('article.commentError') || 'Ошибка',
+      toast.error(t('article.commentError') || 'Ошибка', {
         description: t('article.commentEmpty') || 'Комментарий не может быть пустым',
-        variant: 'destructive',
       })
       return
     }
     const trimmedText = editingText.trim()
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast({
-        title: t('article.commentTooLong') || 'Комментарий слишком длинный',
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
         description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-        variant: 'destructive',
       })
       return
     }
@@ -467,18 +451,14 @@ export function ArticleComments({
     if (!ensureCommentAuth()) return
     const trimmedText = commentText.trim()
     if (!trimmedText) {
-      toast({
-        title: t('article.emptyComment'),
+      toast.error(t('article.emptyComment'), {
         description: t('article.emptyCommentDescription'),
-        variant: 'destructive',
       })
       return
     }
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast({
-        title: t('article.commentTooLong') || 'Комментарий слишком длинный',
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
         description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-        variant: 'destructive',
       })
       return
     }
@@ -501,18 +481,14 @@ export function ArticleComments({
     if (!ensureCommentAuth()) return
     const trimmedText = replyText.trim()
     if (!trimmedText) {
-      toast({
-        title: t('article.emptyComment'),
+      toast.error(t('article.emptyComment'), {
         description: t('article.emptyCommentDescription'),
-        variant: 'destructive',
       })
       return
     }
     if (trimmedText.length > MAX_COMMENT_LENGTH) {
-      toast({
-        title: t('article.commentTooLong') || 'Комментарий слишком длинный',
+      toast.error(t('article.commentTooLong') || 'Комментарий слишком длинный', {
         description: t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH }) || `Максимальная длина комментария: ${MAX_COMMENT_LENGTH} символов`,
-        variant: 'destructive',
       })
       return
     }

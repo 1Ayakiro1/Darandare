@@ -24,9 +24,7 @@ vi.mock('@/stores/authStore', () => ({
     fn({ isAuthenticated: false, user: null }),
 }))
 
-vi.mock('@/components/ui/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
-}))
+vi.mock('sonner', () => ({ toast: vi.fn() }))
 
 vi.mock('@/components/TurnstileWidget', () => ({
   TurnstileWidget: () => null,

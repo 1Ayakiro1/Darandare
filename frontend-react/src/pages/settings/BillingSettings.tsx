@@ -25,13 +25,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { SettingsSection } from '@/components/settings/SettingsSection'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useSubscription } from '@/hooks/useSubscription'
 import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
 export function BillingSettings() {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const navigate = useNavigate()
   const { subscription, payments, isVoyager, isLoading, error, fetchSubscription } =
     useSubscription()
@@ -49,15 +48,12 @@ export function BillingSettings() {
     try {
       await cancelSubscription()
       await fetchSubscription(undefined, true) // force refresh after action
-      toast({
-        title: t('settings.billing.cancelSuccess'),
+      toast.success(t('settings.billing.cancelSuccess'), {
         description: t('settings.billing.cancelSuccessDescription'),
       })
     } catch (err) {
-      toast({
-        title: t('settings.billing.error'),
+      toast.error(t('settings.billing.error'), {
         description: err instanceof Error ? err.message : t('settings.billing.errorGeneric'),
-        variant: 'destructive',
       })
     } finally {
       setProcessingAction(null)
@@ -69,15 +65,12 @@ export function BillingSettings() {
     try {
       await reactivateSubscription()
       await fetchSubscription(undefined, true) // force refresh after action
-      toast({
-        title: t('settings.billing.reactivateSuccess'),
+      toast.success(t('settings.billing.reactivateSuccess'), {
         description: t('settings.billing.reactivateSuccessDescription'),
       })
     } catch (error) {
-      toast({
-        title: t('settings.billing.error'),
+      toast.error(t('settings.billing.error'), {
         description: error instanceof Error ? error.message : t('settings.billing.errorGeneric'),
-        variant: 'destructive',
       })
     } finally {
       setProcessingAction(null)

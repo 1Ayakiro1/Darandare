@@ -13,7 +13,7 @@ import { DotGrid } from '@/components/DotGrid'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
 import { isTurnstileEnabled } from '@/lib/turnstile'
 import { signInWithOAuth, type OAuthProvider } from '@/api/auth'
@@ -80,7 +80,6 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
-  const { toast } = useToast()
   const isMobile = useMediaQuery('(max-width: 1023px)')
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -171,8 +170,7 @@ export default function AuthPage() {
         setTimeout(() => setLoadingProvider(null), delay)
 
         if (result.openedExternally) {
-          toast({
-            title: t('auth.oauthOpenedExternally'),
+          toast.info(t('auth.oauthOpenedExternally'), {
             description: t('auth.completeAuthInBrowser'),
           })
         }

@@ -1698,6 +1698,14 @@
   user-select: none;
 }
 
+/* Sonner: use only theme vars; error accent via --destructive */
+[data-sonner-toast][data-type="error"] {
+  border-left: 3px solid hsl(var(--destructive));
+}
+[data-sonner-toast][data-type="success"] {
+  border-left: 3px solid hsl(var(--primary));
+}
+
 @layer base {
   * {
     @apply border-border;

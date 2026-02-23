@@ -1,8 +1,181 @@
 # Полный список тостов и уведомлений на сайте Aetheris
 
-**Источник:** компонент `toast()` из `@/components/ui/use-toast` (Radix UI Toast). Рендер: `<Toaster />` в `app/root.tsx`.
+**Источник:** Sonner — `import { toast } from 'sonner'`. Рендер: `<Toaster />` из `@/components/ui/sonner` в `app/root.tsx`. Типы: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`. Description передаётся только где уже был или нужен (например текст ошибки).
 
 **Локализация:** ключи через `useTranslation()` → `t('key')` из `src/locales/ru.json` / `en.json`. Если в таблице указано «Локализовано: да» — используется только `t(...)` (или `t(...)` с fallback на EN строку в коде). «Нет» — строка захардкожена на английском.
+
+---
+
+## 0. Полный перечень всех тостов Sonner (сводная таблица)
+
+| № | Файл | Тип | Название (title) | Описание (description) | Опции | Локализовано |
+|---|------|-----|------------------|-------------------------|-------|--------------|
+| 1 | AccountSheet.tsx | success | accountSheet.signedOut | — | — | Да |
+| 2 | FriendsSheet.tsx | info | common.inDevelopment | — | — | Да |
+| 3 | SiteHeader.tsx | info | common.inDevelopment | — | — | Да |
+| 4 | ReloadPrompt.tsx | info | pwa.updateAvailable | pwa.updateDescription | duration: Infinity, action: Reload | Да |
+| 5 | DraftRecoveryDialog.tsx | success | draftRecovery.deleted | draftRecovery.deletedDescription | — | Да |
+| 6 | DraftRecoveryDialog.tsx | error | draftRecovery.deleteError | draftRecovery.deleteErrorDescription | — | Да |
+| 7 | DraftRecoveryDialog.tsx | success | draftRecovery.saved | draftRecovery.savedDescription | — | Да |
+| 8 | DraftRecoveryDialog.tsx | error | draftRecovery.saveError | error?.message \|\| draftRecovery.saveErrorDescription | — | Да |
+| 9 | ReportDialog.tsx | error | common.error | report.loginRequired | — | Да |
+| 10 | ReportDialog.tsx | success | report.submitted | report.submittedDescription | — | Да |
+| 11 | ReportDialog.tsx | error | common.error | e.message | — | Да |
+| 12 | RichTextEditor.tsx | default | settings.hotkeys.reassigned | settings.hotkeys.reassignedDescription (other: editor.hotkey*) | — | Да |
+| 13 | useRateLimitHandler.ts | warning | common.rateLimitExceeded | common.waitOneSecond / common.waitSeconds | id: 'rate-limit' | Да (fallback) |
+| 14 | useRateLimitHandler.ts | warning | common.rateLimitExceeded | common.waitAMoment | id: 'rate-limit' | Да (fallback) |
+| 15 | useSessionGuard.ts | error | settings.sessions.sessionExpired | — | duration: 5000 | Да |
+| 16 | useHubSubscription.ts | success | feedSettings.subscribedSuccess (name: hub.name) | — | — | Да |
+| 17 | useDraftSync.ts | error | createArticle.unableToLoadDraft | createArticle.unableToLoadDraftDescription | — | Да |
+| 18 | useDraftSync.ts | error | createArticle.authRequired | createArticle.authRequiredToSave | — | Да |
+| 19 | useDraftSync.ts | warning | createArticle.saveCooldown | createArticle.saveCooldownDescription (seconds) | — | Да (fallback) |
+| 20 | useDraftSync.ts | success | draftRecovery.saved | draftRecovery.savedDescription | — | Да |
+| 21 | useDraftSync.ts | error | draftRecovery.saveError | error?.message \|\| description | — | Да |
+| 22 | AuthPage.tsx | info | auth.oauthOpenedExternally | auth.completeAuthInBrowser | — | Да |
+| 23 | AuthCallbackPage.tsx | success | auth.signedInSuccess | auth.signedInSuccessDescription | — | Да |
+| 24 | OnboardingPage.tsx | error | onboarding.invalidAvatarUrl | onboarding.invalidAvatarUrlDescription | — | Да |
+| 25 | OnboardingPage.tsx | error | onboarding.invalidCoverUrl | onboarding.invalidCoverUrlDescription | — | Да |
+| 26 | OnboardingPage.tsx | error | onboarding.fillRequiredFields | onboarding.fillRequiredFieldsDescription | — | Да |
+| 27 | OnboardingPage.tsx | success | onboarding.profileSaved | onboarding.profileSavedDescription | — | Да |
+| 28 | OnboardingPage.tsx | error | onboarding.failedToSaveProfile | error?.message \|\| onboarding.pleaseTryAgain | — | Да |
+| 29 | OnboardingPage.tsx | success | onboarding.subscriptionsSaved | — | — | Да |
+| 30 | OnboardingPage.tsx | error | onboarding.failedToSaveSubscriptions | err?.message \|\| onboarding.pleaseTryAgain | — | Да |
+| 31 | ArticlePage.tsx | error | article.reactionError | getErrorMessage(error, t) | — | Да (fallback) |
+| 32 | ArticlePage.tsx | warning | article.wait | article.waitDescription | — | Да |
+| 33 | ArticlePage.tsx | success | collections.addedToCollection | — | — | Да |
+| 34 | ArticlePage.tsx | error | common.error | getErrorMessage | — | Да |
+| 35 | ArticlePage.tsx | warning | article.authRequired | article.authRequiredToBookmark | — | Да |
+| 36 | ArticlePage.tsx | success | article.removedFromReadingList / article.savedForLater | wasSaved ? … : … | — | Да |
+| 37 | ArticlePage.tsx | error | common.error | article.bookmarkError | — | Да |
+| 38 | ArticlePage.tsx | success | article.deleted | article.deletedDescription | — | Да (fallback) |
+| 39 | ArticlePage.tsx | error | article.articleError | getErrorMessage | — | Да (fallback) |
+| 40 | ArticleSharePanel.tsx | success | article.linkCopied | article.linkCopiedDescription | — | Да |
+| 41 | ArticleSharePanel.tsx | error | article.copyError | article.copyErrorDescription | — | Да |
+| 42 | ArticleSharePanel.tsx | success | article.shared | article.sharedDescription | — | Да |
+| 43 | ArticleSharePanel.tsx | error | article.shareFailed | article.shareFailedDescription | — | Да |
+| 44 | ArticleComments.tsx | success | article.commentSaved | article.commentSavedDescription | — | Да |
+| 45 | ArticleComments.tsx | error | article.commentError | getErrorMessage | — | Да (fallback) |
+| 46 | ArticleComments.tsx | success | article.commentUpdated | article.commentUpdatedDescription | — | Да (fallback) |
+| 47 | ArticleComments.tsx | error | article.commentError | getErrorMessage | — | Да (fallback) |
+| 48 | ArticleComments.tsx | success | article.commentDeleted | article.commentDeletedDescription | — | Да (fallback) |
+| 49 | ArticleComments.tsx | error | article.reactionError | getErrorMessage | — | Да |
+| 50 | ArticleComments.tsx | error | article.commentError | article.commentEmpty | — | Да |
+| 51 | ArticleComments.tsx | error | article.commentTooLong | article.commentTooLongDescription (maxLength) | — | Да (fallback) |
+| 52 | ArticleComments.tsx | error | article.emptyComment | article.emptyCommentDescription | — | Да |
+| 53 | CollectionDetailPage.tsx | success | collections.updated | — | — | Да |
+| 54 | CollectionDetailPage.tsx | error | common.error | getErrorMessage | — | Да |
+| 55 | CollectionDetailPage.tsx | success | collections.deleted | — | — | Да |
+| 56 | CollectionDetailPage.tsx | success | collections.removedFromCollection | — | — | Да |
+| 57 | CollectionsListPage.tsx | success | collections.created | — | — | Да |
+| 58 | CollectionsListPage.tsx | error | common.error | getErrorMessage | — | Да |
+| 59 | CollectionsListPage.tsx | success | collections.updated | — | — | Да |
+| 60 | CollectionsListPage.tsx | success | collections.deleted | — | — | Да |
+| 61 | ReadingListPage.tsx | success | readingList.remove | readingList.removedFromFavorites | — | Да |
+| 62 | ReadingListPage.tsx | error | common.error | readingList.removeError | — | Да |
+| 63 | ReadingListPage.tsx | success | readingList.clearAll | readingList.allRemoved | — | Да |
+| 64 | ReadingListPage.tsx | error | common.error | readingList.clearError | — | Да |
+| 65 | DraftsPage.tsx | success | drafts.deleted | drafts.deletedDescription | — | Да |
+| 66 | DraftsPage.tsx | error | drafts.deleteError | description (или error) | — | Да |
+| 67 | DraftsPage.tsx | error | drafts.draftNotFound | drafts.draftNotFoundDescription (или error.message) | — | Да |
+| 68 | ProfilePage.tsx | success | profile.followed | profile.followedDescription | — | Да |
+| 69 | ProfilePage.tsx | error | common.error | … \|\| profile.followError | — | Да |
+| 70 | ProfilePage.tsx | success | profile.unfollowed | profile.unfollowedDescription | — | Да |
+| 71 | ProfilePage.tsx | error | common.error | … \|\| profile.unfollowError | — | Да |
+| 72 | ProfilePage.tsx | success | profile.linkCopied | profile.linkCopiedDescription | — | Да |
+| 73 | ProfilePage.tsx | error | common.error | profile.copyError | — | Да |
+| 74 | NotificationsPage.tsx | error | common.error \|\| 'Error' | err.message | — | Да (fallback) |
+| 75 | PricingPage.tsx | success | pricing.paymentSuccess | pricing.subscriptionActivated | — | Да |
+| 76 | PricingPage.tsx | error | pricing.paymentError | message | — | Да |
+| 77 | CreateArticlePage.tsx / EditArticlePage.tsx | error | draftRecovery.saveError | error \|\| description | — | Да |
+| 78 | CreateArticlePage.tsx / EditArticlePage.tsx | error | common.error / createArticle.invalidImageUrl | createArticle.invalidImageUrl | — | Да (fallback) |
+| 79 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.maxTagsReached | maxTagsReachedDescription (max) | — | Да (fallback) |
+| 80 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.tagTooLong | tagTooLongDescription (max) | — | Да (fallback) |
+| 81 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.editNotAuthorized | editNotAuthorizedDescription | — | Да (fallback) |
+| 82 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.articleNotFound | articleNotFoundDescription | — | Да (fallback) |
+| 83 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.loadError | loadErrorDescription | — | Да (fallback) |
+| 84 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.authRequired | authRequiredToSave | — | Да |
+| 85 | CreateArticlePage.tsx / EditArticlePage.tsx | warning | createArticle.saveCooldown | saveCooldownDescription (seconds) | — | Да (fallback) |
+| 86 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.addContentFirst | addContentFirstDescription | — | Да |
+| 87 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.excerptRequired | excerptRequiredDescription | — | Да (fallback) |
+| 88 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.imageUploadFailed | imageUploadFailedDescription | — | Да |
+| 89 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.unsupportedFile | unsupportedFileDescription | — | Да |
+| 90 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.fileTooLarge | fileTooLargeDescription | — | Да (fallback) |
+| 91 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.imageProcessingFailed | imageProcessingFailedDescription | — | Да |
+| 92 | CreateArticlePage.tsx / EditArticlePage.tsx | warning | createArticle.guidelinesTitle | readRulesBeforePublish | — | Да |
+| 93 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.authRequired | authRequiredToPublish | — | Да |
+| 94 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.titleRequired | titleRequiredDescription | — | Да (fallback) |
+| 95 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.contentRequired | contentRequiredDescription | — | Да (fallback) |
+| 96 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.contentTooLong | contentTooLongDescription (max) | — | Да (fallback) |
+| 97 | CreateArticlePage.tsx / EditArticlePage.tsx | success | createArticle.publicationSuccess | publicationSuccessDescription | — | Да |
+| 98 | CreateArticlePage.tsx / EditArticlePage.tsx | error | createArticle.publicationFailed | error.message \|\| description | — | Да |
+| 99 | EditArticlePage.tsx | success | createArticle.draftSaved | draftSavedDescription | — | Да |
+| 100 | EditArticlePage.tsx | error | createArticle.unableToSaveDraft | message \|\| description | — | Да |
+| 101 | EditArticlePage.tsx | error | createArticle.imageUploadFailed | imageUploadFailedPublishDescription | — | Да |
+| 102 | EditArticlePage.tsx | error | createArticle.editorNotReady | contentRequired | — | Да |
+| 103 | EditArticlePage.tsx | success | createArticle.success.updated / articlePublished | success.updatedDescription / articlePublishedDescription | — | Да (fallback) |
+| 104 | ProfileSettings.tsx | error | settings.profile.nicknameTooShort | nicknameTooShortDescription | — | Да |
+| 105 | ProfileSettings.tsx | error | settings.profile.tagInvalid | tagInvalidDescription | — | Да |
+| 106 | ProfileSettings.tsx | error | settings.profile.bioTooLong | bioTooLongDescription (limit) | — | Да |
+| 107 | ProfileSettings.tsx | success | settings.profile.profileUpdated | settings.profile.description | — | Да |
+| 108 | ProfileSettings.tsx | error | settings.profile.profileUpdateFailed | profileUpdateFailed | — | Да |
+| 109 | ProfileSettings.tsx | success | settings.profile.contactDetailsSaved | description | — | Да |
+| 110 | ProfileSettings.tsx | success | settings.profile.professionalProfileSaved | description | — | Да |
+| 111 | PrivacySettings.tsx | success | settings.privacy.preferencesSaved | preferencesSavedDescription | — | Да |
+| 112 | NotificationsSettings.tsx | success | settings.notifications.preferencesSaved | preferencesSavedDescription | — | Да |
+| 113 | LanguageSettings.tsx | success | settings.language.languageSaved | languageDescription | — | Да |
+| 114 | HotkeysSettings.tsx | default | settings.hotkeys.reassigned | reassignedDescription (other) | — | Да |
+| 115 | HotkeysSettings.tsx | success | settings.hotkeys.resetDone | resetDoneDescription | — | Да |
+| 116 | BillingSettings.tsx | success | settings.billing.cancelSuccess | cancelSuccessDescription | — | Да |
+| 117 | BillingSettings.tsx | error | settings.billing.error | err.message \|\| errorGeneric | — | Да |
+| 118 | BillingSettings.tsx | success | settings.billing.reactivateSuccess | reactivateSuccessDescription | — | Да |
+| 119 | SessionsSettings.tsx | success | settings.sessions.sessionRevoked | sessionRevokedDescription | — | Да |
+| 120 | SessionsSettings.tsx | error | settings.sessions.revokeError | — | — | Да |
+| 121 | SessionsSettings.tsx | success | settings.sessions.otherSessionsSignedOut | otherSessionsSignedOutDescription | — | Да |
+| 122 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeRemovedFromFavorites | themeRemovedFromFavoritesDescription | — | Да |
+| 123 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeAddedToFavorites | themeAddedToFavoritesDescription | — | Да |
+| 124 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | error | settings.appearance.themeNameRequired | themeNameRequiredDescription | — | Да |
+| 125 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeCreated | themeCreatedDescription (name) | — | Да |
+| 126 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeDeleted | themeDeletedDescription | — | Да |
+| 127 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeImported | themeImportedDescription | — | Да |
+| 128 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | error | settings.appearance.importFailed | importFailedDescription | — | Да |
+| 129 | AppearanceSettings.tsx / ThemeBuilderModal.tsx | success | settings.appearance.themeReset | themeResetDescription | — | Да |
+| 130 | ThemeBuilderModal.tsx | error | settings.appearance.enterThemeName \|\| 'Enter a theme name' | — | — | Да (fallback EN) |
+| 131 | ThemeBuilderModal.tsx | success | settings.appearance.themeApplied \|\| 'Theme applied' | theme.name | — | Да (fallback EN) |
+| 132 | ThemeBuilderModal.tsx | error | settings.appearance.invalidJson \|\| 'Invalid JSON' | — | — | Да (fallback EN) |
+| 133 | ThemeBuilderModal.tsx | success | settings.appearance.themeExported \|\| 'Exported' | — | — | Да (fallback EN) |
+| 134 | AdminModerationQueuePage.tsx | success | admin.moderation.approved | — | — | Да |
+| 135 | AdminModerationQueuePage.tsx | error | common.error | e.message | — | Да |
+| 136 | AdminModerationQueuePage.tsx | success | admin.moderation.rejected | — | — | Да |
+| 137 | AdminContentPage.tsx | success | admin.content.deleted | — | — | Да |
+| 138 | AdminContentPage.tsx | error | common.error | e.message | — | Да |
+| 139 | AdminContentPage.tsx | info | common.notImplemented | — | — | Да |
+| 140 | AdminSettingsPage.tsx | success | admin.settings.saved | — | — | Да |
+| 141 | AdminSettingsPage.tsx | error | common.error | e.message | — | Да |
+| 142 | AdminFeedbackPage.tsx | success | admin.feedback.updated | — | — | Да |
+| 143 | AdminFeedbackPage.tsx | error | common.error | e.message | — | Да |
+| 144 | AdminReportsPage.tsx | success | admin.reports.resolved / admin.reports.dismissed | — | — | Да |
+| 145 | AdminReportsPage.tsx | error | common.error | e.message | — | Да |
+| 146 | AdminReportsPage.tsx | info | common.notImplemented | — | — | Да |
+| 147 | AdminNotificationsPage.tsx | success | admin.notifications.sent | sentTo + result.sent + users | — | Да |
+| 148 | AdminNotificationsPage.tsx | error | common.error | message | — | Да |
+| 149 | AdminSubscriptionsPage.tsx | error | admin.subscriptions.error | error.message \|\| common.unknownError | — | Да |
+| 150 | AdminSubscriptionsPage.tsx | error | admin.subscriptions.invalidDays | — | — | Да |
+| 151 | AdminSubscriptionsPage.tsx | success | admin.subscriptions.extendSuccess (days) | — | — | Да |
+| 152 | AdminSubscriptionsPage.tsx | success | admin.subscriptions.cancelSuccess | — | — | Да |
+| 153 | AdminSubscriptionsPage.tsx | success | admin.subscriptions.expireSuccess | — | — | Да |
+| 154 | AdminSubscriptionsPage.tsx | error | admin.subscriptions.actionError | message \|\| common.unknownError | — | Да |
+| 155 | AdminSubscriptionsPage.tsx | error | admin.subscriptions.duplicateSubscription | — | — | Да |
+| 156 | AdminSubscriptionsPage.tsx | success | admin.subscriptions.createSuccess | — | — | Да |
+| 157 | AdminSubscriptionsPage.tsx | info | common.notImplemented | — | — | Да |
+| 158 | AdminTasksPage.tsx | success | admin.tasks.created | — | — | Да |
+| 159 | AdminTasksPage.tsx | error | common.error | e.message | — | Да |
+| 160 | AdminTasksPage.tsx | success | admin.tasks.deleted | — | — | Да |
+| 161 | AdminUsersPage.tsx | success | admin.users.banSuccess | — | — | Да |
+| 162 | AdminUsersPage.tsx | error | common.error | e.message | — | Да |
+| 163 | AdminUsersPage.tsx | success | admin.users.unbanSuccess | — | — | Да |
+| 164 | AdminUsersPage.tsx | info | common.notImplemented | — | — | Да |
+
+**Итого:** 164+ тоста (часть пунктов объединяет несколько одинаковых по смыслу вызовов в разных файлах). Типы Sonner: `toast.success`, `toast.error`, `toast.warning`, `toast.info`, `toast()` (default). Опции: `description`, `duration`, `action`, `id` — только где используются в коде.
 
 ---
 
@@ -439,9 +612,7 @@
 
 ## 4. Технические детали
 
-- **Компонент:** `Toast` / `ToastProvider` из `@/components/ui/toast.tsx` (Radix UI), состояние и API — `@/components/ui/use-toast.ts`. Лимит: 5 тостов, remove delay 5000 ms, поддержка `dedupeKey` и `count`.
-- **Рендер:** один глобальный `<Toaster />` в `app/root.tsx`.
-- **Варианты:** `default`, `destructive` (передаётся в toast как `variant`).
-- Других систем тостов/снэкбаров (например Sonner) в проекте не используется (в todo.md есть пункт «Заменить toast на sonner»).
-
-Если нужно, могу предложить ключи для онбординга (ru/en) и правки в OnboardingPage для полной локализации.
+- **Компонент:** Sonner. Обёртка: `@/components/ui/sonner.tsx` (theme от themeStore, `richColors={false}`, стили из переменных темы). API: `import { toast } from 'sonner'` — `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`.
+- **Рендер:** один глобальный `<Toaster />` из `@/components/ui/sonner` в `app/root.tsx` и в `HydrateFallback`.
+- **Типы:** default, success, info, warning, error, promise. Цвета только из темы сайта (CSS-переменные), без встроенных цветов Sonner.
+- **Опции:** `description`, `duration`, `action`, `id` (например `id: 'rate-limit'` в useRateLimitHandler).

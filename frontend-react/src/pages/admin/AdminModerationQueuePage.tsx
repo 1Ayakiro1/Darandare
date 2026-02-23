@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminContentItem } from '@/types/admin';
@@ -56,10 +56,10 @@ export default function AdminModerationQueuePage() {
     try {
       const contentType = tab === 'articles' ? 'article' : 'post';
       await adminPanelApi('moderation.approve', { content_type: contentType, content_id: item.id });
-      toast({ title: t('admin.moderation.approved') });
+      toast.success(t('admin.moderation.approved'));
       fetchQueue();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     } finally {
       setProcessing(null);
     }
@@ -81,11 +81,11 @@ export default function AdminModerationQueuePage() {
         content_id: selectedItem.id,
         reason: rejectReason,
       });
-      toast({ title: t('admin.moderation.rejected') });
+      toast.success(t('admin.moderation.rejected'));
       setRejectDialogOpen(false);
       fetchQueue();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     } finally {
       setProcessing(null);
     }

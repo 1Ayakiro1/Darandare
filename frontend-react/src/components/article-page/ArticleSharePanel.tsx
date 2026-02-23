@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 
 function DiscordIcon(props: LucideProps) {
@@ -87,7 +87,6 @@ export function ArticleSharePanel({
   articleTitle = '',
 }: ArticleSharePanelProps) {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const [copySuccess, setCopySuccess] = useState(false)
   const [sharePage, setSharePage] = useState(0)
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -219,15 +218,12 @@ export function ArticleSharePanel({
         clearTimeout(copyTimeoutRef.current)
       }
       copyTimeoutRef.current = setTimeout(() => setCopySuccess(false), 2000)
-      toast({
-        title: t('article.linkCopied'),
+      toast.success(t('article.linkCopied'), {
         description: t('article.linkCopiedDescription'),
       })
     } catch {
-      toast({
-        title: t('article.copyError'),
+      toast.error(t('article.copyError'), {
         description: t('article.copyErrorDescription'),
-        variant: 'destructive',
       })
     }
   }, [url, toast, t])
@@ -240,16 +236,13 @@ export function ArticleSharePanel({
         url,
       })
       onOpenChange(false)
-      toast({
-        title: t('article.shared'),
+      toast.success(t('article.shared'), {
         description: t('article.sharedDescription'),
       })
     } catch (err: unknown) {
       if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') return
-      toast({
-        title: t('article.shareFailed'),
+      toast.error(t('article.shareFailed'), {
         description: t('article.shareFailedDescription'),
-        variant: 'destructive',
       })
     }
   }, [url, articleTitle, shareTitle, canUseNativeShare, onOpenChange, toast, t])

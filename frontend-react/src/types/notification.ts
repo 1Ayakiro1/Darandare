@@ -1,9 +1,9 @@
-export type NotificationType = 
-  | 'comment' 
-  | 'comment_reply' 
-  | 'follow' 
-  | 'article_published' 
-  | 'article_like' 
+export type NotificationType =
+  | 'comment'
+  | 'comment_reply'
+  | 'follow'
+  | 'article_published'
+  | 'article_like'
   | 'comment_like'
   | 'post_comment'
   | 'post_reaction'
@@ -12,6 +12,23 @@ export type NotificationType =
   | 'discussion_mention'
   | 'poll_ended'
   | 'system_announcement'
+
+/** All valid notification types (for URL param validation). */
+export const NOTIFICATION_TYPES: NotificationType[] = [
+  'comment',
+  'comment_reply',
+  'follow',
+  'article_published',
+  'article_like',
+  'comment_like',
+  'post_comment',
+  'post_reaction',
+  'discussion_reply',
+  'discussion_reply_accepted',
+  'discussion_mention',
+  'poll_ended',
+  'system_announcement',
+]
 
 export type NotificationCategory = 'today' | 'this-week' | 'earlier'
 

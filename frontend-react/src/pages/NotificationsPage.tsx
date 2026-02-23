@@ -1,5 +1,5 @@
 import { useMemo, useCallback, memo } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
@@ -20,9 +20,10 @@ import { COMMUNITY_PAGE_CONTENT_CLASS, MOBILE_BREAKPOINT } from '@/lib/constants
 import { useTranslation } from '@/hooks/useTranslation'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import type { NotificationCategory, Notification } from '@/types/notification'
+import type { NotificationCategory, Notification, NotificationType } from '@/types/notification'
+import { NOTIFICATION_TYPES } from '@/types/notification'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead, deleteNotification } from '@/api/notifications'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
@@ -34,15 +35,38 @@ import {
   getNotificationActionLabelKey,
 } from '@/lib/notifications'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
+import type { NotificationsListFilter } from '@/lib/queryConstants'
 
 export default function NotificationsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+
+  const listFilter = useMemo((): NotificationsListFilter => {
+    const filterParam = searchParams.get('filter')
+    const typeParam = searchParams.get('type')
+    const filter = filterParam === 'unread' ? 'unread' : undefined
+    const type =
+      typeParam && (NOTIFICATION_TYPES as readonly string[]).includes(typeParam)
+        ? (typeParam as NotificationType)
+        : undefined
+    if (!filter && !type) return {}
+    return { filter, type }
+  }, [searchParams])
+
+  const listKey = queryKeys.notificationsList(listFilter)
+  const apiOptions = useMemo(
+    () => ({
+      isRead: listFilter.filter === 'unread' ? false : undefined,
+      type: listFilter.type,
+    }),
+    [listFilter.filter, listFilter.type]
+  )
+
   const handlePullToRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
   }, [queryClient])
   const { pullDistance, isRefreshing } = usePullToRefresh({
     onRefresh: handlePullToRefresh,
@@ -50,10 +74,10 @@ export default function NotificationsPage() {
   })
   const handleRateLimitError = useRateLimitHandler()
 
-  // Fetch notifications
+  // Fetch notifications (filtered by URL)
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: queryKeys.notifications(),
-    queryFn: () => getNotifications(0, 100),
+    queryKey: listKey,
+    queryFn: () => getNotifications(0, 100, apiOptions),
     staleTime: NOTIFICATIONS_STALE_TIME,
     gcTime: NOTIFICATIONS_GC_TIME,
     refetchOnMount: true,
@@ -76,15 +100,15 @@ export default function NotificationsPage() {
   const markAsReadMutation = useMutation({
     mutationFn: markAsRead,
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
       await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
 
-      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousNotifications = queryClient.getQueryData<Notification[]>(listKey)
       const previousUnreadCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
 
       if (previousNotifications) {
         const readAt = new Date().toISOString()
-        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
+        queryClient.setQueryData<Notification[]>(listKey, (old) =>
           old?.map((n) =>
             n.id === notificationId ? { ...n, isRead: true, readAt } : n
           )
@@ -103,7 +127,7 @@ export default function NotificationsPage() {
     onError: (err, _notificationId, context) => {
       if (handleRateLimitError(err)) {
         if (context?.previousNotifications) {
-          queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
+          queryClient.setQueryData(listKey, context.previousNotifications)
         }
         if (context?.previousUnreadCount !== undefined) {
           queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
@@ -112,7 +136,7 @@ export default function NotificationsPage() {
       }
       logger.error('[NotificationsPage] markAsRead onError:', err)
       if (context?.previousNotifications) {
-        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
+        queryClient.setQueryData(listKey, context.previousNotifications)
       }
       if (context?.previousUnreadCount !== undefined) {
         queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
@@ -124,7 +148,7 @@ export default function NotificationsPage() {
         updatedNotification,
       })
 
-      queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) => {
+      queryClient.setQueryData<Notification[]>(listKey, (old) => {
         if (!old) {
           logger.warn('[NotificationsPage] No old notifications data to update')
           return old
@@ -140,6 +164,8 @@ export default function NotificationsPage() {
         if (old === undefined) return 0
         return Math.max(0, old - 1)
       }, { updatedAt: Date.now() })
+
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
     },
   })
 
@@ -147,11 +173,11 @@ export default function NotificationsPage() {
   const markAllAsReadMutation = useMutation({
     mutationFn: markAllAsRead,
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
-      const previousNotifications = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
+      const previousNotifications = queryClient.getQueryData<Notification[]>(listKey)
       if (previousNotifications) {
         const now = new Date().toISOString()
-        queryClient.setQueryData<Notification[]>(queryKeys.notifications(), (old) =>
+        queryClient.setQueryData<Notification[]>(listKey, (old) =>
           old?.map((n) => ({ ...n, isRead: true, readAt: now }))
         )
       }
@@ -160,31 +186,31 @@ export default function NotificationsPage() {
     onError: (err, _variables, context) => {
       if (handleRateLimitError(err)) {
         if (context?.previousNotifications) {
-          queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
+          queryClient.setQueryData(listKey, context.previousNotifications)
         }
         return
       }
       if (context?.previousNotifications) {
-        queryClient.setQueryData(queryKeys.notifications(), context.previousNotifications)
+        queryClient.setQueryData(listKey, context.previousNotifications)
       }
     },
     onSuccess: () => {
       queryClient.setQueryData<number>(queryKeys.notificationsUnreadCount(), 0)
-      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
     },
   })
 
   const deleteMutation = useMutation({
     mutationFn: deleteNotification,
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications() })
+      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
       await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
-      const previousList = queryClient.getQueryData<Notification[]>(queryKeys.notifications())
+      const previousList = queryClient.getQueryData<Notification[]>(listKey)
       const previousCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
       const removed = previousList?.find((n) => n.id === notificationId)
       if (previousList) {
         queryClient.setQueryData<Notification[]>(
-          queryKeys.notifications(),
+          listKey,
           previousList.filter((n) => n.id !== notificationId)
         )
       }
@@ -198,16 +224,17 @@ export default function NotificationsPage() {
     },
     onError: (err, _id, context) => {
       if (context?.previousList) {
-        queryClient.setQueryData(queryKeys.notifications(), context.previousList)
+        queryClient.setQueryData(listKey, context.previousList)
       }
       if (context?.previousCount !== undefined) {
         queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousCount)
       }
-      toast({
-        variant: 'destructive',
-        title: t('common.error') || 'Error',
+      toast.error(t('common.error') || 'Error', {
         description: err instanceof Error ? err.message : String(err),
       })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
     },
   })
 

@@ -3,9 +3,16 @@ import { renderHook } from '@testing-library/react'
 import { useRateLimitHandler } from './useRateLimitHandler'
 import { RateLimitError } from '@/lib/errors'
 
-const mockToast = vi.fn()
-vi.mock('@/components/ui/use-toast', () => ({
-  useToast: () => ({ toast: mockToast }),
+const { mockToastWarning } = vi.hoisted(() => ({
+  mockToastWarning: vi.fn(),
+}))
+vi.mock('sonner', () => ({
+  toast: {
+    warning: mockToastWarning,
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+  },
 }))
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({
@@ -15,7 +22,7 @@ vi.mock('@/hooks/useTranslation', () => ({
 
 describe('useRateLimitHandler', () => {
   beforeEach(() => {
-    mockToast.mockClear()
+    mockToastWarning.mockClear()
   })
 
   it('returns true and shows toast when error is RateLimitError with waitTime > 0', () => {
@@ -23,17 +30,15 @@ describe('useRateLimitHandler', () => {
     const handler = result.current
     const error = new RateLimitError(5, 'mutation')
     expect(handler(error)).toBe(true)
-    expect(mockToast).toHaveBeenCalledTimes(1)
-    expect(mockToast).toHaveBeenCalledWith(
+    expect(mockToastWarning).toHaveBeenCalledTimes(1)
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      'common.rateLimitExceeded',
       expect.objectContaining({
-        title: 'common.rateLimitExceeded',
-        variant: 'destructive',
-        dedupeKey: 'rate-limit',
+        description: expect.any(String),
+        id: 'rate-limit',
       })
     )
-    // With our mock t(key) => key, description is the translation key (or interpolated message in real app)
-    expect(typeof mockToast.mock.calls[0][0].description).toBe('string')
-    expect(mockToast.mock.calls[0][0].description.length).toBeGreaterThan(0)
+    expect(mockToastWarning.mock.calls[0][1].description.length).toBeGreaterThan(0)
   })
 
   it('returns true and shows toast when error is RateLimitError with waitTime 0', () => {
@@ -41,12 +46,12 @@ describe('useRateLimitHandler', () => {
     const handler = result.current
     const error = new RateLimitError(0, 'query')
     expect(handler(error)).toBe(true)
-    expect(mockToast).toHaveBeenCalledTimes(1)
-    expect(mockToast).toHaveBeenCalledWith(
+    expect(mockToastWarning).toHaveBeenCalledTimes(1)
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      'common.rateLimitExceeded',
       expect.objectContaining({
-        title: 'common.rateLimitExceeded',
-        variant: 'destructive',
-        dedupeKey: 'rate-limit',
+        description: expect.any(String),
+        id: 'rate-limit',
       })
     )
   })
@@ -55,6 +60,6 @@ describe('useRateLimitHandler', () => {
     const { result } = renderHook(() => useRateLimitHandler())
     const handler = result.current
     expect(handler(new Error('other'))).toBe(false)
-    expect(mockToast).not.toHaveBeenCalled()
+    expect(mockToastWarning).not.toHaveBeenCalled()
   })
 })

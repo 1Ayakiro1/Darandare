@@ -31,7 +31,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB'
@@ -50,7 +50,6 @@ type ModalAction = {
 
 export default function AdminSubscriptionsPage() {
   const { t } = useTranslation()
-  const { toast } = useToast()
   useDocumentTitle(t('admin.subscriptions.pageTitle'))
 
   const [subscriptions, setSubscriptions] = useState<AdminSubscription[]>([])
@@ -103,15 +102,13 @@ export default function AdminSubscriptionsPage() {
       setTotal(data.total)
       setSelectedSubs(new Set())
     } catch (error) {
-      toast({
-        title: t('admin.subscriptions.error'),
+      toast.error(t('admin.subscriptions.error'), {
         description: error instanceof Error ? error.message : t('common.unknownError'),
-        variant: 'destructive',
       })
     } finally {
       setLoading(false)
     }
-  }, [page, search, limit, toast, t])
+  }, [page, search, limit, t])
 
   useEffect(() => {
     fetchData()
@@ -131,24 +128,21 @@ export default function AdminSubscriptionsPage() {
         case 'extend': {
           const days = parseInt(extendDays, 10)
           if (!days || days < 1 || days > 365) {
-            toast({
-              title: t('admin.subscriptions.invalidDays'),
-              variant: 'destructive',
-            })
+            toast.error(t('admin.subscriptions.invalidDays'))
             setActionLoading(false)
             return
           }
           await adminExtendSubscription(modal.subscription.id, days)
-          toast({ title: t('admin.subscriptions.extendSuccess', { days: String(days) }) })
+          toast.success(t('admin.subscriptions.extendSuccess', { days: String(days) }))
           break
         }
         case 'cancel':
           await adminCancelSubscription(modal.subscription.id)
-          toast({ title: t('admin.subscriptions.cancelSuccess') })
+          toast.success(t('admin.subscriptions.cancelSuccess'))
           break
         case 'expire':
           await adminExpireSubscription(modal.subscription.id)
-          toast({ title: t('admin.subscriptions.expireSuccess') })
+          toast.success(t('admin.subscriptions.expireSuccess'))
           break
       }
 
@@ -156,10 +150,8 @@ export default function AdminSubscriptionsPage() {
       setSelectedSubs(new Set())
       await fetchData()
     } catch (error) {
-      toast({
-        title: t('admin.subscriptions.actionError'),
+      toast.error(t('admin.subscriptions.actionError'), {
         description: error instanceof Error ? error.message : t('common.unknownError'),
-        variant: 'destructive',
       })
     } finally {
       setActionLoading(false)
@@ -234,10 +226,7 @@ export default function AdminSubscriptionsPage() {
       (s) => s.user_id === selectedUserId && s.status === 'active'
     )
     if (alreadyHasSub) {
-      toast({
-        title: t('admin.subscriptions.duplicateSubscription'),
-        variant: 'destructive',
-      })
+      toast.error(t('admin.subscriptions.duplicateSubscription'))
       return
     }
 
@@ -248,7 +237,7 @@ export default function AdminSubscriptionsPage() {
         plan: createPlan,
         duration_days: parseInt(createDuration, 10) || 30,
       })
-      toast({ title: t('admin.subscriptions.createSuccess') })
+      toast.success(t('admin.subscriptions.createSuccess'))
       setCreateDialogOpen(false)
       setSelectedUserId('')
       setCreateUserSearch('')
@@ -259,13 +248,10 @@ export default function AdminSubscriptionsPage() {
         error instanceof Error ? error.message : String(error)
       // Backend also returns duplicate error — show localized version
       const isDuplicate = message.toLowerCase().includes('already has an active subscription')
-      toast({
-        title: isDuplicate
-          ? t('admin.subscriptions.duplicateSubscription')
-          : t('common.error'),
-        description: isDuplicate ? undefined : message,
-        variant: 'destructive',
-      })
+      toast.error(
+        isDuplicate ? t('admin.subscriptions.duplicateSubscription') : t('common.error'),
+        { description: isDuplicate ? undefined : message }
+      )
     } finally {
       setCreateLoading(false)
     }
@@ -318,7 +304,7 @@ export default function AdminSubscriptionsPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                toast({ title: t('common.notImplemented') })
+                toast.info(t('common.notImplemented'))
                 setSelectedSubs(new Set())
               }}
             >
@@ -328,7 +314,7 @@ export default function AdminSubscriptionsPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                toast({ title: t('common.notImplemented') })
+                toast.info(t('common.notImplemented'))
                 setSelectedSubs(new Set())
               }}
             >

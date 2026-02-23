@@ -1,7 +1,7 @@
 /**
  * Hub hover card: shows hub avatar, name, @slug, description, subscribers, Subscribe on hover (or tap) over hub link.
+ * Only one hub popover is open at a time (global state) to avoid overlapping.
  */
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, Folder } from 'lucide-react';
@@ -17,6 +17,7 @@ import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
 import { useTranslation } from '@/hooks/useTranslation';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { useHubPopoverStore } from '@/stores/hubPopoverStore';
 import type { HubRef } from '@/types/hub';
 
 interface HubCardPopoverProps {
@@ -43,9 +44,10 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
     return (
       <div className="flex items-center gap-3 p-1">
         <div className="h-12 w-12 shrink-0 rounded-full bg-muted animate-pulse" />
-        <div className="flex-1 space-y-1">
+        <div className="flex-1 space-y-2">
           <div className="h-4 w-24 rounded bg-muted animate-pulse" />
-          <div className="h-3 w-16 rounded bg-muted animate-pulse" />
+          <div className="h-3 w-20 rounded bg-muted animate-pulse" />
+          <div className="h-9 w-full rounded bg-muted animate-pulse mt-3" />
         </div>
       </div>
     );
@@ -101,7 +103,9 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
 }
 
 export function HubCardPopover({ hub, children, className }: HubCardPopoverProps) {
-  const [open, setOpen] = useState(false);
+  const openHubId = useHubPopoverStore((s) => s.openHubId);
+  const setOpenHubId = useHubPopoverStore((s) => s.setOpenHubId);
+  const open = openHubId === hub.id;
 
   const trigger =
     children ?? (
@@ -115,11 +119,22 @@ export function HubCardPopover({ hub, children, className }: HubCardPopoverProps
     );
 
   return (
-    <HoverCard openDelay={300} closeDelay={150} onOpenChange={setOpen}>
+    <HoverCard
+      open={open}
+      onOpenChange={(next) => setOpenHubId(next ? hub.id : null)}
+      openDelay={300}
+      closeDelay={150}
+    >
       <HoverCardTrigger asChild className={className}>
         {trigger}
       </HoverCardTrigger>
-      <HoverCardContent side="top" align="start" className="w-80">
+      <HoverCardContent
+        side="bottom"
+        align="start"
+        className="w-80"
+        sideOffset={8}
+        avoidCollisions={false}
+      >
         <HubCardContent hubId={hub.id} open={open} />
       </HoverCardContent>
     </HoverCard>

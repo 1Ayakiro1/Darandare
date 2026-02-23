@@ -61,7 +61,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ThemesGallery } from '@/components/settings/ThemesGallery'
 import { ThemeBuilderModal } from '@/components/settings/ThemeBuilderModal'
 import type { ThemeData } from '@/components/settings/CompactThemeCard'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import {
@@ -131,7 +131,6 @@ function BottomBarToggle() {
 }
 
 export function AppearanceSettings() {
-  const { toast } = useToast()
   const { t } = useTranslation()
   const {
     theme,
@@ -3826,14 +3825,12 @@ export function AppearanceSettings() {
     
     if (isFavorite) {
       newFavorites.delete(themeId)
-      toast({
-        title: t('settings.appearance.themeRemovedFromFavorites'),
+      toast.success(t('settings.appearance.themeRemovedFromFavorites'), {
         description: t('settings.appearance.themeRemovedFromFavoritesDescription'),
       })
     } else {
       newFavorites.add(themeId)
-      toast({
-        title: t('settings.appearance.themeAddedToFavorites'),
+      toast.success(t('settings.appearance.themeAddedToFavorites'), {
         description: t('settings.appearance.themeAddedToFavoritesDescription'),
       })
     }
@@ -3950,10 +3947,8 @@ export function AppearanceSettings() {
   // Keeping handleApplyTheme for ThemesGallery callback
   const _handleCreateTheme = () => {
     if (!themeName.trim()) {
-      toast({
-        title: t('settings.appearance.themeNameRequired'),
+      toast.error(t('settings.appearance.themeNameRequired'), {
         description: t('settings.appearance.themeNameRequiredDescription'),
-        variant: 'destructive',
       })
       return
     }
@@ -3978,8 +3973,7 @@ export function AppearanceSettings() {
     setCustomThemes(updated)
     localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
     setThemeName('')
-    toast({
-      title: t('settings.appearance.themeCreated'),
+    toast.success(t('settings.appearance.themeCreated'), {
       description: t('settings.appearance.themeCreatedDescription', { name: newTheme.name }),
     })
   }
@@ -4008,8 +4002,7 @@ export function AppearanceSettings() {
     const updated = customThemes.filter((t) => t.id !== themeId)
     setCustomThemes(updated)
     localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
-    toast({
-      title: t('settings.appearance.themeDeleted'),
+    toast.success(t('settings.appearance.themeDeleted'), {
       description: t('settings.appearance.themeDeletedDescription'),
     })
   }
@@ -4037,18 +4030,15 @@ export function AppearanceSettings() {
         setMotion(parsed.motion)
         setImportValue('')
         setShowImportDialog(false)
-        toast({
-          title: t('settings.appearance.themeImported'),
+        toast.success(t('settings.appearance.themeImported'), {
           description: t('settings.appearance.themeImportedDescription'),
         })
       } else {
         throw new Error('Invalid theme format')
       }
     } catch (error) {
-      toast({
-        title: t('settings.appearance.importFailed'),
+      toast.error(t('settings.appearance.importFailed'), {
         description: t('settings.appearance.importFailedDescription'),
-        variant: 'destructive',
       })
     }
   }
@@ -4258,8 +4248,7 @@ export function AppearanceSettings() {
     setDensity(1)
     setDepth('soft')
     setMotion('default')
-    toast({
-      title: t('settings.appearance.themeReset'),
+    toast.success(t('settings.appearance.themeReset'), {
       description: t('settings.appearance.themeResetDescription'),
     })
   }

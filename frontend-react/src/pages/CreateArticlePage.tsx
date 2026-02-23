@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 
 import { BlockNoteArticleEditor } from '@/components/BlockNoteArticleEditor'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
@@ -58,7 +58,6 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 export default function CreateArticlePage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { toast } = useToast()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
@@ -416,13 +415,11 @@ export default function CreateArticlePage() {
       }
     } catch (error: any) {
       logger.error('[CreateArticlePage] Failed to save draft:', error)
-      toast({
-        title: t('draftRecovery.saveError'),
+      toast.error(t('draftRecovery.saveError'), {
         description: error?.message || t('draftRecovery.saveErrorDescription'),
-        variant: 'destructive',
       })
     }
-  }, [navigate, pendingNavigationUrl, saveDraft, t, toast])
+  }, [navigate, pendingNavigationUrl, saveDraft, t])
   
   // ============================================================================
 
@@ -493,10 +490,8 @@ export default function CreateArticlePage() {
   const applyExternalImageUrl = useCallback(() => {
     const url = externalImageUrl.trim()
     if (!url.startsWith('http')) {
-      toast({
-        title: t('common.error') || 'Ошибка',
+      toast.error(t('common.error') || 'Ошибка', {
         description: t('createArticle.invalidImageUrl') || 'Укажите корректную ссылку (http/https)',
-        variant: 'destructive',
       })
       return
     }
@@ -506,7 +501,7 @@ export default function CreateArticlePage() {
     setCroppedImageBlob(null)
     setExistingPreviewImageId(url)
     setIsExternalImageDialogOpen(false)
-  }, [externalImageUrl, toast, t])
+  }, [externalImageUrl, t])
 
   const handleAddTag = () => {
     const trimmedTag = tagInput.trim()
@@ -514,10 +509,8 @@ export default function CreateArticlePage() {
     
     // Проверяем лимит количества тегов
     if (tags.length >= MAX_TAGS) {
-      toast({
-        title: t('createArticle.maxTagsReached') || 'Maximum tags reached',
+      toast.error(t('createArticle.maxTagsReached') || 'Maximum tags reached', {
         description: t('createArticle.maxTagsReachedDescription', { max: MAX_TAGS }) || `You can add up to ${MAX_TAGS} tags`,
-        variant: 'destructive',
       })
       return
     }
@@ -526,10 +519,8 @@ export default function CreateArticlePage() {
       // Ограничиваем длину тега
       const limitedTag = trimmedTag.slice(0, TAG_MAX_LENGTH)
       if (limitedTag.length < trimmedTag.length) {
-        toast({
-          title: t('createArticle.tagTooLong') || 'Tag too long',
+        toast.error(t('createArticle.tagTooLong') || 'Tag too long', {
           description: t('createArticle.tagTooLongDescription', { max: TAG_MAX_LENGTH }) || `Tag must be no more than ${TAG_MAX_LENGTH} characters`,
-          variant: 'destructive',
         })
       }
       setTags([...tags, limitedTag])
@@ -573,10 +564,8 @@ export default function CreateArticlePage() {
               (article.author?.username && user.nickname && article.author.username === user.nickname)
 
             if (!isAuthor) {
-              toast({
-                title: t('createArticle.editNotAuthorized') || 'Not authorized',
+              toast.error(t('createArticle.editNotAuthorized') || 'Not authorized', {
                 description: t('createArticle.editNotAuthorizedDescription') || 'You can only edit your own articles',
-                variant: 'destructive',
               })
               navigate('/community/articles')
               return
@@ -648,20 +637,16 @@ export default function CreateArticlePage() {
             
             logger.debug('[CreateArticlePage] Article loaded for editing:', { articleId: article.id })
           } else {
-            toast({
-              title: t('createArticle.articleNotFound') || 'Article not found',
+            toast.error(t('createArticle.articleNotFound') || 'Article not found', {
               description: t('createArticle.articleNotFoundDescription') || 'The article you are trying to edit does not exist',
-              variant: 'destructive',
             })
             navigate('/community/articles')
           }
         })
         .catch((error) => {
           logger.error('[CreateArticlePage] Failed to load article for editing:', error)
-          toast({
-            title: t('createArticle.loadError') || 'Error loading article',
+          toast.error(t('createArticle.loadError') || 'Error loading article', {
             description: t('createArticle.loadErrorDescription') || 'Failed to load article for editing',
-            variant: 'destructive',
           })
           navigate('/community/articles')
         })
@@ -694,10 +679,8 @@ export default function CreateArticlePage() {
   const handleSaveDraft = async () => {
     setShowExitDialog(false)
     if (!user) {
-      toast({
-        title: t('createArticle.authRequired'),
+      toast.error(t('createArticle.authRequired'), {
         description: t('createArticle.authRequiredToSave'),
-        variant: 'destructive',
       })
       navigate('/auth')
       return
@@ -708,10 +691,8 @@ export default function CreateArticlePage() {
     const timeSinceLastSave = now - lastDraftSaveTime
     if (timeSinceLastSave < DRAFT_SAVE_COOLDOWN) {
       const remainingTime = Math.ceil((DRAFT_SAVE_COOLDOWN - timeSinceLastSave) / 1000)
-      toast({
-        title: t('createArticle.saveCooldown') || 'Please wait',
+      toast.warning(t('createArticle.saveCooldown') || 'Please wait', {
         description: t('createArticle.saveCooldownDescription', { seconds: remainingTime }) || `Please wait ${remainingTime} second(s) before saving again`,
-        variant: 'destructive',
       })
       return
     }
@@ -722,19 +703,15 @@ export default function CreateArticlePage() {
     const hasExcerpt = Boolean(excerpt.trim())
 
     if (!hasTitle && !hasBody) {
-      toast({
-        title: t('createArticle.addContentFirst'),
+      toast.error(t('createArticle.addContentFirst'), {
         description: t('createArticle.addContentFirstDescription'),
-        variant: 'destructive',
       })
       return
     }
 
     if (!hasExcerpt) {
-      toast({
-        title: t('createArticle.excerptRequired') || 'Excerpt required',
+      toast.error(t('createArticle.excerptRequired') || 'Excerpt required', {
         description: t('createArticle.excerptRequiredDescription') || 'Please add a description for your article',
-        variant: 'destructive',
       })
       return
     }
@@ -746,10 +723,8 @@ export default function CreateArticlePage() {
     } catch (error) {
       logger.error('[CreateArticlePage] Preview upload failed, continuing without image:', error)
       previewImageUrl = resolvePreviewUrl()
-      toast({
-        title: t('createArticle.imageUploadFailed'),
+      toast.error(t('createArticle.imageUploadFailed'), {
         description: t('createArticle.imageUploadFailedDescription'),
-        variant: 'destructive',
       })
     }
     await saveDraft({ previewImageUrl: previewImageUrl ?? undefined })
@@ -792,20 +767,16 @@ export default function CreateArticlePage() {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast({
-        title: t('createArticle.unsupportedFile'),
+      toast.error(t('createArticle.unsupportedFile'), {
         description: t('createArticle.unsupportedFileDescription'),
-        variant: 'destructive',
       })
       return
     }
 
     // Валидация размера файла (2 МБ)
     if (file.size > MAX_IMAGE_SIZE) {
-      toast({
-        title: t('createArticle.fileTooLarge') || 'File too large',
+      toast.error(t('createArticle.fileTooLarge') || 'File too large', {
         description: t('createArticle.fileTooLargeDescription') || `Maximum file size is 2 MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)} MB.`,
-        variant: 'destructive',
       })
       event.target.value = ''
       return
@@ -863,10 +834,8 @@ export default function CreateArticlePage() {
       }
     } catch (error) {
       logger.error('Failed to crop image', error)
-      toast({
-        title: t('createArticle.imageProcessingFailed'),
+      toast.error(t('createArticle.imageProcessingFailed'), {
         description: t('createArticle.imageProcessingFailedDescription'),
-        variant: 'destructive',
       })
     } finally {
       setIsProcessingImage(false)
@@ -1381,10 +1350,8 @@ export default function CreateArticlePage() {
     logger.debug('[CreateArticlePage] handlePublish called')
     
     if (!agreedToTerms) {
-      toast({
-        title: t('createArticle.guidelinesTitle'),
+      toast.warning(t('createArticle.guidelinesTitle'), {
         description: t('createArticle.readRulesBeforePublish'),
-        variant: 'destructive',
       })
       return
     }
@@ -1393,10 +1360,8 @@ export default function CreateArticlePage() {
 
     if (!currentUser) {
       logger.warn('[CreateArticlePage] Publish attempted without user')
-      toast({
-        title: t('createArticle.authRequired'),
+      toast.error(t('createArticle.authRequired'), {
         description: t('createArticle.authRequiredToPublish'),
-        variant: 'destructive',
       })
       navigate('/auth')
       return
@@ -1407,38 +1372,30 @@ export default function CreateArticlePage() {
     const hasExcerpt = Boolean(excerpt.trim())
 
     if (!hasTitle) {
-      toast({
-        title: t('createArticle.titleRequired') || 'Title required',
+      toast.error(t('createArticle.titleRequired') || 'Title required', {
         description: t('createArticle.titleRequiredDescription') || 'Please add a title for your article',
-        variant: 'destructive',
       })
       return
     }
 
     if (!hasContent) {
-      toast({
-        title: t('createArticle.contentRequired') || 'Content required',
+      toast.error(t('createArticle.contentRequired') || 'Content required', {
         description: t('createArticle.contentRequiredDescription') || 'Please add content to your article',
-        variant: 'destructive',
       })
       return
     }
 
     if (!hasExcerpt) {
-      toast({
-        title: t('createArticle.excerptRequired') || 'Excerpt required',
+      toast.error(t('createArticle.excerptRequired') || 'Excerpt required', {
         description: t('createArticle.excerptRequiredDescription') || 'Please add a description for your article',
-        variant: 'destructive',
       })
       return
     }
 
     const bodyCharCount = getPlainTextFromBlocks(blocks).length
     if (bodyCharCount > CONTENT_MAX_LENGTH) {
-      toast({
-        title: t('createArticle.contentTooLong') || 'Content too long',
+      toast.error(t('createArticle.contentTooLong') || 'Content too long', {
         description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
-        variant: 'destructive',
       })
       return
     }
@@ -1501,8 +1458,7 @@ export default function CreateArticlePage() {
         logger.warn('Failed to clear drafts', e)
       }
 
-      toast({
-        title: t('createArticle.publicationSuccess'),
+      toast.success(t('createArticle.publicationSuccess'), {
         description: t('createArticle.publicationSuccessDescription'),
       })
       
@@ -1510,10 +1466,8 @@ export default function CreateArticlePage() {
 
     } catch (error: any) {
       logger.error('Publish failed', error)
-      toast({
-        title: t('createArticle.publicationFailed'),
+      toast.error(t('createArticle.publicationFailed'), {
         description: error.message || t('createArticle.publicationFailedDescription'),
-        variant: 'destructive',
       })
     } finally {
       setIsPublishing(false)
@@ -1531,10 +1485,8 @@ export default function CreateArticlePage() {
     if (currentStep === 0) {
       const bodyCharCount = getPlainTextFromBlocks(blocks).length
       if (bodyCharCount > CONTENT_MAX_LENGTH) {
-        toast({
-          title: t('createArticle.contentTooLong') || 'Content too long',
+        toast.error(t('createArticle.contentTooLong') || 'Content too long', {
           description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
-          variant: 'destructive',
         })
         return
       }

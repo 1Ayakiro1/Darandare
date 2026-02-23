@@ -11,7 +11,7 @@ import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { getBookmarks, removeBookmark } from '@/api/bookmarks'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { logger } from '@/lib/logger'
 
@@ -20,7 +20,6 @@ export default function ReadingListPage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const handleRateLimitError = useRateLimitHandler()
 
   // Fetch bookmarks from backend
@@ -37,8 +36,7 @@ export default function ReadingListPage() {
     mutationFn: removeBookmark,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
-      toast({
-        title: t('readingList.remove'),
+      toast.success(t('readingList.remove'), {
         description: t('readingList.removedFromFavorites'),
       })
     },
@@ -47,11 +45,7 @@ export default function ReadingListPage() {
         return
       }
       logger.error('Failed to remove bookmark:', error)
-      toast({
-        title: t('common.error'),
-        description: t('readingList.removeError'),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: t('readingList.removeError') })
     },
   })
 
@@ -64,8 +58,7 @@ export default function ReadingListPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
-      toast({
-        title: t('readingList.clearAll'),
+      toast.success(t('readingList.clearAll'), {
         description: t('readingList.allRemoved'),
       })
     },
@@ -74,11 +67,7 @@ export default function ReadingListPage() {
         return
       }
       logger.error('Failed to clear all bookmarks:', error)
-      toast({
-        title: t('common.error'),
-        description: t('readingList.clearError'),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: t('readingList.clearError') })
     },
   })
 

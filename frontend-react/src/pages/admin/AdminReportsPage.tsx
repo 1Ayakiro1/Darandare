@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminReport } from '@/types/admin';
@@ -101,12 +101,12 @@ export default function AdminReportsPage() {
         status: resolveAction,
         admin_note: adminNote,
       });
-      toast({ title: resolveAction === 'resolved' ? t('admin.reports.resolved') : t('admin.reports.dismissed') });
+      toast.success(resolveAction === 'resolved' ? t('admin.reports.resolved') : t('admin.reports.dismissed'));
       setResolveDialogOpen(false);
       setSelectedReports(new Set());
       fetchReports();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 
@@ -147,7 +147,7 @@ export default function AdminReportsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: t('common.notImplemented') });
+              toast.info(t('common.notImplemented'));
               setSelectedReports(new Set());
             }}
           >
@@ -157,7 +157,7 @@ export default function AdminReportsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              toast({ title: t('common.notImplemented') });
+              toast.info(t('common.notImplemented'));
               setSelectedReports(new Set());
             }}
           >

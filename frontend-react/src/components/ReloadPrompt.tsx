@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { toast } from '@/components/ui/use-toast'
-import { ToastAction } from '@/components/ui/toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 
 const isTauri = typeof window !== 'undefined' && !!(window as unknown as { __TAURI__?: unknown }).__TAURI__
@@ -53,15 +52,10 @@ function ReloadPromptInner() {
   useEffect(() => {
     if (!needRefresh) return
 
-    toast({
-      title: t('pwa.updateAvailable'),
+    toast.info(t('pwa.updateAvailable'), {
       description: t('pwa.updateDescription'),
       duration: Infinity,
-      action: (
-        <ToastAction altText={t('pwa.reload')} onClick={() => updateServiceWorker(true)}>
-          {t('pwa.reload')}
-        </ToastAction>
-      ),
+      action: { label: t('pwa.reload'), onClick: () => updateServiceWorker(true) },
     })
   }, [needRefresh, t, updateServiceWorker])
 

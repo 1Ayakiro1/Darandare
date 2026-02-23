@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RotateCcw, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
   useHotkeysStore,
@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils'
 
 export function HotkeysSettings() {
   const { t } = useTranslation()
-  const { toast } = useToast()
   const { keybinds, setKeybind, getKeybind, resetToDefaults } = useHotkeysStore()
   const [recording, setRecording] = useState<HotkeyActionId | null>(null)
 
@@ -41,10 +40,8 @@ export function HotkeysSettings() {
       e.stopPropagation()
       const prev = Object.entries(keybinds).find(([, v]) => v === combo && v)
       if (prev && prev[0] !== recording) {
-        toast({
-          title: t('settings.hotkeys.reassigned'),
+        toast(t('settings.hotkeys.reassigned'), {
           description: t('settings.hotkeys.reassignedDescription', { other: t('settings.hotkeys.' + prev[0]) }),
-          variant: 'default',
         })
       }
       setKeybind(recording, combo)
@@ -52,12 +49,11 @@ export function HotkeysSettings() {
     }
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [recording, keybinds, setKeybind, t, toast])
+  }, [recording, keybinds, setKeybind, t])
 
   const handleReset = () => {
     resetToDefaults()
-    toast({
-      title: t('settings.hotkeys.resetDone'),
+    toast.success(t('settings.hotkeys.resetDone'), {
       description: t('settings.hotkeys.resetDoneDescription'),
     })
   }

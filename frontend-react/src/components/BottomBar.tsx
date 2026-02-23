@@ -10,15 +10,12 @@ import { motion, AnimatePresence } from 'motion/react'
 import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { TABLET_BREAKPOINT } from '@/lib/constants'
 
 export function BottomBar() {
   const location = useLocation()
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const enabled = useBottomBarStore((state) => state.enabled)
-  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const fabShape = useBottomBarStore((state) => state.fabShape)
   const fabAnimation = useBottomBarStore((state) => state.fabAnimation)
   const showLabels = useBottomBarStore((state) => state.showLabels)
@@ -51,9 +48,9 @@ export function BottomBar() {
     refetchOnWindowFocus: true,
   })
 
-  // Hide on landing, on desktop (≥1024px), or when disabled in settings
-  const isLandingPage = location.pathname === '/' || location.pathname === ''
-  const isVisible = !isLandingPage && enabled && isMobile
+  // Скрываем на лендинге, десктопе или если отключено
+  const isLandingPage = location.pathname === '/'
+  const isVisible = !isLandingPage && enabled
 
   // Формируем navItems и currentActiveId до useEffect (нужны для зависимостей)
   const allTabsData: Record<TabId, { icon: typeof Home; label: string; path: string; isActive: () => boolean }> = {

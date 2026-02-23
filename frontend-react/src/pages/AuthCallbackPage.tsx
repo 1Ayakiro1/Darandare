@@ -4,7 +4,7 @@ import { Loader2, AlertCircle } from 'lucide-react'
 import { getCurrentUser } from '@/api/auth'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
 
@@ -12,7 +12,6 @@ export default function AuthCallbackPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const setUser = useAuthStore((state) => state.setUser)
-  const { toast } = useToast()
   const { t } = useTranslation()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -97,8 +96,7 @@ export default function AuthCallbackPage() {
 
         setUser(user)
 
-        toast({
-          title: t('auth.signedInSuccess'),
+        toast.success(t('auth.signedInSuccess'), {
           description: t('auth.signedInSuccessDescription'),
         })
 
@@ -130,7 +128,7 @@ export default function AuthCallbackPage() {
     }
 
     handleCallback()
-  }, [location.search, location.hash, navigate, setUser, toast, t])
+  }, [location.search, location.hash, navigate, setUser, t])
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">

@@ -40,7 +40,6 @@ export const OPTIMIZE_DEPS_INCLUDE = [
   '@radix-ui/react-slot',
   '@radix-ui/react-switch',
   '@radix-ui/react-tabs',
-  '@radix-ui/react-toast',
   '@radix-ui/react-toolbar',
   '@radix-ui/react-tooltip',
   '@supabase/supabase-js',

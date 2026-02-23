@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -27,9 +27,9 @@ export default function AdminSettingsPage() {
     try {
       await adminPanelApi('settings.update', { key, value });
       setSettings((prev) => ({ ...prev, [key]: value }));
-      toast({ title: t('admin.settings.saved') });
+      toast.success(t('admin.settings.saved'));
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     } finally {
       setSaving(null);
     }

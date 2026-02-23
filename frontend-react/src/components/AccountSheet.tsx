@@ -46,7 +46,7 @@ import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/li
 import { getBookmarksCount } from '@/api/bookmarks'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { useSubscription } from '@/hooks/useSubscription'
-import { toast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { NotificationPopover } from '@/components/NotificationPopover'
@@ -106,7 +106,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
     try {
       await logout()
       navigate('/')
-      toast({ title: t('accountSheet.signedOut') })
+      toast.success(t('accountSheet.signedOut'))
     } catch (error) {
       logger.error('Failed to logout:', error)
     }

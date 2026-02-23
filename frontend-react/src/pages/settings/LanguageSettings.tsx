@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore, type Language } from '@/stores/i18nStore'
 import { cn } from '@/lib/utils'
@@ -26,7 +26,6 @@ const languages: LanguageOption[] = [
 ]
 
 export function LanguageSettings() {
-  const { toast } = useToast()
   const { t, language } = useTranslation()
   const { setLanguage } = useI18nStore()
   const [saving, setSaving] = useState(false)
@@ -40,8 +39,7 @@ export function LanguageSettings() {
     await new Promise((resolve) => setTimeout(resolve, 300))
 
     setSaving(false)
-    toast({
-      title: t('settings.language.languageSaved'),
+    toast.success(t('settings.language.languageSaved'), {
       description: t('settings.language.languageDescription'),
     })
 

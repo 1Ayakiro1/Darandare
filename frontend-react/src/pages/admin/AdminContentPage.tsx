@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminContentItem } from '@/types/admin';
@@ -112,11 +112,11 @@ export default function AdminContentPage() {
     try {
       const singularType = contentType.replace(/s$/, '');
       await adminPanelApi('content.delete', { content_type: singularType, content_id: contentId });
-      toast({ title: t('admin.content.deleted') });
+      toast.success(t('admin.content.deleted'));
       setSelectedItems(new Set());
       fetchContent();
     } catch (e: any) {
-      toast({ title: t('common.error'), description: e.message, variant: 'destructive' });
+      toast.error(t('common.error'), { description: e.message });
     }
   };
 
@@ -182,7 +182,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: t('common.notImplemented') });
+                  toast.info(t('common.notImplemented'));
                   setSelectedItems(new Set());
                 }}
               >
@@ -192,7 +192,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: t('common.notImplemented') });
+                  toast.info(t('common.notImplemented'));
                   setSelectedItems(new Set());
                 }}
               >
@@ -202,7 +202,7 @@ export default function AdminContentPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  toast({ title: t('common.notImplemented') });
+                  toast.info(t('common.notImplemented'));
                   setSelectedItems(new Set());
                 }}
               >

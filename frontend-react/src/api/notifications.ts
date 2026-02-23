@@ -49,20 +49,28 @@ function transformNotification(raw: any): Notification {
   };
 }
 
+export interface GetNotificationsOptions {
+  isRead?: boolean;
+  type?: NotificationType;
+}
+
 /**
  * Fetch notifications for the current user with offset pagination.
- * Future: consider adding optional filters (read/unread, since timestamp, type)
- * and cursor-based pagination for stable paging and smaller payloads.
+ * Optional filters: isRead (e.g. false for unread only), type (single NotificationType).
  */
-export async function getNotifications(skip: number = 0, take: number = 50): Promise<Notification[]> {
+export async function getNotifications(
+  skip: number = 0,
+  take: number = 50,
+  options?: GetNotificationsOptions
+): Promise<Notification[]> {
   try {
     const user = await getSessionUser();
-    
+
     if (!user) {
       throw new Error('Not authenticated');
     }
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('notifications')
       .select(`
         *,
@@ -80,7 +88,16 @@ export async function getNotifications(skip: number = 0, take: number = 50): Pro
           text
         )
       `)
-      .eq('user_id', user.id)
+      .eq('user_id', user.id);
+
+    if (options?.isRead === false) {
+      query = query.eq('is_read', false);
+    }
+    if (options?.type != null && options.type !== '') {
+      query = query.eq('type', options.type);
+    }
+
+    const { data, error } = await query
       .order('created_at', { ascending: false })
       .range(skip, skip + take - 1);
 

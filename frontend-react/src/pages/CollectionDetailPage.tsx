@@ -49,7 +49,7 @@ import {
   deleteCollection,
   removeArticleFromCollection,
 } from '@/api/collections'
-import { useToast } from '@/components/ui/use-toast'
+import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { logger } from '@/lib/logger'
@@ -60,7 +60,6 @@ export default function CollectionDetailPage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const handleRateLimitError = useRateLimitHandler()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -91,16 +90,12 @@ export default function CollectionDetailPage() {
         setFormTitle(collection.title)
         setFormDescription(collection.description ?? '')
       }
-      toast({ title: t('collections.updated') })
+      toast.success(t('collections.updated'))
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Update collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 
@@ -109,17 +104,13 @@ export default function CollectionDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] })
       setDeleteOpen(false)
-      toast({ title: t('collections.deleted') })
+      toast.success(t('collections.deleted'))
       navigate('/collections')
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Delete collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 
@@ -129,16 +120,12 @@ export default function CollectionDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] })
       queryClient.invalidateQueries({ queryKey: ['collections', id] })
-      toast({ title: t('collections.removedFromCollection') })
+      toast.success(t('collections.removedFromCollection'))
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
       logger.error('Remove from collection failed', error)
-      toast({
-        title: t('common.error'),
-        description: getErrorMessage(error, t),
-        variant: 'destructive',
-      })
+      toast.error(t('common.error'), { description: getErrorMessage(error, t) })
     },
   })
 
