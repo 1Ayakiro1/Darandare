@@ -49,12 +49,12 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
 
   const { data: authorsDataRaw = [], isLoading } = useQuery({
     queryKey: ['trending-authors-snapshot', period],
-    queryFn: () => getTrendingAuthors(period, 5),
+    queryFn: () => getTrendingAuthors(period, 10),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
 
-  const authorsData = authorsDataRaw;
+  const authorsData = authorsDataRaw.slice(0, 10);
 
   if (!isLoading && authorsData.length === 0) return null;
 
@@ -77,7 +77,7 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
       />
       {isLoading ? (
         <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, i) => (
+          {Array.from({ length: 10 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-2">
               <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
               <div className="flex-1 min-w-0 space-y-1">

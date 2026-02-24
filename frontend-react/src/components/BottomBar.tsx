@@ -1,5 +1,21 @@
 import { useLocation, useNavigate } from 'react-router'
-import { Home, Search, PenSquare, Bell, User, Bookmark, MessageSquare, Users, Calendar, Trophy, Award, Settings as SettingsIcon, FileText, Rows, MessageSquareText } from 'lucide-react'
+import {
+  House,
+  MagnifyingGlass,
+  PencilSimple,
+  Bell,
+  User,
+  Bookmark,
+  ChatsTeardrop,
+  Users,
+  Calendar,
+  Trophy,
+  Medal,
+  Gear,
+  FileText,
+  List,
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useBottomBarStore, type TabId } from '@/stores/bottomBarStore'
@@ -53,9 +69,9 @@ export function BottomBar() {
   const isVisible = !isLandingPage && enabled
 
   // Формируем navItems и currentActiveId до useEffect (нужны для зависимостей)
-  const allTabsData: Record<TabId, { icon: typeof Home; label: string; path: string; isActive: () => boolean }> = {
+  const allTabsData: Record<TabId, { icon: Icon; label: string; path: string; isActive: () => boolean }> = {
     home: {
-      icon: Home,
+      icon: House,
       label: t('bottomBar.home'),
       path: '/community',
       isActive: () =>
@@ -70,18 +86,18 @@ export function BottomBar() {
         location.pathname.startsWith('/community/posts/') ||
         location.pathname.startsWith('/community/discussions/'),
     },
-    explore: { icon: Search, label: t('bottomBar.explore'), path: '/explore', isActive: () => location.pathname === '/explore' },
+    explore: { icon: MagnifyingGlass, label: t('bottomBar.explore'), path: '/explore', isActive: () => location.pathname === '/explore' },
     notifications: { icon: Bell, label: t('bottomBar.notifications'), path: '/community/notifications', isActive: () => location.pathname === '/community/notifications' },
     profile: { icon: User, label: t('bottomBar.profile'), path: user ? `/profile/${user.id}` : '/auth', isActive: () => location.pathname.startsWith('/profile/') || location.pathname.startsWith('/community/settings') },
     bookmarks: { icon: Bookmark, label: t('bottomBar.bookmarks'), path: '/bookmarks', isActive: () => location.pathname === '/bookmarks' },
-    messages: { icon: MessageSquare, label: t('bottomBar.messages'), path: '/messages', isActive: () => location.pathname === '/messages' || location.pathname.startsWith('/messages/') },
+    messages: { icon: ChatsTeardrop, label: t('bottomBar.messages'), path: '/messages', isActive: () => location.pathname === '/messages' || location.pathname.startsWith('/messages/') },
     communities: { icon: Users, label: t('bottomBar.communities'), path: '/communities', isActive: () => location.pathname === '/communities' || location.pathname.startsWith('/communities/') },
     events: { icon: Calendar, label: t('bottomBar.events'), path: '/events', isActive: () => location.pathname === '/events' || location.pathname.startsWith('/event/') },
     leaderboard: { icon: Trophy, label: t('bottomBar.leaderboard'), path: '/leaderboard', isActive: () => location.pathname === '/leaderboard' },
-    achievements: { icon: Award, label: t('bottomBar.achievements'), path: '/achievements', isActive: () => location.pathname === '/achievements' },
-    settings: { icon: SettingsIcon, label: t('bottomBar.settings'), path: '/community/settings', isActive: () => location.pathname.startsWith('/community/settings') },
+    achievements: { icon: Medal, label: t('bottomBar.achievements'), path: '/achievements', isActive: () => location.pathname === '/achievements' },
+    settings: { icon: Gear, label: t('bottomBar.settings'), path: '/community/settings', isActive: () => location.pathname.startsWith('/community/settings') },
     create: {
-      icon: PenSquare,
+      icon: PencilSimple,
       label: t('bottomBar.create'),
       path: '/community/articles/create',
       isActive: () => location.pathname === '/community/articles/create',
@@ -196,11 +212,16 @@ export function BottomBar() {
     return 'backdrop-blur' // medium по умолчанию
   }
 
-  // Определяем размер иконок
+  // Определяем размер иконок (классы и пиксели для Phosphor)
   const getIconSize = () => {
     if (iconSize === 'small') return 'h-4 w-4'
     if (iconSize === 'large') return 'h-6 w-6'
     return 'h-5 w-5' // medium по умолчанию
+  }
+  const getIconSizePx = () => {
+    if (iconSize === 'small') return 16
+    if (iconSize === 'large') return 24
+    return 20 // medium
   }
 
   // Определяем стили индикатора активности
@@ -340,11 +361,13 @@ export function BottomBar() {
         >
           <span className="relative">
             <Icon
+              size={getIconSizePx()}
+              weight={item.active ? 'fill' : 'bold'}
               className={cn(
                 getIconSize(),
                 item.active && activeIndicator === 'scale' && getActiveStyles(true)
               )}
-              strokeWidth={item.active ? 2.5 : 2}
+              aria-hidden
             />
             {item.id === 'notifications' && unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
@@ -376,12 +399,12 @@ export function BottomBar() {
       path: '/community/articles/create',
     },
     {
-      icon: Rows,
+      icon: List,
       label: t('bottomBar.createPost'),
       path: '/community/posts/create',
     },
     {
-      icon: MessageSquareText,
+      icon: ChatsTeardrop,
       label: t('bottomBar.createDiscussion'),
       path: '/community/discussions/create',
     },
@@ -409,7 +432,7 @@ export function BottomBar() {
                   }}
                   className="flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover active:scale-[0.98]"
                 >
-                  <item.icon className="h-4 w-4 text-muted-foreground" />
+                  <item.icon size={16} weight="regular" className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                   {item.label}
                 </button>
               ))}
@@ -442,9 +465,11 @@ export function BottomBar() {
           className="absolute inset-0 rounded-[var(--radius-lg)] bg-white/15 opacity-0 group-hover/fab:opacity-100 transition-opacity duration-200 pointer-events-none"
           aria-hidden
         />
-        <PenSquare
-          className="relative h-6 w-6 sm:h-7 sm:w-7"
-          strokeWidth={2}
+        <PencilSimple
+          size={28}
+          weight="regular"
+          className="relative h-6 w-6 shrink-0 sm:h-7 sm:w-7"
+          aria-hidden
         />
       </button>
     </div>

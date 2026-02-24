@@ -10,7 +10,7 @@ import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
-import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants';
+import { CONTENT_MAX_LENGTH, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
 
 /** Get article from list cache when navigating from home/hub/feed so we don't refetch */
@@ -835,6 +835,9 @@ export async function createArticle(input: {
     if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
       throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
     }
+    if (input.hubIds && input.hubIds.length > MAX_ARTICLE_HUBS) {
+      throw new Error('Max 3 hubs per article');
+    }
 
     const insertData: Record<string, unknown> = {
       title: input.title,
@@ -1028,6 +1031,9 @@ export async function updateArticle(
     }
 
     if (input.hubIds !== undefined) {
+      if (input.hubIds.length > MAX_ARTICLE_HUBS) {
+        throw new Error('Max 3 hubs per article');
+      }
       await supabase.from('article_hubs').delete().eq('article_id', articleId);
       if (input.hubIds.length > 0) {
         const { error: hubsError } = await supabase

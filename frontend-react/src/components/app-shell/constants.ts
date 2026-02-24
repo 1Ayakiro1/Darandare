@@ -225,6 +225,7 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (pathname.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
   if (pathname.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
   if (pathname.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
+  if (pathname.match(/^\/profile\/[^/]+$/)) return 'profile.pageTitle'
   if (pathname.startsWith('/community/settings')) return 'settings.title'
   if (pathname.startsWith('/admin')) return 'admin.title'
   return undefined
@@ -308,6 +309,7 @@ export function isMoreSectionPath(pathname: string): boolean {
 export function getSectionFromPath(pathname: string): AppShellSectionId {
   const base = pathname.split('?')[0]
   if (base.startsWith('/admin')) return 'admin'
+  if (base.startsWith('/profile/')) return 'home'
   if (base === '/community' || base === '/community/') return 'home'
   if (base === '/community/feed-settings') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'

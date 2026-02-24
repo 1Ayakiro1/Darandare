@@ -1908,7 +1908,9 @@ export default function EditArticlePage() {
       if (!message) {
         message = t('createArticle.publicationFailedDescription')
       }
-      
+      if (message && (message.includes('3 hubs') || message.includes('Max 3 hubs'))) {
+        message = t('createArticle.maxHubsExceeded')
+      }
       toast.error(message || t('createArticle.publicationFailed'))
     } finally {
       setIsPublishing(false)

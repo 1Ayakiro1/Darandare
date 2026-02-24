@@ -44,20 +44,21 @@ export default function TrendingPage() {
   const isInAppShell = location.pathname === '/community/articles/trending'
   const [period, setPeriod] = useState<TrendingPeriod>('week')
 
-  const { data: articles = [], isLoading: loadingArticles } = useQuery({
+  const { data: articlesRaw = [], isLoading: loadingArticles } = useQuery({
     queryKey: ['trending-articles-snapshot', period],
-    queryFn: () => getTrendingArticles(undefined, 30, period),
+    queryFn: () => getTrendingArticles(undefined, 10, period),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   })
+  const articles = articlesRaw.slice(0, 10)
 
   const { data: popularTagsData = [] } = useQuery({
     queryKey: ['trending-tags', period],
-    queryFn: () => getTrendingPopularTags(period, 20),
+    queryFn: () => getTrendingPopularTags(period, 10),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   })
-  const popularTags = popularTagsData.map((x) => x.tag)
+  const popularTags = popularTagsData.slice(0, 10).map((x) => x.tag)
 
   const handleTagClick = (tag: string) => {
     navigate('/community/articles', { state: { tagFilter: tag } })
@@ -87,10 +88,9 @@ export default function TrendingPage() {
 
         {loadingArticles ? (
           <div className="space-y-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="flex items-start gap-2.5 rounded-[var(--radius-md)] px-3 py-2.5">
-                <Skeleton className="h-6 w-6 shrink-0 rounded-[var(--radius-sm)]" />
-                <div className="flex-1 space-y-1.5 min-w-0">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="rounded-[var(--radius-md)] px-3 py-2.5">
+                <div className="space-y-1.5">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-4/5" />
                   <div className="flex items-center gap-2 pt-0.5">
@@ -108,39 +108,28 @@ export default function TrendingPage() {
           </div>
         ) : (
           <div className="space-y-1">
-            {articles.map((article, idx) => {
-              const rank = idx + 1
-              return (
-                <button
-                  key={article.id}
-                  type="button"
-                  className="group flex w-full items-start gap-2.5 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                  onClick={() => navigate(`/community/articles/${article.id}`)}
-                >
-                  <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted/60 text-[11px] font-semibold text-foreground"
-                    aria-hidden
-                  >
-                    {rank}
+            {articles.map((article) => (
+              <button
+                key={article.id}
+                type="button"
+                className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                onClick={() => navigate(`/community/articles/${article.id}`)}
+              >
+                <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                  {article.title}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground mt-0.5">
+                  <span className="truncate max-w-[100px]">{authorDisplay(article.author)}</span>
+                  <span className="shrink-0 text-border">&bull;</span>
+                  <span className="shrink-0">
+                    {(article.views ?? 0).toLocaleString()}{' '}
+                    <span className="hidden sm:inline">{t('home.trending.views')}</span>
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                      {article.title}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground mt-0.5">
-                      <span className="truncate max-w-[100px]">{authorDisplay(article.author)}</span>
-                      <span className="shrink-0 text-border">&bull;</span>
-                      <span className="shrink-0">
-                        {(article.views ?? 0).toLocaleString()}{' '}
-                        <span className="hidden sm:inline">{t('home.trending.views')}</span>
-                      </span>
-                      <span className="shrink-0 text-border">&bull;</span>
-                      <span className="shrink-0">{formatDateShort(article.publishedAt || article.createdAt)}</span>
-                    </div>
-                  </div>
-                </button>
-              )
-            })}
+                  <span className="shrink-0 text-border">&bull;</span>
+                  <span className="shrink-0">{formatDateShort(article.publishedAt || article.createdAt)}</span>
+                </div>
+              </button>
+            ))}
           </div>
         )}
       </SidebarCard>

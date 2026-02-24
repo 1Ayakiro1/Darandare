@@ -62,6 +62,7 @@ import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useAppShell } from '@/components/app-shell/AppShellContext'
 import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton'
@@ -276,12 +277,15 @@ function ActivityFeedCard({
   )
 }
 
+const MAIN_CONTENT_CLASS = 'w-full min-w-0 space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6'
+
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
   const currentUser = useAuthStore((s) => s.user)
   const { t } = useTranslation()
+  const { insideAppShell, setPageTitle } = useAppShell()
   const handleRateLimitError = useRateLimitHandler()
 
   const queryClient = useQueryClient()
@@ -393,6 +397,12 @@ export default function ProfilePage() {
   const displayUsername = isOwnProfile
     ? currentUser?.nickname ?? (currentUser as { username?: string })?.username ?? currentUser?.email?.split('@')[0] ?? 'User'
     : profile?.user.username || t('profile.unknownNickname')
+
+  useEffect(() => {
+    if (!insideAppShell || !profile) return
+    setPageTitle(displayUsername)
+    return () => setPageTitle(null)
+  }, [insideAppShell, profile, displayUsername, setPageTitle])
 
   const displayLocation = isOwnProfile
     ? (profileDetails?.location ?? '').trim() || null
@@ -613,6 +623,21 @@ export default function ProfilePage() {
   ]
 
   if (!profileId && !isLoading) {
+    const emptyContent = (
+      <div className={cn(EMPTY_STATE, 'mx-auto max-w-md')}>
+        <Users className="h-12 w-12 text-muted-foreground/40" />
+        <h2 className="mt-3 text-xl font-bold">{t('profile.profileNotFound')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('profile.profileNotFoundDescription')}</p>
+        <Button className="mt-4" onClick={() => navigate('/')}>{t('common.back')}</Button>
+      </div>
+    )
+    if (insideAppShell) {
+      return (
+        <main id="main" className={MAIN_CONTENT_CLASS}>
+          <div className="px-4 py-24 text-center sm:px-6">{emptyContent}</div>
+        </main>
+      )
+    }
     return (
       <div className="min-h-screen bg-background">
         <HeaderShell>
@@ -628,19 +653,19 @@ export default function ProfilePage() {
             <AccountSheet />
           </div>
         </HeaderShell>
-        <main className="container px-4 py-24 text-center sm:px-6">
-          <div className={cn(EMPTY_STATE, 'mx-auto max-w-md')}>
-            <Users className="h-12 w-12 text-muted-foreground/40" />
-            <h2 className="mt-3 text-xl font-bold">{t('profile.profileNotFound')}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('profile.profileNotFoundDescription')}</p>
-            <Button className="mt-4" onClick={() => navigate('/')}>{t('common.back')}</Button>
-          </div>
-        </main>
+        <main className="container px-4 py-24 text-center sm:px-6">{emptyContent}</main>
       </div>
     )
   }
 
   if (isLoading) {
+    if (insideAppShell) {
+      return (
+        <main id="main" className={MAIN_CONTENT_CLASS}>
+          <ProfileSkeleton />
+        </main>
+      )
+    }
     return (
       <div className="min-h-screen bg-background">
         <HeaderShell>
@@ -656,7 +681,7 @@ export default function ProfilePage() {
             <AccountSheet />
           </div>
         </HeaderShell>
-        <main id="main" className="container space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <main id="main" className={MAIN_CONTENT_CLASS}>
           <ProfileSkeleton />
         </main>
       </div>
@@ -664,6 +689,24 @@ export default function ProfilePage() {
   }
 
   if (isError || !profile) {
+    const errorContent = (
+      <div className={cn(EMPTY_STATE, 'mx-auto max-w-md')}>
+        <Users className="h-12 w-12 text-muted-foreground/40" />
+        <h2 className="mt-3 text-xl font-bold">{t('profile.loadingError')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('profile.loadingErrorDescription')}</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <Button variant="outline" onClick={() => navigate('/community/articles')}>{t('common.back')}</Button>
+          <Button onClick={() => navigate('/')}>{t('common.back')}</Button>
+        </div>
+      </div>
+    )
+    if (insideAppShell) {
+      return (
+        <main id="main" className={MAIN_CONTENT_CLASS}>
+          <div className="px-4 py-24 text-center sm:px-6">{errorContent}</div>
+        </main>
+      )
+    }
     return (
       <div className="min-h-screen bg-background">
         <HeaderShell>
@@ -677,38 +720,13 @@ export default function ProfilePage() {
             <AccountSheet />
           </div>
         </HeaderShell>
-        <main className="container px-4 py-24 text-center sm:px-6">
-          <div className={cn(EMPTY_STATE, 'mx-auto max-w-md')}>
-            <Users className="h-12 w-12 text-muted-foreground/40" />
-            <h2 className="mt-3 text-xl font-bold">{t('profile.loadingError')}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('profile.loadingErrorDescription')}</p>
-            <div className="mt-4 flex justify-center gap-2">
-              <Button variant="outline" onClick={() => navigate('/community/articles')}>{t('common.back')}</Button>
-              <Button onClick={() => navigate('/')}>{t('common.back')}</Button>
-            </div>
-          </div>
-        </main>
+        <main className="container px-4 py-24 text-center sm:px-6">{errorContent}</main>
       </div>
     )
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <HeaderShell>
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-          <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <AccountSheet />
-        </div>
-      </HeaderShell>
-
-      <main id="main" className="container space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+  const mainContent = (
+    <>
         {/* Profile Hero — X.com style: banner, avatar overlapping banner, name, bio, details, actions */}
         <section
           className="overflow-hidden rounded-[var(--radius-lg)] border border-border/60"
@@ -1033,14 +1051,45 @@ export default function ProfilePage() {
             </div>
           </aside>
         </section>
-      </main>
-      <ReportDialog
-        open={reportOpen}
-        onOpenChange={setReportOpen}
-        targetType="user"
-        targetId={String(profile.user.uuid || profile.user.id)}
-        targetLabel={profile.user.username || displayUsername}
-      />
+    </>
+  )
+
+  const reportDialog = (
+    <ReportDialog
+      open={reportOpen}
+      onOpenChange={setReportOpen}
+      targetType="user"
+      targetId={String(profile.user.uuid || profile.user.id)}
+      targetLabel={profile.user.username || displayUsername}
+    />
+  )
+
+  if (insideAppShell) {
+    return (
+      <>
+        <main id="main" className={MAIN_CONTENT_CLASS}>{mainContent}</main>
+        {reportDialog}
+      </>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <HeaderShell>
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">{t('common.back')}</span>
+          </Button>
+          <Separator orientation="vertical" className="hidden h-5 sm:block" />
+          <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
+        </div>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <AccountSheet />
+        </div>
+      </HeaderShell>
+      <main id="main" className={MAIN_CONTENT_CLASS}>{mainContent}</main>
+      {reportDialog}
     </div>
   )
 }

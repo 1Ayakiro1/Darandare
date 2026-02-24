@@ -25,9 +25,12 @@ function BrandIcon({ icon }: { icon: { path: string; title: string } }) {
   )
 }
 
-/** Platform: main entry points (no Explore/Networking/Courses/Developers in footer per request) */
+/** Platform: main entry points — home, articles, posts, discussions (mirror sidebar), pricing */
 const platformItems = [
-  { path: '/community/articles', labelKey: 'header.community' as const },
+  { path: '/community', labelKey: 'appShell.nav.home' as const },
+  { path: '/community/articles', labelKey: 'home.sections.articles' as const },
+  { path: '/community/posts', labelKey: 'home.sections.posts' as const },
+  { path: '/community/discussions', labelKey: 'home.sections.discussions' as const },
   { path: '/pricing', labelKey: 'header.pricing' as const },
 ]
 
@@ -132,7 +135,7 @@ export function SiteFooter() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               {t('footer.description')}
             </p>
-            <div className="flex items-center justify-start gap-3 self-start">
+            <div className="flex items-center justify-start gap-4 self-start">
               {contactItems.map(({ key, href, brandIcon }) => (
                 <FooterLink
                   key={key}
@@ -187,17 +190,10 @@ export function SiteFooter() {
           </Column>
         </div>
 
-        {/* Bottom bar: copyright left, legal right (like screenshot 2) */}
-        <div className="mt-10 pt-6 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+        {/* Bottom bar: copyright left, INN right */}
+        <div className="mt-10 pt-6 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground/60">
           <span>{t('footer.copyright', { year })}</span>
-          <nav className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1" aria-label={t('footer.legal')}>
-            <FooterLink to="/legal/privacy" className="hover:text-foreground transition-colors">
-              {t('footer.privacy')}
-            </FooterLink>
-            <FooterLink to="/legal/terms" className="hover:text-foreground transition-colors">
-              {t('footer.terms')}
-            </FooterLink>
-          </nav>
+          <span>{t('footer.inn')}</span>
         </div>
       </div>
     </footer>

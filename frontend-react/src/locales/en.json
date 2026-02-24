@@ -3269,6 +3269,8 @@
     "tagsPlaceholder": "Enter tags (separated by commas)...",
     "tagsPlaceholderShort": "Enter tags...",
     "tagsCounter": "Selected: {count}/{max}",
+    "hubsMaxHint": "You can select up to 3 hubs",
+    "maxHubsExceeded": "Up to 3 hubs per article",
     "difficulty": "Article difficulty",
     "difficultyDescription": "Select the difficulty level of your article",
     "difficultyOptions": {
@@ -3670,6 +3672,7 @@
     "terms": "Terms of Use",
     "termsDescription": "Terms of service",
     "copyright": "© {year} Aetheris. All rights reserved.",
+    "inn": "Tax ID (INN) 7707083893",
     "expand": "Expand footer",
     "expandHint": "Expand",
     "collapse": "Collapse",
@@ -3689,6 +3692,7 @@
     "passion": "passion"
   },
   "profile": {
+    "pageTitle": "Profile",
     "level": "Level {level}",
     "progress": "Progress",
     "streak": "Activity streak",

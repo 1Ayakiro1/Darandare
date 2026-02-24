@@ -141,6 +141,20 @@ describe('articles API (integration with mocked Supabase)', () => {
     expect(rows.every((r) => r.article_id === articleId)).toBe(true)
   })
 
+  it('createArticle with more than 3 hubIds throws and does not insert article_hubs', async () => {
+    await expect(
+      createArticle({
+        title: 'A title that is long enough',
+        content: { blocks: [] },
+        excerpt: 'Short excerpt',
+        tags: ['tag1'],
+        difficulty: 'intermediate',
+        hubIds: ['hub-a', 'hub-b', 'hub-c', 'hub-d'],
+      })
+    ).rejects.toThrow(/Max 3 hubs per article/)
+    expect(articleHubsInsertCalls).toHaveLength(0)
+  })
+
   it('updateArticle with hubIds deletes and inserts article_hubs', async () => {
     await updateArticle(rawArticleFixture.id as string, {
       title: 'Updated title that is long enough',
@@ -152,5 +166,15 @@ describe('articles API (integration with mocked Supabase)', () => {
     const rows = articleHubsInsertCalls[0] as { article_id: string; hub_id: string }[]
     expect(rows).toHaveLength(1)
     expect(rows[0]).toEqual({ article_id: rawArticleFixture.id, hub_id: 'hub-x' })
+  })
+
+  it('updateArticle with more than 3 hubIds throws and does not insert article_hubs', async () => {
+    await expect(
+      updateArticle(rawArticleFixture.id as string, {
+        title: 'Updated title that is long enough',
+        hubIds: ['hub-a', 'hub-b', 'hub-c', 'hub-d'],
+      })
+    ).rejects.toThrow(/Max 3 hubs per article/)
+    expect(articleHubsInsertCalls).toHaveLength(0)
   })
 })

@@ -9,7 +9,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
-import { TAG_MAX_LENGTH, MAX_TAGS } from '@/pages/create-edit/constants'
+import { TAG_MAX_LENGTH, MAX_TAGS, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
 import { cn } from '@/lib/utils'
 import type { PublicationType } from '@/types/article'
 
@@ -66,9 +66,11 @@ export function ArticleEditorMetaFields({
     if (selectedHubIds.includes(hubId)) {
       onHubIdsChange(selectedHubIds.filter((id) => id !== hubId))
     } else {
+      if (selectedHubIds.length >= MAX_ARTICLE_HUBS) return
       onHubIdsChange([...selectedHubIds, hubId])
     }
   }
+  const hubsAtLimit = selectedHubIds.length >= MAX_ARTICLE_HUBS
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in-0 slide-in-from-right-4 duration-300">
@@ -105,7 +107,7 @@ export function ArticleEditorMetaFields({
             <div>
               <Label className="text-sm font-semibold">{t('createArticle.hubsLabel')}</Label>
               <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
-                {t('createArticle.hubsDescription')}
+                {t('createArticle.hubsMaxHint')}
               </p>
             </div>
           )}
@@ -121,16 +123,19 @@ export function ArticleEditorMetaFields({
                   <div className="flex flex-wrap gap-1.5">
                     {group.hubs.map((hub) => {
                       const isSelected = selectedHubIds.includes(hub.id)
+                      const disabled = !isSelected && hubsAtLimit
                       return (
                         <Badge
                           key={hub.id}
                           variant={isSelected ? 'default' : 'outline'}
                           className={cn(
-                            'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
+                            'rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
                             'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2',
-                            'min-h-[44px] min-w-[44px] inline-flex items-center justify-center'
+                            'min-h-[44px] min-w-[44px] inline-flex items-center justify-center',
+                            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
                           )}
                           onClick={() => toggleHub(hub.id)}
+                          aria-disabled={disabled}
                         >
                           {getHubDisplayName(hub, t)}
                         </Badge>

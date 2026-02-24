@@ -1422,7 +1422,12 @@ export default function CreateArticlePage() {
 
     } catch (error: any) {
       logger.error('Publish failed', error)
-      toast.error(error.message || t('createArticle.publicationFailed'))
+      const msg = error?.message ?? ''
+      if (msg.includes('3 hubs') || msg.includes('Max 3 hubs')) {
+        toast.error(t('createArticle.maxHubsExceeded'))
+      } else {
+        toast.error(msg || t('createArticle.publicationFailed'))
+      }
     } finally {
       setIsPublishing(false)
     }

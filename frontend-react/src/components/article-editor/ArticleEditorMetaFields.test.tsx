@@ -19,6 +19,21 @@ const hubGroupsFixture = [
   },
 ]
 
+const hubGroupsFixtureFour = [
+  {
+    id: 'group-1',
+    name: 'Frontend',
+    hubs: [
+      { id: 'hub-1', name: 'React', slug: 'react' },
+      { id: 'hub-2', name: 'Vue', slug: 'vue' },
+      { id: 'hub-3', name: 'Svelte', slug: 'svelte' },
+      { id: 'hub-4', name: 'Angular', slug: 'angular' },
+    ],
+  },
+]
+
+let mockHubGroupsData: typeof hubGroupsFixture = hubGroupsFixture
+
 vi.mock('@tanstack/react-query', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-query')>()
   return {
@@ -27,7 +42,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
       const key = opts.queryKey?.[0]
       if (key === 'hub-groups-with-hubs') {
         return {
-          data: hubGroupsFixture,
+          data: mockHubGroupsData,
           isLoading: false,
           error: null,
         }
@@ -93,5 +108,22 @@ describe('ArticleEditorMetaFields', () => {
   it('does not show hub section when onHubIdsChange is not provided', () => {
     renderMetaFields({ selectedHubIds: [] })
     expect(screen.queryByText('createArticle.hubsLabel')).not.toBeInTheDocument()
+  })
+
+  it('does not call onHubIdsChange with 4 hubs when 3 already selected and clicking unselected hub', () => {
+    mockHubGroupsData = hubGroupsFixtureFour
+    const onHubIdsChange = vi.fn()
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ArticleEditorMetaFields
+          {...defaultProps}
+          onHubIdsChange={onHubIdsChange}
+          selectedHubIds={['hub-1', 'hub-2', 'hub-3']}
+        />
+      </QueryClientProvider>
+    )
+    fireEvent.click(screen.getByText('Angular'))
+    expect(onHubIdsChange).not.toHaveBeenCalled()
+    mockHubGroupsData = hubGroupsFixture
   })
 })

@@ -7,6 +7,8 @@ export const TITLE_MAX_LENGTH = 200
 export const CONTENT_MAX_LENGTH = 20000
 export const TAG_MAX_LENGTH = 20
 export const MAX_TAGS = 10
+/** Maximum hubs (topics) per article; enforced in DB, API, and UI */
+export const MAX_ARTICLE_HUBS = 3
 export const DRAFT_SAVE_COOLDOWN = 2000 // 2 секунды между сохранениями
 export const UPLOAD_PREVIEW_ENABLED = true // включена локальная загрузка превью
 export const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ

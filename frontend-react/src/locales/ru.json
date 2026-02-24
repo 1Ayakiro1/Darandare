@@ -3250,6 +3250,8 @@
     "tagsPlaceholder": "Введите теги (через запятую)...",
     "tagsPlaceholderShort": "Введите теги...",
     "tagsCounter": "Выбрано: {count}/{max}",
+    "hubsMaxHint": "Можно выбрать не более 3 хабов",
+    "maxHubsExceeded": "Не более 3 хабов на статью",
     "difficulty": "Сложность статьи",
     "difficultyDescription": "Выберите уровень сложности вашей статьи",
     "difficultyOptions": {
@@ -3651,6 +3653,7 @@
     "terms": "Условия использования",
     "termsDescription": "Условия использования",
     "copyright": "© {year} Aetheris. Все права защищены.",
+    "inn": "ИНН 7707083893",
     "expand": "Развернуть футер",
     "expandHint": "Развернуть",
     "collapse": "Свернуть",
@@ -3670,6 +3673,7 @@
     "passion": "passion"
   },
   "profile": {
+    "pageTitle": "Профиль",
     "level": "Уровень {level}",
     "progress": "Прогресс",
     "streak": "Серия активности",

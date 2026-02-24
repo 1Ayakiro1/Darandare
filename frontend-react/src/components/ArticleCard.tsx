@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { reactToArticle } from '@/api/articles'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
 import { memo, useEffect, useRef, useState } from 'react'
 
 interface ArticleCardProps {
@@ -174,7 +175,7 @@ export const ArticleCard = memo(function ArticleCard({
           <div className="min-w-0 flex-1 flex flex-col justify-center gap-0.5">
             <p className="font-semibold text-foreground truncate leading-tight">{authorName}</p>
             <ArticleCardMeta
-              hubs={article.hubs}
+              hubs={article.hubs?.slice(0, MAX_ARTICLE_HUBS)}
               createdAt={article.createdAt}
               formatRelativeTime={formatRelativeTime}
               compact={false}
@@ -242,7 +243,7 @@ export const ArticleCard = memo(function ArticleCard({
 
           {(article.hubs?.length ?? 0) > 0 && (
             <ArticleCardMeta
-              hubs={article.hubs}
+              hubs={article.hubs?.slice(0, MAX_ARTICLE_HUBS)}
               createdAt={article.createdAt}
               formatRelativeTime={formatRelativeTime}
               compact={false}
