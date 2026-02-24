@@ -1,34 +1,35 @@
 /**
- * App Shell layout: left sidebar cluster (desktop), TopBar, main content, mobile Drawer.
- * Left block is one module (AppShellLeftCluster): rail + resizable panel + footer bar.
+ * App Shell layout: left sidebar cluster (desktop + mobile Discord-style), TopBar, main content.
+ * Mobile: rail + second panel shown first; tapping a link hides them and shows content + TopBar with Back.
  */
-import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { Drawer } from '@/components/ui/drawer'
-import { AppShellProvider } from './AppShellContext'
+import { cn } from '@/lib/utils'
+import { AppShellProvider, useAppShell } from './AppShellContext'
 import { AppShellLeftCluster } from './AppShellLeftCluster'
-import { AppShellNav } from './AppShellNav'
 import { AppShellTopBar } from './AppShellTopBar'
 import { AppShellFAB } from './AppShellFAB'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const { mobileNavOpen } = useAppShell()
   const location = useLocation()
   const isAdminContext = location.pathname.startsWith('/admin')
 
+  const showContentColumn = !isMobile || !mobileNavOpen
+
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex min-h-0 flex-1 w-full flex-row overflow-hidden bg-background">
       <AppShellLeftCluster />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppShellTopBar
-          onMenuClick={() => setDrawerOpen(true)}
-          isMobile={isMobile}
-          isDrawerOpen={drawerOpen}
-        />
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          !showContentColumn && 'hidden'
+        )}
+      >
+        <AppShellTopBar isMobile={isMobile} showContentColumn={showContentColumn} />
 
         <div
           id="app-shell-scroll"
@@ -46,23 +47,6 @@ function AppShellLayoutInner() {
           <AppShellFAB />
         </div>
       </div>
-
-      <Drawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        direction="left"
-        dismissible
-      >
-        <Drawer.Content
-          id="app-shell-drawer"
-          className="!left-0 !top-0 !bottom-0 !right-auto !h-full !max-h-none !w-[280px] !max-w-[85vw] !rounded-r-[var(--radius-lg)] !rounded-t-none border-r border-border/50"
-          showHandle={false}
-        >
-          <div className="flex h-full flex-col pt-6">
-            <AppShellNav variant="drawer" onNavigate={() => setDrawerOpen(false)} />
-          </div>
-        </Drawer.Content>
-      </Drawer>
     </div>
   )
 }

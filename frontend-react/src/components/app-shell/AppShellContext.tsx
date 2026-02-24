@@ -11,6 +11,9 @@ export interface AppShellContextValue {
   insideAppShell: boolean
   pageTitle: string | null
   setPageTitle: (title: string | null) => void
+  /** When set, TopBar renders this instead of pageTitle/path title (e.g. channel name + subscribers). */
+  customTitle: ReactNode
+  setCustomTitle: (node: ReactNode) => void
   leftActions: ReactNode
   setLeftActions: (node: ReactNode) => void
   sidebarBlocks: ReactNode
@@ -19,12 +22,17 @@ export interface AppShellContextValue {
   setDiscoverOpen: (open: boolean) => void
   rightActions: ReactNode
   setRightActions: (node: ReactNode) => void
+  /** On mobile: true = show rail + second panel (Discord-style), false = show content + TopBar with Back */
+  mobileNavOpen: boolean
+  setMobileNavOpen: (open: boolean) => void
 }
 
 const defaultValue: AppShellContextValue = {
   insideAppShell: false,
   pageTitle: null,
   setPageTitle: () => {},
+  customTitle: null,
+  setCustomTitle: () => {},
   leftActions: null,
   setLeftActions: () => {},
   sidebarBlocks: null,
@@ -33,19 +41,27 @@ const defaultValue: AppShellContextValue = {
   setDiscoverOpen: () => {},
   rightActions: null,
   setRightActions: () => {},
+  mobileNavOpen: true,
+  setMobileNavOpen: () => {},
 }
 
 const AppShellContext = createContext<AppShellContextValue>(defaultValue)
 
 export function AppShellProvider({ children }: { children: ReactNode }) {
   const [pageTitle, setPageTitleState] = useState<string | null>(null)
+  const [customTitle, setCustomTitleState] = useState<ReactNode>(null)
   const [leftActions, setLeftActionsState] = useState<ReactNode>(null)
   const [sidebarBlocks, setSidebarBlocksState] = useState<ReactNode>(null)
   const [discoverOpen, setDiscoverOpen] = useState(false)
   const [rightActions, setRightActionsState] = useState<ReactNode>(null)
+  const [mobileNavOpen, setMobileNavOpenState] = useState(true)
 
   const setPageTitle = useCallback((title: string | null) => {
     setPageTitleState(title)
+  }, [])
+
+  const setCustomTitle = useCallback((node: ReactNode) => {
+    setCustomTitleState(node)
   }, [])
 
   const setLeftActions = useCallback((node: ReactNode) => {
@@ -60,10 +76,16 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     setRightActionsState(node)
   }, [])
 
+  const setMobileNavOpen = useCallback((open: boolean) => {
+    setMobileNavOpenState(open)
+  }, [])
+
   const value: AppShellContextValue = {
     insideAppShell: true,
     pageTitle,
     setPageTitle,
+    customTitle,
+    setCustomTitle,
     leftActions,
     setLeftActions,
     sidebarBlocks,
@@ -72,6 +94,8 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     setDiscoverOpen,
     rightActions,
     setRightActions,
+    mobileNavOpen,
+    setMobileNavOpen,
   }
 
   return (

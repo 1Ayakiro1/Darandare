@@ -198,6 +198,12 @@
 }
 
 @layer utilities {
+  /* App shell height: 100dvh on mobile (visible viewport), 100vh fallback. Prevents extra scroll when content fits. */
+  .h-screen-dynamic {
+    height: 100vh;
+    height: 100dvh;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

@@ -35,6 +35,9 @@ export const queryKeys = {
   postsList: (page: number, pageSize: number, sort: string, searchQuery: string, tagFilter: string | null, userId: string | undefined) =>
     ['posts', page, pageSize, sort, searchQuery, tagFilter, userId] as const,
   postsHub: (hubId: string | undefined, sort?: string) => ['posts', 'hub', hubId, sort] as const,
+  postsChannel: (channelId: string) => ['posts', 'channel', channelId] as const,
+  channelBySlug: (slug: string) => ['channel-by-slug', slug] as const,
+  subscribedChannels: () => ['subscribed-channels'] as const,
   subscribedHubs: () => ['subscribed-hubs'] as const,
   article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
   trendingArticlesSnapshot: (period: string, userId?: string | null) => ['trending-articles-snapshot', period, userId] as const,

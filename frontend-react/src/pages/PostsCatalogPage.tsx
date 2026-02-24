@@ -1,0 +1,246 @@
+/**
+ * Catalog of channels (Phase 2: search, hub filter, sort).
+ */
+import { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useTranslation } from '@/hooks/useTranslation';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAuthStore } from '@/stores/authStore';
+import { getChannels } from '@/api/channels';
+import { getHubGroupsWithHubs } from '@/api/hubs';
+import { getHubDisplayName } from '@/lib/hub-i18n';
+import { DEFAULT_STALE_TIME, LONG_GC_TIME, queryKeys } from '@/lib/queryConstants';
+import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useAppShell } from '@/components/app-shell';
+import type { ChannelsQueryParams } from '@/types/channel';
+
+const CATALOG_PAGE_SIZE = 24;
+
+export default function PostsCatalogPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const user = useAuthStore((s) => s.user);
+  const { insideAppShell } = useAppShell();
+
+  const searchQuery = searchParams.get('q') ?? '';
+  const hubId = searchParams.get('hub') ?? '';
+  const sort = (searchParams.get('sort') as ChannelsQueryParams['sort']) ?? 'newest';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '');
+  useEffect(() => {
+    setSearchInput(searchParams.get('q') ?? '');
+  }, [searchParams]);
+
+  useDocumentTitle(t('appShell.secondPanel.posts.catalog'));
+
+  const { data: hubGroups = [] } = useQuery({
+    queryKey: queryKeys.hubGroupsWithHubs(),
+    queryFn: getHubGroupsWithHubs,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
+  });
+
+  const allHubs = useMemo(() => hubGroups.flatMap((g) => g.hubs ?? []), [hubGroups]);
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['channels', 'catalog', searchQuery, hubId, sort, page],
+    queryFn: () =>
+      getChannels({
+        search: searchQuery || undefined,
+        hubIds: hubId ? [hubId] : undefined,
+        sort,
+        page,
+        limit: CATALOG_PAGE_SIZE,
+      }),
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
+  });
+
+  const channels = data?.channels ?? [];
+  const total = data?.total ?? 0;
+  const totalPages = Math.ceil(total / CATALOG_PAGE_SIZE);
+
+  const setFilter = (updates: { q?: string; hub?: string; sort?: string; page?: number }) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (updates.q !== undefined) {
+        if (updates.q) next.set('q', updates.q);
+        else next.delete('q');
+      }
+      if (updates.hub !== undefined) {
+        if (updates.hub) next.set('hub', updates.hub);
+        else next.delete('hub');
+      }
+      if (updates.sort !== undefined) {
+        if (updates.sort) next.set('sort', updates.sort);
+        else next.delete('sort');
+      }
+      if (updates.page !== undefined) {
+        if (updates.page > 1) next.set('page', String(updates.page));
+        else next.delete('page');
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const q = searchInput.trim();
+      if (q !== searchQuery) setFilter({ q: q || undefined, page: 1 });
+    }, 400);
+    return () => clearTimeout(t);
+  }, [searchInput, searchQuery]);
+
+  if (isLoading) {
+    return (
+      <main id="main" className="container py-6 px-4 sm:px-6">
+        <div className="space-y-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-16 rounded-[var(--radius-md)] bg-muted/50 animate-pulse" />
+          ))}
+        </div>
+      </main>
+    );
+  }
+
+  if (isError) {
+    return (
+      <main id="main" className="container py-6 px-4 sm:px-6">
+        <Card className="border-destructive/50">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
+            <p className="text-lg font-medium">{t('common.error')}</p>
+            <Button variant="outline" onClick={() => navigate('/community/posts')} className="mt-4">
+              {t('common.back')}
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  return (
+    <main
+      id="main"
+      className={insideAppShell ? 'container py-6 px-4 sm:px-6' : 'container py-8 px-4 sm:px-6'}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <h1 className="text-xl font-semibold">{t('appShell.secondPanel.posts.catalog')}</h1>
+        {user && (
+          <Button variant="default" onClick={() => navigate('/community/channels/create')} className="min-w-[44px]">
+            {t('createChannel.title')}
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <Input
+          type="search"
+          placeholder={t('common.search')}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="max-w-xs border-border/60 rounded-[var(--radius-md)]"
+        />
+        <Select value={hubId || 'all'} onValueChange={(v) => setFilter({ hub: v === 'all' ? '' : v, page: 1 })}>
+          <SelectTrigger className="w-[200px] border-border/60 rounded-[var(--radius-md)]">
+            <SelectValue placeholder={t('posts.catalogHubFilter')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('posts.catalogAllHubs')}</SelectItem>
+            {allHubs.map((hub) => (
+              <SelectItem key={hub.id} value={hub.id}>
+                {getHubDisplayName(hub, t)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={sort} onValueChange={(v) => setFilter({ sort: v as ChannelsQueryParams['sort'], page: 1 })}>
+          <SelectTrigger className="w-[160px] border-border/60 rounded-[var(--radius-md)]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="newest">{t('posts.catalogSortNewest')}</SelectItem>
+            <SelectItem value="activity">{t('posts.catalogSortActivity')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {channels.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
+            <p className="text-lg font-medium">
+              {searchQuery || hubId ? t('posts.catalogNoResults') : t('posts.catalogComingSoon')}
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t('posts.catalogEmptyDescription')}</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <ul className="space-y-2">
+            {channels.map((ch) => {
+              const initial = ch.name?.[0]?.toUpperCase() ?? '?';
+              return (
+                <li key={ch.id}>
+                  <button
+                    type="button"
+                    className="w-full flex items-center gap-3 rounded-[var(--radius-md)] min-h-[44px] px-3 py-2 text-left transition-colors hover:bg-surface-hover border border-border/60 bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+                    onClick={() => navigate(`/community/channels/${ch.slug}`)}
+                  >
+                    <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]">
+                      <AvatarImage src={normalizeR2Url(ch.avatar_url ?? '') ?? undefined} alt={ch.name} />
+                      <AvatarFallback className="rounded-[var(--radius-md)]">{initial}</AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium truncate">{ch.name}</span>
+                    {ch.subscribers_count != null && (
+                      <span className="text-sm text-muted-foreground ml-auto shrink-0">
+                        {ch.subscribers_count} {t('channel.subscribers')}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {totalPages > 1 && (
+            <div className="flex justify-center gap-2 mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setFilter({ page: page - 1 })}
+                className="min-w-[44px]"
+              >
+                {t('common.previous')}
+              </Button>
+              <span className="flex items-center text-sm text-muted-foreground px-2">
+                {t('common.pageOf').replace('{current}', String(page)).replace('{total}', String(totalPages))}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setFilter({ page: page + 1 })}
+                className="min-w-[44px]"
+              >
+                {t('common.next')}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </main>
+  );
+}

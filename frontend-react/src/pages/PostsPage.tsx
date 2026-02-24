@@ -2,9 +2,9 @@
  * Posts Page — short-form community content feed.
  * 2-column layout matching the Articles page style.
  */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,6 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { PostCard } from '@/components/community/PostCard';
-import { PostEditor } from '@/components/community/PostEditor';
 import { CommunityLayout } from '@/components/community/CommunityLayout';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs';
@@ -33,6 +32,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
+import { getSubscribedChannels, getChannelIdsByHubIds } from '@/api/channels';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
@@ -42,6 +42,7 @@ const PAGE_SIZE = 20;
 
 export default function PostsPage() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { insideAppShell, setSidebarBlocks } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -59,17 +60,41 @@ export default function PostsPage() {
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
 
-  // Query
+  // Subscribed channels (for feed: show posts from these when no single channel selected)
+  const { data: subscribedChannels = [] } = useQuery({
+    queryKey: queryKeys.subscribedChannels(),
+    queryFn: getSubscribedChannels,
+    enabled: !!user,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
+  });
+  const subscribedChannelIds = subscribedChannels.map((c) => c.id);
+
+  // Phase 2: feed = subscribed channels + recommendation channels (by subscribed hubs)
+  const { data: feedChannelIds, isLoading: isLoadingFeedChannels } = useQuery({
+    queryKey: ['feed-channel-ids', subscribedChannelIds, subscribedHubIds],
+    queryFn: async () => {
+      const recIds = await getChannelIdsByHubIds(subscribedHubIds);
+      const merged = new Set([...subscribedChannelIds, ...recIds]);
+      return Array.from(merged);
+    },
+    enabled: subscribedChannelIds.length > 0 || subscribedHubIds.length > 0,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
+  });
+
+  const feedChannelIdsList = feedChannelIds ?? [];
+
   const { data, isLoading, isError } = useQuery({
-    queryKey: queryKeys.postsList(page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id),
+    queryKey: [...queryKeys.postsList(page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id), 'feed', feedChannelIdsList],
     queryFn: () =>
       getPosts({
-        search: searchQuery || undefined,
-        tags: tagFilter ? [tagFilter] : undefined,
+        channelIds: feedChannelIdsList,
         sort,
         page,
         limit: PAGE_SIZE,
       }),
+    enabled: feedChannelIdsList.length > 0,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
@@ -77,6 +102,7 @@ export default function PostsPage() {
   const posts = data?.posts ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  const showFeedPlaceholder = !isLoading && !isLoadingFeedChannels && feedChannelIdsList.length === 0;
 
   // Computed popular tags
   const popularTags = useMemo(() => {
@@ -108,15 +134,17 @@ export default function PostsPage() {
     });
   };
 
-  const handleTagClick = (tag: string) => {
+  const handleTagClick = useCallback((tag: string) => {
     setSearchParams((prev) => {
-      if (prev.get('tag') === tag) prev.delete('tag');
-      else prev.set('tag', tag);
-      prev.delete('page');
-      return prev;
+      const next = new URLSearchParams(prev);
+      if (next.get('tag') === tag) next.delete('tag');
+      else next.set('tag', tag);
+      next.delete('page');
+      return next;
     });
-  };
+  }, [setSearchParams]);
 
+  const popularTagsKey = popularTags.join(',');
   useEffect(() => {
     if (!insideAppShell) return;
     setSidebarBlocks(
@@ -127,7 +155,7 @@ export default function PostsPage() {
       </>
     );
     return () => setSidebarBlocks(null);
-  }, [insideAppShell, setSidebarBlocks, popularTags, tagFilter]);
+  }, [insideAppShell, setSidebarBlocks, popularTagsKey, tagFilter, handleTagClick]);
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -146,6 +174,7 @@ export default function PostsPage() {
   const handlePostCreated = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
   };
+  // Phase 1: post creation only from channel page (no editor on feed)
 
   // Sidebar blocks
   const sidebarBlocks = (
@@ -242,9 +271,20 @@ export default function PostsPage() {
 
   const feedContent = (
       <div className="space-y-5">
-        {/* Post editor */}
-        {user && <PostEditor onPostCreated={handlePostCreated} />}
+        {/* Feed placeholder when no channel subscriptions */}
+        {showFeedPlaceholder && (
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
+              <p className="text-lg font-medium">{t('posts.feedPlaceholder')}</p>
+              <Button variant="outline" onClick={() => navigate('/community/posts/catalog')} className="mt-4 min-w-[44px]">
+                {t('appShell.secondPanel.posts.catalog')}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
+        {!showFeedPlaceholder && (
+          <>
         {/* Toolbar: search + filter button */}
         <div className="space-y-3">
           <div className="flex items-center gap-3">
@@ -359,6 +399,7 @@ export default function PostsPage() {
                 post={post}
                 subscribedHubIds={subscribedHubIds}
                 onSubscribeToHub={user ? handleSubscribeToHub : undefined}
+                isFromSubscribedChannel={subscribedChannelIds.includes(post.channel_id)}
               />
             ))}
           </div>
@@ -390,6 +431,8 @@ export default function PostsPage() {
               )}
             </PaginationContent>
           </Pagination>
+        )}
+          </>
         )}
       </div>
   );

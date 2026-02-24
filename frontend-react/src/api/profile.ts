@@ -142,15 +142,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
       }
     }
 
-    // Всегда явно подтягиваем role, чтобы не потерять колонку из-за кеша/различий типов
-    const { data: roleRow } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', profileUuid)
-      .maybeSingle()
-    if (roleRow?.role) {
-      (profile as any).role = roleRow.role
-    }
+    // role уже в основном select profiles; отдельный запрос не нужен
 
     // Если username пуст, поднимаем его отдельным запросом по id
     if (!profile.username) {
@@ -164,99 +156,99 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
       }
     }
 
-    // Получаем статьи пользователя (только опубликованные, не черновики)
-    const { data: articles, error: articlesError } = await supabase
-      .from('articles')
-      .select(`
-        *,
-        author:profiles!articles_author_id_fkey (
+    // Параллельно запрашиваем статьи, комментарии, закладки, подписки и счётчик подписчиков
+    const [
+      articlesRes,
+      commentsRes,
+      bookmarksRes,
+      followingRes,
+      followersRes,
+    ] = await Promise.all([
+      supabase
+        .from('articles')
+        .select(`
+          *,
+          author:profiles!articles_author_id_fkey (
+            id,
+            username,
+            avatar
+          ),
+          comments:comments!comments_article_id_fkey (
+            id
+          )
+        `)
+        .eq('author_id', profileUuid)
+        .not('published_at', 'is', null)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('comments')
+        .select(`
           id,
-          username,
-          avatar
-        ),
-        comments:comments!comments_article_id_fkey (
-          id
-        )
-      `)
-      .eq('author_id', profileUuid)
-      .not('published_at', 'is', null) // Исключаем черновики
-      .order('created_at', { ascending: false });
-
-    if (articlesError) {
-      logger.error('Error fetching user articles', articlesError);
-    }
-
-    // Получаем комментарии пользователя (только к опубликованным статьям, не черновикам)
-    const { data: comments, error: commentsError } = await supabase
-      .from('comments')
-      .select(`
-        id,
-        text,
-        created_at,
-        article:articles!comments_article_id_fkey (
+          text,
+          created_at,
+          article:articles!comments_article_id_fkey (
+            id,
+            title,
+            author_id,
+            published_at
+          )
+        `)
+        .eq('author_id', profileUuid)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('bookmarks')
+        .select(`
           id,
-          title,
-          author_id,
-          published_at
-        )
-      `)
-      .eq('author_id', profileUuid)
-      .order('created_at', { ascending: false })
-      .limit(50);
-
-    if (commentsError) {
-      logger.error('Error fetching user comments', commentsError);
-    }
-
-    // Получаем закладки пользователя (только для опубликованных, не удаленных статей)
-    const { data: bookmarks, error: bookmarksError } = await supabase
-      .from('bookmarks')
-      .select(`
-        id,
-        created_at,
-        article:articles!bookmarks_article_id_fkey (
+          created_at,
+          article:articles!bookmarks_article_id_fkey (
+            id,
+            title,
+            excerpt,
+            preview_image,
+            author_id,
+            published_at
+          )
+        `)
+        .eq('user_id', profileUuid)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('follows')
+        .select(`
           id,
-          title,
-          excerpt,
-          preview_image,
-          author_id,
-          published_at
-        )
-      `)
-      .eq('user_id', profileUuid)
-      .order('created_at', { ascending: false })
-      .limit(50);
+          following:profiles!follows_following_id_fkey (
+            id,
+            username,
+            avatar
+          )
+        `)
+        .eq('follower_id', profileUuid),
+      supabase
+        .from('follows')
+        .select('id', { count: 'exact', head: true })
+        .eq('following_id', profileUuid),
+    ]);
 
-    if (bookmarksError) {
-      logger.error('Error fetching user bookmarks', bookmarksError);
-    }
+    const articles = articlesRes.data;
+    const articlesError = articlesRes.error;
+    if (articlesError) logger.error('Error fetching user articles', articlesError);
 
-    // Получаем подписки
-    const { data: followingData, error: followingError } = await supabase
-      .from('follows')
-      .select(`
-        id,
-        following:profiles!follows_following_id_fkey (
-          id,
-          username,
-          avatar
-        )
-      `)
-      .eq('follower_id', profileUuid);
+    const comments = commentsRes.data;
+    const commentsError = commentsRes.error;
+    if (commentsError) logger.error('Error fetching user comments', commentsError);
 
-    if (followingError) {
-      logger.error('Error fetching following', followingError);
-    }
+    const bookmarks = bookmarksRes.data;
+    const bookmarksError = bookmarksRes.error;
+    if (bookmarksError) logger.error('Error fetching user bookmarks', bookmarksError);
 
-    // Получаем количество подписчиков (followers)
-    const { count: followersCount, error: followersError } = await supabase
-      .from('follows')
-      .select('id', { count: 'exact', head: true })
-      .eq('following_id', profileUuid)
+    const followingData = followingRes.data;
+    const followingError = followingRes.error;
+    if (followingError) logger.error('Error fetching following', followingError);
 
-    if (followersError) {
-      logger.error('Error fetching followers count', followersError)
-    }
+    const followersCount = followersRes.count;
+    const followersError = followersRes.error;
+    if (followersError) logger.error('Error fetching followers count', followersError);
 
     const isSoftDeleted = (item: any) => {
       const deletedAt = item?.deleted_at || item?.deletedAt

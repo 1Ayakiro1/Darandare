@@ -22,6 +22,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { getPost, reactToPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
+import { queryKeys } from '@/lib/queryConstants';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import type { Post } from '@/types/post';
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
@@ -97,12 +98,15 @@ export default function PostDetailPage() {
   };
 
   const handleComment = async () => {
-    if (!commentText.trim() || !user || !id || isSubmitting) return;
+    if (!commentText.trim() || !user || !id || !post || isSubmitting) return;
     setIsSubmitting(true);
     try {
       await createPostComment(id, commentText.trim());
       setCommentText('');
       queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
+      if (post.channel_id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.postsChannel(post.channel_id) });
+      }
     } catch {
       // silently fail
     } finally {
@@ -111,9 +115,13 @@ export default function PostDetailPage() {
   };
 
   const handleDeleteComment = async (commentId: string) => {
+    if (!post) return;
     try {
       await deletePostComment(commentId);
       queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
+      if (post.channel_id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.postsChannel(post.channel_id) });
+      }
     } catch {
       // silently fail
     }
@@ -195,6 +203,12 @@ export default function PostDetailPage() {
                 </button>
                 <p className="text-xs text-muted-foreground">
                   {timeAgo(post.published_at, t)}
+                  {post.edited_at && (
+                    <>
+                      <span className="text-muted-foreground/70"> · </span>
+                      <span className="text-muted-foreground/70">{t('channel.edited')}</span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -360,6 +374,12 @@ export default function PostDetailPage() {
                           </button>
                           <span className="text-xs text-muted-foreground">
                             {timeAgo(comment.created_at, t)}
+                            {comment.edited_at && (
+                              <>
+                                <span className="text-muted-foreground/70"> · </span>
+                                <span className="text-muted-foreground/70">{t('channel.edited')}</span>
+                              </>
+                            )}
                           </span>
                           {isOwn && (
                             <Button

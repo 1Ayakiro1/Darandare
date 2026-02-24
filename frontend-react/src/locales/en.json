@@ -61,6 +61,7 @@
     "all": "All",
     "clearSearch": "Clear search",
     "optional": "optional",
+    "pageOf": "{current} / {total}",
     "and": "and",
     "clear": "Clear",
     "moreOptions": "More",
@@ -4202,6 +4203,7 @@
       "systemAnnouncement": "Platform announcement",
       "postComment": "{actor} commented on a post",
       "postReaction": "{actor} reacted to a post",
+      "channelNewPost": "{actor} published a new post in a channel you follow",
       "discussionReply": "{actor} replied in a discussion",
       "discussionReplyAccepted": "{actor} accepted your answer in a discussion",
       "discussionMention": "{actor} mentioned you in a discussion",
@@ -5400,7 +5402,8 @@
       "createDiscussion": "Create discussion",
       "article": "Article",
       "post": "Post",
-      "discussion": "Discussion"
+      "discussion": "Discussion",
+      "channel": "Channel"
     },
     "searchPlaceholder": "Search...",
     "openNav": "Open menu",
@@ -5416,7 +5419,8 @@
       },
       "configureFeed": "My hubs",
       "posts": {
-        "feed": "Feed"
+        "feed": "Feed",
+        "catalog": "Catalog"
       },
       "discussions": {
         "feed": "Feed",
@@ -5461,8 +5465,19 @@
     "endsInDays": "Ends in {days} days",
     "endsInHours": "Ends in {hours} hours"
   },
+  "post": {
+    "commentsCount": "{count} comments"
+  },
   "posts": {
     "title": "Blogs",
+    "feedPlaceholder": "Choose a channel in the menu on the left to see its posts, or subscribe to channels from the Catalog.",
+    "catalogComingSoon": "Coming soon",
+    "catalogHubFilter": "Hub",
+    "catalogAllHubs": "All hubs",
+    "catalogSortNewest": "Newest",
+    "catalogSortActivity": "Activity",
+    "catalogNoResults": "No channels match your filters.",
+    "catalogEmptyDescription": "Channels will appear here once they are created.",
     "search": {
       "placeholder": "Search posts..."
     },
@@ -5483,6 +5498,45 @@
       "commentsToday": "comments today",
       "discussionsToday": "discussions today"
     }
+  },
+  "createChannel": {
+    "title": "Create channel",
+    "nameLabel": "Channel name",
+    "namePlaceholder": "Enter channel name",
+    "slugLabel": "URL slug",
+    "slugPlaceholder": "my-channel",
+    "avatarLabel": "Avatar",
+    "avatarHint": "Max 2 MB. Required.",
+    "submit": "Create",
+    "creating": "Creating..."
+  },
+  "channel": {
+    "description": "Description",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "publish": "Publish",
+    "subscribers": "subscribers",
+    "subscribedBadge": "You're subscribed",
+    "edited": "Edited",
+    "noPosts": "No posts yet",
+    "noPostsDescription": "Publish the first post in this channel.",
+    "notFound": "Channel not found",
+    "manage": "Manage channel",
+    "editors": "Editors",
+    "bans": "Banned users",
+    "searchByTag": "Search by username or tag",
+    "addEditor": "Add",
+    "editorAdded": "Editor added",
+    "editorRemoved": "Editor removed",
+    "editorsList": "Editors",
+    "noEditors": "No editors yet",
+    "banReasonOptional": "Reason (optional)",
+    "ban": "Ban",
+    "unban": "Unban",
+    "userBanned": "User banned",
+    "userUnbanned": "User unbanned",
+    "bannedList": "Banned users",
+    "noBans": "No banned users"
   },
   "discussions": {
     "title": "Forum",

@@ -1,9 +1,14 @@
 /**
  * Posts API using Supabase REST API
- * Short-form content for the Community section
+ * Short-form content for the Community section (channel-owned posts)
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
+import {
+  POST_CONTENT_MAX_LENGTH,
+  POST_TITLE_MAX_LENGTH,
+  POST_COMMENT_MAX_LENGTH,
+} from '@/lib/channel-constants';
 import type {
   Post,
   PostComment,
@@ -21,10 +26,20 @@ export type { PostSortOption, PostsQueryParams } from '@/types/post';
 function transformPost(raw: unknown): Post {
   const r = raw as Record<string, unknown>;
   const authorRaw = r.author as Record<string, unknown> | null;
+  const channelRaw = r.channel as Record<string, unknown> | null;
 
   return {
     id: String(r.id),
     author_id: String(r.author_id),
+    channel_id: String(r.channel_id ?? ''),
+    channel: channelRaw
+      ? {
+          id: String(channelRaw.id ?? ''),
+          name: String(channelRaw.name ?? ''),
+          slug: String(channelRaw.slug ?? ''),
+          avatar_url: (channelRaw.avatar_url as string) || null,
+        }
+      : undefined,
     author: authorRaw
       ? {
           id: String(authorRaw.id),
@@ -47,6 +62,7 @@ function transformPost(raw: unknown): Post {
     published_at: String(r.published_at || r.created_at),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
+    edited_at: (r.edited_at as string) || null,
     user_reaction: (r.user_reaction as string) || null,
     reaction_counts:
       typeof r.reaction_counts === 'object' && r.reaction_counts !== null
@@ -86,14 +102,23 @@ function transformPostComment(raw: unknown): PostComment {
     dislikes_count: Number(r.dislikes_count) || 0,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at || r.created_at),
+    edited_at: (r.edited_at as string) || null,
     user_reaction: (r.user_reaction as string) || null,
   };
 }
 
 // --- Posts CRUD ---
 
+const postSelectWithChannel = `
+  *,
+  channel:channels(id, name, slug, avatar_url),
+  author:profiles!posts_author_id_fkey (
+    id, nickname, username, tag, avatar_url, role
+  )
+`;
+
 /**
- * Fetch paginated posts with filters
+ * Fetch paginated posts with filters. When channelId is set, uses direct query (channel feed).
  */
 export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResponse> {
   try {
@@ -105,28 +130,41 @@ export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResp
     const limit = params.limit || 20;
     const skip = (page - 1) * limit;
 
-    const { data, error } = await supabase.rpc('search_posts', {
-      p_search: params.search || null,
-      p_tags: params.tags?.length ? params.tags : null,
-      p_sort: params.sort || 'newest',
-      p_skip: skip,
-      p_take: limit,
-      p_user_id: user?.id || null,
-      p_hub_ids: params.hubIds?.length ? params.hubIds : null,
-    });
+    const channelFilter = params.channelId
+      ? [params.channelId]
+      : params.channelIds?.length
+        ? params.channelIds
+        : undefined;
+
+    const sort = params.sort ?? 'newest';
+    const query = supabase
+      .from('posts')
+      .select(postSelectWithChannel, { count: 'exact' })
+      .range(skip, skip + limit - 1);
+
+    if (sort === 'popular') {
+      query.order('likes_count', { ascending: false }).order('created_at', { ascending: false });
+    } else if (sort === 'discussed') {
+      query.order('comments_count', { ascending: false }).order('created_at', { ascending: false });
+    } else {
+      query.order('created_at', { ascending: false });
+    }
+
+    if (channelFilter?.length === 1) {
+      query.eq('channel_id', channelFilter[0]);
+    } else if (channelFilter && channelFilter.length > 1) {
+      query.in('channel_id', channelFilter);
+    }
+
+    const { data: rows, error, count } = await query;
 
     if (error) {
       logger.error('[posts] Error fetching posts:', error);
       throw error;
     }
 
-    const rows = (data as unknown[]) || [];
-    const total = rows.length > 0 ? Number((rows[0] as Record<string, unknown>).total_count) : 0;
-
-    return {
-      posts: rows.map(transformPost),
-      total,
-    };
+    const list = (rows || []).map(transformPost);
+    return { posts: list, total: count ?? 0 };
   } catch (err) {
     logger.error('[posts] getPosts failed:', err);
     throw err;
@@ -147,6 +185,7 @@ export async function getPost(postId: string): Promise<Post> {
       .select(
         `
         *,
+        channel:channels(id, name, slug, avatar_url),
         author:profiles!posts_author_id_fkey (
           id, nickname, username, tag, avatar_url, role
         )
@@ -182,7 +221,7 @@ export async function getPost(postId: string): Promise<Post> {
 }
 
 /**
- * Create a new post
+ * Create a new post in a channel. Caller must be channel owner or editor.
  */
 export async function createPost(input: CreatePostInput): Promise<Post> {
   try {
@@ -191,10 +230,23 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
     } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
+    if (!input.channel_id) throw new Error('Channel is required');
+    if (input.content.length > POST_CONTENT_MAX_LENGTH) {
+      throw new Error(`Content must not exceed ${POST_CONTENT_MAX_LENGTH} characters`);
+    }
+    if (input.title != null && input.title.length > POST_TITLE_MAX_LENGTH) {
+      throw new Error(`Title must not exceed ${POST_TITLE_MAX_LENGTH} characters`);
+    }
+
+    const { isChannelOwnerOrEditor } = await import('@/api/channels');
+    const canPublish = await isChannelOwnerOrEditor(input.channel_id);
+    if (!canPublish) throw new Error('Only the channel owner or editors can create posts');
+
     const { data, error } = await supabase
       .from('posts')
       .insert({
         author_id: user.id,
+        channel_id: input.channel_id,
         content: input.content,
         title: input.title || null,
         image_url: input.image_url || null,
@@ -203,6 +255,7 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
       .select(
         `
         *,
+        channel:channels(id, name, slug, avatar_url),
         author:profiles!posts_author_id_fkey (
           id, nickname, username, tag, avatar_url, role
         )
@@ -223,10 +276,16 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
 }
 
 /**
- * Update a post
+ * Update a post. Caller must be channel owner or editor.
  */
 export async function updatePost(postId: string, input: UpdatePostInput): Promise<Post> {
   try {
+    const { data: postRow } = await supabase.from('posts').select('channel_id').eq('id', postId).single();
+    if (!postRow) throw new Error('Post not found');
+    const { isChannelOwnerOrEditor } = await import('@/api/channels');
+    const canEdit = await isChannelOwnerOrEditor((postRow as { channel_id: string }).channel_id);
+    if (!canEdit) throw new Error('Only the channel owner or editors can edit posts');
+
     const { data, error } = await supabase
       .from('posts')
       .update({
@@ -259,10 +318,16 @@ export async function updatePost(postId: string, input: UpdatePostInput): Promis
 }
 
 /**
- * Delete a post
+ * Delete a post. Caller must be channel owner or editor.
  */
 export async function deletePost(postId: string): Promise<void> {
   try {
+    const { data: postRow } = await supabase.from('posts').select('channel_id').eq('id', postId).single();
+    if (!postRow) throw new Error('Post not found');
+    const { isChannelOwnerOrEditor } = await import('@/api/channels');
+    const canDelete = await isChannelOwnerOrEditor((postRow as { channel_id: string }).channel_id);
+    if (!canDelete) throw new Error('Only the channel owner or editors can delete posts');
+
     const { error } = await supabase.from('posts').delete().eq('id', postId);
 
     if (error) {
@@ -381,7 +446,7 @@ export async function getPostComments(postId: string): Promise<PostComment[]> {
 }
 
 /**
- * Create a comment on a post
+ * Create a comment on a post. Banned users in the post's channel cannot comment.
  */
 export async function createPostComment(
   postId: string,
@@ -393,6 +458,15 @@ export async function createPostComment(
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
+    if (content.length > POST_COMMENT_MAX_LENGTH) {
+      throw new Error(`Comment must not exceed ${POST_COMMENT_MAX_LENGTH} characters`);
+    }
+
+    const { data: postRow } = await supabase.from('posts').select('channel_id').eq('id', postId).single();
+    if (!postRow) throw new Error('Post not found');
+    const { isUserBannedInChannel } = await import('@/api/channels');
+    const banned = await isUserBannedInChannel((postRow as { channel_id: string }).channel_id, user.id);
+    if (banned) throw new Error('You cannot comment in this channel');
 
     const { data, error } = await supabase
       .from('post_comments')
@@ -425,10 +499,95 @@ export async function createPostComment(
 }
 
 /**
- * Delete a post comment
+ * Update a post comment. Caller must be comment author or channel owner/editor. DB trigger sets edited_at.
+ */
+export async function updatePostComment(commentId: string, content: string): Promise<PostComment> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+    if (content.length > POST_COMMENT_MAX_LENGTH) {
+      throw new Error(`Comment must not exceed ${POST_COMMENT_MAX_LENGTH} characters`);
+    }
+
+    const { data: commentRow } = await supabase
+      .from('post_comments')
+      .select('id, post_id, author_id')
+      .eq('id', commentId)
+      .single();
+    if (!commentRow) throw new Error('Comment not found');
+
+    const authorId = (commentRow as { author_id: string }).author_id;
+    const postId = (commentRow as { post_id: string }).post_id;
+    const { data: postRow } = await supabase.from('posts').select('channel_id').eq('id', postId).single();
+    const channelId = postRow ? (postRow as { channel_id: string }).channel_id : null;
+    const isAuthor = authorId === user.id;
+    let isOwnerOrEditor = false;
+    if (channelId) {
+      const { isChannelOwnerOrEditor } = await import('@/api/channels');
+      isOwnerOrEditor = await isChannelOwnerOrEditor(channelId);
+    }
+    if (!isAuthor && !isOwnerOrEditor) throw new Error('Only the author or channel owner/editors can edit this comment');
+
+    const { data, error } = await supabase
+      .from('post_comments')
+      .update({ content })
+      .eq('id', commentId)
+      .select(
+        `
+        *,
+        author:profiles!post_comments_author_id_fkey (
+          id, nickname, username, tag, avatar_url, role
+        )
+      `
+      )
+      .single();
+
+    if (error) {
+      logger.error('[posts] Error updating post comment:', error);
+      throw error;
+    }
+    return transformPostComment(data);
+  } catch (err) {
+    logger.error('[posts] updatePostComment failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Delete a post comment. Caller must be comment author or channel owner/editor.
  */
 export async function deletePostComment(commentId: string): Promise<void> {
   try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data: commentRow } = await supabase
+      .from('post_comments')
+      .select('id, post_id, author_id')
+      .eq('id', commentId)
+      .single();
+    if (!commentRow) throw new Error('Comment not found');
+
+    const authorId = (commentRow as { author_id: string }).author_id;
+    const postId = (commentRow as { post_id: string }).post_id;
+    const isAuthor = authorId === user.id;
+
+    if (!isAuthor) {
+      const { data: postRow } = await supabase.from('posts').select('channel_id').eq('id', postId).single();
+      const channelId = postRow ? (postRow as { channel_id: string }).channel_id : null;
+      if (channelId) {
+        const { isChannelOwnerOrEditor } = await import('@/api/channels');
+        const canDelete = await isChannelOwnerOrEditor(channelId);
+        if (!canDelete) throw new Error('Only the author or channel owner/editors can delete this comment');
+      } else {
+        throw new Error('Only the author or channel owner/editors can delete this comment');
+      }
+    }
+
     const { error } = await supabase.from('post_comments').delete().eq('id', commentId);
 
     if (error) {

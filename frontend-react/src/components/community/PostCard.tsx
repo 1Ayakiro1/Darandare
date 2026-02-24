@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
 import {
   MessageCircle,
@@ -18,6 +18,7 @@ import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { reactToPost } from '@/api/posts';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { toast } from 'sonner';
 import type { Post } from '@/types/post';
 
 interface PostCardProps {
@@ -27,6 +28,8 @@ interface PostCardProps {
   subscribedHubIds?: string[];
   /** Called when user clicks Subscribe to hub */
   onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void;
+  /** Show "You're subscribed" badge when post is from a channel the user is subscribed to */
+  isFromSubscribedChannel?: boolean;
 }
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
@@ -40,13 +43,21 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
   return new Date(dateStr).toLocaleDateString();
 }
 
-export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub }: PostCardProps) {
+export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const [expanded, setExpanded] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
   const [localPost, setLocalPost] = useState(post);
+
+  // Sync comments_count from server when parent refetches (e.g. after adding a comment)
+  useEffect(() => {
+    const serverCount = post.comments_count ?? 0;
+    setLocalPost((prev) =>
+      (prev.comments_count ?? 0) !== serverCount ? { ...prev, comments_count: serverCount } : prev
+    );
+  }, [post.comments_count]);
 
   const displayContent = expanded
     ? localPost.content
@@ -70,8 +81,8 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
       };
       setLocalPost(updated);
       onUpdate?.(updated);
-    } catch {
-      // silently fail
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('common.error'));
     } finally {
       setIsReacting(false);
     }
@@ -108,12 +119,25 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
               <span className="text-xs text-muted-foreground shrink-0">·</span>
               <span className="text-xs text-muted-foreground shrink-0">
                 {timeAgo(localPost.published_at, t)}
+                {localPost.edited_at && (
+                  <>
+                    <span className="text-muted-foreground/70"> · </span>
+                    <span className="text-muted-foreground/70">{t('channel.edited')}</span>
+                  </>
+                )}
               </span>
             </div>
-            {/* Second line: @tag */}
-            {localPost.author.tag && (
-              <span className="text-xs text-muted-foreground">@{localPost.author.tag}</span>
-            )}
+            {/* Second line: @tag + subscribed badge */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {localPost.author.tag && (
+                <span className="text-xs text-muted-foreground">@{localPost.author.tag}</span>
+              )}
+              {isFromSubscribedChannel && (
+                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/10 text-primary border-0">
+                  {t('channel.subscribedBadge')}
+                </Badge>
+              )}
+            </div>
           </div>
           {localPost.is_pinned && (
             <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -231,11 +255,12 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 px-2 text-xs"
+            className="h-8 min-w-[44px] gap-1.5 px-2 text-xs shrink-0"
             onClick={() => navigate(`/community/posts/${localPost.id}`)}
+            aria-label={t('post.commentsCount', { count: localPost.comments_count ?? 0 })}
           >
-            <MessageCircle className="h-3.5 w-3.5" />
-            {localPost.comments_count > 0 && localPost.comments_count}
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{localPost.comments_count ?? 0}</span>
           </Button>
           <div className="flex-1" />
           <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs">

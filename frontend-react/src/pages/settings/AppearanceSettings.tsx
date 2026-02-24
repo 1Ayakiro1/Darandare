@@ -82,53 +82,13 @@ import type {
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
 import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { useViewModeStore } from '@/stores/viewModeStore'
-import { useBottomBarStore } from '@/stores/bottomBarStore'
-import { BottomBarSettings } from '@/components/settings/BottomBarSettings'
 import { themeModeOptions } from './settingsConstants'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { getAccentGroups, getSurfaceGroups, typographyOptions, contrastOptions, motionOptions, depthOptions } from './appearanceOptions'
 import { AppearanceSectionThemeMode } from '@/components/settings/AppearanceSectionThemeMode'
 import { AppearanceSectionCurrentTheme } from '@/components/settings/AppearanceSectionCurrentTheme'
 import { AppearanceSectionDensity } from '@/components/settings/AppearanceSectionDensity'
-
-function BottomBarToggle() {
-  const { t } = useTranslation()
-  const enabled = useBottomBarStore((state) => state.enabled)
-  const setEnabled = useBottomBarStore((state) => state.setEnabled)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [isMobileView, setIsMobileView] = useState(false)
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobileView(window.innerWidth < 1024)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
-  return (
-    <>
-      <div className="flex items-center gap-2 shrink-0">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setSettingsOpen(true)}
-          className="h-9 w-9"
-        >
-          <Settings className="h-4 w-4" />
-        </Button>
-        <Switch
-          checked={enabled}
-          onCheckedChange={setEnabled}
-        />
-      </div>
-      <BottomBarSettings
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        isMobile={isMobileView}
-      />
-    </>
-  )
-}
+import { AppearanceSectionBottomBar } from '@/components/settings/AppearanceSectionBottomBar'
 
 export function AppearanceSettings() {
   const { t } = useTranslation()
@@ -4382,17 +4342,9 @@ export function AppearanceSettings() {
 
       <Separator />
 
-      {/* Mobile Navigation Bar */}
-      <section className="lg:hidden space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <Label className="text-sm font-semibold">
-              {t('settings.appearance.bottomBar')}
-            </Label>
-          </div>
-          <BottomBarToggle />
-        </div>
-      </section>
+      <AppearanceSectionBottomBar />
+
+      <Separator />
 
       {/* Theme Description Dialog - kept for compatibility */}
       <Dialog open={themeDescriptionDialog.open} onOpenChange={(open) => setThemeDescriptionDialog({ open, theme: open ? themeDescriptionDialog.theme : null })}>

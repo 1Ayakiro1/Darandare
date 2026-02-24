@@ -1,7 +1,7 @@
 import '@/index.css'
 import type { ReactNode } from 'react'
 import { Suspense, useEffect } from 'react'
-import { Outlet, useLocation, Scripts, ScrollRestoration, Links } from 'react-router'
+import { Outlet, useLocation, useNavigation, Scripts, ScrollRestoration, Links } from 'react-router'
 import { THEME_SCRIPT, PRELOADER_STYLES } from './critical-head-content'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from 'react-helmet-async'
@@ -25,16 +25,17 @@ import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { useTranslation } from '@/hooks/useTranslation'
 
 /** Shell shown by server / before hydration so server HTML matches client and no hydration mismatch. */
 export function HydrateFallback() {
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <div className="flex min-h-screen flex-col">
+        <div className="flex h-screen-dynamic min-h-0 flex-col overflow-hidden">
           <PreloaderDismiss />
           <SkipLink />
-          <main className="flex min-h-0 flex-1 flex-col">
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
             <div className="flex min-h-[60vh] w-full flex-1 items-center justify-center">
               <div className="flex min-h-[60vh] w-full flex-1 flex-col items-center justify-center gap-4">
                 <Skeleton className="h-10 w-48" />
@@ -61,7 +62,6 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="icon" type="image/svg+xml" href="/aetheris_logo.svg" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="preload" href="/aetheris_logo.svg" as="image" crossOrigin="anonymous" />
         <meta name="theme-color" content="#f2f2f2" suppressHydrationWarning />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -96,12 +96,7 @@ function ConditionalFooter() {
   const location = useLocation()
   const isLanding = location.pathname === '/' || location.pathname === ''
   if (isLanding) {
-    return (
-      <>
-        <SiteFooter />
-        <BottomBar />
-      </>
-    )
+    return <SiteFooter />
   }
   return <BottomBar />
 }
@@ -121,7 +116,12 @@ export default function Root() {
   const initializeTheme = useThemeStore((s) => s.initialize)
   const initializeI18n = useI18nStore((s) => s.initialize)
   const initializeViewMode = useViewModeStore((s) => s.initialize)
+  const navigation = useNavigation()
+  const { t } = useTranslation()
+  const location = useLocation()
   useSessionGuard()
+  const isNavigating = navigation.state === 'loading'
+  const isLanding = location.pathname === '/' || location.pathname === ''
 
   useEffect(() => {
     initializeTheme()
@@ -143,7 +143,13 @@ export default function Root() {
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <div className="flex min-h-screen flex-col">
+        <div
+          className={
+            isLanding
+              ? 'flex min-h-0 flex-col overflow-hidden'
+              : 'flex h-screen-dynamic min-h-0 flex-col overflow-hidden'
+          }
+        >
           <PreloaderDismiss />
           <TauriDeepLinkHandler />
           <NotificationRealtimeProvider />
@@ -151,7 +157,20 @@ export default function Root() {
           <SkipLink />
           <HotkeysListener />
           <SearchCommandPalette />
-          <main className="flex min-h-0 flex-1 flex-col">
+          <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+            {isNavigating && (
+              <div
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px]"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <div
+                  className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent"
+                  aria-hidden
+                />
+                <p className="mt-4 text-sm font-medium text-muted-foreground">{t('article.loading')}</p>
+              </div>
+            )}
             <Suspense
               fallback={
                 <div className="flex min-h-[60vh] w-full flex-1 items-center justify-center">

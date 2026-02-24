@@ -67,6 +67,7 @@
     "all": "Все",
     "clearSearch": "Очистить поиск",
     "optional": "необязательно",
+    "pageOf": "{current} / {total}",
     "and": "и",
     "clear": "Очистить",
     "moreOptions": "Ещё",
@@ -4183,6 +4184,7 @@
       "systemAnnouncement": "Объявление от платформы",
       "postComment": "{actor} прокомментировал пост",
       "postReaction": "{actor} отреагировал на пост",
+      "channelNewPost": "{actor} опубликовал новый пост в канале, на который вы подписаны",
       "discussionReply": "{actor} ответил в обсуждении",
       "discussionReplyAccepted": "{actor} принял ваш ответ в обсуждении",
       "discussionMention": "{actor} упомянул вас в обсуждении",
@@ -5381,7 +5383,8 @@
       "createDiscussion": "Создать обсуждение",
       "article": "Статья",
       "post": "Пост",
-      "discussion": "Обсуждение"
+      "discussion": "Обсуждение",
+      "channel": "Канал"
     },
     "searchPlaceholder": "Поиск...",
     "openNav": "Открыть меню",
@@ -5397,7 +5400,8 @@
       },
       "configureFeed": "Мои хабы",
       "posts": {
-        "feed": "Лента"
+        "feed": "Лента",
+        "catalog": "Каталог"
       },
       "discussions": {
         "feed": "Лента",
@@ -5442,8 +5446,19 @@
     "endsInDays": "Завершится через {days} дн.",
     "endsInHours": "Завершится через {hours} ч."
   },
+  "post": {
+    "commentsCount": "{count} комментариев"
+  },
   "posts": {
     "title": "Блоги",
+    "feedPlaceholder": "Выберите канал в меню слева, чтобы видеть его посты, или подпишитесь на каналы в Каталоге.",
+    "catalogComingSoon": "Скоро",
+    "catalogHubFilter": "Хаб",
+    "catalogAllHubs": "Все хабы",
+    "catalogSortNewest": "Сначала новые",
+    "catalogSortActivity": "По активности",
+    "catalogNoResults": "По вашим фильтрам каналов не найдено.",
+    "catalogEmptyDescription": "Каналы появятся здесь после создания.",
     "search": {
       "placeholder": "Поиск постов..."
     },
@@ -5464,6 +5479,45 @@
       "commentsToday": "комментариев сегодня",
       "discussionsToday": "обсуждений сегодня"
     }
+  },
+  "createChannel": {
+    "title": "Создать канал",
+    "nameLabel": "Название канала",
+    "namePlaceholder": "Введите название",
+    "slugLabel": "URL-адрес (slug)",
+    "slugPlaceholder": "moy-kanal",
+    "avatarLabel": "Аватар",
+    "avatarHint": "Макс. 2 МБ. Обязательно.",
+    "submit": "Создать",
+    "creating": "Создаём..."
+  },
+  "channel": {
+    "description": "Описание",
+    "subscribe": "Подписаться",
+    "unsubscribe": "Отписаться",
+    "publish": "Опубликовать",
+    "subscribers": "подписчиков",
+    "subscribedBadge": "Вы подписаны",
+    "edited": "Изменён",
+    "noPosts": "Пока нет постов",
+    "noPostsDescription": "Опубликуйте первый пост в этом канале.",
+    "notFound": "Канал не найден",
+    "manage": "Управление каналом",
+    "editors": "Редакторы",
+    "bans": "Заблокированные",
+    "searchByTag": "Поиск по имени или тегу",
+    "addEditor": "Добавить",
+    "editorAdded": "Редактор добавлен",
+    "editorRemoved": "Редактор удалён",
+    "editorsList": "Редакторы",
+    "noEditors": "Пока нет редакторов",
+    "banReasonOptional": "Причина (необязательно)",
+    "ban": "Забанить",
+    "unban": "Разбанить",
+    "userBanned": "Пользователь заблокирован",
+    "userUnbanned": "Пользователь разблокирован",
+    "bannedList": "Заблокированные",
+    "noBans": "Нет заблокированных"
   },
   "discussions": {
     "title": "Форум",

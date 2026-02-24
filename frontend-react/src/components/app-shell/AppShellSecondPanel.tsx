@@ -1,17 +1,21 @@
 /**
  * Contextual second panel: sub-nav per section (Telegram-style). No search; global search in TopBar.
  * For Forum (discussions): "Лента" + Discord-style category tree (groups + channel links).
- * Rendered only on desktop (lg+); hidden on mobile.
+ * On mobile: visible when mobileNavOpen; onNavigate closes nav after link click.
  */
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useLocation, useSearchParams, Link } from 'react-router'
+import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useQuery } from '@tanstack/react-query'
 import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
+import { getSubscribedChannels } from '@/api/channels'
 import { getGroupIcon } from './discussionCategoryIcons'
 import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
+import { queryKeys } from '@/lib/queryConstants'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import type { AdminSecondPanelItem } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
@@ -20,11 +24,18 @@ import { Badge } from '@/components/ui/badge'
 const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-export function AppShellSecondPanel() {
+export interface AppShellSecondPanelProps {
+  /** Called when a link is clicked (e.g. on mobile close nav) */
+  onNavigate?: () => void
+}
+
+export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const pathname = location.pathname
+  const navRef = useRef<HTMLElement>(null)
+  const navOverflowStyle = useScrollOnlyWhenOverflow(navRef)
   const search = location.search ?? ''
   const section = getSectionFromPath(pathname)
   const items = SECOND_PANEL_CONFIG[section]
@@ -40,6 +51,14 @@ export function AppShellSecondPanel() {
     gcTime: 30 * 60 * 1000,
     refetchOnMount: 'always',
     enabled: section === 'discussions',
+  })
+
+  const { data: subscribedChannels = [], isLoading: channelsLoading } = useQuery({
+    queryKey: queryKeys.subscribedChannels(),
+    queryFn: getSubscribedChannels,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    enabled: section === 'posts',
   })
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
@@ -60,6 +79,7 @@ export function AppShellSecondPanel() {
         to={item.path}
         className={cn(linkBase, isActive && 'bg-surface-hover')}
         aria-current={isActive ? 'page' : undefined}
+        onClick={onNavigate}
       >
         <Icon
           size={20}
@@ -87,6 +107,7 @@ export function AppShellSecondPanel() {
         to={item.path}
         className={cn(linkBase, isActive && 'bg-surface-hover')}
         aria-current={isActive ? 'page' : undefined}
+        onClick={onNavigate}
       >
         <Icon
           size={20}
@@ -108,9 +129,11 @@ export function AppShellSecondPanel() {
   }
 
   return (
-    <div className="flex h-full flex-col min-h-0">
+    <div className="flex min-h-0 flex-1 flex-col">
       <nav
-        className="flex flex-1 flex-col gap-1 overflow-y-auto pt-4 px-3 pb-3 min-h-0"
+        ref={navRef}
+        className="flex min-h-0 flex-1 flex-col gap-1 overscroll-contain pt-4 px-3 pb-3"
+        style={navOverflowStyle}
         aria-label={t('appShell.secondPanel.ariaLabel')}
       >
         {section === 'admin' ? (
@@ -229,6 +252,7 @@ export function AppShellSecondPanel() {
                               )}
                               aria-current={isActive ? 'page' : undefined}
                               title={cat.description ?? undefined}
+                              onClick={onNavigate}
                             >
                               <Hash
                                 size={16}
@@ -245,6 +269,56 @@ export function AppShellSecondPanel() {
                       </div>
                     </div>
                   </div>
+                )
+              })
+            )}
+          </>
+        ) : section === 'posts' ? (
+          <>
+            {items.map((item) => {
+              const itemPath = item.path.split('?')[0]
+              const isActive = pathname === itemPath
+              return renderItem(item, isActive)
+            })}
+            <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
+            {channelsLoading ? (
+              <div className="mt-2 space-y-2">
+                {[1, 2].map((i) => (
+                  <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              subscribedChannels.map((ch) => {
+                const to = `/community/channels/${ch.slug}`
+                const isActive = pathname === to || pathname.startsWith(to + '/')
+                return (
+                  <Link
+                    key={ch.id}
+                    to={to}
+                    className={cn(linkBase, 'py-2 min-h-[40px]', isActive && 'bg-surface-hover')}
+                    aria-current={isActive ? 'page' : undefined}
+                    title={ch.name}
+                    onClick={onNavigate}
+                  >
+                    {ch.avatar_url ? (
+                      <img
+                        src={normalizeR2Url(ch.avatar_url) ?? ch.avatar_url}
+                        alt=""
+                        className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)] object-cover"
+                        aria-hidden
+                      />
+                    ) : (
+                      <div
+                        className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)] bg-muted flex items-center justify-center text-muted-foreground text-xs font-medium"
+                        aria-hidden
+                      >
+                        {ch.name.slice(0, 1).toUpperCase()}
+                      </div>
+                    )}
+                    <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                      {ch.name}
+                    </span>
+                  </Link>
                 )
               })
             )}

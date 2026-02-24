@@ -19,7 +19,7 @@ import {
   MapPin,
   MessageCircle,
   MessageSquare,
-  MoreVertical,
+  MoreHorizontal,
   NotebookPen,
   PenSquare,
   Send,
@@ -331,7 +331,7 @@ export default function ProfilePage() {
     queryKey: ['profile', profileId],
     queryFn: () => getUserProfile(profileId!),
     enabled: !!profileId,
-    refetchOnMount: true,
+    refetchOnMount: false,
     refetchOnWindowFocus: true,
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -727,15 +727,17 @@ export default function ProfilePage() {
 
   const mainContent = (
     <>
-        {/* Profile Hero — X.com style: banner, avatar overlapping banner, name, bio, details, actions */}
+        {/* Profile Hero — CSS Grid: banner row + overlap row (avatar+buttons) + content row. Refs: CSS-Tricks overlay grid, Snook.ca overlapping header, Twitter avatar -margin. */}
         <section
-          className="overflow-hidden rounded-[var(--radius-lg)] border border-border/60"
-          style={{ ['--profile-hero-bg' as string]: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))' }}
+          className="grid overflow-hidden rounded-[var(--radius-lg)] border border-border/60"
+          style={{
+            ['--profile-hero-bg' as string]: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))',
+            gridTemplateRows: 'auto minmax(2.5rem, auto) auto',
+          }}
           aria-label={t('profile.pageTitle')}
         >
-          {/* Wrapper: banner 4:1 (как в настройках — 1600×400), avatar at bottom */}
-          <div className="relative w-full aspect-[4/1] min-h-[5rem] sm:min-h-[7rem]">
-            {/* Banner */}
+          {/* Row 1: баннер (ниже по z-index, чтобы аватар рисовался поверх) */}
+          <div className="relative z-0 w-full min-h-0 aspect-[4/1] min-h-[5rem] sm:min-h-[7rem]">
             <div className="absolute inset-0 bg-surface-subtle0">
               {coverSrc ? (
                 <img
@@ -747,55 +749,39 @@ export default function ProfilePage() {
                 />
               ) : null}
             </div>
-            {/* Avatar — anchored to bottom of banner, overlaps into content below */}
-            <div className="absolute left-4 bottom-0 z-10 translate-y-1/2">
-              <div
-                className="flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4"
-                style={{ borderColor: 'var(--profile-hero-bg)' }}
-              >
-                {avatarSrc ? (
-                  <img
-                    loading="lazy"
-                    src={avatarSrc}
-                    alt={displayUsername}
-                    className="h-full w-full object-cover"
-                    onError={() => setAvatarError(true)}
-                  />
-                ) : (
+          </div>
+
+          {/* Row 2: зона перекрытия; аватар выше по z-index, чтобы не обрезался баннером */}
+          <div className="relative z-10 flex flex-row flex-nowrap items-end justify-between gap-3 px-4 sm:gap-4 sm:px-4 bg-[var(--profile-hero-bg)] min-h-[2.5rem] sm:min-h-[3rem] md:min-h-[3.5rem]">
+            <div
+              className="relative z-10 flex h-20 w-20 shrink-0 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-[var(--radius-lg)] border-4 bg-muted -mt-10 sm:-mt-12 md:-mt-14"
+              style={{ borderColor: 'var(--profile-hero-bg)' }}
+            >
+              {avatarSrc ? (
+                <img
+                  loading="lazy"
+                  src={avatarSrc}
+                  alt={displayUsername}
+                  className="h-full w-full object-cover"
+                  onError={() => setAvatarError(true)}
+                />
+              ) : (
                 <div className="flex h-full w-full items-center justify-center bg-primary/15 text-2xl font-bold text-primary sm:text-3xl">
                   {(displayUsername || 'U').charAt(0)}
                 </div>
-                )}
-              </div>
+              )}
             </div>
-          </div>
-
-          {/* Content area — same bg as --profile-hero-bg; pt = half avatar + 1.5rem gap */}
-          <div className="px-4 pb-4 pt-16 sm:pt-18 md:pt-20 bg-[var(--profile-hero-bg)]">
-            <div className="flex flex-row flex-nowrap items-start justify-between gap-3 sm:gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg font-bold text-foreground sm:text-xl truncate">{displayUsername}</h1>
-                  {roleStyle && (
-                    <Badge className="shrink-0 text-[10px] sm:text-xs bg-primary text-primary-foreground border-0">
-                      {roleStyle.label}
-                    </Badge>
-                  )}
-                </div>
-                {displayTag && (
-                  <p className="mt-0.5 text-sm text-muted-foreground">@{displayTag}</p>
-                )}
-              </div>
-              <div className="flex flex-nowrap items-center gap-2 shrink-0">
+            <div className="flex flex-1 min-w-0" />
+            <div className="flex flex-shrink-0 flex-row flex-nowrap items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
                       className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={t('profile.additionalActions')}
                     >
-                      <MoreVertical className="h-5 w-5" />
+                      <MoreHorizontal className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
@@ -869,6 +855,23 @@ export default function ProfilePage() {
               </div>
             </div>
 
+          {/* Row 3: имя, handle, био, мета (одна обёртка для грида) */}
+          <div className="px-4 pb-4 pt-4 bg-[var(--profile-hero-bg)] min-w-0">
+            {/* Имя и handle под строкой аватар + кнопки */}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-bold text-foreground sm:text-xl truncate">{displayUsername}</h1>
+                {roleStyle && (
+                  <Badge className="shrink-0 text-[10px] sm:text-xs bg-primary text-primary-foreground border-0">
+                    {roleStyle.label}
+                  </Badge>
+                )}
+              </div>
+              {displayTag && (
+                <p className="mt-0.5 text-sm text-muted-foreground">@{displayTag}</p>
+              )}
+            </div>
+
             {profile.user.bio && (
               <div className="mt-4 border-l-2 border-muted-foreground/25 pl-3 sm:pl-4">
                 <p className="text-sm sm:text-base text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
@@ -877,7 +880,7 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground', profile.user.bio ? 'mt-4' : 'mt-3')}>
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />

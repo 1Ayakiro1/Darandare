@@ -5,6 +5,7 @@
 import { supabase } from './supabase';
 import { logger } from './logger';
 import { uploadToR2, deleteFromR2, isR2Configured } from './r2-upload';
+import { CHANNEL_AVATAR_MAX_SIZE, POST_PREVIEW_IMAGE_MAX_SIZE } from './channel-constants';
 
 export type StorageProvider = 'supabase' | 'r2';
 
@@ -67,7 +68,7 @@ async function deleteOldImageMetadata(
  * Удалить старые файлы из Supabase Storage
  */
 async function deleteOldSupabaseFiles(
-  folder: 'avatars' | 'covers' | 'articles',
+  folder: 'avatars' | 'covers' | 'articles' | 'channels',
   userId: string,
   excludePath: string,
   articleId?: string | number
@@ -172,12 +173,20 @@ async function saveImageMetadata(
   }
 }
 
+/** Max size for upload by folder (single source of truth: channel-constants) */
+const UPLOAD_MAX_BY_FOLDER: Record<string, number> = {
+  channels: CHANNEL_AVATAR_MAX_SIZE,
+  articles: POST_PREVIEW_IMAGE_MAX_SIZE,
+  avatars: CHANNEL_AVATAR_MAX_SIZE,
+  covers: POST_PREVIEW_IMAGE_MAX_SIZE,
+};
+
 /**
  * Загрузить изображение в выбранное хранилище (Supabase Storage или Cloudflare R2)
  */
 export async function uploadImage(
   file: File,
-  folder: 'avatars' | 'covers' | 'articles' = 'articles',
+  folder: 'avatars' | 'covers' | 'articles' | 'channels' = 'articles',
   provider?: StorageProvider,
   articleId?: string | number // ID статьи (только для folder === 'articles')
 ): Promise<UploadResult> {
@@ -185,6 +194,11 @@ export async function uploadImage(
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       throw new Error('User must be authenticated to upload images');
+    }
+
+    const maxSize = UPLOAD_MAX_BY_FOLDER[folder];
+    if (maxSize != null && file.size > maxSize) {
+      throw new Error(`File size must not exceed ${Math.round(maxSize / 1024 / 1024)} MB`);
     }
 
     // Определяем провайдер хранилища
@@ -201,9 +215,9 @@ export async function uploadImage(
 
     if (storageProvider === 'r2') {
       // Загрузка в Cloudflare R2
-      // Для avatars и covers: удаляем все старые файлы пользователя
+      // Для avatars, covers, channels: удаляем старые файлы пользователя в этой папке
       // Для articles: удаляем только если передан articleId (редактирование конкретной статьи)
-      const deleteOld = folder === 'avatars' || folder === 'covers' || (folder === 'articles' && !!articleId);
+      const deleteOld = folder === 'avatars' || folder === 'covers' || folder === 'channels' || (folder === 'articles' && !!articleId);
       const r2Result = await uploadToR2(file, folder, user.id, deleteOld, articleId);
       result = {
         url: r2Result.url,
@@ -248,7 +262,7 @@ export async function uploadImage(
       // Удаляем старые файлы перед загрузкой нового (для оптимизации)
       // Для avatars и covers: удаляем все старые
       // Для articles: удаляем только если передан articleId (редактирование конкретной статьи)
-      if (folder === 'avatars' || folder === 'covers' || (folder === 'articles' && articleId)) {
+      if (folder === 'avatars' || folder === 'covers' || folder === 'channels' || (folder === 'articles' && articleId)) {
         await deleteOldSupabaseFiles(folder, user.id, fileName, articleId);
       }
 
@@ -281,7 +295,7 @@ export async function uploadImage(
       // Удаляем старые метаданные из базы данных
       // Для avatars и covers: удаляем все старые
       // Для articles: удаляем только если передан articleId (редактирование конкретной статьи)
-      if (folder === 'avatars' || folder === 'covers' || (folder === 'articles' && articleId)) {
+      if (folder === 'avatars' || folder === 'covers' || folder === 'channels' || (folder === 'articles' && articleId)) {
         await deleteOldImageMetadata(user.id, folder, data.path, articleId);
       }
 

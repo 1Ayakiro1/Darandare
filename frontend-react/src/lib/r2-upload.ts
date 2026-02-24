@@ -45,9 +45,11 @@ function checkR2Config(): void {
 /**
  * Загрузить изображение в Cloudflare R2
  */
+export type R2Folder = 'avatars' | 'covers' | 'articles' | 'channels';
+
 export async function uploadToR2(
   file: File,
-  folder: 'avatars' | 'covers' | 'articles' = 'articles',
+  folder: R2Folder = 'articles',
   userId: string,
   deleteOldFiles: boolean = true, // Удалять ли старые файлы перед загрузкой
   articleId?: string | number // ID статьи (только для folder === 'articles')
@@ -57,14 +59,11 @@ export async function uploadToR2(
 
     // Генерируем уникальное имя файла
     const fileExt = file.name.split('.').pop();
-    // Новая структура пути: {userId}/articles/{articleId}/... для статей
-    // Старая структура: {folder}/{userId}/... для аватаров и баннеров
+    // Статьи: {userId}/articles/{articleId}/... ; остальное: {folder}/{userId}/...
     let fileName: string;
     if (folder === 'articles' && articleId) {
-      // Для статей: {userId}/articles/{articleId}/filename.ext
       fileName = `${userId}/articles/${articleId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     } else {
-      // Для аватаров и баннеров: {folder}/{userId}/filename.ext (старая структура)
       fileName = `${folder}/${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     }
 
@@ -83,8 +82,7 @@ export async function uploadToR2(
     // Для статей: удаляем только если передан articleId (редактирование конкретной статьи)
     // При создании новой статьи (без articleId) старые превью не удаляются
     if (deleteOldFiles) {
-      if (folder === 'avatars' || folder === 'covers') {
-        // Для аватаров и баннеров удаляем все старые файлы
+      if (folder === 'avatars' || folder === 'covers' || folder === 'channels') {
         const deletedCount = await deleteOldFilesFromR2(folder, userId, fileName);
         logger.debug('[uploadToR2] Deleted old files before upload:', { deletedCount, folder });
       } else if (folder === 'articles' && articleId) {
@@ -180,7 +178,7 @@ export async function deleteFromR2(path: string): Promise<boolean> {
  * Для аватаров и баннеров: удаляет все старые файлы пользователя
  */
 export async function deleteOldFilesFromR2(
-  folder: 'avatars' | 'covers' | 'articles',
+  folder: 'avatars' | 'covers' | 'articles' | 'channels',
   userId: string,
   excludePath?: string, // Путь к файлу, который нужно сохранить (новый файл)
   articleId?: string | number // ID статьи (только для folder === 'articles')

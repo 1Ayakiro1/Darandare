@@ -30,6 +30,8 @@ export function getNotificationIcon(type: NotificationType): LucideIcon {
     case 'post_comment':
     case 'post_reaction':
       return MessageCircle
+    case 'channel_new_post':
+      return FileText
     case 'discussion_reply':
     case 'discussion_reply_accepted':
     case 'discussion_mention':
@@ -77,6 +79,8 @@ export function formatNotificationMessage(
       return t('notifications.messages.postComment', { actor: actorName })
     case 'post_reaction':
       return t('notifications.messages.postReaction', { actor: actorName })
+    case 'channel_new_post':
+      return t('notifications.messages.channelNewPost', { actor: actorName })
     case 'discussion_reply':
       return t('notifications.messages.discussionReply', { actor: actorName })
     case 'discussion_reply_accepted':
@@ -127,6 +131,7 @@ export function getNotificationNavigationPath(notification: Notification): strin
       return '/community/notifications'
     case 'post_comment':
     case 'post_reaction':
+    case 'channel_new_post':
       if (notification.post?.id) return `/community/posts/${notification.post.id}`
       return '/'
     case 'discussion_reply':
@@ -157,6 +162,7 @@ export function getNotificationActionLabelKey(type: NotificationType): string {
       return 'notifications.action.viewNotification'
     case 'post_comment':
     case 'post_reaction':
+    case 'channel_new_post':
       return 'notifications.action.viewPost'
     case 'discussion_reply':
     case 'discussion_reply_accepted':

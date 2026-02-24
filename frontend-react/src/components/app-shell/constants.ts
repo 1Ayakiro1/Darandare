@@ -47,6 +47,7 @@ import {
   ArrowBendUpRight,
   UserPlus,
   Broadcast,
+  MagnifyingGlass,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
@@ -145,6 +146,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/explore': 'community.discover',
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'appShell.secondPanel.posts.feed',
+  '/community/posts/catalog': 'appShell.secondPanel.posts.catalog',
   '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
   '/community/feed-settings': 'appShell.secondPanel.configureFeed',
   '/community/notifications': 'notifications.title',
@@ -153,6 +155,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
+  '/community/channels/create': 'createChannel.title',
   '/feedback': 'accountSheet.feedback',
   '/news': 'header.news',
   '/rules': 'header.rules',
@@ -224,6 +227,7 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (pathname.startsWith('/community/articles/') && pathname.includes('/edit')) return 'common.edit'
   if (pathname.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
   if (pathname.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
+  if (pathname.match(/^\/community\/channels\/[^/]+$/)) return 'appShell.title.channel'
   if (pathname.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
   if (pathname.match(/^\/profile\/[^/]+$/)) return 'profile.pageTitle'
   if (pathname.startsWith('/community/settings')) return 'settings.title'
@@ -255,7 +259,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   posts: [
     { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: List },
-    { path: '/community/feed-settings', labelKey: 'appShell.secondPanel.configureFeed', icon: SlidersHorizontal },
+    { path: '/community/posts/catalog', labelKey: 'appShell.secondPanel.posts.catalog', icon: FolderOpen },
   ],
   discussions: [
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
@@ -314,9 +318,74 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base === '/community/feed-settings') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
+  if (base.startsWith('/community/channels')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'
   if (base.startsWith('/community/settings')) return 'settings'
   if (base === '/community/notifications') return 'notifications'
   if (base === '/community/more' || base.startsWith('/community/more/') || MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return 'more'
   return 'home'
+}
+
+/** User shape for bottom bar profile path resolution */
+export type BottomBarUser = { id: string } | null
+
+/** Single source of truth for mobile bottom bar (4 items + FAB). */
+export interface BottomBarNavItem {
+  path: string
+  labelKey: string
+  icon: Icon
+  /** Resolve path for profile (user-dependent); omit for static paths */
+  getPath?: (user: BottomBarUser) => string
+  /** Whether this item is active for the given pathname and resolved path */
+  isActive: (pathname: string, resolvedPath: string) => boolean
+}
+
+export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
+  {
+    path: '/community',
+    labelKey: 'bottomBar.home',
+    icon: House,
+    isActive: (pathname) =>
+      pathname === '/community' ||
+      pathname === '/community/' ||
+      pathname.startsWith('/community/articles') ||
+      pathname.startsWith('/community/posts') ||
+      pathname.startsWith('/community/discussions'),
+  },
+  {
+    path: '/explore',
+    labelKey: 'bottomBar.explore',
+    icon: MagnifyingGlass,
+    isActive: (pathname) => pathname === '/explore',
+  },
+  {
+    path: '/community/notifications',
+    labelKey: 'bottomBar.notifications',
+    icon: Bell,
+    isActive: (pathname) =>
+      pathname === '/community/notifications' || pathname.startsWith('/community/notifications/'),
+  },
+  {
+    path: '/auth',
+    labelKey: 'bottomBar.profile',
+    icon: User,
+    getPath: (user) => (user ? `/profile/${user.id}` : '/auth'),
+    isActive: (pathname) =>
+      pathname.startsWith('/profile/') || pathname.startsWith('/community/settings'),
+  },
+]
+
+/** FAB create menu: article, post, discussion. */
+export const BOTTOM_BAR_CREATE_ITEMS: { path: string; labelKey: string; icon: Icon }[] = [
+  { path: '/community/articles/create', labelKey: 'bottomBar.createArticle', icon: FileText },
+  { path: '/community/posts/create', labelKey: 'bottomBar.createPost', icon: List },
+  { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: ChatsTeardrop },
+]
+
+export function isBottomBarItemActive(
+  item: BottomBarNavItem,
+  pathname: string,
+  resolvedPath: string
+): boolean {
+  return item.isActive(pathname, resolvedPath)
 }

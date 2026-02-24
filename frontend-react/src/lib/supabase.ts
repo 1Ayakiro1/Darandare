@@ -170,9 +170,10 @@ export type Database = {
           id: string;
           user_id: string;
           type: string;
-          actor_id: string;
+          actor_id: string | null;
           article_id: number | null;
           comment_id: number | null;
+          post_id: string | null;
           is_read: boolean;
           read_at: string | null;
           metadata: any | null;

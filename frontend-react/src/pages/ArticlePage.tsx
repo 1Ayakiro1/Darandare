@@ -1224,7 +1224,7 @@ export default function ArticlePage() {
                   </div>
                 </div>
                 <div className="overflow-y-auto overflow-x-hidden p-4 pb-6 max-h-[calc(92vh-5rem)] min-w-0">
-                {/* Rows with Select like BottomBarSettings: label left (wraps), control right (fixed width) */}
+                {/* Rows with Select: label left (wraps), control right (fixed width) */}
                 {(() => {
                   const row = 'flex items-center justify-between gap-3 py-2.5 min-w-0'
                   const labelClass = 'text-sm flex-1 min-w-0 pr-2'

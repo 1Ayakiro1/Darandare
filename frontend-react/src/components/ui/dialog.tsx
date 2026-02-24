@@ -34,11 +34,14 @@ const DialogContent = React.forwardRef<
     container?: HTMLElement | null
     hideCloseButton?: boolean
   }
->(({ className, children, container, hideCloseButton, 'aria-describedby': ariaDescribedBy, onPointerDownOutside, ...props }, ref) => (
+>(({ className, children, container, hideCloseButton, 'aria-describedby': ariaDescribedBy, onPointerDownOutside, ...props }, ref) => {
+  const titleId = React.useId()
+  return (
   <DialogPortal container={container || undefined}>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      aria-labelledby={titleId}
       aria-describedby={ariaDescribedBy ?? undefined}
       onPointerDownOutside={(e) => {
         if (e.target instanceof Element && e.target.closest('[data-sonner-toast]')) {
@@ -52,9 +55,9 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      {/* Fallback hidden title for a11y — consumers can override with their own DialogTitle */}
+      {/* Fallback hidden title for a11y — consumers can add their own DialogTitle */}
       <VisuallyHidden asChild>
-        <DialogPrimitive.Title>Dialog</DialogPrimitive.Title>
+        <DialogPrimitive.Title id={titleId}>Dialog</DialogPrimitive.Title>
       </VisuallyHidden>
       {children}
       {!hideCloseButton && (
@@ -67,7 +70,8 @@ const DialogContent = React.forwardRef<
       )}
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({

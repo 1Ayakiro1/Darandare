@@ -607,7 +607,7 @@ export async function getArticle(id: string): Promise<Article> {
       }
     }
 
-    // Фолбэк: прямой select без инкремента
+    // Фолбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
     const { data, error } = await supabase
       .from('articles')
       .select(
@@ -623,15 +623,17 @@ export async function getArticle(id: string): Promise<Article> {
         `
       )
       .eq('id', articleId)
-      .single()
+      .maybeSingle()
 
     if (error) {
       logger.error('Error fetching article', error)
       throw error
     }
 
-    if (!data) {
-      throw new Error('Article not found')
+    if (data == null) {
+      const notFound = new Error('Article not found') as Error & { code?: string }
+      notFound.code = 'PGRST116'
+      throw notFound
     }
 
     // Проверяем, что черновики видны только автору

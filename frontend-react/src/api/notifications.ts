@@ -42,6 +42,14 @@ function transformNotification(raw: any): Notification {
           text: raw.comment.text || '',
         }
       : undefined,
+    post:
+      raw.post || raw.post_id
+        ? {
+            id: String((raw.post && raw.post.id) || raw.post_id),
+            title: raw.post?.title,
+            content: raw.post?.content,
+          }
+        : undefined,
     isRead: raw.is_read || false,
     readAt: raw.read_at || undefined,
     metadata: raw.metadata || undefined,
@@ -86,6 +94,11 @@ export async function getNotifications(
         comment:comments!notifications_comment_id_fkey (
           id,
           text
+        ),
+        post:posts!notifications_post_id_fkey (
+          id,
+          title,
+          content
         )
       `)
       .eq('user_id', user.id);

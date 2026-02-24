@@ -7,6 +7,7 @@ export type NotificationType =
   | 'comment_like'
   | 'post_comment'
   | 'post_reaction'
+  | 'channel_new_post'
   | 'discussion_reply'
   | 'discussion_reply_accepted'
   | 'discussion_mention'
@@ -23,6 +24,7 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   'comment_like',
   'post_comment',
   'post_reaction',
+  'channel_new_post',
   'discussion_reply',
   'discussion_reply_accepted',
   'discussion_mention',
