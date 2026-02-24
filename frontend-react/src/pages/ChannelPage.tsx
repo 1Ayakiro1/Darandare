@@ -121,35 +121,35 @@ export default function ChannelPage() {
       </div>
     );
     setRightActions(
-      <div className="flex items-center gap-1.5">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-md"
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
           onClick={() => setCommandPaletteOpen(true)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           aria-label={t('common.search')}
+          title={t('common.search')}
         >
-          <Search className="h-4 w-4 shrink-0" aria-hidden />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-md"
+          <Search className="h-5 w-5" aria-hidden />
+        </button>
+        <button
+          type="button"
           onClick={() => setShowInfoSheet(true)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           aria-label={t('channel.description')}
+          title={t('channel.description')}
         >
-          <Info className="h-4 w-4 shrink-0" aria-hidden />
-        </Button>
+          <Info className="h-5 w-5" aria-hidden />
+        </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-md"
+            <button
+              type="button"
+              className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               aria-label={t('common.moreOptions')}
+              title={t('common.moreOptions')}
             >
-              <MoreVertical className="h-4 w-4 shrink-0" aria-hidden />
-            </Button>
+              <MoreVertical className="h-5 w-5" aria-hidden />
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {isOwner && (

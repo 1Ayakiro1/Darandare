@@ -272,7 +272,7 @@ export default function EditArticlePage() {
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
-              navigate('/community/articles')
+              navigate('/community/articles', { replace: true })
               return
             }
             
@@ -351,13 +351,13 @@ export default function EditArticlePage() {
             logger.debug('[EditArticlePage] Article loaded for editing:', { articleId: article.id })
           } else {
             toast.error(t('createArticle.articleNotFound') || 'Article not found')
-            navigate('/community/articles')
+            navigate('/community/articles', { replace: true })
           }
         })
         .catch((error) => {
           logger.error('[CreateArticlePage] Failed to load article for editing:', error)
           toast.error(t('createArticle.loadError') || 'Error loading article')
-          navigate('/community/articles')
+          navigate('/community/articles', { replace: true })
         })
         .finally(() => {
           setIsLoadingArticle(false)

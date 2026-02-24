@@ -37,6 +37,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useAuthStore } from '@/stores/authStore'
+import { useAccountSheetStore } from '@/stores/accountSheetStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { FriendsSheet } from '@/components/FriendsSheet'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -61,7 +62,8 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
   const location = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
-  const [open, setOpen] = useState(false)
+  const open = useAccountSheetStore((s) => s.open)
+  const setOpen = useAccountSheetStore((s) => s.setOpen)
   const { user, logout } = useAuthStore((state) => ({
     user: state.user,
     logout: state.logout,

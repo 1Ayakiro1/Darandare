@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useNavigate, useSearchParams, useLocation, Link } from 'react-router'
+import { useNavigate, useSearchParams, useLocation, Link, useBlocker } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
@@ -214,9 +214,7 @@ export default function CreateArticlePage() {
   
   const [showExitDialog, setShowExitDialog] = useState(false)
   const [showExitDeleteConfirm, setShowExitDeleteConfirm] = useState(false)
-  const [pendingNavigationUrl, setPendingNavigationUrl] = useState<string | number | null>(null)
   const userHasEditedRef = useRef(false)
-  const allowNavigationRef = useRef(false) // Флаг для разрешения навигации после подтверждения
   
   // Проверяем, есть ли несохранённые изменения
   const hasUnsavedChanges = useCallback(() => {
@@ -226,94 +224,24 @@ export default function CreateArticlePage() {
       croppedImageUrl || selectedImageUrl || originalImageUrl
     )
   }, [title, blocks, excerpt, tags, croppedImageUrl, selectedImageUrl, originalImageUrl])
-  
-  // Безопасная навигация — проверяет наличие несохранённых изменений
-  const safeNavigate = useCallback((to: string | number) => {
-    if (hasUnsavedChanges()) {
-      setPendingNavigationUrl(to)
-      setShowExitDialog(true)
-    } else {
-      allowNavigationRef.current = true
-      if (typeof to === 'number') {
-        // Для кнопки Back всегда переходим на /community/articles (страницу статей)
-        navigate('/community/articles')
-      } else {
-        navigate(to)
-      }
-    }
-  }, [hasUnsavedChanges, navigate])
-  
-  // Перехватываем навигацию через pushState/replaceState
+
+  const blocker = useBlocker(
+    useCallback(
+      ({ currentLocation, nextLocation }) =>
+        hasUnsavedChanges() &&
+        (currentLocation.pathname !== nextLocation.pathname ||
+          currentLocation.search !== nextLocation.search ||
+          currentLocation.hash !== nextLocation.hash),
+      [hasUnsavedChanges],
+    ),
+  )
+
   useEffect(() => {
-    const originalPushState = window.history.pushState.bind(window.history)
-    const originalReplaceState = window.history.replaceState.bind(window.history)
-    
-    const interceptNavigation = (url: string | URL | null | undefined) => {
-      // Если навигация разрешена — пропускаем
-      if (allowNavigationRef.current) {
-        allowNavigationRef.current = false
-        return false
-      }
-      if (!url) return false
-      const urlStr = url.toString()
-      // Игнорируем переходы на ту же страницу
-      if (urlStr === window.location.pathname || urlStr === window.location.href) return false
-      // Игнорируем внешние ссылки
-      if (urlStr.startsWith('http') && !urlStr.includes(window.location.host)) return false
-      return true
-    }
-    
-    window.history.pushState = function(state, unused, url) {
-      if (interceptNavigation(url) && hasUnsavedChanges()) {
-        const targetUrl = url?.toString() || '/'
-        setPendingNavigationUrl(targetUrl)
-        setShowExitDialog(true)
-        return // Не выполняем навигацию
-      }
-      return originalPushState(state, unused, url)
-    }
-    
-    window.history.replaceState = function(state, unused, url) {
-      if (interceptNavigation(url) && hasUnsavedChanges()) {
-        const targetUrl = url?.toString() || '/'
-        setPendingNavigationUrl(targetUrl)
-        setShowExitDialog(true)
-        return
-      }
-      return originalReplaceState(state, unused, url)
-    }
-    
-    return () => {
-      window.history.pushState = originalPushState
-      window.history.replaceState = originalReplaceState
-    }
-  }, [hasUnsavedChanges])
-  
-  // Перехватываем клики на ссылки (для <a href>)
-  useEffect(() => {
-    const handleLinkClick = (e: MouseEvent) => {
-      const link = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      if (!link) return
-      
-      const href = link.getAttribute('href')
-      if (!href) return
-      
-      // Игнорируем внешние ссылки и якоря
-      if (href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) return
-      
-      // Игнорируем если нет несохранённых изменений
-      if (!hasUnsavedChanges()) return
-      
-      // Предотвращаем переход и показываем модалку
-      e.preventDefault()
-      e.stopPropagation()
-      setPendingNavigationUrl(href)
+    if (blocker.state === 'blocked') {
+      setShowExitDeleteConfirm(false)
       setShowExitDialog(true)
     }
-    
-    document.addEventListener('click', handleLinkClick, { capture: true })
-    return () => document.removeEventListener('click', handleLinkClick, { capture: true })
-  }, [hasUnsavedChanges])
+  }, [blocker.state])
   
   // Предупреждение при закрытии вкладки
   useEffect(() => {
@@ -381,23 +309,22 @@ export default function CreateArticlePage() {
     
     setShowExitDialog(false)
     userHasEditedRef.current = false
-    
-    if (pendingNavigationUrl !== null) {
-      allowNavigationRef.current = true
-      if (typeof pendingNavigationUrl === 'number') {
-        // Для кнопки Back всегда переходим на /community/articles (страницу статей)
-        navigate('/community/articles')
-      } else {
-        navigate(pendingNavigationUrl)
-      }
+
+    if (blocker.state === 'blocked') {
+      blocker.proceed()
+    } else {
+      navigate('/community/articles')
     }
-  }, [navigate, pendingNavigationUrl])
+  }, [blocker, navigate])
   
   // Обработчик: Продолжить редактирование
   const handleExitContinue = useCallback(() => {
     setShowExitDialog(false)
-    setPendingNavigationUrl(null)
-  }, [])
+    setShowExitDeleteConfirm(false)
+    if (blocker.state === 'blocked') {
+      blocker.reset()
+    }
+  }, [blocker])
   
   // Обработчик: Сохранить в черновик и выйти
   const handleExitSaveDraft = useCallback(async () => {
@@ -405,19 +332,16 @@ export default function CreateArticlePage() {
     try {
       await saveDraft()
       userHasEditedRef.current = false
-      if (pendingNavigationUrl !== null) {
-        allowNavigationRef.current = true
-        if (typeof pendingNavigationUrl === 'number') {
-          navigate('/community/articles')
-        } else {
-          navigate(pendingNavigationUrl)
-        }
+      if (blocker.state === 'blocked') {
+        blocker.proceed()
+      } else {
+        navigate('/community/articles')
       }
     } catch (error: any) {
       logger.error('[CreateArticlePage] Failed to save draft:', error)
       toast.error(error?.message || t('draftRecovery.saveError'))
     }
-  }, [navigate, pendingNavigationUrl, saveDraft, t])
+  }, [blocker, navigate, saveDraft, t])
   
   // ============================================================================
 
@@ -557,7 +481,7 @@ export default function CreateArticlePage() {
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
-              navigate('/community/articles')
+              navigate('/community/articles', { replace: true })
               return
             }
             
@@ -628,13 +552,13 @@ export default function CreateArticlePage() {
             logger.debug('[CreateArticlePage] Article loaded for editing:', { articleId: article.id })
           } else {
             toast.error(t('createArticle.articleNotFound') || 'Article not found')
-            navigate('/community/articles')
+            navigate('/community/articles', { replace: true })
           }
         })
         .catch((error) => {
           logger.error('[CreateArticlePage] Failed to load article for editing:', error)
           toast.error(t('createArticle.loadError') || 'Error loading article')
-          navigate('/community/articles')
+          navigate('/community/articles', { replace: true })
         })
         .finally(() => {
           setIsLoadingArticle(false)

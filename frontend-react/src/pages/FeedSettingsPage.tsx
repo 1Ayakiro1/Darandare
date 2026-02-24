@@ -4,7 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { getHubDisplayName } from '@/lib/hub-i18n';
+import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n';
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
@@ -63,7 +63,7 @@ export default function FeedSettingsPage() {
               <Card key={group.id}>
                 <CardHeader className="pb-2">
                   <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                    {group.name}
+                    {getHubGroupDisplayName(group, t)}
                   </h2>
                 </CardHeader>
                 <CardContent className="space-y-2">

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getHubDisplayName } from '@/lib/hub-i18n'
+import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n'
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { TAG_MAX_LENGTH, MAX_TAGS, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
@@ -118,7 +118,7 @@ export function ArticleEditorMetaFields({
               {hubGroups.map((group) => (
                 <div key={group.id} className="space-y-1.5">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    {group.name}
+                    {getHubGroupDisplayName(group, t)}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.hubs.map((hub) => {

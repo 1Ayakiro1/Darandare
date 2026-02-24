@@ -115,14 +115,9 @@ export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
 
-  // Scroll to top when opening an article; disable scroll restoration (causes bar to flash on reload)
+  // Scroll to top when opening an article
   useLayoutEffect(() => {
-    const prev = history.scrollRestoration
-    history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
-    return () => {
-      history.scrollRestoration = prev
-    }
   }, [id])
 
   useScrollToComment()

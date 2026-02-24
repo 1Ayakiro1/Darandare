@@ -17,7 +17,7 @@ import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getHubDisplayName } from '@/lib/hub-i18n'
+import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const NICKNAME_MIN = 3
@@ -274,7 +274,9 @@ export default function OnboardingPage() {
               <div className="space-y-4">
                 {hubGroups.map((group) => (
                   <div key={group.id} className="space-y-2">
-                    <h2 className="text-sm font-semibold text-foreground">{group.name}</h2>
+                    <h2 className="text-sm font-semibold text-foreground">
+                      {getHubGroupDisplayName(group, t)}
+                    </h2>
                     <div className="flex flex-col gap-2 pl-2">
                       {group.hubs.map((hub) => (
                         <div

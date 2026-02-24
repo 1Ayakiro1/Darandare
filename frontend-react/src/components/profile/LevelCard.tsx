@@ -57,7 +57,7 @@ export function LevelCard({
         )}
         {streak > 0 && (
           <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
-            <Flame className="h-4 w-4 shrink-0 text-orange-500" />
+            <Flame className="h-4 w-4 shrink-0 text-primary" />
             <div>
               <p className="text-[10px] text-muted-foreground">{t('profile.activityStreak')}</p>
               <p className="text-xs font-semibold">{t('profile.streakDays', { count: streak })}</p>

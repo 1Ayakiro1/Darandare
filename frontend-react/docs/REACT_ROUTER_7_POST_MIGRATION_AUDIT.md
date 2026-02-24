@@ -125,3 +125,149 @@
 - **Технический долг** в основном в моках, логгере, редакторе и билде (trc) — его имеет смысл закрывать по приоритету, отдельно от RR7.
 
 При необходимости следующий шаг — точечные правки по пунктам из раздела 4 (например, удаление DevelopmentBanner в prod или замена моков на API) по вашим приоритетам.
+
+## 6. Политика навигации и history.back/forward
+
+### 6.1. Общие принципы
+
+- **Единый владелец истории** — React Router.  
+  - Не используем монкипатч `window.history.pushState` / `replaceState`.  
+  - Любые переходы внутри SPA делаются только через `Link`, `Form`, `navigate` и т.п.
+- **Одна «логическая» страница = один шаг истории.**  
+  - Лента → статья → редактор → опубликованная статья.  
+  - Лента → пост → обсуждение.  
+  - После промежуточных/служебных маршрутов (`/forum`, `*_index`, callback’и) используем `replace`, чтобы Back не проходил через них.
+- **Back/Forward всегда согласованы с URL и контентом.**  
+  - Нет сценариев, где URL меняется, а страница остаётся прежней, или наоборот.
+
+### 6.2. Блокировка навигации при несохранённых данных
+
+- Страницы создания/редактирования статей **не подменяют history**, а используют штатные механизмы:
+  - Для `CreateArticlePage` используется `useBlocker` из React Router 7.  
+    - При наличии несохранённых изменений (`hasUnsavedChanges`) любые навигации внутри SPA блокируются.  
+    - Отображается модалка «несохранённые изменения» (delete / save draft / continue).  
+    - По подтверждению навигации вызывается `blocker.proceed()`, и переход завершается без рассинхрона истории.
+  - Для перезагрузки/закрытия вкладки используется `beforeunload` (и на Create/Edit, и в черновиках) — это единственное место, где взаимодействуем с нативными диалогами браузера.
+- Глобальные перехватчики (`document.addEventListener('click', ...)`) не используются для навигации: вся логика блокировки сосредоточена в компонентах через Router API.
+
+### 6.3. replace vs push
+
+- **Всегда `replace`:**
+  - route-модули-алиасы (`forum.tsx` → `/community/articles`, `community.more.tsx` → `/news`, `*_index.tsx` → детализированный маршрут),
+  - редиректы после `AuthCallbackPage` (`/auth/callback` → `/onboarding` или сохранённый redirect),
+  - ошибки загрузки/доступа при create/edit (не автор статьи, статья не найдена, ошибка загрузки) → возврат на `/community/articles` через `navigate(..., { replace: true })`.
+- **Обычный `push`:**
+  - Переходы, где пользователь ожидает вернуться кнопкой Back:  
+    лента ↔ статья, список ↔ детали, hub ↔ пост ↔ обсуждение и т.п.
+
+### 6.4. Скролл и ScrollRestoration
+
+- В `root.tsx` используется `<ScrollRestoration />` React Router для восстановления позиции скролла при Back/Forward.
+- `ArticlePage` при открытии статьи лишь делает `window.scrollTo(0, 0)` по `id`, не меняя `history.scrollRestoration`.  
+  Это позволяет:
+  - всегда начинать чтение статьи с начала,
+  - при этом корректно восстанавливать позицию на предыдущих страницах (лента, списки) через ScrollRestoration.
+
+---
+
+## 7. Карта маршрутов и основных пользовательских сценариев
+
+### 7.1. Основные группы маршрутов
+
+- **Лендинг и маркетинг**
+  - `/` — лендинг/маркетинг (`_index.tsx` → `ForumLandingPage`).
+  - `/pricing` — страница тарифов (`pricing.tsx` → `PricingPage`).
+- **Оболочка AppShell (основное приложение)**
+  - `/community` — корневой layout сообщества (`community.tsx` → `AppShellLayout` + `Outlet`).
+  - `/community` (index) — хаб/обзор сообщества (`community._index.tsx` → `CommunityHubPage`).
+  - `/community/articles` — основная лента контента (`community.articles._index.tsx` → `HomePage`).
+  - `/community/articles/:id` — детальная страница статьи (`community.articles.$id.tsx` → `ArticlePage`).
+  - `/community/articles/:id/edit` — редактор статьи (`community.articles.$id.edit.tsx` → `EditArticlePage`, под `ProtectedRoute`).
+  - `/community/articles/create` — мастер создания статьи (`community.articles.create.tsx` → `CreateArticlePage`, под `ProtectedRoute`).
+  - `/community/posts`, `/community/posts/:id`, `/community/posts/catalog` — список и детали постов.
+  - `/community/discussions`, `/community/discussions/:id`, `/community/discussions/create` — список, детали и создание обсуждений.
+  - `/community/channels`, `/community/channels/:slug`, `/community/channels/create` — каналы/хабы.
+  - `/community/settings`, `/community/settings/:section` — настройки приложения.
+  - `/community/notifications` — уведомления в оболочке.
+  - Соседние разделы, доступные из AppShell: `/reading-list`, `/achievements`, `/trending`, страницы друзей, изменения и др.
+- **Информационные разделы внутри AppShell**
+  - `/news` — новости (`_appshell.news._index.tsx` → `NewsPage`).
+  - `/rules` — правила (`_appshell.rules._index.tsx` → `RulesPage`).
+  - `/faq` — FAQ (`_appshell.faq._index.tsx` → `FAQPage`).
+  - `/help` — центр помощи/служебная страница (`_appshell.help._index.tsx` → `InDevelopmentPage`).
+  - Эти маршруты живут под общим layout’ом `_appshell.tsx` (`AppShellLayout` + `Outlet`).
+- **Аутентификация и онбординг**
+  - `/auth` — страница логина/регистрации (`auth.tsx` → `AuthPage`).
+  - `/auth/callback` — callback от провайдера авторизации (`auth.callback.tsx` → `AuthCallbackPage`).
+  - `/auth/desktop-callback` — callback для Tauri/desktop (`auth.desktop-callback.tsx` → `DesktopCallbackPage`).
+  - `/onboarding` — онбординг после регистрации (`onboarding.tsx` → `OnboardingPage`).
+- **Служебные алиасы и index-маршруты**
+  - `/forum` → `/community/articles` (`forum.tsx` → `<Navigate to="/community/articles" replace />`).
+  - `/community.more` → `/news` (`community.more.tsx` → `<Navigate to="/news" replace />`).
+  - `/settings` → `/community/settings` (`settings.tsx` → `<Navigate to="/community/settings" replace />`).
+  - `/notifications` → `/community/notifications` (`notifications.tsx` → `<Navigate to="/community/notifications" replace />`).
+  - `*_index.tsx` внутри AppShell (например, `community._index.tsx`, `community.articles._index.tsx`, `settings._index.tsx`) — индексные маршруты секций: представляют реальный контент, но с точки зрения UX считаются «основной» точкой входа в раздел.
+- **Правовые и статические страницы**
+  - `/legal/privacy` — политика конфиденциальности (`legal.privacy.tsx` → `PrivacyPolicyPage`).
+  - `/legal/terms` — условия использования (`legal.terms.tsx` → `TermsOfServicePage`).
+  - Дополнительные статические страницы (например, `/developers`, `/networking`, курсы и др.) реализуются отдельными route-модулями и логически относятся к маркетинговому/информационному слою.
+
+### 7.2. Основные пользовательские сценарии и шаги истории
+
+- **Сценарий 1: Лента → статья → редактор → опубликованная статья**
+  - Пользователь попадает на `/community/articles` (лента; отдельный шаг истории).
+  - Переходит к статье `/community/articles/:id` через обычный `push` (Back должен вернуть на ленту).
+  - Из статьи переходит в редактор `/community/articles/:id/edit` (`push`; Back ожидаемо возвращает к статье, пока публикация не завершена).
+  - После публикации редактор делает переход на `/community/articles/:id` с `replace: true`, чтобы стек выглядел как «лента → опубликованная статья», а Back не возвращал в мастер.
+- **Сценарий 2: Создание статьи из списка/других разделов**
+  - Старт из `/community/articles` или другой страницы AppShell (например, `/reading-list`).
+  - Переход на `/community/articles/create` (`push`; шаг истории, чтобы Back вернул туда, откуда пользователь пришёл).
+  - После успешного создания — редирект на `/community/articles/:id` с `replace: true`, чтобы Back вёл обратно на исходный экран (лента, чтение списка, подборка и т.п.), а не в уже завершённый мастер.
+- **Сценарий 3: Защищённые страницы и логин/онбординг**
+  - Пользователь пытается открыть защищённый маршрут (например, `/community/articles/create` или `/community/settings/...`) без авторизации.
+  - `ProtectedRoute` перенаправляет на `/auth`, сохраняя целевую страницу как redirect-цель.
+  - После успешного логина/онбординга цепочка `/auth` → `/auth/callback` → целевой маршрут сворачивается за счёт `replace`, чтобы итоговая история выглядела как «предыдущая страница → целевая страница» без промежуточных `/auth`/`/auth/callback`.
+- **Сценарий 4: Статические разделы (Новости, Правила, FAQ, Центр помощи)**
+  - Вход с любой страницы на `/news`, `/rules`, `/faq` или `/help` через `push`.
+  - Переключение между этими разделами также идёт через `push`, чтобы Back зеркально возвращал по цепочке назад (FAQ → Правила → Новости → предыдущее место).
+  - Служебные алиасы (`/community.more` → `/news`) используют `replace`, чтобы Back не вёл на промежуточные alias-URL.
+
+В каждом сценарии отдельно фиксируется, какие URL считаются «логическими» шагами истории (где пользователь ожидает увидеть Back/Forward) и какие маршруты являются служебными и обрабатываются через `replace`.
+
+### 7.3. Визуализация ключевых флоу (Mermaid)
+
+#### 7.3.1. Лента → статья → редактор → опубликованная статья
+
+```mermaid
+graph LR
+  A[Лента /community/articles] -->|push| B[Статья /community/articles/:id]
+  B -->|push| C[Редактор /community/articles/:id/edit]
+  C -->|publish + replace| B2[Опубликованная статья /community/articles/:id]
+```
+
+- **Back из `B2`** → возвращает на `A` (лента).
+- **Back из `C` до публикации** → возвращает на `B` (через логику блокера при грязной форме).
+
+#### 7.3.2. Защищённая страница → логин → целевая страница
+
+```mermaid
+graph LR
+  P[Предыдущая страница] -->|push| T[Защищённая цель (намерение)]
+  T -->|unauth + replace| L[/auth]
+  L -->|login success + replace| D[Целевая страница]
+```
+
+- В реальной истории пользователь чаще всего движется «P → D», а `/auth` и `/auth/callback` сворачиваются через `replace`, чтобы Back из `D` возвращал к `P`, а не в процесс авторизации.
+
+#### 7.3.3. Новости / Правила / FAQ / Центр помощи
+
+```mermaid
+graph LR
+  S[Любая страница AppShell] -->|push| N[/news]
+  N -->|push| R[/rules]
+  R -->|push| F[/faq]
+  F -->|push| H[/help]
+```
+
+- **Back** последовательно проходит `H → F → R → N → S`, что соответствует ожиданиям при навигации по статическим разделам.
+

@@ -12,8 +12,10 @@ import {
   type BottomBarUser,
 } from '@/components/app-shell/constants'
 import { PencilSimple } from '@phosphor-icons/react'
+import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { useBottomBarStore } from '@/stores/bottomBarStore'
+import { useAccountSheetStore } from '@/stores/accountSheetStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useHaptic } from '@/hooks/useHaptic'
 import { useQuery } from '@tanstack/react-query'
@@ -83,16 +85,25 @@ export function BottomBar() {
         aria-label={t('appShell.nav.ariaLabel')}
       >
         <div className="flex h-14 w-full items-stretch justify-around gap-0 px-2">
-          {leftItems.map((item) => (
-            <BottomBarItem
-              key={item.path}
-              item={item}
-              user={user}
-              pathname={location.pathname}
-              showLabel={showLabels}
-              onActivate={haptic}
-            />
-          ))}
+          {leftItems.map((item) =>
+            item.action === 'openAccountSheet' ? (
+              <BottomBarAccountButton
+                key={item.path}
+                item={item}
+                showLabel={showLabels}
+                onActivate={haptic}
+              />
+            ) : (
+              <BottomBarItem
+                key={item.path}
+                item={item}
+                user={user}
+                pathname={location.pathname}
+                showLabel={showLabels}
+                onActivate={haptic}
+              />
+            )
+          )}
 
           <div className="flex min-w-0 flex-1 items-center justify-center" ref={createRef}>
             <BottomBarFab
@@ -104,24 +115,89 @@ export function BottomBar() {
                 navigate(path)
               }}
               onActivate={haptic}
+              showLabel={showLabels}
               t={t}
             />
           </div>
 
-          {rightItems.map((item) => (
-            <BottomBarItem
-              key={item.path}
-              item={item}
-              user={user}
-              pathname={location.pathname}
-              showLabel={showLabels}
-              onActivate={haptic}
-              unreadCount={item.labelKey === 'bottomBar.notifications' ? unreadCount : 0}
-            />
-          ))}
+          {rightItems.map((item) =>
+            item.action === 'openAccountSheet' ? (
+              <BottomBarAccountButton
+                key={item.path}
+                item={item}
+                showLabel={showLabels}
+                onActivate={haptic}
+              />
+            ) : (
+              <BottomBarItem
+                key={item.path}
+                item={item}
+                user={user}
+                pathname={location.pathname}
+                showLabel={showLabels}
+                onActivate={haptic}
+                unreadCount={item.labelKey === 'bottomBar.notifications' ? unreadCount : 0}
+              />
+            )
+          )}
         </div>
+        <AccountSheet renderNotificationPopover={false} />
       </nav>
     </>
+  )
+}
+
+/** Profile slot: opens AccountSheet instead of navigating. When not logged in, links to auth. */
+function BottomBarAccountButton({
+  item,
+  showLabel,
+  onActivate,
+}: {
+  item: (typeof BOTTOM_BAR_NAV_ITEMS)[number]
+  showLabel: boolean
+  onActivate: () => void
+}) {
+  const { t } = useTranslation()
+  const user = useAuthStore((s) => s.user)
+  const accountOpen = useAccountSheetStore((s) => s.open)
+  const setAccountOpen = useAccountSheetStore((s) => s.setOpen)
+  const navigate = useNavigate()
+  const Icon = item.icon
+
+  const handleClick = () => {
+    onActivate()
+    if (!user) {
+      navigate('/auth')
+      return
+    }
+    setAccountOpen(true)
+  }
+
+  const isActive = accountOpen
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className={cn(
+        'flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2',
+        'min-h-[44px] min-w-[44px]',
+        'text-muted-foreground transition-colors',
+        'hover:text-foreground active:scale-[0.98]',
+        isActive && 'text-primary'
+      )}
+      aria-label={t(item.labelKey)}
+      aria-expanded={accountOpen}
+    >
+      <span className="inline-flex items-center justify-center" style={{ minWidth: ICON_SIZE, minHeight: ICON_SIZE }}>
+        <Icon size={ICON_SIZE} weight={isActive ? 'fill' : 'bold'} className="shrink-0" aria-hidden />
+      </span>
+      {showLabel && (
+        <span className="text-[10px] font-medium truncate max-w-full">
+          {t(item.labelKey)}
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -182,10 +258,11 @@ interface BottomBarFabProps {
   onOpenChange: (open: boolean) => void
   onSelect: (path: string) => void
   onActivate: () => void
+  showLabel: boolean
   t: (key: string) => string
 }
 
-function BottomBarFab({ open, onOpenChange, onSelect, onActivate, t }: BottomBarFabProps) {
+function BottomBarFab({ open, onOpenChange, onSelect, onActivate, showLabel, t }: BottomBarFabProps) {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
 
@@ -199,22 +276,29 @@ function BottomBarFab({ open, onOpenChange, onSelect, onActivate, t }: BottomBar
   }
 
   return (
-    <div className="relative flex items-center justify-center -mt-5">
+    <div className="relative flex flex-1 min-w-0 flex-col items-center justify-center">
       <button
         type="button"
         onClick={handleOpen}
         className={cn(
-          'flex h-12 w-12 items-center justify-center rounded-xl',
-          'bg-primary text-primary-foreground',
-          'border border-border/50 shadow-md',
-          'hover:bg-primary/90 active:scale-95 transition-colors',
-          'min-w-[44px] min-h-[44px]'
+          'flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2',
+          'min-h-[44px] min-w-[44px]',
+          'text-muted-foreground transition-colors',
+          'hover:text-foreground active:scale-[0.98]',
+          open && 'text-primary'
         )}
         aria-label={t('bottomBar.create')}
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <PencilSimple size={24} weight="bold" className="shrink-0" aria-hidden />
+        <span className="inline-flex items-center justify-center" style={{ minWidth: ICON_SIZE, minHeight: ICON_SIZE }}>
+          <PencilSimple size={ICON_SIZE} weight={open ? 'fill' : 'bold'} className="shrink-0" aria-hidden />
+        </span>
+        {showLabel && (
+          <span className="text-[10px] font-medium truncate max-w-full">
+            {t('bottomBar.create')}
+          </span>
+        )}
       </button>
 
       {open && (

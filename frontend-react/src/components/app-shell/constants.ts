@@ -338,6 +338,8 @@ export interface BottomBarNavItem {
   getPath?: (user: BottomBarUser) => string
   /** Whether this item is active for the given pathname and resolved path */
   isActive: (pathname: string, resolvedPath: string) => boolean
+  /** When set, item opens AccountSheet instead of navigating (e.g. profile slot) */
+  action?: 'openAccountSheet'
 }
 
 export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
@@ -366,12 +368,13 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
       pathname === '/community/notifications' || pathname.startsWith('/community/notifications/'),
   },
   {
-    path: '/auth',
+    path: '/profile',
     labelKey: 'bottomBar.profile',
-    icon: User,
+    icon: List,
     getPath: (user) => (user ? `/profile/${user.id}` : '/auth'),
     isActive: (pathname) =>
       pathname.startsWith('/profile/') || pathname.startsWith('/community/settings'),
+    action: 'openAccountSheet',
   },
 ]
 

@@ -860,27 +860,29 @@ export default function ProfilePage() {
             {/* Имя и handle под строкой аватар + кнопки */}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold text-foreground sm:text-xl truncate">{displayUsername}</h1>
+                <h1 className="text-lg font-bold leading-tight text-foreground sm:text-xl truncate">
+                  {displayUsername}
+                </h1>
                 {roleStyle && (
-                  <Badge className="shrink-0 text-[10px] sm:text-xs bg-primary text-primary-foreground border-0">
+                  <Badge className="shrink-0 text-xs bg-primary text-primary-foreground border-0">
                     {roleStyle.label}
                   </Badge>
                 )}
               </div>
               {displayTag && (
-                <p className="mt-0.5 text-sm text-muted-foreground">@{displayTag}</p>
+                <p className="mt-1 text-sm text-muted-foreground">@{displayTag}</p>
               )}
             </div>
 
             {profile.user.bio && (
-              <div className="mt-4 border-l-2 border-muted-foreground/25 pl-3 sm:pl-4">
+              <div className="mt-4 max-w-[65ch] border-l-2 border-muted-foreground/25 pl-4">
                 <p className="text-sm sm:text-base text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
                   {profile.user.bio}
                 </p>
               </div>
             )}
 
-            <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground', profile.user.bio ? 'mt-4' : 'mt-3')}>
+            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -908,7 +910,9 @@ export default function ProfilePage() {
 
             <div className="mt-4 flex items-center gap-4 text-sm">
               <span className="font-semibold text-foreground">
-                {profile.stats?.followers ?? 0}{' '}
+                <span className="text-base">
+                  {profile.stats?.followers ?? 0}
+                </span>{' '}
                 <span className="font-normal text-muted-foreground">{t('profile.followersLabel')}</span>
               </span>
             </div>

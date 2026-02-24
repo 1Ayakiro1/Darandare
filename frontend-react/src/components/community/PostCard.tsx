@@ -32,17 +32,6 @@ interface PostCardProps {
   isFromSubscribedChannel?: boolean;
 }
 
-function timeAgo(dateStr: string, t: (key: string) => string): string {
-  const now = Date.now();
-  const then = new Date(dateStr).getTime();
-  const diff = Math.floor((now - then) / 1000);
-  if (diff < 60) return t('common.justNow');
-  if (diff < 3600) return `${Math.floor(diff / 60)}${t('common.minuteShort')}`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}${t('common.hourShort')}`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}${t('common.dayShort')}`;
-  return new Date(dateStr).toLocaleDateString();
-}
-
 export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -95,49 +84,62 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
   return (
     <Card className="group border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <CardContent className="p-4">
-        {/* Author row */}
+        {/* Telegram-style: channel name (no time), then image, then content */}
         <div className="mb-3 flex items-start gap-3">
           <Avatar
             className="h-9 w-9 cursor-pointer shrink-0"
-            onClick={() => navigate(`/profile/${localPost.author.id}`)}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (localPost.channel) navigate(`/community/channels/${localPost.channel.slug}`);
+              else navigate(`/profile/${localPost.author.id}`);
+            }}
           >
-            <AvatarImage
-              src={normalizeR2Url(localPost.author.avatar_url || '') ?? undefined}
-              alt={authorName}
-            />
-            <AvatarFallback className="text-xs">{authorInitial}</AvatarFallback>
+            {localPost.channel?.avatar_url ? (
+              <AvatarImage
+                src={normalizeR2Url(localPost.channel.avatar_url) ?? undefined}
+                alt={localPost.channel.name}
+              />
+            ) : (
+              <AvatarImage
+                src={normalizeR2Url(localPost.author.avatar_url || '') ?? undefined}
+                alt={authorName}
+              />
+            )}
+            <AvatarFallback className="text-xs">{localPost.channel ? localPost.channel.name[0]?.toUpperCase() : authorInitial}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* First line: name · time */}
+            {/* First line: channel name (or author if no channel) — no time */}
             <div className="flex items-center gap-1.5">
-              <button
-                className="truncate text-sm font-medium hover:underline"
-                onClick={() => navigate(`/profile/${localPost.author.id}`)}
-              >
-                {authorName}
-              </button>
-              <span className="text-xs text-muted-foreground shrink-0">·</span>
-              <span className="text-xs text-muted-foreground shrink-0">
-                {timeAgo(localPost.published_at, t)}
-                {localPost.edited_at && (
-                  <>
-                    <span className="text-muted-foreground/70"> · </span>
-                    <span className="text-muted-foreground/70">{t('channel.edited')}</span>
-                  </>
-                )}
-              </span>
-            </div>
-            {/* Second line: @tag + subscribed badge */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {localPost.author.tag && (
-                <span className="text-xs text-muted-foreground">@{localPost.author.tag}</span>
+              {localPost.channel ? (
+                <button
+                  className="truncate text-sm font-medium hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/community/channels/${localPost.channel!.slug}`);
+                  }}
+                >
+                  {localPost.channel.name}
+                </button>
+              ) : (
+                <button
+                  className="truncate text-sm font-medium hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/profile/${localPost.author.id}`);
+                  }}
+                >
+                  {authorName}
+                </button>
               )}
-              {isFromSubscribedChannel && (
+            </div>
+            {/* Second line: only subscribed badge when relevant */}
+            {isFromSubscribedChannel && (
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/10 text-primary border-0">
                   {t('channel.subscribedBadge')}
                 </Badge>
-              )}
-            </div>
+              </div>
+            )}
           </div>
           {localPost.is_pinned && (
             <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -146,6 +148,19 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </div>
+
+        {/* Image right after channel name (Telegram/Habr style) */}
+        {localPost.image_url && (
+          <div className="mb-3 overflow-hidden rounded-[var(--radius-lg)]">
+            <img
+              src={normalizeR2Url(localPost.image_url || '') ?? undefined}
+              alt=""
+              className="w-full max-w-full h-auto cursor-pointer"
+              loading="lazy"
+              onClick={() => navigate(`/community/posts/${localPost.id}`)}
+            />
+          </div>
+        )}
 
         {/* Title (optional) */}
         {localPost.title && (
@@ -175,18 +190,6 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             </button>
           )}
         </div>
-
-        {/* Image (optional) */}
-        {localPost.image_url && (
-          <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)]">
-            <img
-              src={normalizeR2Url(localPost.image_url || '') ?? undefined}
-              alt=""
-              className="max-h-80 w-full object-cover"
-              loading="lazy"
-            />
-          </div>
-        )}
 
         {/* Tags */}
         {localPost.tags.length > 0 && (
