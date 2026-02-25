@@ -50,7 +50,10 @@ function AppShellLayoutInner() {
         <div
           id="app-shell-scroll"
           data-app-shell-scroll
-          className="relative flex-1 overflow-auto"
+          className={cn(
+            'relative flex-1 min-h-0 overflow-auto',
+            isMobile && location.pathname === '/auth' && 'overflow-hidden'
+          )}
           tabIndex={-1}
         >
           {isAdminContext ? (

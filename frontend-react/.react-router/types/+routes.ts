@@ -55,9 +55,6 @@ type Pages = {
   "/create": {
     params: {};
   };
-  "/legal/privacy": {
-    params: {};
-  };
   "/notifications": {
     params: {};
   };
@@ -71,9 +68,6 @@ type Pages = {
     params: {
       "id": string;
     };
-  };
-  "/legal/terms": {
-    params: {};
   };
   "/developers": {
     params: {};
@@ -90,13 +84,22 @@ type Pages = {
   "/changes": {
     params: {};
   };
+  "/legal/privacy": {
+    params: {};
+  };
   "/social": {
     params: {};
   };
   "/rules": {
     params: {};
   };
+  "/auth": {
+    params: {};
+  };
   "/help": {
+    params: {};
+  };
+  "/legal/terms": {
     params: {};
   };
   "/news": {
@@ -281,9 +284,6 @@ type Pages = {
   "/forum": {
     params: {};
   };
-  "/auth": {
-    params: {};
-  };
   "/auth/desktop-callback": {
     params: {};
   };
@@ -300,7 +300,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/explore/achievements" | "/collections" | "/explore/events/:id" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/explore" | "/friends" | "/courses/:slug" | "/create" | "/legal/privacy" | "/notifications" | "/achievements" | "/reading-list" | "/article/:id" | "/legal/terms" | "/developers" | "/networking" | "/onboarding" | "/feedback" | "/changes" | "/social" | "/rules" | "/help" | "/news" | "/profile/:id" | "/faq" | "/community" | "/community/feed-settings" | "/community/hubs/:hubSlug" | "/community/notifications" | "/community/discussions" | "/community/discussions/create" | "/community/discussions/:id" | "/community/articles" | "/community/articles/trending" | "/community/articles/explore" | "/community/articles/create" | "/community/articles/:id" | "/community/articles/:id/edit" | "/community/channels" | "/community/channels/create" | "/community/channels/:slug" | "/community/settings" | "/community/settings/:section" | "/community/explore" | "/community/posts" | "/community/posts/catalog" | "/community/posts/:id" | "/community/more" | "/friends/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/pricing" | "/banned" | "/drafts" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/feedback" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth" | "/auth/desktop-callback" | "/auth/callback" | "/*";
+    page: "/" | "/explore/achievements" | "/collections" | "/explore/events/:id" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/explore" | "/friends" | "/courses/:slug" | "/create" | "/notifications" | "/achievements" | "/reading-list" | "/article/:id" | "/developers" | "/networking" | "/onboarding" | "/feedback" | "/changes" | "/legal/privacy" | "/social" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq" | "/community" | "/community/feed-settings" | "/community/hubs/:hubSlug" | "/community/notifications" | "/community/discussions" | "/community/discussions/create" | "/community/discussions/:id" | "/community/articles" | "/community/articles/trending" | "/community/articles/explore" | "/community/articles/create" | "/community/articles/:id" | "/community/articles/:id/edit" | "/community/channels" | "/community/channels/create" | "/community/channels/:slug" | "/community/settings" | "/community/settings/:section" | "/community/explore" | "/community/posts" | "/community/posts/catalog" | "/community/posts/:id" | "/community/more" | "/friends/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/pricing" | "/banned" | "/drafts" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/feedback" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth/desktop-callback" | "/auth/callback" | "/*";
   };
   "routes/explore.achievements.tsx": {
     id: "routes/explore.achievements";
@@ -346,10 +346,6 @@ type RouteFiles = {
     id: "routes/create._index";
     page: "/create";
   };
-  "routes/legal.privacy.tsx": {
-    id: "routes/legal.privacy";
-    page: "/legal/privacy";
-  };
   "routes/notifications.tsx": {
     id: "routes/notifications";
     page: "/notifications";
@@ -366,10 +362,6 @@ type RouteFiles = {
     id: "routes/article.$id";
     page: "/article/:id";
   };
-  "routes/legal.terms.tsx": {
-    id: "routes/legal.terms";
-    page: "/legal/terms";
-  };
   "routes/developers.tsx": {
     id: "routes/developers";
     page: "/developers";
@@ -384,7 +376,7 @@ type RouteFiles = {
   };
   "routes/_appshell.tsx": {
     id: "routes/_appshell";
-    page: "/feedback" | "/changes" | "/social" | "/rules" | "/help" | "/news" | "/profile/:id" | "/faq";
+    page: "/feedback" | "/changes" | "/legal/privacy" | "/social" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq";
   };
   "routes/_appshell.feedback._index.tsx": {
     id: "routes/_appshell.feedback._index";
@@ -394,6 +386,10 @@ type RouteFiles = {
     id: "routes/_appshell.changes._index";
     page: "/changes";
   };
+  "routes/_appshell.legal.privacy.tsx": {
+    id: "routes/_appshell.legal.privacy";
+    page: "/legal/privacy";
+  };
   "routes/_appshell.social._index.tsx": {
     id: "routes/_appshell.social._index";
     page: "/social";
@@ -402,9 +398,17 @@ type RouteFiles = {
     id: "routes/_appshell.rules._index";
     page: "/rules";
   };
+  "routes/_appshell.auth._index.tsx": {
+    id: "routes/_appshell.auth._index";
+    page: "/auth";
+  };
   "routes/_appshell.help._index.tsx": {
     id: "routes/_appshell.help._index";
     page: "/help";
+  };
+  "routes/_appshell.legal.terms.tsx": {
+    id: "routes/_appshell.legal.terms";
+    page: "/legal/terms";
   };
   "routes/_appshell.news._index.tsx": {
     id: "routes/_appshell.news._index";
@@ -673,21 +677,22 @@ type RouteModules = {
   "routes/friends._index": typeof import("./app/routes/friends._index.tsx");
   "routes/courses.$slug": typeof import("./app/routes/courses.$slug.tsx");
   "routes/create._index": typeof import("./app/routes/create._index.tsx");
-  "routes/legal.privacy": typeof import("./app/routes/legal.privacy.tsx");
   "routes/notifications": typeof import("./app/routes/notifications.tsx");
   "routes/achievements": typeof import("./app/routes/achievements.tsx");
   "routes/reading-list": typeof import("./app/routes/reading-list.tsx");
   "routes/article.$id": typeof import("./app/routes/article.$id.tsx");
-  "routes/legal.terms": typeof import("./app/routes/legal.terms.tsx");
   "routes/developers": typeof import("./app/routes/developers.tsx");
   "routes/networking": typeof import("./app/routes/networking.tsx");
   "routes/onboarding": typeof import("./app/routes/onboarding.tsx");
   "routes/_appshell": typeof import("./app/routes/_appshell.tsx");
   "routes/_appshell.feedback._index": typeof import("./app/routes/_appshell.feedback._index.tsx");
   "routes/_appshell.changes._index": typeof import("./app/routes/_appshell.changes._index.tsx");
+  "routes/_appshell.legal.privacy": typeof import("./app/routes/_appshell.legal.privacy.tsx");
   "routes/_appshell.social._index": typeof import("./app/routes/_appshell.social._index.tsx");
   "routes/_appshell.rules._index": typeof import("./app/routes/_appshell.rules._index.tsx");
+  "routes/_appshell.auth._index": typeof import("./app/routes/_appshell.auth._index.tsx");
   "routes/_appshell.help._index": typeof import("./app/routes/_appshell.help._index.tsx");
+  "routes/_appshell.legal.terms": typeof import("./app/routes/_appshell.legal.terms.tsx");
   "routes/_appshell.news._index": typeof import("./app/routes/_appshell.news._index.tsx");
   "routes/_appshell.profile.$id": typeof import("./app/routes/_appshell.profile.$id.tsx");
   "routes/_appshell.faq._index": typeof import("./app/routes/_appshell.faq._index.tsx");

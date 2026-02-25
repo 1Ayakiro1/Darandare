@@ -7,7 +7,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
-import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { supabase as supabaseClient } from '@/lib/supabase'
 import { uploadImage } from '@/lib/upload'
@@ -17,7 +16,7 @@ import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n'
+import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const NICKNAME_MIN = 3
@@ -271,30 +270,12 @@ export default function OnboardingPage() {
                 <Skeleton className="h-24 w-full" />
               </div>
             ) : (
-              <div className="space-y-4">
-                {hubGroups.map((group) => (
-                  <div key={group.id} className="space-y-2">
-                    <h2 className="text-sm font-semibold text-foreground">
-                      {getHubGroupDisplayName(group, t)}
-                    </h2>
-                    <div className="flex flex-col gap-2 pl-2">
-                      {group.hubs.map((hub) => (
-                        <div
-                          key={hub.id}
-                          className="flex items-center justify-between gap-3 min-h-[44px] rounded-md border border-border/60 px-3 py-2"
-                        >
-                          <span className="text-sm">{getHubDisplayName(hub, t)}</span>
-                          <Switch
-                            checked={selectedHubIds.has(hub.id)}
-                            onCheckedChange={() => toggleHub(hub.id)}
-                            aria-label={t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <HubSubscriptionList
+                groups={hubGroups}
+                getIsSubscribed={(hub) => selectedHubIds.has(hub.id)}
+                onToggle={toggleHub}
+                disabled={isSubmitting}
+              />
             )}
             <div className="mt-6 flex flex-wrap gap-3">
               <Button variant="outline" onClick={handleLater} disabled={isSubmitting}>

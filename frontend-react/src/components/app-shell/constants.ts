@@ -168,6 +168,9 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/changes': 'header.changes',
   '/admin': 'admin.title',
   '/social': 'header.socialNetworks',
+  '/auth': 'auth.pageTitle',
+  '/legal/privacy': 'legal.privacyPolicy.title',
+  '/legal/terms': 'legal.termsOfService.title',
 }
 
 /** Admin path segment -> i18n label key (for breadcrumbs). */
@@ -356,6 +359,8 @@ export function getParentPath(pathname: string): string | null {
   }
 
   if (base.match(/^\/profile\/[^/]+$/)) return '/community'
+
+  if (base === '/auth' || base.startsWith('/legal/')) return '/community'
 
   if (base.startsWith('/community/')) {
     const segments = base.split('/').filter(Boolean)

@@ -4268,6 +4268,7 @@
     "viewAchievements": "Просмотр достижений",
     "signOut": "Выйти",
     "signIn": "Войти",
+    "signInOnAuthPage": "Продолжайте!",
     "signedOut": "Вы вышли из аккаунта.",
     "streakLabel": "Серия",
     "subscriptionLabel": "Подписка",
@@ -5382,6 +5383,14 @@
   },
   "feedSettings": {
     "description": "Подпишитесь на интересные темы — в ленте будут статьи и посты из выбранных хабов.",
+    "summary": "Подписано хабов: {count}",
+    "summaryOfTotal": "Подписано {count} из {total} хабов",
+    "emptyStateTitle": "Вы ещё не подписаны ни на один хаб",
+    "emptyStateDescription": "Подпишитесь на темы — в ленте появятся статьи и посты из выбранных хабов.",
+    "emptyStateCta": "Перейти к списку хабов",
+    "searchPlaceholder": "Поиск по названию хаба или группы",
+    "expandAll": "Развернуть все",
+    "collapseAll": "Свернуть все",
     "noHubs": "В этой группе пока нет хабов",
     "subscribeTo": "Подписаться на {name}",
     "subscribe": "Подписаться",
@@ -5668,8 +5677,27 @@
   "communityHub": {
     "title": "Сообщество",
     "subtitle": "Все разделы сообщества в одном месте",
+    "valueProposition": "Статьи, обсуждения и блоги — делитесь опытом, находите ответы и общайтесь с единомышленниками.",
+    "welcome": "Привет, {name}",
+    "welcomeGuest": "Добро пожаловать",
+    "cta": {
+      "askQuestion": "Задать вопрос",
+      "createArticle": "Написать статью",
+      "signIn": "Войти"
+    },
     "quickAccess": "Быстрый доступ",
     "channels": "Каналы обсуждений",
+    "activitySection": "Что происходит",
+    "widgets": {
+      "recentDiscussions": "Последние обсуждения",
+      "trendingArticles": "В тренде",
+      "bookmarks": "Закладки",
+      "viewAllDiscussions": "Все обсуждения",
+      "viewAllTrending": "Вся сводка",
+      "viewAllBookmarks": "Все закладки",
+      "noBookmarks": "Добавляйте статьи в закладки и возвращайтесь к ним здесь.",
+      "viewFeed": "Перейти в ленту"
+    },
     "articles": {
       "title": "Статьи",
       "description": "Подробные статьи и руководства"

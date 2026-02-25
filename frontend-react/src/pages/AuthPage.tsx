@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'motion/react'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 
+import { useAppShell } from '@/components/app-shell'
 import { AccountSheet } from '@/components/AccountSheet'
 import { SplittingText } from '@/components/SplittingText'
 import { DotGrid } from '@/components/DotGrid'
@@ -80,6 +81,7 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
+  const { insideAppShell } = useAppShell()
   const isMobile = useMediaQuery('(max-width: 1023px)')
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -255,7 +257,7 @@ export default function AuthPage() {
               <span
                 className={cn(
                   'flex flex-1 min-w-0 items-center gap-3',
-                  providerDisabled && 'transition-opacity duration-200 ease-out group-hover:opacity-0'
+                  providerDisabled && 'pr-14 transition-opacity duration-200 ease-out group-hover:opacity-0 group-hover:pr-0'
                 )}
               >
                 {loadingProvider === id ? (
@@ -265,7 +267,7 @@ export default function AuthPage() {
                     <Icon />
                   </span>
                 )}
-                <span className="flex-1 text-left">{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
+                <span className="min-w-0 flex-1 truncate text-left">{loadingProvider === id ? t('auth.signingIn') : t(labelKey)}</span>
               </span>
               {providerDisabled && (
                 <span
@@ -318,41 +320,32 @@ export default function AuthPage() {
 
   return (
     <div className={cn(
-      'flex flex-col bg-background min-h-screen',
-      'max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
+      'flex flex-col bg-background',
+      insideAppShell && [
+        'w-full',
+        isMobile ? 'h-full min-h-0 overflow-hidden' : 'min-h-[calc(100vh-3.5rem)]',
+      ],
+      !insideAppShell && 'min-h-screen max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
     )}>
-      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 gap-1.5 px-2 sm:h-9 sm:gap-2 sm:px-3" aria-label={t('common.back')}>
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">{t('auth.pageTitle')}</h1>
-          </div>
-          <AccountSheet />
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
-
       <main id="main" className={cn(
-        'container flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',
-        'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'
+        'flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',
+        insideAppShell ? 'w-full' : 'container',
+        !insideAppShell && 'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]',
+        insideAppShell && isMobile && 'pb-20 min-h-0 overflow-hidden'
       )}>
-        <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-2 lg:gap-6">
+        <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:gap-6 lg:content-center lg:min-h-0 2xl:grid-cols-2 2xl:content-stretch 2xl:min-h-0">
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[var(--radius-lg)]" aria-hidden>
             <DotGrid className="absolute inset-0" strong />
           </div>
-          <aside className="pointer-events-none absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 lg:block" aria-hidden>
+          <aside className="pointer-events-none absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 2xl:block" aria-hidden>
             {!panelGifError && (
               <img src="/auth-panel.gif" alt="" className="absolute inset-0 z-[1] h-full w-full object-cover" onError={() => setPanelGifError(true)} />
             )}
             <div className="absolute inset-0 z-[2] bg-gradient-to-t from-background/80 via-background/20 to-transparent pointer-events-none" />
             <div className="absolute right-0 top-0 bottom-0 z-[3] w-1/2 backdrop-blur-sm bg-background/10 pointer-events-none" />
           </aside>
-          <div className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex">
-            <motion.div className="max-w-md space-y-4" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
+          <div className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex lg:order-2 lg:items-center lg:justify-center lg:text-center 2xl:order-1 2xl:items-stretch 2xl:justify-end 2xl:text-left">
+            <motion.div className="max-w-md space-y-4 w-full" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
               <SplittingText as="h2" split="words" staggerDelay={0.06} delayUntilInView={false} className="text-3xl font-bold tracking-tight text-foreground xl:text-4xl">
                 {t(`auth.welcomeVariants.${welcomeIndex}.title`)}
               </SplittingText>
@@ -361,9 +354,9 @@ export default function AuthPage() {
               </SplittingText>
             </motion.div>
           </div>
-          <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center lg:grid lg:place-items-center pointer-events-auto isolate">
+          <div className="relative z-10 flex min-h-0 min-w-0 w-full flex-1 items-center justify-center px-6 sm:px-8 xl:px-12 lg:flex lg:justify-center pointer-events-auto isolate lg:order-1 2xl:order-2 2xl:grid 2xl:place-items-center">
             <motion.div
-              className="mx-auto w-full min-w-0 max-w-[360px] px-1 sm:px-0 space-y-4 sm:space-y-5"
+              className="mx-auto w-full min-w-0 max-w-[360px] px-0 space-y-4 sm:space-y-5"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}

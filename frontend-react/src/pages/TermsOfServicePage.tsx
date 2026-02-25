@@ -1,44 +1,15 @@
-import { ArrowLeft } from 'lucide-react'
-import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore } from '@/stores/i18nStore'
 
-import { AccountSheet } from '@/components/AccountSheet'
-
 export default function TermsOfServicePage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const language = useI18nStore((state) => state.language)
   const locale = language === 'ru' ? 'ru-RU' : 'en-US'
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t('common.back')}
-            </Button>
-            <Separator orientation="vertical" className="h-6" />
-            <h1 className="text-lg font-semibold">{t('legal.termsOfService.title')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-16" />
-
       <div className="container mx-auto max-w-4xl px-4 py-8 sm:py-12">
 
         <Card className="shadow-lg">

@@ -22,7 +22,7 @@ export function SplittingText({
   as: Tag = 'span',
   delayUntilInView = true,
 }: SplittingTextProps) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLSpanElement>(null)
   const [reduceMotion, setReduceMotion] = useState(false)
   const [inView, setInView] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -73,9 +73,9 @@ export function SplittingText({
 
   if (!inView) {
     return (
-      <div ref={ref}>
+      <span ref={ref} className="block">
         <Tag className={cn('invisible', className)}>{text}</Tag>
-      </div>
+      </span>
     )
   }
 

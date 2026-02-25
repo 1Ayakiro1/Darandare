@@ -5,8 +5,9 @@
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router'
-import { Gear } from '@phosphor-icons/react'
+import { Gear, Confetti } from '@phosphor-icons/react'
 import { LogIn } from 'lucide-react'
+import { motion } from 'motion/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { Button } from '@/components/ui/button'
@@ -168,23 +169,19 @@ export function AppShellLeftCluster() {
               'bg-surface-subtle shadow-sm transition-all duration-300'
             )}
           >
-            <div
-              className="flex shrink-0 items-center justify-center px-2 py-2"
-              style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
-            >
-              {user ? (
+            {user && (
+              <div
+                className="flex shrink-0 items-center justify-center px-2 py-2"
+                style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
+              >
                 <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0 [&_button]:rounded-[var(--radius-md)]">
                   <AccountSheet renderNotificationPopover={false} />
                 </div>
-              ) : (
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-muted-foreground">
-                  <LogIn className="h-5 w-5 shrink-0" aria-hidden />
-                </div>
-              )}
-            </div>
+              </div>
+            )}
             <div
-              className="flex min-w-0 flex-1 items-center justify-between gap-2.5 pr-2.5"
-              style={{ width: panelWidth }}
+              className={cn('flex min-w-0 flex-1 items-center gap-2.5 pl-2.5 pr-2.5', user && 'justify-between')}
+              style={{ width: user ? panelWidth : undefined }}
             >
               {user ? (
                 <>
@@ -218,8 +215,10 @@ export function AppShellLeftCluster() {
               ) : (
                 <>
                   <Button
-                    variant="outline"
+                    variant={location.pathname === '/auth' ? 'outline' : 'default'}
+                    disabled={location.pathname === '/auth'}
                     onClick={() => {
+                      if (location.pathname === '/auth') return
                       const currentPath = location.pathname + location.search
                       if (currentPath !== '/auth' && currentPath !== '/auth?') {
                         navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
@@ -227,9 +226,33 @@ export function AppShellLeftCluster() {
                         navigate('/auth')
                       }
                     }}
-                    className="h-11 min-w-0 flex-1 rounded-[var(--radius-md)] border-border/60 bg-background hover:bg-surface-hover text-sm font-medium"
+                    className={cn(
+                      'h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-sm font-semibold gap-2',
+                      location.pathname === '/auth' &&
+                        'border-primary/50 bg-primary/10 text-primary cursor-not-allowed opacity-90'
+                    )}
                   >
-                    {t('accountSheet.signIn')}
+                    {location.pathname === '/auth' ? (
+                      <motion.span
+                        animate={{ rotate: [0, -12, 12, -8, 8, 0], scale: [1, 1.15, 1] }}
+                        transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.8 }}
+                        className="inline-flex shrink-0"
+                      >
+                        <Confetti size={20} weight="duotone" aria-hidden />
+                      </motion.span>
+                    ) : (
+                      <LogIn className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+                    )}
+                    {location.pathname === '/auth' ? (
+                      <motion.span
+                        animate={{ opacity: [0.92, 1, 0.92] }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                      >
+                        {t('accountSheet.signInOnAuthPage')}
+                      </motion.span>
+                    ) : (
+                      t('accountSheet.signIn')
+                    )}
                   </Button>
                   <Link
                     to="/community/settings"

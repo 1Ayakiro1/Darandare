@@ -4292,6 +4292,7 @@
     "moreAboutPremium": "More about Premium",
     "signOut": "Sign out",
     "signIn": "Sign In",
+    "signInOnAuthPage": "Continue!",
     "signedOut": "You have been signed out.",
     "sectionProfile": "Profile & Account",
     "sectionContent": "Content & Create",
@@ -5401,6 +5402,14 @@
   },
   "feedSettings": {
     "description": "Subscribe to topics you care about. Your feed will show articles and posts from these hubs.",
+    "summary": "Subscribed to {count} hub(s)",
+    "summaryOfTotal": "Subscribed to {count} of {total} hubs",
+    "emptyStateTitle": "You haven't subscribed to any hubs yet",
+    "emptyStateDescription": "Subscribe to topics — your feed will show articles and posts from the hubs you choose.",
+    "emptyStateCta": "Go to hub list",
+    "searchPlaceholder": "Search by hub or group name",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
     "noHubs": "No hubs in this group",
     "subscribeTo": "Subscribe to {name}",
     "subscribe": "Subscribe",
@@ -5687,8 +5696,27 @@
   "communityHub": {
     "title": "Community",
     "subtitle": "Explore all sections of the community",
+    "valueProposition": "Articles, discussions, and blogs — share experience, find answers, and connect with like-minded people.",
+    "welcome": "Hello, {name}",
+    "welcomeGuest": "Welcome",
+    "cta": {
+      "askQuestion": "Ask a question",
+      "createArticle": "Write an article",
+      "signIn": "Sign in"
+    },
     "quickAccess": "Quick Access",
     "channels": "Discussion Channels",
+    "activitySection": "What's happening",
+    "widgets": {
+      "recentDiscussions": "Recent discussions",
+      "trendingArticles": "Trending",
+      "bookmarks": "Bookmarks",
+      "viewAllDiscussions": "All discussions",
+      "viewAllTrending": "Full stats",
+      "viewAllBookmarks": "All bookmarks",
+      "noBookmarks": "Add articles to your reading list and they'll appear here.",
+      "viewFeed": "Go to feed"
+    },
     "articles": {
       "title": "Articles",
       "description": "In-depth articles and tutorials"

@@ -50,7 +50,7 @@ export default function ForumLandingPage() {
   }
 
   const handleMainCTA = () => {
-    navigate('/community/articles')
+    navigate('/community')
   }
 
   // Feature texts for cycling display
@@ -347,8 +347,8 @@ export default function ForumLandingPage() {
             className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
             onClick={() =>
               isAuthenticated
-                ? navigate('/community/articles')
-                : navigate('/auth?redirect=/community/articles')
+                ? navigate('/community')
+                : navigate('/auth?redirect=/community')
             }
             aria-label={t('forumLanding.finalCta.registerFree')}
           >
