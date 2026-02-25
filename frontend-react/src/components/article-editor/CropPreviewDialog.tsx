@@ -2,7 +2,7 @@ import type { Area } from 'react-easy-crop'
 import Cropper from 'react-easy-crop'
 import { Check, ImageIcon, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { Slider } from '@/components/ui/slider'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -23,10 +23,14 @@ export interface CropPreviewDialogProps {
   hasCroppedArea: boolean
   onConfirm: () => void | Promise<void>
   onCancel: () => void
+  /** Crop aspect ratio (default 16/9). Use 21/9 for channel banner. */
+  aspect?: number
+  /** i18n key for dialog title (default createArticle.refineHeroImage) */
+  titleKey?: string
 }
 
 /**
- * Shared dialog for cropping article preview image (Create/Edit article).
+ * Shared dialog for cropping article preview image (Create/Edit article) or channel banner (21/9).
  */
 export function CropPreviewDialog({
   open,
@@ -41,6 +45,8 @@ export function CropPreviewDialog({
   hasCroppedArea,
   onConfirm,
   onCancel,
+  aspect = 16 / 9,
+  titleKey = 'createArticle.refineHeroImage',
 }: CropPreviewDialogProps) {
   const { t } = useTranslation()
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
@@ -50,7 +56,7 @@ export function CropPreviewDialog({
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <ImageIcon className="w-5 h-5 text-muted-foreground shrink-0" />
-          <h2 className="text-lg font-semibold truncate">{t('createArticle.refineHeroImage')}</h2>
+          <h2 className="text-lg font-semibold truncate">{t(titleKey)}</h2>
         </div>
         <button
           type="button"
@@ -65,14 +71,19 @@ export function CropPreviewDialog({
 
       <div className={cn('flex flex-col overflow-hidden', isMobile ? 'overflow-y-auto' : 'flex-1 min-h-0')}>
         <div className={cn('overflow-x-hidden px-4 sm:px-6 pt-4 sm:pt-6 pb-4 sm:pb-6', isMobile ? '' : 'flex-1 min-h-0 overflow-y-auto')}>
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40">
+          <div
+            className={cn(
+              'relative w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40',
+              aspect === 21 / 9 ? 'aspect-[21/9]' : 'aspect-video'
+            )}
+          >
             {imageUrl ? (
               <>
                 <Cropper
                   image={imageUrl}
                   crop={crop}
                   zoom={zoom}
-                  aspect={16 / 9}
+                  aspect={aspect}
                   onCropChange={onCropChange}
                   onZoomChange={onZoomChange}
                   onCropComplete={onCropComplete}
@@ -148,8 +159,9 @@ export function CropPreviewDialog({
         hideCloseButton
         aria-describedby="crop-preview-description"
       >
+        <DialogTitle className="sr-only">{t(titleKey)}</DialogTitle>
         <DialogDescription id="crop-preview-description" className="sr-only">
-          {t('createArticle.refineHeroImage')}
+          {t(titleKey)}
         </DialogDescription>
         {content}
       </DialogContent>

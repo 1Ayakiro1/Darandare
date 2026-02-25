@@ -65,7 +65,7 @@ import { HomePageFilterChips } from '@/components/home/HomePageFilterChips'
 
 export default function HomePage() {
   const { t } = useTranslation()
-  const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell()
+  const { insideAppShell, setSidebarBlocks, setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -398,23 +398,40 @@ export default function HomePage() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // When inside App Shell, provide sidebar blocks for Discover sheet
+  const handleTagClick = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    )
+    setPage(1)
+  }
+
+  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content)
+  const discoverBlocks = (
+    <>
+      <SidebarMyHubs />
+      <SidebarTrending />
+      <SidebarTopAuthors />
+      <SidebarPopularTags
+        tags={computedPopularTags}
+        selectedTags={selectedTags}
+        onTagClick={handleTagClick}
+      />
+    </>
+  )
   useEffect(() => {
     if (!insideAppShell) return
-    setSidebarBlocks(
-      <>
-        <SidebarMyHubs />
-        <SidebarTrending />
-        <SidebarTopAuthors />
-        <SidebarPopularTags
-          tags={computedPopularTags}
-          selectedTags={selectedTags}
-          onTagClick={handleTagClick}
-        />
-      </>
+    setSidebarBlocks(discoverBlocks)
+    setRightPanelContent(
+      <div className="space-y-3 p-3 pt-4">
+        {discoverBlocks}
+      </div>
     )
-    return () => setSidebarBlocks(null)
-  }, [insideAppShell, setSidebarBlocks, computedPopularTags, selectedTags])
+    return () => {
+      setSidebarBlocks(null)
+      setRightPanelContent(null)
+      setRightPanelOpen(false)
+    }
+  }, [insideAppShell, setSidebarBlocks, setRightPanelContent, setRightPanelOpen, computedPopularTags, selectedTags])
 
   const paginationPages = useMemo(() => {
     const pages: Array<number | 'ellipsis'> = []
@@ -509,13 +526,6 @@ export default function HomePage() {
     navigate(`/community/articles/${articleId}`)
   }, [navigate])
 
-  const handleTagClick = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    )
-    setPage(1)
-  }
-
   const handleClearFilters = () => {
     setSearchQuery('')
     setSelectedTags([])
@@ -533,8 +543,8 @@ export default function HomePage() {
   }
 
 
-  // On mobile (bottom bar visible), force grid view; otherwise use user's preference
-  const effectiveViewMode = hasBottomBar ? 'square' : viewMode
+  // On mobile (bottom bar visible), use default list layout; on desktop use user's preference (default or square grid)
+  const effectiveViewMode = hasBottomBar ? 'default' : viewMode
 
   // Функция для циклического переключения форматов отображения (стабильная для эффекта rightActions)
   const handleToggleViewMode = useCallback(() => {

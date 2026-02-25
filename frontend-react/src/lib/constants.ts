@@ -13,3 +13,9 @@ export const EDITOR_MOBILE_BREAKPOINT = '(max-width: 639px)'
 
 /** Media query for mobile shell: drawer, sidebar hidden (max-width 1023px). Use for shell-related behavior (e.g. pull-to-refresh when sidebar is hidden). */
 export const TABLET_BREAKPOINT = '(max-width: 1023px)'
+
+/** Media query for right panel as column + resize (min-width 1024px, same as left sidebar). Below this, right panel is Sheet on mobile only; no overlay. */
+export const RIGHT_PANEL_DESKTOP_BREAKPOINT = '(min-width: 1024px)'
+
+/** Media query for auto-opening right panel when content is set (viewport up to 1024px inclusive). */
+export const RIGHT_PANEL_AUTO_OPEN_MAX_WIDTH = '(max-width: 1024px)'

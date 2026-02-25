@@ -19,11 +19,13 @@ export function useRateLimitHandler(): (error: unknown) => boolean {
       if (error instanceof RateLimitError) {
         const waitTime = error.waitTime
         const title = t('common.rateLimitExceeded') || 'Слишком много запросов'
-        if (waitTime > 0) {
-          toast.warning(title, { id: 'rate-limit' })
-        } else {
-          toast.warning(title, { id: 'rate-limit' })
-        }
+        const description =
+          waitTime > 0
+            ? waitTime === 1
+              ? t('common.waitOneSecond')
+              : t('common.waitSeconds', { seconds: waitTime })
+            : undefined
+        toast.warning(title, { id: 'rate-limit', ...(description && { description }) })
         return true
       }
       return false

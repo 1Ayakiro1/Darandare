@@ -7,7 +7,9 @@ import { Link } from 'react-router'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
-import { APP_SHELL_NAV_ITEMS, isMoreSectionPath } from './constants'
+import { APP_SHELL_NAV_ITEMS, isMoreSectionPath, getSectionFromPath, getDefaultPathForSection } from './constants'
+import type { AppShellSectionId } from './constants'
+import { useAppShell } from './AppShellContext'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
@@ -18,6 +20,8 @@ export type AppShellNavVariant = 'rail' | 'drawer'
 interface AppShellNavProps {
   variant: AppShellNavVariant
   onNavigate?: () => void
+  /** When set (mobile rail): rail item click only selects section and does not navigate; second panel shows sub-items. */
+  onRailItemClick?: (path: string, section: AppShellSectionId) => void
   /** Whether to show AccountSheet avatar block at the bottom (rail + drawer). Defaults to true. */
   showAccount?: boolean
   /** Whether to show logo in rail (desktop). Defaults to true. Set false when logo is in cluster top bar. */
@@ -31,16 +35,34 @@ const navLinkClass =
 const railItemClass =
   'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo = true }: AppShellNavProps) {
+export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount = true, showLogo = true }: AppShellNavProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const isDrawer = variant === 'drawer'
   const { isModerator } = useAdminRole()
   const { totalBadge } = useAdminStats()
+  const { mobileSelectedSection } = useAppShell()
 
   const handleClick = (path: string) => {
     navigate(path)
+    onNavigate?.()
+  }
+
+  /** On mobile rail: only select section (show second panel); no navigation until user picks from second panel. */
+  const handleRailClick = (path: string) => {
+    if (onRailItemClick) {
+      onRailItemClick(path, getSectionFromPath(path))
+    } else {
+      handleClick(path)
+    }
+  }
+
+  /** On mobile rail double-click: navigate to section default page and close drawer. */
+  const handleRailDoubleClick = (section: AppShellSectionId) => {
+    if (!onRailItemClick) return
+    const defaultPath = getDefaultPathForSection(section)
+    navigate(defaultPath)
     onNavigate?.()
   }
 
@@ -76,12 +98,18 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
       {/* Nav items: rail = icon + label below (Slack-style), drawer = icon + label beside */}
       {APP_SHELL_NAV_ITEMS.map((item, index) => {
         const Icon = item.icon
-        const isActive =
+        const sectionForItem = getSectionFromPath(item.path)
+        const isActiveByPath =
           item.path === '/community'
             ? location.pathname === '/community'
             : item.path === '/community/more'
               ? isMoreSectionPath(location.pathname)
               : location.pathname.startsWith(item.path)
+        /** On mobile rail with selection: highlight only the selected section; else use path. */
+        const isActive =
+          onRailItemClick && mobileSelectedSection != null
+            ? mobileSelectedSection === sectionForItem
+            : isActiveByPath
         if (isDrawer) {
           return (
             <button
@@ -110,7 +138,8 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
           <button
             key={item.path}
             type="button"
-            onClick={() => handleClick(item.path)}
+            onClick={() => handleRailClick(item.path)}
+            onDoubleClick={() => handleRailDoubleClick(sectionForItem)}
             className={cn(railItemClass, isActive && 'relative', index === 0 && 'mt-2')}
             aria-current={isActive ? 'page' : undefined}
             aria-label={t(item.labelKey)}
@@ -136,7 +165,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                 aria-hidden
               />
             </span>
-            <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+            <span className={cn('block min-w-0 max-w-[44px] text-[9px] leading-tight text-center line-clamp-2', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
               {t(item.labelKey)}
             </span>
           </button>
@@ -146,7 +175,11 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
       {/* Admin (moderator+ only): light divider + rail/drawer item, label "Admin"; badge when pending + reports > 0 */}
       {isModerator && (() => {
         const adminPath = '/admin'
-        const isAdminActive = location.pathname.startsWith(adminPath)
+        const isAdminActiveByPath = location.pathname.startsWith(adminPath)
+        const isAdminActive =
+          onRailItemClick && mobileSelectedSection != null
+            ? mobileSelectedSection === 'admin'
+            : isAdminActiveByPath
         const showBadge = totalBadge > 0
         const adminLabel = t('admin.navLabel')
         return (
@@ -190,7 +223,8 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
               <button
                 key={adminPath}
                 type="button"
-                onClick={() => handleClick(adminPath)}
+                onClick={() => handleRailClick(adminPath)}
+                onDoubleClick={() => handleRailDoubleClick('admin')}
                 className={cn(railItemClass, isAdminActive && 'relative')}
                 aria-current={isAdminActive ? 'page' : undefined}
                 aria-label={adminLabel}
@@ -223,7 +257,7 @@ export function AppShellNav({ variant, onNavigate, showAccount = true, showLogo 
                     </Badge>
                   )}
                 </span>
-                <span className={cn('text-[9px] leading-tight text-center truncate max-w-[44px]', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+                <span className={cn('block min-w-0 max-w-[44px] text-[9px] leading-tight text-center line-clamp-2', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
                   {adminLabel}
                 </span>
               </button>

@@ -75,6 +75,7 @@ export async function createChannel(input: CreateChannelInput): Promise<Channel>
       name: input.name.trim(),
       slug: input.slug.trim().toLowerCase().replace(/\s+/g, '-'),
       avatar_url: input.avatar_url || null,
+      banner_url: input.banner_url ?? null,
     })
     .select(
       `

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation, useParams } from 'react-router'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronRight } from 'lucide-react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { useTranslation } from '@/hooks/useTranslation'
@@ -77,11 +76,7 @@ export default function SettingsPage() {
   }))
 
   const handleSectionNavigate = (sectionId: string) => {
-    navigate(`${SETTINGS_BASE}/${sectionId}`, { replace: true })
-  }
-
-  const handleMobileBackToList = () => {
-    navigate(SETTINGS_BASE, { replace: true })
+    navigate(`${SETTINGS_BASE}/${sectionId}`, { replace: !isSettingsListRoute })
   }
 
   // Desktop: ensure a section in URL so second panel highlights correctly
@@ -120,25 +115,13 @@ export default function SettingsPage() {
         </nav>
       )}
 
-      {/* Mobile: section content with back to list */}
+      {/* Mobile: section content (TopBar Back goes to /community/settings) */}
       {isMobile && !isSettingsListRoute && (
-        <div className="space-y-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleMobileBackToList}
-            className="gap-2 -ml-2 min-h-[44px] min-w-[44px]"
-            aria-label={t('common.back')}
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            <span>{t('common.back')}</span>
-          </Button>
-          <TooltipProvider delayDuration={150}>
-            <div className="space-y-6">
-              <SettingsContent section={currentSection} />
-            </div>
-          </TooltipProvider>
-        </div>
+        <TooltipProvider delayDuration={150}>
+          <div className="space-y-6">
+            <SettingsContent section={currentSection} />
+          </div>
+        </TooltipProvider>
       )}
 
       {/* Desktop: only content; nav is in AppShellSecondPanel */}

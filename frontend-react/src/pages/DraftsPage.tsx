@@ -177,7 +177,7 @@ export default function DraftsPage() {
       navigate(`/community/articles/create?draft=${draftId}`)
     } catch (error: any) {
       logger.error('[DraftsPage] Failed to verify draft before continuing:', error)
-toast.error(error?.message || t('drafts.draftNotFound'))
+      toast.error(error?.message || t('drafts.draftNotFound'))
       // Обновляем список черновиков, чтобы убрать несуществующий
       queryClient.invalidateQueries({ queryKey: ['drafts'] })
     }

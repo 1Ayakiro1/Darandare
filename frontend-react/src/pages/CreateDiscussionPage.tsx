@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  ArrowLeft,
   MessageSquare,
   HelpCircle,
   BarChart3,
@@ -106,17 +105,6 @@ export default function CreateDiscussionPage() {
     <>
       {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-2xl px-4 py-6">
-        {/* Back */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-4 gap-1.5"
-          onClick={() => navigate('/community/discussions')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t('community.backToCommunity')}
-        </Button>
-
         <h1 className="mb-6 text-2xl font-bold">{t('community.newDiscussion')}</h1>
 
         <div className="space-y-6">

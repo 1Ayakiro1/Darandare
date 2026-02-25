@@ -3,8 +3,8 @@
  * Стиль: AuthPage, PricingPage, AchievementsPage, ForumLandingPage
  */
 
-import { useEffect, useState, useRef, useCallback } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { useEffect, useState, useRef, useMemo } from 'react'
+import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useParams, useNavigate, useLocation } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -68,6 +68,12 @@ import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton'
 import { LevelCard } from '@/components/profile/LevelCard'
 import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard'
+
+/** Parallax: small max translate so scale compensation is barely visible (only fills the gap). */
+const PARALLAX_DISTANCE = 0.08
+const PARALLAX_MAX_OFFSET_FRACTION = 0.30
+/** Scale only to cover gap: 1 + 2*offset — ~1.1 so zoom is almost imperceptible. */
+const PARALLAX_SCALE_MAX = 1 + 2 * PARALLAX_MAX_OFFSET_FRACTION
 
 const HEADER_CLASS =
   'fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
@@ -279,14 +285,127 @@ function ActivityFeedCard({
 
 const MAIN_CONTENT_CLASS = 'w-full min-w-0 space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6'
 
+interface ProfileRightPanelProps {
+  avatarSrc: string | null
+  displayUsername: string
+  displayTag: string | null
+  displayLocation: string | null
+  displayWebsiteHref: string | null
+  followers: number
+  memberSinceLabel: string | null
+  socialEntries: Array<{ k: string; href: string; Icon: React.ComponentType<{ className?: string }> }>
+}
+
+function ProfileRightPanel({
+  avatarSrc,
+  displayUsername,
+  displayTag,
+  displayLocation,
+  displayWebsiteHref,
+  followers,
+  memberSinceLabel,
+  socialEntries,
+}: ProfileRightPanelProps) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-col gap-4 py-3">
+      <div className="flex items-center gap-3">
+        <div className="h-12 w-12 overflow-hidden rounded-[var(--radius-md)] bg-muted shrink-0">
+          {avatarSrc ? (
+            <img
+              src={avatarSrc}
+              alt={displayUsername}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-primary/10 text-sm font-semibold text-primary">
+              {displayUsername.charAt(0).toUpperCase()}
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-foreground">
+            {displayUsername}
+          </p>
+          {displayTag && (
+            <p className="truncate text-xs text-muted-foreground">
+              @{displayTag}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-1.5 text-xs text-muted-foreground">
+        {displayLocation && (
+          <div className="inline-flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{displayLocation}</span>
+          </div>
+        )}
+        {displayWebsiteHref && displayWebsiteHref !== '#' && (
+          <div className="inline-flex items-center gap-1.5">
+            <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <a
+              href={displayWebsiteHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="truncate text-primary hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {displayWebsiteHref.replace(/^https?:\/\//, '')}
+            </a>
+          </div>
+        )}
+        {memberSinceLabel && (
+          <div className="inline-flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{memberSinceLabel}</span>
+          </div>
+        )}
+        <div className="inline-flex items-center gap-1.5">
+          <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>
+            <span className="font-semibold text-foreground">{followers}</span>{' '}
+            <span>{t('profile.followersLabel')}</span>
+          </span>
+        </div>
+      </div>
+
+      {socialEntries.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t('profile.socialNetworks')}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {socialEntries.map(({ k, href, Icon }) => (
+              <a
+                key={k}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background px-2 py-1 text-[11px] text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="capitalize">{k}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
   const currentUser = useAuthStore((s) => s.user)
   const { t } = useTranslation()
-  const { insideAppShell, setPageTitle } = useAppShell()
+  const { insideAppShell, setPageTitle, setRightPanelContent, setRightPanelOpen } = useAppShell()
   const handleRateLimitError = useRateLimitHandler()
+  const shouldReduceMotion = useReducedMotion()
 
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
@@ -295,28 +414,20 @@ export default function ProfilePage() {
   const [coverError, setCoverError] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
 
-  const sidebarScrollRef = useRef<HTMLDivElement>(null)
-  const [sidebarScrollFade, setSidebarScrollFade] = useState({ left: false, right: true })
-
-  const updateSidebarScrollFade = useCallback(() => {
-    const el = sidebarScrollRef.current
-    if (!el) return
-    const { scrollLeft, scrollWidth, clientWidth } = el
-    const threshold = 8
-    setSidebarScrollFade({
-      left: scrollLeft > threshold,
-      right: scrollLeft + clientWidth < scrollWidth - threshold,
-    })
-  }, [])
+  const bannerContainerRef = useRef<HTMLDivElement>(null)
+  const bannerHeightPx = useRef(200)
 
   useEffect(() => {
-    const el = sidebarScrollRef.current
+    const el = bannerContainerRef.current
     if (!el) return
-    updateSidebarScrollFade()
-    const ro = new ResizeObserver(updateSidebarScrollFade)
+    const updateHeight = () => {
+      bannerHeightPx.current = el.getBoundingClientRect().height
+    }
+    updateHeight()
+    const ro = new ResizeObserver(updateHeight)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [updateSidebarScrollFade])
+  }, [])
 
   const routeProfileId = id || undefined
   const profileId = routeProfileId || currentUser?.uuid
@@ -326,6 +437,39 @@ export default function ProfilePage() {
       navigate(`/profile/${currentUser.uuid}`, { replace: true })
     }
   }, [routeProfileId, currentUser, navigate])
+
+  const scrollY = useMotionValue(0)
+
+  useEffect(() => {
+    const scrollContainer = insideAppShell
+      ? document.getElementById('app-shell-scroll')
+      : window
+
+    if (!scrollContainer) return
+
+    const handleScroll = () => {
+      const y = insideAppShell
+        ? (scrollContainer as HTMLElement).scrollTop
+        : window.scrollY
+      scrollY.set(y)
+    }
+
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => scrollContainer.removeEventListener('scroll', handleScroll)
+  }, [insideAppShell, scrollY])
+
+  const bannerY = useTransform(scrollY, (v) => {
+    const maxOffset = PARALLAX_MAX_OFFSET_FRACTION * bannerHeightPx.current
+    return Math.min(v * PARALLAX_DISTANCE, maxOffset)
+  })
+
+  const bannerScale = useTransform(scrollY, (v) => {
+    const maxOffset = PARALLAX_MAX_OFFSET_FRACTION * bannerHeightPx.current
+    const scrollAtMax = maxOffset / PARALLAX_DISTANCE
+    const progress = scrollAtMax <= 0 ? 0 : Math.min(1, v / scrollAtMax)
+    return 1 + (PARALLAX_SCALE_MAX - 1) * progress
+  })
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', profileId],
@@ -360,28 +504,31 @@ export default function ProfilePage() {
     (!profile && profileId && currentUser?.uuid && profileId === currentUser.uuid)
 
   const social: Partial<ProfileDetails['social']> = isOwnProfile ? (profileDetails?.social ?? {}) : {}
-  const buildSocialHref = (k: string, v: string) => {
-    const s = (v || '').trim()
-    if (!s) return null
-    if (s.startsWith('http://') || s.startsWith('https://')) return s
-    switch (k) {
-      case 'discord': return s.includes('discord.gg') ? 'https://' + s.replace(/^https?:\/\//, '') : null
-      case 'telegram': return 'https://t.me/' + s.replace(/^@/, '')
-      case 'twitter': return 'https://x.com/' + s.replace(/^@/, '')
-      case 'github': return 'https://github.com/' + s.replace(/^(github\.com\/?|@)/, '')
-      case 'vk': return 'https://vk.com/' + s.replace(/^vk\.com\/?/, '')
-      case 'whatsapp': return 'https://wa.me/' + s.replace(/\D/g, '')
-      default: return null
-    }
-  }
 
-  const socialEntries = (['discord', 'telegram', 'twitter', 'github', 'vk', 'whatsapp'] as const)
-    .map((k) => ({
-      k,
-      href: buildSocialHref(k, social[k] ?? ''),
-      Icon: { discord: MessageCircle, telegram: Send, twitter: Twitter, github: Github, vk: Globe, whatsapp: MessageSquare }[k],
-    }))
-    .filter((x): x is typeof x & { href: string } => !!x.href)
+  const socialEntries = useMemo(() => {
+    const buildSocialHref = (k: string, v: string) => {
+      const s = (v || '').trim()
+      if (!s) return null
+      if (s.startsWith('http://') || s.startsWith('https://')) return s
+      switch (k) {
+        case 'discord': return s.includes('discord.gg') ? 'https://' + s.replace(/^https?:\/\//, '') : null
+        case 'telegram': return 'https://t.me/' + s.replace(/^@/, '')
+        case 'twitter': return 'https://x.com/' + s.replace(/^@/, '')
+        case 'github': return 'https://github.com/' + s.replace(/^(github\.com\/?|@)/, '')
+        case 'vk': return 'https://vk.com/' + s.replace(/^vk\.com\/?/, '')
+        case 'whatsapp': return 'https://wa.me/' + s.replace(/\D/g, '')
+        default: return null
+      }
+    }
+
+    return (['discord', 'telegram', 'twitter', 'github', 'vk', 'whatsapp'] as const)
+      .map((k) => ({
+        k,
+        href: buildSocialHref(k, social[k] ?? ''),
+        Icon: { discord: MessageCircle, telegram: Send, twitter: Twitter, github: Github, vk: Globe, whatsapp: MessageSquare }[k],
+      }))
+      .filter((x): x is typeof x & { href: string } => !!x.href)
+  }, [social])
 
   const rawAvatar = isOwnProfile
     ? profile?.user?.avatarUrl ?? (profile?.user as { avatar?: string })?.avatar ?? (profile?.user as { avatar_url?: string })?.avatar_url ?? (profile?.user as { photo_url?: string })?.photo_url ?? currentUser?.avatar ?? null
@@ -498,9 +645,58 @@ export default function ProfilePage() {
 
   const comments = profile?.comments || []
   const bookmarks = profile?.bookmarks || []
-  const activityFeed = isOwnProfile
-    ? recentActivity.map((a) => ({ id: a.id, title: a.label, timestamp: a.at, icon: 'Zap', xp: a.xp }))
-    : []
+  const activityFeed = useMemo(
+    () =>
+      isOwnProfile
+        ? recentActivity.map((a) => ({
+            id: a.id,
+            title: a.label,
+            timestamp: a.at,
+            icon: 'Zap',
+            xp: a.xp,
+          }))
+        : [],
+    [recentActivity, isOwnProfile]
+  )
+
+  useEffect(() => {
+    if (!insideAppShell || !profile) {
+      setRightPanelContent(null)
+      setRightPanelOpen(false)
+      return
+    }
+
+    setRightPanelContent(
+      <div className="space-y-3 p-3 pt-4">
+        <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
+        <AchievementsCard achievements={achievements} />
+        {isOwnProfile && activityFeed.length > 0 && <ActivityFeedCard activities={activityFeed} />}
+        <ProfileStatsCard
+          articles={profile.stats.publishedArticles}
+          likes={profile.stats.totalLikes}
+          comments={profile.stats.totalComments}
+        />
+      </div>
+    )
+
+    return () => {
+      setRightPanelContent(null)
+      setRightPanelOpen(false)
+    }
+  }, [
+    insideAppShell,
+    profile,
+    level,
+    xpProgressPercent,
+    xpIntoLevel,
+    xpForLevel,
+    streakDays,
+    achievements,
+    activityFeed,
+    isOwnProfile,
+    setRightPanelContent,
+    setRightPanelOpen,
+  ])
 
   const formatDate = (date: string) => {
     const d = new Date(date)
@@ -736,15 +932,22 @@ export default function ProfilePage() {
           }}
           aria-label={t('profile.pageTitle')}
         >
-          {/* Row 1: баннер (ниже по z-index, чтобы аватар рисовался поверх) */}
-          <div className="relative z-0 w-full min-h-0 aspect-[4/1] min-h-[5rem] sm:min-h-[7rem]">
+          {/* Row 1: баннер с parallax (scale 1, только translate); сдвиг ограничен, учёт prefers-reduced-motion */}
+          <div
+            ref={bannerContainerRef}
+            className="relative z-0 w-full min-h-0 aspect-[4/1] min-h-[5rem] sm:min-h-[7rem] overflow-clip"
+          >
             <div className="absolute inset-0 bg-surface-subtle0">
               {coverSrc ? (
-                <img
+                <motion.img
                   loading="lazy"
                   src={coverSrc}
                   alt=""
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover origin-center"
+                  style={{
+                    y: shouldReduceMotion ? 0 : bannerY,
+                    scale: shouldReduceMotion ? 1 : bannerScale,
+                  }}
                   onError={() => setCoverError(true)}
                 />
               ) : null}
@@ -772,16 +975,16 @@ export default function ProfilePage() {
               )}
             </div>
             <div className="flex flex-1 min-w-0" />
-            <div className="flex flex-shrink-0 flex-row flex-nowrap items-center gap-2">
+            <div className="flex flex-shrink-0 flex-row flex-nowrap items-center gap-1.5 sm:gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
+                      className="h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:min-h-10 sm:w-10 sm:min-w-10 md:h-11 md:min-h-[44px] md:w-11 md:min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={t('profile.additionalActions')}
                     >
-                      <MoreHorizontal className="h-5 w-5" />
+                      <MoreHorizontal className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
@@ -813,10 +1016,10 @@ export default function ProfilePage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 min-h-[44px] w-11 min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
+                        className="h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:min-h-10 sm:w-10 sm:min-w-10 md:h-11 md:min-h-[44px] md:w-11 md:min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={t('profile.socialNetworks')}
                       >
-                        <Globe className="h-5 w-5" />
+                        <Globe className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
@@ -834,7 +1037,7 @@ export default function ProfilePage() {
                 {isOwnProfile ? (
                   <Button
                     size="sm"
-                    className="min-h-[44px] min-w-[44px] rounded-[var(--radius-sm)] p-0 sm:min-w-0 sm:px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-9 min-h-9 min-w-9 rounded-[var(--radius-sm)] p-0 sm:h-10 sm:min-h-10 sm:min-w-0 sm:px-3 md:h-11 md:min-h-[44px] md:px-4 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => navigate('/community/settings/profile', { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
@@ -845,7 +1048,7 @@ export default function ProfilePage() {
                   <Button
                     size="sm"
                     variant={followStatus ? 'outline' : 'default'}
-                    className="min-h-[44px] rounded-[var(--radius-sm)] px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-9 min-h-9 rounded-[var(--radius-sm)] px-3 sm:h-10 sm:min-h-10 sm:px-3 md:h-11 md:min-h-[44px] md:px-4 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())}
                     disabled={followMutation.isPending || unfollowMutation.isPending}
                   >
@@ -920,7 +1123,12 @@ export default function ProfilePage() {
         </section>
 
         {/* Grid: main content (left) | sidebar (right) — табы слева, сайдбар справа */}
-        <section className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6 w-full max-w-full">
+        <section
+          className={cn(
+            'flex flex-col gap-4 sm:gap-6 w-full max-w-full',
+            !insideAppShell && 'lg:grid lg:grid-cols-[1fr_300px] lg:gap-6'
+          )}
+        >
           {/* Main content — слева, на мобилке order-2 (после сайдбара) */}
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
             {/* Pills + Tab content: отступ пиллы → контент = gap-4 sm:gap-6 (как между колонкой и сайдбаром) */}
@@ -994,69 +1202,21 @@ export default function ProfilePage() {
 
           </div>
 
-          {/* Sidebar — на мобилке order-1 (первым) с горизонтальной прокруткой, на десктопе справа */}
-          <aside className="order-1 lg:order-2 min-w-0 max-w-full">
-            {/* Мобильная версия: фиксированная высота = LevelCard, все карточки 100% */}
-            <div className="lg:hidden overflow-hidden">
-              <div className="relative">
-                <div
-                  ref={sidebarScrollRef}
-                  onScroll={updateSidebarScrollFade}
-                  className="flex h-[12rem] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide"
-                >
-                  <div className="snap-start shrink-0 w-[280px] h-full">
-                    <LevelCard fillHeight level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
-                  </div>
-                  {achievements.filter((a) => a.unlocked).length > 0 && (
-                    <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
-                      <AchievementsCard fillHeight achievements={achievements} />
-                    </div>
-                  )}
-                  {isOwnProfile && activityFeed.length > 0 && (
-                    <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
-                      <ActivityFeedCard fillHeight activities={activityFeed} />
-                    </div>
-                  )}
-                  <div className="snap-start shrink-0 w-[280px] h-full flex min-h-0 flex-col">
-                    <ProfileStatsCard
-                      fillHeight
-                      articles={profile.stats.publishedArticles}
-                      likes={profile.stats.totalLikes}
-                      comments={profile.stats.totalComments}
-                    />
-                  </div>
-                </div>
-                {/* Подсказка справа — z-20 выше вертикального fade в карточках */}
-                <div
-                  className={cn(
-                    'absolute right-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-right transition-opacity duration-300 z-20',
-                    sidebarScrollFade.right ? 'opacity-100' : 'opacity-0'
-                  )}
-                  aria-hidden
-                />
-                {/* Подсказка слева */}
-                <div
-                  className={cn(
-                    'absolute left-0 top-0 bottom-2 w-12 pointer-events-none scroll-fade-left transition-opacity duration-300 z-20',
-                    sidebarScrollFade.left ? 'opacity-100' : 'opacity-0'
-                  )}
-                  aria-hidden
+          {/* Sidebar: только вне AppShell (в AppShell контент в правой панели) */}
+          {!insideAppShell && (
+            <aside className="order-1 min-w-0 max-w-full lg:order-2">
+              <div className="hidden lg:block space-y-3">
+                <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
+                <AchievementsCard achievements={achievements} />
+                {isOwnProfile && activityFeed.length > 0 && <ActivityFeedCard activities={activityFeed} />}
+                <ProfileStatsCard
+                  articles={profile.stats.publishedArticles}
+                  likes={profile.stats.totalLikes}
+                  comments={profile.stats.totalComments}
                 />
               </div>
-            </div>
-
-            {/* Десктоп версия */}
-            <div className="hidden lg:block space-y-3">
-              <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
-              <AchievementsCard achievements={achievements} />
-              {isOwnProfile && activityFeed.length > 0 && <ActivityFeedCard activities={activityFeed} />}
-              <ProfileStatsCard
-                articles={profile.stats.publishedArticles}
-                likes={profile.stats.totalLikes}
-                comments={profile.stats.totalComments}
-              />
-            </div>
-          </aside>
+            </aside>
+          )}
         </section>
     </>
   )

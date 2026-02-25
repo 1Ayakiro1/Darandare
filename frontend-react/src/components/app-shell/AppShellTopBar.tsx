@@ -1,8 +1,9 @@
 /**
- * Top bar for App Shell: on mobile shows Back (open rail + second panel); page title or breadcrumbs; optional actions.
+ * Top bar for App Shell: on mobile shows Back (by history); page title or breadcrumbs; optional actions.
+ * Back button goes back in history; when no history, fallback to /community.
  */
-import { useLocation, Link } from 'react-router'
-import { CaretLeft } from '@phosphor-icons/react'
+import { useLocation, useNavigate, Link } from 'react-router'
+import { CaretLeft, SidebarSimple } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,7 +18,7 @@ import { useAppShell } from './AppShellContext'
 import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
 
 interface AppShellTopBarProps {
-  /** Whether we're on mobile (show Back to open nav) */
+  /** Whether we're on mobile (show Back to go back in history) */
   isMobile?: boolean
   /** On mobile: true when content column is visible (TopBar is only rendered then) */
   showContentColumn?: boolean
@@ -26,7 +27,8 @@ interface AppShellTopBarProps {
 export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarProps) {
   const { t } = useTranslation()
   const location = useLocation()
-  const { pageTitle, customTitle, leftActions, rightActions, setMobileNavOpen } = useAppShell()
+  const navigate = useNavigate()
+  const { pageTitle, customTitle, leftActions, rightActions, rightPanelContent, rightPanelOpen, setRightPanelOpen } = useAppShell()
 
   const isAdmin = location.pathname.startsWith('/admin')
   const isSettings = location.pathname.startsWith('/community/settings')
@@ -38,15 +40,22 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
   const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
+  const isCommunityRoot = location.pathname === '/community' || location.pathname === '/community/'
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
-      {isMobile && showContentColumn && (
+      {isMobile && showContentColumn && !leftActions && !isCommunityRoot && (
         <Button
           variant="ghost"
           size="icon"
           className="h-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md active:scale-[0.98] active:opacity-90"
-          onClick={() => setMobileNavOpen(true)}
+          onClick={() => {
+            if (window.history.length > 1) {
+              navigate(-1)
+            } else {
+              navigate('/community')
+            }
+          }}
           aria-label={t('common.back')}
         >
           <CaretLeft size={24} weight="bold" className="shrink-0" aria-hidden />
@@ -113,11 +122,20 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
           </h1>
         )}
 
-        {rightActions && (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {rightActions}
-          </div>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {rightPanelContent != null && (
+            <button
+              type="button"
+              onClick={() => setRightPanelOpen(!rightPanelOpen)}
+              className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              aria-label={rightPanelOpen ? t('appShell.rightPanel.toggleClose') : t('appShell.rightPanel.toggleOpen')}
+              title={rightPanelOpen ? t('appShell.rightPanel.toggleClose') : t('appShell.rightPanel.toggleOpen')}
+            >
+              <SidebarSimple className="h-5 w-5 shrink-0" aria-hidden />
+            </button>
+          )}
+          {rightActions}
+        </div>
       </div>
     </header>
   )

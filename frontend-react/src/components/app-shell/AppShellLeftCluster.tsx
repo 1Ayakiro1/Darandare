@@ -4,10 +4,12 @@
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate, useLocation } from 'react-router'
 import { Gear } from '@phosphor-icons/react'
+import { LogIn } from 'lucide-react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
+import { Button } from '@/components/ui/button'
 import { AppShellNav } from './AppShellNav'
 import { AppShellSecondPanel } from './AppShellSecondPanel'
 import { useAuthStore } from '@/stores/authStore'
@@ -23,11 +25,15 @@ export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
 export const SIDEBAR_PANEL_DEFAULT = 240
 const RESIZE_HANDLE_WIDTH = 4
+/** Mobile drawer: rail + second panel fixed width (no resize). */
+export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
 
 export function AppShellLeftCluster() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation()
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
-  const { mobileNavOpen, setMobileNavOpen } = useAppShell()
+  const { mobileNavOpen, setMobileNavOpen, setMobileSelectedSection } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(SIDEBAR_PANEL_DEFAULT)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
@@ -72,25 +78,22 @@ export function AppShellLeftCluster() {
     [handleResizeMove, handleResizeEnd]
   )
 
+  useEffect(() => {
+    if (!isMobile || !mobileNavOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isMobile, mobileNavOpen, setMobileNavOpen])
+
   const totalWidth =
     SIDEBAR_RAIL_WIDTH + panelWidth + RESIZE_HANDLE_WIDTH
 
   const showCluster = !isMobile || mobileNavOpen
 
-  return (
-    <aside
-      ref={asideRef}
-      className={cn(
-        'flex min-h-0 shrink-0 flex-col overflow-hidden',
-        showCluster ? 'flex' : 'hidden',
-        'h-full min-h-0',
-        'border-r border-border/50',
-        'bg-surface-subtle/50'
-      )}
-      style={{ width: isMobile && showCluster ? '100%' : totalWidth }}
-      role="complementary"
-      aria-label="Боковая панель"
-    >
+  const asideContent = (
+    <>
       {/* Body: rail | panel | resize handle (no resize on mobile). Each column constrains height so only its inner scroll area scrolls when content overflows. */}
       <div className="flex min-h-0 flex-1 flex-row">
         {/* Rail: fixed width; only inner div scrolls when content overflows (independent from panel) */}
@@ -107,21 +110,22 @@ export function AppShellLeftCluster() {
               variant="rail"
               showAccount={false}
               showLogo={true}
-              onNavigate={isMobile ? () => setMobileNavOpen(false) : undefined}
+              onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined}
+              onRailItemClick={isMobile ? (_, section) => setMobileSelectedSection(section) : undefined}
             />
           </div>
         </div>
 
-        {/* Second panel: only inner nav scrolls when content overflows (independent from rail) */}
+        {/* Second panel: fixed width on mobile for drawer; resizable on desktop */}
         <div
           ref={panelRef}
           className={cn(
             'flex min-h-0 flex-col overflow-hidden',
-            isMobile ? 'min-w-0 flex-1' : 'shrink-0'
+            isMobile ? 'shrink-0' : 'shrink-0'
           )}
-          style={isMobile ? undefined : { width: panelWidth }}
+          style={isMobile ? { width: SIDEBAR_PANEL_DEFAULT } : { width: panelWidth }}
         >
-          <AppShellSecondPanel onNavigate={isMobile ? () => setMobileNavOpen(false) : undefined} />
+          <AppShellSecondPanel onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined} />
         </div>
 
         {/* Resize handle: desktop only */}
@@ -168,46 +172,127 @@ export function AppShellLeftCluster() {
               className="flex shrink-0 items-center justify-center px-2 py-2"
               style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
             >
-              <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0 [&_button]:rounded-[var(--radius-md)]">
-                <AccountSheet renderNotificationPopover={false} />
-              </div>
+              {user ? (
+                <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0 [&_button]:rounded-[var(--radius-md)]">
+                  <AccountSheet renderNotificationPopover={false} />
+                </div>
+              ) : (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-muted-foreground">
+                  <LogIn className="h-5 w-5 shrink-0" aria-hidden />
+                </div>
+              )}
             </div>
             <div
               className="flex min-w-0 flex-1 items-center justify-between gap-2.5 pr-2.5"
               style={{ width: panelWidth }}
             >
-              <div className="flex min-w-0 flex-1 items-center py-1">
-                {user ? (
-                  <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden text-left">
-                    <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
-                      {user.nickname}
-                    </span>
-                    {user.tag != null && user.tag !== '' && (
-                      <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
-                        @{user.tag}
+              {user ? (
+                <>
+                  <div className="flex min-w-0 flex-1 items-center py-1">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden text-left">
+                      <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
+                        {user.nickname}
                       </span>
-                    )}
+                      {user.tag != null && user.tag !== '' && (
+                        <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
+                          @{user.tag}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                ) : null}
-              </div>
-              <div className="flex shrink-0 items-center gap-0.5">
-                <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
-                <Link
-                  to="/community/settings"
-                  className={cn(
-                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
-                    'hover:bg-surface-hover active:bg-muted/80',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-                  )}
-                  aria-label={t('accountSheet.settings')}
-                >
-                  <Gear className="h-6 w-6 shrink-0" aria-hidden />
-                </Link>
-              </div>
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
+                    <Link
+                      to="/community/settings"
+                      className={cn(
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
+                        'hover:bg-surface-hover active:bg-muted/80',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                      )}
+                      aria-label={t('accountSheet.settings')}
+                    >
+                      <Gear className="h-6 w-6 shrink-0" aria-hidden />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const currentPath = location.pathname + location.search
+                      if (currentPath !== '/auth' && currentPath !== '/auth?') {
+                        navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
+                      } else {
+                        navigate('/auth')
+                      }
+                    }}
+                    className="h-11 min-w-0 flex-1 rounded-[var(--radius-md)] border-border/60 bg-background hover:bg-surface-hover text-sm font-medium"
+                  >
+                    {t('accountSheet.signIn')}
+                  </Button>
+                  <Link
+                    to="/community/settings"
+                    className={cn(
+                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
+                      'hover:bg-surface-hover active:bg-muted/80',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                    )}
+                    aria-label={t('accountSheet.settings')}
+                  >
+                    <Gear className="h-6 w-6 shrink-0" aria-hidden />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
       )}
+    </>
+  )
+
+  const asideEl = (
+    <aside
+      ref={asideRef}
+      className={cn(
+        'flex min-h-0 shrink-0 flex-col overflow-hidden',
+        'h-full min-h-0',
+        'border-r border-border/50',
+        'bg-surface-subtle/50',
+        !isMobile && !showCluster && 'hidden'
+      )}
+      style={{
+        width: isMobile ? '100%' : showCluster ? totalWidth : undefined,
+      }}
+      role="complementary"
+      aria-label="Боковая панель"
+    >
+      {asideContent}
     </aside>
+  )
+
+  return (
+    <>
+      {isMobile && mobileNavOpen && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[49] bg-black/50"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+      {isMobile ? (
+        <div
+          className="fixed inset-y-0 left-0 z-50 flex flex-col overflow-hidden border-r border-border/50 bg-background transition-transform duration-200 ease-out"
+          style={{
+            width: MOBILE_DRAWER_WIDTH,
+            transform: mobileNavOpen ? undefined : 'translateX(-100%)',
+          }}
+        >
+          {asideEl}
+        </div>
+      ) : (
+        asideEl
+      )}
+    </>
   )
 }

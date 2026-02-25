@@ -5435,6 +5435,7 @@
   "appShell": {
     "nav": {
       "home": "Home",
+      "overview": "Overview",
       "more": "More",
       "ariaLabel": "Community navigation"
     },
@@ -5448,6 +5449,12 @@
     },
     "searchPlaceholder": "Search...",
     "openNav": "Open menu",
+    "rightPanel": {
+      "toggleOpen": "Show details panel",
+      "toggleClose": "Hide details panel",
+      "resizeHandle": "Resize panel width",
+      "details": "Details"
+    },
     "secondPanel": {
       "ariaLabel": "Section navigation",
       "searchPlaceholder": "Search...",
@@ -5548,11 +5555,22 @@
     "slugPlaceholder": "my-channel",
     "avatarLabel": "Avatar",
     "avatarHint": "Max 2 MB. Required.",
+    "bannerLabel": "Channel banner",
+    "bannerHint": "Max 2 MB. Optional.",
+    "addBannerImage": "Add banner 21:9",
+    "refineBannerImage": "Edit banner",
     "submit": "Create",
     "creating": "Creating..."
   },
   "channel": {
     "description": "Description",
+    "link": "Link",
+    "copyLink": "Copy link",
+    "leaveChannel": "Leave channel",
+    "report": "Report",
+    "discuss": "To feed",
+    "linkedHubs": "Hubs",
+    "editorial": "Editorial",
     "subscribe": "Subscribe",
     "unsubscribe": "Unsubscribe",
     "publish": "Publish",

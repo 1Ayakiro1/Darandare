@@ -2,10 +2,10 @@
  * Channel page: TopBar shows channel name + subscribers and left actions (search, info, menu).
  * Main area: feed of posts. Fixed bottom bar: Subscribe / Unsubscribe, and for owner: Manage, Publish.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Info, MoreVertical } from 'lucide-react';
+import { Search, MoreVertical } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
@@ -25,7 +25,8 @@ import { PostCard } from '@/components/community/PostCard';
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import { ChannelPostEditor } from '@/components/community/ChannelPostEditor';
 import { ChannelManageSheet } from '@/components/community/ChannelManageSheet';
-import { ChannelInfoSheet } from '@/components/community/ChannelInfoSheet';
+import { ChannelInfoContent } from '@/components/community/ChannelInfoContent';
+import { ReportDialog } from '@/components/ReportDialog';
 import {
   Pagination,
   PaginationContent,
@@ -45,14 +46,19 @@ export default function ChannelPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
-  const { insideAppShell } = useAppShell();
+  const {
+    insideAppShell,
+    setCustomTitle,
+    setRightActions,
+    setRightPanelContent,
+    setRightPanelOpen,
+  } = useAppShell();
 
   const [page, setPage] = useState(1);
   const [showPostEditor, setShowPostEditor] = useState(false);
   const [showManageSheet, setShowManageSheet] = useState(false);
-  const [showInfoSheet, setShowInfoSheet] = useState(false);
+  const [showReportDialog, setShowReportDialog] = useState(false);
   const setCommandPaletteOpen = useCommandPaletteStore((s) => s.setOpen);
-  const { setCustomTitle, setRightActions } = useAppShell();
 
   const channelQuery = useQuery({
     queryKey: queryKeys.channelBySlug(slug!),
@@ -102,11 +108,37 @@ export default function ChannelPage() {
 
   useDocumentTitle(channel ? channel.name : t('appShell.title.channel'));
 
-  // TopBar: channel name + subscribers (слева) и кнопки справа (поиск, инфо, меню)
+  const handleSubscribe = useCallback(async () => {
+    if (!channel || !user) return;
+    try {
+      await subscribeToChannel(channel.id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
+      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
+      toast.success(t('channel.subscribe'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to subscribe');
+    }
+  }, [channel, user, queryClient, t]);
+
+  const handleUnsubscribe = useCallback(async () => {
+    if (!channel || !user) return;
+    try {
+      await unsubscribeFromChannel(channel.id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
+      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
+      toast.success(t('channel.unsubscribe'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to unsubscribe');
+    }
+  }, [channel, user, queryClient, t]);
+
+  // TopBar: channel name + subscribers; right actions: search, (panel toggle in TopBar when rightPanelContent set), menu. Right panel content: channel info.
   useEffect(() => {
     if (!channel) {
       setCustomTitle(null);
       setRightActions(null);
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
       return;
     }
     const subs = channel.subscribers_count ?? 0;
@@ -120,6 +152,23 @@ export default function ChannelPage() {
         </span>
       </div>
     );
+    setRightPanelContent(
+      <div className="space-y-3 p-3 pt-4">
+        <ChannelInfoContent
+          channel={channel}
+          isOwner={!!isOwner}
+          isSubscribed={isSubscribed}
+          onSubscribe={handleSubscribe}
+          onUnsubscribe={handleUnsubscribe}
+          onReport={() => setShowReportDialog(true)}
+          onOpenManage={() => setShowManageSheet(true)}
+          onOpenManageFromPanel={() => {
+            setRightPanelOpen(false);
+            setShowManageSheet(true);
+          }}
+        />
+      </div>
+    );
     setRightActions(
       <div className="flex items-center gap-0.5">
         <button
@@ -130,15 +179,6 @@ export default function ChannelPage() {
           title={t('common.search')}
         >
           <Search className="h-5 w-5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowInfoSheet(true)}
-          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={t('channel.description')}
-          title={t('channel.description')}
-        >
-          <Info className="h-5 w-5" aria-hidden />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -169,32 +209,10 @@ export default function ChannelPage() {
     return () => {
       setCustomTitle(null);
       setRightActions(null);
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
     };
-  }, [channel, t, setCustomTitle, setRightActions, setCommandPaletteOpen, isOwner, canPublish]);
-
-  const handleSubscribe = async () => {
-    if (!channel || !user) return;
-    try {
-      await subscribeToChannel(channel.id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
-      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
-      toast.success(t('channel.subscribe'));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to subscribe');
-    }
-  };
-
-  const handleUnsubscribe = async () => {
-    if (!channel || !user) return;
-    try {
-      await unsubscribeFromChannel(channel.id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
-      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
-      toast.success(t('channel.unsubscribe'));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to unsubscribe');
-    }
-  };
+  }, [channel, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);
@@ -245,6 +263,14 @@ export default function ChannelPage() {
             onOpenChange={setShowManageSheet}
           />
         )}
+
+        <ReportDialog
+          open={showReportDialog}
+          onOpenChange={setShowReportDialog}
+          targetType="channel"
+          targetId={channel.id}
+          targetLabel={channel.name}
+        />
 
         {/* Post editor (owner or editor) */}
         {canPublish && showPostEditor && (
@@ -334,13 +360,6 @@ export default function ChannelPage() {
         </div>
       )}
 
-      <ChannelInfoSheet
-        channel={channel}
-        open={showInfoSheet}
-        onOpenChange={setShowInfoSheet}
-        isOwner={!!isOwner}
-        onOpenManage={() => setShowManageSheet(true)}
-      />
     </main>
   );
 }

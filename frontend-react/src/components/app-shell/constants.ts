@@ -48,6 +48,10 @@ import {
   UserPlus,
   Broadcast,
   MagnifyingGlass,
+  EnvelopeSimple,
+  ArrowUUpRight,
+  ChatCenteredText,
+  Megaphone,
 } from '@phosphor-icons/react'
 
 export const COMMUNITY_BASE = '/community'
@@ -132,7 +136,7 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
 
 /** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
-  { path: '/community', labelKey: 'appShell.nav.home', icon: House },
+  { path: '/community', labelKey: 'appShell.nav.overview', icon: SquaresFour },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
   { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
@@ -268,14 +272,14 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   notifications: [
     { path: '/community/notifications', labelKey: 'notifications.filterAll', icon: Bell },
-    { path: '/community/notifications?filter=unread', labelKey: 'notifications.filterUnread', icon: EnvelopeOpen },
+    { path: '/community/notifications?filter=unread', labelKey: 'notifications.filterUnread', icon: EnvelopeSimple },
     { path: '/community/notifications?type=comment', labelKey: 'notifications.types.comment', icon: ChatCircle },
-    { path: '/community/notifications?type=comment_reply', labelKey: 'notifications.types.commentReply', icon: ArrowBendUpRight },
+    { path: '/community/notifications?type=comment_reply', labelKey: 'notifications.types.commentReply', icon: ArrowUUpRight },
     { path: '/community/notifications?type=follow', labelKey: 'notifications.types.follow', icon: UserPlus },
     { path: '/community/notifications?type=article_like', labelKey: 'notifications.types.articleLike', icon: Heart },
-    { path: '/community/notifications?type=discussion_reply', labelKey: 'notifications.types.discussionReply', icon: ChatsTeardrop },
-    { path: '/community/notifications?type=system_announcement', labelKey: 'notifications.types.systemAnnouncement', icon: Broadcast },
-    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: SlidersHorizontal },
+    { path: '/community/notifications?type=discussion_reply', labelKey: 'notifications.types.discussionReply', icon: ChatCenteredText },
+    { path: '/community/notifications?type=system_announcement', labelKey: 'notifications.types.systemAnnouncement', icon: Megaphone },
+    { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Gear },
   ],
   settings: [
     { path: '/community/settings/profile', labelKey: 'settings.profile.title', icon: User },
@@ -300,6 +304,67 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
 }
 
 const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/social'] as const
+
+/**
+ * Parent path for Up-navigation (one level up in route hierarchy).
+ * Used by TopBar Back button on mobile. Root of hierarchy is /community.
+ * Query and hash are ignored; trailing slash is normalized.
+ */
+export function getParentPath(pathname: string): string | null {
+  const base = pathname.split('?')[0].replace(/\/$/, '') || '/'
+
+  if (base === '/community' || base === '') return null
+
+  if (base.startsWith('/community/settings')) {
+    const crumbs = getSettingsBreadcrumbs(base)
+    if (crumbs.length >= 2) return crumbs[crumbs.length - 2].path
+    return '/community'
+  }
+
+  if (base.startsWith('/admin')) {
+    const segs = base.split('/').filter(Boolean)
+    if (segs.length <= 1) return null
+    return '/' + segs.slice(0, -1).join('/')
+  }
+
+  if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return '/community/more'
+
+  if (base.startsWith('/community/')) {
+    if (base === '/community/articles/trending' || base === '/community/feed-settings') return '/community/articles'
+    if (base === '/community/articles/create') return '/community/articles'
+    const articlesEditMatch = base.match(/^\/community\/articles\/([^/]+)\/edit$/)
+    if (articlesEditMatch) return `/community/articles/${articlesEditMatch[1]}`
+    if (base.match(/^\/community\/articles\/[^/]+$/)) return '/community/articles'
+
+    if (base === '/community/posts/catalog') return '/community/posts'
+    if (base.match(/^\/community\/posts\/[^/]+$/)) return '/community/posts'
+
+    if (base === '/community/channels/create' || base.match(/^\/community\/channels\/[^/]+$/)) return '/community/channels'
+    if (base === '/community/channels') return '/community/posts'
+
+    if (base === '/community/discussions/create') return '/community/discussions'
+    if (base.match(/^\/community\/discussions\/[^/]+$/)) return '/community/discussions'
+
+    const sectionRoots = [
+      '/community/articles',
+      '/community/posts',
+      '/community/discussions',
+      '/community/notifications',
+      '/community/more',
+    ]
+    if (sectionRoots.includes(base)) return '/community'
+  }
+
+  if (base.match(/^\/profile\/[^/]+$/)) return '/community'
+
+  if (base.startsWith('/community/')) {
+    const segments = base.split('/').filter(Boolean)
+    const parent = '/' + segments.slice(0, -1).join('/')
+    return parent || '/community'
+  }
+
+  return null
+}
 
 /** Whether pathname belongs to the "More" section (for nav active state). */
 export function isMoreSectionPath(pathname: string): boolean {
@@ -326,6 +391,14 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   return 'home'
 }
 
+/** Default (first) path for a section; used e.g. for rail double-click to open section default page. */
+export function getDefaultPathForSection(section: AppShellSectionId): string {
+  const items = SECOND_PANEL_CONFIG[section]
+  if (items && items.length > 0) return items[0].path
+  if (section === 'admin') return '/admin'
+  return '/community'
+}
+
 /** User shape for bottom bar profile path resolution */
 export type BottomBarUser = { id: string } | null
 
@@ -339,7 +412,7 @@ export interface BottomBarNavItem {
   /** Whether this item is active for the given pathname and resolved path */
   isActive: (pathname: string, resolvedPath: string) => boolean
   /** When set, item opens AccountSheet instead of navigating (e.g. profile slot) */
-  action?: 'openAccountSheet'
+  action?: 'openAccountSheet' | 'openMobileNav'
 }
 
 export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
@@ -353,6 +426,7 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
       pathname.startsWith('/community/articles') ||
       pathname.startsWith('/community/posts') ||
       pathname.startsWith('/community/discussions'),
+    action: 'openMobileNav',
   },
   {
     path: '/explore',

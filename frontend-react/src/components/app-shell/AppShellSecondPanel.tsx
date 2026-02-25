@@ -14,6 +14,9 @@ import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getSubscribedChannels } from '@/api/channels'
 import { getGroupIcon } from './discussionCategoryIcons'
 import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
+import { useAppShell } from './AppShellContext'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { queryKeys } from '@/lib/queryConstants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import type { AdminSecondPanelItem } from './constants'
@@ -34,10 +37,12 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const pathname = location.pathname
-  const navRef = useRef<HTMLElement>(null)
-  const navOverflowStyle = useScrollOnlyWhenOverflow(navRef)
   const search = location.search ?? ''
-  const section = getSectionFromPath(pathname)
+  const navRef = useRef<HTMLElement>(null)
+  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
+  const { mobileSelectedSection } = useAppShell()
+  /** On mobile: when user tapped rail item, show that section's items; else derive from pathname. */
+  const section = (isMobile && mobileSelectedSection != null) ? mobileSelectedSection : getSectionFromPath(pathname)
   const items = SECOND_PANEL_CONFIG[section]
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
@@ -60,6 +65,13 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
     gcTime: 10 * 60 * 1000,
     enabled: section === 'posts',
   })
+
+  const navOverflowStyle = useScrollOnlyWhenOverflow(navRef, [
+    section,
+    categoryGroups.length,
+    subscribedChannels.length,
+    items?.length ?? 0,
+  ])
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   const toggleGroup = (groupName: string) => {

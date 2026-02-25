@@ -5,7 +5,11 @@
 import { supabase } from './supabase';
 import { logger } from './logger';
 import { uploadToR2, deleteFromR2, isR2Configured } from './r2-upload';
-import { CHANNEL_AVATAR_MAX_SIZE, POST_PREVIEW_IMAGE_MAX_SIZE } from './channel-constants';
+import {
+  CHANNEL_AVATAR_MAX_SIZE,
+  CHANNEL_BANNER_MAX_SIZE,
+  POST_PREVIEW_IMAGE_MAX_SIZE,
+} from './channel-constants';
 
 export type StorageProvider = 'supabase' | 'r2';
 
@@ -68,7 +72,7 @@ async function deleteOldImageMetadata(
  * Удалить старые файлы из Supabase Storage
  */
 async function deleteOldSupabaseFiles(
-  folder: 'avatars' | 'covers' | 'articles' | 'channels',
+  folder: 'avatars' | 'covers' | 'articles' | 'channels' | 'channel-banners',
   userId: string,
   excludePath: string,
   articleId?: string | number
@@ -176,6 +180,7 @@ async function saveImageMetadata(
 /** Max size for upload by folder (single source of truth: channel-constants) */
 const UPLOAD_MAX_BY_FOLDER: Record<string, number> = {
   channels: CHANNEL_AVATAR_MAX_SIZE,
+  'channel-banners': CHANNEL_BANNER_MAX_SIZE,
   articles: POST_PREVIEW_IMAGE_MAX_SIZE,
   avatars: CHANNEL_AVATAR_MAX_SIZE,
   covers: POST_PREVIEW_IMAGE_MAX_SIZE,
@@ -186,7 +191,7 @@ const UPLOAD_MAX_BY_FOLDER: Record<string, number> = {
  */
 export async function uploadImage(
   file: File,
-  folder: 'avatars' | 'covers' | 'articles' | 'channels' = 'articles',
+  folder: 'avatars' | 'covers' | 'articles' | 'channels' | 'channel-banners' = 'articles',
   provider?: StorageProvider,
   articleId?: string | number // ID статьи (только для folder === 'articles')
 ): Promise<UploadResult> {

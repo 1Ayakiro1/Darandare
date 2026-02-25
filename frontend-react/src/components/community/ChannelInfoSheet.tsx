@@ -1,24 +1,26 @@
 /**
  * Sheet with channel info: name, description, subscriber count. Owner can open Manage from here.
+ * Uses ChannelInfoContent for the body (same content as right panel in AppShell).
  */
-import { useTranslation } from '@/hooks/useTranslation';
-import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/sheet';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { normalizeR2Url } from '@/lib/r2-url-helper';
-import type { Channel } from '@/types/channel';
+} from '@/components/ui/sheet'
+import { ChannelInfoContent } from './ChannelInfoContent'
+import type { Channel } from '@/types/channel'
 
 interface ChannelInfoSheetProps {
-  channel: Channel | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  isOwner: boolean;
-  onOpenManage?: () => void;
+  channel: Channel | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  isOwner: boolean
+  onOpenManage?: () => void
+  isSubscribed?: boolean
+  onSubscribe?: () => void
+  onUnsubscribe?: () => void
+  onReport?: () => void
 }
 
 export function ChannelInfoSheet({
@@ -27,11 +29,12 @@ export function ChannelInfoSheet({
   onOpenChange,
   isOwner,
   onOpenManage,
+  isSubscribed,
+  onSubscribe,
+  onUnsubscribe,
+  onReport,
 }: ChannelInfoSheetProps) {
-  const { t } = useTranslation();
-  if (!channel) return null;
-
-  const initial = channel.name?.[0]?.toUpperCase() ?? '?';
+  if (!channel) return null
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -39,36 +42,19 @@ export function ChannelInfoSheet({
         <SheetHeader>
           <SheetTitle className="sr-only">{channel.name}</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-4 pt-2">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-14 w-14 rounded-[var(--radius-md)] shrink-0">
-              <AvatarImage src={normalizeR2Url(channel.avatar_url ?? '') ?? undefined} alt={channel.name} />
-              <AvatarFallback className="rounded-[var(--radius-md)] text-lg">{initial}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-semibold text-foreground truncate">{channel.name}</h2>
-              {channel.subscribers_count != null && (
-                <p className="text-sm text-muted-foreground">
-                  {channel.subscribers_count} {t('channel.subscribers')}
-                </p>
-              )}
-            </div>
-          </div>
-          {channel.description && (
-            <div>
-              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                {t('channel.description')}
-              </h3>
-              <p className="text-sm text-foreground whitespace-pre-wrap">{channel.description}</p>
-            </div>
-          )}
-          {isOwner && onOpenManage && (
-            <Button variant="outline" className="w-full min-w-[44px]" onClick={() => { onOpenChange(false); onOpenManage(); }}>
-              {t('channel.manage')}
-            </Button>
-          )}
+        <div className="space-y-3 p-3 pt-4">
+          <ChannelInfoContent
+            channel={channel}
+            isOwner={isOwner}
+            onOpenManage={onOpenManage}
+            onOpenManageFromPanel={() => onOpenChange(false)}
+            isSubscribed={isSubscribed}
+            onSubscribe={onSubscribe}
+            onUnsubscribe={onUnsubscribe}
+            onReport={onReport}
+          />
         </div>
       </SheetContent>
     </Sheet>
-  );
+  )
 }

@@ -83,7 +83,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div id="root">
           {children}
         </div>
-        <ScrollRestoration />
+        <ScrollRestoration getKey={(location) => location.pathname} />
         <div suppressHydrationWarning>
           <Scripts />
         </div>

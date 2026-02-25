@@ -5416,6 +5416,7 @@
   "appShell": {
     "nav": {
       "home": "Главная",
+      "overview": "Обзор",
       "more": "Ещё",
       "ariaLabel": "Навигация сообщества"
     },
@@ -5429,6 +5430,12 @@
     },
     "searchPlaceholder": "Поиск...",
     "openNav": "Открыть меню",
+    "rightPanel": {
+      "toggleOpen": "Показать панель с деталями",
+      "toggleClose": "Скрыть панель с деталями",
+      "resizeHandle": "Изменить ширину панели",
+      "details": "Детали"
+    },
     "secondPanel": {
       "ariaLabel": "Навигация раздела",
       "searchPlaceholder": "Поиск...",
@@ -5529,11 +5536,22 @@
     "slugPlaceholder": "moy-kanal",
     "avatarLabel": "Аватар",
     "avatarHint": "Макс. 2 МБ. Обязательно.",
+    "bannerLabel": "Баннер канала",
+    "bannerHint": "Макс. 2 МБ. Необязательно.",
+    "addBannerImage": "Добавить баннер 21:9",
+    "refineBannerImage": "Редактирование баннера",
     "submit": "Создать",
     "creating": "Создаём..."
   },
   "channel": {
     "description": "Описание",
+    "link": "Ссылка",
+    "copyLink": "Копировать ссылку",
+    "leaveChannel": "Покинуть канал",
+    "report": "Пожаловаться",
+    "discuss": "К ленте",
+    "linkedHubs": "Хабы",
+    "editorial": "Редакция",
     "subscribe": "Подписаться",
     "unsubscribe": "Отписаться",
     "publish": "Опубликовать",

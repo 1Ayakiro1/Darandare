@@ -45,7 +45,7 @@ function checkR2Config(): void {
 /**
  * Загрузить изображение в Cloudflare R2
  */
-export type R2Folder = 'avatars' | 'covers' | 'articles' | 'channels';
+export type R2Folder = 'avatars' | 'covers' | 'articles' | 'channels' | 'channel-banners';
 
 export async function uploadToR2(
   file: File,

@@ -5,6 +5,7 @@ import {
   Bell,
   Bookmark,
   FileText,
+  LogIn,
   LogOut,
   PenSquare,
   Settings,
@@ -54,9 +55,13 @@ import { NotificationPopover } from '@/components/NotificationPopover'
 export interface AccountSheetProps {
   /** When false, do not render NotificationPopover (e.g. when it is rendered separately in sidebar footer). Default true. */
   renderNotificationPopover?: boolean
+  /** When false, do not render the trigger button (avatar). Useful when controlled externally via store. Default true. */
+  renderTrigger?: boolean
+  /** Когда задан 'sidebar', кнопка «Войти» рисуется под слот в футере сайдбара: иконка, outline, h-11. */
+  signInVariant?: 'default' | 'sidebar'
 }
 
-export function AccountSheet({ renderNotificationPopover = true }: AccountSheetProps = {}) {
+export function AccountSheet({ renderNotificationPopover = true, renderTrigger = true, signInVariant = 'default' }: AccountSheetProps = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -115,18 +120,34 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
   }
 
   if (!user) {
+    // В BottomBar и других местах с renderTrigger={false} не показывать кнопку «Войти» — переход на /auth уже в слоте аккаунта
+    if (!renderTrigger) return null
+    const goToAuth = () => {
+      const currentPath = location.pathname + location.search
+      if (currentPath !== '/auth' && currentPath !== '/auth?') {
+        navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
+      } else {
+        navigate('/auth')
+      }
+    }
+    if (signInVariant === 'sidebar') {
+      return (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={goToAuth}
+          className="h-11 w-11 shrink-0 rounded-[var(--radius-md)] border-border/60 bg-background hover:bg-surface-hover"
+          aria-label={t('accountSheet.signIn')}
+        >
+          <LogIn className="h-5 w-5 shrink-0" aria-hidden />
+        </Button>
+      )
+    }
     return (
       <Button
         variant="default"
         size="sm"
-        onClick={() => {
-          const currentPath = location.pathname + location.search
-          if (currentPath !== '/auth' && currentPath !== '/auth?') {
-            navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
-          } else {
-            navigate('/auth')
-          }
-        }}
+        onClick={goToAuth}
         className="h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm whitespace-nowrap"
       >
         {t('accountSheet.signIn')}
@@ -352,7 +373,7 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
                       <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.friends')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/community/settings/profile', { state: { from: location.pathname } })}>
+                    <NavItem onClick={() => navigate('/community/settings', { state: { from: location.pathname } })}>
                       <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
                     </NavItem>
@@ -426,60 +447,64 @@ export function AccountSheet({ renderNotificationPopover = true }: AccountSheetP
       {/* Avatar (account menu) first, then notifications — left to right in sidebar footer */}
       {isMobile ? (
         <Drawer open={open} onOpenChange={setOpen} direction="bottom">
-          <Drawer.Trigger asChild>
-            <button
-              className={cn(
-                'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
-              )}
-              aria-label={t('accountSheet.openMenu')}
-            >
-              {user.avatar ? (
-                <img
-                  loading="lazy"
-                  key={user.avatar}
-                  src={(() => {
-                    const u = normalizeR2Url(user.avatar) || user.avatar
-                    const sep = u?.includes('?') ? '&' : '?'
-                    return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                  })()}
-                  alt={user.nickname}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
-              )}
-            </button>
-          </Drawer.Trigger>
+          {renderTrigger && (
+            <Drawer.Trigger asChild>
+              <button
+                className={cn(
+                  'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+                )}
+                aria-label={t('accountSheet.openMenu')}
+              >
+                {user.avatar ? (
+                  <img
+                    loading="lazy"
+                    key={user.avatar}
+                    src={(() => {
+                      const u = normalizeR2Url(user.avatar) || user.avatar
+                      const sep = u?.includes('?') ? '&' : '?'
+                      return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                    })()}
+                    alt={user.nickname}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
+                )}
+              </button>
+            </Drawer.Trigger>
+          )}
           <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
             {content}
           </Drawer.Content>
         </Drawer>
       ) : (
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <button
-              className={cn(
-                'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
-              )}
-              aria-label={t('accountSheet.openMenu')}
-            >
-              {user.avatar ? (
-                <img
-                  loading="lazy"
-                  key={user.avatar}
-                  src={(() => {
-                    const u = normalizeR2Url(user.avatar) || user.avatar
-                    const sep = u?.includes('?') ? '&' : '?'
-                    return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                  })()}
-                  alt={user.nickname}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
-              )}
-            </button>
-          </SheetTrigger>
+          {renderTrigger && (
+            <SheetTrigger asChild>
+              <button
+                className={cn(
+                  'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+                )}
+                aria-label={t('accountSheet.openMenu')}
+              >
+                {user.avatar ? (
+                  <img
+                    loading="lazy"
+                    key={user.avatar}
+                    src={(() => {
+                      const u = normalizeR2Url(user.avatar) || user.avatar
+                      const sep = u?.includes('?') ? '&' : '?'
+                      return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                    })()}
+                    alt={user.nickname}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
+                )}
+              </button>
+            </SheetTrigger>
+          )}
           <SheetContent side="right" hideCloseButton className="flex flex-col p-0 [&>button]:hidden">
             {content}
           </SheetContent>

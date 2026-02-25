@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
-  ArrowLeft,
   MessageSquare,
   HelpCircle,
   BarChart3,
@@ -263,17 +262,6 @@ export default function DiscussionDetailPage() {
     <>
       {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        {/* Back */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-4 gap-1.5"
-          onClick={() => navigate('/community/discussions')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t('community.backToCommunity')}
-        </Button>
-
         {/* Discussion header */}
         <Card>
           <CardContent className="p-6">

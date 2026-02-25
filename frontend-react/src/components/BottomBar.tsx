@@ -11,6 +11,7 @@ import {
   isBottomBarItemActive,
   type BottomBarUser,
 } from '@/components/app-shell/constants'
+import { useMobileNavStore } from '@/stores/mobileNavStore'
 import { PencilSimple } from '@phosphor-icons/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -31,6 +32,8 @@ export function BottomBar() {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user) as BottomBarUser
   const showLabels = useBottomBarStore((s) => s.showLabels)
+  const mobileNavOpen = useMobileNavStore((s) => s.mobileNavOpen)
+  const setMobileNavOpen = useMobileNavStore((s) => s.setMobileNavOpen)
   const { t } = useTranslation()
   const { trigger: haptic } = useHaptic()
   const [createOpen, setCreateOpen] = useState(false)
@@ -93,6 +96,15 @@ export function BottomBar() {
                 showLabel={showLabels}
                 onActivate={haptic}
               />
+            ) : item.action === 'openMobileNav' ? (
+              <BottomBarMobileNavButton
+                key={item.path}
+                item={item}
+                showLabel={showLabels}
+                onActivate={haptic}
+                mobileNavOpen={mobileNavOpen}
+                setMobileNavOpen={setMobileNavOpen}
+              />
             ) : (
               <BottomBarItem
                 key={item.path}
@@ -101,6 +113,7 @@ export function BottomBar() {
                 pathname={location.pathname}
                 showLabel={showLabels}
                 onActivate={haptic}
+                onCloseDrawer={() => setMobileNavOpen(false)}
               />
             )
           )}
@@ -112,9 +125,11 @@ export function BottomBar() {
               onSelect={(path) => {
                 haptic()
                 setCreateOpen(false)
+                setMobileNavOpen(false)
                 navigate(path)
               }}
               onActivate={haptic}
+              onCloseDrawer={() => setMobileNavOpen(false)}
               showLabel={showLabels}
               t={t}
             />
@@ -127,6 +142,7 @@ export function BottomBar() {
                 item={item}
                 showLabel={showLabels}
                 onActivate={haptic}
+                onCloseDrawer={() => setMobileNavOpen(false)}
               />
             ) : (
               <BottomBarItem
@@ -136,14 +152,63 @@ export function BottomBar() {
                 pathname={location.pathname}
                 showLabel={showLabels}
                 onActivate={haptic}
+                onCloseDrawer={() => setMobileNavOpen(false)}
                 unreadCount={item.labelKey === 'bottomBar.notifications' ? unreadCount : 0}
               />
             )
           )}
         </div>
-        <AccountSheet renderNotificationPopover={false} />
+        <AccountSheet renderNotificationPopover={false} renderTrigger={false} />
       </nav>
     </>
+  )
+}
+
+/** Home slot on mobile: toggles mobile nav drawer; no navigation to /community. */
+function BottomBarMobileNavButton({
+  item,
+  showLabel,
+  onActivate,
+  mobileNavOpen,
+  setMobileNavOpen,
+}: {
+  item: (typeof BOTTOM_BAR_NAV_ITEMS)[number]
+  showLabel: boolean
+  onActivate: () => void
+  mobileNavOpen: boolean
+  setMobileNavOpen: (open: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const Icon = item.icon
+
+  const handleClick = () => {
+    onActivate()
+    setMobileNavOpen(!mobileNavOpen)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className={cn(
+        'flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2',
+        'min-h-[44px] min-w-[44px]',
+        'text-muted-foreground transition-colors',
+        'hover:text-foreground active:scale-[0.98]',
+        mobileNavOpen && 'text-primary'
+      )}
+      aria-label={t(item.labelKey)}
+      aria-expanded={mobileNavOpen}
+    >
+      <span className="inline-flex items-center justify-center" style={{ minWidth: ICON_SIZE, minHeight: ICON_SIZE }}>
+        <Icon size={ICON_SIZE} weight={mobileNavOpen ? 'fill' : 'bold'} className="shrink-0" aria-hidden />
+      </span>
+      {showLabel && (
+        <span className="text-[10px] font-medium truncate max-w-full">
+          {t(item.labelKey)}
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -152,10 +217,12 @@ function BottomBarAccountButton({
   item,
   showLabel,
   onActivate,
+  onCloseDrawer,
 }: {
   item: (typeof BOTTOM_BAR_NAV_ITEMS)[number]
   showLabel: boolean
   onActivate: () => void
+  onCloseDrawer?: () => void
 }) {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
@@ -166,6 +233,7 @@ function BottomBarAccountButton({
 
   const handleClick = () => {
     onActivate()
+    onCloseDrawer?.()
     if (!user) {
       navigate('/auth')
       return
@@ -207,19 +275,25 @@ interface BottomBarItemProps {
   pathname: string
   showLabel: boolean
   onActivate: () => void
+  onCloseDrawer?: () => void
   unreadCount?: number
 }
 
-function BottomBarItem({ item, user, pathname, showLabel, onActivate, unreadCount = 0 }: BottomBarItemProps) {
+function BottomBarItem({ item, user, pathname, showLabel, onActivate, onCloseDrawer, unreadCount = 0 }: BottomBarItemProps) {
   const { t } = useTranslation()
   const resolvedPath = item.getPath ? item.getPath(user) : item.path
   const isActive = isBottomBarItemActive(item, pathname, resolvedPath)
   const Icon = item.icon
 
+  const handleClick = () => {
+    onActivate()
+    onCloseDrawer?.()
+  }
+
   return (
     <Link
       to={resolvedPath}
-      onClick={onActivate}
+      onClick={handleClick}
       className={cn(
         'flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2',
         'min-h-[44px] min-w-[44px]',
@@ -258,16 +332,18 @@ interface BottomBarFabProps {
   onOpenChange: (open: boolean) => void
   onSelect: (path: string) => void
   onActivate: () => void
+  onCloseDrawer?: () => void
   showLabel: boolean
   t: (key: string) => string
 }
 
-function BottomBarFab({ open, onOpenChange, onSelect, onActivate, showLabel, t }: BottomBarFabProps) {
+function BottomBarFab({ open, onOpenChange, onSelect, onActivate, onCloseDrawer, showLabel, t }: BottomBarFabProps) {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
 
   const handleOpen = () => {
     onActivate()
+    onCloseDrawer?.()
     if (!user) {
       navigate('/auth')
       return

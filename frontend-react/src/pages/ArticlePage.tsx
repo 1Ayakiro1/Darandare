@@ -771,7 +771,7 @@ export default function ArticlePage() {
         description: t('article.deletedDescription') || 'Статья успешно удалена',
       })
       setIsDeleteArticleDialogOpen(false)
-      navigate('/community/articles')
+      navigate('/community/articles', { replace: true })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
@@ -1178,6 +1178,7 @@ export default function ArticlePage() {
           {previewSrc && (
             <Dialog open={previewZoomOpen} onOpenChange={setPreviewZoomOpen}>
               <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none" aria-describedby="preview-zoom-description">
+                <DialogTitle className="sr-only">{t('article.previewZoomDescription')}</DialogTitle>
                 <DialogDescription id="preview-zoom-description" className="sr-only">
                   {t('article.previewZoomDescription')}
                 </DialogDescription>

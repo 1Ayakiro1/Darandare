@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams, useParams, Link } from 'react-router'
+import { useNavigate, useSearchParams, useParams, Link, useBlocker } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, X } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Drawer } from '@/components/ui/drawer'
 import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
@@ -59,6 +62,7 @@ export default function EditArticlePage() {
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT)
 
   const [title, setTitle] = useState('')
   const [blocks, setBlocks] = useState<Block[]>([])
@@ -86,6 +90,9 @@ export default function EditArticlePage() {
   const [lastDraftSaveTime, setLastDraftSaveTime] = useState<number>(0)
   const isUnmountingRef = useRef(false) // Флаг для предотвращения создания новых черновиков при размонтировании
   const publishedSuccessfullyRef = useRef(false) // При успешной публикации — не писать в localStorage при unmount, а очистить
+  const userHasEditedRef = useRef(false)
+  const [showExitDialog, setShowExitDialog] = useState(false)
+  const [showExitDeleteConfirm, setShowExitDeleteConfirm] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [isTitleFocused, setIsTitleFocused] = useState(false)
   const [isExcerptFocused, setIsExcerptFocused] = useState(false)
@@ -107,6 +114,58 @@ export default function EditArticlePage() {
     () => existingPreviewImageId || selectedImageUrl || originalImageUrl || null,
     [existingPreviewImageId, selectedImageUrl, originalImageUrl]
   )
+
+  const hasUnsavedChanges = useCallback(() => {
+    return userHasEditedRef.current
+  }, [])
+
+  const blocker = useBlocker(
+    useCallback(
+      ({ currentLocation, nextLocation }) =>
+        hasUnsavedChanges() &&
+        (currentLocation.pathname !== nextLocation.pathname ||
+          currentLocation.search !== nextLocation.search ||
+          currentLocation.hash !== nextLocation.hash),
+      [hasUnsavedChanges],
+    ),
+  )
+
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      setShowExitDeleteConfirm(false)
+      setShowExitDialog(true)
+    }
+  }, [blocker.state])
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges()) {
+        e.preventDefault()
+        e.returnValue = ''
+        return ''
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [hasUnsavedChanges])
+
+  const handleExitContinue = useCallback(() => {
+    setShowExitDialog(false)
+    setShowExitDeleteConfirm(false)
+    if (blocker.state === 'blocked') {
+      blocker.reset()
+    }
+  }, [blocker])
+
+  const handleExitDiscard = useCallback(() => {
+    setShowExitDialog(false)
+    userHasEditedRef.current = false
+    if (blocker.state === 'blocked') {
+      blocker.proceed()
+    } else {
+      navigate('/community/articles', { replace: true })
+    }
+  }, [blocker, navigate])
 
   const { id } = useParams<{ id: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -234,11 +293,13 @@ export default function EditArticlePage() {
       }
       setTags([...tags, limitedTag])
       setTagInput('')
+      userHasEditedRef.current = true
     }
   }
 
   const handleRemoveTag = (tagToRemove: string) => {
     setTags(tags.filter(tag => tag !== tagToRemove))
+    userHasEditedRef.current = true
   }
 
   // Auto-resize textarea for excerpt
@@ -2079,9 +2140,9 @@ export default function EditArticlePage() {
             {currentStep === 0 && (
               <EditArticleStepBasicInfo
                 title={title}
-                onTitleChange={setTitle}
+                onTitleChange={(v) => { setTitle(v); userHasEditedRef.current = true }}
                 excerpt={excerpt}
-                onExcerptChange={setExcerpt}
+                onExcerptChange={(v) => { setExcerpt(v); userHasEditedRef.current = true }}
                 isTitleFocused={isTitleFocused}
                 onTitleFocusChange={setIsTitleFocused}
                 isExcerptFocused={isExcerptFocused}
@@ -2097,6 +2158,7 @@ export default function EditArticlePage() {
                 onBlocksChange={(newBlocks) => {
                   setBlocks(newBlocks)
                   publishedSuccessfullyRef.current = false
+                  userHasEditedRef.current = true
                 }}
                 onUploadMedia={handleUploadMedia}
               />
@@ -2105,15 +2167,15 @@ export default function EditArticlePage() {
               <EditArticleStepTags
                 tags={tags}
                 tagInput={tagInput}
-                onTagInputChange={setTagInput}
+                onTagInputChange={(v) => { setTagInput(v); userHasEditedRef.current = true }}
                 onAddTag={handleAddTag}
                 onRemoveTag={handleRemoveTag}
                 difficulty={difficulty}
-                onDifficultyChange={setDifficulty}
+                onDifficultyChange={(v) => { setDifficulty(v); userHasEditedRef.current = true }}
                 publicationType={publicationType}
-                onPublicationTypeChange={setPublicationType}
+                onPublicationTypeChange={(v) => { setPublicationType(v); userHasEditedRef.current = true }}
                 selectedHubIds={selectedHubIds}
-                onHubIdsChange={setSelectedHubIds}
+                onHubIdsChange={(v) => { setSelectedHubIds(v); userHasEditedRef.current = true }}
               />
             )}
 
@@ -2552,6 +2614,70 @@ export default function EditArticlePage() {
           </div>
         </div>
       </div>
+
+      {/* Модальное окно при выходе с несохранёнными изменениями */}
+      {(() => {
+        const handleOpenChange = (open: boolean) => {
+          if (open) setShowExitDeleteConfirm(false)
+          else { setShowExitDeleteConfirm(false); handleExitContinue() }
+        }
+        const exitDialogContent = (
+          <div className="flex flex-col h-full overflow-hidden flex-1 min-h-0">
+            <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+              <h2 className="text-lg font-semibold truncate min-w-0 pr-2" id="exit-unsaved-title">{t('createArticle.unsavedChangesTitle') || 'Unsaved changes'}</h2>
+              <button
+                type="button"
+                onClick={() => { setShowExitDeleteConfirm(false); setShowExitDialog(false); handleExitContinue() }}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                aria-label={t('common.close')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
+              <div className="text-sm text-muted-foreground space-y-3" role="region" aria-label={t('createArticle.unsavedChangesTitle')}>
+                <p>{t('createArticle.unsavedChangesWarning')}</p>
+                {title && (
+                  <div className="flex items-center gap-2 sm:gap-3 text-sm bg-muted/30 p-3 rounded-lg border border-border/50 min-w-0">
+                    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <p className="font-medium text-foreground truncate min-w-0">{title}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-row gap-2 px-6 py-4 border-t shrink-0 min-w-0 overflow-hidden w-full [&>button]:flex-1 [&>button]:min-h-10 [&>button]:min-w-0 [&>button]:overflow-hidden [&>button]:justify-center">
+              <Button variant="destructive" onClick={handleExitDiscard}>
+                <span className="truncate min-w-0 max-w-full block">{t('common.discardChanges') || 'Discard changes'}</span>
+              </Button>
+              <Button variant="default" onClick={() => setShowExitDialog(false)}>
+                <span className="truncate min-w-0 max-w-full block">{t('createArticle.keepEditing') || 'Keep editing'}</span>
+              </Button>
+            </div>
+          </div>
+        )
+        if (isMobile) {
+          return (
+            <Drawer open={showExitDialog} onOpenChange={handleOpenChange} direction="bottom">
+              <Drawer.Content className="h-auto max-h-[92dvh] flex flex-col p-0 gap-0" hideCloseButton showHandle aria-describedby="exit-unsaved-description" aria-labelledby="exit-unsaved-title">
+                {exitDialogContent}
+              </Drawer.Content>
+            </Drawer>
+          )
+        }
+        return (
+          <Dialog open={showExitDialog} onOpenChange={handleOpenChange}>
+            <DialogContent
+              className="max-w-[min(480px,calc(100vw-2rem))] w-[min(100%,calc(100vw-2rem))] p-0 gap-0 overflow-hidden flex flex-col max-h-[90vh] rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)]"
+              aria-describedby="exit-unsaved-description"
+              hideCloseButton
+            >
+              <DialogTitle className="sr-only" id="exit-unsaved-title">{t('createArticle.unsavedChangesTitle')}</DialogTitle>
+              <DialogDescription id="exit-unsaved-description" className="sr-only">{t('createArticle.unsavedChangesWarning')}</DialogDescription>
+              {exitDialogContent}
+            </DialogContent>
+          </Dialog>
+        )
+      })()}
 
       <CropPreviewDialog
         open={isCropDialogOpen}

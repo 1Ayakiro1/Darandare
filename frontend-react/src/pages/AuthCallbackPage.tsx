@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { getCurrentUser } from '@/api/auth'
@@ -14,6 +14,7 @@ export default function AuthCallbackPage() {
   const setUser = useAuthStore((state) => state.setUser)
   const { t } = useTranslation()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const successHandledRef = useRef(false)
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -96,10 +97,16 @@ export default function AuthCallbackPage() {
 
         setUser(user)
 
+        // Показываем тост и редирект только один раз (защита от Strict Mode и повторного запуска эффекта из‑за смены deps)
+        if (successHandledRef.current) return
+        successHandledRef.current = true
         toast.success(t('auth.signedInSuccess'))
 
         // Очищаем hash из URL
         window.history.replaceState({}, document.title, window.location.pathname)
+
+        // Небольшая задержка перед редиректом, чтобы тост успел отрисоваться
+        await new Promise((r) => setTimeout(r, 150))
 
         // Если профиль не подтвержден (profiles.confirmed = false), отправляем на онбординг
         const isConfirmed = user.confirmed === true
@@ -114,7 +121,7 @@ export default function AuthCallbackPage() {
         const savedRedirect = sessionStorage.getItem('auth_redirect')
         logger.debug('🔍 Checking auth_redirect from sessionStorage:', savedRedirect)
         
-        const redirect = savedRedirect || '/community/articles'
+        const redirect = savedRedirect || '/community'
         logger.debug('🚀 Navigating to:', redirect)
         sessionStorage.removeItem('auth_redirect')
         navigate(redirect, { replace: true })

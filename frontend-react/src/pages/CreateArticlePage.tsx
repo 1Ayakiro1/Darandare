@@ -313,7 +313,7 @@ export default function CreateArticlePage() {
     if (blocker.state === 'blocked') {
       blocker.proceed()
     } else {
-      navigate('/community/articles')
+      navigate('/community/articles', { replace: true })
     }
   }, [blocker, navigate])
   
@@ -335,7 +335,7 @@ export default function CreateArticlePage() {
       if (blocker.state === 'blocked') {
         blocker.proceed()
       } else {
-        navigate('/community/articles')
+        navigate('/community/articles', { replace: true })
       }
     } catch (error: any) {
       logger.error('[CreateArticlePage] Failed to save draft:', error)
@@ -1342,7 +1342,7 @@ export default function CreateArticlePage() {
 
       toast.success(t('createArticle.publicationSuccess'))
       
-      navigate(`/community/articles/${resultArticle.id}`)
+      navigate(`/community/articles/${resultArticle.id}`, { replace: true })
 
     } catch (error: any) {
       logger.error('Publish failed', error)

@@ -5,7 +5,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, SlidersHorizontal, Menu, Rows, HelpCircle, Flame } from 'lucide-react';
+import { Search, SlidersHorizontal, Rows, HelpCircle, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,29 +26,24 @@ import { SidebarUnanswered } from '@/components/community/sidebar/SidebarUnanswe
 import { SidebarHotDiscussions } from '@/components/community/sidebar/SidebarHotDiscussions';
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
 import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFiltersDrawer';
-import { DiscussionChannelsDrawer } from '@/components/community/DiscussionChannelsDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { getDiscussions, reactToDiscussion } from '@/api/discussions';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
 
-const LG_BREAKPOINT = '(max-width: 1023px)';
-
 export default function DiscussionsPage() {
   const { t } = useTranslation();
-  const { insideAppShell, setSidebarBlocks, setRightActions, setLeftActions } = useAppShell();
+  const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isNarrow = useMediaQuery(LG_BREAKPOINT);
 
   useDocumentTitle(t('discussions.title'));
 
@@ -58,7 +53,6 @@ export default function DiscussionsPage() {
     (searchParams.get('sort') as DiscussionSortOption) || 'newest'
   );
   const [showFilters, setShowFilters] = useState(false);
-  const [showChannels, setShowChannels] = useState(false);
   const [typeFilter, setTypeFilter] = useState<DiscussionType | 'all'>(
     (searchParams.get('type') as DiscussionType) || 'all'
   );
@@ -395,26 +389,6 @@ export default function DiscussionsPage() {
     return () => setRightActions(null);
   }, [insideAppShell, setRightActions, t, setShowFilters]);
 
-  // On narrow viewport (second panel hidden), show channels trigger in TopBar left
-  useEffect(() => {
-    if (!insideAppShell || !isNarrow) {
-      setLeftActions(null);
-      return;
-    }
-    const node = (
-      <button
-        type="button"
-        onClick={() => setShowChannels(true)}
-        className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-        aria-label={t('discussions.channels.title')}
-      >
-        <Menu className="h-5 w-5" />
-      </button>
-    );
-    setLeftActions(node);
-    return () => setLeftActions(null);
-  }, [insideAppShell, isNarrow, setLeftActions, t, setShowChannels]);
-
   const feedContent = (
       <div className="space-y-5">
         <div className="space-y-3">
@@ -485,14 +459,6 @@ export default function DiscussionsPage() {
             }
           }}
           onClear={handleClearFilters}
-        />
-
-        {/* Channels drawer (mobile/tablet) */}
-        <DiscussionChannelsDrawer
-          open={showChannels}
-          onOpenChange={setShowChannels}
-          activeCategorySlug={categorySlug}
-          onCategorySelect={handleCategorySelect}
         />
 
         {/* Discussions feed */}

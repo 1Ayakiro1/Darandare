@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   MessageCircle,
   Share2,
-  ArrowLeft,
   Trash2,
   Send,
   Loader2,
@@ -168,17 +167,6 @@ export default function PostDetailPage() {
     <>
       {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        {/* Back button */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-4 gap-1.5"
-          onClick={() => navigate('/community/posts')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t('community.backToCommunity')}
-        </Button>
-
         {/* Post */}
         <Card>
           <CardContent className="p-6">
