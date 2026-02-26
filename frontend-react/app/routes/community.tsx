@@ -1,10 +1,8 @@
-import { Outlet } from 'react-router'
-import { AppShellLayout } from '@/components/app-shell'
+import { Navigate } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
 
-export default function CommunityLayout() {
-  return (
-    <AppShellLayout>
-      <Outlet />
-    </AppShellLayout>
-  )
+/** Redirect /community to last selected realm or default (it). */
+export default function CommunityRedirect() {
+  const slug = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  return <Navigate to={`/${slug}/community`} replace />
 }
