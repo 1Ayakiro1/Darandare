@@ -6,16 +6,20 @@ import { logger } from '@/lib/logger';
 import { DEFAULT_STALE_TIME, DEFAULT_GC_TIME, queryKeys } from '@/lib/queryConstants';
 import type { HubGroup, HubWithSubscription, HubRef, HubWithDetails } from '@/types/hub';
 
-/** Fetch hub groups with hubs and current user's subscription status */
-export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
+/** Fetch hub groups with hubs and current user's subscription status. Pass realmId to scope to a realm. */
+export async function getHubGroupsWithHubs(realmId?: string | null): Promise<HubGroup[]> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: groups, error: groupsError } = await supabase
+  const groupsQuery = supabase
     .from('hub_groups')
     .select('id, name, slug, sort_order')
     .order('sort_order', { ascending: true });
+  if (realmId) {
+    groupsQuery.eq('realm_id', realmId);
+  }
+  const { data: groups, error: groupsError } = await groupsQuery;
 
   if (groupsError) {
     logger.error('[hubs] getHubGroupsWithHubs groups', groupsError);
@@ -26,17 +30,23 @@ export async function getHubGroupsWithHubs(): Promise<HubGroup[]> {
     return [];
   }
 
-  const { data: hubs, error: hubsError } = await supabase
+  const hubsQuery = supabase
     .from('hubs')
     .select('id, group_id, name, slug, description, sort_order, image_url')
     .order('sort_order', { ascending: true });
+  if (realmId) {
+    hubsQuery.eq('realm_id', realmId);
+  }
+  const { data: hubs, error: hubsError } = await hubsQuery;
 
   if (hubsError) {
     logger.error('[hubs] getHubGroupsWithHubs hubs', hubsError);
     throw hubsError;
   }
 
-  const { data: countRows } = await supabase.rpc('get_hub_subscriber_counts');
+  const { data: countRows } = await supabase.rpc('get_hub_subscriber_counts', {
+    p_realm_id: realmId ?? null,
+  });
   const subscribersCountMap = new Map<string, number>();
   if (Array.isArray(countRows)) {
     countRows.forEach((r: { hub_id: string; subscribers_count: number }) => {
@@ -153,11 +163,12 @@ export async function setHubSubscriptions(hubIds: string[]): Promise<void> {
   }
 }
 
-/** Get hub by slug with details (for hub page) */
-export async function getHubBySlug(slug: string): Promise<HubWithDetails | null> {
+/** Get hub by slug with details (for hub page). Pass realmId to scope to a realm. */
+export async function getHubBySlug(slug: string, realmId?: string | null): Promise<HubWithDetails | null> {
   const { data, error } = await supabase.rpc('get_hub_details', {
     p_slug: slug,
     p_id: null,
+    p_realm_id: realmId ?? null,
   });
   if (error) {
     logger.error('[hubs] getHubBySlug', error);
@@ -168,11 +179,12 @@ export async function getHubBySlug(slug: string): Promise<HubWithDetails | null>
   return mapHubDetailsRow(row);
 }
 
-/** Get hub by id with details (for popover) */
-export async function getHubById(id: string): Promise<HubWithDetails | null> {
+/** Get hub by id with details (for popover). Pass realmId to scope to a realm. */
+export async function getHubById(id: string, realmId?: string | null): Promise<HubWithDetails | null> {
   const { data, error } = await supabase.rpc('get_hub_details', {
     p_slug: null,
     p_id: id,
+    p_realm_id: realmId ?? null,
   });
   if (error) {
     logger.error('[hubs] getHubById', error);
@@ -200,13 +212,13 @@ export const hubsQueryOptions = {
   gcTime: DEFAULT_GC_TIME,
 } as const;
 
-/** Query keys to invalidate after toggle hub subscription (for useHubSubscription and OnboardingPage) */
+/** Query keys (prefixes) to invalidate after toggle hub subscription (for useHubSubscription and OnboardingPage) */
 export const HUB_SUBSCRIPTION_INVALIDATE_KEYS: readonly unknown[][] = [
-  queryKeys.subscribedHubIds(),
-  queryKeys.hubGroupsWithHubs(),
-  queryKeys.articles(),
-  queryKeys.posts(),
-  queryKeys.subscribedHubs(),
+  queryKeys.subscribedHubIdsPrefix(),
+  queryKeys.hubGroupsWithHubsPrefix(),
+  queryKeys.articlesPrefix(),
+  queryKeys.postsPrefix(),
+  queryKeys.subscribedHubsPrefix(),
   ['hub-by-id'],
   ['hub-by-slug'],
 ];

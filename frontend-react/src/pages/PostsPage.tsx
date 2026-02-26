@@ -86,7 +86,7 @@ export default function PostsPage() {
   const feedChannelIdsList = feedChannelIds ?? [];
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: [...queryKeys.postsList(page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id), 'feed', feedChannelIdsList],
+    queryKey: [...queryKeys.postsList(undefined, page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id), 'feed', feedChannelIdsList],
     queryFn: () =>
       getPosts({
         channelIds: feedChannelIdsList,
@@ -172,7 +172,7 @@ export default function PostsPage() {
   };
 
   const handlePostCreated = () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.posts() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
   };
   // Phase 1: post creation only from channel page (no editor on feed)
 

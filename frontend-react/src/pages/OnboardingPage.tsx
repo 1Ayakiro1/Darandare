@@ -218,8 +218,8 @@ export default function OnboardingPage() {
     } catch (err) {
       logger.warn('Failed to set onboarding flag in user metadata', err)
     }
-    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIds() })
-    queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubs() })
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIdsPrefix() })
+    queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubsPrefix() })
     navigate('/community/articles', { replace: true })
   }
 
@@ -242,7 +242,7 @@ export default function OnboardingPage() {
   }
 
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(),
+    queryKey: queryKeys.hubGroupsWithHubs(undefined),
     queryFn: getHubGroupsWithHubs,
     ...hubsQueryOptions,
     enabled: step === 2,

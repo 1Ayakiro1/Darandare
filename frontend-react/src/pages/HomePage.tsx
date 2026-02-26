@@ -55,6 +55,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { toast } from 'sonner'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
+import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { getHttpStatus } from '@/lib/errors'
@@ -67,6 +68,8 @@ import { HomePageFilterChips } from '@/components/home/HomePageFilterChips'
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const realmSlug = useRealmSlugOrDefault()
+  const realmId = useRealmId()
   const { insideAppShell, setSidebarBlocks, setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
@@ -178,9 +181,9 @@ export default function HomePage() {
   // Queries с оптимизированными настройками для высокой нагрузки
   const { data: articlesData, isLoading, error: articlesError } = useQuery({
     queryKey: [
-      'articles',
-        page,
-        pageSize,
+      ...queryKeys.articles(realmSlug),
+      page,
+      pageSize,
       selectedTags.slice().sort().join(','),
       difficultyFilter,
       sortOption,
@@ -200,21 +203,22 @@ export default function HomePage() {
         const minReactionsSafe = typeof minReactions === 'number' ? minReactions : undefined
         const minViewsSafe = typeof minViews === 'number' ? minViews : undefined
         const result = await getArticles({
-        page,
-        pageSize,
-        tags: selectedTags.length ? selectedTags : undefined,
-        difficulty: difficultyFilter,
-        sort: sortOption,
-        search: debouncedSearchQuery.length >= 2 ? debouncedSearchQuery : undefined,
-        category: categoryFilter !== 'all' ? categoryFilter : undefined,
-        authorId: authorFilter.trim() || undefined,
-        language: languageFilter !== 'all' ? languageFilter : undefined,
-        publishedFrom: publishedFrom || undefined,
-        publishedTo: publishedTo || undefined,
-        minReadMinutes: minReadMinutesSafe,
-        minReactions: minReactionsSafe,
-        minViews: minViewsSafe,
-      });
+          page,
+          pageSize,
+          tags: selectedTags.length ? selectedTags : undefined,
+          difficulty: difficultyFilter,
+          sort: sortOption,
+          search: debouncedSearchQuery.length >= 2 ? debouncedSearchQuery : undefined,
+          category: categoryFilter !== 'all' ? categoryFilter : undefined,
+          authorId: authorFilter.trim() || undefined,
+          language: languageFilter !== 'all' ? languageFilter : undefined,
+          publishedFrom: publishedFrom || undefined,
+          publishedTo: publishedTo || undefined,
+          minReadMinutes: minReadMinutesSafe,
+          minReactions: minReactionsSafe,
+          minViews: minViewsSafe,
+          realmId: realmId ?? undefined,
+        });
         return result;
       } catch (error) {
         throw error;
@@ -234,10 +238,10 @@ export default function HomePage() {
   const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription()
 
   const handlePullToRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
-    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix() })
-    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingAuthorsSnapshotPrefix() })
-  }, [queryClient])
+    await queryClient.invalidateQueries({ queryKey: queryKeys.articles(realmSlug) })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix(realmSlug) })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingAuthorsSnapshotPrefix(realmSlug) })
+  }, [queryClient, realmSlug])
 
   const { pullDistance, isRefreshing } = usePullToRefresh({
     onRefresh: handlePullToRefresh,
@@ -245,7 +249,7 @@ export default function HomePage() {
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
-    queryKey: queryKeys.trendingArticlesSnapshot('week', user?.id),
+    queryKey: queryKeys.trendingArticlesSnapshot(realmSlug, 'week', user?.id),
     queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
@@ -259,7 +263,7 @@ export default function HomePage() {
   })
 
   const { data: trendingAuthorsData = [], isLoading: loadingTrendingAuthors } = useQuery({
-    queryKey: queryKeys.trendingAuthorsSnapshot('week'),
+    queryKey: queryKeys.trendingAuthorsSnapshot(realmSlug, 'week'),
     queryFn: () => getTrendingAuthors('week', 5),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
@@ -286,8 +290,11 @@ export default function HomePage() {
   }, [searchQuery])
 
   const { data: searchResultsData, isLoading: isSearching } = useQuery({
-    queryKey: ['search-articles', debouncedSearchQuery, user?.id],
-    queryFn: () => searchArticles(debouncedSearchQuery, user?.id ? String(user.id) : undefined, 0, 10),
+    queryKey: ['search-articles', realmSlug, debouncedSearchQuery, user?.id],
+    queryFn: () =>
+      searchArticles(debouncedSearchQuery, user?.id ? String(user.id) : undefined, 0, 10, {
+        realmId: realmId ?? undefined,
+      }),
     enabled: debouncedSearchQuery.length >= 2,
     // Поиск кэшируем на 2 минуты (результаты могут меняться)
     staleTime: 2 * 60 * 1000,
@@ -955,7 +962,7 @@ export default function HomePage() {
                   <Button 
                     variant="outline" 
                     onClick={() => {
-                      queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
+                      queryClient.invalidateQueries({ queryKey: queryKeys.articles(realmSlug) })
                     }} 
                     className="mt-4 h-10 sm:h-10 text-sm sm:text-sm"
                   >

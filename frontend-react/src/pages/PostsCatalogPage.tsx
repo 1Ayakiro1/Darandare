@@ -25,11 +25,14 @@ import {
 } from '@/components/ui/select';
 import { useAppShell } from '@/components/app-shell';
 import type { ChannelsQueryParams } from '@/types/channel';
+import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 
 const CATALOG_PAGE_SIZE = 24;
 
 export default function PostsCatalogPage() {
   const { t } = useTranslation();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
@@ -48,8 +51,8 @@ export default function PostsCatalogPage() {
   useDocumentTitle(t('appShell.secondPanel.posts.catalog'));
 
   const { data: hubGroups = [] } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(),
-    queryFn: getHubGroupsWithHubs,
+    queryKey: queryKeys.hubGroupsWithHubs(realmSlug),
+    queryFn: () => getHubGroupsWithHubs(realmId),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });

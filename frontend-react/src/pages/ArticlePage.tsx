@@ -301,7 +301,7 @@ export default function ArticlePage() {
           const nextViews = (article.views ?? 0) + 1
           queryClient.setQueryData<Article>(queryKeys.article(id!, user?.id), { ...article, views: nextViews })
           queryClient.setQueriesData<{ data: Article[]; total: number }>(
-            { queryKey: queryKeys.articles(), exact: false },
+            { queryKey: queryKeys.articlesPrefix(), exact: false },
             (old) => {
               if (!old?.data) return old
               const idx = old.data.findIndex((a) => a.id === id)
@@ -521,7 +521,7 @@ export default function ArticlePage() {
       queryClient.setQueryData(['article', id, user?.id], articleWithPreservedFields)
 
       queryClient.setQueriesData<ArticlesResponse>(
-        { queryKey: queryKeys.articles(), exact: false },
+        { queryKey: queryKeys.articlesPrefix(), exact: false },
         (oldData) => {
           if (!oldData?.data) return oldData
           const idx = oldData.data.findIndex((a) => a.id === id)
@@ -763,7 +763,7 @@ export default function ArticlePage() {
     },
     onSuccess: () => {
       // Полностью удаляем кэш статей чтобы удалённая статья исчезла из ленты
-      queryClient.removeQueries({ queryKey: queryKeys.articles() })
+      queryClient.removeQueries({ queryKey: queryKeys.articlesPrefix() })
       queryClient.removeQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
       removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article')

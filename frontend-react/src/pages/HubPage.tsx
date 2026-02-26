@@ -28,6 +28,7 @@ import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
+import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { Bell, BellOff, Folder } from 'lucide-react';
 
@@ -35,6 +36,8 @@ export type HubFeedSort = 'newest' | 'popular';
 
 export default function HubPage() {
   const { hubSlug } = useParams<{ hubSlug: string }>();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { insideAppShell } = useAppShell();
@@ -43,8 +46,8 @@ export default function HubPage() {
   const [sort, setSort] = useState<HubFeedSort>('newest');
 
   const { data: hub, isLoading: hubLoading } = useQuery({
-    queryKey: queryKeys.hubBySlug(hubSlug!),
-    queryFn: () => getHubBySlug(hubSlug!),
+    queryKey: queryKeys.hubBySlug(realmSlug, hubSlug!),
+    queryFn: () => getHubBySlug(hubSlug!, realmId),
     enabled: !!hubSlug,
   });
 
@@ -52,13 +55,13 @@ export default function HubPage() {
   const isSubscribed = hubId ? subscribedHubIds.includes(hubId) : false;
 
   const { data: articlesData, isLoading: articlesLoading } = useQuery({
-    queryKey: queryKeys.articlesHub(hubId, sort),
-    queryFn: () => getArticles({ hubIds: hubId ? [hubId] : [], pageSize: 20, sort }),
+    queryKey: queryKeys.articlesHub(realmSlug, hubId, sort),
+    queryFn: () => getArticles({ hubIds: hubId ? [hubId] : [], pageSize: 20, sort, realmId: realmId ?? undefined }),
     enabled: !!hubId,
   });
 
   const { data: postsData, isLoading: postsLoading } = useQuery({
-    queryKey: queryKeys.postsHub(hubId, sort),
+    queryKey: queryKeys.postsHub(realmSlug, hubId, sort),
     queryFn: () => getPosts({ hubIds: hubId ? [hubId] : [], limit: 20, sort }),
     enabled: !!hubId,
   });
