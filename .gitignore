@@ -62,6 +62,9 @@ backend/keystonejs-backend/schema.graphql
 coverage/
 .nyc_output/
 
+# Worktrees (isolated feature branches)
+.worktrees/
+
 # Misc
 *.pem
 *.key
