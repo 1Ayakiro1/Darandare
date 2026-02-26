@@ -40,7 +40,7 @@ export function SidebarMyHubs() {
           <Button
             variant="ghost"
             size="sm"
-            className="min-h-[44px] min-w-[44px] text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+            className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
             onClick={() => navigate('/community/feed-settings')}
             aria-label={t('feedSettings.manage')}
           >

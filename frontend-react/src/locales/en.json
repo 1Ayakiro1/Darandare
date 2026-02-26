@@ -3235,6 +3235,12 @@
     "saveToTitle": "Save article",
     "saveToDescription": "Add to reading list or to a collection.",
     "saveToReadingList": "Reading list",
+    "actions": {
+      "save": "Save to bookmarks",
+      "unsave": "Remove from bookmarks",
+      "share": "Share article",
+      "comments": "Open comments"
+    },
     "comments": "Comments ({count})",
     "threadFocus": "Thread focus",
     "exitFocus": "Exit focus",

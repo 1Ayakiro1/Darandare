@@ -81,7 +81,8 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 
   return (
     <Card
-      className="group overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle shadow-sm transition-all duration-150 cursor-pointer h-full flex flex-col hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      className="group overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-all duration-150 cursor-pointer h-full flex flex-col hover:bg-surface-hover/50 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      style={{ borderRadius: 'var(--radius-md)' }}
       tabIndex={0}
       role="article"
       aria-label={article.title}

@@ -2,7 +2,7 @@
  * App Shell layout: left sidebar cluster (desktop + mobile Discord-style), TopBar, main content.
  * Mobile: rail + second panel shown first; tapping a link hides them and shows content + TopBar with Back.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
@@ -12,25 +12,32 @@ import { AppShellTopBar } from './AppShellTopBar'
 import { AppShellFAB } from './AppShellFAB'
 import { AppShellRightPanel } from './AppShellRightPanel'
 import { AppShellRightPanelSheet } from './AppShellRightPanelSheet'
-import { TABLET_BREAKPOINT, RIGHT_PANEL_AUTO_OPEN_MAX_WIDTH } from '@/lib/constants'
+import { TABLET_BREAKPOINT } from '@/lib/constants'
+import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE } from './layoutPhaseConfig'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
-  const isViewportUpTo1024 = useMediaQuery(RIGHT_PANEL_AUTO_OPEN_MAX_WIDTH)
-  const isViewportAbove1024 = !isViewportUpTo1024
-  const { mobileNavOpen, rightPanelOpen, rightPanelContent, setRightPanelOpen } = useAppShell()
+  const { mobileNavOpen, rightPanelOpen, rightPanelContent, setRightPanelOpen, layoutPhase } = useAppShell()
   const location = useLocation()
   const isAdminContext = location.pathname.startsWith('/admin')
+  const prevPhaseRef = useRef(layoutPhase)
+  const hasAppliedInitialRef = useRef(false)
+  const hasRightPanelContent = rightPanelContent != null
 
-  // По умолчанию: ширина > 1024 — панель открыта, ширина ≤ 1024 — закрыта.
+  // Phase-based auto-open: on first content or when phase changes — open when phase >= desktopMd, close when desktopSm. Stable deps (hasRightPanelContent) to avoid infinite loop.
   useEffect(() => {
-    if (rightPanelContent == null) return
-    if (isViewportAbove1024) {
-      setRightPanelOpen(true)
-    } else {
-      setRightPanelOpen(false)
+    if (!hasRightPanelContent) return
+    const phaseChanged = prevPhaseRef.current !== layoutPhase
+    if (phaseChanged) prevPhaseRef.current = layoutPhase
+    if (phaseChanged || !hasAppliedInitialRef.current) {
+      hasAppliedInitialRef.current = true
+      if (isPhaseAtLeast(layoutPhase, RIGHT_PANEL_IN_FLOW_MIN_PHASE)) {
+        setRightPanelOpen(true)
+      } else {
+        setRightPanelOpen(false)
+      }
     }
-  }, [rightPanelContent, isViewportUpTo1024, isViewportAbove1024, setRightPanelOpen])
+  }, [hasRightPanelContent, layoutPhase, setRightPanelOpen])
 
   const showContentColumn = true
   const showRightPanel = rightPanelOpen && rightPanelContent

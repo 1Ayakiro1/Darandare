@@ -319,22 +319,34 @@ export default function AuthPage() {
   )
 
   return (
-    <div className={cn(
-      'flex flex-col bg-background',
-      insideAppShell && [
-        'w-full',
-        isMobile ? 'h-full min-h-0 overflow-hidden' : 'min-h-[calc(100vh-3.5rem)]',
-      ],
-      !insideAppShell && 'min-h-screen max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
-    )}>
-      <main id="main" className={cn(
-        'flex flex-1 flex-col min-h-0 px-4 py-4 sm:px-6 sm:py-5 lg:py-6',
-        insideAppShell ? 'w-full' : 'container',
-        !insideAppShell && 'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]',
-        insideAppShell && isMobile && 'pb-20 min-h-0 overflow-hidden'
-      )}>
+    <div
+      className={cn(
+        'flex flex-col bg-background',
+        insideAppShell
+          ? // Внутри AppShell: на мобиле занимаем всю высоту скролл-области без собственного скролла
+            (isMobile ? 'w-full h-full min-h-0 overflow-hidden' : 'w-full min-h-[calc(100vh-3.5rem)]')
+          : // Вне AppShell: старое поведение (оверлей на всю высоту экрана)
+            'min-h-screen max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
+      )}
+    >
+      <main
+        id="main"
+        className={cn(
+          // На мобиле внутри AppShell убираем вертикальные паддинги, чтобы паттерн занимал всю высоту,
+          // а форма центрировалась относительно видимой области.
+          'flex flex-1 flex-col min-h-0 px-4 sm:px-6 sm:py-5 lg:py-6',
+          insideAppShell ? 'w-full' : 'container',
+          !insideAppShell &&
+            'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]',
+          insideAppShell && isMobile && 'py-0 pb-0 overflow-hidden'
+        )}
+      >
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:gap-6 lg:content-center lg:min-h-0 2xl:grid-cols-2 2xl:content-stretch 2xl:min-h-0">
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[var(--radius-lg)]" aria-hidden>
+          {/* Паттерн на всю ширину: выходим за padding main (px-4 / sm:px-6), чтобы не было видимой границы точек */}
+          <div
+            className="pointer-events-none absolute inset-y-0 z-0 overflow-hidden rounded-[var(--radius-lg)] -left-4 w-[calc(100%+2rem)] sm:-left-6 sm:w-[calc(100%+3rem)]"
+            aria-hidden
+          >
             <DotGrid className="absolute inset-0" strong />
           </div>
           <aside className="pointer-events-none absolute inset-0 z-[1] hidden overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-muted/30 2xl:block" aria-hidden>

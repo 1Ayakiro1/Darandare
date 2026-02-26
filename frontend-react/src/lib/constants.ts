@@ -19,3 +19,9 @@ export const RIGHT_PANEL_DESKTOP_BREAKPOINT = '(min-width: 1024px)'
 
 /** Media query for auto-opening right panel when content is set (viewport up to 1024px inclusive). */
 export const RIGHT_PANEL_AUTO_OPEN_MAX_WIDTH = '(max-width: 1024px)'
+
+/** Max width of the main feed content (readability). Used as Tailwind arbitrary value or CSS var --feed-max-width. */
+export const FEED_CONTENT_MAX_WIDTH = '48rem'
+
+/** Scroll offset (px) after which the "back to top" button is shown. */
+export const SCROLL_TO_TOP_THRESHOLD_PX = 400

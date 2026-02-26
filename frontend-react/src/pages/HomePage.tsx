@@ -6,7 +6,7 @@ import {
   SlidersHorizontal,
   LayoutGrid,
   Rows,
-  ArrowUp,
+  ListChecks,
   ArrowDown,
   Loader2,
 } from 'lucide-react'
@@ -17,6 +17,8 @@ import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstant
 import type { Article } from '@/types/article'
 import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
+import { useThemeStore } from '@/stores/themeStore'
+import { motion, useReducedMotion } from 'motion/react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -72,6 +74,9 @@ export default function HomePage() {
   const user = useAuthStore((state) => state.user)
   const viewMode = useViewModeStore((s) => s.mode)
   const setViewMode = useViewModeStore((s) => s.setMode)
+  const themeMotion = useThemeStore((s) => s.motion)
+  const prefersReducedMotion = useReducedMotion()
+  const shouldReduceMotion = prefersReducedMotion || themeMotion === 'reduced'
 
   // Map old difficulty values to new ones for backward compatibility
   // const _getDifficultyKey = (difficulty: string | undefined): string => { // Unused, but may be needed in future
@@ -87,11 +92,12 @@ export default function HomePage() {
   //   return difficultyMap[difficulty.toLowerCase()] || difficulty
   // }
   const viewModeOptions = useMemo<
-    Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
+    Array<{ id: 'default' | 'square' | 'compact'; label: string; icon: LucideIcon }>
   >(
     () => [
       { id: 'default', label: t('home.viewModes.standardCards'), icon: Rows },
       { id: 'square', label: t('home.viewModes.gridView'), icon: LayoutGrid },
+      { id: 'compact', label: t('home.viewModes.compactList'), icon: ListChecks },
     ],
     [t]
   )
@@ -122,7 +128,6 @@ export default function HomePage() {
   const [_isSpotlightDismissed, setIsSpotlightDismissed] = useState(false)
   const [showSearchResults, setShowSearchResults] = useState(false)
   const [searchInputFocused, setSearchInputFocused] = useState(false)
-  const [showScrollToTop, setShowScrollToTop] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
 
   // Синхронизируем ref с состоянием
@@ -387,16 +392,13 @@ export default function HomePage() {
     }
   }, [])
 
-  // Отслеживание прокрутки для кнопки "Scroll to top"
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop
-      setShowScrollToTop(scrollY > 400) // Показываем кнопку после прокрутки на 400px
+  const scrollToTop = useCallback(() => {
+    if (insideAppShell) {
+      document.getElementById('app-shell-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [insideAppShell])
 
   const handleTagClick = (tag: string) => {
     setSelectedTags((prev) =>
@@ -559,7 +561,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!insideAppShell) return
 
-    const ViewIcon = viewMode === 'square' ? LayoutGrid : Rows
+    const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? Rows
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
     const searchShortcut = isMac ? tRef.current('home.search.shortcutMac') : tRef.current('home.search.shortcutWin')
@@ -593,7 +595,7 @@ export default function HomePage() {
             onClick={handleToggleViewMode}
             className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             aria-label={tRef.current('home.viewModes.selectViewMode')}
-            title={viewMode === 'square' ? tRef.current('home.viewModes.gridView') : tRef.current('home.viewModes.standardCards')}
+            title={viewModeOptions.find((o) => o.id === viewMode)?.label ?? tRef.current('home.viewModes.selectViewMode')}
           >
             <ViewIcon className="h-5 w-5" />
           </button>
@@ -619,6 +621,7 @@ export default function HomePage() {
     hasBottomBar,
     handleToggleViewMode,
     viewMode,
+    viewModeOptions,
   ])
 
   // const _handleDismissSpotlight = () => { // Unused, but may be needed in future
@@ -921,15 +924,20 @@ export default function HomePage() {
             <div data-main-feed>
             {isLoading ? (
               effectiveViewMode === 'square' ? (
-                <div className="columns-1 sm:columns-2 gap-3">
+                <div className="columns-1 sm:columns-2 gap-4">
                   {Array.from({ length: pageSize }).map((_, i) => (
-                    <div key={i} className="break-inside-avoid mb-3">
+                    <div key={i} className="break-inside-avoid mb-4">
                       <ArticleCardSquareSkeleton />
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div
+                  className={cn(
+                    'space-y-3 sm:space-y-4 lg:space-y-5 divide-y divide-border/30',
+                    effectiveViewMode === 'compact' && 'feed-density-compact'
+                  )}
+                >
                   {Array.from({ length: pageSize }).map((_, i) => (
                     <ArticleCardSkeleton key={i} />
                   ))}
@@ -968,28 +976,53 @@ export default function HomePage() {
             ) : (
               <>
                 {effectiveViewMode === 'square' ? (
-                  <div className="columns-1 sm:columns-2 gap-3">
-                    {articles.map((article) => (
-                      <div key={article.id} className="break-inside-avoid mb-3">
+                  <div className="columns-1 sm:columns-2 gap-4">
+                    {articles.map((article, idx) => (
+                      <motion.div
+                        key={article.id}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+                        }
+                        className="break-inside-avoid mb-4"
+                      >
                         <ArticleCardSquare
                           article={article}
                           onTagClick={handleTagClick}
                           onArticleClick={handleArticleClick}
                         />
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {articles.map((article) => (
-                      <ArticleCard
+                  <div
+                    className={cn(
+                      'space-y-3 sm:space-y-4 lg:space-y-5 divide-y divide-border/30',
+                      effectiveViewMode === 'compact' && 'feed-density-compact'
+                    )}
+                  >
+                    {articles.map((article, idx) => (
+                      <motion.div
                         key={article.id}
-                        article={article}
-                        onTagClick={handleTagClick}
-                        onArticleClick={handleArticleClick}
-                        subscribedHubIds={subscribedHubIds}
-                        onSubscribeToHub={user ? handleSubscribeToHub : undefined}
-                      />
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+                        }
+                      >
+                        <ArticleCard
+                          article={article}
+                          onTagClick={handleTagClick}
+                          onArticleClick={handleArticleClick}
+                          subscribedHubIds={subscribedHubIds}
+                          onSubscribeToHub={user ? handleSubscribeToHub : undefined}
+                        />
+                      </motion.div>
                     ))}
                   </div>
                 )}
@@ -1005,7 +1038,7 @@ export default function HomePage() {
                               e.stopPropagation()
                               const newPage = Math.max(1, page - 1)
                               setPage(newPage)
-                              window.scrollTo({ top: 0, behavior: 'smooth' })
+                              scrollToTop()
                             }}
                             onMouseDown={(e) => {
                               e.stopPropagation()
@@ -1028,7 +1061,7 @@ export default function HomePage() {
                                   const pageNum = item as number
                                   if (pageNum !== page) {
                                     setPage(pageNum)
-                                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                                    scrollToTop()
                                   }
                                 }}
                                 onMouseDown={(e) => {
@@ -1047,7 +1080,7 @@ export default function HomePage() {
                               e.stopPropagation()
                               const newPage = Math.min(totalPages, page + 1)
                               setPage(newPage)
-                              window.scrollTo({ top: 0, behavior: 'smooth' })
+                              scrollToTop()
                             }}
                             onMouseDown={(e) => {
                               e.stopPropagation()
@@ -1066,8 +1099,8 @@ export default function HomePage() {
           </>
         )
         return insideAppShell ? (
-          <main id="main" className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6">
-            <div className="space-y-3 sm:space-y-4 min-w-0 w-full max-w-full">
+          <main id="main" className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6 relative">
+            <div className="min-w-0 w-full max-w-[var(--feed-max-width)] mx-auto space-y-3 sm:space-y-4 lg:space-y-5">
               {feedContent}
             </div>
           </main>
@@ -1139,33 +1172,6 @@ export default function HomePage() {
         }}
         onClear={handleClearFilters}
       />
-
-      {/* Кнопка возврата в начало */}
-      <button
-        onClick={() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-        className={cn(
-          'fixed left-4 sm:left-6 z-[60] touch-capture-bar',
-          'h-11 w-11 sm:h-12 sm:w-12',
-          'rounded-[var(--radius-lg)]',
-          'flex items-center justify-center',
-          'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60',
-          'border border-border/50',
-          'shadow-md hover:shadow-lg hover:border-primary/30',
-          'active:scale-95 transition-all duration-300',
-          'lg:bottom-6',
-          'bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] sm:bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)]',
-          showScrollToTop
-            ? 'opacity-100 pointer-events-auto translate-y-0'
-            : 'opacity-0 pointer-events-none translate-y-2'
-        )}
-        aria-label={t('common.scrollToTop') || 'Вернуться в начало'}
-        aria-hidden={!showScrollToTop}
-        tabIndex={showScrollToTop ? 0 : -1}
-      >
-        <ArrowUp className="h-5 w-5 text-muted-foreground" />
-      </button>
     </div>
   )
 }

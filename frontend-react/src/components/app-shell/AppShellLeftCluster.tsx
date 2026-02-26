@@ -24,7 +24,7 @@ import { TABLET_BREAKPOINT } from '@/lib/constants'
 export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
-export const SIDEBAR_PANEL_DEFAULT = 240
+export const SIDEBAR_PANEL_DEFAULT = 330 //Ранее было 240 подумать
 const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
@@ -89,14 +89,14 @@ export function AppShellLeftCluster() {
   }, [isMobile, mobileNavOpen, setMobileNavOpen])
 
   const totalWidth =
-    SIDEBAR_RAIL_WIDTH + panelWidth + RESIZE_HANDLE_WIDTH
+    SIDEBAR_RAIL_WIDTH + panelWidth
 
   const showCluster = !isMobile || mobileNavOpen
 
   const asideContent = (
     <>
-      {/* Body: rail | panel | resize handle (no resize on mobile). Each column constrains height so only its inner scroll area scrolls when content overflows. */}
-      <div className="flex min-h-0 flex-1 flex-row">
+      {/* Body: rail | panel; resize handle overlays content (absolute), no layout gap. Each column constrains height so only its inner scroll area scrolls when content overflows. */}
+      <div className="relative flex min-h-0 flex-1 flex-row">
         {/* Rail: fixed width; only inner div scrolls when content overflows (independent from panel) */}
         <div
           className="flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-border/50"
@@ -128,35 +128,6 @@ export function AppShellLeftCluster() {
         >
           <AppShellSecondPanel onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined} />
         </div>
-
-        {/* Resize handle: desktop only */}
-        {!isMobile && (
-          <div
-            role="separator"
-            aria-label="Изменить ширину панели"
-            tabIndex={0}
-            onMouseDown={handleResizeStart}
-            onDoubleClick={() => setPanelWidth(SIDEBAR_PANEL_DEFAULT)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowLeft') {
-                e.preventDefault()
-                setPanelWidth((w) => Math.max(SIDEBAR_PANEL_MIN, w - 8))
-              } else if (e.key === 'ArrowRight') {
-                e.preventDefault()
-                setPanelWidth((w) => Math.min(SIDEBAR_PANEL_MAX, w + 8))
-              } else if (e.key === 'Home' || e.key === 'Enter') {
-                e.preventDefault()
-                setPanelWidth(SIDEBAR_PANEL_DEFAULT)
-              }
-            }}
-            className={cn(
-              'shrink-0 cursor-col-resize touch-none transition-colors',
-              'hover:bg-primary/20 active:bg-primary/30',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-            )}
-            style={{ width: RESIZE_HANDLE_WIDTH, minWidth: RESIZE_HANDLE_WIDTH }}
-          />
-        )}
       </div>
 
       {/* Footer: desktop only (nickname, notifications, settings) */}
@@ -274,11 +245,42 @@ export function AppShellLeftCluster() {
     </>
   )
 
+  const resizeHandle = !isMobile && (
+    <div
+      role="separator"
+      aria-label="Изменить ширину панели"
+      tabIndex={0}
+      onMouseDown={handleResizeStart}
+      onDoubleClick={() => setPanelWidth(SIDEBAR_PANEL_DEFAULT)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          setPanelWidth((w) => Math.max(SIDEBAR_PANEL_MIN, w - 8))
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          setPanelWidth((w) => Math.min(SIDEBAR_PANEL_MAX, w + 8))
+        } else if (e.key === 'Home' || e.key === 'Enter') {
+          e.preventDefault()
+          setPanelWidth(SIDEBAR_PANEL_DEFAULT)
+        }
+      }}
+      className={cn(
+        'absolute right-0 top-0 bottom-0 z-10 cursor-col-resize touch-none transition-colors',
+        'hover:bg-primary/20 active:bg-primary/30',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+      )}
+      style={{
+        width: RESIZE_HANDLE_WIDTH,
+        transform: 'translateX(100%)',
+      }}
+    />
+  )
+
   const asideEl = (
     <aside
       ref={asideRef}
       className={cn(
-        'flex min-h-0 shrink-0 flex-col overflow-hidden',
+        'relative z-10 flex min-h-0 shrink-0 flex-col overflow-visible',
         'h-full min-h-0',
         'border-r border-border/50',
         'bg-surface-subtle/50',
@@ -291,6 +293,7 @@ export function AppShellLeftCluster() {
       aria-label="Боковая панель"
     >
       {asideContent}
+      {resizeHandle}
     </aside>
   )
 

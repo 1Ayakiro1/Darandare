@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
+import { ArticleCardActions } from '@/components/article-card/ArticleCardActions'
 import { HubCardPopover } from '@/components/community/HubCardPopover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,10 +19,12 @@ import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { reactToArticle } from '@/api/articles'
+import { toggleBookmark as toggleBookmarkApi } from '@/api/bookmarks'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 interface ArticleCardProps {
   article: Article
@@ -50,6 +53,7 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isReacting, setIsReacting] = useState(false)
+  const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
   const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
@@ -73,6 +77,10 @@ export const ArticleCard = memo(function ArticleCard({
       setPreviewError(false)
     }
   }, [article.previewImage])
+
+  useEffect(() => {
+    setIsBookmarked(article.isBookmarked)
+  }, [article.isBookmarked])
 
   // Author display name: normalized Article has author.username; fallbacks for legacy/raw API shape
   const authorName =
@@ -137,21 +145,70 @@ export const ArticleCard = memo(function ArticleCard({
     article.stats?.views ??
     0
 
+  const handleToggleBookmark = useCallback(async () => {
+    if (!user) {
+      toast.warning(t('article.authRequired'), {
+        description: t('article.authRequiredToBookmark'),
+      })
+      return
+    }
+    try {
+      const result = await toggleBookmarkApi(article.id)
+      setIsBookmarked(result.isBookmarked)
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+    } catch (error) {
+      toast.error(t('article.bookmarkError'), {
+        description: t('article.bookmarkErrorDescription'),
+      })
+    }
+  }, [article.id, queryClient, t, user])
+
+  const handleShareFromCard = useCallback(async () => {
+    if (typeof window === 'undefined') return
+    const url = `${window.location.origin}/community/articles/${article.id}`
+    const shareTitle = t('article.shareTitle', { title: article.title })
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: article.title,
+          url,
+        })
+        toast.success(t('article.shared'), {
+          description: t('article.sharedDescription'),
+        })
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url)
+        toast.success(t('article.copied'), {
+          description: t('article.shareLink'),
+        })
+      }
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+        return
+      }
+      toast.error(t('article.shareFailed'), {
+        description: t('article.shareFailedDescription'),
+      })
+    }
+  }, [article.id, article.title, t])
+
   return (
-    <Card
-      className="group relative overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle shadow-sm transition-all duration-150 cursor-pointer hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
-      tabIndex={0}
-      role="article"
-      aria-label={article.title}
-      onClick={() => onArticleClick?.(article.id)}
-      onMouseEnter={onMouseEnter}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onArticleClick?.(article.id)
-        }
-      }}
-    >
+    <div className="flex w-full items-stretch gap-0">
+      <Card
+        className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-all duration-150 cursor-pointer hover:bg-surface-hover/50 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+        style={{ borderRadius: 'var(--radius-md)' }}
+        tabIndex={0}
+        role="article"
+        aria-label={article.title}
+        onClick={() => onArticleClick?.(article.id)}
+        onMouseEnter={onMouseEnter}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onArticleClick?.(article.id)
+          }
+        }}
+      >
       {/* Header: padding from design tokens (--card-padding-*) */}
       <header
         className="flex items-center justify-between gap-3 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]"
@@ -274,8 +331,8 @@ export const ArticleCard = memo(function ArticleCard({
           />
         </div>
 
-        {/* Footer: padding from tokens; internal gap 8px (0.5rem) */}
-        <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] flex flex-col gap-2 shrink-0">
+        {/* Footer: только реакции; действия — в отдельной панели справа от карточки */}
+        <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] flex items-center gap-2 shrink-0">
           <div
             className="flex items-center gap-2 flex-wrap"
             onClick={(e) => e.stopPropagation()}
@@ -292,5 +349,22 @@ export const ArticleCard = memo(function ArticleCard({
         </footer>
       </div>
     </Card>
+      <aside
+        className="hidden lg:flex shrink-0 flex-col justify-center border-l border-border/40 pl-1"
+        onClick={(e) => e.stopPropagation()}
+        aria-label={t('common.actions') || undefined}
+      >
+        <ArticleCardActions
+          articleId={article.id}
+          title={article.title}
+          commentsCount={article.commentsCount}
+          isBookmarked={isBookmarked}
+          onToggleBookmark={handleToggleBookmark}
+          onShare={handleShareFromCard}
+          onOpenComments={() => onArticleClick?.(article.id)}
+          vertical
+        />
+      </aside>
+    </div>
   )
 })

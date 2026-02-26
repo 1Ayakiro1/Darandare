@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function ArticleCardSkeleton() {
   return (
-    <Card className="rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle shadow-sm overflow-hidden flex flex-col">
+    <Card className="rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none overflow-hidden flex flex-col" style={{ borderRadius: 'var(--radius-md)' }}>
       <header className="flex items-start justify-between gap-3 p-4 pb-2">
         <div className="flex min-w-0 flex-1 gap-3">
           <Skeleton className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]" />

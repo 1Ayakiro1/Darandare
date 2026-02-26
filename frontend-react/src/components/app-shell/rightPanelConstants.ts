@@ -5,7 +5,7 @@
 
 export const RIGHT_PANEL_MIN = 240
 export const RIGHT_PANEL_MAX = 480
-export const RIGHT_PANEL_DEFAULT = 320
+export const RIGHT_PANEL_DEFAULT = 420
 export const RIGHT_PANEL_RESIZE_HANDLE_WIDTH = 4
 
 /** Minimum width (px) reserved for main content area; panel width is capped by (viewport - this). */

@@ -72,6 +72,9 @@
     --card-padding-inline: 1rem;
     --card-section-gap: 1rem;
 
+    /* Feed: max-width for main content (readability). */
+    --feed-max-width: 48rem;
+
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
        from --background and --muted. No more JS HSL math for these. */
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
@@ -121,6 +124,13 @@
     --highlight: oklch(0.852 0.199 91.936);
     --brand: oklch(0.707 0.165 254.624);
   }
+}
+
+/* Feed compact density: tighter card padding (inherited by ArticleCard via CSS vars). */
+.feed-density-compact {
+  --card-padding-block: 0.5rem;
+  --card-padding-inline: 0.75rem;
+  --card-section-gap: 0.5rem;
 }
 
 @layer base {
