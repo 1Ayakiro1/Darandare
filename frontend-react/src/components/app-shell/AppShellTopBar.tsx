@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { useAppShell } from './AppShellContext'
 import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
+import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
 
 interface AppShellTopBarProps {
   /** Whether we're on mobile (show Back to go back in history) */
@@ -28,7 +29,9 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
-  const { pageTitle, customTitle, leftActions, rightActions, rightPanelContent, rightPanelOpen, setRightPanelOpen } = useAppShell()
+  const { pageTitle, customTitle, leftActions, rightActions, rightPanelContent, rightPanelOpen, setRightPanelOpen, layoutPhase } = useAppShell()
+  const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
+  const showRightPanelToggle = rightPanelContent != null && !isRightPanelAlwaysOpen
 
   const isAdmin = location.pathname.startsWith('/admin')
   const isSettings = location.pathname.startsWith('/community/settings')
@@ -123,7 +126,7 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
         )}
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {rightPanelContent != null && (
+          {showRightPanelToggle && (
             <button
               type="button"
               onClick={() => setRightPanelOpen(!rightPanelOpen)}

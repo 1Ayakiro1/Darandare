@@ -350,7 +350,7 @@ export const ArticleCard = memo(function ArticleCard({
       </div>
     </Card>
       <aside
-        className="hidden lg:flex shrink-0 flex-col justify-center border-l border-border/40 pl-1"
+        className="hidden lg:flex shrink-0 flex-col justify-end pl-1 pb-[var(--card-padding-block)]"
         onClick={(e) => e.stopPropagation()}
         aria-label={t('common.actions') || undefined}
       >

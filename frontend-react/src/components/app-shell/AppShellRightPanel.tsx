@@ -10,6 +10,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { RIGHT_PANEL_MIN, RIGHT_PANEL_MAX, RIGHT_PANEL_RESIZE_HANDLE_WIDTH } from './rightPanelConstants'
+import { getPhaseTokens } from './layoutPhaseConfig'
 
 export function AppShellRightPanel() {
   const { t } = useTranslation()
@@ -56,11 +57,16 @@ export function AppShellRightPanel() {
   }, [handleResizeMove, layoutPhase, setRightPanelOverride])
 
   const handleResetToDefault = useCallback(() => {
-    setPanelWidth(effectiveRightPanelWidth)
+    const tokens = getPhaseTokens(layoutPhase)
+    const designDefault = Math.max(
+      RIGHT_PANEL_MIN,
+      Math.min(RIGHT_PANEL_MAX, tokens.rightPanelDefaultWidth || RIGHT_PANEL_MIN)
+    )
+    setPanelWidth(designDefault)
     if (typeof setRightPanelOverride === 'function') {
-      setRightPanelOverride(layoutPhase, effectiveRightPanelWidth)
+      setRightPanelOverride(layoutPhase, designDefault)
     }
-  }, [effectiveRightPanelWidth, layoutPhase, setRightPanelOverride])
+  }, [layoutPhase, setRightPanelOverride])
 
   const handleResizeStart = useCallback(
     (e: React.MouseEvent) => {
