@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -57,6 +58,7 @@ import { logger } from '@/lib/logger'
 export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
@@ -148,7 +150,7 @@ export default function CollectionDetailPage() {
   }
 
   const handleOpenArticle = (articleId: string) => {
-    navigate(`/community/articles/${articleId}`)
+    navigate(`${communityBase}/articles/${articleId}`)
   }
 
   const header = (
@@ -293,7 +295,7 @@ export default function CollectionDetailPage() {
               </CardDescription>
               <Button
                 variant="outline"
-                onClick={() => navigate('/community')}
+                onClick={() => navigate(communityBase)}
                 className="h-9 sm:h-10 text-xs sm:text-sm min-w-[44px]"
               >
                 {t('collections.browseArticles')}

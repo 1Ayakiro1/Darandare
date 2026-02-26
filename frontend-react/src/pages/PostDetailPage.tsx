@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   MessageCircle,
@@ -42,6 +43,7 @@ export default function PostDetailPage() {
   const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
@@ -230,7 +232,7 @@ export default function PostDetailPage() {
                     key={tag}
                     variant="secondary"
                     className="cursor-pointer text-xs"
-                    onClick={() => navigate(`/community/posts?tag=${tag}`)}
+                    onClick={() => navigate(`${communityBase}/posts?tag=${tag}`)}
                   >
                     #{tag}
                   </Badge>

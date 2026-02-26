@@ -42,3 +42,14 @@ export function setLastRealmSlug(slug: RealmSlug): void {
     // ignore
   }
 }
+
+/**
+ * Normalize pathname for community route lookups.
+ * Strips /:realm prefix only when the first segment is a valid realm slug,
+ * so /it/community/settings → /community/settings; /other/community is unchanged.
+ */
+export function normalizeCommunityPathname(pathname: string): string {
+  const match = pathname.match(/^\/([^/]+)\/community(\/.*)?$/)
+  if (match && isValidRealmSlug(match[1])) return '/community' + (match[2] ?? '')
+  return pathname
+}

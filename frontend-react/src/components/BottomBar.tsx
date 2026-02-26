@@ -23,6 +23,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import { cn } from '@/lib/utils'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 
 const ICON_SIZE = 24
 const MIN_TOUCH = 44
@@ -30,6 +31,7 @@ const MIN_TOUCH = 44
 export function BottomBar() {
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user) as BottomBarUser
   const showLabels = useBottomBarStore((s) => s.showLabels)
   const mobileNavOpen = useMobileNavStore((s) => s.mobileNavOpen)
@@ -38,6 +40,9 @@ export function BottomBar() {
   const { trigger: haptic } = useHaptic()
   const [createOpen, setCreateOpen] = useState(false)
   const createRef = useRef<HTMLDivElement>(null)
+
+  const toFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 
   const isLanding = location.pathname === '/' || location.pathname === ''
   const isVisible = !isLanding
@@ -111,6 +116,7 @@ export function BottomBar() {
                 item={item}
                 user={user}
                 pathname={location.pathname}
+                communityBase={communityBase}
                 showLabel={showLabels}
                 onActivate={haptic}
                 onCloseDrawer={() => setMobileNavOpen(false)}
@@ -126,7 +132,7 @@ export function BottomBar() {
                 haptic()
                 setCreateOpen(false)
                 setMobileNavOpen(false)
-                navigate(path)
+                navigate(toFullPath(path))
               }}
               onActivate={haptic}
               onCloseDrawer={() => setMobileNavOpen(false)}
@@ -150,6 +156,7 @@ export function BottomBar() {
                 item={item}
                 user={user}
                 pathname={location.pathname}
+                communityBase={communityBase}
                 showLabel={showLabels}
                 onActivate={haptic}
                 onCloseDrawer={() => setMobileNavOpen(false)}
@@ -273,15 +280,17 @@ interface BottomBarItemProps {
   item: (typeof BOTTOM_BAR_NAV_ITEMS)[number]
   user: BottomBarUser
   pathname: string
+  communityBase: string
   showLabel: boolean
   onActivate: () => void
   onCloseDrawer?: () => void
   unreadCount?: number
 }
 
-function BottomBarItem({ item, user, pathname, showLabel, onActivate, onCloseDrawer, unreadCount = 0 }: BottomBarItemProps) {
+function BottomBarItem({ item, user, pathname, communityBase, showLabel, onActivate, onCloseDrawer, unreadCount = 0 }: BottomBarItemProps) {
   const { t } = useTranslation()
   const resolvedPath = item.getPath ? item.getPath(user) : item.path
+  const to = resolvedPath.startsWith('/community') ? communityBase + resolvedPath.slice('/community'.length) : resolvedPath
   const isActive = isBottomBarItemActive(item, pathname, resolvedPath)
   const Icon = item.icon
 
@@ -292,7 +301,7 @@ function BottomBarItem({ item, user, pathname, showLabel, onActivate, onCloseDra
 
   return (
     <Link
-      to={resolvedPath}
+      to={to}
       onClick={handleClick}
       className={cn(
         'flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] py-2',

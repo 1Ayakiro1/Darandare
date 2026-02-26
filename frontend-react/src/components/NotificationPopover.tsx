@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
@@ -54,6 +55,7 @@ export interface NotificationPopoverProps {
 export function NotificationPopover({ triggerVariant = 'default', containerRef, footerCardRef }: NotificationPopoverProps = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const queryClient = useQueryClient()
 
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
@@ -227,7 +229,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
 
   const handleViewAll = () => {
     setIsOpen(false)
-    navigate('/community/notifications')
+    navigate(`${communityBase}/notifications`)
   }
 
   // ── render ──

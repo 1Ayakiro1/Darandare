@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence } from 'motion/react'
 import { SplittingText } from '@/components/SplittingText'
@@ -34,6 +35,7 @@ const TECH_TAG_KEYS = [
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   // Video loads only on Play click — zero requests until user interacts
@@ -50,7 +52,7 @@ export default function ForumLandingPage() {
   }
 
   const handleMainCTA = () => {
-    navigate('/community')
+    navigate(communityBase)
   }
 
   // Feature texts for cycling display
@@ -347,8 +349,8 @@ export default function ForumLandingPage() {
             className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
             onClick={() =>
               isAuthenticated
-                ? navigate('/community')
-                : navigate('/auth?redirect=/community')
+                ? navigate(communityBase)
+                : navigate(`/auth?redirect=${encodeURIComponent(communityBase)}`)
             }
             aria-label={t('forumLanding.finalCta.registerFree')}
           >

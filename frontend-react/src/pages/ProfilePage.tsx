@@ -6,6 +6,7 @@
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useParams, useNavigate, useLocation } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -400,6 +401,7 @@ function ProfileRightPanel({
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const location = useLocation()
   const currentUser = useAuthStore((s) => s.user)
   const { t } = useTranslation()
@@ -866,7 +868,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-background">
         <HeaderShell>
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
@@ -891,7 +893,7 @@ export default function ProfilePage() {
         <h2 className="mt-3 text-xl font-bold">{t('profile.loadingError')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('profile.loadingErrorDescription')}</p>
         <div className="mt-4 flex justify-center gap-2">
-          <Button variant="outline" onClick={() => navigate('/community/articles')}>{t('common.back')}</Button>
+          <Button variant="outline" onClick={() => navigate(`${communityBase}/articles`)}>{t('common.back')}</Button>
           <Button onClick={() => navigate('/')}>{t('common.back')}</Button>
         </div>
       </div>
@@ -907,7 +909,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-background">
         <HeaderShell>
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('common.back')}</span>
             </Button>
@@ -1038,7 +1040,7 @@ export default function ProfilePage() {
                   <Button
                     size="sm"
                     className="h-9 min-h-9 min-w-9 rounded-[var(--radius-sm)] p-0 sm:h-10 sm:min-h-10 sm:min-w-0 sm:px-3 md:h-11 md:min-h-[44px] md:px-4 focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={() => navigate('/community/settings/profile', { state: { from: location.pathname } })}
+                    onClick={() => navigate(`${communityBase}/settings/profile`, { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
                     <Settings className="h-4 w-4 mr-0 sm:mr-2 shrink-0" />
@@ -1152,7 +1154,7 @@ export default function ProfilePage() {
                           {isOwnProfile ? t('profile.noArticlesOwn') : t('profile.noArticlesOther')}
                         </p>
                         {isOwnProfile && (
-                          <Button className="mt-4 gap-2 h-11" onClick={() => navigate('/community/articles/create')}>
+                          <Button className="mt-4 gap-2 h-11" onClick={() => navigate(`${communityBase}/articles/create`)}>
                             <PenSquare className="h-4 w-4" />
                             {t('profile.createArticle')}
                           </Button>
@@ -1169,8 +1171,8 @@ export default function ProfilePage() {
                           >
                             <ArticleCard
                               article={art}
-                              onArticleClick={(aid) => navigate(`/community/articles/${aid}`)}
-                              onTagClick={(tag) => navigate(`/community/articles?tag=${encodeURIComponent(tag)}`)}
+                              onArticleClick={(aid) => navigate(`${communityBase}/articles/${aid}`)}
+                              onTagClick={(tag) => navigate(`${communityBase}/articles?tag=${encodeURIComponent(tag)}`)}
                             />
                           </motion.div>
                         ))}
@@ -1178,8 +1180,8 @@ export default function ProfilePage() {
                             <ArticleCard
                               key={art.id}
                               article={art}
-                              onArticleClick={(aid) => navigate(`/community/articles/${aid}`)}
-                              onTagClick={(tag) => navigate(`/community/articles?tag=${encodeURIComponent(tag)}`)}
+                              onArticleClick={(aid) => navigate(`${communityBase}/articles/${aid}`)}
+                              onTagClick={(tag) => navigate(`${communityBase}/articles?tag=${encodeURIComponent(tag)}`)}
                             />
                         ))}
                       </div>
@@ -1188,12 +1190,12 @@ export default function ProfilePage() {
                 )}
                 {activeTab === 'comments' && (
                   <motion.div key="comments" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <CommentsTab comments={comments} onArticleClick={(id) => navigate(`/community/articles/${id}`)} />
+                    <CommentsTab comments={comments} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
                   </motion.div>
                 )}
                 {activeTab === 'bookmarks' && (
                   <motion.div key="bookmarks" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`/community/articles/${id}`)} />
+                    <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1244,7 +1246,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-background">
       <HeaderShell>
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/community/articles')} className={BACK_BTN} aria-label={t('common.back')}>
+          <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">{t('common.back')}</span>
           </Button>

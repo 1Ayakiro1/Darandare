@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { FileText, Trash2, Edit, Save, AlertCircle } from 'lucide-react'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
@@ -31,6 +32,7 @@ interface DraftRecoveryDialogProps {
 export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onProcessed }: DraftRecoveryDialogProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const queryClient = useQueryClient()
   const [isSaving, setIsSaving] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -95,7 +97,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
     
     // Небольшая задержка перед переходом, чтобы состояние успело обновиться
     setTimeout(() => {
-      navigate(`/community/articles/create?${params.toString()}`)
+      navigate(`${communityBase}/articles/create?${params.toString()}`)
       onClose()
     }, 100)
   }

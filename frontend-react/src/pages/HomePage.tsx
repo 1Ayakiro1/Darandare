@@ -55,7 +55,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { toast } from 'sonner'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
-import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
+import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { getHttpStatus } from '@/lib/errors'
@@ -70,6 +70,7 @@ export default function HomePage() {
   const { t } = useTranslation()
   const realmSlug = useRealmSlugOrDefault()
   const realmId = useRealmId()
+  const communityBase = useCommunityBasePath()
   const { insideAppShell, setSidebarBlocks, setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
@@ -526,13 +527,13 @@ export default function HomePage() {
     (articleId: string) => {
       setShowSearchResults(false)
       setSearchInputFocused(false)
-      navigate(`/community/articles/${articleId}`)
+      navigate(`${communityBase}/articles/${articleId}`)
     },
     [navigate]
   )
   
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/community/articles/${articleId}`)
+    navigate(`${communityBase}/articles/${articleId}`)
   }, [navigate])
 
   const handleClearFilters = () => {
@@ -742,7 +743,7 @@ export default function HomePage() {
                     key={spotlight.id}
                     type="button"
                     className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-surface-hover"
-                    onClick={() => navigate(`/community/articles/${spotlight.id}`)}
+                    onClick={() => navigate(`${communityBase}/articles/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
                     <span className="text-xs sm:text-xs text-muted-foreground line-clamp-2">{spotlight.summary}</span>

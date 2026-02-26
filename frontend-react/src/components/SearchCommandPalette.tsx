@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
 import { Rows, LayoutGrid, MessageSquare } from 'lucide-react'
 import { searchArticles } from '@/api/articles'
@@ -59,6 +60,7 @@ export function SearchCommandPalette() {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const open = useCommandPaletteStore((s) => s.open)
   const setOpen = useCommandPaletteStore((s) => s.setOpen)
   const user = useAuthStore((s) => s.user)
@@ -165,34 +167,34 @@ export function SearchCommandPalette() {
 
   const handleSelectArticle = useCallback(
     (articleId: string) => {
-      navigate(`/community/articles/${articleId}`)
+      navigate(`${communityBase}/articles/${articleId}`)
       setOpen(false)
     },
-    [navigate, setOpen]
+    [navigate, communityBase, setOpen]
   )
 
   const handleSelectPost = useCallback(
     (postId: string) => {
-      navigate(`/community/posts/${postId}`)
+      navigate(`${communityBase}/posts/${postId}`)
       setOpen(false)
     },
-    [navigate, setOpen]
+    [navigate, communityBase, setOpen]
   )
 
   const handleSelectDiscussion = useCallback(
     (discussionId: string) => {
-      navigate(`/community/discussions/${discussionId}`)
+      navigate(`${communityBase}/discussions/${discussionId}`)
       setOpen(false)
     },
-    [navigate, setOpen]
+    [navigate, communityBase, setOpen]
   )
 
   const viewAllPath =
     activeTab === 'articles'
-      ? `/community/articles?search=${encodeURIComponent(debouncedQuery)}`
+      ? `${communityBase}/articles?search=${encodeURIComponent(debouncedQuery)}`
       : activeTab === 'posts'
-        ? `/community/posts?search=${encodeURIComponent(debouncedQuery)}`
-        : `/community/discussions?search=${encodeURIComponent(debouncedQuery)}`
+        ? `${communityBase}/posts?search=${encodeURIComponent(debouncedQuery)}`
+        : `${communityBase}/discussions?search=${encodeURIComponent(debouncedQuery)}`
 
   const handleViewAll = useCallback(() => {
     navigate(viewAllPath)

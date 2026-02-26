@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { APP_SHELL_NAV_ITEMS, isMoreSectionPath, getSectionFromPath, getDefaultPathForSection } from './constants'
 import type { AppShellSectionId } from './constants'
 import { useAppShell } from './AppShellContext'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
@@ -39,20 +40,24 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const isDrawer = variant === 'drawer'
   const { isModerator } = useAdminRole()
   const { totalBadge } = useAdminStats()
   const { mobileSelectedSection } = useAppShell()
 
+  const toFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
+
   const handleClick = (path: string) => {
-    navigate(path)
+    navigate(toFullPath(path))
     onNavigate?.()
   }
 
   /** On mobile rail: only select section (show second panel); no navigation until user picks from second panel. */
   const handleRailClick = (path: string) => {
     if (onRailItemClick) {
-      onRailItemClick(path, getSectionFromPath(path))
+      onRailItemClick(toFullPath(path), getSectionFromPath(path))
     } else {
       handleClick(path)
     }
@@ -62,7 +67,7 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
   const handleRailDoubleClick = (section: AppShellSectionId) => {
     if (!onRailItemClick) return
     const defaultPath = getDefaultPathForSection(section)
-    navigate(defaultPath)
+    navigate(toFullPath(defaultPath))
     onNavigate?.()
   }
 
@@ -71,7 +76,7 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
       {/* Logo: same size and rounded as avatar (rail), full "Aetheris" in drawer; optional in rail when cluster has top bar */}
       {((isDrawer || showLogo)) && (
         <Link
-          to="/community"
+          to={communityBase}
           onClick={onNavigate}
           className={cn(
             'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
@@ -99,12 +104,13 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
       {APP_SHELL_NAV_ITEMS.map((item, index) => {
         const Icon = item.icon
         const sectionForItem = getSectionFromPath(item.path)
+        const fullPath = toFullPath(item.path)
         const isActiveByPath =
           item.path === '/community'
-            ? location.pathname === '/community'
+            ? (location.pathname === communityBase || location.pathname === communityBase + '/')
             : item.path === '/community/more'
               ? isMoreSectionPath(location.pathname)
-              : location.pathname.startsWith(item.path)
+              : location.pathname === fullPath || location.pathname.startsWith(fullPath + '/')
         /** On mobile rail with selection: highlight only the selected section; else use path. */
         const isActive =
           onRailItemClick && mobileSelectedSection != null

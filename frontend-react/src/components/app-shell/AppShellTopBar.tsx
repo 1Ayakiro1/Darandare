@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/breadcrumb'
 import { useAppShell } from './AppShellContext'
 import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
+import { normalizeCommunityPathname } from '@/lib/realms'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 
 interface AppShellTopBarProps {
   /** Whether we're on mobile (show Back to go back in history) */
@@ -28,10 +30,12 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { pageTitle, customTitle, leftActions, rightActions, rightPanelContent, rightPanelOpen, setRightPanelOpen } = useAppShell()
 
   const isAdmin = location.pathname.startsWith('/admin')
-  const isSettings = location.pathname.startsWith('/community/settings')
+  const normalPath = normalizeCommunityPathname(location.pathname)
+  const isSettings = normalPath.startsWith('/community/settings')
   const adminCrumbs = isAdmin ? getAdminBreadcrumbs(location.pathname) : []
   const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(location.pathname) : []
 
@@ -40,7 +44,10 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
   const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
-  const isCommunityRoot = location.pathname === '/community' || location.pathname === '/community/'
+  const isCommunityRoot = normalPath === '/community' || normalPath === '/community/'
+
+  const toCommunityFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
@@ -53,7 +60,7 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
             if (window.history.length > 1) {
               navigate(-1)
             } else {
-              navigate('/community')
+              navigate(communityBase)
             }
           }}
           aria-label={t('common.back')}
@@ -91,13 +98,13 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
         ) : showSettingsBreadcrumbs ? (
           <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('settings.title')}>
             <BreadcrumbList className="text-base sm:text-lg font-semibold">
-              {settingsCrumbs.map((crumb, i) => (
+                {settingsCrumbs.map((crumb, i) => (
                 <span key={crumb.path} className="contents">
                   {i > 0 && <BreadcrumbSeparator />}
                   <BreadcrumbItem>
                     {i < settingsCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
-                        <Link to={crumb.path}>{t(crumb.labelKey)}</Link>
+                        <Link to={toCommunityFullPath(crumb.path)}>{t(crumb.labelKey)}</Link>
                       </BreadcrumbLink>
                     ) : (
                       <BreadcrumbPage className="font-semibold text-foreground">

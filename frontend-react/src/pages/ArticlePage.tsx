@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import type { CSSProperties } from 'react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -114,6 +115,7 @@ import { ArticlePageHeader, ArticleContentSkeleton, ArticleSharePanel, ArticleCo
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
 
   // Scroll to top when opening an article
   useLayoutEffect(() => {
@@ -771,7 +773,7 @@ export default function ArticlePage() {
         description: t('article.deletedDescription') || 'Статья успешно удалена',
       })
       setIsDeleteArticleDialogOpen(false)
-      navigate('/community/articles', { replace: true })
+      navigate(`${communityBase}/articles`, { replace: true })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
@@ -911,7 +913,7 @@ export default function ArticlePage() {
 
     return (
       <div className="min-h-screen bg-background">
-        {!insideAppShell && <ArticlePageHeader onBack={() => navigate('/community/articles')} />}
+        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(`${communityBase}/articles`)} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
           <Card className={cn(
             'border-dashed',
@@ -944,7 +946,7 @@ export default function ArticlePage() {
                     {t('article.retry') || 'Retry'}
                   </Button>
                 )}
-                <Button variant="outline" onClick={() => navigate('/community/articles')} className="h-10 sm:h-10 text-sm sm:text-sm">
+                <Button variant="outline" onClick={() => navigate(`${communityBase}/articles`)} className="h-10 sm:h-10 text-sm sm:text-sm">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   {t('article.backToHome')}
                 </Button>
@@ -1637,7 +1639,7 @@ export default function ArticlePage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate(`/community/articles/create?edit=${article.id}`)}
+                      onClick={() => navigate(`${communityBase}/articles/create?edit=${article.id}`)}
                       className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
                     >
                       <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import {
   Bell,
   Bookmark,
@@ -65,6 +66,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+  const communityBase = useCommunityBasePath()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const open = useAccountSheetStore((s) => s.open)
@@ -297,7 +299,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               </Card>
               {isMobile ? (
                 <Drawer.Close asChild>
-                  <button type="button" onClick={() => navigate('/community/settings/billing')} className="text-left">
+                  <button type="button" onClick={() => navigate(`${communityBase}/settings/billing`)} className="text-left">
                     <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -313,7 +315,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                 </Drawer.Close>
               ) : (
                 <SheetClose asChild>
-                  <button type="button" onClick={() => navigate('/community/settings/billing')} className="text-left">
+                  <button type="button" onClick={() => navigate(`${communityBase}/settings/billing`)} className="text-left">
                     <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -333,14 +335,14 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
             {/* CTA: Подробнее о Premium */}
             {isMobile ? (
               <Drawer.Close asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/community/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate(`${communityBase}/settings/billing`)}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
               </Drawer.Close>
             ) : (
               <SheetClose asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate('/community/settings/billing')}>
+                <Button variant="default" size="sm" className="w-full" onClick={() => navigate(`${communityBase}/settings/billing`)}>
                   <Crown className="mr-2 h-4 w-4" />
                   {t('accountSheet.moreAboutPremium')}
                 </Button>
@@ -358,7 +360,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.viewProfile')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/community/notifications')} className="justify-between">
+                    <NavItem onClick={() => navigate(`${communityBase}/notifications`)} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Bell className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.notifications')}
@@ -373,7 +375,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.friends')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/community/settings', { state: { from: location.pathname } })}>
+                    <NavItem onClick={() => navigate(`${communityBase}/settings`, { state: { from: location.pathname } })}>
                       <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
                     </NavItem>
@@ -398,7 +400,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                 </AccordionTrigger>
                 <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
                   <nav className="space-y-1">
-                    <NavItem onClick={() => navigate('/community/articles/create')}>
+                    <NavItem onClick={() => navigate(`${communityBase}/articles/create`)}>
                       <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.writeStory')}
                     </NavItem>

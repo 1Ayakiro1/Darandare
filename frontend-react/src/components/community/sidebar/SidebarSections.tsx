@@ -3,6 +3,8 @@
  * Renders Articles / Posts / Discussions buttons with active state.
  */
 import { useNavigate, useLocation } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
+import { normalizeCommunityPathname } from '@/lib/realms';
 import { Rows, LayoutGrid, MessageSquare, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -29,7 +31,9 @@ const sections: { id: SectionId; icon: typeof Rows; path: string; labelKey: stri
 export function SidebarSections({ activeSection }: SidebarSectionsProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const communityBase = useCommunityBasePath();
   const { t } = useTranslation();
+  const normalPath = normalizeCommunityPathname(location.pathname);
 
   return (
     <SidebarCard>
@@ -40,7 +44,7 @@ export function SidebarSections({ activeSection }: SidebarSectionsProps) {
             variant="ghost"
             size="sm"
             className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-            onClick={() => navigate('/community')}
+            onClick={() => navigate(communityBase)}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -50,7 +54,7 @@ export function SidebarSections({ activeSection }: SidebarSectionsProps) {
         {sections.map((section) => {
           const Icon = section.icon;
           const isActive =
-            activeSection === section.id || location.pathname.startsWith(section.path);
+            activeSection === section.id || normalPath.startsWith(section.path);
           return (
             <button
               key={section.id}
@@ -59,7 +63,7 @@ export function SidebarSections({ activeSection }: SidebarSectionsProps) {
                 'group w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
                 isActive && 'bg-surface-hover border-border/50'
               )}
-              onClick={() => navigate(section.path)}
+              onClick={() => navigate(communityBase + section.path.slice('/community'.length))}
             >
               <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
               <span className="text-sm font-medium text-foreground group-hover:text-primary">

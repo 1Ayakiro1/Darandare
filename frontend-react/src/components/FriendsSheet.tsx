@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import {
   Sheet,
   SheetContent,
@@ -44,6 +45,7 @@ interface FriendsSheetProps {
 
 export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const [searchQuery, setSearchQuery] = useState('')
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 767px)')
@@ -229,7 +231,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
                 className={cn(navClass, 'w-full justify-start')}
                 onClick={() => {
                   onOpenChange(false)
-                  navigate('/community/settings/friends')
+                  navigate(`${communityBase}/settings/friends`)
                 }}
               >
                 <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />

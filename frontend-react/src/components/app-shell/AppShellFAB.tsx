@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { normalizeCommunityPathname } from '@/lib/realms'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 
 const CREATE_PATHS = [
   { path: '/community/articles/create', labelKey: 'bottomBar.createArticle', icon: FileText },
@@ -25,17 +27,23 @@ export function AppShellFAB() {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const [open, setOpen] = useState(false)
 
   const pathname = location.pathname
+  const normalPath = normalizeCommunityPathname(pathname)
   const isListOrHub =
-    pathname === '/community' ||
-    pathname === '/community/articles' ||
-    pathname === '/community/posts' ||
-    pathname === '/community/discussions'
+    normalPath === '/community' ||
+    normalPath === '/community/' ||
+    normalPath === '/community/articles' ||
+    normalPath === '/community/posts' ||
+    normalPath === '/community/discussions'
   const isCreatePage =
-    pathname.startsWith('/community/articles/create') ||
-    pathname.startsWith('/community/discussions/create')
+    normalPath.startsWith('/community/articles/create') ||
+    normalPath.startsWith('/community/discussions/create')
+
+  const toFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 
   if (!isListOrHub || isCreatePage) return null
 
@@ -64,7 +72,7 @@ export function AppShellFAB() {
               key={item.path}
               onClick={() => {
                 setOpen(false)
-                navigate(item.path)
+                navigate(toFullPath(item.path))
               }}
               className="gap-3"
             >

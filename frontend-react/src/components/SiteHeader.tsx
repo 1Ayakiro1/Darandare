@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useState, useEffect } from 'react'
 import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck, Rows, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ interface SiteHeaderProps {
 export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const location = useLocation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
   const [isScrolled, setIsScrolled] = useState(false)
@@ -150,21 +152,21 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                       <DropdownMenuSubContent>
                         <DropdownMenuItem
                           className="flex items-center gap-3 rounded-[var(--radius-md)]"
-                          onSelect={() => navigate('/community/articles')}
+                          onSelect={() => navigate(`${communityBase}/articles`)}
                         >
                           <Rows className="h-4 w-4 text-foreground" />
                           <span className="text-sm font-medium">{t('home.sections.articles')}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="flex items-center gap-3 rounded-[var(--radius-md)]"
-                          onSelect={() => navigate('/community/posts')}
+                          onSelect={() => navigate(`${communityBase}/posts`)}
                         >
                           <LayoutGrid className="h-4 w-4 text-foreground" />
                           <span className="text-sm font-medium">{t('home.sections.posts')}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="flex items-center gap-3 rounded-[var(--radius-md)]"
-                          onSelect={() => navigate('/community/discussions')}
+                          onSelect={() => navigate(`${communityBase}/discussions`)}
                         >
                           <Icon className="h-4 w-4 text-foreground" />
                           <span className="text-sm font-medium">{t('home.sections.discussions')}</span>

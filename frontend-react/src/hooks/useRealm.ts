@@ -48,3 +48,9 @@ export function useRealmId(): string | null {
 export function useRealmIdOrNull(): string | null {
   return useRealmId()
 }
+
+/** Base path for community routes: /:realm/community (e.g. /it/community). Use for links and navigate. */
+export function useCommunityBasePath(): string {
+  const realm = useRealmSlugOrDefault()
+  return `/${realm}/community`
+}

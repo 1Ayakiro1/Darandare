@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { TrendingUp } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { getTrendingArticles } from '@/api/articles';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -13,6 +14,7 @@ const LIMIT = 5;
 
 export function HubTrendingArticles() {
   const { t } = useTranslation();
+  const communityBase = useCommunityBasePath();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['trending-articles', 'week', LIMIT],
     queryFn: () => getTrendingArticles(undefined, LIMIT, 'week'),
@@ -57,7 +59,7 @@ export function HubTrendingArticles() {
             {articles.map((a) => (
               <li key={a.id}>
                 <Link
-                  to={`/community/articles/${a.id}`}
+                  to={`${communityBase}/articles/${a.id}`}
                   className={cn(
                     'block truncate text-sm text-foreground hover:text-primary hover:underline',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded px-1 -mx-1'
@@ -69,7 +71,7 @@ export function HubTrendingArticles() {
             ))}
           </ul>
           <Link
-            to="/community/articles/trending"
+            to={`${communityBase}/articles/trending`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
             <TrendingUp className="h-3.5 w-3.5" aria-hidden />

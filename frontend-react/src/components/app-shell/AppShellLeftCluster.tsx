@@ -19,6 +19,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 
 export const SIDEBAR_RAIL_WIDTH = 80
@@ -33,6 +34,7 @@ export function AppShellLeftCluster() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+  const communityBase = useCommunityBasePath()
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const { mobileNavOpen, setMobileNavOpen, setMobileSelectedSection } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(SIDEBAR_PANEL_DEFAULT)
@@ -171,7 +173,7 @@ export function AppShellLeftCluster() {
                   <div className="flex shrink-0 items-center gap-0.5">
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <Link
-                      to="/community/settings"
+                      to={`${communityBase}/settings`}
                       className={cn(
                         'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
                         'hover:bg-surface-hover active:bg-muted/80',
@@ -226,7 +228,7 @@ export function AppShellLeftCluster() {
                     )}
                   </Button>
                   <Link
-                    to="/community/settings"
+                    to={`${communityBase}/settings`}
                     className={cn(
                       'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
                       'hover:bg-surface-hover active:bg-muted/80',

@@ -4,6 +4,7 @@
  */
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -44,6 +45,7 @@ export default function PostsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { insideAppShell, setSidebarBlocks } = useAppShell();
+  const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -218,7 +220,7 @@ export default function PostsPage() {
                 key={post.id}
                 type="button"
                 className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
-                onClick={() => navigate(`/community/posts/${post.id}`)}
+                onClick={() => navigate(`${communityBase}/posts/${post.id}`)}
               >
                 <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                   {post.content.slice(0, 100)}
@@ -276,7 +278,7 @@ export default function PostsPage() {
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
               <p className="text-lg font-medium">{t('posts.feedPlaceholder')}</p>
-              <Button variant="outline" onClick={() => navigate('/community/posts/catalog')} className="mt-4 min-w-[44px]">
+              <Button variant="outline" onClick={() => navigate(`${communityBase}/posts/catalog`)} className="mt-4 min-w-[44px]">
                 {t('appShell.secondPanel.posts.catalog')}
               </Button>
             </CardContent>

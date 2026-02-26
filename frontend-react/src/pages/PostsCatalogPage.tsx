@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { useAppShell } from '@/components/app-shell';
 import type { ChannelsQueryParams } from '@/types/channel';
-import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
+import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 
 const CATALOG_PAGE_SIZE = 24;
 
@@ -33,6 +33,7 @@ export default function PostsCatalogPage() {
   const { t } = useTranslation();
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
+  const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
@@ -126,7 +127,7 @@ export default function PostsCatalogPage() {
         <Card className="border-destructive/50">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
-            <Button variant="outline" onClick={() => navigate('/community/posts')} className="mt-4">
+            <Button variant="outline" onClick={() => navigate(`${communityBase}/posts`)} className="mt-4">
               {t('common.back')}
             </Button>
           </CardContent>
@@ -143,7 +144,7 @@ export default function PostsCatalogPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <h1 className="text-xl font-semibold">{t('appShell.secondPanel.posts.catalog')}</h1>
         {user && (
-          <Button variant="default" onClick={() => navigate('/community/channels/create')} className="min-w-[44px]">
+          <Button variant="default" onClick={() => navigate(`${communityBase}/channels/create`)} className="min-w-[44px]">
             {t('createChannel.title')}
           </Button>
         )}
@@ -200,7 +201,7 @@ export default function PostsCatalogPage() {
                   <button
                     type="button"
                     className="w-full flex items-center gap-3 rounded-[var(--radius-md)] min-h-[44px] px-3 py-2 text-left transition-colors hover:bg-surface-hover border border-border/60 bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
-                    onClick={() => navigate(`/community/channels/${ch.slug}`)}
+                    onClick={() => navigate(`${communityBase}/channels/${ch.slug}`)}
                   >
                     <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]">
                       <AvatarImage src={normalizeR2Url(ch.avatar_url ?? '') ?? undefined} alt={ch.name} />

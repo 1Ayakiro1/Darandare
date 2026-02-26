@@ -1,16 +1,20 @@
-import { Outlet, redirect } from 'react-router'
+import { useEffect } from 'react'
+import { Outlet, useParams, useNavigate } from 'react-router'
 import { isValidRealmSlug } from '@/lib/realms'
 
-type LoaderArgs = { params: { realm?: string } }
-
-export async function loader({ params }: LoaderArgs) {
-  const { realm } = params
-  if (!realm || !isValidRealmSlug(realm)) {
-    return redirect('/realm-picker')
-  }
-  return null
-}
-
 export default function RealmLayout() {
+  const { realm } = useParams<{ realm: string }>()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!realm || !isValidRealmSlug(realm)) {
+      navigate('/realm-picker', { replace: true })
+    }
+  }, [realm, navigate])
+
+  if (!realm || !isValidRealmSlug(realm)) {
+    return null
+  }
+
   return <Outlet />
 }

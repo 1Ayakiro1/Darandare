@@ -28,7 +28,7 @@ import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
-import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
+import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { Bell, BellOff, Folder } from 'lucide-react';
 
@@ -38,6 +38,7 @@ export default function HubPage() {
   const { hubSlug } = useParams<{ hubSlug: string }>();
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
+  const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { insideAppShell } = useAppShell();
@@ -73,7 +74,7 @@ export default function HubPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center px-4">
           <p className="text-muted-foreground">{t('common.notFound')}</p>
-          <Button variant="link" onClick={() => navigate('/community/feed-settings')}>
+          <Button variant="link" onClick={() => navigate(`${communityBase}/feed-settings`)}>
             {t('appShell.secondPanel.configureFeed')}
           </Button>
         </div>
@@ -170,7 +171,7 @@ export default function HubPage() {
                   <ArticleCard
                     key={article.id}
                     article={article}
-                    onArticleClick={(id) => navigate(`/community/articles/${id}`)}
+                    onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)}
                     subscribedHubIds={subscribedHubIds}
                     onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                   />

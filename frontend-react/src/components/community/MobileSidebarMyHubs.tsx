@@ -3,6 +3,7 @@
  * Reused in Articles and Posts mobile sidebars.
  */
 import { useNavigate, Link } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ const MAX_HUBS = 5;
 
 export function MobileSidebarMyHubs() {
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
@@ -41,7 +43,7 @@ export function MobileSidebarMyHubs() {
           variant="ghost"
           size="sm"
           className="h-7 min-w-[44px] text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-          onClick={() => navigate('/community/feed-settings')}
+          onClick={() => navigate(`${communityBase}/feed-settings`)}
           aria-label={t('feedSettings.manage')}
         >
           <ChevronRight className="h-4 w-4" />
@@ -60,7 +62,7 @@ export function MobileSidebarMyHubs() {
             variant="outline"
             size="sm"
             className="min-h-[44px]"
-            onClick={() => navigate('/community/feed-settings')}
+            onClick={() => navigate(`${communityBase}/feed-settings`)}
           >
             {t('feedSettings.manage')}
           </Button>
@@ -70,7 +72,7 @@ export function MobileSidebarMyHubs() {
           {displayHubs.map((hub) => (
             <Link
               key={hub.id}
-              to={`/community/hubs/${hub.slug}`}
+              to={`${communityBase}/hubs/${hub.slug}`}
               className="block min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <span className="text-[13px] font-medium text-foreground hover:text-primary transition-colors">
@@ -82,7 +84,7 @@ export function MobileSidebarMyHubs() {
             variant="ghost"
             size="sm"
             className="w-full justify-start mt-1 min-h-[44px] text-xs text-muted-foreground"
-            onClick={() => navigate('/community/feed-settings')}
+            onClick={() => navigate(`${communityBase}/feed-settings`)}
           >
             {t('feedSettings.manage')}
           </Button>

@@ -15,7 +15,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
-
+import { useCommunityBasePath } from '@/hooks/useRealm';
 
 const sections = [
   { id: 'articles' as const, icon: Rows, path: '/community/articles', titleKey: 'communityHub.articles.title' },
@@ -32,8 +32,10 @@ function pickHubWelcomeIndex(): number {
 export default function CommunityHubPage() {
   const { t } = useTranslation();
   const { insideAppShell } = useAppShell();
+  const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
   const [welcomeIndex] = useState(pickHubWelcomeIndex);
+  const toCommunity = (p: string) => (p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p);
 
   useDocumentTitle(t('communityHub.title'));
 
@@ -56,14 +58,14 @@ export default function CommunityHubPage() {
         {/* CTA */}
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/community/discussions/create"
+            to={toCommunity('/community/discussions/create')}
             className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <PlusCircle className="h-4 w-4 shrink-0" aria-hidden />
             {t('communityHub.cta.askQuestion')}
           </Link>
           <Link
-            to="/community/articles/create"
+            to={toCommunity('/community/articles/create')}
             className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <FileText className="h-4 w-4 shrink-0" aria-hidden />
@@ -86,7 +88,7 @@ export default function CommunityHubPage() {
             return (
               <Link
                 key={section.id}
-                to={section.path}
+                to={toCommunity(section.path)}
                 className="inline-flex items-center gap-3 rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle px-4 py-3 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <div className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] bg-primary/10 flex items-center justify-center">

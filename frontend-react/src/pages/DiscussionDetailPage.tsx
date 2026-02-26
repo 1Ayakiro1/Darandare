@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
@@ -81,6 +82,7 @@ export default function DiscussionDetailPage() {
   const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
@@ -335,7 +337,7 @@ export default function DiscussionDetailPage() {
                     key={tag}
                     variant="secondary"
                     className="cursor-pointer text-xs"
-                    onClick={() => navigate(`/community/discussions?tag=${tag}`)}
+                    onClick={() => navigate(`${communityBase}/discussions?tag=${tag}`)}
                   >
                     #{tag}
                   </Badge>

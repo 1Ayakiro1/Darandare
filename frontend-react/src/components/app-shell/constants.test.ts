@@ -80,4 +80,13 @@ describe('getParentPath', () => {
     expect(getParentPath('/community/settings/profile?tab=1')).toBe('/community/settings')
     expect(getParentPath('/community/settings/')).toBe('/community')
   })
+
+  it('returns realm-prefixed parent for realm-prefixed pathnames', () => {
+    expect(getParentPath('/it/community/settings')).toBe('/it/community')
+    expect(getParentPath('/it/community/settings/profile')).toBe('/it/community/settings')
+    expect(getParentPath('/science/community/articles')).toBe('/science/community')
+    expect(getParentPath('/science/community/articles/123')).toBe('/science/community/articles')
+    expect(getParentPath('/life/community')).toBe(null)
+    expect(getParentPath('/life/community/posts/catalog')).toBe('/life/community/posts')
+  })
 })
