@@ -44,6 +44,15 @@
     "design-media": "Design & Media",
     "community": "Community"
   },
+  "realms": {
+    "it": "IT",
+    "science": "Science",
+    "life": "Life"
+  },
+  "realmPicker": {
+    "title": "Choose a community",
+    "subtitle": "Select the realm you want to explore"
+  },
   "bottomBar": {
     "home": "Home",
     "explore": "Explore",
