@@ -4,7 +4,7 @@
  * Icons: Phosphor (outline by default, fill for active).
  */
 import type { Icon } from '@phosphor-icons/react'
-import { normalizeCommunityPathname } from '@/lib/realms'
+import { normalizeCommunityPathname, getProfilePath } from '@/lib/realms'
 import {
   House,
   Newspaper,
@@ -420,8 +420,8 @@ export interface BottomBarNavItem {
   path: string
   labelKey: string
   icon: Icon
-  /** Resolve path for profile (user-dependent); omit for static paths */
-  getPath?: (user: BottomBarUser) => string
+  /** Resolve path for profile (user-dependent); omit for static paths. Receives optional context with realmSlug for realm-scoped paths. */
+  getPath?: (user: BottomBarUser, context?: { realmSlug: string | null }) => string
   /** Whether this item is active for the given pathname and resolved path */
   isActive: (pathname: string, resolvedPath: string) => boolean
   /** When set, item opens AccountSheet instead of navigating (e.g. profile slot) */
@@ -442,10 +442,11 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
     action: 'openMobileNav',
   },
   {
-    path: '/explore',
+    path: '/community/articles',
     labelKey: 'bottomBar.explore',
     icon: MagnifyingGlass,
-    isActive: (pathname) => pathname === '/explore',
+    isActive: (pathname) =>
+      pathname === '/community/articles' || pathname.startsWith('/community/articles/'),
   },
   {
     path: '/community/notifications',
@@ -458,9 +459,11 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
     path: '/profile',
     labelKey: 'bottomBar.profile',
     icon: List,
-    getPath: (user) => (user ? `/profile/${user.id}` : '/auth'),
+    getPath: (user, ctx) => (user ? getProfilePath(ctx?.realmSlug ?? null, user.id) : '/auth'),
     isActive: (pathname) =>
-      pathname.startsWith('/profile/') || pathname.startsWith('/community/settings'),
+      pathname.startsWith('/profile/') ||
+      /^\/[^/]+\/profile\//.test(pathname) ||
+      pathname.startsWith('/community/settings'),
     action: 'openAccountSheet',
   },
 ]

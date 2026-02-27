@@ -133,6 +133,8 @@ interface GamificationState {
   streakDays: number
   bestStreak: number
   lastActivityDate: string | null
+  /** Текущий реалм для синхронизации (PK таблицы user_gamification — user_id, realm_id). Выставляется из layout при нахождении в realm-маршруте. */
+  currentRealmId: string | null
   /** Данные для разблокировки достижений по публикациям/комментам/закладкам. Не персистится. */
   statsForAchievements?: StatsForAchievements
   achievements: GamificationAchievement[]
@@ -144,6 +146,7 @@ interface GamificationState {
   completeQuest: (questId: string) => void
   hydrateFromUser: (user: User | null) => void
   setStatsForAchievements: (stats: StatsForAchievements) => void
+  setCurrentRealmId: (realmId: string | null) => void
   resetDailyQuests: () => void
 }
 
@@ -860,12 +863,15 @@ export const useGamificationStore = create<GamificationState>()(
         })
 
         const s = get()
-        syncGamification({
-          experience: s.experience,
-          streak_days: s.streakDays,
-          best_streak: s.bestStreak,
-          last_activity_date: s.lastActivityDate,
-        }).catch(() => {})
+        syncGamification(
+          {
+            experience: s.experience,
+            streak_days: s.streakDays,
+            best_streak: s.bestStreak,
+            last_activity_date: s.lastActivityDate,
+          },
+          s.currentRealmId
+        ).catch(() => {})
       },
       registerActivity: (activity) => {
         const reward = ACTION_REWARDS[activity]
@@ -937,6 +943,7 @@ export const useGamificationStore = create<GamificationState>()(
           achievements: evaluateAchievements({ ...state, statsForAchievements: stats }),
         }))
       },
+      setCurrentRealmId: (realmId) => set({ currentRealmId: realmId }),
       resetDailyQuests: () => {
         set({
           dailyQuests: buildFreshQuests(),

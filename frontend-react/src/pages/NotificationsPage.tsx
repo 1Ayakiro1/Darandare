@@ -509,6 +509,15 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
                   {t('notifications.platform') || 'Платформа'}
                 </Badge>
               )}
+              {!isSystemAnnouncement && notification.realmSlug && (
+                <Badge
+                  variant="outline"
+                  className="text-[8px] sm:text-[10px] px-1 py-0 h-3.5 sm:h-4 border-border/50 text-muted-foreground"
+                  aria-label={t(`realms.${notification.realmSlug}`)}
+                >
+                  {t(`realms.${notification.realmSlug}`)}
+                </Badge>
+              )}
               <span className="text-[10px] sm:text-xs text-muted-foreground/60">·</span>
               <span className="text-[10px] sm:text-xs text-muted-foreground/60">
                 {new Date(notification.createdAt).toLocaleString(undefined, {

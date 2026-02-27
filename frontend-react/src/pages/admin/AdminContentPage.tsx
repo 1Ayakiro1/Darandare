@@ -30,6 +30,7 @@ import {
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
 import type { AdminContentItem } from '@/types/admin';
 
 const CONTENT_TYPES = ['articles', 'posts', 'discussions', 'comments'] as const;
@@ -74,6 +75,7 @@ export default function AdminContentPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [realmId, setRealmId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
 
@@ -92,7 +94,7 @@ export default function AdminContentPage() {
     try {
       const data = await adminPanelApi<{ items: AdminContentItem[]; total: number }>(
         'content.list',
-        { content_type: tab, page, search, limit: 20 }
+        { content_type: tab, page, search, limit: 20, realm_id: realmId ?? undefined }
       );
       setItems(data.items);
       setTotal(data.total);
@@ -102,7 +104,7 @@ export default function AdminContentPage() {
     } finally {
       setLoading(false);
     }
-  }, [tab, page, search]);
+  }, [tab, page, search, realmId]);
 
   useEffect(() => {
     fetchContent();
@@ -159,7 +161,11 @@ export default function AdminContentPage() {
           align="start"
         />
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <AdminRealmFilter
+            value={realmId}
+            onChange={(id) => { setRealmId(id); setPage(1); }}
+          />
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input

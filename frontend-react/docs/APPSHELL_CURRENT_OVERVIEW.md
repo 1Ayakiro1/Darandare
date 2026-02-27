@@ -72,8 +72,8 @@ AppShellLayout (Provider + Inner)
 | `customTitle` / `setCustomTitle` | ReactNode | Кастомный блок вместо строки (например канал + подписчики). |
 | `leftActions` / `setLeftActions` | ReactNode | Кнопки слева в TopBar (напр. «Назад» на странице статьи). |
 | `rightActions` / `setRightActions` | ReactNode | Кнопки справа в TopBar. |
-| `sidebarBlocks` / `setSidebarBlocks` | ReactNode | Контент для DiscoverSheet (не рендерится в текущем shell напрямую; страницы передают блоки). |
-| `discoverOpen` / `setDiscoverOpen` | boolean | Состояние открытия Discover. |
+| `rightPanelOpen` / `setRightPanelOpen` | boolean | Правая панель (Telegram-style): открыта/закрыта. |
+| `rightPanelContent` / `setRightPanelContent` | ReactNode | Контент правой панели (Discover: тренды, теги и т.д.); страницы задают через setRightPanelContent, layout рендерит колонку или Sheet. |
 | `mobileNavOpen` / `setMobileNavOpen` | boolean | На мобиле: true = виден rail + вторая панель, false = виден контент + TopBar с кнопкой «Назад». |
 
 Вне провайдера все сеттеры — no-op, `insideAppShell === false`, `mobileNavOpen === true` по умолчанию.
@@ -158,12 +158,12 @@ AppShellLayout (Provider + Inner)
 
 ## 7. Использование на страницах (useAppShell)
 
-- **insideAppShell:** условный рендер SiteHeader (`!insideAppShell && <SiteHeader />`), разный класс контейнера (например `container py-6` внутри shell vs `py-8` снаружи), отказ от дублирования своего header (статья, пост, канал, профиль).
+- **insideAppShell:** в Provider всегда `true`; страницы под shell не рендерят отдельный SiteHeader.
 - **setPageTitle:** установка заголовка в TopBar (профиль, админка).
 - **setLeftActions:** кнопка «Назад» на странице статьи в shell.
 - **setRightActions:** действия справа в TopBar (канал и др.).
 - **setCustomTitle:** кастомный заголовок (например канал + подписчики).
-- **setSidebarBlocks:** передача блоков для Discover (главная, посты) — тренды, теги и т.д.
+- **setRightPanelContent / setRightPanelOpen:** контент правой панели (Discover: тренды, теги и т.д.) — главная, посты и др. задают контент, layout рендерит колонку или Sheet.
 
 Страницы, которые используют контекст: HomePage, PostsCatalogPage, PostsPage, FeedSettingsPage, CommunityHubPage, HubPage, ChannelPage, CreateDiscussionPage, CreateChannelPage, DiscussionDetailPage, PostDetailPage, ArticlePage, ProfilePage, SettingsPage, FAQPage, RulesPage, NewsPage, ChangesPage, AdminUserDetailPage и др.
 
@@ -174,7 +174,7 @@ AppShellLayout (Provider + Inner)
 - **BottomBar:** в `root.tsx`, скрыт на лендинге; использует `BOTTOM_BAR_NAV_ITEMS`, `BOTTOM_BAR_CREATE_ITEMS`, `isBottomBarItemActive` из app-shell constants; отдельный запрос на unread count уведомлений.
 - **TABLET_BREAKPOINT** (из `@/lib/constants`): используется в Layout и LeftCluster для переключения mobile/desktop.
 - **AccountSheet, NotificationPopover:** в левом кластере (desktop footer) и в AppShellNav при showAccount (drawer).
-- **DiscoverSheet:** открывается с страниц; контент задаётся через `setSidebarBlocks` (логика Discover не в этом документе).
+- **Правая панель (Discover):** контент задаётся страницами через `setRightPanelContent`; layout рендерит колонку (desktop) или Sheet (mobile). Отдельного DiscoverSheet нет.
 
 ---
 

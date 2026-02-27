@@ -1,15 +1,15 @@
 /**
  * Context for pages rendered inside AppShell (Community section).
- * - insideAppShell: pages render only content (no SiteHeader / CommunityLayout).
+ * - insideAppShell: pages render only content (no separate header/layout).
  * - pageTitle / setPageTitle: optional title for TopBar (overrides path-based title).
- * - sidebarBlocks / setSidebarBlocks: content for DiscoverSheet (e.g. trending, tags).
+ * - rightPanelContent / setRightPanelContent: content for the right panel (Discover blocks: trending, tags, etc.); layout renders column or Sheet.
  * - rightActions / setRightActions: optional right-side actions in TopBar (icon buttons).
  * - Layout phase and panel widths: viewport-based phase, overrides, and computed effective widths for left/right panels (desktop only).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useMobileNavStore } from '@/stores/mobileNavStore'
 import type { AppShellSectionId } from './constants'
-import { getLayoutPhase, LayoutPhase } from './layoutPhaseConfig'
+import { getLayoutPhase, LayoutPhase, isRightPanelInFlow } from './layoutPhaseConfig'
 import { computePanelLayout } from './computePanelLayout'
 import {
   getLeftPanelOverrides,
@@ -34,10 +34,6 @@ export interface AppShellContextValue {
   setCustomTitle: (node: ReactNode) => void
   leftActions: ReactNode
   setLeftActions: (node: ReactNode) => void
-  sidebarBlocks: ReactNode
-  setSidebarBlocks: (blocks: ReactNode) => void
-  discoverOpen: boolean
-  setDiscoverOpen: (open: boolean) => void
   rightActions: ReactNode
   setRightActions: (node: ReactNode) => void
   /** Right panel (Telegram-style): open state and content. Content is set by pages (Channel, Home, etc.); layout renders column/overlay/Sheet. */
@@ -68,10 +64,6 @@ const defaultValue: AppShellContextValue = {
   setCustomTitle: () => {},
   leftActions: null,
   setLeftActions: () => {},
-  sidebarBlocks: null,
-  setSidebarBlocks: () => {},
-  discoverOpen: false,
-  setDiscoverOpen: () => {},
   rightActions: null,
   setRightActions: () => {},
   rightPanelOpen: false,
@@ -96,8 +88,6 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
   const [pageTitle, setPageTitleState] = useState<string | null>(null)
   const [customTitle, setCustomTitleState] = useState<ReactNode>(null)
   const [leftActions, setLeftActionsState] = useState<ReactNode>(null)
-  const [sidebarBlocks, setSidebarBlocksState] = useState<ReactNode>(null)
-  const [discoverOpen, setDiscoverOpen] = useState(false)
   const [rightActions, setRightActionsState] = useState<ReactNode>(null)
   const [rightPanelOpen, setRightPanelOpenState] = useState(false)
   const [rightPanelContent, setRightPanelContentState] = useState<ReactNode>(null)
@@ -123,7 +113,8 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const layoutPhase = useMemo(() => getLayoutPhase(viewportWidth), [viewportWidth])
-  const rightPanelInFlow = Boolean(rightPanelOpen && rightPanelContent)
+  const hasRightPanelContent = rightPanelContent != null
+  const rightPanelInFlow = isRightPanelInFlow(layoutPhase, hasRightPanelContent, rightPanelOpen)
   const layoutResult = useMemo(() => {
     return computePanelLayout({
       viewportWidth,
@@ -159,10 +150,6 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     setLeftActionsState(node)
   }, [])
 
-  const setSidebarBlocks = useCallback((blocks: ReactNode) => {
-    setSidebarBlocksState(blocks)
-  }, [])
-
   const setRightActions = useCallback((node: ReactNode) => {
     setRightActionsState(node)
   }, [])
@@ -191,10 +178,6 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     setCustomTitle,
     leftActions,
     setLeftActions,
-    sidebarBlocks,
-    setSidebarBlocks,
-    discoverOpen,
-    setDiscoverOpen,
     rightActions,
     setRightActions,
     rightPanelOpen,

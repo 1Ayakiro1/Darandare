@@ -19,25 +19,12 @@ import { useAuthStore } from '@/stores/authStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
 import { useThemeStore } from '@/stores/themeStore'
 import { motion, useReducedMotion } from 'motion/react'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
-import { CommunityLayout } from '@/components/community/CommunityLayout'
 import { useAppShell } from '@/components/app-shell'
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
-import { ArticlesMobileSidebarContent } from '@/components/community/ArticlesMobileSidebarContent'
-// import { networkingOpportunities, featuredCourses } from '@/data/mockSections' // Unused, but may be needed in future
-// Select components - temporarily unused but may be needed for future filter UI
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from '@/components/ui/select'
 import {
   Pagination,
   PaginationContent,
@@ -47,12 +34,10 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination'
-import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { ArticleCardSquareSkeleton } from '@/components/skeletons/ArticleCardSquareSkeleton'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
-import { toast } from 'sonner'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm'
@@ -64,14 +49,13 @@ import { SidebarTrending } from '@/components/community/sidebar/SidebarTrending'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
-import { HomePageFilterChips } from '@/components/home/HomePageFilterChips'
 
 export default function HomePage() {
   const { t } = useTranslation()
   const realmSlug = useRealmSlugOrDefault()
   const realmId = useRealmId()
   const communityBase = useCommunityBasePath()
-  const { insideAppShell, setSidebarBlocks, setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
+  const { setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -82,19 +66,6 @@ export default function HomePage() {
   const prefersReducedMotion = useReducedMotion()
   const shouldReduceMotion = prefersReducedMotion || themeMotion === 'reduced'
 
-  // Map old difficulty values to new ones for backward compatibility
-  // const _getDifficultyKey = (difficulty: string | undefined): string => { // Unused, but may be needed in future
-  //   if (!difficulty) return ''
-  //   const difficultyMap: Record<string, string> = {
-  //     'easy': 'beginner',
-  //     'medium': 'intermediate',
-  //     'hard': 'advanced',
-  //     'beginner': 'beginner',
-  //     'intermediate': 'intermediate',
-  //     'advanced': 'advanced',
-  //   }
-  //   return difficultyMap[difficulty.toLowerCase()] || difficulty
-  // }
   const viewModeOptions = useMemo<
     Array<{ id: 'default' | 'square' | 'compact'; label: string; icon: LucideIcon }>
   >(
@@ -148,34 +119,6 @@ export default function HomePage() {
   const pageSize = 20
   const categoryOptions = ['all', 'Frontend', 'Backend', 'DevOps', 'AI', 'Product', 'Design']
   const languageOptions = ['all', 'en', 'ru', 'es', 'de', 'fr']
-  // const _quickDestinations = useMemo( // Unused, but may be needed in future
-  //   () => [
-  //     {
-  //       label: t('home.quickDestinations.networking'),
-  //       description: t('home.quickDestinations.networkingDescription'),
-  //       icon: Compass,
-  //       action: () => navigate('/networking'),
-  //     },
-  //     {
-  //       label: t('home.quickDestinations.courses'),
-  //       description: t('home.quickDestinations.coursesDescription'),
-  //       icon: GraduationCap,
-  //       action: () => navigate('/courses'),
-  //     },
-  //     {
-  //       label: t('home.quickDestinations.developers'),
-  //       description: t('home.quickDestinations.developersDescription'),
-  //       icon: Terminal,
-  //       action: () => navigate('/developers'),
-  //     },
-  //   ],
-  //   [navigate, t]
-  // )
-  // const _openNetworking = useMemo( // Unused, but may be needed in future
-  //   () => networkingOpportunities.filter((item) => item.status === 'open').length,
-  //   []
-  // )
-  // const _upcomingCourses = useMemo(() => featuredCourses.length, []) // Unused, but may be needed in future
 
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
 
@@ -199,11 +142,10 @@ export default function HomePage() {
       typeof minViews === 'number' ? minViews : '',
     ],
     queryFn: async () => {
-      try {
         const minReadMinutesSafe = typeof minReadMinutes === 'number' ? minReadMinutes : undefined
         const minReactionsSafe = typeof minReactions === 'number' ? minReactions : undefined
         const minViewsSafe = typeof minViews === 'number' ? minViews : undefined
-        const result = await getArticles({
+        return await getArticles({
           page,
           pageSize,
           tags: selectedTags.length ? selectedTags : undefined,
@@ -219,11 +161,7 @@ export default function HomePage() {
           minReactions: minReactionsSafe,
           minViews: minViewsSafe,
           realmId: realmId ?? undefined,
-        });
-        return result;
-      } catch (error) {
-        throw error;
-      }
+        })
     },
     refetchOnWindowFocus: false,
     staleTime: DEFAULT_STALE_TIME,
@@ -290,7 +228,7 @@ export default function HomePage() {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  const { data: searchResultsData, isLoading: isSearching } = useQuery({
+  const { data: _searchResultsData, isLoading: _isSearching } = useQuery({
     queryKey: ['search-articles', realmSlug, debouncedSearchQuery, user?.id],
     queryFn: () =>
       searchArticles(debouncedSearchQuery, user?.id ? String(user.id) : undefined, 0, 10, {
@@ -350,7 +288,7 @@ export default function HomePage() {
   }, [articles, trendingArticles])
 
   /** Трендовые статьи. */
-  const sortedTrending = trendingArticles ?? []
+  const _sortedTrending = trendingArticles ?? []
 
   /** Топ авторов: из снимка API; при пустом снимке — fallback по трендовым статьям. */
   const topAuthorsFallback = useMemo(() => {
@@ -368,13 +306,13 @@ export default function HomePage() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
   }, [trendingArticles])
-  const topAuthors =
+  const _topAuthors =
     (trendingAuthorsData?.length ?? 0) > 0 ? trendingAuthorsData : topAuthorsFallback
 
-  const sidebarTopAuthorsLimit = 5
-  const mobileTrendingLimit = 5
-  const sidebarLoadingTrending = loadingTrending
-  const sidebarLoadingTrendingAuthors = loadingTrendingAuthors
+  const _sidebarTopAuthorsLimit = 5
+  const _mobileTrendingLimit = 5
+  const _sidebarLoadingTrending = loadingTrending
+  const _sidebarLoadingTrendingAuthors = loadingTrendingAuthors
 
   const rawTotalPages = Math.ceil(totalRecords / pageSize)
   const totalPages = Math.max(1, rawTotalPages || 1)
@@ -401,12 +339,8 @@ export default function HomePage() {
   }, [])
 
   const scrollToTop = useCallback(() => {
-    if (insideAppShell) {
-      document.getElementById('app-shell-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }, [insideAppShell])
+    document.getElementById('app-shell-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   const handleTagClick = (tag: string) => {
     setSelectedTags((prev) =>
@@ -415,9 +349,8 @@ export default function HomePage() {
     setPage(1)
   }
 
-  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content).
-  // Use stable dependency keys (tagsKey, selectedTagsKey) to avoid infinite loop: setSidebarBlocks
-  // triggers context update → re-render → new discoverBlocks reference would retrigger effect.
+  // When inside App Shell, provide right panel content (Discover blocks: trending, tags, etc.).
+  // Use stable dependency keys (tagsKey, selectedTagsKey) to avoid infinite loop.
   const discoverBlocks = (
     <>
       <SidebarMyHubs />
@@ -433,19 +366,16 @@ export default function HomePage() {
   const tagsKey = useMemo(() => computedPopularTags.join(','), [computedPopularTags])
   const selectedTagsKey = useMemo(() => selectedTags.join(','), [selectedTags])
   useEffect(() => {
-    if (!insideAppShell) return
-    setSidebarBlocks(discoverBlocks)
     setRightPanelContent(
       <div className="space-y-3 p-3 pt-4">
         {discoverBlocks}
       </div>
     )
     return () => {
-      setSidebarBlocks(null)
       setRightPanelContent(null)
       setRightPanelOpen(false)
     }
-  }, [insideAppShell, tagsKey, selectedTagsKey, setSidebarBlocks, setRightPanelContent, setRightPanelOpen])
+  }, [tagsKey, selectedTagsKey, setRightPanelContent, setRightPanelOpen])
 
   const paginationPages = useMemo(() => {
     const pages: Array<number | 'ellipsis'> = []
@@ -511,31 +441,28 @@ export default function HomePage() {
     }
   }, [showSearchResults])
 
-  // Handlers
-  const handleSearch = useCallback(() => {
-    // При нажатии Enter применяем поиск к основному списку статей
-    // Поиск уже применяется через debouncedSearchQuery в queryKey
-    // Просто сбрасываем страницу на первую
+  // Handlers (search UI removed — actions in TopBar via rightActions; keep for potential future use)
+  const _handleSearch = useCallback(() => {
     setPage(1)
   }, [])
 
-  const handleSearchInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const _handleSearchInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value)
   }, [])
 
-  const handleSearchInputFocus = () => {
+  const _handleSearchInputFocus = () => {
     setSearchInputFocused(true)
   }
 
-  const handleSearchResultClick = useCallback(
+  const _handleSearchResultClick = useCallback(
     (articleId: string) => {
       setShowSearchResults(false)
       setSearchInputFocused(false)
       navigate(`${communityBase}/articles/${articleId}`)
     },
-    [navigate]
+    [navigate, communityBase]
   )
-  
+
   const handleArticleClick = useCallback((articleId: string) => {
     navigate(`${communityBase}/articles/${articleId}`)
   }, [navigate])
@@ -571,8 +498,6 @@ export default function HomePage() {
   // Telegram-style: icon-only buttons, no borders/outlines.
   // Use tRef and viewMode only (no t/viewModeOptions in deps) to avoid "Maximum update depth" when t identity changes every render.
   useEffect(() => {
-    if (!insideAppShell) return
-
     const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? Rows
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
@@ -628,7 +553,6 @@ export default function HomePage() {
     setRightActions(node)
     return () => setRightActions(null)
   }, [
-    insideAppShell,
     setRightActions,
     hasBottomBar,
     handleToggleViewMode,
@@ -780,159 +704,6 @@ export default function HomePage() {
         */}
 
         <div className="space-y-3 sm:space-y-4">
-          {!insideAppShell && (
-          <div className="space-y-5">
-              <div className="flex items-center gap-3">
-                {!insideAppShell && (
-                <div className="relative flex-1 min-w-0" ref={searchContainerRef}>
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
-                  <Input
-                    type="text"
-                    placeholder={t('home.search.placeholder')}
-                    value={searchQuery}
-                    onChange={handleSearchInputChange}
-                    onFocus={handleSearchInputFocus}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        handleSearch()
-                        setShowSearchResults(false)
-                        setSearchInputFocused(false)
-                        // Фокус убирается автоматически при закрытии результатов
-                      } else if (e.key === 'Escape') {
-                        setShowSearchResults(false)
-                        setSearchInputFocused(false)
-                        setSearchQuery('')
-                      }
-                    }}
-                    className="pl-10 sm:pl-9 h-10 text-sm rounded-[var(--radius-md)] border-border/60 bg-surface-subtle"
-                  />
-                  {showSearchResults && (
-                    <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-background border border-border rounded-[var(--radius-md)] shadow-lg max-h-[400px] overflow-y-auto">
-                      {isSearching ? (
-                        <div className="flex items-center justify-center py-8">
-                          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                </div>
-                      ) : debouncedSearchQuery.length < 2 && searchQuery.trim().length > 0 ? (
-                        <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-                          {t('home.search.typeToSearch')}
-                        </div>
-                      ) : (searchResultsData?.data?.length ?? 0) === 0 && debouncedSearchQuery.length >= 2 ? (
-                        <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-                          {t('home.search.noResults', { query: debouncedSearchQuery })}
-                        </div>
-                      ) : (searchResultsData?.data?.length ?? 0) > 0 ? (
-                        <div className="py-2">
-                          <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide border-b border-border">
-                            {t('home.search.results')}
-                          </div>
-                          {searchResultsData?.data?.map((article: Article) => (
-                            <button
-                              key={article.id}
-                              type="button"
-                              onClick={() => handleSearchResultClick(article.id)}
-                              className="w-full px-4 py-3 text-left hover:bg-surface-hover transition-colors border-b border-border/50 last:border-b-0"
-                            >
-                              <div className="flex items-start gap-3">
-                                {(() => { const src = normalizeR2Url(article.previewImage); return src ? (
-                                  <img
-                                    src={src}
-                                    alt={article.title}
-                                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-[var(--radius-md)] object-cover shrink-0"
-                                  />
-                                ) : null; })()}
-                                <div className="flex-1 min-w-0 space-y-1">
-                                  <p className="text-sm sm:text-base font-semibold text-foreground break-words overflow-wrap-anywhere" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                                    {article.title}
-                                  </p>
-                                  {article.excerpt && (
-                                    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
-                                      {article.excerpt}
-                                    </p>
-                                  )}
-                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                    <span>{article.author.username}</span>
-                                    {article.tags.length > 0 && (
-                                      <>
-                                        <span>•</span>
-                                        <span className="truncate">{article.tags.slice(0, 2).join(', ')}</span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </button>
-                          ))}
-                          {(searchResultsData?.data?.length ?? 0) >= 10 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                handleSearch()
-                                setShowSearchResults(false)
-                                setSearchInputFocused(false)
-                              }}
-                              className="w-full px-4 py-3 text-sm font-medium text-primary hover:bg-surface-hover transition-colors border-t border-border"
-                            >
-                              {t('home.search.viewAll', { query: debouncedSearchQuery })}
-                            </button>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-                )}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                {!insideAppShell && (
-                  <div className="flex items-center border border-border/60 bg-surface-subtle rounded-[var(--radius-md)] h-10 overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={handleToggleViewMode}
-                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
-                      aria-label={t('home.viewModes.selectViewMode')}
-                      title={(() => {
-                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                        return currentOption?.label || t('home.viewModes.selectViewMode')
-                      })()}
-                    >
-                      {(() => {
-                        const currentOption = viewModeOptions.find((option) => option.id === viewMode)
-                        const Icon = currentOption?.icon
-                        return Icon ? <Icon className="h-4 w-4" /> : null
-                      })()}
-                    </button>
-                    <div className="h-4 w-px bg-border" />
-                    <button
-                      type="button"
-                      onClick={() => setShowFilters(!showFilters)}
-                      className="flex items-center justify-center h-10 w-10 hover:bg-surface-hover transition-colors"
-                      aria-label={t('home.filters.title')}
-                    >
-                      <SlidersHorizontal className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
-              </div>
-              </div>
-
-              <HomePageFilterChips
-                selectedTags={selectedTags}
-                onTagRemove={(tag) => setSelectedTags((prev) => prev.filter((t) => t !== tag))}
-                difficultyFilter={difficultyFilter}
-                onDifficultyReset={() => setDifficultyFilter('all')}
-                categoryFilter={categoryFilter}
-                languageFilter={languageFilter}
-                authorFilter={authorFilter}
-                publishedFrom={publishedFrom}
-                publishedTo={publishedTo}
-                minReadMinutes={minReadMinutes}
-                minReactions={minReactions}
-                minViews={minViews}
-                onClear={handleClearFilters}
-              />
-            </div>
-          )}
-
             <div data-main-feed>
             {isLoading ? (
               effectiveViewMode === 'square' ? (
@@ -1110,43 +881,12 @@ export default function HomePage() {
           </div>
           </>
         )
-        return insideAppShell ? (
+        return (
           <main id="main" className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6 relative">
             <div className="min-w-0 w-full max-w-[var(--feed-max-width)] mx-auto space-y-3 sm:space-y-4 lg:space-y-5">
               {feedContent}
             </div>
           </main>
-        ) : (
-          <CommunityLayout
-            activeSection="articles"
-            sidebarBlocks={
-              <>
-                <SidebarMyHubs />
-                <SidebarTrending />
-                <SidebarTopAuthors />
-                <SidebarPopularTags
-                  tags={computedPopularTags}
-                  selectedTags={selectedTags}
-                  onTagClick={handleTagClick}
-                />
-              </>
-            }
-            mobileSidebar={
-              <ArticlesMobileSidebarContent
-                sortedTrending={sortedTrending}
-                topAuthors={topAuthors}
-                sidebarLoadingTrending={sidebarLoadingTrending}
-                sidebarLoadingTrendingAuthors={sidebarLoadingTrendingAuthors}
-                popularTags={computedPopularTags}
-                selectedTags={selectedTags}
-                onTagClick={handleTagClick}
-                limitAuthors={sidebarTopAuthorsLimit}
-                limitTrending={mobileTrendingLimit}
-              />
-            }
-          >
-            {feedContent}
-          </CommunityLayout>
         )
       })()}
 

@@ -19,6 +19,9 @@ import { queryKeys } from '@/lib/queryConstants'
 import { useTranslation } from '@/hooks/useTranslation'
 import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useRealmsQuery } from '@/hooks/useRealm'
+import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
+import { ArrowRight } from 'lucide-react'
 
 const NICKNAME_MIN = 3
 const uuidToNumber = (uuid: string): number => {
@@ -31,7 +34,7 @@ const uuidToNumber = (uuid: string): number => {
   return Math.abs(hash)
 }
 
-type Step = 1 | 2
+type Step = 0 | 1 | 2
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
@@ -41,8 +44,11 @@ export default function OnboardingPage() {
   const authUser = useAuthStore((s) => s.user)
   const { setTheme } = useThemeStore()
   const queryClient = useQueryClient()
+  const { data: realms } = useRealmsQuery()
 
-  const [step, setStep] = useState<Step>(1)
+  /** Step 0: selected realm (IT / Science / Life); required before profile step. */
+  const [selectedRealmSlug, setSelectedRealmSlug] = useState<RealmSlug>('it')
+  const [step, setStep] = useState<Step>(0)
   const [nickname, setNickname] = useState('')
   const [tag, setTag] = useState('')
   const [bio, setBio] = useState('')
@@ -135,16 +141,17 @@ export default function OnboardingPage() {
         uploadIfNeeded(coverFile, 'covers'),
       ])
 
+      const realmId = realms?.find((r) => r.slug === selectedRealmSlug)?.id ?? null
       const profile = await updateProfile(
         {
-        username: nicknameTrimmed,
-        bio: bioValue || undefined,
-        avatar: avatarUrl || undefined,
-        coverImage: coverUrl || undefined,
-        tag: tagTrimmed,
+          username: nicknameTrimmed,
+          bio: bioValue || undefined,
+          avatar: avatarUrl || undefined,
+          coverImage: coverUrl || undefined,
+          tag: tagTrimmed,
         },
-        // передаем ID явно, чтобы не зависеть от getUser в supabase
-        authUser?.uuid || (authUser as any)?.id
+        authUser?.uuid || (authUser as any)?.id,
+        realmId ?? undefined
       )
 
       // Do not set confirmed yet — wait for step 2 (hubs) or "Later"
@@ -222,7 +229,8 @@ export default function OnboardingPage() {
     }
     queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIdsPrefix() })
     queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubsPrefix() })
-    navigate(`${communityBase}/articles`, { replace: true })
+    setLastRealmSlug(selectedRealmSlug)
+    navigate(`/${selectedRealmSlug}/community/articles`, { replace: true })
   }
 
   const handleLater = () => {
@@ -257,6 +265,41 @@ export default function OnboardingPage() {
       else next.add(hubId)
       return next
     })
+  }
+
+  if (step === 0) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10">
+        <h1 className="text-2xl font-semibold text-foreground mb-1">{t('realmPicker.title')}</h1>
+        <p className="text-muted-foreground mb-8">{t('realmPicker.subtitle')}</p>
+        <div className="grid gap-4 w-full max-w-md sm:grid-cols-3">
+          {REALMS.map((realm) => (
+            <Card
+              key={realm.slug}
+              className="p-6 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                setSelectedRealmSlug(realm.slug)
+                setStep(1)
+              }}
+              tabIndex={0}
+              role="button"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSelectedRealmSlug(realm.slug)
+                  setStep(1)
+                }
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-foreground">{t(`realms.${realm.slug}`)}</span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground" />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    )
   }
 
   if (step === 2) {

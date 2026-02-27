@@ -54,6 +54,8 @@ export interface Article {
   hubs?: { id: string; name: string; slug: string }[]
   /** Content format: article, tutorial, discuss, news */
   publicationType?: PublicationType
+  /** Realm UUID (IT / Science / Life); set when search returns realm_id */
+  realmId?: string | null
 
   /** Legacy API / raw response fallbacks — prefer camelCase fields above */
   author_username?: string

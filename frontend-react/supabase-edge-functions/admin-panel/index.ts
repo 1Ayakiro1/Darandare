@@ -183,6 +183,7 @@ async function handleDashboardStats(
 }
 
 // --- Users ---
+// When realm_id is provided, list only users that have a realm_profile in that realm.
 async function handleUsersList(
   adminClient: ReturnType<typeof getAdminClient>,
   params: Record<string, unknown>
@@ -191,7 +192,46 @@ async function handleUsersList(
   const limit = Math.min(Number(params.limit) || 20, 100);
   const search = (params.search as string) || "";
   const filter = (params.filter as string) || "all";
+  const realmId = params.realm_id as string | null | undefined;
   const offset = (page - 1) * limit;
+
+  if (realmId) {
+    // Realm filter: only users that have a realm_profile in this realm.
+    const { data: rpData, error: rpError } = await adminClient
+      .from("realm_profiles")
+      .select("user_id")
+      .eq("realm_id", realmId);
+    if (rpError) return err("Failed to list realm users", 500);
+    const userIds = (rpData || []).map((r: { user_id: string }) => r.user_id);
+    if (userIds.length === 0) return json({ users: [], total: 0, page, limit });
+    let query = adminClient
+      .from("profiles")
+      .select("id, username, nickname, avatar_url, role, created_at, blocked", { count: "exact" })
+      .in("id", userIds)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (search) query = query.or(`username.ilike.%${search}%,nickname.ilike.%${search}%`);
+    if (filter === "banned") query = query.eq("blocked", true);
+    else if (filter === "active") query = query.eq("blocked", false);
+    const { data: profiles, count: totalCount, error } = await query;
+    if (error) return err("Failed to list users", 500);
+    const users = profiles || [];
+    const blockedIds = users.filter((u: any) => u.blocked).map((u: any) => u.id);
+    if (blockedIds.length > 0) {
+      const { data: bans } = await adminClient
+        .from("user_bans")
+        .select("user_id, expires_at")
+        .in("user_id", blockedIds)
+        .eq("is_active", true);
+      if (bans) {
+        const banMap = new Map(bans.map((b: any) => [b.user_id, b.expires_at]));
+        for (const u of users as any[]) {
+          if (u.blocked && banMap.has(u.id)) u.ban_expires_at = banMap.get(u.id);
+        }
+      }
+    }
+    return json({ users, total: totalCount ?? 0, page, limit });
+  }
 
   let query = adminClient
     .from("profiles")
@@ -212,7 +252,6 @@ async function handleUsersList(
   const { data, count, error } = await query;
   if (error) return err("Failed to list users", 500);
 
-  // Attach active ban expiry info for blocked users
   const users = data || [];
   const blockedIds = users.filter((u: any) => u.blocked).map((u: any) => u.id);
 
@@ -379,6 +418,7 @@ async function handleUsersUnban(
 }
 
 // --- Content ---
+// When realm_id is provided, filter realm-scoped content by realm; when omitted, return all (admin).
 async function handleContentList(
   adminClient: ReturnType<typeof getAdminClient>,
   params: Record<string, unknown>
@@ -387,6 +427,7 @@ async function handleContentList(
   const page = Number(params.page) || 1;
   const limit = Math.min(Number(params.limit) || 20, 100);
   const search = (params.search as string) || "";
+  const realmId = params.realm_id as string | null | undefined;
   const offset = (page - 1) * limit;
 
   if (contentType === "articles") {
@@ -395,6 +436,7 @@ async function handleContentList(
       .select("id, title, author_id, created_at, views, likes_count, moderation_status, category, profiles!articles_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
+    if (realmId) q = q.eq("realm_id", realmId);
     if (search) q = q.ilike("title", `%${search}%`);
     const { data, count, error } = await q;
     if (error) { console.error("articles error:", error); return err("Failed to list articles", 500); }
@@ -407,6 +449,7 @@ async function handleContentList(
       .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles!posts_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
+    if (realmId) q = q.eq("realm_id", realmId);
     if (search) q = q.ilike("content", `%${search}%`);
     const { data, count, error } = await q;
     if (error) { console.error("posts error:", error); return err("Failed to list posts", 500); }
@@ -419,6 +462,7 @@ async function handleContentList(
       .select("id, title, author_id, created_at, views, likes_count, status, type, profiles!discussions_author_id_fkey(username, avatar_url)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
+    if (realmId) q = q.eq("realm_id", realmId);
     if (search) q = q.ilike("title", `%${search}%`);
     const { data, count, error } = await q;
     if (error) { console.error("discussions error:", error); return err("Failed to list discussions", 500); }
@@ -426,6 +470,24 @@ async function handleContentList(
   }
 
   if (contentType === "comments") {
+    if (realmId) {
+      const { data: articleIds } = await adminClient
+        .from("articles")
+        .select("id")
+        .eq("realm_id", realmId);
+      const ids = (articleIds || []).map((a: { id: string }) => a.id);
+      if (ids.length === 0) return json({ items: [], total: 0, page, limit });
+      let q = adminClient
+        .from("comments")
+        .select("id, content, author_id, article_id, created_at, likes_count, profiles!comments_author_id_fkey(username, avatar_url)", { count: "exact" })
+        .in("article_id", ids)
+        .order("created_at", { ascending: false })
+        .range(offset, offset + limit - 1);
+      if (search) q = q.ilike("content", `%${search}%`);
+      const { data, count, error } = await q;
+      if (error) { console.error("comments error:", error); return err("Failed to list comments", 500); }
+      return json({ items: data || [], total: count || 0, page, limit });
+    }
     let q = adminClient
       .from("comments")
       .select("id, content, author_id, article_id, created_at, likes_count, profiles!comments_author_id_fkey(username, avatar_url)", { count: "exact" })
@@ -470,6 +532,7 @@ async function handleContentDelete(
 }
 
 // --- Moderation Queue ---
+// When realm_id is provided, only pending content in that realm; when omitted, all realms.
 async function handleModerationQueue(
   adminClient: ReturnType<typeof getAdminClient>,
   params: Record<string, unknown>
@@ -477,26 +540,31 @@ async function handleModerationQueue(
   const contentType = (params.content_type as string) || "articles";
   const page = Number(params.page) || 1;
   const limit = Math.min(Number(params.limit) || 20, 100);
+  const realmId = params.realm_id as string | null | undefined;
   const offset = (page - 1) * limit;
 
   if (contentType === "articles") {
-    const { data, count, error } = await adminClient
+    let q = adminClient
       .from("articles")
       .select("id, title, excerpt, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
       .eq("moderation_status", "pending_review")
       .order("created_at", { ascending: true })
       .range(offset, offset + limit - 1);
+    if (realmId) q = q.eq("realm_id", realmId);
+    const { data, count, error } = await q;
     if (error) return err("Failed to list pending articles", 500);
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
   if (contentType === "posts") {
-    const { data, count, error } = await adminClient
+    let q = adminClient
       .from("posts")
       .select("id, title, content, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
       .eq("moderation_status", "pending_review")
       .order("created_at", { ascending: true })
       .range(offset, offset + limit - 1);
+    if (realmId) q = q.eq("realm_id", realmId);
+    const { data, count, error } = await q;
     if (error) return err("Failed to list pending posts", 500);
     return json({ items: data || [], total: count || 0, page, limit });
   }

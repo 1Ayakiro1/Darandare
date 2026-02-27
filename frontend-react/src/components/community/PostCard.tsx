@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
 import {
   MessageCircle,
   Share2,
@@ -37,6 +38,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
   const { t } = useTranslation();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
   const user = useAuthStore((s) => s.user);
   const [expanded, setExpanded] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
@@ -93,7 +95,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             onClick={(e) => {
               e.stopPropagation();
               if (localPost.channel) navigate(`${communityBase}/channels/${localPost.channel.slug}`);
-              else navigate(`/profile/${localPost.author.id}`);
+              else navigate(getProfilePath(realmSlug, String(localPost.author.id)));
             }}
           >
             {localPost.channel?.avatar_url ? (
@@ -127,7 +129,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                   className="truncate text-sm font-medium hover:underline"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/profile/${localPost.author.id}`);
+                    navigate(getProfilePath(realmSlug, String(localPost.author.id)));
                   }}
                 >
                   {authorName}

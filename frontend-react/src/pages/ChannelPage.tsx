@@ -49,7 +49,6 @@ export default function ChannelPage() {
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const {
-    insideAppShell,
     setCustomTitle,
     setRightActions,
     setRightPanelContent,
@@ -255,7 +254,7 @@ export default function ChannelPage() {
   }
 
   return (
-    <main id="main" className={insideAppShell ? 'container py-6 px-4 sm:px-6 pb-24' : 'container py-8 px-4 sm:px-6 pb-24'}>
+    <main id="main" className="container py-6 px-4 sm:px-6 pb-24">
       <div className="space-y-6">
         {/* Manage channel (owner only); Publish via TopBar menu */}
         {isOwner && channel && (

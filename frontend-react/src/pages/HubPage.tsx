@@ -12,7 +12,6 @@ import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
 import { getArticles } from '@/api/articles';
 import { getPosts } from '@/api/posts';
-import { SiteHeader } from '@/components/SiteHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -26,7 +25,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton';
 import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
-import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
@@ -41,7 +39,6 @@ export default function HubPage() {
   const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { insideAppShell } = useAppShell();
   const user = useAuthStore((s) => s.user);
   const { subscribedHubIds, toggleMutation, handleSubscribeToHub } = useHubSubscription();
   const [sort, setSort] = useState<HubFeedSort>('newest');
@@ -199,13 +196,5 @@ export default function HubPage() {
     </main>
   );
 
-  if (insideAppShell) {
-    return <div className="min-h-screen bg-background">{content}</div>;
-  }
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-      {content}
-    </div>
-  );
+  return <div className="min-h-screen bg-background">{content}</div>;
 }

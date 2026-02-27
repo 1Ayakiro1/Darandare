@@ -6,6 +6,7 @@ import {
   DEFAULT_REALM_SLUG,
   getLastRealmSlug,
   setLastRealmSlug,
+  getProfilePath,
   normalizeCommunityPathname,
   LAST_REALM_STORAGE_KEY,
 } from './realms'
@@ -107,6 +108,18 @@ describe('realms', () => {
   describe('DEFAULT_REALM_SLUG', () => {
     it('is a valid realm slug', () => {
       expect(isValidRealmSlug(DEFAULT_REALM_SLUG)).toBe(true)
+    })
+  })
+
+  describe('getProfilePath', () => {
+    it('returns /:realm/profile/:userId for given realm slug', () => {
+      expect(getProfilePath('it', 'user-123')).toBe('/it/profile/user-123')
+      expect(getProfilePath('science', 'abc')).toBe('/science/profile/abc')
+      expect(getProfilePath('life', 'uuid-456')).toBe('/life/profile/uuid-456')
+    })
+
+    it('falls back to default realm when realmSlug is null', () => {
+      expect(getProfilePath(null, 'user-1')).toBe(`/${DEFAULT_REALM_SLUG}/profile/user-1`)
     })
   })
 })

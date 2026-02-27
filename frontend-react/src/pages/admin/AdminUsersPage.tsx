@@ -35,6 +35,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
 import type { AdminUser } from '@/types/admin';
 
 type StatusFilter = 'all' | 'active' | 'banned';
@@ -47,6 +48,7 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [realmId, setRealmId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [banDialogOpen, setBanDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -83,6 +85,7 @@ export default function AdminUsersPage() {
         search,
         filter: statusFilter,
         limit: 20,
+        realm_id: realmId ?? undefined,
       });
       setUsers(data.users);
       setTotal(data.total);
@@ -92,7 +95,7 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter]);
+  }, [page, search, statusFilter, realmId]);
 
   useEffect(() => {
     fetchUsers();
@@ -150,7 +153,11 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
+        <AdminRealmFilter
+          value={realmId}
+          onChange={(id) => { setRealmId(id); setPage(1); }}
+        />
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input

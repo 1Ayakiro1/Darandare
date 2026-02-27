@@ -51,6 +51,8 @@ export interface Discussion {
   user_reaction?: string | null;
   reaction_counts?: Record<string, number>;
   poll?: Poll | null;
+  /** Realm UUID (IT / Science / Life); set when search returns realm_id */
+  realmId?: string | null;
 }
 
 export interface DiscussionReply {
@@ -129,6 +131,8 @@ export interface DiscussionsQueryParams {
   category_id?: string;
   page?: number;
   limit?: number;
-  /** Realm UUID; required for search_discussions RPC when realms are enabled. */
+  /** Realm UUID; when set, scope to this realm. */
   realmId?: string | null;
+  /** When true, search across all realms (ignores realmId). */
+  searchAllRealms?: boolean;
 }

@@ -1,5 +1,8 @@
-import { lazy, Suspense } from 'react'
-const InDevelopmentPage = lazy(() => import('@/pages/InDevelopmentPage'))
-export default function CoursesIndex() {
-  return <Suspense fallback={null}><InDevelopmentPage /></Suspense>
+import { Navigate } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
+/** Redirect /courses to current realm community. */
+export default function CoursesRedirect() {
+  const slug = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  return <Navigate to={`/${slug}/community`} replace />
 }

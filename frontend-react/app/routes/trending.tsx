@@ -1,5 +1,8 @@
-import { lazy, Suspense } from 'react'
-const TrendingPage = lazy(() => import('@/pages/TrendingPage'))
-export default function Trending() {
-  return <Suspense fallback={null}><TrendingPage /></Suspense>
+import { Navigate } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
+/** Redirect /trending to realm-scoped trending (e.g. /it/community/articles/trending). */
+export default function TrendingRedirect() {
+  const slug = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  return <Navigate to={`/${slug}/community/articles/trending`} replace />
 }

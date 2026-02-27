@@ -7,6 +7,7 @@ import { queryKeys } from '@/lib/queryConstants'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 const POLL_INTERVAL_MS = 30_000
+const SAFETY_REFETCH_INTERVAL_MS = 90_000
 const BACKOFF_BASE_MS = 1_000
 const BACKOFF_MAX_MS = 30_000
 
@@ -31,19 +32,30 @@ export function useNotificationRealtime() {
   const queryClient = useQueryClient()
   const channelRef = useRef<RealtimeChannel | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const safetyRefetchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const realtimeOkRef = useRef(false)
   const retryCountRef = useRef(0)
+  /** When true, CLOSED is from our unsubscribe (cleanup); log as debug, not warn. */
+  const unsubscribingRef = useRef(false)
+
+  // Realtime and DB use UUID; User.id is numeric (legacy), User.uuid is the actual UUID.
+  const userUuid = user?.uuid ?? (typeof user?.id === 'string' ? user.id : null)
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
+    if (!isAuthenticated || !userUuid) {
       if (channelRef.current) {
+        unsubscribingRef.current = true
         supabase.removeChannel(channelRef.current)
         channelRef.current = null
       }
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
         intervalRef.current = null
+      }
+      if (safetyRefetchIntervalRef.current) {
+        clearInterval(safetyRefetchIntervalRef.current)
+        safetyRefetchIntervalRef.current = null
       }
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current)
@@ -54,7 +66,8 @@ export function useNotificationRealtime() {
       return
     }
 
-    const userId = String(user.id)
+    unsubscribingRef.current = false
+    const userId = userUuid
     let cancelled = false
 
     function invalidate() {
@@ -75,6 +88,24 @@ export function useNotificationRealtime() {
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
         intervalRef.current = null
+      }
+    }
+
+    function startSafetyRefetch() {
+      if (safetyRefetchIntervalRef.current) return
+      if (typeof document === 'undefined' || document.visibilityState !== 'visible') return
+      if (!realtimeOkRef.current) return
+      safetyRefetchIntervalRef.current = setInterval(() => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'visible' && realtimeOkRef.current) {
+          invalidate()
+        }
+      }, SAFETY_REFETCH_INTERVAL_MS)
+    }
+
+    function stopSafetyRefetch() {
+      if (safetyRefetchIntervalRef.current) {
+        clearInterval(safetyRefetchIntervalRef.current)
+        safetyRefetchIntervalRef.current = null
       }
     }
 
@@ -121,9 +152,18 @@ export function useNotificationRealtime() {
               realtimeOkRef.current = true
               retryCountRef.current = 0
               logger.debug('Notifications Realtime: subscribed')
-            } else if (status === 'CHANNEL_ERROR') {
+              if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+                startSafetyRefetch()
+              }
+            } else {
+              // CHANNEL_ERROR, CLOSED, TIMED_OUT: treat as error, enable polling and retry (unless we requested close)
               realtimeOkRef.current = false
-              logger.warn('Notifications Realtime: channel error')
+              stopSafetyRefetch()
+              if (status === 'CHANNEL_ERROR') logger.warn('Notifications Realtime: channel error')
+              else if (status === 'CLOSED') {
+                if (unsubscribingRef.current) logger.debug('Notifications Realtime: channel closed (unsubscribe)')
+                else logger.warn('Notifications Realtime: channel closed')
+              } else if (status === 'TIMED_OUT') logger.warn('Notifications Realtime: timed out')
               startPollingWhenNeeded()
               scheduleRetry()
             }
@@ -155,9 +195,13 @@ export function useNotificationRealtime() {
 
     const onVisibilityChange = () => {
       if (typeof document === 'undefined') return
-      if (document.visibilityState === 'visible' && realtimeOkRef.current) {
-        stopPolling()
-      } else if (document.visibilityState === 'hidden') {
+      if (document.visibilityState === 'visible') {
+        if (realtimeOkRef.current) {
+          stopPolling()
+          startSafetyRefetch()
+        }
+      } else {
+        stopSafetyRefetch()
         startPollingWhenNeeded()
       }
     }
@@ -168,6 +212,7 @@ export function useNotificationRealtime() {
     const {
       data: { subscription: authSub },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Keep Realtime JWT in sync (covers SIGNED_IN, TOKEN_REFRESHED, etc.) so the connection is not dropped when the access token expires.
       if (session?.access_token) {
         supabase.realtime.setAuth(session.access_token)
       }
@@ -183,12 +228,14 @@ export function useNotificationRealtime() {
         clearTimeout(retryTimeoutRef.current)
         retryTimeoutRef.current = null
       }
+      stopSafetyRefetch()
       if (channelRef.current) {
+        unsubscribingRef.current = true
         supabase.removeChannel(channelRef.current)
         channelRef.current = null
       }
       realtimeOkRef.current = false
       stopPolling()
     }
-  }, [isAuthenticated, user?.id, queryClient])
+  }, [isAuthenticated, userUuid, queryClient])
 }

@@ -39,7 +39,13 @@ describe('AuthPage', () => {
     renderApp(<AuthPage />)
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.length).toBeGreaterThan(0)
-    expect(screen.getByText('auth.minimalTitle')).toBeInTheDocument()
+    // Title is either auth.minimalTitle (2xl) or auth.welcomeVariants.N.title depending on breakpoint
+    const titleMatch = headings.some(
+      (h) =>
+        h.textContent === 'auth.minimalTitle' ||
+        /auth\.welcomeVariants\.\d+\.title/.test(h.textContent ?? '')
+    )
+    expect(titleMatch).toBe(true)
     const buttons = screen.getAllByRole('button')
     expect(buttons.length).toBeGreaterThan(0)
   })

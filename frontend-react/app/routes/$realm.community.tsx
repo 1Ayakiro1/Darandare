@@ -1,5 +1,5 @@
-import { AppShellLayout } from '@/components/app-shell'
+import { Outlet } from 'react-router'
 
 export default function RealmCommunityLayout() {
-  return <AppShellLayout />
+  return <Outlet />
 }

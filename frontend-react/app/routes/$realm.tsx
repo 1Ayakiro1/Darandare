@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useParams, useNavigate } from 'react-router'
 import { isValidRealmSlug } from '@/lib/realms'
+import { AppShellLayout } from '@/components/app-shell'
 
 export default function RealmLayout() {
   const { realm } = useParams<{ realm: string }>()
@@ -16,5 +17,9 @@ export default function RealmLayout() {
     return null
   }
 
-  return <Outlet />
+  return (
+    <AppShellLayout>
+      <Outlet />
+    </AppShellLayout>
+  )
 }

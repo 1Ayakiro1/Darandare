@@ -2,7 +2,7 @@
  * Discussions Page — Q&A, threads, and polls with Discord-style channels.
  * 3-column layout: channels (left) + content (center) + sidebar (right).
  */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,11 +21,7 @@ import {
 } from '@/components/ui/pagination';
 import { DiscussionCard } from '@/components/community/DiscussionCard';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
-import { CommunityLayout } from '@/components/community/CommunityLayout';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
-import { SidebarUnanswered } from '@/components/community/sidebar/SidebarUnanswered';
-import { SidebarHotDiscussions } from '@/components/community/sidebar/SidebarHotDiscussions';
-import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
 import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -40,7 +36,7 @@ const PAGE_SIZE = 20;
 
 export default function DiscussionsPage() {
   const { t } = useTranslation();
-  const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell();
+  const { setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
   const realmId = useRealmId();
@@ -193,6 +189,8 @@ export default function DiscussionsPage() {
       return prev;
     });
   };
+  const handleTagClickRef = useRef(handleTagClick);
+  handleTagClickRef.current = handleTagClick;
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -215,19 +213,6 @@ export default function DiscussionsPage() {
       activeCategorySlug={categorySlug}
       onCategorySelect={handleCategorySelect}
     />
-  );
-
-  // Sidebar blocks
-  const sidebarBlocks = (
-    <>
-      <SidebarUnanswered />
-      <SidebarHotDiscussions />
-      <SidebarPopularTags
-        tags={popularTags}
-        selectedTags={tagFilter ? [tagFilter] : []}
-        onTagClick={handleTagClick}
-      />
-    </>
   );
 
   // Data for mobile sidebar
@@ -344,15 +329,118 @@ export default function DiscussionsPage() {
     </MobileHorizontalSidebar>
   );
 
+  // Right panel: Unanswered, Hot, Popular tags (same as mobile sidebar, desktop column)
   useEffect(() => {
-    if (!insideAppShell) return;
-    setSidebarBlocks(sidebarBlocks);
-    return () => setSidebarBlocks(null);
-  }, [insideAppShell, setSidebarBlocks]);
+    const panel = (
+      <div className="space-y-3 p-3 pt-4">
+        <div className="rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden">
+          <div className="mb-3 pb-2 border-b border-border/50 px-4 pt-4">
+            <span className="text-sm font-semibold text-foreground">{t('discussions.sidebar.unanswered')}</span>
+          </div>
+          <div className="px-4 pb-4 min-h-0 overflow-y-auto space-y-1">
+            {unansweredList.length === 0 ? (
+              <div className="flex items-center justify-center py-4">
+                <div className="text-center">
+                  <HelpCircle className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+                  <p className="text-xs text-muted-foreground">{t('discussions.sidebar.allAnswered')}</p>
+                </div>
+              </div>
+            ) : (
+              unansweredList.slice(0, 5).map((q) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                  onClick={() => navigate(`${communityBase}/discussions/${q.id}`)}
+                >
+                  <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                    {q.title}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                    {q.author.nickname || q.author.tag}
+                  </p>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        <div className="rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden">
+          <div className="mb-3 pb-2 border-b border-border/50 px-4 pt-4">
+            <span className="text-sm font-semibold text-foreground">{t('discussions.sidebar.hot')}</span>
+          </div>
+          <div className="px-4 pb-4 min-h-0 overflow-y-auto space-y-1">
+            {hotList.length === 0 ? (
+              <div className="flex items-center justify-center py-4">
+                <div className="text-center">
+                  <Flame className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+                  <p className="text-xs text-muted-foreground">{t('discussions.sidebar.noHot')}</p>
+                </div>
+              </div>
+            ) : (
+              hotList.slice(0, 5).map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                  onClick={() => navigate(`${communityBase}/discussions/${d.id}`)}
+                >
+                  <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                    {d.title}
+                  </p>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        {popularTags.length > 0 && (
+          <div className="rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden">
+            <div className="mb-3 pb-2 border-b border-border/50 px-4 pt-4">
+              <span className="text-sm font-semibold text-foreground">{t('home.tags.title')}</span>
+            </div>
+            <div className="px-4 pb-4 flex flex-wrap gap-2">
+              {popularTags.map((tag) => {
+                const isActive = tagFilter === tag;
+                return (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className={cn(
+                      'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                      isActive
+                        ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                        : 'bg-primary/10 text-primary hover:bg-primary/15'
+                    )}
+                    onClick={() => handleTagClickRef.current(tag)}
+                    aria-pressed={isActive}
+                  >
+                    {tag}
+                  </Badge>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+    setRightPanelContent(panel);
+    return () => {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+    };
+  }, [
+    unansweredList,
+    hotList,
+    popularTags,
+    tagFilter,
+    communityBase,
+    navigate,
+    t,
+    setRightPanelContent,
+    setRightPanelOpen,
+  ]);
 
-  // TopBar right actions (search, view format, filters) when inside App Shell — same style as Home/Articles
+  // TopBar right actions (search, view format, filters) — same style as Home/Articles
   useEffect(() => {
-    if (!insideAppShell) return;
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true);
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '');
     const searchShortcut = isMac ? t('home.search.shortcutMac') : t('home.search.shortcutWin');
@@ -392,7 +480,7 @@ export default function DiscussionsPage() {
     );
     setRightActions(rightNode);
     return () => setRightActions(null);
-  }, [insideAppShell, setRightActions, t, setShowFilters]);
+  }, [setRightActions, t, setShowFilters]);
 
   const feedContent = (
       <div className="space-y-5">
@@ -562,23 +650,11 @@ export default function DiscussionsPage() {
       </div>
   );
 
-  if (insideAppShell) {
-    return (
-      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        <div className="space-y-6 min-w-0 w-full max-w-full">
-          {feedContent}
-        </div>
-      </main>
-    );
-  }
   return (
-    <CommunityLayout
-      activeSection="discussions"
-      leftPanel={leftPanel}
-      sidebarBlocks={sidebarBlocks}
-      mobileSidebar={mobileSidebar}
-    >
-      {feedContent}
-    </CommunityLayout>
+    <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <div className="space-y-6 min-w-0 w-full max-w-full">
+        {feedContent}
+      </div>
+    </main>
   );
 }

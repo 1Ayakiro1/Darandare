@@ -1,13 +1,30 @@
 import { lazy, Suspense } from 'react'
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router'
 import { getArticle } from '@/api/articles'
+import { getRealms } from '@/api/realms'
+import { isValidRealmSlug } from '@/lib/realms'
 import type { Article } from '@/types/article'
 
 const ArticlePage = lazy(() => import('@/pages/ArticlePage'))
 
-async function loadArticle(id: string) {
+async function resolveRealmIdFromParams(params: LoaderFunctionArgs['params']): Promise<string> {
+  const realmSlug = params.realm
+  if (!realmSlug || !isValidRealmSlug(realmSlug)) {
+    throw new Response(null, { status: 404 })
+  }
+
+  const realms = await getRealms()
+  const realm = realms.find((r) => r.slug === realmSlug)
+  if (!realm) {
+    throw new Response(null, { status: 404 })
+  }
+
+  return realm.id
+}
+
+async function loadArticle(id: string, realmId: string) {
   try {
-    const article = await getArticle(id)
+    const article = await getArticle(id, { realmId })
     return { article }
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e)
@@ -22,7 +39,8 @@ async function loadArticle(id: string) {
 export async function clientLoader({ params }: LoaderFunctionArgs) {
   const id = params.id
   if (!id) throw new Response(null, { status: 404 })
-  return loadArticle(id)
+  const realmId = await resolveRealmIdFromParams(params)
+  return loadArticle(id, realmId)
 }
 
 function getBaseUrl(): string {

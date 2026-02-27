@@ -96,9 +96,18 @@ export function AppShellRightPanel() {
   // Effective width from context (phase-based layout); during drag use local panelWidth
   const effectiveWidth = panelWidth
 
+  const rightPanelValueNow = Math.round(
+    ((panelWidth - RIGHT_PANEL_MIN) / (RIGHT_PANEL_MAX - RIGHT_PANEL_MIN)) * 100
+  )
+
   const resizeHandle = (
     <div
       role="separator"
+      aria-orientation="vertical"
+      aria-valuenow={Math.max(0, Math.min(100, rightPanelValueNow))}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-controls="app-shell-right-panel"
       aria-label={t('appShell.rightPanel.resizeHandle')}
       tabIndex={0}
       onMouseDown={handleResizeStart}
@@ -118,6 +127,12 @@ export function AppShellRightPanel() {
             if (typeof setRightPanelOverride === 'function') setRightPanelOverride(layoutPhase, next)
             return next
           })
+        } else if (e.key === 'End') {
+          e.preventDefault()
+          setPanelWidth(RIGHT_PANEL_MAX)
+          if (typeof setRightPanelOverride === 'function') {
+            setRightPanelOverride(layoutPhase, RIGHT_PANEL_MAX)
+          }
         } else if (e.key === 'Home' || e.key === 'Enter') {
           e.preventDefault()
           handleResetToDefault()
@@ -154,6 +169,7 @@ export function AppShellRightPanel() {
   // lg and up: in-flow column; resize handle overlays content (absolute), no layout gap
   return (
     <div
+      id="app-shell-right-panel"
       className="relative shrink-0 flex flex-col h-full min-h-0"
       style={{ width: effectiveWidth }}
     >

@@ -3,6 +3,8 @@ import { getUserProfileMinimal, getUserProfile } from '../profile'
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
 
+const mockRealmId = 'aaaaaaaa-bbbb-4000-8000-000000000001'
+
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
@@ -37,10 +39,44 @@ vi.mock('@/lib/supabase', () => ({
           }),
         }
       }
+      if (table === 'realm_profiles') {
+        const realmProfileRow = {
+          user_id: mockUserId,
+          realm_id: mockRealmId,
+          username: 'realmuser',
+          nickname: 'Realm User',
+          tag: 'realmtag',
+          bio: null,
+          avatar: null,
+          cover_image: null,
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-01T00:00:00Z',
+        }
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                neq: () => ({
+                  maybeSingle: () => Promise.resolve({ data: null, error: null }),
+                }),
+                maybeSingle: () =>
+                  Promise.resolve({ data: realmProfileRow, error: null }),
+              }),
+            }),
+          }),
+          upsert: () => Promise.resolve({ data: null, error: null }),
+        }
+      }
       const empty = Promise.resolve({ data: [], error: null })
-      const chain = () => ({
-        not: () => ({ order: () => ({ limit: () => empty }) }),
-        order: () => ({ limit: () => empty }),
+      const thenableOrder = {
+        limit: () => empty,
+        then: (r: (v: any) => void, rej?: (e: any) => void) => empty.then(r, rej),
+      }
+      const chain: any = () => ({
+        not: () => chain(),
+        order: () => thenableOrder,
+        eq: chain,
+        limit: () => empty,
         maybeSingle: () => empty,
       })
       return {
@@ -68,6 +104,21 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     const profile = await getUserProfile(mockUserId)
     expect(profile).toBeDefined()
     expect(profile.user.username).toBe('testuser')
+    expect(profile.user.uuid).toBe(mockUserId)
+  })
+
+  it('getUserProfileMinimal with realmId returns realm_profiles data when present', async () => {
+    const profile = await getUserProfileMinimal(mockUserId, mockRealmId)
+    expect(profile).toBeDefined()
+    expect(profile?.username).toBe('realmuser')
+    expect(profile?.nickname).toBe('Realm User')
+    expect(profile?.id).toBe(mockUserId)
+  })
+
+  it('getUserProfile with realmId returns realm profile when realm_profiles row exists', async () => {
+    const profile = await getUserProfile(mockUserId, mockRealmId)
+    expect(profile).toBeDefined()
+    expect(profile.user.username).toBe('realmuser')
     expect(profile.user.uuid).toBe(mockUserId)
   })
 })

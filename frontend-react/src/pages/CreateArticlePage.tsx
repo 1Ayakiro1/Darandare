@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate, useSearchParams, useLocation, Link, useBlocker } from 'react-router'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
@@ -59,6 +59,7 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 export default function CreateArticlePage() {
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmId = useRealmId()
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
@@ -470,7 +471,7 @@ export default function CreateArticlePage() {
     const targetEditId = editArticleIdRef.current
     if (targetEditId && user && !isLoadingArticle && !articleToEdit) {
       setIsLoadingArticle(true)
-      getArticle(targetEditId)
+      getArticle(targetEditId, { realmId: realmId ?? undefined })
         .then(async (article) => {
           if (article) {
             // Проверяем, что пользователь является автором статьи (сравниваем по id/uuid/username)

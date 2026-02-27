@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate } from 'react-router'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import {
   Sheet,
   SheetContent,
@@ -46,6 +47,7 @@ interface FriendsSheetProps {
 export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmSlug = useRealmSlugOrDefault()
   const [searchQuery, setSearchQuery] = useState('')
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 767px)')
@@ -172,7 +174,7 @@ export function FriendsSheet({ open, onOpenChange }: FriendsSheetProps) {
                       }}
                       onViewProfile={() => {
                         onOpenChange(false)
-                        navigate(`/profile/${friendship.friend.uuid || friendship.friend.id}`)
+                        navigate(getProfilePath(realmSlug, String(friendship.friend.uuid || friendship.friend.id)))
                       }}
                     />
                   ))}

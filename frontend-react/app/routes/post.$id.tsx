@@ -1,5 +1,14 @@
-import { lazy, Suspense } from 'react'
-const PostDetailPage = lazy(() => import('@/pages/PostDetailPage'))
+import { Navigate, useParams } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
 export default function PostByIdLegacy() {
-  return <Suspense fallback={null}><PostDetailPage /></Suspense>
+  const params = useParams()
+  const id = params.id
+  const realm = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+
+  if (!id) {
+    return <Navigate to={`/${realm}/community/posts`} replace />
+  }
+
+  return <Navigate to={`/${realm}/community/posts/${id}`} replace />
 }

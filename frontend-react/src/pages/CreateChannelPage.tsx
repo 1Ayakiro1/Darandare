@@ -27,7 +27,6 @@ import { Crop, RefreshCw, XCircle, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { queryKeys } from '@/lib/queryConstants';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAppShell } from '@/components/app-shell';
 
 function slugFromName(name: string): string {
   return name
@@ -44,7 +43,6 @@ export default function CreateChannelPage() {
   const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
-  const { insideAppShell } = useAppShell();
 
   useDocumentTitle(t('createChannel.title'));
 
@@ -235,7 +233,7 @@ export default function CreateChannelPage() {
   return (
     <main
       id="main"
-      className={insideAppShell ? 'container py-6 px-4 sm:px-6' : 'container py-8 px-4 sm:px-6 max-w-lg mx-auto'}
+      className="container py-6 px-4 sm:px-6"
     >
       <Card className="border-border/60 bg-surface-subtle rounded-[var(--radius-md)]">
         <CardHeader>

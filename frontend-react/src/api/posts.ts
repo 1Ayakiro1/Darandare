@@ -174,13 +174,16 @@ export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResp
 /**
  * Fetch a single post by ID
  */
-export async function getPost(postId: string): Promise<Post> {
+export async function getPost(
+  postId: string,
+  options?: { realmId?: string | null }
+): Promise<Post> {
   try {
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('posts')
       .select(
         `
@@ -191,8 +194,13 @@ export async function getPost(postId: string): Promise<Post> {
         )
       `
       )
-      .eq('id', postId)
-      .single();
+      .eq('id', postId);
+
+    if (options?.realmId) {
+      query = query.eq('realm_id', options.realmId);
+    }
+
+    const { data, error } = await query.single();
 
     if (error) {
       logger.error('[posts] Error fetching post:', error);

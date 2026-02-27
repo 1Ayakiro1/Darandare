@@ -8,6 +8,7 @@ import { Check, ArrowRight, Loader2, Megaphone } from 'lucide-react'
 import { Bell } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
   getNotifications,
@@ -439,6 +440,15 @@ function NotificationRow({ notification, t, onClick, onMarkRead, isLast }: Notif
               <span className="text-muted-foreground">
                 {message.replace(notification.actor.username, '').trim()}
               </span>
+              {notification.realmSlug && (
+                <Badge
+                  variant="outline"
+                  className="ml-1 inline-flex items-center rounded-full border-border/50 px-1.5 py-0 text-[9px] font-medium text-muted-foreground"
+                  aria-label={t(`realms.${notification.realmSlug}`)}
+                >
+                  {t(`realms.${notification.realmSlug}`)}
+                </Badge>
+              )}
               {showArticleTitle && notification.article?.title && (
                 <span className="ml-1 font-medium text-foreground/80">
                   "{truncateTitle(notification.article.title)}"

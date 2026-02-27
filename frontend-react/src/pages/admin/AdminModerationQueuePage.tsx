@@ -18,11 +18,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
 import type { AdminContentItem } from '@/types/admin';
 
 export default function AdminModerationQueuePage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'articles' | 'posts'>('articles');
+  const [realmId, setRealmId] = useState<string | null>(null);
   const [items, setItems] = useState<AdminContentItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ export default function AdminModerationQueuePage() {
     try {
       const data = await adminPanelApi<{ items: AdminContentItem[]; total: number }>(
         'moderation.queue',
-        { content_type: tab }
+        { content_type: tab, realm_id: realmId ?? undefined }
       );
       setItems(data.items);
       setTotal(data.total);
@@ -45,7 +47,7 @@ export default function AdminModerationQueuePage() {
     } finally {
       setLoading(false);
     }
-  }, [tab]);
+  }, [tab, realmId]);
 
   useEffect(() => {
     fetchQueue();
@@ -98,13 +100,16 @@ export default function AdminModerationQueuePage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <PillsGroup
-        layoutId="admin-moderation-type-pill"
-        value={tab}
-        onChange={(v) => setTab(v as 'articles' | 'posts')}
-        options={pillsOptions}
-        align="start"
-      />
+      <div className="flex flex-wrap items-center gap-4">
+        <AdminRealmFilter value={realmId} onChange={setRealmId} />
+        <PillsGroup
+          layoutId="admin-moderation-type-pill"
+          value={tab}
+          onChange={(v) => setTab(v as 'articles' | 'posts')}
+          options={pillsOptions}
+          align="start"
+        />
+      </div>
 
       <div className="space-y-4">
           {loading ? (

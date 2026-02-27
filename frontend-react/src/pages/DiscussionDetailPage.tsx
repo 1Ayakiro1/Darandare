@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
@@ -16,8 +17,6 @@ import {
   Flag,
 } from 'lucide-react';
 import { ReactionBar } from '@/components/ReactionBar';
-import { SiteHeader } from '@/components/SiteHeader';
-import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import {
   getDiscussion,
@@ -79,12 +79,14 @@ const statusConfig = {
 
 export default function DiscussionDetailPage() {
   const { t } = useTranslation();
-  const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const { setRightPanelContent, setRightPanelOpen } = useAppShell();
 
   const [replyText, setReplyText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -101,8 +103,8 @@ export default function DiscussionDetailPage() {
   );
 
   const discussionQuery = useQuery({
-    queryKey: ['discussion', id],
-    queryFn: () => getDiscussion(id!),
+    queryKey: ['discussion', id, realmId ?? ''],
+    queryFn: () => getDiscussion(id!, { realmId: realmId ?? undefined }),
     enabled: !!id && !cachedDiscussion,
   });
 
@@ -131,6 +133,85 @@ export default function DiscussionDetailPage() {
   }, [id, cachedDiscussion?.id]);
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
+
+  // Right panel: author card, stats, report (same pattern as ChannelPage / ProfilePage)
+  useEffect(() => {
+    if (!discussion) {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+      return;
+    }
+    const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
+    const panel = (
+      <div className="space-y-3 p-3 pt-4">
+        <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden p-4">
+          <div className="flex flex-col items-center text-center">
+            <Avatar
+              className="h-16 w-16 cursor-pointer rounded-[var(--radius-md)] border-2 border-background shrink-0"
+              onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
+            >
+              <AvatarImage
+                src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
+                alt={discussion.author.nickname}
+              />
+              <AvatarFallback className="rounded-[var(--radius-md)] text-lg">{authorInitial}</AvatarFallback>
+            </Avatar>
+            <button
+              type="button"
+              className="mt-2 text-sm font-medium hover:underline text-foreground"
+              onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
+            >
+              {discussion.author.nickname || discussion.author.tag || 'User'}
+            </button>
+            <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(discussion.published_at, t)}</p>
+          </div>
+          <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground border-t border-border/50 pt-3">
+            <span className="flex items-center gap-1">
+              <Eye className="h-3.5 w-3.5" />
+              {discussion.views}
+            </span>
+            <span className="flex items-center gap-1">
+              <MessageSquare className="h-3.5 w-3.5" />
+              {discussion.replies_count} {t('community.replies')}
+            </span>
+          </div>
+          {user && String((user as unknown as Record<string, unknown>).id) !== discussion.author_id && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full gap-1.5 text-destructive hover:text-destructive"
+              onClick={() => {
+                setReportTarget({
+                  type: 'discussion',
+                  id: discussion.id,
+                  label: discussion.title,
+                });
+                setReportOpen(true);
+              }}
+            >
+              <Flag className="h-4 w-4" />
+              {t('report.title')}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+    setRightPanelContent(panel);
+    return () => {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+    };
+  }, [
+    discussion,
+    realmSlug,
+    navigate,
+    t,
+    user,
+    setRightPanelContent,
+    setRightPanelOpen,
+    setReportTarget,
+    setReportOpen,
+  ]);
 
   const handleReply = async () => {
     if (!replyText.trim() || !user || !id || isSubmitting) return;
@@ -225,9 +306,7 @@ export default function DiscussionDetailPage() {
 
   if (discussionQuery.isLoading) {
     return (
-      <>
-        {!insideAppShell && <SiteHeader />}
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
           <Card>
             <CardContent className="space-y-4 p-6">
@@ -236,18 +315,14 @@ export default function DiscussionDetailPage() {
             </CardContent>
           </Card>
         </div>
-      </>
     );
   }
 
   if (!discussion) {
     return (
-      <>
-        {!insideAppShell && <SiteHeader />}
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
-          <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
-        </div>
-      </>
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
+      </div>
     );
   }
 
@@ -262,7 +337,6 @@ export default function DiscussionDetailPage() {
 
   return (
     <>
-      {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* Discussion header */}
         <Card>
@@ -296,7 +370,7 @@ export default function DiscussionDetailPage() {
             <div className="mb-4 flex items-center gap-3">
               <Avatar
                 className="h-8 w-8 cursor-pointer"
-                onClick={() => navigate(`/profile/${discussion.author.id}`)}
+                onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
               >
                 <AvatarImage
                   src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
@@ -307,7 +381,7 @@ export default function DiscussionDetailPage() {
               <div>
                 <button
                   className="text-sm font-medium hover:underline"
-                  onClick={() => navigate(`/profile/${discussion.author.id}`)}
+                  onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
                 >
                   {discussion.author.nickname || discussion.author.tag || 'User'}
                 </button>
@@ -456,7 +530,7 @@ export default function DiscussionDetailPage() {
                     <div className="flex gap-3">
                       <Avatar
                         className="h-8 w-8 cursor-pointer"
-                        onClick={() => navigate(`/profile/${reply.author.id}`)}
+                        onClick={() => navigate(getProfilePath(realmSlug, String(reply.author.id)))}
                       >
                         <AvatarImage
                           src={normalizeR2Url(reply.author.avatar_url || '') ?? undefined}
@@ -468,7 +542,7 @@ export default function DiscussionDetailPage() {
                         <div className="mb-1 flex items-center gap-2">
                           <button
                             className="text-xs font-medium hover:underline"
-                            onClick={() => navigate(`/profile/${reply.author.id}`)}
+                            onClick={() => navigate(getProfilePath(realmSlug, String(reply.author.id)))}
                           >
                             {reply.author.nickname || 'User'}
                           </button>

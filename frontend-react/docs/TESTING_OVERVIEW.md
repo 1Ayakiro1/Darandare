@@ -54,6 +54,13 @@
 | **api/__tests__/notifications.test.ts** | `getNotifications`, `getUnreadCount`, `markAsRead`/`markAllAsRead` — проверка payload при update. `deleteNotification` — вызов delete с `id` и `user_id`. |
 | **api/__tests__/profile.test.ts** | `getUserProfileMinimal`, `getUserProfile` — ответ от мока, без реального бэкенда. |
 
+### AppShell (layout)
+
+| Файл | Что проверяют |
+|------|----------------|
+| **app-shell/layoutPhaseConfig.test.ts** | `getLayoutPhase(viewportWidth)` — фаза на границах 1024, 1280, 1440, 1680, 1920; `isRightPanelInFlow(phase, hasContent, rightPanelOpen)` — false без контента, true для desktopXl/desktopXxl при контенте, иначе по rightPanelOpen; `getPhaseTokens(phase)` — токены по фазам (ширины панелей, minMainContentWidth). |
+| **app-shell/computePanelLayout.test.ts** | При `rightPanelInFlow: false` — правая панель 0, main = viewport − rail − left; при `rightPanelInFlow: true` — ширины в min/max, mainContentWidth ≥ minMainContentWidth (сначала ужимается правая, потом левая панель), граничные кейсы. |
+
 ### Компоненты интерфейса
 
 | Файл | Что проверяют |

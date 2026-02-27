@@ -5,6 +5,7 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import type { Notification, NotificationType } from '@/types/notification';
+import type { RealmSlug } from '@/lib/realms';
 
 /**
  * Get current user from the local session cache.
@@ -17,14 +18,27 @@ async function getSessionUser() {
   return session?.user ?? null;
 }
 
+function mapRealmSlug(raw: any): RealmSlug | null {
+  const realm = raw.realm as { slug?: string } | null | undefined;
+  const slug = realm?.slug;
+  if (slug === 'it' || slug === 'science' || slug === 'life') {
+    return slug;
+  }
+  return null;
+}
+
 function transformNotification(raw: any): Notification {
   const actor = typeof raw.actor === 'object' && raw.actor !== null
     ? raw.actor
     : { id: raw.actor_id, username: '', avatar_url: null };
 
+  const realmSlug = mapRealmSlug(raw);
+
   return {
     id: String(raw.id),
     type: raw.type as NotificationType,
+    realmId: raw.realm_id ? String(raw.realm_id) : null,
+    realmSlug,
     actor: {
       id: String(actor.id || raw.actor_id),
       username: actor.username || '',
@@ -99,6 +113,9 @@ export async function getNotifications(
           id,
           title,
           content
+        ),
+        realm:realms!notifications_realm_id_fkey (
+          slug
         )
       `)
       .eq('user_id', user.id);

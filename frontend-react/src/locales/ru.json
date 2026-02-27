@@ -416,7 +416,9 @@
   "realms": {
     "it": "IT",
     "science": "Наука",
-    "life": "Жизнь"
+    "life": "Жизнь",
+    "current": "Сейчас",
+    "switchRealm": "Переключить реалм"
   },
   "realmPicker": {
     "title": "Выберите сообщество",
@@ -625,6 +627,7 @@
       "editProfile": "Редактировать профиль",
       "contactAndSocial": "Контакты и социальные сети",
       "yourProfile": "Ваш профиль",
+      "realmSwitcher": "Редактировать профиль для реалма",
       "noBio": "Нет описания",
       "noDetailsYet": "Детали еще не добавлены",
       "noContactInfo": "Нет контактной информации",
@@ -3346,7 +3349,8 @@
       "noResultsForSection": "По запросу «{query}» в разделе {section} ничего не найдено",
       "results": "Результаты поиска",
       "viewAll": "Показать все результаты для \"{query}\"",
-      "viewAllSection": "Показать все {section} по запросу «{query}»"
+      "viewAllSection": "Показать все {section} по запросу «{query}»",
+      "searchAllRealms": "Искать по всем реалмам"
     },
     "filters": {
       "label": "Фильтры:",
@@ -4192,6 +4196,9 @@
     "contentMix": "Распределение контента",
     "articlesCountShort": "{count} {count, plural, one {статья} few {статьи} other {статей}}",
     "recentActivity": "Лента активности",
+    "otherRealms": "Этот пользователь в других реалмах",
+    "otherRealmsIn": "В {realm}",
+    "customizePerRealmHint": "Профиль можно настроить отдельно для каждого реалма в настройках.",
     "creatorGoals": "Цели создателя",
     "pinnedCollections": "Закрепленные коллекции",
     "communities": "Сообщества",
@@ -4621,9 +4628,9 @@
       "commentReply": "{actor} ответил на ваш комментарий",
       "follow": "{actor} подписался на вас",
       "articlePublished": "{actor} опубликовал новую статью",
-      "articleLikeFirst": "{actor} лайкнул вашу статью",
+      "articleLikeFirst": "{actor} отреагировал на вашу статью",
       "articleLikeThreshold": "Ваша статья набрала {threshold} лайков",
-      "commentLikeFirst": "{actor} лайкнул ваш комментарий",
+      "commentLikeFirst": "{actor} отреагировал на ваш комментарий",
       "commentLikeThreshold": "Ваш комментарий набрал {threshold} лайков",
       "unknown": "Новое уведомление",
       "systemAnnouncement": "Объявление от платформы",
@@ -5843,6 +5850,10 @@
     },
     "searchPlaceholder": "Поиск...",
     "openNav": "Открыть меню",
+    "leftPanel": {
+      "ariaLabel": "Боковая панель",
+      "resizeHandle": "Изменить ширину левой панели"
+    },
     "rightPanel": {
       "toggleOpen": "Показать панель с деталями",
       "toggleClose": "Скрыть панель с деталями",
@@ -6128,6 +6139,10 @@
   "admin": {
     "title": "Админ-панель",
     "navLabel": "Админ",
+    "realmFilter": {
+      "label": "Реалм",
+      "allRealms": "Все реалмы"
+    },
     "nav": {
       "overview": "Обзор",
       "dashboard": "Дашборд",

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryConstants';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
+/** Slate converters are used only for legacy article content stored in Slate format; new content is stored as BlockNote. */
 import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
@@ -54,6 +55,8 @@ export interface ArticleQueryParams {
   hubIds?: string[];
   /** Realm UUID for scoping (IT / Science / Life); null = backend default (IT) */
   realmId?: string | null;
+  /** When true, search across all realms (ignores realmId). */
+  searchAllRealms?: boolean;
 }
 
 const applyClientFilters = (articles: Article[], filters: Partial<ArticleQueryParams>): Article[] => {
@@ -455,6 +458,7 @@ export function transformArticle(article: any, _userId?: string): Article {
       article.publication_type && ['article', 'tutorial', 'discuss', 'news'].includes(article.publication_type)
         ? (article.publication_type as 'article' | 'tutorial' | 'discuss' | 'news')
         : 'article',
+    realmId: article.realm_id ?? undefined,
   };
 }
 
@@ -615,7 +619,7 @@ export async function getArticle(
     }
 
     // Фолбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
-    const { data, error } = await supabase
+    let query = supabase
       .from('articles')
       .select(
         `
@@ -630,7 +634,12 @@ export async function getArticle(
         `
       )
       .eq('id', articleId)
-      .maybeSingle()
+
+    if (options?.realmId) {
+      query = query.eq('realm_id', options.realmId)
+    }
+
+    const { data, error } = await query.maybeSingle()
 
     if (error) {
       logger.error('Error fetching article', error)
@@ -1523,6 +1532,7 @@ export async function searchArticles(
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
 
+    const searchAllRealms = Boolean(extraFilters?.searchAllRealms);
     const rpcPayload: Record<string, any> = {
       p_search: searchQuery && searchQuery.trim().length >= 2 ? searchQuery.trim() : null,
       p_tags: null,
@@ -1534,6 +1544,7 @@ export async function searchArticles(
       p_hub_ids: null,
       p_include_content: false,
       p_realm_id: extraFilters?.realmId ?? null,
+      p_all_realms: searchAllRealms,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);

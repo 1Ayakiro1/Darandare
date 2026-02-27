@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button'
 import { ReactionBar } from '@/components/ReactionBar'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import { useAuthStore } from '@/stores/authStore'
 import { reactToArticle } from '@/api/articles'
 import { toggleBookmark as toggleBookmarkApi } from '@/api/bookmarks'
@@ -48,6 +50,7 @@ export const ArticleCard = memo(function ArticleCard({
   onSubscribeToHub,
 }: ArticleCardProps) {
   const { t } = useTranslation()
+  const realmSlug = useRealmSlugOrDefault()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const [previewLoaded, setPreviewLoaded] = useState(false)
@@ -193,7 +196,7 @@ export const ArticleCard = memo(function ArticleCard({
   }, [article.id, article.title, t])
 
   return (
-    <div className="flex w-full items-stretch gap-0">
+    <div className="flex w-full items-stretch gap-2">
       <Card
         className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-all duration-150 cursor-pointer hover:bg-surface-hover/50 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         style={{ borderRadius: 'var(--radius-md)' }}
@@ -216,7 +219,7 @@ export const ArticleCard = memo(function ArticleCard({
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
-            to={article.author?.uuid ? `/profile/${article.author.uuid}` : '#'}
+            to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
             className="shrink-0 rounded-[var(--radius-md)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             onClick={(e) => e.stopPropagation()}
           >
@@ -240,7 +243,7 @@ export const ArticleCard = memo(function ArticleCard({
             />
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-center">
+        <div className="flex shrink-0 items-center justify-center lg:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -350,7 +353,7 @@ export const ArticleCard = memo(function ArticleCard({
       </div>
     </Card>
       <aside
-        className="hidden lg:flex shrink-0 flex-col justify-end pl-1 pb-[var(--card-padding-block)]"
+        className="hidden lg:flex shrink-0 items-stretch"
         onClick={(e) => e.stopPropagation()}
         aria-label={t('common.actions') || undefined}
       >
@@ -362,6 +365,7 @@ export const ArticleCard = memo(function ArticleCard({
           onToggleBookmark={handleToggleBookmark}
           onShare={handleShareFromCard}
           onOpenComments={() => onArticleClick?.(article.id)}
+          onOpenArticle={() => onArticleClick?.(article.id)}
           vertical
         />
       </aside>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   User,
   Users,
@@ -17,6 +17,9 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type PreferredContactMethod } from '@/stores/profileDetailsStore'
 import { updateUserProfile, getUserProfile } from '@/api/profile'
+import { useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { useRealmsQuery } from '@/hooks/useRealm'
+import { REALMS, type RealmSlug } from '@/lib/realms'
 import { uploadImage } from '@/lib/upload'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { logger } from '@/lib/logger'
@@ -33,6 +36,8 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
 export function ProfileSettings() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
+  const realmSlugFromUrl = useRealmSlugOrDefault()
+  const { data: realms } = useRealmsQuery()
   const { user, setUser } = useAuthStore((state) => ({
     user: state.user,
     setUser: state.setUser,
@@ -41,6 +46,34 @@ export function ProfileSettings() {
     details: state.details,
     setDetails: state.setDetails,
   }))
+
+  /** Realm whose profile is being edited; user can switch via tabs. */
+  const [editingRealmSlug, setEditingRealmSlug] = useState<RealmSlug>(() => realmSlugFromUrl)
+  const editingRealmId = realms?.find((r) => r.slug === editingRealmSlug)?.id ?? null
+
+  const { data: profileByRealm } = useQuery({
+    queryKey: ['profile', user?.uuid, editingRealmId ?? ''],
+    queryFn: () => getUserProfile(user!.uuid, editingRealmId ?? undefined),
+    enabled: !!user?.uuid,
+  })
+
+  // Sync form from realm-scoped profile when user switches realm or data loads
+  useEffect(() => {
+    if (!profileByRealm?.user || !editingRealmId) return
+    const u = profileByRealm.user
+    const av = u.avatarUrl ?? null
+    const cov = u.coverImageUrl ?? null
+    setNickname(u.username ?? '')
+    setBio(u.bio ?? '')
+    setTag((u as { tag?: string }).tag ?? '')
+    setAvatarPreview(av ? normalizeR2Url(av) || av : null)
+    setCoverPreview(cov ? normalizeR2Url(cov) || cov : null)
+  }, [editingRealmSlug, editingRealmId, profileByRealm])
+
+  // When user navigates to settings in another realm, switch the editing tab to match URL
+  useEffect(() => {
+    setEditingRealmSlug(realmSlugFromUrl)
+  }, [realmSlugFromUrl])
 
   // Detect mobile
   const [isMobileView, setIsMobileView] = useState(false)
@@ -149,19 +182,7 @@ export function ProfileSettings() {
     collaborationNotes: profileDetails.collaborationNotes,
   })
 
-  // Load profile images on mount
-  useEffect(() => {
-    const uid = user?.uuid
-    if (!uid) return
-    getUserProfile(uid)
-      .then((profile) => {
-        const av = profile.user.avatarUrl ?? null
-        const cov = profile.user.coverImageUrl ?? null
-        if (av) setAvatarPreview(normalizeR2Url(av) || av || null)
-        if (cov) setCoverPreview(normalizeR2Url(cov) || cov || null)
-      })
-      .catch((err) => logger.warn('[ProfileSettings] Failed to load profile', err))
-  }, [user?.uuid])
+  // Profile images are synced from profileByRealm in the effect above
 
   // Get avatar color
   const getAvatarColor = (nickname: string) => {
@@ -184,8 +205,8 @@ export function ProfileSettings() {
     return colors[index]
   }
 
-  // Upload image helper
-  const uploadImageToImgBB = async (file: File, folder: 'avatars' | 'covers' = 'avatars'): Promise<string> => {
+  // Upload image helper (uses unified uploadImage with current storage provider)
+  const uploadProfileImage = async (file: File, folder: 'avatars' | 'covers' = 'avatars'): Promise<string> => {
     let lastError: any = null
     const maxRetries = 3
     
@@ -231,7 +252,7 @@ export function ProfileSettings() {
       let finalCoverImageUrl: string | undefined
 
       if (avatarFile) {
-        finalAvatarUrl = await uploadImageToImgBB(avatarFile, 'avatars')
+        finalAvatarUrl = await uploadProfileImage(avatarFile, 'avatars')
       } else if (avatarUrl) {
         finalAvatarUrl = avatarUrl
       } else if (avatarRemoved) {
@@ -241,7 +262,7 @@ export function ProfileSettings() {
       }
 
       if (coverFile) {
-        finalCoverImageUrl = await uploadImageToImgBB(coverFile, 'covers')
+        finalCoverImageUrl = await uploadProfileImage(coverFile, 'covers')
       } else if (coverUrl) {
         finalCoverImageUrl = coverUrl
       } else if (coverRemoved) {
@@ -250,13 +271,16 @@ export function ProfileSettings() {
         finalCoverImageUrl = coverPreview
       }
 
-      const updatedUser = await updateUserProfile({
-        username: trimmedNickname,
-        bio: bio.trim() || undefined,
-        avatar: finalAvatarUrl,
-        coverImage: finalCoverImageUrl,
-        tag: trimmedTag || undefined,
-      })
+      const updatedUser = await updateUserProfile(
+        {
+          username: trimmedNickname,
+          bio: bio.trim() || undefined,
+          avatar: finalAvatarUrl,
+          coverImage: finalCoverImageUrl,
+          tag: trimmedTag || undefined,
+        },
+        editingRealmId
+      )
 
       if (user) {
         setUser({
@@ -278,7 +302,7 @@ export function ProfileSettings() {
       setAvatarPreview(updatedUser.avatar ?? null)
       setCoverPreview(updatedUser.coverImage ?? null)
 
-      await queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
+      await queryClient.invalidateQueries({ queryKey: ['profile', user.id, editingRealmId ?? ''] })
 
       toast.success(t('settings.profile.profileUpdated'))
       
@@ -468,6 +492,38 @@ export function ProfileSettings() {
 
   return (
     <div className="space-y-6">
+      {/* Realm switcher: edit profile per realm */}
+      <section className="space-y-2">
+        <Label className="text-sm font-semibold">{t('settings.profile.realmSwitcher')}</Label>
+        <div
+          className="flex items-center gap-0.5 p-1.5 rounded-[var(--radius-md)] bg-muted/40 w-fit"
+          role="tablist"
+          aria-label={t('settings.profile.realmSwitcher')}
+        >
+          {REALMS.map((r) => {
+            const isActive = r.slug === editingRealmSlug
+            return (
+              <button
+                key={r.slug}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setEditingRealmSlug(r.slug)}
+                className={cn(
+                  'flex-1 min-w-0 py-1.5 px-3 rounded-[var(--radius-sm)] text-xs font-medium transition-colors',
+                  'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  isActive
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t(`realms.${r.slug}`)}
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
       {/* Section 1: Profile Preview */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.profile.yourProfile')}</Label>

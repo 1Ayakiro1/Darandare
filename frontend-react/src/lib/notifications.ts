@@ -106,38 +106,39 @@ export function getNotificationCategory(createdAt: string): NotificationCategory
 }
 
 export function getNotificationNavigationPath(notification: Notification): string {
+  const realmPrefix = notification.realmSlug ? `/${notification.realmSlug}` : ''
   switch (notification.type) {
     case 'comment':
     case 'comment_reply':
       if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
+        return `${realmPrefix}/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
+      if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
       return '/'
     case 'article_like':
     case 'article_published':
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
+      if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
       return '/'
     case 'comment_like':
       if (notification.article?.id && notification.comment?.id) {
-        return `/community/articles/${notification.article.id}#comment-${notification.comment.id}`
+        return `${realmPrefix}/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
-      if (notification.article?.id) return `/community/articles/${notification.article.id}`
+      if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
       return '/'
     case 'follow':
-      if (notification.actor?.id) return `/profile/${notification.actor.id}`
+      if (notification.actor?.id) return `${realmPrefix}/profile/${notification.actor.id}`
       return '/'
     case 'system_announcement':
-      return '/community/notifications'
+      return `${realmPrefix || ''}/community/notifications` || '/community/notifications'
     case 'post_comment':
     case 'post_reaction':
     case 'channel_new_post':
-      if (notification.post?.id) return `/community/posts/${notification.post.id}`
+      if (notification.post?.id) return `${realmPrefix}/community/posts/${notification.post.id}`
       return '/'
     case 'discussion_reply':
     case 'discussion_reply_accepted':
     case 'discussion_mention':
-      if (notification.discussion?.id) return `/community/discussions/${notification.discussion.id}`
+      if (notification.discussion?.id) return `${realmPrefix}/community/discussions/${notification.discussion.id}`
       return '/'
     case 'poll_ended':
       return '/'

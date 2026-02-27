@@ -1,5 +1,7 @@
 # Анализ: пустые области по бокам и app-like UX (desktop + mobile)
 
+> **Текущее состояние:** CommunityLayout/DiscoverSheet удалены; актуальный UI — App Shell + правая панель.
+
 ## 1. Откуда берутся «пустые» области
 
 - **Tailwind `container`:** `max-width: 1400px` (брейкпоинт `2xl`), `center: true`, `padding: 2rem`.

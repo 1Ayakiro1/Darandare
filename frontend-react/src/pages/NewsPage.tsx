@@ -8,8 +8,6 @@ import { useAuthStore } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ArticleCard } from '@/components/ArticleCard'
-import { SiteHeader } from '@/components/SiteHeader'
-import { useAppShell } from '@/components/app-shell/AppShellContext'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getRoleByUuid } from '@/config/admins'
@@ -27,7 +25,6 @@ export default function NewsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
-  const { insideAppShell } = useAppShell()
   const user = useAuthStore((state) => state.user)
   const [page, setPage] = useState(1)
   const pageSize = 10
@@ -108,8 +105,6 @@ export default function NewsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {!insideAppShell && <SiteHeader />}
-
       <main id="main" className="container max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <div className="flex items-center justify-between">
           <div>

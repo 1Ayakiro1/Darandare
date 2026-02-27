@@ -5,6 +5,8 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useRealmId } from '@/hooks/useRealm'
+import { useGamificationStore } from '@/stores/gamificationStore'
 import { cn } from '@/lib/utils'
 import { AppShellProvider, useAppShell } from './AppShellContext'
 import { AppShellLeftCluster } from './AppShellLeftCluster'
@@ -13,16 +15,23 @@ import { AppShellFAB } from './AppShellFAB'
 import { AppShellRightPanel } from './AppShellRightPanel'
 import { AppShellRightPanelSheet } from './AppShellRightPanelSheet'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
-import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
+import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE, isRightPanelInFlow } from './layoutPhaseConfig'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const { mobileNavOpen, rightPanelOpen, rightPanelContent, setRightPanelOpen, layoutPhase } = useAppShell()
   const location = useLocation()
   const isAdminContext = location.pathname.startsWith('/admin')
+  const realmId = useRealmId()
+  const setCurrentRealmId = useGamificationStore((s) => s.setCurrentRealmId)
   const prevPhaseRef = useRef(layoutPhase)
   const hasAppliedInitialRef = useRef(false)
   const hasRightPanelContent = rightPanelContent != null
+
+  // Gamification sync is per-realm (user_gamification PK: user_id, realm_id); set current realm when in realm route.
+  useEffect(() => {
+    setCurrentRealmId(realmId ?? null)
+  }, [realmId, setCurrentRealmId])
 
   // Phase-based auto-open: on first content or when phase changes — open when phase >= desktopMd, close when desktopSm.
   // On desktopXl/desktopXxl always keep panel open when there is content (so it stays visible after navigation or cleanup).
@@ -45,9 +54,8 @@ function AppShellLayoutInner() {
   }, [hasRightPanelContent, layoutPhase, setRightPanelOpen])
 
   const showContentColumn = true
-  const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
-  const showRightPanel =
-    rightPanelContent != null && (isRightPanelAlwaysOpen || rightPanelOpen)
+  const hasContent = rightPanelContent != null
+  const showRightPanel = isRightPanelInFlow(layoutPhase, hasContent, rightPanelOpen)
 
   return (
     <div className="flex min-h-0 flex-1 w-full flex-row overflow-hidden bg-background">

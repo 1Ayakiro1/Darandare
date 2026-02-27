@@ -1,7 +1,7 @@
 /**
  * Утилита для преобразования Slate JSON в HTML
  * Legacy document field uses Slate format.
- * 
+ *
  * Поддерживаемые типы блоков:
  * - paragraph
  * - heading (h1-h6)
@@ -19,6 +19,7 @@
  * - underline
  * - strikethrough
  */
+import { logger } from '@/lib/logger'
 
 interface SlateNode {
   type?: string;
@@ -39,9 +40,8 @@ export function slateToHtml(slateContent: any): string {
     return '';
   }
 
-  // Логируем входные данные для отладки
   if (import.meta.env.DEV) {
-    console.log('[slateToHtml] Input:', {
+    logger.debug('[slateToHtml] Input:', {
       type: typeof slateContent,
       isArray: Array.isArray(slateContent),
       isObject: typeof slateContent === 'object' && slateContent !== null,
@@ -54,45 +54,31 @@ export function slateToHtml(slateContent: any): string {
   let blocks: SlateNode[] = [];
   if (Array.isArray(slateContent)) {
     blocks = slateContent;
-    if (import.meta.env.DEV) {
-      console.log('[slateToHtml] Processing as array, blocks count:', blocks.length);
-    }
+    if (import.meta.env.DEV) logger.debug('[slateToHtml] Processing as array, blocks count:', blocks.length);
   } else if (typeof slateContent === 'object' && slateContent !== null) {
     // Legacy API may return document in different shapes
     if (slateContent.document) {
       // Формат: { document: [...] } или { document: { children: [...] } }
       if (Array.isArray(slateContent.document)) {
         blocks = slateContent.document;
-        if (import.meta.env.DEV) {
-          console.log('[slateToHtml] Processing document as array, blocks count:', blocks.length);
-        }
+        if (import.meta.env.DEV) logger.debug('[slateToHtml] Processing document as array, blocks count:', blocks.length);
       } else if (slateContent.document.children && Array.isArray(slateContent.document.children)) {
         blocks = slateContent.document.children;
-        if (import.meta.env.DEV) {
-          console.log('[slateToHtml] Processing document.children, blocks count:', blocks.length);
-        }
+        if (import.meta.env.DEV) logger.debug('[slateToHtml] Processing document.children, blocks count:', blocks.length);
       } else {
-        if (import.meta.env.DEV) {
-          console.warn('[slateToHtml] Unknown document format:', slateContent.document);
-        }
+        if (import.meta.env.DEV) logger.warn('[slateToHtml] Unknown document format:', slateContent.document);
       }
     } else if (slateContent.children && Array.isArray(slateContent.children)) {
       // Формат: { children: [...] }
       blocks = slateContent.children;
-      if (import.meta.env.DEV) {
-        console.log('[slateToHtml] Processing children, blocks count:', blocks.length);
-      }
+      if (import.meta.env.DEV) logger.debug('[slateToHtml] Processing children, blocks count:', blocks.length);
     } else if (slateContent.type === 'doc' && Array.isArray(slateContent.content)) {
       // ProseMirror формат: { type: 'doc', content: [...] }
       // Это может прийти, если конвертация не сработала
       blocks = slateContent.content;
-      if (import.meta.env.DEV) {
-        console.log('[slateToHtml] Processing ProseMirror doc.content, blocks count:', blocks.length);
-      }
+      if (import.meta.env.DEV) logger.debug('[slateToHtml] Processing ProseMirror doc.content, blocks count:', blocks.length);
     } else {
-      if (import.meta.env.DEV) {
-        console.warn('[slateToHtml] Unknown object format:', Object.keys(slateContent));
-      }
+      if (import.meta.env.DEV) logger.warn('[slateToHtml] Unknown object format:', Object.keys(slateContent));
     }
   } else if (typeof slateContent === 'string') {
     // Если это JSON строка, парсим её
@@ -119,14 +105,12 @@ export function slateToHtml(slateContent: any): string {
   }
 
   if (blocks.length === 0) {
-    if (import.meta.env.DEV) {
-      console.warn('[slateToHtml] No blocks found, returning empty string');
-    }
+    if (import.meta.env.DEV) logger.warn('[slateToHtml] No blocks found, returning empty string');
     return '';
   }
 
   if (import.meta.env.DEV) {
-    console.log('[slateToHtml] Processing blocks:', {
+    logger.debug('[slateToHtml] Processing blocks:', {
       count: blocks.length,
       types: blocks.map(b => b.type),
       firstBlock: JSON.stringify(blocks[0]).substring(0, 200),
@@ -136,23 +120,21 @@ export function slateToHtml(slateContent: any): string {
   // Преобразуем каждый блок в HTML
   const htmlBlocks = blocks.map((block) => {
     const html = renderBlock(block);
-    if (import.meta.env.DEV && !html) {
-      console.warn('[slateToHtml] Block rendered empty HTML:', block.type, block);
-    }
+    if (import.meta.env.DEV && !html) logger.warn('[slateToHtml] Block rendered empty HTML:', block.type, block);
     return html;
   }).filter(Boolean);
   const result = htmlBlocks.join('');
   
   if (import.meta.env.DEV) {
-    console.log('[slateToHtml] Result HTML:', {
+    logger.debug('[slateToHtml] Result HTML:', {
       length: result.length,
       preview: result.substring(0, 500),
-      fullHTML: result, // Полный HTML для отладки
+      fullHTML: result,
       blockCount: htmlBlocks.length,
       blockTypes: blocks.map(b => b.type),
     });
   }
-  
+
   return result;
 }
 
@@ -576,9 +558,7 @@ function renderBlock(node: SlateNode): string {
 
     default:
       // Для неизвестных типов логируем и пытаемся рендерить children
-      if (import.meta.env.DEV) {
-        console.warn('[slateToHtml] Unknown block type:', type, node);
-      }
+      if (import.meta.env.DEV) logger.warn('[slateToHtml] Unknown block type:', type, node);
       const defaultContent = renderChildren(children);
       const defaultAttrs = getBlockIdAttrs(node, children);
       if (defaultContent) {

@@ -44,6 +44,15 @@ export function setLastRealmSlug(slug: RealmSlug): void {
 }
 
 /**
+ * Build realm-scoped profile URL.
+ * Use for all profile links so they point to /:realm/profile/:id.
+ */
+export function getProfilePath(realmSlug: RealmSlug | null, userId: string): string {
+  const realm = realmSlug ?? DEFAULT_REALM_SLUG
+  return `/${realm}/profile/${userId}`
+}
+
+/**
  * Normalize pathname for community route lookups.
  * Strips /:realm prefix only when the first segment is a valid realm slug,
  * so /it/community/settings → /community/settings; /other/community is unchanged.

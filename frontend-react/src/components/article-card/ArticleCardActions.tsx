@@ -1,8 +1,14 @@
-import { Bookmark, MessageCircle, Share2 } from 'lucide-react'
+import { Bookmark, MessageCircle, MoreHorizontal, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import React from 'react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 interface ArticleCardActionsProps {
   articleId: string
@@ -12,6 +18,7 @@ interface ArticleCardActionsProps {
   onToggleBookmark?: () => void
   onShare?: () => void
   onOpenComments?: () => void
+  onOpenArticle?: () => void
   /** Vertical strip (right panel); horizontal row when false */
   vertical?: boolean
   className?: string
@@ -23,6 +30,7 @@ export function ArticleCardActions({
   onToggleBookmark,
   onShare,
   onOpenComments,
+  onOpenArticle,
   vertical = false,
   className,
 }: ArticleCardActionsProps) {
@@ -43,83 +51,129 @@ export function ArticleCardActions({
     onOpenComments?.()
   }
 
+  const handleCopyLinkFromMenu = async () => {
+    if (typeof window === 'undefined') return
+    try {
+      await navigator.clipboard?.writeText(`${window.location.origin}/community/articles/${articleId}`)
+    } catch {
+      // ignore copy errors; menu is a convenience
+    }
+  }
+
   const showCommentsCount = typeof commentsCount === 'number' && commentsCount > 0
 
   return (
     <div
       className={cn(
         'hidden lg:flex shrink-0',
-        vertical ? 'flex-col items-center gap-1 w-12' : 'items-center gap-1.5',
+        vertical
+          ? 'h-full flex-col items-center w-12 bg-surface-subtle rounded-[var(--radius-md)] py-[var(--card-padding-block)]'
+          : 'items-center gap-1.5',
         className
       )}
       role="group"
       aria-label={t('common.actions') || 'Actions'}
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
+      {vertical && (
+        <div className="flex items-start justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                aria-label={t('common.moreOptions') || 'More options'}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="left" sideOffset={4} onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onSelect={() => onOpenArticle?.()}>
+                {t('article.open') ?? 'Open article'}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleCopyLinkFromMenu}>
+                {t('article.copyLink') ?? 'Copy link'}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
+
+      <div
         className={cn(
-          'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-          vertical ? 'h-9 w-9' : 'h-8 w-8'
+          vertical
+            ? 'mt-auto flex flex-col items-center gap-[var(--card-section-gap)]'
+            : 'flex items-center gap-1.5'
         )}
-        aria-label={isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
-        aria-pressed={isBookmarked ?? false}
-        onClick={handleClickBookmark}
       >
-        <Bookmark
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           className={cn(
-            'h-4 w-4',
-            isBookmarked && 'fill-current'
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
+            vertical ? 'h-9 w-9' : 'h-8 w-8'
           )}
-        />
-      </Button>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={cn(
-          'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-          vertical ? 'h-9 w-9' : 'h-8 w-8'
-        )}
-        aria-label={t('article.actions.share')}
-        onClick={handleClickShare}
-      >
-        <Share2 className="h-4 w-4" />
-      </Button>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={cn(
-          'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-          vertical ? 'h-auto min-h-9 flex-col gap-0.5 py-1.5' : 'h-8 w-8'
-        )}
-        aria-label={t('article.actions.comments')}
-        onClick={handleClickComments}
-      >
-        {vertical ? (
-          <span className="flex flex-col items-center gap-1">
-            <MessageCircle className="h-4 w-4 shrink-0" />
-            {showCommentsCount && (
-              <span className="tabular-nums text-[11px] leading-none text-muted-foreground">
-                {commentsCount}
-              </span>
+          aria-label={isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
+          aria-pressed={isBookmarked ?? false}
+          onClick={handleClickBookmark}
+        >
+          <Bookmark
+            className={cn(
+              'h-4 w-4',
+              isBookmarked && 'fill-current'
             )}
-          </span>
-        ) : (
-          <span className="flex items-center justify-center gap-1">
-            <MessageCircle className="h-4 w-4" />
-            {showCommentsCount && (
-              <span className="ml-1 text-[11px] leading-none tabular-nums text-muted-foreground">
-                {commentsCount}
-              </span>
-            )}
-          </span>
-        )}
-      </Button>
+          />
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
+            vertical ? 'h-9 w-9' : 'h-8 w-8'
+          )}
+          aria-label={t('article.actions.share')}
+          onClick={handleClickShare}
+        >
+          <Share2 className="h-4 w-4" />
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
+            vertical ? 'h-9 w-9' : 'h-8 w-8'
+          )}
+          aria-label={t('article.actions.comments')}
+          onClick={handleClickComments}
+        >
+          {vertical ? (
+            <span className="flex flex-col items-center gap-1.5">
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              {showCommentsCount && (
+                <span className="tabular-nums text-[11px] leading-none text-muted-foreground">
+                  {commentsCount}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="flex items-center justify-center gap-1">
+              <MessageCircle className="h-4 w-4" />
+              {showCommentsCount && (
+                <span className="ml-1 text-[11px] leading-none tabular-nums text-muted-foreground">
+                  {commentsCount}
+                </span>
+              )}
+            </span>
+          )}
+        </Button>
+      </div>
     </div>
   )
 }

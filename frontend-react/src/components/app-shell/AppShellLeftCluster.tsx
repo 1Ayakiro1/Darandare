@@ -268,10 +268,19 @@ export function AppShellLeftCluster() {
     </>
   )
 
+  const leftPanelValueNow = Math.round(
+    ((panelWidth - SIDEBAR_PANEL_MIN) / (SIDEBAR_PANEL_MAX - SIDEBAR_PANEL_MIN)) * 100
+  )
+
   const resizeHandle = !isMobile && (
     <div
       role="separator"
-      aria-label="Изменить ширину панели"
+      aria-orientation="vertical"
+      aria-valuenow={Math.max(0, Math.min(100, leftPanelValueNow))}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-controls="app-shell-left-panel"
+      aria-label={t('appShell.leftPanel.resizeHandle')}
       tabIndex={0}
       onMouseDown={handleResizeStart}
       onDoubleClick={() => {
@@ -300,6 +309,12 @@ export function AppShellLeftCluster() {
             if (typeof setLeftPanelOverride === 'function') setLeftPanelOverride(layoutPhase, next)
             return next
           })
+        } else if (e.key === 'End') {
+          e.preventDefault()
+          setPanelWidth(SIDEBAR_PANEL_MAX)
+          if (typeof setLeftPanelOverride === 'function') {
+            setLeftPanelOverride(layoutPhase, SIDEBAR_PANEL_MAX)
+          }
         } else if (e.key === 'Home' || e.key === 'Enter') {
           e.preventDefault()
           const tokens = getPhaseTokens(layoutPhase)
@@ -327,6 +342,7 @@ export function AppShellLeftCluster() {
 
   const asideEl = (
     <aside
+      id="app-shell-left-panel"
       ref={asideRef}
       className={cn(
         'relative z-10 flex min-h-0 shrink-0 flex-col overflow-visible',
@@ -339,7 +355,7 @@ export function AppShellLeftCluster() {
         width: isMobile ? '100%' : showCluster ? totalWidth : undefined,
       }}
       role="complementary"
-      aria-label="Боковая панель"
+      aria-label={t('appShell.leftPanel.ariaLabel')}
     >
       {asideContent}
       {resizeHandle}

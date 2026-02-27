@@ -1,8 +1,11 @@
 /**
  * API геймификации: получение и синхронизация experience, стриков
+ * Таблица user_gamification имеет PK (user_id, realm_id) — данные по реалмам.
  */
 import { supabase } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
+import { getRealms } from '@/api/realms'
+import { DEFAULT_REALM_SLUG } from '@/lib/realms'
 
 export interface GamificationData {
   experience: number
@@ -19,24 +22,33 @@ const DEFAULTS: GamificationData = {
 }
 
 /**
- * Получить данные геймификации текущего пользователя.
+ * Получить данные геймификации текущего пользователя для реалма.
  * Если записи нет — возвращаются значения по умолчанию (запись не создаётся).
+ * @param realmId — UUID реалма; при null используется реалм по умолчанию (IT) для совместимости с getCurrentUser.
  */
-export async function getGamification(): Promise<GamificationData> {
+export async function getGamification(realmId?: string | null): Promise<GamificationData> {
   try {
     const {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) return DEFAULTS
 
+    let targetRealmId = realmId ?? null
+    if (!targetRealmId) {
+      const realms = await getRealms().catch(() => [])
+      const defaultRealm = realms.find((r) => r.slug === DEFAULT_REALM_SLUG)
+      targetRealmId = defaultRealm?.id ?? null
+    }
+    if (!targetRealmId) return DEFAULTS
+
     const { data, error } = await supabase
       .from('user_gamification')
       .select('experience, streak_days, best_streak, last_activity_date')
       .eq('user_id', user.id)
+      .eq('realm_id', targetRealmId)
       .maybeSingle()
 
     if (error) {
-      // Таблица может отсутствовать до применения миграции
       if (error.code === '42P01' || (error as any)?.message?.includes('does not exist')) {
         logger.debug('[getGamification] Table user_gamification not found, using defaults')
         return DEFAULTS
@@ -60,15 +72,21 @@ export async function getGamification(): Promise<GamificationData> {
 }
 
 /**
- * Синхронизировать данные геймификации (upsert).
+ * Синхронизировать данные геймификации (upsert) для текущего реалма.
+ * Таблица user_gamification имеет PK (user_id, realm_id); без realm_id upsert даёт 400.
  * Вызывается после addExperience и других изменений в store.
+ * @param realmId — UUID реалма (IT/Science/Life); при null синхронизация не выполняется.
  */
-export async function syncGamification(payload: {
-  experience: number
-  streak_days: number
-  best_streak: number
-  last_activity_date: string | null
-}): Promise<void> {
+export async function syncGamification(
+  payload: {
+    experience: number
+    streak_days: number
+    best_streak: number
+    last_activity_date: string | null
+  },
+  realmId: string | null
+): Promise<void> {
+  if (!realmId) return
   try {
     const {
       data: { user },
@@ -78,12 +96,13 @@ export async function syncGamification(payload: {
     const { error } = await supabase.from('user_gamification').upsert(
       {
         user_id: user.id,
+        realm_id: realmId,
         experience: Math.max(0, Math.floor(payload.experience)),
         streak_days: Math.max(0, Math.floor(payload.streak_days)),
         best_streak: Math.max(0, Math.floor(payload.best_streak)),
         last_activity_date: payload.last_activity_date || null,
       },
-      { onConflict: 'user_id' }
+      { onConflict: 'user_id,realm_id' }
     )
 
     if (error) {

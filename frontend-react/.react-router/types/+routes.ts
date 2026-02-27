@@ -161,6 +161,12 @@ type Pages = {
       "realm": string;
     };
   };
+  "/:realm/profile/:id": {
+    params: {
+      "realm": string;
+      "id": string;
+    };
+  };
   "/:realm/community": {
     params: {
       "realm": string;
@@ -355,7 +361,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/explore/achievements" | "/collections" | "/explore/events/:id" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/explore" | "/friends" | "/courses/:slug" | "/create" | "/notifications" | "/achievements" | "/reading-list" | "/realm-picker" | "/article/:id" | "/developers" | "/networking" | "/onboarding" | "/feedback" | "/changes" | "/legal/privacy" | "/social" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq" | "/community" | "/community/*" | "/friends/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/pricing" | "/:realm" | "/:realm/community" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/explore" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/explore" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/:id" | "/:realm/community/more" | "/banned" | "/drafts" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/feedback" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth/desktop-callback" | "/auth/callback" | "/*";
+    page: "/" | "/explore/achievements" | "/collections" | "/explore/events/:id" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/explore" | "/friends" | "/courses/:slug" | "/create" | "/notifications" | "/achievements" | "/reading-list" | "/realm-picker" | "/article/:id" | "/developers" | "/networking" | "/onboarding" | "/feedback" | "/changes" | "/legal/privacy" | "/social" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq" | "/community" | "/community/*" | "/friends/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/pricing" | "/:realm" | "/:realm/profile/:id" | "/:realm/community" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/explore" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/explore" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/:id" | "/:realm/community/more" | "/banned" | "/drafts" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/feedback" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth/desktop-callback" | "/auth/callback" | "/*";
   };
   "routes/explore.achievements.tsx": {
     id: "routes/explore.achievements";
@@ -527,7 +533,11 @@ type RouteFiles = {
   };
   "routes/$realm.tsx": {
     id: "routes/$realm";
-    page: "/:realm" | "/:realm/community" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/explore" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/explore" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/:id" | "/:realm/community/more";
+    page: "/:realm" | "/:realm/profile/:id" | "/:realm/community" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/explore" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/explore" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/:id" | "/:realm/community/more";
+  };
+  "routes/$realm.profile.$id.tsx": {
+    id: "routes/$realm.profile.$id";
+    page: "/:realm/profile/:id";
   };
   "routes/$realm.community.tsx": {
     id: "routes/$realm.community";
@@ -780,6 +790,7 @@ type RouteModules = {
   "routes/trending": typeof import("./app/routes/trending.tsx");
   "routes/pricing": typeof import("./app/routes/pricing.tsx");
   "routes/$realm": typeof import("./app/routes/$realm.tsx");
+  "routes/$realm.profile.$id": typeof import("./app/routes/$realm.profile.$id.tsx");
   "routes/$realm.community": typeof import("./app/routes/$realm.community.tsx");
   "routes/$realm.community.feed-settings": typeof import("./app/routes/$realm.community.feed-settings.tsx");
   "routes/$realm.community.hubs.$hubSlug": typeof import("./app/routes/$realm.community.hubs.$hubSlug.tsx");

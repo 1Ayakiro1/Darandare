@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmId, useRealmsQuery } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
 import { Rows, LayoutGrid, MessageSquare } from 'lucide-react'
 import { searchArticles } from '@/api/articles'
@@ -20,6 +20,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { REALMS } from '@/lib/realms'
 import { getSectionFromPath } from '@/components/app-shell/constants'
 import {
   Command,
@@ -30,6 +31,8 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
@@ -56,12 +59,25 @@ function getDefaultTab(pathname: string): SearchTab {
   return 'articles'
 }
 
+function getRealmNameById(
+  realmId: string | null | undefined,
+  realmsList: { id: string; slug: string }[] | undefined
+): string | null {
+  if (!realmId || !realmsList?.length) return null
+  const row = realmsList.find((r) => r.id === realmId)
+  const slug = row?.slug
+  if (!slug) return null
+  const realm = REALMS.find((r) => r.slug === slug)
+  return realm?.name ?? slug
+}
+
 export function SearchCommandPalette() {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
   const realmId = useRealmId()
+  const { data: realmsList } = useRealmsQuery()
   const open = useCommandPaletteStore((s) => s.open)
   const setOpen = useCommandPaletteStore((s) => s.setOpen)
   const user = useAuthStore((s) => s.user)
@@ -70,6 +86,7 @@ export function SearchCommandPalette() {
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [activeTab, setActiveTab] = useState<SearchTab>(() => getDefaultTab(location.pathname))
+  const [searchAllRealms, setSearchAllRealms] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -110,13 +127,17 @@ export function SearchCommandPalette() {
   const searchEnabled = debouncedQuery.length >= 2
 
   const { data: articlesData, isLoading: articlesLoading } = useQuery({
-    queryKey: ['search-articles', debouncedQuery, user?.id],
+    queryKey: ['search-articles', debouncedQuery, user?.id, realmId ?? '', searchAllRealms],
     queryFn: () =>
       searchArticles(
         debouncedQuery,
         user?.id ? String(user.id) : undefined,
         0,
-        SEARCH_LIMIT
+        SEARCH_LIMIT,
+        {
+          realmId: searchAllRealms ? undefined : (realmId ?? undefined),
+          searchAllRealms,
+        }
       ),
     enabled: searchEnabled && activeTab === 'articles',
     staleTime: STALE_TIME,
@@ -132,8 +153,15 @@ export function SearchCommandPalette() {
   })
 
   const { data: discussionsData, isLoading: discussionsLoading } = useQuery({
-    queryKey: ['search-discussions', debouncedQuery, user?.id, realmId ?? ''],
-    queryFn: () => getDiscussions({ search: debouncedQuery, limit: SEARCH_LIMIT, page: 1, realmId: realmId ?? undefined }),
+    queryKey: ['search-discussions', debouncedQuery, user?.id, realmId ?? '', searchAllRealms],
+    queryFn: () =>
+      getDiscussions({
+        search: debouncedQuery,
+        limit: SEARCH_LIMIT,
+        page: 1,
+        realmId: searchAllRealms ? undefined : (realmId ?? undefined),
+        searchAllRealms,
+      }),
     enabled: searchEnabled && activeTab === 'discussions',
     staleTime: STALE_TIME,
     gcTime: GC_TIME,
@@ -247,6 +275,17 @@ export function SearchCommandPalette() {
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/30">
+        <Label htmlFor="search-all-realms" className="text-xs font-medium text-muted-foreground cursor-pointer flex-1">
+          {t('home.search.searchAllRealms')}
+        </Label>
+        <Switch
+          id="search-all-realms"
+          checked={searchAllRealms}
+          onCheckedChange={setSearchAllRealms}
+          aria-label={t('home.search.searchAllRealms')}
+        />
+      </div>
       <CommandList
         className={cn(
           'flex-1 min-h-0 max-h-[min(320px,60vh)] sm:max-h-[min(400px,70vh)]',
@@ -299,6 +338,11 @@ export function SearchCommandPalette() {
                       <p className="text-xs text-muted-foreground line-clamp-2">
                         {article.excerpt}
                       </p>
+                    )}
+                    {article.realmId && getRealmNameById(article.realmId, realmsList) && (
+                      <span className="inline-block mt-1 text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                        {getRealmNameById(article.realmId, realmsList)}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -382,6 +426,11 @@ export function SearchCommandPalette() {
                     <p className="text-xs text-muted-foreground">
                       {discussion.author?.nickname || discussion.author?.username}
                     </p>
+                    {discussion.realmId && getRealmNameById(discussion.realmId, realmsList) && (
+                      <span className="inline-block mt-1 text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                        {getRealmNameById(discussion.realmId, realmsList)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </CommandItem>

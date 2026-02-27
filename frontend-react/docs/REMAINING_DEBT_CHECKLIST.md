@@ -58,7 +58,7 @@
 
 | Что | Где | Действие |
 |-----|-----|----------|
-| Mock-данные | `src/data/mockSections.ts`, `friendsMockData.ts`, `feedbackMockData.ts` | TODO: заменить на Supabase/API. |
+| Mock-данные | ~~`src/data/mockSections.ts`~~ (удалён), `friendsMockData.ts`, `feedbackMockData.ts` | TODO: заменить на Supabase/API. |
 | DevelopmentBanner | `src/components/DevelopmentBanner.tsx` | **Сделано:** скрыт в production (import.meta.env.PROD). |
 | API-вызовы | `FeedbackPage.tsx` (отправка фидбека), локали (preferences/notifications) | TODO: подключить к бэкенду. |
 | Логгер | `src/lib/logger.ts` | TODO: в prod отправлять в Sentry/мониторинг. |

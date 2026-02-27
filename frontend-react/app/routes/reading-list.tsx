@@ -1,10 +1,8 @@
-import { lazy, Suspense } from 'react'
-import { ProtectedRoute } from '@/components/ProtectedRoute'
-const ReadingListPage = lazy(() => import('@/pages/ReadingListPage'))
-export default function ReadingList() {
-  return (
-    <ProtectedRoute>
-      <Suspense fallback={null}><ReadingListPage /></Suspense>
-    </ProtectedRoute>
-  )
+import { Navigate } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
+/** Redirect /reading-list to current realm community (reading-list under realm TBD). */
+export default function ReadingListRedirect() {
+  const slug = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  return <Navigate to={`/${slug}/community`} replace />
 }

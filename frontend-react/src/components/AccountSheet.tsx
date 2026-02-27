@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import {
   Bell,
   Bookmark,
@@ -67,6 +68,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const navigate = useNavigate()
   const location = useLocation()
   const communityBase = useCommunityBasePath()
+  const realmSlug = useRealmSlugOrDefault()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const open = useAccountSheetStore((s) => s.open)
@@ -220,7 +222,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                     <Drawer.Close asChild>
                       <button
                         type="button"
-                        onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
+                        onClick={() => navigate(getProfilePath(realmSlug, String(user.uuid || user.id)))}
                         className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
@@ -250,7 +252,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                     <SheetClose asChild>
                       <button
                         type="button"
-                        onClick={() => navigate(`/profile/${user.uuid || user.id}`)}
+                        onClick={() => navigate(getProfilePath(realmSlug, String(user.uuid || user.id)))}
                         className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
@@ -356,7 +358,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                 </AccordionTrigger>
                 <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
                   <nav className="space-y-1">
-                    <NavItem onClick={() => navigate(`/profile/${user.uuid || user.id}`)}>
+                    <NavItem onClick={() => navigate(getProfilePath(realmSlug, String(user.uuid || user.id)))}>
                       <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.viewProfile')}
                     </NavItem>
@@ -484,6 +486,8 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
           {renderTrigger && (
             <SheetTrigger asChild>
               <button
+                type="button"
+                data-account-sheet-trigger
                 className={cn(
                   'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
                 )}
@@ -507,7 +511,18 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               </button>
             </SheetTrigger>
           )}
-          <SheetContent side="right" hideCloseButton className="flex flex-col p-0 [&>button]:hidden">
+          <SheetContent
+            side="right"
+            hideCloseButton
+            className="flex flex-col p-0 [&>button]:hidden"
+            onCloseAutoFocus={(e) => {
+              const trigger = document.querySelector<HTMLElement>('[data-account-sheet-trigger]')
+              if (trigger) {
+                e.preventDefault()
+                trigger.focus()
+              }
+            }}
+          >
             {content}
           </SheetContent>
         </Sheet>

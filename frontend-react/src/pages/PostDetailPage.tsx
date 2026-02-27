@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   MessageCircle,
@@ -11,8 +12,6 @@ import {
   Flag,
 } from 'lucide-react';
 import { ReactionBar } from '@/components/ReactionBar';
-import { SiteHeader } from '@/components/SiteHeader';
-import { useAppShell } from '@/components/app-shell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,10 +39,11 @@ function timeAgo(dateStr: string, t: (key: string) => string): string {
 
 export default function PostDetailPage() {
   const { t } = useTranslation();
-  const { insideAppShell } = useAppShell();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
@@ -58,8 +58,8 @@ export default function PostDetailPage() {
   } | null>(null);
 
   const postQuery = useQuery({
-    queryKey: ['post', id],
-    queryFn: () => getPost(id!),
+    queryKey: ['post', id, realmId ?? ''],
+    queryFn: () => getPost(id!, { realmId: realmId ?? undefined }),
     enabled: !!id,
   });
 
@@ -130,9 +130,7 @@ export default function PostDetailPage() {
 
   if (postQuery.isLoading) {
     return (
-      <>
-        {!insideAppShell && <SiteHeader />}
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
           <Card>
             <CardContent className="space-y-4 p-6">
@@ -146,18 +144,14 @@ export default function PostDetailPage() {
             </CardContent>
           </Card>
         </div>
-      </>
     );
   }
 
   if (!post) {
     return (
-      <>
-        {!insideAppShell && <SiteHeader />}
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
-          <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
-        </div>
-      </>
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <p className="text-center text-muted-foreground">{t('common.notFound')}</p>
+      </div>
     );
   }
 
@@ -167,7 +161,6 @@ export default function PostDetailPage() {
 
   return (
     <>
-      {!insideAppShell && <SiteHeader />}
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* Post */}
         <Card>
@@ -176,7 +169,7 @@ export default function PostDetailPage() {
             <div className="mb-4 flex items-center gap-3">
               <Avatar
                 className="h-10 w-10 cursor-pointer"
-                onClick={() => navigate(`/profile/${post.author.id}`)}
+                onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
               >
                 <AvatarImage
                   src={normalizeR2Url(post.author.avatar_url || '') ?? undefined}
@@ -187,7 +180,7 @@ export default function PostDetailPage() {
               <div>
                 <button
                   className="text-sm font-medium hover:underline"
-                  onClick={() => navigate(`/profile/${post.author.id}`)}
+                  onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
                 >
                   {post.author.nickname || post.author.tag || 'User'}
                 </button>
@@ -346,7 +339,7 @@ export default function PostDetailPage() {
                     <div className="flex gap-3">
                       <Avatar
                         className="h-7 w-7 cursor-pointer"
-                        onClick={() => navigate(`/profile/${comment.author.id}`)}
+                        onClick={() => navigate(getProfilePath(realmSlug, String(comment.author.id)))}
                       >
                         <AvatarImage
                           src={normalizeR2Url(comment.author.avatar_url || '') ?? undefined}
@@ -358,7 +351,7 @@ export default function PostDetailPage() {
                         <div className="mb-1 flex items-center gap-2">
                           <button
                             className="text-xs font-medium hover:underline"
-                            onClick={() => navigate(`/profile/${comment.author.id}`)}
+                            onClick={() => navigate(getProfilePath(realmSlug, String(comment.author.id)))}
                           >
                             {comment.author.nickname || 'User'}
                           </button>

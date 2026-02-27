@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { SiteHeader } from '@/components/SiteHeader'
-import { useAppShell } from '@/components/app-shell/AppShellContext'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 
@@ -12,7 +10,6 @@ const RULE_IDS = ['general']
 
 export default function RulesPage() {
   const { t } = useTranslation()
-  const { insideAppShell } = useAppShell()
   const [activeId, setActiveId] = useState(RULE_IDS[0] ?? '')
   const activeIdSafe = RULE_IDS.includes(activeId) ? activeId : RULE_IDS[0]
   const title = t(`rules.${activeIdSafe}.title`)
@@ -20,8 +17,6 @@ export default function RulesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {!insideAppShell && <SiteHeader />}
-
       <main id="main" className="container mx-auto px-4 sm:px-6 py-4 sm:py-6">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 sm:mb-6">
           {t('header.rules')}

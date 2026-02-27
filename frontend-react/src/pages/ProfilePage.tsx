@@ -5,17 +5,15 @@
 
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { useParams, useNavigate, useLocation } from 'react-router'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useParams, useNavigate, useLocation, Link } from 'react-router'
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { getProfilePath, REALMS, isValidRealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft,
   Bookmark,
   Calendar,
-  Flame,
   Github,
   Globe,
-  Heart,
   Link2,
   MapPin,
   MessageCircle,
@@ -41,10 +39,6 @@ import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
 import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Progress } from '@/components/ui/progress'
-
-import { AccountSheet } from '@/components/AccountSheet'
 import { ArticleCard } from '@/components/ArticleCard'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
@@ -80,8 +74,6 @@ const HEADER_CLASS =
   'fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
 const HEADER_INNER =
   'container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6'
-const BACK_BTN =
-  'gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3'
 const CARD_BASE =
   'rounded-[var(--radius-lg)] border-2 border-border/50 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:bg-surface-hover'
 const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm'
@@ -142,7 +134,7 @@ function CommentsTab({
   comments: Array<{ id: string; text: string; createdAt: string; article: { id: string; title: string } }>
   onArticleClick: (id: string) => void
 }) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   if (comments.length === 0) {
     return (
       <div className={EMPTY_STATE}>
@@ -172,7 +164,10 @@ function CommentsTab({
             </button>
             <p className="mt-2 text-sm text-foreground/90 line-clamp-3">{c.text}</p>
             <p className="mt-2 text-[11px] text-muted-foreground">
-              {new Date(c.createdAt).toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' })}
+              {new Date(c.createdAt).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}
             </p>
           </CardContent>
         </motion.article>
@@ -296,7 +291,8 @@ interface ProfileRightPanelProps {
   memberSinceLabel: string | null
   socialEntries: Array<{ k: string; href: string; Icon: React.ComponentType<{ className?: string }> }>
 }
-
+/** Legacy sidebar panel when outside AppShell; kept for reference. */
+/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
 function ProfileRightPanel({
   avatarSrc,
   displayUsername,
@@ -399,13 +395,14 @@ function ProfileRightPanel({
 }
 
 export default function ProfilePage() {
-  const { id } = useParams<{ id: string }>()
+  const { id, realm: realmSlug } = useParams<{ id: string; realm?: string }>()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmId = useRealmId()
   const location = useLocation()
   const currentUser = useAuthStore((s) => s.user)
   const { t } = useTranslation()
-  const { insideAppShell, setPageTitle, setRightPanelContent, setRightPanelOpen } = useAppShell()
+  const { setPageTitle, setRightPanelContent, setRightPanelOpen } = useAppShell()
   const handleRateLimitError = useRateLimitHandler()
   const shouldReduceMotion = useReducedMotion()
 
@@ -436,30 +433,27 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!routeProfileId && currentUser?.uuid) {
-      navigate(`/profile/${currentUser.uuid}`, { replace: true })
+      const path = realmSlug
+        ? `/${realmSlug}/profile/${currentUser.uuid}`
+        : `/profile/${currentUser.uuid}`
+      navigate(path, { replace: true })
     }
-  }, [routeProfileId, currentUser, navigate])
+  }, [routeProfileId, currentUser, navigate, realmSlug])
 
   const scrollY = useMotionValue(0)
 
   useEffect(() => {
-    const scrollContainer = insideAppShell
-      ? document.getElementById('app-shell-scroll')
-      : window
-
+    const scrollContainer = document.getElementById('app-shell-scroll')
     if (!scrollContainer) return
 
     const handleScroll = () => {
-      const y = insideAppShell
-        ? (scrollContainer as HTMLElement).scrollTop
-        : window.scrollY
-      scrollY.set(y)
+      scrollY.set((scrollContainer as HTMLElement).scrollTop)
     }
 
     scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
     return () => scrollContainer.removeEventListener('scroll', handleScroll)
-  }, [insideAppShell, scrollY])
+  }, [scrollY])
 
   const bannerY = useTransform(scrollY, (v) => {
     const maxOffset = PARALLAX_MAX_OFFSET_FRACTION * bannerHeightPx.current
@@ -474,8 +468,8 @@ export default function ProfilePage() {
   })
 
   const { data: profile, isLoading, isError } = useQuery({
-    queryKey: ['profile', profileId],
-    queryFn: () => getUserProfile(profileId!),
+    queryKey: ['profile', profileId, realmId ?? ''],
+    queryFn: () => getUserProfile(profileId!, realmId ?? undefined),
     enabled: !!profileId,
     refetchOnMount: false,
     refetchOnWindowFocus: true,
@@ -548,10 +542,10 @@ export default function ProfilePage() {
     : profile?.user.username || t('profile.unknownNickname')
 
   useEffect(() => {
-    if (!insideAppShell || !profile) return
+    if (!profile) return
     setPageTitle(displayUsername)
     return () => setPageTitle(null)
-  }, [insideAppShell, profile, displayUsername, setPageTitle])
+  }, [profile, displayUsername, setPageTitle])
 
   const displayLocation = isOwnProfile
     ? (profileDetails?.location ?? '').trim() || null
@@ -616,9 +610,15 @@ export default function ProfilePage() {
     },
   })
 
+  const profilePath = getProfilePath(
+    realmSlug && isValidRealmSlug(realmSlug) ? realmSlug : null,
+    profileId ?? ''
+  )
+  const profileFullUrl = typeof window !== 'undefined' ? `${window.location.origin}${profilePath}` : ''
+
   const handleCopyProfileLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/profile/${profileId}`)
+      await navigator.clipboard.writeText(profileFullUrl || `${window.location.origin}/profile/${profileId}`)
       setCopied(true)
       toast.success(t('profile.linkCopied'))
       setTimeout(() => setCopied(false), 2000)
@@ -631,7 +631,7 @@ export default function ProfilePage() {
     const shareData = {
       title: t('profile.shareTitle', { username: displayUsername }),
       text: t('profile.shareText', { username: displayUsername }),
-      url: `${window.location.origin}/profile/${profileId}`,
+      url: profileFullUrl || `${window.location.origin}/profile/${profileId}`,
     }
     try {
       if (navigator.share) await navigator.share(shareData)
@@ -662,11 +662,15 @@ export default function ProfilePage() {
   )
 
   useEffect(() => {
-    if (!insideAppShell || !profile) {
+    if (!profile) {
       setRightPanelContent(null)
       setRightPanelOpen(false)
       return
     }
+
+    const currentSlug = realmSlug && isValidRealmSlug(realmSlug) ? realmSlug : null
+    const otherRealms = REALMS.filter((r) => r.slug !== currentSlug)
+    const viewedProfileId = String(profile?.user?.uuid ?? profile?.user?.id ?? '')
 
     setRightPanelContent(
       <div className="space-y-3 p-3 pt-4">
@@ -678,6 +682,32 @@ export default function ProfilePage() {
           likes={profile.stats.totalLikes}
           comments={profile.stats.totalComments}
         />
+        {otherRealms.length > 0 && (
+          <div className={cn(SIDEBAR_CARD)}>
+            <div className="p-4">
+              <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
+                <span className="text-sm font-semibold text-foreground">{t('profile.otherRealms')}</span>
+              </div>
+              <ul className="space-y-1.5">
+                {otherRealms.map((r) => (
+                  <li key={r.slug}>
+                    <Link
+                      to={getProfilePath(r.slug, viewedProfileId)}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      {t('profile.otherRealmsIn', { realm: t(`realms.${r.slug}`) })}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+        {isOwnProfile && (
+          <p className="text-[11px] text-muted-foreground px-1" role="note">
+            {t('profile.customizePerRealmHint')}
+          </p>
+        )}
       </div>
     )
 
@@ -686,8 +716,8 @@ export default function ProfilePage() {
       setRightPanelOpen(false)
     }
   }, [
-    insideAppShell,
     profile,
+    realmSlug,
     level,
     xpProgressPercent,
     xpIntoLevel,
@@ -698,6 +728,7 @@ export default function ProfilePage() {
     isOwnProfile,
     setRightPanelContent,
     setRightPanelOpen,
+    t,
   ])
 
   const formatDate = (date: string) => {
@@ -764,17 +795,6 @@ export default function ProfilePage() {
     return aid === ownerId
   })
 
-  const HeaderShell = ({ children }: { children: React.ReactNode }) => (
-    <>
-      <div className="h-14 sm:h-16" />
-      <header className={HEADER_CLASS}>
-        <div className={HEADER_INNER}>
-          {children}
-        </div>
-      </header>
-    </>
-  )
-
   const pillsOptions: Array<{ value: 'articles' | 'comments' | 'bookmarks'; label: React.ReactNode }> = [
     {
       value: 'articles',
@@ -829,60 +849,18 @@ export default function ProfilePage() {
         <Button className="mt-4" onClick={() => navigate('/')}>{t('common.back')}</Button>
       </div>
     )
-    if (insideAppShell) {
-      return (
-        <main id="main" className={MAIN_CONTENT_CLASS}>
-          <div className="px-4 py-24 text-center sm:px-6">{emptyContent}</div>
-        </main>
-      )
-    }
     return (
-      <div className="min-h-screen bg-background">
-        <HeaderShell>
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className={BACK_BTN} aria-label={t('common.back')}>
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </HeaderShell>
-        <main className="container px-4 py-24 text-center sm:px-6">{emptyContent}</main>
-      </div>
+      <main id="main" className={MAIN_CONTENT_CLASS}>
+        <div className="px-4 py-24 text-center sm:px-6">{emptyContent}</div>
+      </main>
     )
   }
 
   if (isLoading) {
-    if (insideAppShell) {
-      return (
-        <main id="main" className={MAIN_CONTENT_CLASS}>
-          <ProfileSkeleton />
-        </main>
-      )
-    }
     return (
-      <div className="min-h-screen bg-background">
-        <HeaderShell>
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </HeaderShell>
-        <main id="main" className={MAIN_CONTENT_CLASS}>
-          <ProfileSkeleton />
-        </main>
-      </div>
+      <main id="main" className={MAIN_CONTENT_CLASS}>
+        <ProfileSkeleton />
+      </main>
     )
   }
 
@@ -898,28 +876,10 @@ export default function ProfilePage() {
         </div>
       </div>
     )
-    if (insideAppShell) {
-      return (
-        <main id="main" className={MAIN_CONTENT_CLASS}>
-          <div className="px-4 py-24 text-center sm:px-6">{errorContent}</div>
-        </main>
-      )
-    }
     return (
-      <div className="min-h-screen bg-background">
-        <HeaderShell>
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </HeaderShell>
-        <main className="container px-4 py-24 text-center sm:px-6">{errorContent}</main>
-      </div>
+      <main id="main" className={MAIN_CONTENT_CLASS}>
+        <div className="px-4 py-24 text-center sm:px-6">{errorContent}</div>
+      </main>
     )
   }
 
@@ -927,7 +887,7 @@ export default function ProfilePage() {
     <>
         {/* Profile Hero — CSS Grid: banner row + overlap row (avatar+buttons) + content row. Refs: CSS-Tricks overlay grid, Snook.ca overlapping header, Twitter avatar -margin. */}
         <section
-          className="grid overflow-hidden rounded-[var(--radius-lg)] border border-border/60"
+          className="grid overflow-hidden rounded-[var(--radius-md)]"
           style={{
             ['--profile-hero-bg' as string]: 'color-mix(in srgb, hsl(var(--muted)) 10%, hsl(var(--background)))',
             gridTemplateRows: 'auto minmax(2.5rem, auto) auto',
@@ -1125,12 +1085,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Grid: main content (left) | sidebar (right) — табы слева, сайдбар справа */}
-        <section
-          className={cn(
-            'flex flex-col gap-4 sm:gap-6 w-full max-w-full',
-            !insideAppShell && 'lg:grid lg:grid-cols-[1fr_300px] lg:gap-6'
-          )}
-        >
+        <section className="flex flex-col gap-4 sm:gap-6 w-full max-w-full">
           {/* Main content — слева, на мобилке order-2 (после сайдбара) */}
           <div className="space-y-6 order-2 lg:order-1 min-w-0">
             {/* Pills + Tab content: отступ пиллы → контент = gap-4 sm:gap-6 (как между колонкой и сайдбаром) */}
@@ -1204,21 +1159,6 @@ export default function ProfilePage() {
 
           </div>
 
-          {/* Sidebar: только вне AppShell (в AppShell контент в правой панели) */}
-          {!insideAppShell && (
-            <aside className="order-1 min-w-0 max-w-full lg:order-2">
-              <div className="hidden lg:block space-y-3">
-                <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
-                <AchievementsCard achievements={achievements} />
-                {isOwnProfile && activityFeed.length > 0 && <ActivityFeedCard activities={activityFeed} />}
-                <ProfileStatsCard
-                  articles={profile.stats.publishedArticles}
-                  likes={profile.stats.totalLikes}
-                  comments={profile.stats.totalComments}
-                />
-              </div>
-            </aside>
-          )}
         </section>
     </>
   )
@@ -1233,32 +1173,10 @@ export default function ProfilePage() {
     />
   )
 
-  if (insideAppShell) {
-    return (
-      <>
-        <main id="main" className={MAIN_CONTENT_CLASS}>{mainContent}</main>
-        {reportDialog}
-      </>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-background">
-      <HeaderShell>
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate(`${communityBase}/articles`)} className={BACK_BTN} aria-label={t('common.back')}>
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-          <h1 className="truncate text-base font-semibold text-foreground">{t('profile.pageTitle')}</h1>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <AccountSheet />
-        </div>
-      </HeaderShell>
+    <>
       <main id="main" className={MAIN_CONTENT_CLASS}>{mainContent}</main>
       {reportDialog}
-    </div>
+    </>
   )
 }

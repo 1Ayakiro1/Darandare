@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useHotkeysStore, matchKeyCombo, type HotkeyActionId } from '@/stores/hotkeysStore'
 import { useAuthStore } from '@/stores/authStore'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import { useThemeStore } from '@/stores/themeStore'
 
 function isInputLike(target: EventTarget | null): boolean {
@@ -16,6 +17,7 @@ function isInputLike(target: EventTarget | null): boolean {
 export function HotkeysListener() {
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmSlug = useRealmSlugOrDefault()
   const keybinds = useHotkeysStore((s) => s.keybinds)
   const user = useAuthStore((s) => s.user)
   const { resolvedTheme, setTheme } = useThemeStore((s) => ({
@@ -47,7 +49,10 @@ export function HotkeysListener() {
             navigate(`${communityBase}/settings/profile`)
             break
           case 'goToProfile':
-            if (user?.id) navigate(`/profile/${user.id}`)
+            if (user?.uuid || user?.id) {
+              const profileUserId = user.uuid ?? String(user.id)
+              navigate(getProfilePath(realmSlug, profileUserId))
+            }
             break
           case 'toggleTheme':
             setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
@@ -75,7 +80,7 @@ export function HotkeysListener() {
 
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [navigate, communityBase, keybinds, user?.id, resolvedTheme, setTheme])
+  }, [navigate, communityBase, realmSlug, keybinds, user?.id, resolvedTheme, setTheme])
 
   return null
 }

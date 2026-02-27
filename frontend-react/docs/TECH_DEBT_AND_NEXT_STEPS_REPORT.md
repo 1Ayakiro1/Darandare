@@ -74,7 +74,7 @@
 
 | Что | Файлы | Строки / примечание | Действие |
 |-----|-------|----------------------|----------|
-| Мок секций (Networking, Courses, Developers) | `src/data/mockSections.ts` | В начале: «временные мок-данные», «TODO: Заменить на Supabase/API» | По мере готовности бэкенда заменить на запросы к Supabase/API. |
+| Мок секций (Networking, Courses, Developers) | ~~`src/data/mockSections.ts`~~ (удалён) | — | Больше не используется; при необходимости — API. |
 | Мок друзей | `src/data/friendsMockData.ts` | Аналогично | То же. |
 | Мок фидбека | `src/data/feedbackMockData.ts` | Аналогично | То же. |
 | Отправка фидбека | `src/pages/FeedbackPage.tsx` | Комментарии «TODO: Replace with API call» (напр. ~145, ~605) | Реализовать вызов API (Supabase или свой бэкенд). |
@@ -144,7 +144,6 @@ frontend-react/
 │   │   └── slate-to-blocknote.ts  # TODO якоря
 │   ├── api/auth.ts           # Tauri OAuth
 │   ├── data/
-│   │   ├── mockSections.ts
 │   │   ├── friendsMockData.ts
 │   │   └── feedbackMockData.ts
 │   ├── stores/localCommentsStore.ts
@@ -167,5 +166,5 @@ frontend-react/
 ## 6. Краткий итог для нейросети
 
 - **RR7 + Tauri:** интеграция приведена к эталону (hydrateRoot, единый Layout, без подмены HTML и флагов в entry). Остаётся один явный workaround: swapIlInHash в generate-spa-index.js; дублирование прелоадера в трёх местах — опционально свести к одному источнику.
-- **Общий техдолг:** моки (mockSections, friendsMockData, feedbackMockData), фидбек и настройки без API, логгер без Sentry в prod, localCommentsStore и themeStoreUtils — всё с явными TODO/комментариями в коде. Временно отключены Details, Toggle в smart-input; в RichTextEditor и slate-to-blocknote есть мелкие TODO.
-- **Что делать первым при возврате к задаче:** открыть этот файл и REMAINING_DEBT_CHECKLIST.md; по необходимости — секции 3 и 4 с путями и номерами строк; при изменении прелоадера — проверить все три места (critical-head-content, generate-spa-index, index.html).
+- **Общий техдолг:** моки (mockSections удалён; friendsMockData, feedbackMockData), фидбек и настройки без API, логгер без Sentry в prod, localCommentsStore и themeStoreUtils — всё с явными TODO/комментариями в коде. Временно отключены Details, Toggle в smart-input; в RichTextEditor и slate-to-blocknote есть мелкие TODO.
+- **Что делать первым при возврате к задаче:** открыть этот файл и REMAINING_DEBT_CHECKLIST.md; по необходимости — секции 3 и 4 с путями и номерами строк; при изменении прелоадера — пост-билд источник: scripts/preloader-snippet.js (используется generate-spa-index.js); для гидрации — critical-head-content.ts и root.tsx (должны соответствовать snippet по комментариям).

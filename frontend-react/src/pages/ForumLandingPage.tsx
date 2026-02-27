@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useCommunityBasePath } from '@/hooks/useRealm'
+import { getLastRealmSlug } from '@/lib/realms'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence } from 'motion/react'
 import { SplittingText } from '@/components/SplittingText'
@@ -51,8 +52,14 @@ export default function ForumLandingPage() {
     setVideoKey((k) => k + 1)
   }
 
+  /** CTA: go to last selected realm community or realm-picker if none. */
+  const communityTarget = (() => {
+    const slug = getLastRealmSlug()
+    return slug ? `/${slug}/community` : '/realm-picker'
+  })()
+
   const handleMainCTA = () => {
-    navigate(communityBase)
+    navigate(communityTarget)
   }
 
   // Feature texts for cycling display
@@ -349,8 +356,8 @@ export default function ForumLandingPage() {
             className="h-11 sm:h-12 px-6 sm:px-8 text-sm sm:text-base w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
             onClick={() =>
               isAuthenticated
-                ? navigate(communityBase)
-                : navigate(`/auth?redirect=${encodeURIComponent(communityBase)}`)
+                ? navigate(communityTarget)
+                : navigate(`/auth?redirect=${encodeURIComponent(communityTarget)}`)
             }
             aria-label={t('forumLanding.finalCta.registerFree')}
           >

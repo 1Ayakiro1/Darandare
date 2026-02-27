@@ -86,8 +86,11 @@ export function getPhaseTokens(phase: LayoutPhase): PhaseTokens {
   return PHASE_TOKENS[phase]
 }
 
-/** Minimum phase at which right panel is shown in flow by default (auto-open). Below this, panel is sheet/overlay only. */
-export const RIGHT_PANEL_IN_FLOW_MIN_PHASE = LayoutPhase.desktopMd
+/**
+ * Minimum phase at which right panel is shown as an in-flow column (desktop layout).
+ * For Aetheris: column доступен уже с desktopSm (≥ 1024px); ниже — только Sheet/overlay.
+ */
+export const RIGHT_PANEL_IN_FLOW_MIN_PHASE = LayoutPhase.desktopSm
 
 /** From this phase up, right panel is always open when content exists (no toggle; panel cannot be closed). */
 export const RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE = LayoutPhase.desktopXl
@@ -95,6 +98,24 @@ export const RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE = LayoutPhase.desktopXl
 /** Returns true when phase is at or above min (desktopSm < desktopMd < ... < desktopXxl). */
 export function isPhaseAtLeast(phase: LayoutPhase, min: LayoutPhase): boolean {
   return LAYOUT_PHASES.indexOf(phase) >= LAYOUT_PHASES.indexOf(min)
+}
+
+/**
+ * Returns true when right panel should be part of the in-flow layout column (i.e. visible as a column, with width computed).
+ * - No content -> false.
+ * - On widths below 1024px (mobile, although phase is also desktopSm) panel is only Sheet/overlay (column gated separately by isMobile in layout).
+ * - desktopSm / desktopMd / desktopLg -> depends on rightPanelOpen (user toggle).
+ * - From RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE (desktopXl / desktopXxl) -> true whenever content exists (always open).
+ */
+export function isRightPanelInFlow(
+  phase: LayoutPhase,
+  hasContent: boolean,
+  rightPanelOpen: boolean
+): boolean {
+  if (!hasContent) return false
+  if (!isPhaseAtLeast(phase, RIGHT_PANEL_IN_FLOW_MIN_PHASE)) return false
+  if (isPhaseAtLeast(phase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)) return true
+  return rightPanelOpen
 }
 
 /** All phases in order; use for iteration (e.g. storage keys). Const enum has no runtime object. */

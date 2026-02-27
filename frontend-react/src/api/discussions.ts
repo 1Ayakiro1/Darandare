@@ -60,6 +60,7 @@ function transformDiscussion(raw: unknown): Discussion {
         ? (r.reaction_counts as Record<string, number>)
         : undefined,
     poll: null,
+    realmId: (r.realm_id as string) || undefined,
   };
 }
 
@@ -113,6 +114,7 @@ export async function getDiscussions(
     const limit = params.limit || 20;
     const skip = (page - 1) * limit;
 
+    const searchAllRealms = Boolean(params.searchAllRealms);
     const { data, error } = await supabase.rpc('search_discussions', {
       p_search: params.search || null,
       p_tags: params.tags?.length ? params.tags : null,
@@ -123,6 +125,7 @@ export async function getDiscussions(
       p_take: limit,
       p_user_id: user?.id || null,
       p_realm_id: params.realmId ?? null,
+      p_all_realms: searchAllRealms,
     });
 
     if (error) {
@@ -146,13 +149,16 @@ export async function getDiscussions(
 /**
  * Fetch a single discussion with its poll (if any)
  */
-export async function getDiscussion(discussionId: string): Promise<Discussion> {
+export async function getDiscussion(
+  discussionId: string,
+  options?: { realmId?: string | null }
+): Promise<Discussion> {
   try {
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('discussions')
       .select(
         `
@@ -162,8 +168,13 @@ export async function getDiscussion(discussionId: string): Promise<Discussion> {
         )
       `
       )
-      .eq('id', discussionId)
-      .single();
+      .eq('id', discussionId);
+
+    if (options?.realmId) {
+      query = query.eq('realm_id', options.realmId);
+    }
+
+    const { data, error } = await query.single();
 
     if (error) {
       logger.error('[discussions] Error fetching discussion:', error);

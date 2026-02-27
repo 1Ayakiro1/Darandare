@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import type { CSSProperties } from 'react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -110,12 +111,14 @@ import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog'
-import { ArticlePageHeader, ArticleContentSkeleton, ArticleSharePanel, ArticleComments } from '@/components/article-page'
+import { ArticleContentSkeleton, ArticleSharePanel, ArticleComments } from '@/components/article-page'
 
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmSlug = useRealmSlugOrDefault()
+  const realmId = useRealmId()
 
   // Scroll to top when opening an article
   useLayoutEffect(() => {
@@ -128,7 +131,7 @@ export default function ArticlePage() {
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t, language } = useTranslation()
   const queryClient = useQueryClient()
-  const { insideAppShell, setPageTitle, setLeftActions } = useAppShell()
+  const { setPageTitle, setLeftActions } = useAppShell()
   const handleRateLimitError = useRateLimitHandler()
 
   const [isShareOpen, setIsShareOpen] = useState(false)
@@ -235,7 +238,7 @@ export default function ArticlePage() {
   // Всегда запрашиваем полную статью (getArticle), чтобы контент гарантированно подгружался. Из списка показываем кэш как placeholder до прихода полных данных.
   const { data: article, isLoading, isFetching, error } = useQuery({
     queryKey: queryKeys.article(id!, user?.id),
-    queryFn: () => getArticle(id as string),
+    queryFn: () => getArticle(id as string, { realmId: realmId ?? undefined }),
     enabled: !!id,
     placeholderData: cachedArticle ?? undefined,
     staleTime: 10 * 60 * 1000,
@@ -269,9 +272,8 @@ export default function ArticlePage() {
 
   useDocumentTitle(effectiveArticle?.title)
 
-  // When inside AppShell (community layout), drive TopBar title + back button instead of rendering own header
+  // Drive TopBar title + back button (page is always inside AppShell)
   useEffect(() => {
-    if (!insideAppShell) return
     setPageTitle(article?.title ?? t('article.pageTitle'))
     setLeftActions(
       <Button
@@ -289,7 +291,7 @@ export default function ArticlePage() {
       setPageTitle(null)
       setLeftActions(null)
     }
-  }, [insideAppShell, article?.title, t, navigate, setPageTitle, setLeftActions])
+  }, [article?.title, t, navigate, setPageTitle, setLeftActions])
 
   const viewedArticleIdRef = useRef<Set<string>>(new Set())
   useEffect(() => {
@@ -896,7 +898,6 @@ export default function ArticlePage() {
   if (contentLoading || (isLoading && !article)) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center">
-        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
         <main id="main" className="flex-1 flex flex-col items-center justify-center w-full px-4">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-hidden />
           <p className="mt-4 text-sm font-medium text-muted-foreground">{t('article.loading')}</p>
@@ -913,7 +914,6 @@ export default function ArticlePage() {
 
     return (
       <div className="min-h-screen bg-background">
-        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(`${communityBase}/articles`)} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
           <Card className={cn(
             'border-dashed',
@@ -961,7 +961,6 @@ export default function ArticlePage() {
   if (!article) {
     return (
       <div className="min-h-screen bg-background">
-        {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
         <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 flex items-center justify-center min-h-[60vh]">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </main>
@@ -979,7 +978,6 @@ export default function ArticlePage() {
   return (
     <TooltipProvider delayDuration={150}>
     <div className="min-h-screen bg-background">
-      {!insideAppShell && <ArticlePageHeader onBack={() => navigate(-1)} />}
       <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
         <article className="w-full space-y-4 sm:space-y-6">
           {/* Cover Image with Zoom button */}
@@ -1053,7 +1051,7 @@ export default function ArticlePage() {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
                       {/* Author */}
                       <button
-                        onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                        onClick={() => navigate(getProfilePath(realmSlug, String(article.author.uuid || article.author.id)))}
                         className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
                       >
                         <Avatar className="h-5 w-5 sm:h-6 sm:w-6 ring-2 ring-background">
@@ -1450,7 +1448,7 @@ export default function ArticlePage() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
                 {/* Author */}
                 <button
-                  onClick={() => navigate(`/profile/${article.author.uuid || article.author.id}`)}
+                  onClick={() => navigate(getProfilePath(realmSlug, String(article.author.uuid || article.author.id)))}
                   className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
                 >
                   <Avatar className="h-5 w-5 sm:h-6 sm:w-6">

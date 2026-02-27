@@ -3,6 +3,8 @@
  * Self-contained with its own useQuery.
  */
 import { useNavigate } from 'react-router';
+import { useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -45,6 +47,7 @@ interface SidebarTopAuthorsProps {
 
 export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PERIOD }: SidebarTopAuthorsProps = {}) {
   const navigate = useNavigate();
+  const realmSlug = useRealmSlugOrDefault();
   const { t } = useTranslation();
 
   const { data: authorsDataRaw = [], isLoading } = useQuery({
@@ -101,7 +104,7 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
                 <button
                   type="button"
                   className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
-                  onClick={() => id && navigate(`/profile/${id}`)}
+                  onClick={() => id && navigate(getProfilePath(realmSlug, id))}
                 >
                   {bannerSrc && (
                     <span

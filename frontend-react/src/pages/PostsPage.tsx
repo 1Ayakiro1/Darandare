@@ -2,7 +2,7 @@
  * Posts Page — short-form community content feed.
  * 2-column layout matching the Articles page style.
  */
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,16 +21,11 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { PostCard } from '@/components/community/PostCard';
-import { CommunityLayout } from '@/components/community/CommunityLayout';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs';
-import { SidebarPopularPosts } from '@/components/community/sidebar/SidebarPopularPosts';
-import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags';
-import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs';
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
 import { getSubscribedChannels, getChannelIdsByHubIds } from '@/api/channels';
@@ -44,7 +39,6 @@ const PAGE_SIZE = 20;
 export default function PostsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { insideAppShell, setSidebarBlocks } = useAppShell();
   const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -146,19 +140,6 @@ export default function PostsPage() {
     });
   }, [setSearchParams]);
 
-  const popularTagsKey = popularTags.join(',');
-  useEffect(() => {
-    if (!insideAppShell) return;
-    setSidebarBlocks(
-      <>
-        <SidebarMyHubs />
-        <SidebarPopularPosts limit={5} />
-        <SidebarPopularTags tags={popularTags} selectedTag={tagFilter || ''} onTagClick={handleTagClick} />
-      </>
-    );
-    return () => setSidebarBlocks(null);
-  }, [insideAppShell, setSidebarBlocks, popularTagsKey, tagFilter, handleTagClick]);
-
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
       prev.set('page', String(newPage));
@@ -173,23 +154,10 @@ export default function PostsPage() {
     setSearchParams({});
   };
 
-  const handlePostCreated = () => {
+  const _handlePostCreated = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
   };
   // Phase 1: post creation only from channel page (no editor on feed)
-
-  // Sidebar blocks
-  const sidebarBlocks = (
-    <>
-      <SidebarMyHubs />
-      <SidebarPopularPosts />
-      <SidebarPopularTags
-        tags={popularTags}
-        selectedTags={tagFilter ? [tagFilter] : []}
-        onTagClick={handleTagClick}
-      />
-    </>
-  );
 
   // Data for mobile sidebar: popular posts (shared with SidebarPopularPosts via query key)
   const { data: popularPostsData } = useQuery({
@@ -200,7 +168,7 @@ export default function PostsPage() {
   });
   const popularPostsList = popularPostsData?.posts ?? [];
 
-  const mobileSidebar = (
+  const _mobileSidebar = (
     <MobileHorizontalSidebar>
       {/* My Hubs card */}
       <MobileSidebarMyHubs />
@@ -439,18 +407,11 @@ export default function PostsPage() {
       </div>
   );
 
-  if (insideAppShell) {
-    return (
-      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        <div className="space-y-6 min-w-0 w-full max-w-full">
-          {feedContent}
-        </div>
-      </main>
-    );
-  }
   return (
-    <CommunityLayout activeSection="posts" sidebarBlocks={sidebarBlocks} mobileSidebar={mobileSidebar}>
-      {feedContent}
-    </CommunityLayout>
+    <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+      <div className="space-y-6 min-w-0 w-full max-w-full">
+        {feedContent}
+      </div>
+    </main>
   );
 }

@@ -1,3 +1,5 @@
+import type { RealmSlug } from '@/lib/realms'
+
 export type NotificationType =
   | 'comment'
   | 'comment_reply'
@@ -37,6 +39,10 @@ export type NotificationCategory = 'today' | 'this-week' | 'earlier'
 export interface Notification {
   id: string
   type: NotificationType
+  /** Realm UUID this notification belongs to (IT, Science, Life); null for system/global notifications */
+  realmId?: string | null
+  /** Realm slug for navigation and badges; null for system/global notifications */
+  realmSlug?: RealmSlug | null
   actor: {
     id: string
     username: string

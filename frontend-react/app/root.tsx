@@ -77,6 +77,7 @@ export function Layout({ children }: { children: ReactNode }) {
             __html: `if(location.hostname==='localhost'&&location.port==='5173'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})})}`,
           }}
         />
+        {/* Preloader: must match scripts/preloader-snippet.js for post-build inject */}
         <div id="app-preloader" aria-hidden="false" aria-label="Loading">
           <div className="preloader-logo" />
         </div>

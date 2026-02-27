@@ -3,7 +3,8 @@
  * Renders 3 cards: Trending, Top Authors, Tags.
  */
 import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -236,6 +237,7 @@ function TopAuthorItem({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const realmSlug = useRealmSlugOrDefault();
   const id = author?.uuid ?? author?.id;
   const initial = authorDisplay(author) === '—' ? '?' : authorDisplay(author).slice(0, 1).toUpperCase();
   const bannerUrl = getAuthorBanner(author);
@@ -246,7 +248,7 @@ function TopAuthorItem({
       <button
         type="button"
         className="group relative w-full flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50 overflow-hidden min-h-[52px]"
-        onClick={() => id && navigate(`/profile/${id}`)}
+        onClick={() => id && navigate(getProfilePath(realmSlug, String(id)))}
       >
         {bannerSrc && (
           <span

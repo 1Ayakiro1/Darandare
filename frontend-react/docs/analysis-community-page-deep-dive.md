@@ -1,5 +1,7 @@
 # Глубокий анализ страницы /community
 
+> **Архитектура обновлена:** CommunityLayout и DiscoverSheet удалены; используется единый App Shell. Секции про два режима и CommunityLayout ниже сохранены как исторический контекст.
+
 **Цель:** детальный разбор структуры, UX/UI, согласованности и лучших практик страницы сообщества без внесения изменений в код.
 
 **Источники:** код (routes, CommunityHubPage, CommunityLayout, AppShell), документация (strategy-app-shell-redesign, analysis-right-panel-telegram-style, analysis-empty-areas-and-app-like-ux), исследования по community landing UX (Feverbee, Community UX, Vanilla, Hivebrite).

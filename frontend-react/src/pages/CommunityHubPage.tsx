@@ -4,18 +4,18 @@
  * Works on both mobile and desktop.
  */
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useParams, useNavigate } from 'react-router';
 import { Rows, LayoutGrid, MessageSquare, PlusCircle, FileText } from 'lucide-react';
-import { SiteHeader } from '@/components/SiteHeader';
 import { SplittingText } from '@/components/SplittingText';
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions';
 import { HubTrendingArticles } from '@/components/community/HubTrendingArticles';
 import { HubBookmarksPreview } from '@/components/community/HubBookmarksPreview';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommunityBasePath } from '@/hooks/useRealm';
+import { REALMS, isValidRealmSlug, DEFAULT_REALM_SLUG, type RealmSlug } from '@/lib/realms';
+import { cn } from '@/lib/utils';
 
 const sections = [
   { id: 'articles' as const, icon: Rows, path: '/community/articles', titleKey: 'communityHub.articles.title' },
@@ -31,16 +31,44 @@ function pickHubWelcomeIndex(): number {
 
 export default function CommunityHubPage() {
   const { t } = useTranslation();
-  const { insideAppShell } = useAppShell();
+  const navigate = useNavigate();
+  const { realm } = useParams<{ realm?: string }>();
   const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
   const [welcomeIndex] = useState(pickHubWelcomeIndex);
   const toCommunity = (p: string) => (p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p);
+  const currentSlug: RealmSlug = realm && isValidRealmSlug(realm) ? realm : DEFAULT_REALM_SLUG;
 
   useDocumentTitle(t('communityHub.title'));
 
   const mainContent = (
     <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24 max-w-5xl mx-auto">
+        {/* Realm switcher: IT | Science | Life — above hero */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground">{t('realms.current')}:</span>
+          <div className="flex items-center gap-0.5 p-1.5 rounded-[var(--radius-md)] bg-muted/40" role="tablist" aria-label={t('realmPicker.title')}>
+            {REALMS.map((r) => {
+              const isActive = r.slug === currentSlug;
+              return (
+                <button
+                  key={r.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => navigate(`/${r.slug}/community`)}
+                  className={cn(
+                    'flex-1 min-w-0 py-1.5 px-3 rounded-[var(--radius-sm)] text-sm font-medium transition-colors',
+                    'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t(`realms.${r.slug}`)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Hero: random welcome (SplittingText) + optional greeting line */}
         <div className="rounded-[var(--radius-lg)] bg-muted/30 px-4 py-5 sm:px-5 sm:py-6 space-y-4">
           <h2 className="block text-3xl font-bold tracking-tight text-foreground xl:text-4xl">
@@ -114,13 +142,5 @@ export default function CommunityHubPage() {
     </main>
   );
 
-  if (insideAppShell) {
-    return <div className="min-h-screen bg-background">{mainContent}</div>;
-  }
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-      {mainContent}
-    </div>
-  );
+  return <div className="min-h-screen bg-background">{mainContent}</div>;
 }

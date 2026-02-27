@@ -23,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAppShell } from '@/components/app-shell';
 import type { ChannelsQueryParams } from '@/types/channel';
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 
@@ -37,7 +36,6 @@ export default function PostsCatalogPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
-  const { insideAppShell } = useAppShell();
 
   const searchQuery = searchParams.get('q') ?? '';
   const hubId = searchParams.get('hub') ?? '';
@@ -139,7 +137,7 @@ export default function PostsCatalogPage() {
   return (
     <main
       id="main"
-      className={insideAppShell ? 'container py-6 px-4 sm:px-6' : 'container py-8 px-4 sm:px-6'}
+      className="container py-6 px-4 sm:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <h1 className="text-xl font-semibold">{t('appShell.secondPanel.posts.catalog')}</h1>

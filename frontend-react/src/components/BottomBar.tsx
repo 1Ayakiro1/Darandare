@@ -23,7 +23,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import { cn } from '@/lib/utils'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
 
 const ICON_SIZE = 24
 const MIN_TOUCH = 44
@@ -32,6 +32,7 @@ export function BottomBar() {
   const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const realmSlug = useRealmSlugOrDefault()
   const user = useAuthStore((s) => s.user) as BottomBarUser
   const showLabels = useBottomBarStore((s) => s.showLabels)
   const mobileNavOpen = useMobileNavStore((s) => s.mobileNavOpen)
@@ -117,6 +118,7 @@ export function BottomBar() {
                 user={user}
                 pathname={location.pathname}
                 communityBase={communityBase}
+                realmSlug={realmSlug}
                 showLabel={showLabels}
                 onActivate={haptic}
                 onCloseDrawer={() => setMobileNavOpen(false)}
@@ -157,6 +159,7 @@ export function BottomBar() {
                 user={user}
                 pathname={location.pathname}
                 communityBase={communityBase}
+                realmSlug={realmSlug}
                 showLabel={showLabels}
                 onActivate={haptic}
                 onCloseDrawer={() => setMobileNavOpen(false)}
@@ -281,15 +284,16 @@ interface BottomBarItemProps {
   user: BottomBarUser
   pathname: string
   communityBase: string
+  realmSlug: string
   showLabel: boolean
   onActivate: () => void
   onCloseDrawer?: () => void
   unreadCount?: number
 }
 
-function BottomBarItem({ item, user, pathname, communityBase, showLabel, onActivate, onCloseDrawer, unreadCount = 0 }: BottomBarItemProps) {
+function BottomBarItem({ item, user, pathname, communityBase, realmSlug, showLabel, onActivate, onCloseDrawer, unreadCount = 0 }: BottomBarItemProps) {
   const { t } = useTranslation()
-  const resolvedPath = item.getPath ? item.getPath(user) : item.path
+  const resolvedPath = item.getPath ? item.getPath(user, { realmSlug }) : item.path
   const to = resolvedPath.startsWith('/community') ? communityBase + resolvedPath.slice('/community'.length) : resolvedPath
   const isActive = isBottomBarItemActive(item, pathname, resolvedPath)
   const Icon = item.icon

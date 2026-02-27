@@ -6,6 +6,8 @@ import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/componen
 import type { Article } from '@/types/article'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 
@@ -23,6 +25,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
   onMouseEnter,
 }: ArticleCardSquareProps) {
   const { t } = useTranslation()
+  const realmSlug = useRealmSlugOrDefault()
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
@@ -98,7 +101,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
       {/* Header: avatar + author + meta (one compact block) */}
       <header className="flex items-center gap-2.5 p-4 pb-2" onClick={(e) => e.stopPropagation()}>
         <Link
-          to={article.author?.uuid ? `/profile/${article.author.uuid}` : '#'}
+          to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
           className="shrink-0 rounded-[var(--radius-md)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           onClick={(e) => e.stopPropagation()}
         >

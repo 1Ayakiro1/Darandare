@@ -2,8 +2,7 @@
  * Shared nav block for App Shell: logo, Home, Articles, Posts, Discuss, and avatar at bottom.
  * Used in left rail (desktop) and in mobile Drawer; variant controls spacing/size.
  */
-import { useLocation, useNavigate } from 'react-router'
-import { Link } from 'react-router'
+import { useLocation, useNavigate, useParams, Link } from 'react-router'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -15,6 +14,14 @@ import { AccountSheet } from '@/components/AccountSheet'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { Badge } from '@/components/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { REALMS, setLastRealmSlug, isValidRealmSlug, DEFAULT_REALM_SLUG, type RealmSlug } from '@/lib/realms'
 
 export type AppShellNavVariant = 'rail' | 'drawer'
 
@@ -40,11 +47,27 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
+  const { realm: realmParam } = useParams<{ realm?: string }>()
   const communityBase = useCommunityBasePath()
   const isDrawer = variant === 'drawer'
   const { isModerator } = useAdminRole()
   const { totalBadge } = useAdminStats()
   const { mobileSelectedSection } = useAppShell()
+
+  const currentSlug: RealmSlug | null =
+    realmParam && isValidRealmSlug(realmParam) ? realmParam : null
+
+  const handleRealmSelect = (slug: RealmSlug) => {
+    if (slug === currentSlug) return
+    setLastRealmSlug(slug)
+    const pathname = location.pathname
+    if (/^\/[^/]+\//.test(pathname)) {
+      navigate(pathname.replace(/^\/[^/]+/, `/${slug}`), { replace: true })
+    } else {
+      navigate(`/${slug}/community`)
+    }
+    onNavigate?.()
+  }
 
   const toFullPath = (p: string) =>
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
@@ -73,31 +96,48 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
 
   const content = (
     <>
-      {/* Logo: same size and rounded as avatar (rail), full "Aetheris" in drawer; optional in rail when cluster has top bar */}
+      {/* Logo: opens realm switcher dropdown (current realm + others); same look as before */}
       {((isDrawer || showLogo)) && (
-        <Link
-          to={communityBase}
-          onClick={onNavigate}
-          className={cn(
-            'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-            isDrawer
-              ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-              : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]'
-          )}
-          aria-label="Aetheris"
-        >
-          {isDrawer ? (
-            <span className="text-base font-semibold text-foreground">Aetheris</span>
-          ) : (
-            <img
-              src="/aetheris_logo.svg"
-              alt=""
-              className="h-full w-full object-contain object-center invert opacity-90"
-              width={44}
-              height={44}
-            />
-          )}
-        </Link>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            asChild
+            className={cn(
+              'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              isDrawer
+                ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
+                : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]'
+            )}
+          >
+            <button type="button" aria-label={t('realms.switchRealm')}>
+              {isDrawer ? (
+                <span className="text-base font-semibold text-foreground">Aetheris</span>
+              ) : (
+                <img
+                  src="/aetheris_logo.svg"
+                  alt=""
+                  className="h-full w-full object-contain object-center invert opacity-90"
+                  width={44}
+                  height={44}
+                />
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align={isDrawer ? 'start' : 'center'} side={isDrawer ? 'right' : 'bottom'} className="min-w-[180px]">
+            <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+              {t('realms.current')}: {t(`realms.${currentSlug ?? DEFAULT_REALM_SLUG}`)}
+            </div>
+            <DropdownMenuSeparator />
+            {REALMS.map((r) => (
+              <DropdownMenuItem
+                key={r.slug}
+                onClick={() => handleRealmSelect(r.slug)}
+                className={r.slug === currentSlug ? 'bg-muted' : ''}
+              >
+                {t(`realms.${r.slug}`)}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
 
       {/* Nav items: rail = icon + label below (Slack-style), drawer = icon + label beside */}

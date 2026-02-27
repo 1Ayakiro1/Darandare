@@ -7,7 +7,6 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 
-import { useAppShell } from '@/components/app-shell'
 import { AccountSheet } from '@/components/AccountSheet'
 import { SplittingText } from '@/components/SplittingText'
 import { DotGrid } from '@/components/DotGrid'
@@ -81,7 +80,6 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
-  const { insideAppShell } = useAppShell()
   const isMobile = useMediaQuery('(max-width: 1023px)')
   const isLg = useMediaQuery('(min-width: 1024px)')
   const is2xl = useMediaQuery('(min-width: 1400px)')
@@ -327,23 +325,15 @@ export default function AuthPage() {
     <div
       className={cn(
         'flex flex-col bg-background',
-        insideAppShell
-          ? // Внутри AppShell: на мобиле занимаем всю высоту скролл-области без собственного скролла
-            (isMobile ? 'w-full h-full min-h-0 overflow-hidden' : 'w-full min-h-[calc(100vh-3.5rem)]')
-          : // Вне AppShell: старое поведение (оверлей на всю высоту экрана)
-            'min-h-screen max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-hidden max-lg:min-h-[100dvh]'
+        isMobile ? 'w-full h-full min-h-0 overflow-hidden' : 'w-full min-h-[calc(100vh-3.5rem)]'
       )}
     >
       <main
         id="main"
         className={cn(
-          // На мобиле внутри AppShell убираем вертикальные паддинги, чтобы паттерн занимал всю высоту,
-          // а форма центрировалась относительно видимой области.
           'flex flex-1 flex-col min-h-0 px-4 sm:px-6 sm:py-5 lg:py-6',
-          insideAppShell ? 'w-full' : 'container',
-          !insideAppShell &&
-            'max-lg:overflow-y-hidden max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]',
-          insideAppShell && isMobile && 'py-0 pb-0 overflow-hidden'
+          'w-full',
+          isMobile && 'py-0 pb-0 overflow-hidden'
         )}
       >
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:gap-6 lg:content-center lg:min-h-0 2xl:grid-cols-2 2xl:content-stretch 2xl:min-h-0">

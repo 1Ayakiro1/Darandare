@@ -10,12 +10,10 @@ import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
 import { HUB_SEARCH_THRESHOLD, HUB_ACCORDION_GROUPS_THRESHOLD } from '@/lib/feed-settings-constants';
-import { SiteHeader } from '@/components/SiteHeader';
 import { HubSubscriptionList } from '@/components/community/HubSubscriptionList';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAppShell } from '@/components/app-shell';
 import { Search } from 'lucide-react';
 import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 
@@ -23,7 +21,6 @@ export default function FeedSettingsPage() {
   const { t } = useTranslation();
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
-  const { insideAppShell } = useAppShell();
   const { toggleMutation } = useHubSubscription();
   const [searchQuery, setSearchQuery] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
@@ -150,13 +147,5 @@ export default function FeedSettingsPage() {
     </main>
   );
 
-  if (insideAppShell) {
-    return <div className="min-h-screen bg-background">{content}</div>;
-  }
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-      {content}
-    </div>
-  );
+  return <div className="min-h-screen bg-background">{content}</div>;
 }

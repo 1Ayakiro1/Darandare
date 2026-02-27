@@ -412,7 +412,9 @@
   "realms": {
     "it": "IT",
     "science": "Science",
-    "life": "Life"
+    "life": "Life",
+    "current": "Current",
+    "switchRealm": "Switch realm"
   },
   "realmPicker": {
     "title": "Choose a community",
@@ -615,6 +617,7 @@
       "editProfile": "Edit Profile",
       "contactAndSocial": "Contact & Social",
       "yourProfile": "Your Profile",
+      "realmSwitcher": "Edit profile for realm",
       "noBio": "No bio",
       "noDetailsYet": "No details added yet",
       "noContactInfo": "No contact information",
@@ -3361,7 +3364,8 @@
       "noResultsForSection": "No {section} found for \"{query}\"",
       "results": "Search Results",
       "viewAll": "View all results for \"{query}\"",
-      "viewAllSection": "View all {section} for \"{query}\""
+      "viewAllSection": "View all {section} for \"{query}\"",
+      "searchAllRealms": "Search all realms"
     },
     "filters": {
       "label": "Filters:",
@@ -4207,6 +4211,9 @@
     "contentMix": "Content Mix",
     "articlesCountShort": "{count} {count, plural, one {article} other {articles}}",
     "recentActivity": "Recent Activity",
+    "otherRealms": "This user in other realms",
+    "otherRealmsIn": "In {realm}",
+    "customizePerRealmHint": "You can customize your profile separately for each realm in settings.",
     "creatorGoals": "Creator Goals",
     "pinnedCollections": "Pinned Collections",
     "communities": "Communities",
@@ -4636,9 +4643,9 @@
       "commentReply": "{actor} replied to your comment",
       "follow": "{actor} started following you",
       "articlePublished": "{actor} published a new article",
-      "articleLikeFirst": "{actor} liked your article",
+      "articleLikeFirst": "{actor} reacted to your article",
       "articleLikeThreshold": "Your article reached {threshold} likes",
-      "commentLikeFirst": "{actor} liked your comment",
+      "commentLikeFirst": "{actor} reacted to your comment",
       "commentLikeThreshold": "Your comment reached {threshold} likes",
       "unknown": "New notification",
       "systemAnnouncement": "Platform announcement",
@@ -5858,6 +5865,10 @@
     },
     "searchPlaceholder": "Search...",
     "openNav": "Open menu",
+    "leftPanel": {
+      "ariaLabel": "Side panel",
+      "resizeHandle": "Resize left panel width"
+    },
     "rightPanel": {
       "toggleOpen": "Show details panel",
       "toggleClose": "Hide details panel",
@@ -6143,6 +6154,10 @@
   "admin": {
     "title": "Admin Panel",
     "navLabel": "Admin",
+    "realmFilter": {
+      "label": "Realm",
+      "allRealms": "All realms"
+    },
     "nav": {
       "overview": "Overview",
       "dashboard": "Dashboard",

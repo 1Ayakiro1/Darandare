@@ -5,6 +5,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router'
+import { useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { getProfilePath } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CornerUpLeft,
@@ -93,6 +95,7 @@ export function ArticleComments({
   dateDisplay = 'relative',
 }: ArticleCommentsProps) {
   const navigate = useNavigate()
+  const realmSlug = useRealmSlugOrDefault()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t, language } = useTranslation()
@@ -561,7 +564,7 @@ export function ArticleComments({
             <CardContent className="pt-3 sm:pt-4 space-y-2 sm:space-y-3 p-3 sm:p-6">
               <div className="flex items-start gap-2 sm:gap-3">
                 <button
-                  onClick={() => navigate(`/profile/${node.author.uuid || node.author.id}`)}
+                  onClick={() => navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))}
                   className="hover:opacity-80 transition-opacity shrink-0"
                 >
                   <Avatar className="h-7 w-7 sm:h-9 sm:w-9">
@@ -574,7 +577,7 @@ export function ArticleComments({
                 <div className="flex-1 space-y-1.5 sm:space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <button
-                      onClick={() => navigate(`/profile/${node.author.uuid || node.author.id}`)}
+                      onClick={() => navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))}
                       className="text-xs sm:text-sm font-semibold text-foreground hover:underline"
                     >
                       {node.author.username}
@@ -736,7 +739,7 @@ export function ArticleComments({
                       <DropdownMenuLabel className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         @{node.author.tag || node.author.username}
                       </DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => navigate(`/profile/${node.author.uuid || node.author.id}`)} className="flex items-center gap-2 px-2 py-2 text-sm">
+                      <DropdownMenuItem onClick={() => navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))} className="flex items-center gap-2 px-2 py-2 text-sm">
                         <User className="h-3.5 w-3.5 text-muted-foreground" />
                         <span>{t('article.viewProfile')}</span>
                       </DropdownMenuItem>
@@ -909,7 +912,7 @@ export function ArticleComments({
                       )}
                       onClick={() => {
                         setThreadRootId(node.id)
-                        navigate(`/profile/${node.author.uuid || node.author.id}`)
+                        navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))
                       }}
                     >
                       @{node.author.tag || node.author.username}
@@ -1037,7 +1040,7 @@ export function ArticleComments({
           {infoComment && (
             <div className="space-y-5">
               <div className="flex items-start gap-3 rounded-[calc(var(--radius)*1.1)] border border-border/60 bg-muted/30 p-3">
-                <button onClick={() => navigate(`/profile/${infoComment.author.uuid || infoComment.author.id}`)} className="hover:opacity-80 transition-opacity">
+                <button onClick={() => navigate(getProfilePath(realmSlug, infoComment.author.uuid || infoComment.author.id))} className="hover:opacity-80 transition-opacity">
                   <Avatar className="h-10 w-10">
                     {infoComment.author.avatar ? <AvatarImage src={infoComment.author.avatar} alt={infoComment.author.username} /> : null}
                     <AvatarFallback>
@@ -1051,7 +1054,7 @@ export function ArticleComments({
                   </Avatar>
                 </button>
                 <div className="space-y-1">
-                  <button onClick={() => navigate(`/profile/${infoComment.author.uuid || infoComment.author.id}`)} className="text-sm font-semibold text-foreground hover:underline">
+                  <button onClick={() => navigate(getProfilePath(realmSlug, infoComment.author.uuid || infoComment.author.id))} className="text-sm font-semibold text-foreground hover:underline">
                     @{infoComment.author.username}
                   </button>
                   <p className="text-xs text-muted-foreground">
@@ -1060,7 +1063,7 @@ export function ArticleComments({
                   {infoParent && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{t('article.replyTo', { username: '' })}</span>
-                      <button onClick={() => navigate(`/profile/${infoParent.author.uuid || infoParent.author.id}`)} className="hover:underline">
+                      <button onClick={() => navigate(getProfilePath(realmSlug, infoParent.author.uuid || infoParent.author.id))} className="hover:underline">
                         {infoParent.author.username}
                       </button>
                     </div>

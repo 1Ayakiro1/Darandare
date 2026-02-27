@@ -1,23 +1,40 @@
 import { lazy, Suspense } from 'react'
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router'
 import { getDiscussion } from '@/api/discussions'
+import { getRealms } from '@/api/realms'
+import { isValidRealmSlug } from '@/lib/realms'
 import type { Discussion } from '@/types/discussion'
 
 const DiscussionDetailPage = lazy(() => import('@/pages/DiscussionDetailPage'))
 
-async function loadDiscussion(id: string) {
+async function resolveRealmIdFromParams(params: LoaderFunctionArgs['params']): Promise<string> {
+  const realmSlug = params.realm
+  if (!realmSlug || !isValidRealmSlug(realmSlug)) {
+    throw new Response(null, { status: 404 })
+  }
+
+  const realms = await getRealms()
+  const realm = realms.find((r) => r.slug === realmSlug)
+  if (!realm) {
+    throw new Response(null, { status: 404 })
+  }
+
+  return realm.id
+}
+
+async function loadDiscussion(id: string, realmId: string) {
   try {
-    const discussion = await getDiscussion(id)
+    const discussion = await getDiscussion(id, { realmId })
     return { discussion }
   } catch {
     throw new Response(null, { status: 404 })
   }
 }
-
 export async function clientLoader({ params }: LoaderFunctionArgs) {
   const id = params.id
   if (!id) throw new Response(null, { status: 404 })
-  return loadDiscussion(id)
+  const realmId = await resolveRealmIdFromParams(params)
+  return loadDiscussion(id, realmId)
 }
 
 function getBaseUrl(): string {
