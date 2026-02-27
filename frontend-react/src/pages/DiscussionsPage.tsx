@@ -4,7 +4,7 @@
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, Rows, HelpCircle, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,6 +43,7 @@ export default function DiscussionsPage() {
   const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,6 +84,7 @@ export default function DiscussionsPage() {
       tagFilter,
       categorySlug,
       user?.id,
+      realmId ?? '',
     ],
     queryFn: () =>
       getDiscussions({
@@ -93,6 +95,7 @@ export default function DiscussionsPage() {
         sort,
         page,
         limit: PAGE_SIZE,
+        realmId: realmId ?? undefined,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -229,16 +232,16 @@ export default function DiscussionsPage() {
 
   // Data for mobile sidebar
   const { data: unansweredData } = useQuery({
-    queryKey: ['sidebar-unanswered'],
-    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5 }),
+    queryKey: ['sidebar-unanswered', realmId ?? ''],
+    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5, realmId: realmId ?? undefined }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
   const unansweredList = unansweredData?.discussions ?? [];
 
   const { data: hotData } = useQuery({
-    queryKey: ['sidebar-hot-discussions'],
-    queryFn: () => getDiscussions({ sort: 'active', limit: 5 }),
+    queryKey: ['sidebar-hot-discussions', realmId ?? ''],
+    queryFn: () => getDiscussions({ sort: 'active', limit: 5, realmId: realmId ?? undefined }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });

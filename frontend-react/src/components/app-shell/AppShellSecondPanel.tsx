@@ -9,6 +9,7 @@ import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useQuery } from '@tanstack/react-query'
 import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
+import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName, discussionCategoryGroupNameToSlug } from '@/lib/discussion-i18n'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getSubscribedChannels } from '@/api/channels'
@@ -23,7 +24,7 @@ import type { AdminSecondPanelItem } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { Badge } from '@/components/ui/badge'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { normalizeCommunityPathname } from '@/lib/realms'
 import { RealmSwitcher } from './RealmSwitcher'
 
@@ -57,12 +58,13 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
       : toFullPath(itemPath)
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
+  const realmId = useRealmId()
   const { canAccess } = useAdminRole()
   const { pendingCount, reportsCount } = useAdminStats()
 
   const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
-    queryKey: ['discussion-categories'],
-    queryFn: getDiscussionCategories,
+    queryKey: ['discussion-categories', realmId ?? ''],
+    queryFn: () => getDiscussionCategories(realmId ?? null),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnMount: 'always',
@@ -226,13 +228,14 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
                 ))}
               </div>
             ) : (
-              categoryGroups.map((group) => {
+              categoryGroups
+                .filter((group) => {
+                  const slug = discussionCategoryGroupNameToSlug(group.group_name)
+                  return slug !== 'people-culture' && slug !== 'community'
+                })
+                .map((group) => {
                 const isCollapsed = collapsedGroups.has(group.group_name)
-                const groupLabel =
-                  t(`discussions.categoryGroups.${group.group_name}`) !==
-                  `discussions.categoryGroups.${group.group_name}`
-                    ? t(`discussions.categoryGroups.${group.group_name}`)
-                    : group.group_name
+                const groupLabel = getDiscussionCategoryGroupDisplayName(group.group_name, t)
                 const GroupIcon = getGroupIcon(group.group_name)
                 return (
                   <div key={group.group_name} className="mt-2">
@@ -268,10 +271,7 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
                         {group.categories.map((cat) => {
                           const isActive = channelParam === cat.slug
                           const to = `${communityBase}/discussions?channel=${encodeURIComponent(cat.slug)}`
-                          const label =
-                            t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
-                              ? t(`discussions.categories.${cat.slug}`)
-                              : cat.name
+                          const label = getDiscussionCategoryDisplayName(cat.slug, t, cat.name)
                           return (
                             <Link
                               key={cat.id}

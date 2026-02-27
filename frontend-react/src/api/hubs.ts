@@ -122,15 +122,19 @@ export async function getSubscribedHubIds(): Promise<string[]> {
   return (data || []).map((r) => String(r.hub_id));
 }
 
-/** Get subscribed hubs with id, name, slug for sidebar display */
-export async function getSubscribedHubs(): Promise<HubRef[]> {
+/** Get subscribed hubs with id, name, slug for sidebar display. When realmId is set, only hubs in that realm are returned. */
+export async function getSubscribedHubs(realmId?: string | null): Promise<HubRef[]> {
   const ids = await getSubscribedHubIds();
   if (ids.length === 0) return [];
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('hubs')
     .select('id, name, slug')
     .in('id', ids);
+  if (realmId) {
+    query = query.eq('realm_id', realmId);
+  }
+  const { data, error } = await query;
   if (error) {
     logger.error('[hubs] getSubscribedHubs', error);
     throw error;

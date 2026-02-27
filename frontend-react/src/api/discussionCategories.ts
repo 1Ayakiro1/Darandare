@@ -1,17 +1,22 @@
 /**
  * Discussion Categories API
- * Fetches discussion channels/categories for the left panel
+ * Fetches discussion channels/categories for the left panel, scoped by realm.
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import type { DiscussionCategory, DiscussionCategoryGroup } from '@/types/discussion';
 
-export async function getDiscussionCategories(): Promise<DiscussionCategoryGroup[]> {
+export async function getDiscussionCategories(realmId: string | null): Promise<DiscussionCategoryGroup[]> {
   try {
-    const { data, error } = await supabase
+    if (!realmId) {
+      return [];
+    }
+    const query = supabase
       .from('discussion_categories')
       .select('*')
+      .eq('realm_id', realmId)
       .order('sort_order', { ascending: true });
+    const { data, error } = await query;
 
     if (error) {
       logger.error('Failed to fetch discussion categories', error);

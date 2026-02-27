@@ -129,4 +129,6 @@ export interface DiscussionsQueryParams {
   category_id?: string;
   page?: number;
   limit?: number;
+  /** Realm UUID; required for search_discussions RPC when realms are enabled. */
+  realmId?: string | null;
 }

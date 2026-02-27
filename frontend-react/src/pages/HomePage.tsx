@@ -415,7 +415,9 @@ export default function HomePage() {
     setPage(1)
   }
 
-  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content)
+  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content).
+  // Use stable dependency keys (tagsKey, selectedTagsKey) to avoid infinite loop: setSidebarBlocks
+  // triggers context update → re-render → new discoverBlocks reference would retrigger effect.
   const discoverBlocks = (
     <>
       <SidebarMyHubs />
@@ -428,6 +430,8 @@ export default function HomePage() {
       />
     </>
   )
+  const tagsKey = useMemo(() => computedPopularTags.join(','), [computedPopularTags])
+  const selectedTagsKey = useMemo(() => selectedTags.join(','), [selectedTags])
   useEffect(() => {
     if (!insideAppShell) return
     setSidebarBlocks(discoverBlocks)
@@ -441,7 +445,7 @@ export default function HomePage() {
       setRightPanelContent(null)
       setRightPanelOpen(false)
     }
-  }, [insideAppShell, setSidebarBlocks, setRightPanelContent, setRightPanelOpen, computedPopularTags, selectedTags])
+  }, [insideAppShell, tagsKey, selectedTagsKey, setSidebarBlocks, setRightPanelContent, setRightPanelOpen])
 
   const paginationPages = useMemo(() => {
     const pages: Array<number | 'ellipsis'> = []

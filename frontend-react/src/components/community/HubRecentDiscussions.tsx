@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { MessageSquare } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { getDiscussions } from '@/api/discussions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -15,9 +15,10 @@ const LIMIT = 5;
 export function HubRecentDiscussions() {
   const { t } = useTranslation();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['discussions', 'newest', LIMIT],
-    queryFn: () => getDiscussions({ sort: 'newest', limit: LIMIT }),
+    queryKey: ['discussions', 'newest', LIMIT, realmId ?? ''],
+    queryFn: () => getDiscussions({ sort: 'newest', limit: LIMIT, realmId: realmId ?? undefined }),
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });

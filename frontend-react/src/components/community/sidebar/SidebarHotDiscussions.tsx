@@ -3,7 +3,7 @@
  * Shows the most active discussions in the last 24h.
  */
 import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, MessageSquare } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,14 +14,16 @@ import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 export function SidebarHotDiscussions() {
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const { t } = useTranslation();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['sidebar-hot-discussions'],
+    queryKey: ['sidebar-hot-discussions', realmId ?? ''],
     queryFn: () =>
       getDiscussions({
         sort: 'active',
         limit: 5,
+        realmId: realmId ?? undefined,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

@@ -122,6 +122,7 @@ export async function getDiscussions(
       p_skip: skip,
       p_take: limit,
       p_user_id: user?.id || null,
+      p_realm_id: params.realmId ?? null,
     });
 
     if (error) {

@@ -2,8 +2,9 @@
  * Sidebar block: My Hubs — up to 5–7 subscribed hubs with link to hub page and "Manage" to feed-settings.
  */
 import { useNavigate, Link } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryConstants';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,12 +19,14 @@ const MAX_HUBS = 7;
 export function SidebarMyHubs() {
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
+  const realmSlug = useRealmSlugOrDefault();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
   const { data: hubs = [], isLoading } = useQuery({
-    queryKey: ['subscribed-hubs'],
-    queryFn: getSubscribedHubs,
+    queryKey: queryKeys.subscribedHubs(realmSlug),
+    queryFn: () => getSubscribedHubs(realmId ?? null),
     ...hubsQueryOptions,
     enabled: !!user?.id,
   });

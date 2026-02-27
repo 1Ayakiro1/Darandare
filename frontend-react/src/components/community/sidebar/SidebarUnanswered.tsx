@@ -3,7 +3,7 @@
  * Shows questions that need answers to encourage engagement.
  */
 import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { HelpCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,16 +14,18 @@ import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 export function SidebarUnanswered() {
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const { t } = useTranslation();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['sidebar-unanswered'],
+    queryKey: ['sidebar-unanswered', realmId ?? ''],
     queryFn: () =>
       getDiscussions({
         type: 'question',
         status: 'open',
         sort: 'newest',
         limit: 5,
+        realmId: realmId ?? undefined,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
