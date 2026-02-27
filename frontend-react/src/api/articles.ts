@@ -436,7 +436,7 @@ export function transformArticle(article: any, _userId?: string): Article {
     language: article.language || article.locale || undefined,
     readTimeMinutes,
     reactionsCount,
-    commentsCount: 0, // Будет загружено отдельно если нужно
+    commentsCount: article.comments_count ?? 0,
     userReaction: article.user_reaction ?? null,
     reaction_counts:
       typeof article.reaction_counts === 'object' && article.reaction_counts !== null

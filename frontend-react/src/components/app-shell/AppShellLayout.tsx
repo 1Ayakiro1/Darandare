@@ -13,7 +13,7 @@ import { AppShellFAB } from './AppShellFAB'
 import { AppShellRightPanel } from './AppShellRightPanel'
 import { AppShellRightPanelSheet } from './AppShellRightPanelSheet'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
-import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE } from './layoutPhaseConfig'
+import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
@@ -24,9 +24,14 @@ function AppShellLayoutInner() {
   const hasAppliedInitialRef = useRef(false)
   const hasRightPanelContent = rightPanelContent != null
 
-  // Phase-based auto-open: on first content or when phase changes — open when phase >= desktopMd, close when desktopSm. Stable deps (hasRightPanelContent) to avoid infinite loop.
+  // Phase-based auto-open: on first content or when phase changes — open when phase >= desktopMd, close when desktopSm.
+  // On desktopXl/desktopXxl always keep panel open when there is content (so it stays visible after navigation or cleanup).
   useEffect(() => {
     if (!hasRightPanelContent) return
+    if (isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)) {
+      setRightPanelOpen(true)
+      return
+    }
     const phaseChanged = prevPhaseRef.current !== layoutPhase
     if (phaseChanged) prevPhaseRef.current = layoutPhase
     if (phaseChanged || !hasAppliedInitialRef.current) {
@@ -40,7 +45,9 @@ function AppShellLayoutInner() {
   }, [hasRightPanelContent, layoutPhase, setRightPanelOpen])
 
   const showContentColumn = true
-  const showRightPanel = rightPanelOpen && rightPanelContent
+  const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
+  const showRightPanel =
+    rightPanelContent != null && (isRightPanelAlwaysOpen || rightPanelOpen)
 
   return (
     <div className="flex min-h-0 flex-1 w-full flex-row overflow-hidden bg-background">

@@ -946,7 +946,7 @@ export default function HomePage() {
               ) : (
                 <div
                   className={cn(
-                    'space-y-3 sm:space-y-4 lg:space-y-5 divide-y divide-border/30',
+                    'space-y-3 sm:space-y-4 lg:space-y-5',
                     effectiveViewMode === 'compact' && 'feed-density-compact'
                   )}
                 >
@@ -1012,7 +1012,7 @@ export default function HomePage() {
                 ) : (
                   <div
                     className={cn(
-                      'space-y-3 sm:space-y-4 lg:space-y-5 divide-y divide-border/30',
+                      'space-y-3 sm:space-y-4 lg:space-y-5',
                       effectiveViewMode === 'compact' && 'feed-density-compact'
                     )}
                   >

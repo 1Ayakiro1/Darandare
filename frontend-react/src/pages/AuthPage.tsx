@@ -20,7 +20,7 @@ import { isTurnstileEnabled } from '@/lib/turnstile'
 import { signInWithOAuth, type OAuthProvider } from '@/api/auth'
 import { cn } from '@/lib/utils'
 
-const WELCOME_VARIANT_COUNT = 10
+const WELCOME_VARIANT_COUNT = 30
 const AUTH_LAST_WELCOME_KEY = 'aetheris-auth-last-welcome'
 
 function pickWelcomeIndex(): number {
@@ -83,6 +83,9 @@ export default function AuthPage() {
   const { t } = useTranslation()
   const { insideAppShell } = useAppShell()
   const isMobile = useMediaQuery('(max-width: 1023px)')
+  const isLg = useMediaQuery('(min-width: 1024px)')
+  const is2xl = useMediaQuery('(min-width: 1400px)')
+  const isSingleColumnLayout = isLg && !is2xl
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -232,7 +235,9 @@ export default function AuthPage() {
 
   const authForm = (
     <>
-      <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{t('auth.minimalTitle')}</h2>
+      <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        {!is2xl ? t(`auth.welcomeVariants.${welcomeIndex}.title`) : t('auth.minimalTitle')}
+      </h2>
       {errorMessage && (
         <div className="rounded-[var(--radius-md)] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
           {errorMessage}
@@ -342,9 +347,9 @@ export default function AuthPage() {
         )}
       >
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:gap-6 lg:content-center lg:min-h-0 2xl:grid-cols-2 2xl:content-stretch 2xl:min-h-0">
-          {/* Паттерн на всю ширину: выходим за padding main (px-4 / sm:px-6), чтобы не было видимой границы точек */}
+          {/* Паттерн: компенсируем padding main со всех сторон (сверху/снизу/слева/справа), чтобы точек не было пустых полос; 2xl — только в границах сетки */}
           <div
-            className="pointer-events-none absolute inset-y-0 z-0 overflow-hidden rounded-[var(--radius-lg)] -left-4 w-[calc(100%+2rem)] sm:-left-6 sm:w-[calc(100%+3rem)]"
+            className="pointer-events-none absolute z-0 overflow-hidden rounded-[var(--radius-lg)] -left-4 -top-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] sm:-left-6 sm:-top-5 sm:w-[calc(100%+3rem)] sm:h-[calc(100%+2.5rem)] lg:-left-6 lg:-top-6 lg:w-[calc(100%+3rem)] lg:h-[calc(100%+3rem)] 2xl:inset-0 2xl:w-full 2xl:h-full"
             aria-hidden
           >
             <DotGrid className="absolute inset-0" strong />
@@ -356,7 +361,13 @@ export default function AuthPage() {
             <div className="absolute inset-0 z-[2] bg-gradient-to-t from-background/80 via-background/20 to-transparent pointer-events-none" />
             <div className="absolute right-0 top-0 bottom-0 z-[3] w-1/2 backdrop-blur-sm bg-background/10 pointer-events-none" />
           </aside>
-          <div className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex lg:order-2 lg:items-center lg:justify-center lg:text-center 2xl:order-1 2xl:items-stretch 2xl:justify-end 2xl:text-left">
+          {/* В одноколоночном режиме (lg, не 2xl) блок скрыт: заголовок приветствия показывается в форме, подзаголовок не выводим */}
+          <div
+            className={cn(
+              'relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex lg:order-2 lg:items-center lg:justify-center lg:text-center 2xl:order-1 2xl:items-stretch 2xl:justify-end 2xl:text-left',
+              isSingleColumnLayout && 'lg:hidden'
+            )}
+          >
             <motion.div className="max-w-md space-y-4 w-full" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
               <SplittingText as="h2" split="words" staggerDelay={0.06} delayUntilInView={false} className="text-3xl font-bold tracking-tight text-foreground xl:text-4xl">
                 {t(`auth.welcomeVariants.${welcomeIndex}.title`)}

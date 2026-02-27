@@ -49,7 +49,7 @@ export function ArticleCardActions({
     <div
       className={cn(
         'hidden lg:flex shrink-0',
-        vertical ? 'flex-col items-center justify-center gap-1 py-2 w-12' : 'items-center gap-1.5',
+        vertical ? 'flex-col items-center gap-1 w-12' : 'items-center gap-1.5',
         className
       )}
       role="group"
@@ -95,19 +95,30 @@ export function ArticleCardActions({
         size="icon"
         className={cn(
           'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-          vertical ? 'h-9 w-9' : 'h-8 w-8'
+          vertical ? 'h-auto min-h-9 flex-col gap-0.5 py-1.5' : 'h-8 w-8'
         )}
         aria-label={t('article.actions.comments')}
         onClick={handleClickComments}
       >
-        <span className="flex items-center justify-center gap-1">
-          <MessageCircle className={vertical ? 'h-4 w-4' : 'h-4 w-4'} />
-          {showCommentsCount && (
-            <span className={cn('tabular-nums text-muted-foreground', vertical ? 'text-[11px]' : 'ml-1 text-[11px] leading-none')}>
-              {commentsCount}
-            </span>
-          )}
-        </span>
+        {vertical ? (
+          <span className="flex flex-col items-center gap-1">
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            {showCommentsCount && (
+              <span className="tabular-nums text-[11px] leading-none text-muted-foreground">
+                {commentsCount}
+              </span>
+            )}
+          </span>
+        ) : (
+          <span className="flex items-center justify-center gap-1">
+            <MessageCircle className="h-4 w-4" />
+            {showCommentsCount && (
+              <span className="ml-1 text-[11px] leading-none tabular-nums text-muted-foreground">
+                {commentsCount}
+              </span>
+            )}
+          </span>
+        )}
       </Button>
     </div>
   )

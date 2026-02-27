@@ -21,6 +21,7 @@ import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
+import { getPhaseTokens } from './layoutPhaseConfig'
 
 export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
@@ -36,8 +37,16 @@ export function AppShellLeftCluster() {
   const location = useLocation()
   const communityBase = useCommunityBasePath()
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
-  const { mobileNavOpen, setMobileNavOpen, setMobileSelectedSection } = useAppShell()
-  const [panelWidth, setPanelWidth] = useState(SIDEBAR_PANEL_DEFAULT)
+  const {
+    mobileNavOpen,
+    setMobileNavOpen,
+    setMobileSelectedSection,
+    effectiveLeftPanelWidth,
+    layoutPhase,
+    setLeftPanelOverride,
+  } = useAppShell()
+  const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
+  const isDraggingRef = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   const footerCardRef = useRef<HTMLDivElement>(null)
@@ -60,11 +69,19 @@ export function AppShellLeftCluster() {
     document.removeEventListener('mouseup', handleResizeEnd)
     document.body.style.cursor = ''
     document.body.style.userSelect = ''
-  }, [handleResizeMove])
+    isDraggingRef.current = false
+    setPanelWidth((current) => {
+      if (typeof setLeftPanelOverride === 'function') {
+        setLeftPanelOverride(layoutPhase, current)
+      }
+      return current
+    })
+  }, [handleResizeMove, layoutPhase, setLeftPanelOverride])
 
   const handleResizeStart = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault()
+      isDraggingRef.current = true
       document.body.style.cursor = 'col-resize'
       document.body.style.userSelect = 'none'
       document.addEventListener('mousemove', handleResizeMove)
@@ -80,6 +97,10 @@ export function AppShellLeftCluster() {
     },
     [handleResizeMove, handleResizeEnd]
   )
+
+  useEffect(() => {
+    if (!isDraggingRef.current) setPanelWidth(effectiveLeftPanelWidth)
+  }, [effectiveLeftPanelWidth])
 
   useEffect(() => {
     if (!isMobile || !mobileNavOpen) return
@@ -253,17 +274,43 @@ export function AppShellLeftCluster() {
       aria-label="Изменить ширину панели"
       tabIndex={0}
       onMouseDown={handleResizeStart}
-      onDoubleClick={() => setPanelWidth(SIDEBAR_PANEL_DEFAULT)}
+      onDoubleClick={() => {
+        const tokens = getPhaseTokens(layoutPhase)
+        const designDefault = Math.max(
+          SIDEBAR_PANEL_MIN,
+          Math.min(SIDEBAR_PANEL_MAX, tokens.leftPanelDefaultWidth)
+        )
+        setPanelWidth(designDefault)
+        if (typeof setLeftPanelOverride === 'function') {
+          setLeftPanelOverride(layoutPhase, designDefault)
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'ArrowLeft') {
           e.preventDefault()
-          setPanelWidth((w) => Math.max(SIDEBAR_PANEL_MIN, w - 8))
+          setPanelWidth((w) => {
+            const next = Math.max(SIDEBAR_PANEL_MIN, w - 8)
+            if (typeof setLeftPanelOverride === 'function') setLeftPanelOverride(layoutPhase, next)
+            return next
+          })
         } else if (e.key === 'ArrowRight') {
           e.preventDefault()
-          setPanelWidth((w) => Math.min(SIDEBAR_PANEL_MAX, w + 8))
+          setPanelWidth((w) => {
+            const next = Math.min(SIDEBAR_PANEL_MAX, w + 8)
+            if (typeof setLeftPanelOverride === 'function') setLeftPanelOverride(layoutPhase, next)
+            return next
+          })
         } else if (e.key === 'Home' || e.key === 'Enter') {
           e.preventDefault()
-          setPanelWidth(SIDEBAR_PANEL_DEFAULT)
+          const tokens = getPhaseTokens(layoutPhase)
+          const designDefault = Math.max(
+            SIDEBAR_PANEL_MIN,
+            Math.min(SIDEBAR_PANEL_MAX, tokens.leftPanelDefaultWidth)
+          )
+          setPanelWidth(designDefault)
+          if (typeof setLeftPanelOverride === 'function') {
+            setLeftPanelOverride(layoutPhase, designDefault)
+          }
         }
       }}
       className={cn(

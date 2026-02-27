@@ -89,6 +89,9 @@ export function getPhaseTokens(phase: LayoutPhase): PhaseTokens {
 /** Minimum phase at which right panel is shown in flow by default (auto-open). Below this, panel is sheet/overlay only. */
 export const RIGHT_PANEL_IN_FLOW_MIN_PHASE = LayoutPhase.desktopMd
 
+/** From this phase up, right panel is always open when content exists (no toggle; panel cannot be closed). */
+export const RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE = LayoutPhase.desktopXl
+
 /** Returns true when phase is at or above min (desktopSm < desktopMd < ... < desktopXxl). */
 export function isPhaseAtLeast(phase: LayoutPhase, min: LayoutPhase): boolean {
   return LAYOUT_PHASES.indexOf(phase) >= LAYOUT_PHASES.indexOf(min)
