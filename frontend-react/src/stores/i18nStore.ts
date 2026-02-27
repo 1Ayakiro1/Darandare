@@ -49,6 +49,7 @@ export const useI18nStore = create<I18nState>()(
         if (typeof document !== 'undefined') {
           document.documentElement.lang = language
         }
+        if (language === 'ru') maybePreloadRu()
       },
 
       setRuTranslations: (data: TranslationsMap) => {
@@ -63,8 +64,10 @@ export const useI18nStore = create<I18nState>()(
           if (stored) {
             try {
               const parsed = JSON.parse(stored)
-              if (parsed.state?.language && (parsed.state.language === 'ru' || parsed.state.language === 'en')) {
-                document.documentElement.lang = parsed.state.language
+              const storedLang = parsed.state?.language
+              if (storedLang === 'ru' || storedLang === 'en') {
+                document.documentElement.lang = storedLang
+                set({ language: storedLang })
                 maybePreloadRu()
                 return
               }
@@ -90,8 +93,6 @@ export const useI18nStore = create<I18nState>()(
   )
 )
 
-// Preload ru.json when stored language is ru (after persist rehydration or in initialize).
-// Not at module load with getStoredLanguage() — would differ from server and break hydration.
 function maybePreloadRu() {
   if (typeof window === 'undefined') return
   const lang = getStoredLanguage()
@@ -100,6 +101,9 @@ function maybePreloadRu() {
       useI18nStore.getState().setRuTranslations(m.default as TranslationsMap)
     }).catch(() => {})
   }
+}
+if (typeof window !== 'undefined' && getStoredLanguage() === 'ru') {
+  maybePreloadRu()
 }
 if (typeof window !== 'undefined') {
   useI18nStore.persist.onFinishHydration(() => {

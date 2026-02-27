@@ -3,6 +3,7 @@
  * Self-contained with its own useQuery.
  */
 import { useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarTrending() {
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
@@ -72,7 +74,7 @@ export function SidebarTrending() {
               key={article.id}
               type="button"
               className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              onClick={() => navigate(`/community/articles/${article.id}`)}
+              onClick={() => navigate(`${communityBase}/articles/${article.id}`)}
             >
               <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                 {article.title}

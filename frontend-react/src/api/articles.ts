@@ -17,7 +17,7 @@ import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/arti
 export function getArticleFromListCache(queryClient: QueryClient, articleId: string): Article | null {
   if (!articleId) return null;
   const queries = queryClient.getQueriesData<{ data: Article[]; total: number }>({
-    queryKey: queryKeys.articles(),
+    queryKey: queryKeys.articlesPrefix(),
     exact: false,
   });
   for (const [, data] of queries) {
@@ -52,6 +52,8 @@ export interface ArticleQueryParams {
   minViews?: number;
   /** Filter by these hub IDs (subscribed hubs for "my feed") */
   hubIds?: string[];
+  /** Realm UUID for scoping (IT / Science / Life); null = backend default (IT) */
+  realmId?: string | null;
 }
 
 const applyClientFilters = (articles: Article[], filters: Partial<ArticleQueryParams>): Article[] => {
@@ -497,6 +499,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       p_user_id: userId || null,
       p_hub_ids: hubIds || null,
       p_include_content: false,
+      p_realm_id: params?.realmId ?? null,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);
@@ -572,7 +575,10 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
 /**
  * Получение одной статьи по ID
  */
-export async function getArticle(id: string): Promise<Article> {
+export async function getArticle(
+  id: string,
+  options?: { realmId?: string | null }
+): Promise<Article> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
@@ -598,6 +604,7 @@ export async function getArticle(id: string): Promise<Article> {
         p_article_id: articleId,
         p_user_id: userId,
         p_increment_views: false,
+        p_realm_id: options?.realmId ?? null,
       })
 
       if (error) {
@@ -1526,6 +1533,7 @@ export async function searchArticles(
       p_user_id: userId || null,
       p_hub_ids: null,
       p_include_content: false,
+      p_realm_id: extraFilters?.realmId ?? null,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);

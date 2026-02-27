@@ -19,6 +19,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
 
@@ -34,6 +35,7 @@ export function AppShellLeftCluster() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+  const communityBase = useCommunityBasePath()
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const {
     mobileNavOpen,
@@ -192,7 +194,7 @@ export function AppShellLeftCluster() {
                   <div className="flex shrink-0 items-center gap-0.5">
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <Link
-                      to="/community/settings"
+                      to={`${communityBase}/settings`}
                       className={cn(
                         'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
                         'hover:bg-surface-hover active:bg-muted/80',
@@ -247,7 +249,7 @@ export function AppShellLeftCluster() {
                     )}
                   </Button>
                   <Link
-                    to="/community/settings"
+                    to={`${communityBase}/settings`}
                     className={cn(
                       'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
                       'hover:bg-surface-hover active:bg-muted/80',

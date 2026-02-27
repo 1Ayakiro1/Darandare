@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate, useSearchParams, useLocation, Link, useBlocker } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
@@ -57,6 +58,7 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 
 export default function CreateArticlePage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
@@ -313,7 +315,7 @@ export default function CreateArticlePage() {
     if (blocker.state === 'blocked') {
       blocker.proceed()
     } else {
-      navigate('/community/articles', { replace: true })
+      navigate(`${communityBase}/articles`, { replace: true })
     }
   }, [blocker, navigate])
   
@@ -335,7 +337,7 @@ export default function CreateArticlePage() {
       if (blocker.state === 'blocked') {
         blocker.proceed()
       } else {
-        navigate('/community/articles', { replace: true })
+        navigate(`${communityBase}/articles`, { replace: true })
       }
     } catch (error: any) {
       logger.error('[CreateArticlePage] Failed to save draft:', error)
@@ -481,7 +483,7 @@ export default function CreateArticlePage() {
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
-              navigate('/community/articles', { replace: true })
+              navigate(`${communityBase}/articles`, { replace: true })
               return
             }
             
@@ -552,13 +554,13 @@ export default function CreateArticlePage() {
             logger.debug('[CreateArticlePage] Article loaded for editing:', { articleId: article.id })
           } else {
             toast.error(t('createArticle.articleNotFound') || 'Article not found')
-            navigate('/community/articles', { replace: true })
+            navigate(`${communityBase}/articles`, { replace: true })
           }
         })
         .catch((error) => {
           logger.error('[CreateArticlePage] Failed to load article for editing:', error)
           toast.error(t('createArticle.loadError') || 'Error loading article')
-          navigate('/community/articles', { replace: true })
+          navigate(`${communityBase}/articles`, { replace: true })
         })
         .finally(() => {
           setIsLoadingArticle(false)
@@ -1342,7 +1344,7 @@ export default function CreateArticlePage() {
 
       toast.success(t('createArticle.publicationSuccess'))
       
-      navigate(`/community/articles/${resultArticle.id}`, { replace: true })
+      navigate(`${communityBase}/articles/${resultArticle.id}`, { replace: true })
 
     } catch (error: any) {
       logger.error('Publish failed', error)

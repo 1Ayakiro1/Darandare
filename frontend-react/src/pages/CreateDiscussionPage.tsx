@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import {
   MessageSquare,
   HelpCircle,
@@ -34,6 +35,7 @@ export default function CreateDiscussionPage() {
   const { insideAppShell } = useAppShell();
   useDocumentTitle(t('community.newDiscussion'));
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
 
@@ -88,7 +90,7 @@ export default function CreateDiscussionPage() {
         poll_options: type === 'poll' ? pollOptions.filter((o) => o.trim()) : undefined,
         poll_multiple_choice: type === 'poll' ? pollMultipleChoice : undefined,
       });
-      navigate(`/community/discussions/${discussion.id}`);
+      navigate(`${communityBase}/discussions/${discussion.id}`);
     } catch {
       // Error handling in API layer
     } finally {
@@ -257,7 +259,7 @@ export default function CreateDiscussionPage() {
 
           {/* Submit */}
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => navigate('/community/discussions')}>
+            <Button variant="outline" onClick={() => navigate(`${communityBase}/discussions`)}>
               {t('common.cancel')}
             </Button>
             <Button

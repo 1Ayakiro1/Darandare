@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, MoreVertical } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -43,6 +44,7 @@ const PAGE_SIZE = 20;
 export default function ChannelPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
@@ -243,7 +245,7 @@ export default function ChannelPage() {
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
             <p className="mt-2 text-sm text-muted-foreground">{t('channel.notFound')}</p>
-            <Button variant="outline" onClick={() => navigate('/community/posts')} className="mt-4 min-w-[44px]">
+            <Button variant="outline" onClick={() => navigate(`${communityBase}/posts`)} className="mt-4 min-w-[44px]">
               {t('common.back')}
             </Button>
           </CardContent>

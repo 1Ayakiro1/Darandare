@@ -7,6 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, LayoutList } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useRealmId } from '@/hooks/useRealm';
+import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName, discussionCategoryGroupNameToSlug } from '@/lib/discussion-i18n';
 import { cn } from '@/lib/utils';
 import { getDiscussionCategories } from '@/api/discussionCategories';
 import { Hash } from '@phosphor-icons/react';
@@ -22,11 +24,12 @@ export function DiscussionChannels({
   onCategorySelect,
 }: DiscussionChannelsProps) {
   const { t } = useTranslation();
+  const realmId = useRealmId();
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   const { data: groups = [], isLoading } = useQuery({
-    queryKey: ['discussion-categories'],
-    queryFn: getDiscussionCategories,
+    queryKey: ['discussion-categories', realmId ?? ''],
+    queryFn: () => getDiscussionCategories(realmId ?? null),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnMount: 'always',
@@ -77,7 +80,12 @@ export function DiscussionChannels({
       <div className="h-px bg-border/50 my-2" />
 
       {/* Category groups */}
-      {groups.map((group) => {
+      {groups
+        .filter((group) => {
+        const slug = discussionCategoryGroupNameToSlug(group.group_name)
+        return slug !== 'people-culture' && slug !== 'community'
+      })
+        .map((group) => {
         const isCollapsed = collapsedGroups.has(group.group_name);
         const GroupIcon = getGroupIcon(group.group_name);
         return (
@@ -91,9 +99,7 @@ export function DiscussionChannels({
             >
               <GroupIcon size={14} weight="regular" className="shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
               <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground group-hover:text-foreground flex-1 min-w-0 truncate">
-                {t(`discussions.categoryGroups.${group.group_name}`) !== `discussions.categoryGroups.${group.group_name}`
-                  ? t(`discussions.categoryGroups.${group.group_name}`)
-                  : group.group_name}
+                {getDiscussionCategoryGroupDisplayName(group.group_name, t)}
               </span>
               {isCollapsed ? (
                 <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
@@ -138,9 +144,7 @@ export function DiscussionChannels({
                             : 'text-muted-foreground group-hover:text-foreground'
                         )}
                       >
-                        {t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
-                          ? t(`discussions.categories.${cat.slug}`)
-                          : cat.name}
+                        {getDiscussionCategoryDisplayName(cat.slug, t, cat.name)}
                       </span>
                     </button>
                   );

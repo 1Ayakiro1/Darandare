@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import {
   MessageCircle,
   Share2,
@@ -35,6 +36,7 @@ interface PostCardProps {
 export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
   const [expanded, setExpanded] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
@@ -90,7 +92,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             className="h-9 w-9 cursor-pointer shrink-0"
             onClick={(e) => {
               e.stopPropagation();
-              if (localPost.channel) navigate(`/community/channels/${localPost.channel.slug}`);
+              if (localPost.channel) navigate(`${communityBase}/channels/${localPost.channel.slug}`);
               else navigate(`/profile/${localPost.author.id}`);
             }}
           >
@@ -115,7 +117,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                   className="truncate text-sm font-medium hover:underline"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`/community/channels/${localPost.channel!.slug}`);
+                    navigate(`${communityBase}/channels/${localPost.channel!.slug}`);
                   }}
                 >
                   {localPost.channel.name}
@@ -157,7 +159,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
               alt=""
               className="w-full max-w-full h-auto cursor-pointer"
               loading="lazy"
-              onClick={() => navigate(`/community/posts/${localPost.id}`)}
+              onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
             />
           </div>
         )}
@@ -166,7 +168,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
         {localPost.title && (
           <h3
             className="mb-2 cursor-pointer text-base font-semibold leading-snug hover:underline"
-            onClick={() => navigate(`/community/posts/${localPost.id}`)}
+            onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
           >
             {localPost.title}
           </h3>
@@ -175,7 +177,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
         {/* Content */}
         <div
           className="cursor-pointer text-sm leading-relaxed text-foreground/90"
-          onClick={() => navigate(`/community/posts/${localPost.id}`)}
+          onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
         >
           <p className="whitespace-pre-wrap">{displayContent}</p>
           {needsTruncation && !expanded && (
@@ -199,7 +201,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                 key={tag}
                 variant="secondary"
                 className="cursor-pointer text-xs"
-                onClick={() => navigate(`/community/posts?tag=${tag}`)}
+                onClick={() => navigate(`${communityBase}/posts?tag=${tag}`)}
               >
                 #{tag}
               </Badge>
@@ -259,7 +261,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             variant="ghost"
             size="sm"
             className="h-8 min-w-[44px] gap-1.5 px-2 text-xs shrink-0"
-            onClick={() => navigate(`/community/posts/${localPost.id}`)}
+            onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
             aria-label={t('post.commentsCount', { count: localPost.comments_count ?? 0 })}
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />

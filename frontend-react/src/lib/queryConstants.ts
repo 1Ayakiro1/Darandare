@@ -24,27 +24,50 @@ export const LONG_GC_TIME = 30 * 60 * 1000;
 export const NOTIFICATIONS_STALE_TIME = 5 * 1000; // 5 seconds
 export const NOTIFICATIONS_GC_TIME = LONG_GC_TIME;
 
+/** Realm slug for cache scoping (it | science | life); use '' when not in realm route. */
+export type RealmKey = string
+
+const R = (rk?: RealmKey): RealmKey => rk ?? ''
+
 export const queryKeys = {
-  subscribedHubIds: () => ['subscribed-hub-ids'] as const,
-  hubGroupsWithHubs: () => ['hub-groups-with-hubs'] as const,
-  hubBySlug: (slug: string) => ['hub-by-slug', slug] as const,
+  realms: () => ['realms'] as const,
+  subscribedHubIds: (realmKey?: RealmKey) => ['subscribed-hub-ids', R(realmKey)] as const,
+  hubGroupsWithHubs: (realmKey?: RealmKey) => ['hub-groups-with-hubs', R(realmKey)] as const,
+  hubBySlug: (realmKey: RealmKey | undefined, slug: string) => ['hub-by-slug', R(realmKey), slug] as const,
   hubById: (id: string) => ['hub-by-id', id] as const,
-  articles: () => ['articles'] as const,
-  articlesHub: (hubId: string | undefined, sort?: string) => ['articles', 'hub', hubId, sort] as const,
-  posts: () => ['posts'] as const,
-  postsList: (page: number, pageSize: number, sort: string, searchQuery: string, tagFilter: string | null, userId: string | undefined) =>
-    ['posts', page, pageSize, sort, searchQuery, tagFilter, userId] as const,
-  postsHub: (hubId: string | undefined, sort?: string) => ['posts', 'hub', hubId, sort] as const,
+  articles: (realmKey?: RealmKey) => ['articles', R(realmKey)] as const,
+  articlesHub: (realmKey: RealmKey | undefined, hubId: string | undefined, sort?: string) =>
+    ['articles', R(realmKey), 'hub', hubId, sort] as const,
+  posts: (realmKey?: RealmKey) => ['posts', R(realmKey)] as const,
+  postsList: (
+    realmKey: RealmKey | undefined,
+    page: number,
+    pageSize: number,
+    sort: string,
+    searchQuery: string,
+    tagFilter: string | null,
+    userId: string | undefined
+  ) => ['posts', R(realmKey), page, pageSize, sort, searchQuery, tagFilter, userId] as const,
+  postsHub: (realmKey: RealmKey | undefined, hubId: string | undefined, sort?: string) =>
+    ['posts', R(realmKey), 'hub', hubId, sort] as const,
   postsChannel: (channelId: string) => ['posts', 'channel', channelId] as const,
   channelBySlug: (slug: string) => ['channel-by-slug', slug] as const,
   subscribedChannels: () => ['subscribed-channels'] as const,
-  subscribedHubs: () => ['subscribed-hubs'] as const,
+  subscribedHubs: (realmKey?: RealmKey) => ['subscribed-hubs', R(realmKey)] as const,
   article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
-  trendingArticlesSnapshot: (period: string, userId?: string | null) => ['trending-articles-snapshot', period, userId] as const,
-  trendingAuthorsSnapshot: (period: string) => ['trending-authors-snapshot', period] as const,
+  trendingArticlesSnapshot: (realmKey: RealmKey | undefined, period: string, userId?: string | null) =>
+    ['trending-articles-snapshot', R(realmKey), period, userId] as const,
+  trendingAuthorsSnapshot: (realmKey: RealmKey | undefined, period: string) =>
+    ['trending-authors-snapshot', R(realmKey), period] as const,
   /** Prefix for invalidation (matches all periods/users) */
-  trendingArticlesSnapshotPrefix: () => ['trending-articles-snapshot'] as const,
-  trendingAuthorsSnapshotPrefix: () => ['trending-authors-snapshot'] as const,
+  trendingArticlesSnapshotPrefix: (realmKey?: RealmKey) => ['trending-articles-snapshot', R(realmKey)] as const,
+  trendingAuthorsSnapshotPrefix: (realmKey?: RealmKey) => ['trending-authors-snapshot', R(realmKey)] as const,
+  /** Prefix for invalidation (matches all realm variants) */
+  articlesPrefix: () => ['articles'] as const,
+  postsPrefix: () => ['posts'] as const,
+  hubGroupsWithHubsPrefix: () => ['hub-groups-with-hubs'] as const,
+  subscribedHubIdsPrefix: () => ['subscribed-hub-ids'] as const,
+  subscribedHubsPrefix: () => ['subscribed-hubs'] as const,
   /** Prefix for invalidation (matches all list variants and unread count) */
   notificationsPrefix: () => ['notifications'] as const,
   notificationsList: (filter?: NotificationsListFilter) => ['notifications', 'list', filter ?? {}] as const,

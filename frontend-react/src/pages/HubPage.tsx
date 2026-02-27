@@ -28,6 +28,7 @@ import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
+import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { Bell, BellOff, Folder } from 'lucide-react';
 
@@ -35,6 +36,9 @@ export type HubFeedSort = 'newest' | 'popular';
 
 export default function HubPage() {
   const { hubSlug } = useParams<{ hubSlug: string }>();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
+  const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { insideAppShell } = useAppShell();
@@ -43,8 +47,8 @@ export default function HubPage() {
   const [sort, setSort] = useState<HubFeedSort>('newest');
 
   const { data: hub, isLoading: hubLoading } = useQuery({
-    queryKey: queryKeys.hubBySlug(hubSlug!),
-    queryFn: () => getHubBySlug(hubSlug!),
+    queryKey: queryKeys.hubBySlug(realmSlug, hubSlug!),
+    queryFn: () => getHubBySlug(hubSlug!, realmId),
     enabled: !!hubSlug,
   });
 
@@ -52,13 +56,13 @@ export default function HubPage() {
   const isSubscribed = hubId ? subscribedHubIds.includes(hubId) : false;
 
   const { data: articlesData, isLoading: articlesLoading } = useQuery({
-    queryKey: queryKeys.articlesHub(hubId, sort),
-    queryFn: () => getArticles({ hubIds: hubId ? [hubId] : [], pageSize: 20, sort }),
+    queryKey: queryKeys.articlesHub(realmSlug, hubId, sort),
+    queryFn: () => getArticles({ hubIds: hubId ? [hubId] : [], pageSize: 20, sort, realmId: realmId ?? undefined }),
     enabled: !!hubId,
   });
 
   const { data: postsData, isLoading: postsLoading } = useQuery({
-    queryKey: queryKeys.postsHub(hubId, sort),
+    queryKey: queryKeys.postsHub(realmSlug, hubId, sort),
     queryFn: () => getPosts({ hubIds: hubId ? [hubId] : [], limit: 20, sort }),
     enabled: !!hubId,
   });
@@ -70,7 +74,7 @@ export default function HubPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center px-4">
           <p className="text-muted-foreground">{t('common.notFound')}</p>
-          <Button variant="link" onClick={() => navigate('/community/feed-settings')}>
+          <Button variant="link" onClick={() => navigate(`${communityBase}/feed-settings`)}>
             {t('appShell.secondPanel.configureFeed')}
           </Button>
         </div>
@@ -167,7 +171,7 @@ export default function HubPage() {
                   <ArticleCard
                     key={article.id}
                     article={article}
-                    onArticleClick={(id) => navigate(`/community/articles/${id}`)}
+                    onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)}
                     subscribedHubIds={subscribedHubIds}
                     onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                   />

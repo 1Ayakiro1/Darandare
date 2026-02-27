@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
 import { PenSquare } from 'lucide-react'
 import { getArticles, type ArticleSortOption } from '@/api/articles'
@@ -25,6 +26,7 @@ import {
 export default function ChangesPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { insideAppShell } = useAppShell()
   const user = useAuthStore((state) => state.user)
   const [page, setPage] = useState(1)
@@ -91,7 +93,7 @@ export default function ChangesPage() {
   }, [totalPages, page])
 
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/community/articles/${articleId}`)
+    navigate(`${communityBase}/articles/${articleId}`)
   }, [navigate])
 
   const handleTagClick = (_tag: string) => {
@@ -99,7 +101,7 @@ export default function ChangesPage() {
   }
 
   const handleCreateArticle = () => {
-    navigate('/community/articles/create?category=changes')
+    navigate(`${communityBase}/articles/create?category=changes`)
   }
 
   return (

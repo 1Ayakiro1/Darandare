@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useHotkeysStore, matchKeyCombo, type HotkeyActionId } from '@/stores/hotkeysStore'
 import { useAuthStore } from '@/stores/authStore'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useThemeStore } from '@/stores/themeStore'
 
 function isInputLike(target: EventTarget | null): boolean {
@@ -14,6 +15,7 @@ function isInputLike(target: EventTarget | null): boolean {
 
 export function HotkeysListener() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const keybinds = useHotkeysStore((s) => s.keybinds)
   const user = useAuthStore((s) => s.user)
   const { resolvedTheme, setTheme } = useThemeStore((s) => ({
@@ -30,19 +32,19 @@ export function HotkeysListener() {
         e.stopPropagation()
         switch (action) {
           case 'createPost':
-            navigate('/community/articles/create')
+            navigate(`${communityBase}/articles/create`)
             break
           case 'goToForum':
-            navigate('/community/articles')
+            navigate(`${communityBase}/articles`)
             break
           case 'goToNotifications':
-            navigate('/community/notifications')
+            navigate(`${communityBase}/notifications`)
             break
           case 'goToReadingList':
             navigate('/reading-list')
             break
           case 'goToSettings':
-            navigate('/community/settings/profile')
+            navigate(`${communityBase}/settings/profile`)
             break
           case 'goToProfile':
             if (user?.id) navigate(`/profile/${user.id}`)
@@ -73,7 +75,7 @@ export function HotkeysListener() {
 
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [navigate, keybinds, user?.id, resolvedTheme, setTheme])
+  }, [navigate, communityBase, keybinds, user?.id, resolvedTheme, setTheme])
 
   return null
 }

@@ -56,6 +56,7 @@ vi.mock('@/lib/supabase', () => ({
         select: () => ({
           eq: () => ({
             single: () => Promise.resolve({ data: rawArticleFixture, error: null }),
+            maybeSingle: () => Promise.resolve({ data: rawArticleFixture, error: null }),
           }),
         }),
         insert: () => ({

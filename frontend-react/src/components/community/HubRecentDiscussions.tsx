@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { MessageSquare } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { getDiscussions } from '@/api/discussions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -13,9 +14,11 @@ const LIMIT = 5;
 
 export function HubRecentDiscussions() {
   const { t } = useTranslation();
+  const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['discussions', 'newest', LIMIT],
-    queryFn: () => getDiscussions({ sort: 'newest', limit: LIMIT }),
+    queryKey: ['discussions', 'newest', LIMIT, realmId ?? ''],
+    queryFn: () => getDiscussions({ sort: 'newest', limit: LIMIT, realmId: realmId ?? undefined }),
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
@@ -57,7 +60,7 @@ export function HubRecentDiscussions() {
             {discussions.map((d) => (
               <li key={d.id}>
                 <Link
-                  to={`/community/discussions/${d.id}`}
+                  to={`${communityBase}/discussions/${d.id}`}
                   className={cn(
                     'block truncate text-sm text-foreground hover:text-primary hover:underline',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded px-1 -mx-1'
@@ -69,7 +72,7 @@ export function HubRecentDiscussions() {
             ))}
           </ul>
           <Link
-            to="/community/discussions"
+            to={`${communityBase}/discussions`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
             <MessageSquare className="h-3.5 w-3.5" aria-hidden />

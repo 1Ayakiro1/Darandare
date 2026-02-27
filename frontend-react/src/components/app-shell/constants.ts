@@ -4,6 +4,7 @@
  * Icons: Phosphor (outline by default, fill for active).
  */
 import type { Icon } from '@phosphor-icons/react'
+import { normalizeCommunityPathname } from '@/lib/realms'
 import {
   House,
   Newspaper,
@@ -216,7 +217,7 @@ export interface SettingsBreadcrumbItem {
 
 /** Build breadcrumb items for settings routes (for TopBar): "Настройки" > current tab. */
 export function getSettingsBreadcrumbs(pathname: string): SettingsBreadcrumbItem[] {
-  const base = pathname.split('?')[0]
+  const base = normalizeCommunityPathname(pathname).split('?')[0]
   if (!base.startsWith('/community/settings')) return []
   if (base === '/community/settings' || base === '/community/settings/') {
     return [{ path: '/community/settings', labelKey: 'settings.title' }]
@@ -230,14 +231,15 @@ export function getSettingsBreadcrumbs(pathname: string): SettingsBreadcrumbItem
 }
 
 export function getTitleKeyForPath(pathname: string): string | undefined {
-  if (PATH_TO_TITLE_KEY[pathname]) return PATH_TO_TITLE_KEY[pathname]
-  if (pathname.startsWith('/community/articles/') && pathname.includes('/edit')) return 'common.edit'
-  if (pathname.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
-  if (pathname.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
-  if (pathname.match(/^\/community\/channels\/[^/]+$/)) return 'appShell.title.channel'
-  if (pathname.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
+  const normal = normalizeCommunityPathname(pathname)
+  if (PATH_TO_TITLE_KEY[normal]) return PATH_TO_TITLE_KEY[normal]
+  if (normal.startsWith('/community/articles/') && normal.includes('/edit')) return 'common.edit'
+  if (normal.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
+  if (normal.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
+  if (normal.match(/^\/community\/channels\/[^/]+$/)) return 'appShell.title.channel'
+  if (normal.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
   if (pathname.match(/^\/profile\/[^/]+$/)) return 'profile.pageTitle'
-  if (pathname.startsWith('/community/settings')) return 'settings.title'
+  if (normal.startsWith('/community/settings')) return 'settings.title'
   if (pathname.startsWith('/admin')) return 'admin.title'
   return undefined
 }
@@ -310,18 +312,24 @@ const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/social'] 
 
 /**
  * Parent path for Up-navigation (one level up in route hierarchy).
- * Used by TopBar Back button on mobile. Root of hierarchy is /community.
+ * Accepts realm-prefixed pathnames (e.g. /it/community/settings) and returns
+ * realm-prefixed parent (e.g. /it/community). Root of hierarchy is /community.
  * Query and hash are ignored; trailing slash is normalized.
  */
 export function getParentPath(pathname: string): string | null {
-  const base = pathname.split('?')[0].replace(/\/$/, '') || '/'
+  const realmPrefixMatch = pathname.match(/^(\/[^/]+)\/community/)
+  const realmPrefix = realmPrefixMatch ? realmPrefixMatch[1] : ''
+  const logicalPath = normalizeCommunityPathname(pathname)
+  const base = logicalPath.split('?')[0].replace(/\/$/, '') || '/'
 
   if (base === '/community' || base === '') return null
 
+  const withRealm = (p: string) => (realmPrefix && p.startsWith('/community') ? realmPrefix + p : p)
+
   if (base.startsWith('/community/settings')) {
-    const crumbs = getSettingsBreadcrumbs(base)
-    if (crumbs.length >= 2) return crumbs[crumbs.length - 2].path
-    return '/community'
+    const crumbs = getSettingsBreadcrumbs(pathname)
+    if (crumbs.length >= 2) return withRealm(crumbs[crumbs.length - 2].path)
+    return withRealm('/community')
   }
 
   if (base.startsWith('/admin')) {
@@ -330,23 +338,23 @@ export function getParentPath(pathname: string): string | null {
     return '/' + segs.slice(0, -1).join('/')
   }
 
-  if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return '/community/more'
+  if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return withRealm('/community/more')
 
   if (base.startsWith('/community/')) {
-    if (base === '/community/articles/trending' || base === '/community/feed-settings') return '/community/articles'
-    if (base === '/community/articles/create') return '/community/articles'
+    if (base === '/community/articles/trending' || base === '/community/feed-settings') return withRealm('/community/articles')
+    if (base === '/community/articles/create') return withRealm('/community/articles')
     const articlesEditMatch = base.match(/^\/community\/articles\/([^/]+)\/edit$/)
-    if (articlesEditMatch) return `/community/articles/${articlesEditMatch[1]}`
-    if (base.match(/^\/community\/articles\/[^/]+$/)) return '/community/articles'
+    if (articlesEditMatch) return withRealm(`/community/articles/${articlesEditMatch[1]}`)
+    if (base.match(/^\/community\/articles\/[^/]+$/)) return withRealm('/community/articles')
 
-    if (base === '/community/posts/catalog') return '/community/posts'
-    if (base.match(/^\/community\/posts\/[^/]+$/)) return '/community/posts'
+    if (base === '/community/posts/catalog') return withRealm('/community/posts')
+    if (base.match(/^\/community\/posts\/[^/]+$/)) return withRealm('/community/posts')
 
-    if (base === '/community/channels/create' || base.match(/^\/community\/channels\/[^/]+$/)) return '/community/channels'
-    if (base === '/community/channels') return '/community/posts'
+    if (base === '/community/channels/create' || base.match(/^\/community\/channels\/[^/]+$/)) return withRealm('/community/channels')
+    if (base === '/community/channels') return withRealm('/community/posts')
 
-    if (base === '/community/discussions/create') return '/community/discussions'
-    if (base.match(/^\/community\/discussions\/[^/]+$/)) return '/community/discussions'
+    if (base === '/community/discussions/create') return withRealm('/community/discussions')
+    if (base.match(/^\/community\/discussions\/[^/]+$/)) return withRealm('/community/discussions')
 
     const sectionRoots = [
       '/community/articles',
@@ -355,17 +363,17 @@ export function getParentPath(pathname: string): string | null {
       '/community/notifications',
       '/community/more',
     ]
-    if (sectionRoots.includes(base)) return '/community'
+    if (sectionRoots.includes(base)) return withRealm('/community')
   }
 
-  if (base.match(/^\/profile\/[^/]+$/)) return '/community'
+  if (base.match(/^\/profile\/[^/]+$/)) return withRealm('/community')
 
-  if (base === '/auth' || base.startsWith('/legal/')) return '/community'
+  if (base === '/auth' || base.startsWith('/legal/')) return withRealm('/community')
 
   if (base.startsWith('/community/')) {
     const segments = base.split('/').filter(Boolean)
     const parent = '/' + segments.slice(0, -1).join('/')
-    return parent || '/community'
+    return withRealm(parent || '/community')
   }
 
   return null
@@ -373,7 +381,7 @@ export function getParentPath(pathname: string): string | null {
 
 /** Whether pathname belongs to the "More" section (for nav active state). */
 export function isMoreSectionPath(pathname: string): boolean {
-  const base = pathname.split('?')[0]
+  const base = normalizeCommunityPathname(pathname).split('?')[0]
   if (base === '/community/more' || base.startsWith('/community/more/')) return true
   if (MORE_PATHS.includes(base as (typeof MORE_PATHS)[number])) return true
   return false
@@ -381,7 +389,7 @@ export function isMoreSectionPath(pathname: string): boolean {
 
 /** Resolve current section from pathname for second panel config. */
 export function getSectionFromPath(pathname: string): AppShellSectionId {
-  const base = pathname.split('?')[0]
+  const base = normalizeCommunityPathname(pathname).split('?')[0]
   if (base.startsWith('/admin')) return 'admin'
   if (base.startsWith('/profile/')) return 'home'
   if (base === '/community' || base === '/community/') return 'home'
@@ -469,5 +477,5 @@ export function isBottomBarItemActive(
   pathname: string,
   resolvedPath: string
 ): boolean {
-  return item.isActive(pathname, resolvedPath)
+  return item.isActive(normalizeCommunityPathname(pathname), resolvedPath)
 }

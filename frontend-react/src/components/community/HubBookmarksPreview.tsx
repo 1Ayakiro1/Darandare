@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Bookmark } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { getBookmarks } from '@/api/bookmarks';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -13,6 +14,7 @@ const LIMIT = 3;
 
 export function HubBookmarksPreview() {
   const { t } = useTranslation();
+  const communityBase = useCommunityBasePath();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['bookmarks-preview', LIMIT],
     queryFn: () => getBookmarks(0, LIMIT),
@@ -54,7 +56,7 @@ export function HubBookmarksPreview() {
         <>
           <p className="text-sm text-muted-foreground">{t('communityHub.widgets.noBookmarks')}</p>
           <Link
-            to="/community/articles"
+            to={`${communityBase}/articles`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
             {t('communityHub.widgets.viewFeed')}
@@ -66,7 +68,7 @@ export function HubBookmarksPreview() {
             {bookmarks.map((b) => (
               <li key={b.id}>
                 <Link
-                  to={`/community/articles/${b.article.id}`}
+                  to={`${communityBase}/articles/${b.article.id}`}
                   className={cn(
                     'block truncate text-sm text-foreground hover:text-primary hover:underline',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded px-1 -mx-1'

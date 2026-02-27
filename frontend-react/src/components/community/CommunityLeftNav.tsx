@@ -3,6 +3,8 @@
  * Renders section switcher (Articles / Posts / Discussions) and optional extra content (e.g. DiscussionChannels).
  */
 import { useNavigate, useLocation } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
+import { normalizeCommunityPathname } from '@/lib/realms';
 import { Rows, LayoutGrid, MessageSquare, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -31,6 +33,8 @@ interface CommunityLeftNavProps {
 export function CommunityLeftNav({ activeSection, extraContent }: CommunityLeftNavProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const communityBase = useCommunityBasePath();
+  const normalPath = normalizeCommunityPathname(location.pathname);
   const { t } = useTranslation();
 
   return (
@@ -45,7 +49,7 @@ export function CommunityLeftNav({ activeSection, extraContent }: CommunityLeftN
             variant="ghost"
             size="sm"
             className="h-7 min-w-[44px] px-2 text-muted-foreground hover:text-primary"
-            onClick={() => navigate('/community')}
+            onClick={() => navigate(communityBase)}
             aria-label={t('community.backToCommunity')}
           >
             <ChevronRight className="h-4 w-4" />
@@ -55,7 +59,7 @@ export function CommunityLeftNav({ activeSection, extraContent }: CommunityLeftN
           {sections.map((section) => {
             const Icon = section.icon;
             const isActive =
-              activeSection === section.id || location.pathname.startsWith(section.path);
+              activeSection === section.id || normalPath.startsWith(section.path);
             return (
               <button
                 key={section.id}
@@ -64,7 +68,7 @@ export function CommunityLeftNav({ activeSection, extraContent }: CommunityLeftN
                   'group flex w-full min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 border border-transparent hover:border-border/50',
                   isActive && 'bg-surface-hover border-border/50'
                 )}
-                onClick={() => navigate(section.path)}
+                onClick={() => navigate(communityBase + section.path.slice('/community'.length))}
               >
                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
                 <span className="text-sm font-medium text-foreground group-hover:text-primary">

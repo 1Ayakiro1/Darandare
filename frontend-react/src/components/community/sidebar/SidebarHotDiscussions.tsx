@@ -3,6 +3,7 @@
  * Shows the most active discussions in the last 24h.
  */
 import { useNavigate } from 'react-router';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, MessageSquare } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,14 +13,17 @@ import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarHotDiscussions() {
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const { t } = useTranslation();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['sidebar-hot-discussions'],
+    queryKey: ['sidebar-hot-discussions', realmId ?? ''],
     queryFn: () =>
       getDiscussions({
         sort: 'active',
         limit: 5,
+        realmId: realmId ?? undefined,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -51,7 +55,7 @@ export function SidebarHotDiscussions() {
               key={d.id}
               type="button"
               className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              onClick={() => navigate(`/community/discussions/${d.id}`)}
+              onClick={() => navigate(`${communityBase}/discussions/${d.id}`)}
             >
               <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                 {d.title}

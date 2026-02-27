@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FileText, Clock, PencilLine, Trash2, ArrowLeft } from 'lucide-react'
 import { logger } from '@/lib/logger'
@@ -34,6 +35,7 @@ function DraftSkeleton() {
 
 export default function DraftsPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const queryClient = useQueryClient()
   const { t } = useTranslation()
   const user = useAuthStore((state) => state.user)
@@ -158,7 +160,7 @@ export default function DraftsPage() {
   )
 
   const handleCreateDraft = () => {
-    navigate('/community/articles/create')
+    navigate(`${communityBase}/articles/create`)
   }
 
   const handleContinueDraft = async (draftId: string | number) => {
@@ -174,7 +176,7 @@ export default function DraftsPage() {
         return
       }
       
-      navigate(`/community/articles/create?draft=${draftId}`)
+      navigate(`${communityBase}/articles/create?draft=${draftId}`)
     } catch (error: any) {
       logger.error('[DraftsPage] Failed to verify draft before continuing:', error)
       toast.error(error?.message || t('drafts.draftNotFound'))

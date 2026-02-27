@@ -4,6 +4,7 @@
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, Rows, HelpCircle, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,8 @@ export default function DiscussionsPage() {
   const { t } = useTranslation();
   const { insideAppShell, setSidebarBlocks, setRightActions } = useAppShell();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -81,6 +84,7 @@ export default function DiscussionsPage() {
       tagFilter,
       categorySlug,
       user?.id,
+      realmId ?? '',
     ],
     queryFn: () =>
       getDiscussions({
@@ -91,6 +95,7 @@ export default function DiscussionsPage() {
         sort,
         page,
         limit: PAGE_SIZE,
+        realmId: realmId ?? undefined,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -227,16 +232,16 @@ export default function DiscussionsPage() {
 
   // Data for mobile sidebar
   const { data: unansweredData } = useQuery({
-    queryKey: ['sidebar-unanswered'],
-    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5 }),
+    queryKey: ['sidebar-unanswered', realmId ?? ''],
+    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5, realmId: realmId ?? undefined }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
   const unansweredList = unansweredData?.discussions ?? [];
 
   const { data: hotData } = useQuery({
-    queryKey: ['sidebar-hot-discussions'],
-    queryFn: () => getDiscussions({ sort: 'active', limit: 5 }),
+    queryKey: ['sidebar-hot-discussions', realmId ?? ''],
+    queryFn: () => getDiscussions({ sort: 'active', limit: 5, realmId: realmId ?? undefined }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
@@ -263,7 +268,7 @@ export default function DiscussionsPage() {
                 key={q.id}
                 type="button"
                 className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
-                onClick={() => navigate(`/community/discussions/${q.id}`)}
+                onClick={() => navigate(`${communityBase}/discussions/${q.id}`)}
               >
                 <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                   {q.title}
@@ -296,7 +301,7 @@ export default function DiscussionsPage() {
                 key={d.id}
                 type="button"
                 className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
-                onClick={() => navigate(`/community/discussions/${d.id}`)}
+                onClick={() => navigate(`${communityBase}/discussions/${d.id}`)}
               >
                 <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                   {d.title}

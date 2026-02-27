@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Bookmark, Calendar, Clock, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { logger } from '@/lib/logger'
 
 export default function ReadingListPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
@@ -78,7 +80,7 @@ export default function ReadingListPage() {
   )
 
   const handleOpenArticle = (articleId: string) => {
-    navigate(`/community/articles/${articleId}`)
+    navigate(`${communityBase}/articles/${articleId}`)
   }
 
   const handleRemove = async (articleId: string) => {

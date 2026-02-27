@@ -18,5 +18,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  /* Run `npm run dev` or `npm run preview` before E2E tests, or set PLAYWRIGHT_BASE_URL. */
+  /* Start dev server when not using PLAYWRIGHT_BASE_URL. */
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : { command: 'npm run dev', url: 'http://localhost:5173/', reuseExistingServer: true },
 })

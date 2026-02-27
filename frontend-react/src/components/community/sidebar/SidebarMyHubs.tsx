@@ -2,7 +2,9 @@
  * Sidebar block: My Hubs — up to 5–7 subscribed hubs with link to hub page and "Manage" to feed-settings.
  */
 import { useNavigate, Link } from 'react-router';
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryConstants';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,12 +18,15 @@ const MAX_HUBS = 7;
 
 export function SidebarMyHubs() {
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
+  const realmSlug = useRealmSlugOrDefault();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
   const { data: hubs = [], isLoading } = useQuery({
-    queryKey: ['subscribed-hubs'],
-    queryFn: getSubscribedHubs,
+    queryKey: queryKeys.subscribedHubs(realmSlug),
+    queryFn: () => getSubscribedHubs(realmId ?? null),
     ...hubsQueryOptions,
     enabled: !!user?.id,
   });
@@ -41,7 +46,7 @@ export function SidebarMyHubs() {
             variant="ghost"
             size="sm"
             className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
-            onClick={() => navigate('/community/feed-settings')}
+            onClick={() => navigate(`${communityBase}/feed-settings`)}
             aria-label={t('feedSettings.manage')}
           >
             <ChevronRight className="h-4 w-4" />
@@ -61,7 +66,7 @@ export function SidebarMyHubs() {
             variant="outline"
             size="sm"
             className="min-h-[44px]"
-            onClick={() => navigate('/community/feed-settings')}
+            onClick={() => navigate(`${communityBase}/feed-settings`)}
           >
             {t('feedSettings.manage')}
           </Button>
@@ -71,7 +76,7 @@ export function SidebarMyHubs() {
           {displayHubs.map((hub) => (
             <Link
               key={hub.id}
-              to={`/community/hubs/${hub.slug}`}
+              to={`${communityBase}/hubs/${hub.slug}`}
               className="block min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <span className="text-[13px] font-medium text-foreground hover:text-primary transition-colors">
@@ -83,7 +88,7 @@ export function SidebarMyHubs() {
             variant="ghost"
             size="sm"
             className="w-full justify-start mt-1 min-h-[44px] text-xs text-muted-foreground"
-            onClick={() => navigate('/community/feed-settings')}
+            onClick={() => navigate(`${communityBase}/feed-settings`)}
           >
             {t('feedSettings.manage')}
           </Button>

@@ -55,6 +55,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { toast } from 'sonner'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
+import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { getHttpStatus } from '@/lib/errors'
@@ -67,6 +68,9 @@ import { HomePageFilterChips } from '@/components/home/HomePageFilterChips'
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const realmSlug = useRealmSlugOrDefault()
+  const realmId = useRealmId()
+  const communityBase = useCommunityBasePath()
   const { insideAppShell, setSidebarBlocks, setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell()
   useDocumentTitle(t('header.community'))
   const navigate = useNavigate()
@@ -178,9 +182,9 @@ export default function HomePage() {
   // Queries с оптимизированными настройками для высокой нагрузки
   const { data: articlesData, isLoading, error: articlesError } = useQuery({
     queryKey: [
-      'articles',
-        page,
-        pageSize,
+      ...queryKeys.articles(realmSlug),
+      page,
+      pageSize,
       selectedTags.slice().sort().join(','),
       difficultyFilter,
       sortOption,
@@ -200,21 +204,22 @@ export default function HomePage() {
         const minReactionsSafe = typeof minReactions === 'number' ? minReactions : undefined
         const minViewsSafe = typeof minViews === 'number' ? minViews : undefined
         const result = await getArticles({
-        page,
-        pageSize,
-        tags: selectedTags.length ? selectedTags : undefined,
-        difficulty: difficultyFilter,
-        sort: sortOption,
-        search: debouncedSearchQuery.length >= 2 ? debouncedSearchQuery : undefined,
-        category: categoryFilter !== 'all' ? categoryFilter : undefined,
-        authorId: authorFilter.trim() || undefined,
-        language: languageFilter !== 'all' ? languageFilter : undefined,
-        publishedFrom: publishedFrom || undefined,
-        publishedTo: publishedTo || undefined,
-        minReadMinutes: minReadMinutesSafe,
-        minReactions: minReactionsSafe,
-        minViews: minViewsSafe,
-      });
+          page,
+          pageSize,
+          tags: selectedTags.length ? selectedTags : undefined,
+          difficulty: difficultyFilter,
+          sort: sortOption,
+          search: debouncedSearchQuery.length >= 2 ? debouncedSearchQuery : undefined,
+          category: categoryFilter !== 'all' ? categoryFilter : undefined,
+          authorId: authorFilter.trim() || undefined,
+          language: languageFilter !== 'all' ? languageFilter : undefined,
+          publishedFrom: publishedFrom || undefined,
+          publishedTo: publishedTo || undefined,
+          minReadMinutes: minReadMinutesSafe,
+          minReactions: minReactionsSafe,
+          minViews: minViewsSafe,
+          realmId: realmId ?? undefined,
+        });
         return result;
       } catch (error) {
         throw error;
@@ -234,10 +239,10 @@ export default function HomePage() {
   const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription()
 
   const handlePullToRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
-    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix() })
-    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingAuthorsSnapshotPrefix() })
-  }, [queryClient])
+    await queryClient.invalidateQueries({ queryKey: queryKeys.articles(realmSlug) })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix(realmSlug) })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.trendingAuthorsSnapshotPrefix(realmSlug) })
+  }, [queryClient, realmSlug])
 
   const { pullDistance, isRefreshing } = usePullToRefresh({
     onRefresh: handlePullToRefresh,
@@ -245,7 +250,7 @@ export default function HomePage() {
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
-    queryKey: queryKeys.trendingArticlesSnapshot('week', user?.id),
+    queryKey: queryKeys.trendingArticlesSnapshot(realmSlug, 'week', user?.id),
     queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
@@ -259,7 +264,7 @@ export default function HomePage() {
   })
 
   const { data: trendingAuthorsData = [], isLoading: loadingTrendingAuthors } = useQuery({
-    queryKey: queryKeys.trendingAuthorsSnapshot('week'),
+    queryKey: queryKeys.trendingAuthorsSnapshot(realmSlug, 'week'),
     queryFn: () => getTrendingAuthors('week', 5),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
@@ -286,8 +291,11 @@ export default function HomePage() {
   }, [searchQuery])
 
   const { data: searchResultsData, isLoading: isSearching } = useQuery({
-    queryKey: ['search-articles', debouncedSearchQuery, user?.id],
-    queryFn: () => searchArticles(debouncedSearchQuery, user?.id ? String(user.id) : undefined, 0, 10),
+    queryKey: ['search-articles', realmSlug, debouncedSearchQuery, user?.id],
+    queryFn: () =>
+      searchArticles(debouncedSearchQuery, user?.id ? String(user.id) : undefined, 0, 10, {
+        realmId: realmId ?? undefined,
+      }),
     enabled: debouncedSearchQuery.length >= 2,
     // Поиск кэшируем на 2 минуты (результаты могут меняться)
     staleTime: 2 * 60 * 1000,
@@ -407,7 +415,9 @@ export default function HomePage() {
     setPage(1)
   }
 
-  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content)
+  // When inside App Shell, provide sidebar blocks for Discover and right panel (Discover content).
+  // Use stable dependency keys (tagsKey, selectedTagsKey) to avoid infinite loop: setSidebarBlocks
+  // triggers context update → re-render → new discoverBlocks reference would retrigger effect.
   const discoverBlocks = (
     <>
       <SidebarMyHubs />
@@ -420,6 +430,8 @@ export default function HomePage() {
       />
     </>
   )
+  const tagsKey = useMemo(() => computedPopularTags.join(','), [computedPopularTags])
+  const selectedTagsKey = useMemo(() => selectedTags.join(','), [selectedTags])
   useEffect(() => {
     if (!insideAppShell) return
     setSidebarBlocks(discoverBlocks)
@@ -433,7 +445,7 @@ export default function HomePage() {
       setRightPanelContent(null)
       setRightPanelOpen(false)
     }
-  }, [insideAppShell, setSidebarBlocks, setRightPanelContent, setRightPanelOpen, computedPopularTags, selectedTags])
+  }, [insideAppShell, tagsKey, selectedTagsKey, setSidebarBlocks, setRightPanelContent, setRightPanelOpen])
 
   const paginationPages = useMemo(() => {
     const pages: Array<number | 'ellipsis'> = []
@@ -519,13 +531,13 @@ export default function HomePage() {
     (articleId: string) => {
       setShowSearchResults(false)
       setSearchInputFocused(false)
-      navigate(`/community/articles/${articleId}`)
+      navigate(`${communityBase}/articles/${articleId}`)
     },
     [navigate]
   )
   
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`/community/articles/${articleId}`)
+    navigate(`${communityBase}/articles/${articleId}`)
   }, [navigate])
 
   const handleClearFilters = () => {
@@ -735,7 +747,7 @@ export default function HomePage() {
                     key={spotlight.id}
                     type="button"
                     className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-transparent bg-background/70 px-4 sm:px-4 py-4 sm:py-4 text-left transition hover:border-border hover:bg-surface-hover"
-                    onClick={() => navigate(`/community/articles/${spotlight.id}`)}
+                    onClick={() => navigate(`${communityBase}/articles/${spotlight.id}`)}
                         >
                     <span className="text-sm sm:text-sm font-semibold text-foreground leading-tight">{spotlight.title}</span>
                     <span className="text-xs sm:text-xs text-muted-foreground line-clamp-2">{spotlight.summary}</span>
@@ -955,7 +967,7 @@ export default function HomePage() {
                   <Button 
                     variant="outline" 
                     onClick={() => {
-                      queryClient.invalidateQueries({ queryKey: queryKeys.articles() })
+                      queryClient.invalidateQueries({ queryKey: queryKeys.articles(realmSlug) })
                     }} 
                     className="mt-4 h-10 sm:h-10 text-sm sm:text-sm"
                   >

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import {
   MessageSquare,
   CheckCircle2,
@@ -47,6 +48,7 @@ export function DiscussionCard({
 }: DiscussionCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
 
   const handleReact = (code: string) => {
     onReact?.(discussion.id, code);
@@ -66,7 +68,7 @@ export function DiscussionCard({
   return (
     <Card
       className="group cursor-pointer border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
-      onClick={() => navigate(`/community/discussions/${discussion.id}`)}
+      onClick={() => navigate(`${communityBase}/discussions/${discussion.id}`)}
     >
       <CardContent className="p-4">
         <div className="flex gap-3">
@@ -144,7 +146,7 @@ export function DiscussionCard({
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(`/community/discussions?tag=${encodeURIComponent(tag)}`);
+                      navigate(`${communityBase}/discussions?tag=${encodeURIComponent(tag)}`);
                     }}
                   >
                     #{tag}

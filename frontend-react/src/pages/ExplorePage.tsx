@@ -3,6 +3,7 @@
  * Reuses the same sidebar blocks previously shown in DiscoverSheet; linked from second panel.
  */
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -15,6 +16,7 @@ import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopula
 export default function ExplorePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   useDocumentTitle(t('community.discover'))
 
   const { data: popularTagsData = [] } = useQuery({
@@ -27,7 +29,7 @@ export default function ExplorePage() {
   const popularTags = popularTagsData.map((x) => x.tag)
 
   const handleTagClick = (tag: string) => {
-    navigate('/community/articles', { state: { tagFilter: tag } })
+    navigate(`${communityBase}/articles`, { state: { tagFilter: tag } })
   }
 
   return (

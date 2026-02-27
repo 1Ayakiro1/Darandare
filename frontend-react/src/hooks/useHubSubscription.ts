@@ -15,7 +15,7 @@ export function useHubSubscription() {
   const { t } = useTranslation();
 
   const { data: subscribedHubIds = [], isLoading: isLoadingSubscribed } = useQuery({
-    queryKey: queryKeys.subscribedHubIds(),
+    queryKey: queryKeys.subscribedHubIds(undefined),
     queryFn: getSubscribedHubIds,
     ...hubsQueryOptions,
     enabled: !!user?.id,

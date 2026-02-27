@@ -9,6 +9,7 @@ import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useQuery } from '@tanstack/react-query'
 import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
+import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName, discussionCategoryGroupNameToSlug } from '@/lib/discussion-i18n'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getSubscribedChannels } from '@/api/channels'
@@ -23,6 +24,9 @@ import type { AdminSecondPanelItem } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { Badge } from '@/components/ui/badge'
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { normalizeCommunityPathname } from '@/lib/realms'
+import { RealmSwitcher } from './RealmSwitcher'
 
 const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
@@ -38,20 +42,29 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
   const [searchParams] = useSearchParams()
   const pathname = location.pathname
   const search = location.search ?? ''
+  const communityBase = useCommunityBasePath()
   const navRef = useRef<HTMLElement>(null)
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const { mobileSelectedSection } = useAppShell()
   /** On mobile: when user tapped rail item, show that section's items; else derive from pathname. */
   const section = (isMobile && mobileSelectedSection != null) ? mobileSelectedSection : getSectionFromPath(pathname)
   const items = SECOND_PANEL_CONFIG[section]
+
+  const toFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
+  const toFullPathWithSearch = (itemPath: string) =>
+    itemPath.includes('?')
+      ? toFullPath(itemPath.split('?')[0]) + '?' + itemPath.split('?').slice(1).join('?')
+      : toFullPath(itemPath)
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
+  const realmId = useRealmId()
   const { canAccess } = useAdminRole()
   const { pendingCount, reportsCount } = useAdminStats()
 
   const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
-    queryKey: ['discussion-categories'],
-    queryFn: getDiscussionCategories,
+    queryKey: ['discussion-categories', realmId ?? ''],
+    queryFn: () => getDiscussionCategories(realmId ?? null),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnMount: 'always',
@@ -85,10 +98,11 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
 
   const renderItem = (item: (typeof items)[0], isActive: boolean) => {
     const Icon = item.icon
+    const to = toFullPathWithSearch(item.path)
     return (
       <Link
         key={item.path}
-        to={item.path}
+        to={to}
         className={cn(linkBase, isActive && 'bg-surface-hover')}
         aria-current={isActive ? 'page' : undefined}
         onClick={onNavigate}
@@ -140,11 +154,18 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
     )
   }
 
+  const showRealmSwitcher = !pathname.startsWith('/admin')
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {showRealmSwitcher && (
+        <div className="shrink-0 px-3 pt-3 pb-2">
+          <RealmSwitcher />
+        </div>
+      )}
       <nav
         ref={navRef}
-        className="flex min-h-0 flex-1 flex-col gap-1 overscroll-contain pt-4 px-3 pb-3"
+        className={cn('flex min-h-0 flex-1 flex-col gap-1 overscroll-contain px-3 pb-3', showRealmSwitcher ? 'pt-1' : 'pt-4')}
         style={navOverflowStyle}
         aria-label={t('appShell.secondPanel.ariaLabel')}
       >
@@ -173,7 +194,7 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
               )
             })}
           </>
-        ) : section === 'articles' && pathname.startsWith('/community/articles/create') ? (
+        ) : section === 'articles' && normalizeCommunityPathname(pathname).startsWith('/community/articles/create') ? (
           <>
             {CREATE_ARTICLE_STEPS.map((item, index) => {
               const stepFromUrl = searchParams.get('step')
@@ -190,11 +211,11 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
               const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
               let isActive: boolean
               if (itemPath === '/reading-list') {
-                isActive = pathname === '/reading-list'
+                isActive = pathname === toFullPath('/community/reading-list') || pathname === '/reading-list'
               } else if (itemTab === 'mine') {
-                isActive = pathname === '/community/discussions' && tabParam === 'mine'
+                isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
               } else {
-                isActive = pathname === '/community/discussions' && !channelParam && tabParam !== 'mine'
+                isActive = pathname === toFullPath('/community/discussions') && !channelParam && tabParam !== 'mine'
               }
               return renderItem(item, isActive)
             })}
@@ -207,13 +228,14 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
                 ))}
               </div>
             ) : (
-              categoryGroups.map((group) => {
+              categoryGroups
+                .filter((group) => {
+                  const slug = discussionCategoryGroupNameToSlug(group.group_name)
+                  return slug !== 'people-culture' && slug !== 'community'
+                })
+                .map((group) => {
                 const isCollapsed = collapsedGroups.has(group.group_name)
-                const groupLabel =
-                  t(`discussions.categoryGroups.${group.group_name}`) !==
-                  `discussions.categoryGroups.${group.group_name}`
-                    ? t(`discussions.categoryGroups.${group.group_name}`)
-                    : group.group_name
+                const groupLabel = getDiscussionCategoryGroupDisplayName(group.group_name, t)
                 const GroupIcon = getGroupIcon(group.group_name)
                 return (
                   <div key={group.group_name} className="mt-2">
@@ -248,11 +270,8 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
                       <div className="ml-1 mt-0.5 flex min-h-0 flex-col gap-0.5 overflow-hidden">
                         {group.categories.map((cat) => {
                           const isActive = channelParam === cat.slug
-                          const to = `/community/discussions?channel=${encodeURIComponent(cat.slug)}`
-                          const label =
-                            t(`discussions.categories.${cat.slug}`) !== `discussions.categories.${cat.slug}`
-                              ? t(`discussions.categories.${cat.slug}`)
-                              : cat.name
+                          const to = `${communityBase}/discussions?channel=${encodeURIComponent(cat.slug)}`
+                          const label = getDiscussionCategoryDisplayName(cat.slug, t, cat.name)
                           return (
                             <Link
                               key={cat.id}
@@ -289,7 +308,8 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
           <>
             {items.map((item) => {
               const itemPath = item.path.split('?')[0]
-              const isActive = pathname === itemPath
+              const fullPath = toFullPath(itemPath)
+              const isActive = pathname === fullPath || pathname.startsWith(fullPath + '/')
               return renderItem(item, isActive)
             })}
             <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
@@ -301,7 +321,7 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
               </div>
             ) : (
               subscribedChannels.map((ch) => {
-                const to = `/community/channels/${ch.slug}`
+                const to = `${communityBase}/channels/${ch.slug}`
                 const isActive = pathname === to || pathname.startsWith(to + '/')
                 return (
                   <Link
@@ -337,16 +357,17 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
           </>
         ) : (
           items.map((item) => {
-            const Icon = item.icon
             const itemPath = item.path.split('?')[0]
+            const fullPath = toFullPath(itemPath)
+            const fullTo = toFullPathWithSearch(item.path)
             const hasQuery = item.path.includes('?')
             let isActive: boolean
             if (hasQuery) {
-              isActive = pathname + search === item.path
-            } else if (pathname === itemPath) {
+              isActive = pathname + search === fullTo
+            } else if (pathname === fullPath) {
               isActive = true
-            } else if (pathname.startsWith(itemPath + '/')) {
-              const subPath = pathname.slice(itemPath.length + 1)
+            } else if (pathname.startsWith(fullPath + '/')) {
+              const subPath = pathname.slice(fullPath.length + 1)
               const firstSegment = subPath.split('/')[0]
               const reserved = ['explore', 'trending', 'create']
               isActive = !reserved.includes(firstSegment)

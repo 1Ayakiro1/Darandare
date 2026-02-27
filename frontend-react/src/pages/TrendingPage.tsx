@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
+import { normalizeCommunityPathname } from '@/lib/realms'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -41,7 +43,8 @@ export default function TrendingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
-  const isInAppShell = location.pathname === '/community/articles/trending'
+  const communityBase = useCommunityBasePath()
+  const isInAppShell = normalizeCommunityPathname(location.pathname) === '/community/articles/trending'
   const [period, setPeriod] = useState<TrendingPeriod>('week')
 
   const { data: articlesRaw = [], isLoading: loadingArticles } = useQuery({
@@ -61,7 +64,7 @@ export default function TrendingPage() {
   const popularTags = popularTagsData.slice(0, 10).map((x) => x.tag)
 
   const handleTagClick = (tag: string) => {
-    navigate('/community/articles', { state: { tagFilter: tag } })
+    navigate(`${communityBase}/articles`, { state: { tagFilter: tag } })
   }
 
   const mainContent = (
@@ -113,7 +116,7 @@ export default function TrendingPage() {
                 key={article.id}
                 type="button"
                 className="group w-full rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                onClick={() => navigate(`/community/articles/${article.id}`)}
+                onClick={() => navigate(`${communityBase}/articles/${article.id}`)}
               >
                 <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                   {article.title}

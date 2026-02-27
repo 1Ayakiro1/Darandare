@@ -17,9 +17,12 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppShell } from '@/components/app-shell';
 import { Search } from 'lucide-react';
+import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 
 export default function FeedSettingsPage() {
   const { t } = useTranslation();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const { insideAppShell } = useAppShell();
   const { toggleMutation } = useHubSubscription();
   const [searchQuery, setSearchQuery] = useState('');
@@ -29,8 +32,8 @@ export default function FeedSettingsPage() {
   useDocumentTitle(t('appShell.secondPanel.configureFeed'));
 
   const { data: groups = [], isLoading } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(),
-    queryFn: getHubGroupsWithHubs,
+    queryKey: queryKeys.hubGroupsWithHubs(realmSlug),
+    queryFn: () => getHubGroupsWithHubs(realmId),
     ...hubsQueryOptions,
   });
 

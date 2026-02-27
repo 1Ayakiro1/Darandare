@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import { Plus, Newspaper } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
 export default function AdminNewsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
 
   return (
     <div>
@@ -27,7 +29,7 @@ export default function AdminNewsPage() {
           {
             labelKey: 'admin.news.create',
             icon: <Plus className="h-4 w-4" />,
-            onClick: () => navigate('/community/articles/create'),
+            onClick: () => navigate(`${communityBase}/articles/create`),
           },
         ]}
       />

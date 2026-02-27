@@ -3,6 +3,7 @@
  */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
+import { useCommunityBasePath } from '@/hooks/useRealm';
 import type { Area } from 'react-easy-crop';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -40,6 +41,7 @@ function slugFromName(name: string): string {
 export default function CreateChannelPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const { insideAppShell } = useAppShell();
@@ -219,7 +221,7 @@ export default function CreateChannelPage() {
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
       toast.success(t('createChannel.title'));
-      navigate(`/community/channels/${channel.slug}`, { replace: true });
+      navigate(`${communityBase}/channels/${channel.slug}`, { replace: true });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create channel';
       toast.error(msg);

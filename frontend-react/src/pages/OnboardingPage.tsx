@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
 import { Input } from '@/components/ui/input'
@@ -34,6 +35,7 @@ type Step = 1 | 2
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const setUser = useAuthStore((s) => s.setUser)
   const authUser = useAuthStore((s) => s.user)
@@ -218,9 +220,9 @@ export default function OnboardingPage() {
     } catch (err) {
       logger.warn('Failed to set onboarding flag in user metadata', err)
     }
-    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIds() })
-    queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubs() })
-    navigate('/community/articles', { replace: true })
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedHubIdsPrefix() })
+    queryClient.invalidateQueries({ queryKey: queryKeys.hubGroupsWithHubsPrefix() })
+    navigate(`${communityBase}/articles`, { replace: true })
   }
 
   const handleLater = () => {
@@ -242,7 +244,7 @@ export default function OnboardingPage() {
   }
 
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(),
+    queryKey: queryKeys.hubGroupsWithHubs(undefined),
     queryFn: getHubGroupsWithHubs,
     ...hubsQueryOptions,
     enabled: step === 2,

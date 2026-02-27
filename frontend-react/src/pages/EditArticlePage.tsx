@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams, useParams, Link, useBlocker } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
@@ -58,6 +59,7 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 
 export default function EditArticlePage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
@@ -163,7 +165,7 @@ export default function EditArticlePage() {
     if (blocker.state === 'blocked') {
       blocker.proceed()
     } else {
-      navigate('/community/articles', { replace: true })
+      navigate(`${communityBase}/articles`, { replace: true })
     }
   }, [blocker, navigate])
 
@@ -333,7 +335,7 @@ export default function EditArticlePage() {
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
-              navigate('/community/articles', { replace: true })
+              navigate(`${communityBase}/articles`, { replace: true })
               return
             }
             
@@ -412,13 +414,13 @@ export default function EditArticlePage() {
             logger.debug('[EditArticlePage] Article loaded for editing:', { articleId: article.id })
           } else {
             toast.error(t('createArticle.articleNotFound') || 'Article not found')
-            navigate('/community/articles', { replace: true })
+            navigate(`${communityBase}/articles`, { replace: true })
           }
         })
         .catch((error) => {
           logger.error('[CreateArticlePage] Failed to load article for editing:', error)
           toast.error(t('createArticle.loadError') || 'Error loading article')
-          navigate('/community/articles', { replace: true })
+          navigate(`${communityBase}/articles`, { replace: true })
         })
         .finally(() => {
           setIsLoadingArticle(false)
@@ -1934,7 +1936,7 @@ export default function EditArticlePage() {
         logger.warn('[EditArticlePage] Failed to clear localStorage after publish:', e)
       }
       
-      navigate(`/community/articles/${articleId}`, { replace: true })
+      navigate(`${communityBase}/articles/${articleId}`, { replace: true })
     } catch (error: unknown) {
       // Логируем полную информацию об ошибке
       logger.error('[CreateArticlePage] Failed to publish article:', {

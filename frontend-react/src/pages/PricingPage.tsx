@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { ArrowLeft, Sparkles, Rocket, Check, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -73,6 +74,7 @@ function formatPrice(amount: number, currency: string): string {
 
 export default function PricingPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const [searchParams, setSearchParams] = useSearchParams()
   const { t } = useTranslation()
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('month')
@@ -200,7 +202,7 @@ export default function PricingPage() {
 
     // Already subscribed
     if (isVoyager) {
-      navigate('/community/settings/billing')
+      navigate(`${communityBase}/settings/billing`)
       return
     }
 

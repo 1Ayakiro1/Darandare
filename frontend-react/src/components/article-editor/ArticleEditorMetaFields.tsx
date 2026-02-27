@@ -56,7 +56,7 @@ export function ArticleEditorMetaFields({
   const publicationTypes: PublicationType[] = ['article', 'tutorial', 'discuss', 'news']
 
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(),
+    queryKey: queryKeys.hubGroupsWithHubs(undefined),
     queryFn: getHubGroupsWithHubs,
     ...hubsQueryOptions,
   })
