@@ -27,6 +27,8 @@ import { Badge } from '@/components/ui/badge'
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { normalizeCommunityPathname } from '@/lib/realms'
 import { RealmSwitcher } from './RealmSwitcher'
+import { getUiCategoryForType } from '@/lib/notificationCategories'
+import type { NotificationType } from '@/types/notification'
 
 const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
@@ -362,7 +364,41 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
             const fullTo = toFullPathWithSearch(item.path)
             const hasQuery = item.path.includes('?')
             let isActive: boolean
-            if (hasQuery) {
+
+            if (section === 'notifications') {
+              const categoryParam = searchParams.get('category')
+              const filterParam = searchParams.get('filter')
+              const typeParam = searchParams.get('type')
+              const itemType = item.path.includes('type=')
+                ? (item.path.split('type=')[1]?.split('&')[0] as NotificationType | undefined)
+                : undefined
+              const itemFilter = item.path.includes('filter=')
+                ? item.path.split('filter=')[1]?.split('&')[0]
+                : undefined
+
+              if (item.path.includes('/community/settings/notifications')) {
+                isActive = pathname === toFullPath('/community/settings/notifications') || pathname.startsWith(toFullPath('/community/settings/notifications') + '/')
+              } else if (!hasQuery) {
+                isActive =
+                  pathname === fullPath &&
+                  (!filterParam || filterParam === 'all') &&
+                  (!categoryParam || categoryParam === 'all')
+              } else if (itemFilter) {
+                isActive =
+                  pathname === toFullPath('/community/notifications') &&
+                  filterParam === itemFilter
+              } else if (itemType) {
+                const itemCategory = getUiCategoryForType(itemType)
+                const currentCategory = categoryParam ?? (typeParam ? getUiCategoryForType(typeParam as NotificationType) : 'all')
+                const filterMatch = !filterParam || filterParam === 'all' ? !itemFilter : filterParam === itemFilter
+                isActive =
+                  pathname === toFullPath('/community/notifications') &&
+                  filterMatch &&
+                  (currentCategory === itemCategory || (typeParam === itemType && !categoryParam))
+              } else {
+                isActive = pathname + search === fullTo
+              }
+            } else if (hasQuery) {
               isActive = pathname + search === fullTo
             } else if (pathname === fullPath) {
               isActive = true

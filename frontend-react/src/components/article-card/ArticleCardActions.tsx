@@ -103,9 +103,8 @@ export function ArticleCardActions({
 
       <div
         className={cn(
-          vertical
-            ? 'mt-auto flex flex-col items-center gap-[var(--card-section-gap)]'
-            : 'flex items-center gap-1.5'
+          'flex items-center gap-1.5',
+          vertical && 'mt-auto mb-1 flex-col'
         )}
       >
         <Button
@@ -113,8 +112,8 @@ export function ArticleCardActions({
           variant="ghost"
           size="icon"
           className={cn(
-            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-            vertical ? 'h-9 w-9' : 'h-8 w-8'
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60 shrink-0',
+            vertical ? 'h-9 min-h-9 w-9 min-w-9' : 'h-8 w-8'
           )}
           aria-label={isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
           aria-pressed={isBookmarked ?? false}
@@ -133,8 +132,8 @@ export function ArticleCardActions({
           variant="ghost"
           size="icon"
           className={cn(
-            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-            vertical ? 'h-9 w-9' : 'h-8 w-8'
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60 shrink-0',
+            vertical ? 'h-9 min-h-9 w-9 min-w-9' : 'h-8 w-8'
           )}
           aria-label={t('article.actions.share')}
           onClick={handleClickShare}
@@ -147,17 +146,17 @@ export function ArticleCardActions({
           variant="ghost"
           size="icon"
           className={cn(
-            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60',
-            vertical ? 'h-9 w-9' : 'h-8 w-8'
+            'rounded-[var(--radius-md)] text-muted-foreground hover:text-foreground hover:bg-muted/60 shrink-0',
+            vertical ? 'h-9 min-h-9 w-9 min-w-9' : 'h-8 w-8'
           )}
           aria-label={t('article.actions.comments')}
           onClick={handleClickComments}
         >
           {vertical ? (
-            <span className="flex flex-col items-center gap-1.5">
+            <span className="flex flex-col items-center gap-2">
               <MessageCircle className="h-4 w-4 shrink-0" />
               {showCommentsCount && (
-                <span className="tabular-nums text-[11px] leading-none text-muted-foreground">
+                <span className="tabular-nums text-[10px] leading-none text-muted-foreground/70">
                   {commentsCount}
                 </span>
               )}
@@ -166,7 +165,7 @@ export function ArticleCardActions({
             <span className="flex items-center justify-center gap-1">
               <MessageCircle className="h-4 w-4" />
               {showCommentsCount && (
-                <span className="ml-1 text-[11px] leading-none tabular-nums text-muted-foreground">
+                <span className="ml-1 text-[10px] leading-none tabular-nums text-muted-foreground/70">
                   {commentsCount}
                 </span>
               )}

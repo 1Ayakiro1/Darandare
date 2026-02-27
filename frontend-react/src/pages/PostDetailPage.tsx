@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
@@ -19,6 +19,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPost, reactToPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
 import { queryKeys } from '@/lib/queryConstants';
@@ -46,6 +47,7 @@ export default function PostDetailPage() {
   const realmId = useRealmId();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const { setRightPanelContent, setRightPanelOpen } = useAppShell();
 
   const [commentText, setCommentText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,6 +77,81 @@ export default function PostDetailPage() {
 
   const post = postQuery.data;
   const comments = commentsQuery.data || [];
+
+  // Right panel: author card + basic stats for the post
+  useEffect(() => {
+    if (!post) {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+      return;
+    }
+    const authorInitial = (post.author.nickname || '?')[0]?.toUpperCase();
+    const panel = (
+      <div className="space-y-3 p-3 pt-4">
+        <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden p-4">
+          <div className="flex items-center gap-3">
+            <Avatar
+              className="h-10 w-10 cursor-pointer"
+              onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
+            >
+              <AvatarImage
+                src={normalizeR2Url(post.author.avatar_url || '') ?? undefined}
+                alt={post.author.nickname}
+              />
+              <AvatarFallback>{authorInitial}</AvatarFallback>
+            </Avatar>
+            <div>
+              <button
+                type="button"
+                className="text-sm font-medium hover:underline"
+                onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
+              >
+                {post.author.nickname || post.author.tag || 'User'}
+              </button>
+              <p className="text-xs text-muted-foreground">
+                {timeAgo(post.published_at, t)}
+                {post.edited_at && (
+                  <>
+                    <span className="text-muted-foreground/70"> · </span>
+                    <span className="text-muted-foreground/70">{t('channel.edited')}</span>
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground border-t border-border/50 pt-3">
+            <span className="flex items-center gap-1">
+              <MessageCircle className="h-3.5 w-3.5" />
+              {comments.length}
+            </span>
+          </div>
+          {user && String((user as unknown as Record<string, unknown>).id) !== post.author_id && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full gap-1.5 text-destructive hover:text-destructive"
+              onClick={() => {
+                setReportTarget({
+                  type: 'post',
+                  id: post.id,
+                  label: post.title || post.content?.slice(0, 80) || undefined,
+                });
+                setReportOpen(true);
+              }}
+            >
+              <Flag className="h-4 w-4" />
+              {t('report.title')}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+    setRightPanelContent(panel);
+    return () => {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+    };
+  }, [post, comments.length, realmSlug, navigate, t, user, setRightPanelContent, setRightPanelOpen, setReportTarget, setReportOpen]);
 
   const handleReaction = async (code: string) => {
     if (!user || !post || isReacting) return;

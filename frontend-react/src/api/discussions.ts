@@ -147,6 +147,46 @@ export async function getDiscussions(
 }
 
 /**
+ * Fetch discussions by author (for profile tab). Optional realm scope.
+ */
+export async function getDiscussionsByAuthor(
+  authorId: string,
+  options?: { realmId?: string | null; limit?: number; offset?: number }
+): Promise<DiscussionsResponse> {
+  try {
+    const limit = options?.limit ?? 50;
+    const offset = options?.offset ?? 0;
+    let query = supabase
+      .from('discussions')
+      .select(
+        `
+        *,
+        author:profiles!discussions_author_id_fkey (
+          id, nickname, username, tag, avatar_url, role
+        )
+      `,
+        { count: 'exact' }
+      )
+      .eq('author_id', authorId)
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (options?.realmId) query = query.eq('realm_id', options.realmId);
+    const { data: rows, error, count } = await query;
+    if (error) {
+      logger.error('[discussions] getDiscussionsByAuthor failed:', error);
+      throw error;
+    }
+    return {
+      discussions: (rows || []).map(transformDiscussion),
+      total: count ?? 0,
+    };
+  } catch (err) {
+    logger.error('[discussions] getDiscussionsByAuthor failed:', err);
+    throw err;
+  }
+}
+
+/**
  * Fetch a single discussion with its poll (if any)
  */
 export async function getDiscussion(

@@ -12,7 +12,7 @@ import { useSessionGuard } from '@/hooks/useSessionGuard'
 import { useNotificationRealtime } from '@/hooks/useNotificationRealtime'
 import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
-import { Skeleton } from '@/components/ui/skeleton'
+import { RootLoadingFallback } from '@/components/RootLoadingFallback'
 import { useAuthStore } from '@/stores/authStore'
 import { useTauriDeepLink } from '@/hooks/useTauriDeepLink'
 import { useThemeStore } from '@/stores/themeStore'
@@ -36,12 +36,7 @@ export function HydrateFallback() {
           <PreloaderDismiss />
           <SkipLink />
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-            <div className="flex min-h-[60vh] w-full flex-1 items-center justify-center">
-              <div className="flex min-h-[60vh] w-full flex-1 flex-col items-center justify-center gap-4">
-                <Skeleton className="h-10 w-48" />
-                <Skeleton className="h-4 w-32" />
-              </div>
-            </div>
+            <RootLoadingFallback />
           </main>
           <Toaster />
           <ReloadPrompt />
@@ -172,16 +167,7 @@ export default function Root() {
                 <p className="mt-4 text-sm font-medium text-muted-foreground">{t('article.loading')}</p>
               </div>
             )}
-            <Suspense
-              fallback={
-                <div className="flex min-h-[60vh] w-full flex-1 items-center justify-center">
-                  <div className="flex min-h-[60vh] w-full flex-1 flex-col items-center justify-center gap-4">
-                    <Skeleton className="h-10 w-48" />
-                    <Skeleton className="h-4 w-32" />
-                  </div>
-                </div>
-              }
-            >
+            <Suspense fallback={<RootLoadingFallback label={t('common.loading')} />}>
               <ErrorBoundary>
                 <Outlet />
               </ErrorBoundary>

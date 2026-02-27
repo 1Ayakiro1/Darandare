@@ -5,9 +5,13 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
-import type { UserProfile } from '@/types/profile';
+import type { UserProfile, ProfileUnifiedComment, ProfileBookmark } from '@/types/profile';
 import type { Article } from '@/types/article';
+import type { Post } from '@/types/post';
+import type { Discussion } from '@/types/discussion';
 import { transformArticle } from './articles';
+import { getPostsByAuthor } from './posts';
+import { getDiscussionsByAuthor } from './discussions';
 
 /** Read one row from realm_profiles; returns null if not found. */
 async function getRealmProfileRow(
@@ -57,6 +61,92 @@ function toMinimalShape(row: { id?: string; user_id?: string; username?: string 
   };
 }
 
+const PROFILE_STATS_IDS_LIMIT = 5000;
+
+/**
+ * Count-only stats for profile tab badges: unified comments (article + post + discussion) and bookmarks.
+ * Realm-scoped when realmId is provided.
+ */
+async function getProfileStatsCounts(
+  userId: string,
+  realmId?: string
+): Promise<{ unifiedCommentsCount: number; bookmarksCount: number }> {
+  const hasRealm = Boolean(realmId);
+
+  if (!hasRealm) {
+    const [commentsRes, postCommentsRes, discussionRepliesRes, bookmarksRes] = await Promise.all([
+      supabase.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+      supabase.from('post_comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+      supabase.from('discussion_replies').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+      supabase.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+    ]);
+    const unifiedCommentsCount =
+      (commentsRes.count ?? 0) + (postCommentsRes.count ?? 0) + (discussionRepliesRes.count ?? 0);
+    return { unifiedCommentsCount, bookmarksCount: bookmarksRes.count ?? 0 };
+  }
+
+  const [articleIdsRes, postIdsRes, discussionIdsRes, bookmarksCountRes] = await Promise.all([
+    supabase
+      .from('articles')
+      .select('id')
+      .eq('realm_id', realmId!)
+      .not('published_at', 'is', null)
+      .limit(PROFILE_STATS_IDS_LIMIT),
+    supabase.from('posts').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
+    supabase.from('discussions').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
+    supabase.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+  ]);
+
+  const articleIds = (articleIdsRes.data || []).map((r: any) => r.id);
+  const postIds = (postIdsRes.data || []).map((r: any) => r.id);
+  const discussionIds = (discussionIdsRes.data || []).map((r: any) => r.id);
+
+  let articleCommentsCount = 0;
+  let postCommentsCount = 0;
+  let discussionRepliesCount = 0;
+
+  if (articleIds.length > 0) {
+    const res = await supabase
+      .from('comments')
+      .select('id', { count: 'exact', head: true })
+      .eq('author_id', userId)
+      .in('article_id', articleIds);
+    articleCommentsCount = res.count ?? 0;
+  }
+  if (postIds.length > 0) {
+    const res = await supabase
+      .from('post_comments')
+      .select('id', { count: 'exact', head: true })
+      .eq('author_id', userId)
+      .in('post_id', postIds);
+    postCommentsCount = res.count ?? 0;
+  }
+  if (discussionIds.length > 0) {
+    const res = await supabase
+      .from('discussion_replies')
+      .select('id', { count: 'exact', head: true })
+      .eq('author_id', userId)
+      .in('discussion_id', discussionIds);
+    discussionRepliesCount = res.count ?? 0;
+  }
+
+  const unifiedCommentsCount = articleCommentsCount + postCommentsCount + discussionRepliesCount;
+
+  let bookmarksCount = bookmarksCountRes.count ?? 0;
+  if (bookmarksCount > 0) {
+    const { data: bookmarkRows } = await supabase
+      .from('bookmarks')
+      .select('article:articles!bookmarks_article_id_fkey(realm_id, published_at)')
+      .eq('user_id', userId);
+    const valid = (bookmarkRows || []).filter(
+      (b: any) => b?.article?.realm_id === realmId && b?.article?.published_at
+    );
+    bookmarksCount = valid.length;
+  }
+
+  return { unifiedCommentsCount, bookmarksCount };
+}
+
 /**
  * Получить минимальную информацию о профиле пользователя по UID (для карточек статей).
  * When realmId is provided, reads from realm_profiles; fallback to profiles if no row.
@@ -102,12 +192,22 @@ export async function getUserProfileMinimal(
   }
 }
 
+export interface GetUserProfileOptions {
+  /** When false, skip fetching articles/comments/bookmarks; return empty arrays and stats from count queries only. Default true. */
+  lists?: boolean;
+}
+
 /**
  * Получить профиль пользователя.
  * When realmId is provided: reads from realm_profiles, fallback to profiles if no row; filters articles/comments/bookmarks by realm.
  * When realmId is omitted: current behavior (profiles only).
+ * When options.lists is false: only fetches profile row, follows, and counts (no article/comment/bookmark lists).
  */
-export async function getUserProfile(userId: string, realmId?: string | null): Promise<UserProfile> {
+export async function getUserProfile(
+  userId: string,
+  realmId?: string | null,
+  options?: GetUserProfileOptions
+): Promise<UserProfile> {
   try {
     const { data: { user: currentUser } } = await supabase.auth.getUser();
     const currentUserId = currentUser ? currentUser.id : undefined;
@@ -231,6 +331,133 @@ export async function getUserProfile(userId: string, realmId?: string | null): P
     }
     articlesQuery = articlesQuery.order('created_at', { ascending: false });
 
+    const skipLists = options?.lists === false;
+
+    if (skipLists) {
+      const articlesCountQuery = supabase
+        .from('articles')
+        .select('id', { count: 'exact', head: true })
+        .eq('author_id', profileUuid)
+        .not('published_at', 'is', null);
+      const articlesCountQueryRealm = realmId ? articlesCountQuery.eq('realm_id', realmId) : articlesCountQuery;
+
+      const [articlesCountRes, followingRes, followersRes] = await Promise.all([
+        articlesCountQueryRealm,
+        supabase
+          .from('follows')
+          .select(`
+            id,
+            following:profiles!follows_following_id_fkey (
+              id,
+              username,
+              avatar
+            )
+          `)
+          .eq('follower_id', profileUuid),
+        supabase
+          .from('follows')
+          .select('id', { count: 'exact', head: true })
+          .eq('following_id', profileUuid),
+      ]);
+
+      const publishedArticlesCount = articlesCountRes.count ?? 0;
+      const followingData = followingRes.data;
+      const followersCount = followersRes.count;
+
+      let postsCount = 0;
+      let discussionsCount = 0;
+      const postsCountQuery = supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', profileUuid);
+      const discussionsCountQuery = supabase.from('discussions').select('id', { count: 'exact', head: true }).eq('author_id', profileUuid);
+      if (realmId) {
+        const [pRes, dRes] = await Promise.all([
+          postsCountQuery.eq('realm_id', realmId),
+          discussionsCountQuery.eq('realm_id', realmId),
+        ]);
+        postsCount = pRes.count ?? 0;
+        discussionsCount = dRes.count ?? 0;
+      } else {
+        const [pRes, dRes] = await Promise.all([postsCountQuery, discussionsCountQuery]);
+        postsCount = pRes.count ?? 0;
+        discussionsCount = dRes.count ?? 0;
+      }
+
+      const { unifiedCommentsCount, bookmarksCount: bookmarksCountStat } = await getProfileStatsCounts(
+        profileUuid,
+        realmId ?? undefined
+      );
+
+      const uuidToNumber = (uuid: string): number => {
+        let hash = 0;
+        for (let i = 0; i < uuid.length; i++) {
+          const char = uuid.charCodeAt(i);
+          hash = ((hash << 5) - hash) + char;
+          hash = hash & hash;
+        }
+        return Math.abs(hash);
+      };
+      const normalizeStr = (value: any) => (typeof value === 'string' && value.trim().length > 0 ? value.trim() : null);
+      const normalizedTag = typeof profile.tag === 'string' ? profile.tag : null;
+      const normalizedAvatar =
+        normalizeStr(profile.avatar) ||
+        normalizeStr(profile.avatar_url) ||
+        normalizeStr((profile as any).avatarUrl) ||
+        normalizeStr((profile as any).avatar_url) ||
+        normalizeStr((profile as any).avatar) ||
+        normalizeStr((profile as any).photo_url) ||
+        null;
+      const normalizedCover =
+        normalizeStr(profile.cover_image) ||
+        normalizeStr(profile.cover_url) ||
+        normalizeStr((profile as any).coverImageUrl) ||
+        normalizeStr((profile as any).coverImage) ||
+        normalizeStr((profile as any).cover_image) ||
+        normalizeStr((profile as any).coverUrl) ||
+        normalizeStr((profile as any).cover) ||
+        normalizeStr((profile as any).banner_url) ||
+        null;
+
+      const user = {
+        id: (profile.id ?? profile.user_id) ? uuidToNumber(profile.id ?? profile.user_id) : 0,
+        uuid: profile.id ?? profile.user_id,
+        username: profile.username || '',
+        role: role ?? (profile as any).role ?? undefined,
+        tag: normalizedTag ?? undefined,
+        bio: profile.bio || null,
+        memberSince: profile.created_at || new Date().toISOString(),
+        avatarUrl: normalizedAvatar ?? undefined,
+        coverImageUrl: normalizedCover ?? undefined,
+      };
+      const stats = {
+        publishedArticles: publishedArticlesCount,
+        totalLikes: 0,
+        totalComments: unifiedCommentsCount,
+        followers:
+          typeof followersCountFromProfile === 'number'
+            ? followersCountFromProfile
+            : typeof profile.followers_count === 'number'
+              ? profile.followers_count
+              : typeof followersCount === 'number'
+                ? followersCount
+                : 0,
+        following: (followingData || []).length,
+        postsCount,
+        discussionsCount,
+        bookmarksCount: bookmarksCountStat ?? 0,
+      };
+      const highlights = {
+        tags: [] as string[],
+        recentArticleCount: publishedArticlesCount,
+      };
+      return {
+        user,
+        stats,
+        highlights,
+        articles: [],
+        comments: [],
+        bookmarks: [],
+      };
+    }
+
     const [
       articlesRes,
       commentsRes,
@@ -314,6 +541,28 @@ export async function getUserProfile(userId: string, realmId?: string | null): P
     const followersCount = followersRes.count;
     const followersError = followersRes.error;
     if (followersError) logger.error('Error fetching followers count', followersError);
+
+    let postsCount = 0;
+    let discussionsCount = 0;
+    const postsCountQuery = supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', profileUuid);
+    const discussionsCountQuery = supabase.from('discussions').select('id', { count: 'exact', head: true }).eq('author_id', profileUuid);
+    if (realmId) {
+      const [pRes, dRes] = await Promise.all([
+        postsCountQuery.eq('realm_id', realmId),
+        discussionsCountQuery.eq('realm_id', realmId),
+      ]);
+      postsCount = pRes.count ?? 0;
+      discussionsCount = dRes.count ?? 0;
+    } else {
+      const [pRes, dRes] = await Promise.all([postsCountQuery, discussionsCountQuery]);
+      postsCount = pRes.count ?? 0;
+      discussionsCount = dRes.count ?? 0;
+    }
+
+    const { unifiedCommentsCount, bookmarksCount: bookmarksCountStat } = await getProfileStatsCounts(
+      profileUuid,
+      realmId ?? undefined
+    );
 
     const isSoftDeleted = (item: any) => {
       const deletedAt = item?.deleted_at || item?.deletedAt
@@ -399,16 +648,7 @@ export async function getUserProfile(userId: string, realmId?: string | null): P
       stats: {
         publishedArticles: visibleArticles.length,
         totalLikes,
-        totalComments: (comments || []).filter((c: any) => {
-          // Исключаем удаленные комментарии (если поле deleted_at существует и не null)
-          if (c?.deleted_at) return false
-          // Исключаем комментарии к удаленным статьям (если поле deleted_at существует и не null)
-          if (!isValidArticle(c.article)) return false
-          if (c.article?.deleted_at) return false
-          // Исключаем комментарии к черновикам (статьи без published_at)
-          if (!c.article?.published_at) return false
-          return true
-        }).length,
+        totalComments: unifiedCommentsCount,
         followers:
           typeof followersCountFromProfile === 'number'
             ? followersCountFromProfile
@@ -418,6 +658,9 @@ export async function getUserProfile(userId: string, realmId?: string | null): P
                 ? followersCount
                 : 0,
         following: (followingData || []).length,
+        postsCount,
+        discussionsCount,
+        bookmarksCount: bookmarksCountStat ?? 0,
       },
       highlights: {
         tags: topTags,
@@ -546,7 +789,8 @@ export async function updateProfile(
         logger.error('Error updating realm_profiles', error);
         throw error;
       }
-      return await getUserProfile(effectiveUserId, realmId);
+      const header = await getProfileHeader(effectiveUserId, realmId);
+      return { ...header, articles: [], comments: [], bookmarks: [] };
     }
 
     const updateData: any = {};
@@ -588,7 +832,8 @@ export async function updateProfile(
       logger.error('Error updating profile', error);
       throw error;
     }
-    return await getUserProfile(effectiveUserId);
+    const header = await getProfileHeader(effectiveUserId, undefined);
+    return { ...header, articles: [], comments: [], bookmarks: [] };
   } catch (error: any) {
     logger.error('Error in updateProfile', error);
     throw error;
@@ -656,5 +901,244 @@ export async function searchProfilesByTag(tagQuery: string, limit: number = 20):
     logger.warn('[searchProfilesByTag] Unexpected error:', e);
     return [];
   }
+}
+
+/** Profile header + stats only. For initial load; tab data loaded lazily via getProfile* functions. */
+export interface ProfileHeaderResult {
+  user: UserProfile['user'];
+  stats: UserProfile['stats'];
+  highlights: UserProfile['highlights'];
+}
+
+/**
+ * Get profile header and stats only (no article/comment/bookmark lists).
+ * Use with getProfileArticles, getProfilePosts, getProfileDiscussions, getProfileUnifiedComments, getProfileBookmarks for tab data.
+ */
+export async function getProfileHeader(userId: string, realmId?: string | null): Promise<ProfileHeaderResult> {
+  const full = await getUserProfile(userId, realmId, { lists: false });
+  return {
+    user: full.user,
+    stats: full.stats,
+    highlights: full.highlights,
+  };
+}
+
+export interface GetProfileListParams {
+  userId: string;
+  realmId?: string | null;
+  limit?: number;
+  offset?: number;
+}
+
+/**
+ * Articles by profile author in realm (for profile tab).
+ */
+export async function getProfileArticles(params: GetProfileListParams): Promise<Article[]> {
+  const { userId, realmId, limit = 50, offset = 0 } = params;
+  let query = supabase
+    .from('articles')
+    .select(`
+      *,
+      author:profiles!articles_author_id_fkey (
+        id,
+        username,
+        avatar
+      ),
+      comments:comments!comments_article_id_fkey (
+        id
+      )
+    `)
+    .eq('author_id', userId)
+    .not('published_at', 'is', null)
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (realmId) query = query.eq('realm_id', realmId);
+  const { data, error } = await query;
+  if (error) {
+    logger.error('[getProfileArticles] Error:', error);
+    return [];
+  }
+  const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
+  return filtered.map((a: any) => transformArticle(a, undefined));
+}
+
+/**
+ * Posts by profile author in realm (for profile tab).
+ */
+export async function getProfilePosts(params: GetProfileListParams): Promise<Post[]> {
+  const { userId, realmId, limit = 50, offset = 0 } = params;
+  const { posts } = await getPostsByAuthor(userId, { realmId, limit, offset });
+  return posts;
+}
+
+/**
+ * Discussions by profile author in realm (for profile tab).
+ */
+export async function getProfileDiscussions(params: GetProfileListParams): Promise<Discussion[]> {
+  const { userId, realmId, limit = 50, offset = 0 } = params;
+  const { discussions } = await getDiscussionsByAuthor(userId, { realmId, limit, offset });
+  return discussions;
+}
+
+const PROFILE_COMMENTS_LIMIT = 50;
+
+/**
+ * Unified comments: article comments + post comments + discussion replies by author, scoped by realm.
+ */
+export async function getProfileUnifiedComments(params: GetProfileListParams): Promise<ProfileUnifiedComment[]> {
+  const { userId, realmId, limit = PROFILE_COMMENTS_LIMIT } = params;
+  const realmFilter = Boolean(realmId);
+
+  const [articleCommentsRes, postCommentsRes, discussionRepliesRes] = await Promise.all([
+    supabase
+      .from('comments')
+      .select(`
+        id,
+        text,
+        created_at,
+        article:articles!comments_article_id_fkey (
+          id,
+          title,
+          realm_id,
+          published_at
+        )
+      `)
+      .eq('author_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(limit),
+    supabase
+      .from('post_comments')
+      .select(`
+        id,
+        content,
+        created_at,
+        post:posts!post_comments_post_id_fkey (
+          id,
+          title,
+          content,
+          realm_id
+        )
+      `)
+      .eq('author_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(limit),
+    supabase
+      .from('discussion_replies')
+      .select(`
+        id,
+        content,
+        created_at,
+        discussion:discussions!discussion_replies_discussion_id_fkey (
+          id,
+          title,
+          realm_id
+        )
+      `)
+      .eq('author_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(limit),
+  ]);
+
+  const articleRows = articleCommentsRes.data || [];
+  const postRows = postCommentsRes.data || [];
+  const discussionRows = discussionRepliesRes.data || [];
+
+  if (articleCommentsRes.error) logger.error('[getProfileUnifiedComments] article comments:', articleCommentsRes.error);
+  if (postCommentsRes.error) logger.error('[getProfileUnifiedComments] post comments:', postCommentsRes.error);
+  if (discussionRepliesRes.error) logger.error('[getProfileUnifiedComments] discussion replies:', discussionRepliesRes.error);
+
+  const isValidArticle = (a: any) => a?.id && a?.published_at;
+  const list: ProfileUnifiedComment[] = [];
+
+  for (const c of articleRows) {
+    const article = (c as any).article;
+    if (!isValidArticle(article)) continue;
+    if (realmFilter && article.realm_id !== realmId) continue;
+    list.push({
+      id: String((c as any).id),
+      targetType: 'article',
+      targetId: String(article.id),
+      targetTitle: article.title || '',
+      targetPath: `/community/articles/${article.id}`,
+      createdAt: (c as any).created_at,
+      text: (c as any).text || '',
+    });
+  }
+  for (const c of postRows) {
+    const post = (c as any).post;
+    if (!post?.id) continue;
+    if (realmFilter && post.realm_id !== realmId) continue;
+    list.push({
+      id: String((c as any).id),
+      targetType: 'post',
+      targetId: String(post.id),
+      targetTitle: (post.title || post.content || '').slice(0, 80),
+      targetPath: `/community/posts/${post.id}`,
+      createdAt: (c as any).created_at,
+      text: (c as any).content || '',
+    });
+  }
+  for (const r of discussionRows) {
+    const discussion = (r as any).discussion;
+    if (!discussion?.id) continue;
+    if (realmFilter && discussion.realm_id !== realmId) continue;
+    list.push({
+      id: String((r as any).id),
+      targetType: 'discussion',
+      targetId: String(discussion.id),
+      targetTitle: discussion.title || '',
+      targetPath: `/community/discussions/${discussion.id}`,
+      createdAt: (r as any).created_at,
+      text: (r as any).content || '',
+    });
+  }
+
+  list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return list.slice(0, limit);
+}
+
+/**
+ * Bookmarks for profile user (only meaningful when viewing own profile). Filter by realm if realmId set.
+ */
+export async function getProfileBookmarks(params: GetProfileListParams): Promise<ProfileBookmark[]> {
+  const { userId, realmId, limit = 50, offset = 0 } = params;
+  let query = supabase
+    .from('bookmarks')
+    .select(`
+      id,
+      created_at,
+      article:articles!bookmarks_article_id_fkey (
+        id,
+        title,
+        excerpt,
+        preview_image,
+        realm_id,
+        published_at
+      )
+    `)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  const { data, error } = await query;
+  if (error) {
+    logger.error('[getProfileBookmarks] Error:', error);
+    return [];
+  }
+  const filtered = (data || []).filter((b: any) => {
+    const a = b?.article;
+    if (!a?.id || !a?.published_at) return false;
+    if (realmId && a.realm_id !== realmId) return false;
+    return true;
+  });
+  return filtered.map((b: any) => ({
+    id: String(b.id),
+    createdAt: b.created_at,
+    article: {
+      id: String(b.article?.id || ''),
+      title: b.article?.title || '',
+      excerpt: b.article?.excerpt ?? null,
+      previewImage: b.article?.preview_image ?? null,
+    },
+  }));
 }
 

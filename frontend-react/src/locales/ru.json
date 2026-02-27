@@ -4184,6 +4184,14 @@
     "commentsTabShort": "Комм.",
     "bookmarksTab": "Закладки",
     "bookmarksTabShort": "Закл.",
+    "postsTab": "Блоги",
+    "postsTabShort": "Блоги",
+    "discussionsTab": "Форумы",
+    "discussionsTabShort": "Форумы",
+    "noPostsOwn": "Вы ещё не опубликовали постов",
+    "noPostsOther": "Автор ещё не опубликовал постов",
+    "noDiscussionsOwn": "Вы ещё не создали обсуждений",
+    "noDiscussionsOther": "Автор ещё не создал обсуждений",
     "noArticlesOwn": "Вы ещё не опубликовали статей",
     "noArticlesOther": "Автор ещё не опубликовал статей",
     "activityStreak": "Серия активности",
@@ -4569,6 +4577,17 @@
     "title": "Уведомления",
     "filterAll": "Все",
     "filterUnread": "Непрочитанные",
+    "filters": {
+      "status": "Статус",
+      "all": "Все",
+      "unread": "Непрочитанные",
+      "read": "Прочитанные"
+    },
+    "menu": {
+      "title": "Действия",
+      "settings": "Настройки уведомлений",
+      "markAllAsRead": "Отметить всё прочитанным"
+    },
     "back": "Назад",
     "description": "Будьте в курсе реакций, комментариев и редакционных обновлений.",
     "markAllAsRead": "Отметить все как прочитанные",
@@ -4578,10 +4597,13 @@
     "new": "{count} новых",
     "zeroNew": "0 новых",
     "categories": {
+      "all": "Все",
       "comments": "Комментарии",
       "reactions": "Реакции",
       "editorial": "Редакционные",
-      "followers": "Подписчики"
+      "followers": "Подписчики",
+      "posts": "Посты",
+      "system": "Системные"
     },
     "types": {
       "comment": "Комментарии",
@@ -5097,7 +5119,28 @@
       "periodQuarter": "3 месяца",
       "periodYear": "Год",
       "discountQuarter": "−20%",
-      "discountYear": "−30%"
+      "discountYear": "−30%",
+      "saveYear": "Сэкономьте {amount} в год",
+      "saveQuarter": "Сэкономьте {amount}"
+    },
+    "statusCard": {
+      "title": "Voyager — ваш текущий план",
+      "expiresOn": "Истекает: {date}",
+      "willNotRenewExplanation": "Автопродление выключено — после {date} доступ к платным материалам будет отключён.",
+      "ctaRenew": "Продлить подписку",
+      "ctaManage": "Управлять подпиской",
+      "ctaChangePlan": "Выбрать другой тариф"
+    },
+    "heroHeading": "Тарифы для вашего роста в IT",
+    "heroSubtitle": "От бесплатного старта до премиум возможностей. Выбери план, который подходит именно тебе.",
+    "comparison": {
+      "title": "Сравнение тарифов",
+      "featureColumn": "Возможность",
+      "forum": { "label": "Доступ к форуму", "free": "Да", "voyager": "Да" },
+      "articles": { "label": "Создание статей", "free": "До 5 в месяц", "voyager": "Без ограничений" },
+      "analytics": { "label": "Аналитика", "free": "Базовая", "voyager": "Расширенная" },
+      "support": { "label": "Поддержка", "free": "Сообщество", "voyager": "Приоритетная" },
+      "themes": { "label": "Кастомные темы", "free": "—", "voyager": "Да" }
     },
     "title": "Тарифы",
     "forEveryone": "для каждого",

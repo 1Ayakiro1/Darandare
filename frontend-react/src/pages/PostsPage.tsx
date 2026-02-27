@@ -2,7 +2,7 @@
  * Posts Page — short-form community content feed.
  * 2-column layout matching the Articles page style.
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +26,7 @@ import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs'
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
 import { getSubscribedChannels, getChannelIdsByHubIds } from '@/api/channels';
@@ -38,12 +39,20 @@ const PAGE_SIZE = 20;
 
 export default function PostsPage() {
   const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const queryClient = useQueryClient();
   const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const { setRightPanelContent, setRightPanelOpen } = useAppShell();
   const [searchParams, setSearchParams] = useSearchParams();
   const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription();
+
+  const communityBaseRef = useRef(communityBase);
+  const navigateRef = useRef(navigate);
+  communityBaseRef.current = communityBase;
+  navigateRef.current = navigate;
 
   useDocumentTitle(t('posts.title'));
 
@@ -95,20 +104,21 @@ export default function PostsPage() {
     gcTime: LONG_GC_TIME,
   });
 
-  const posts = data?.posts ?? [];
+  const postsList = useMemo(() => data?.posts ?? [], [data?.posts]);
+  const posts = postsList;
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const showFeedPlaceholder = !isLoading && !isLoadingFeedChannels && feedChannelIdsList.length === 0;
 
-  // Computed popular tags
+  // Computed popular tags (stable ref when posts unchanged)
   const popularTags = useMemo(() => {
     const tagMap = new Map<string, number>();
-    posts.forEach((p) => p.tags?.forEach((tag) => tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1)));
+    postsList.forEach((p) => p.tags?.forEach((tag) => tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1)));
     return Array.from(tagMap.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 12)
       .map(([tag]) => tag);
-  }, [posts]);
+  }, [postsList]);
 
   // Handlers
   const handleSearch = (e: React.FormEvent) => {
@@ -139,6 +149,8 @@ export default function PostsPage() {
       return next;
     });
   }, [setSearchParams]);
+  const handleTagClickRef = useRef(handleTagClick);
+  handleTagClickRef.current = handleTagClick;
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -166,7 +178,112 @@ export default function PostsPage() {
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
-  const popularPostsList = popularPostsData?.posts ?? [];
+  const popularPostsList = useMemo(
+    () => popularPostsData?.posts ?? [],
+    [popularPostsData?.posts]
+  );
+
+  // Stable primitive key: only re-set panel when this string changes (avoids loop from context re-renders).
+  const rightPanelContentKey = useMemo(
+    () =>
+      [popularPostsList.length, popularTags.join(','), tagFilter ?? ''].join('\n'),
+    [popularPostsList.length, popularTags, tagFilter]
+  );
+
+  const setRightPanelContentRef = useRef(setRightPanelContent);
+  const setRightPanelOpenRef = useRef(setRightPanelOpen);
+  setRightPanelContentRef.current = setRightPanelContent;
+  setRightPanelOpenRef.current = setRightPanelOpen;
+
+  // Desktop right panel: popular posts + popular tags (blogs section). Only call setters when content key changes.
+  useEffect(() => {
+    const setContent = setRightPanelContentRef.current;
+    const setOpen = setRightPanelOpenRef.current;
+    if (popularPostsList.length === 0 && popularTags.length === 0) {
+      setContent(null);
+      return () => {
+        setContent(null);
+        setOpen(false);
+      };
+    }
+    const panel = (
+      <div className="space-y-3 p-3 pt-4">
+        <div className="rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden">
+          <div className="mb-3 pb-2 border-b border-border/50 px-4 pt-4">
+            <span className="text-sm font-semibold text-foreground">
+              {tRef.current('posts.sidebar.popular')}
+            </span>
+          </div>
+          <div className="px-4 pb-4 min-h-0 overflow-y-auto space-y-1">
+            {popularPostsList.length === 0 ? (
+              <p className="text-xs text-muted-foreground py-4 text-center">
+                {tRef.current('posts.sidebar.noPopular')}
+              </p>
+            ) : (
+              popularPostsList.slice(0, 5).map((post) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  className="group w-full rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                  onClick={() => navigateRef.current(`${communityBaseRef.current}/posts/${post.id}`)}
+                >
+                  <p className="text-[13px] font-medium text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                    {post.title || post.content.slice(0, 100)}
+                  </p>
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                    <span className="truncate max-w-[100px]">
+                      {post.author.nickname || post.author.tag}
+                    </span>
+                    <span className="text-border shrink-0">&bull;</span>
+                    <span className="flex items-center gap-0.5">
+                      <ThumbsUp className="h-3 w-3" />
+                      {post.likes_count}
+                    </span>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        {popularTags.length > 0 && (
+          <div className="rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden">
+            <div className="mb-3 pb-2 border-b border-border/50 px-4 pt-4">
+              <span className="text-sm font-semibold text-foreground">
+                {tRef.current('home.tags.title')}
+              </span>
+            </div>
+            <div className="px-4 pb-4 flex flex-wrap gap-2">
+              {popularTags.map((tag) => {
+                const isActive = tagFilter === tag;
+                return (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className={cn(
+                      'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                      isActive
+                        ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                        : 'bg-primary/10 text-primary hover:bg-primary/15'
+                    )}
+                    onClick={() => handleTagClickRef.current(tag)}
+                    aria-pressed={isActive}
+                  >
+                    {tag}
+                  </Badge>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+    setContent(panel);
+    return () => {
+      setRightPanelContentRef.current(null);
+      setRightPanelOpenRef.current(false);
+    };
+  // Only depend on primitive key so effect does not re-run on context re-renders (avoids update loop).
+  }, [rightPanelContentKey]);
 
   const _mobileSidebar = (
     <MobileHorizontalSidebar>

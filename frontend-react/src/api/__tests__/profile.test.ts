@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getUserProfileMinimal, getUserProfile } from '../profile'
+import { getUserProfileMinimal, getUserProfile, getProfileHeader } from '../profile'
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
 
@@ -68,6 +68,14 @@ vi.mock('@/lib/supabase', () => ({
         }
       }
       const empty = Promise.resolve({ data: [], error: null })
+      const countOnly = Promise.resolve({ count: 0, data: null, error: null })
+      const countChain = { eq: () => countOnly }
+      // count chain for articles: .eq('author_id').not('published_at','is',null)[.eq('realm_id')] — result must be thenable
+      const countAfterNot = Object.assign(
+        { eq: () => countOnly },
+        { then: countOnly.then.bind(countOnly), catch: countOnly.catch.bind(countOnly) }
+      )
+      const countChainWithRealm = { not: () => countAfterNot, in: () => countOnly, eq: () => countOnly }
       const thenableOrder = {
         limit: () => empty,
         then: (r: (v: any) => void, rej?: (e: any) => void) => empty.then(r, rej),
@@ -76,13 +84,18 @@ vi.mock('@/lib/supabase', () => ({
         not: () => chain(),
         order: () => thenableOrder,
         eq: chain,
+        in: () => countOnly,
         limit: () => empty,
+        is: () => chain(),
         maybeSingle: () => empty,
       })
       return {
-        select: () => ({
-          eq: chain,
-        }),
+        select: (cols?: string, opts?: { count?: string; head?: boolean }) => {
+          if (opts?.count === 'exact' && opts?.head === true) {
+            return { eq: () => countChainWithRealm, in: () => countOnly }
+          }
+          return { eq: chain }
+        },
       }
     },
   },
@@ -105,6 +118,10 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     expect(profile).toBeDefined()
     expect(profile.user.username).toBe('testuser')
     expect(profile.user.uuid).toBe(mockUserId)
+    expect(typeof profile.stats.totalComments).toBe('number')
+    expect(typeof profile.stats.bookmarksCount).toBe('number')
+    expect(typeof profile.stats.postsCount).toBe('number')
+    expect(typeof profile.stats.discussionsCount).toBe('number')
   })
 
   it('getUserProfileMinimal with realmId returns realm_profiles data when present', async () => {
@@ -120,5 +137,40 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     expect(profile).toBeDefined()
     expect(profile.user.username).toBe('realmuser')
     expect(profile.user.uuid).toBe(mockUserId)
+  })
+
+  it('getUserProfile with lists: false returns header only and empty lists', async () => {
+    const profile = await getUserProfile(mockUserId, undefined, { lists: false })
+    expect(profile).toBeDefined()
+    expect(profile.user.username).toBe('testuser')
+    expect(profile.user.uuid).toBe(mockUserId)
+    expect(profile.stats).toBeDefined()
+    expect(typeof profile.stats.publishedArticles).toBe('number')
+    expect(typeof profile.stats.totalComments).toBe('number')
+    expect(typeof profile.stats.bookmarksCount).toBe('number')
+    expect(profile.stats.totalLikes).toBe(0)
+    expect(profile.highlights).toBeDefined()
+    expect(Array.isArray(profile.highlights.tags)).toBe(true)
+    expect(profile.highlights.tags).toHaveLength(0)
+    expect(Array.isArray(profile.articles)).toBe(true)
+    expect(profile.articles).toHaveLength(0)
+    expect(Array.isArray(profile.comments)).toBe(true)
+    expect(profile.comments).toHaveLength(0)
+    expect(Array.isArray(profile.bookmarks)).toBe(true)
+    expect(profile.bookmarks).toHaveLength(0)
+  })
+
+  it('getProfileHeader returns user, stats, highlights only (no lists)', async () => {
+    const header = await getProfileHeader(mockUserId)
+    expect(header).toBeDefined()
+    expect(header.user.username).toBe('testuser')
+    expect(header.user.uuid).toBe(mockUserId)
+    expect(header.stats).toBeDefined()
+    expect(typeof header.stats.publishedArticles).toBe('number')
+    expect(header.highlights).toBeDefined()
+    expect(Array.isArray(header.highlights.tags)).toBe(true)
+    expect('articles' in header).toBe(false)
+    expect('comments' in header).toBe(false)
+    expect('bookmarks' in header).toBe(false)
   })
 })

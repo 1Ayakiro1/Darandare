@@ -23,5 +23,15 @@ export const RIGHT_PANEL_AUTO_OPEN_MAX_WIDTH = '(max-width: 1024px)'
 /** Max width of the main feed content (readability). Used as Tailwind arbitrary value or CSS var --feed-max-width. */
 export const FEED_CONTENT_MAX_WIDTH = '48rem'
 
+/**
+ * Wrapper for feed-style content (articles, notifications): max-width + vertical rhythm.
+ * Use as the inner container so content aligns with ArticleCard feed (HomePage, NotificationsPage).
+ */
+export const FEED_CONTENT_WRAPPER_CLASS =
+  'min-w-0 w-full max-w-[var(--feed-max-width)] mx-auto space-y-3 sm:space-y-4 lg:space-y-5'
+
+/** Vertical spacing between feed cards (list of cards inside a group). Matches FEED_CONTENT_WRAPPER_CLASS rhythm. */
+export const FEED_CARD_GAP_CLASS = 'space-y-3 sm:space-y-4 lg:space-y-5'
+
 /** Scroll offset (px) after which the "back to top" button is shown. */
 export const SCROLL_TO_TOP_THRESHOLD_PX = 400

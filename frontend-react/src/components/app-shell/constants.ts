@@ -170,6 +170,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/admin': 'admin.title',
   '/social': 'header.socialNetworks',
   '/auth': 'auth.pageTitle',
+  '/pricing': 'header.pricing',
   '/legal/privacy': 'legal.privacyPolicy.title',
   '/legal/terms': 'legal.termsOfService.title',
 }

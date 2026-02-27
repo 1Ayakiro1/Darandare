@@ -4199,6 +4199,14 @@
     "commentsTabShort": "Comm.",
     "bookmarksTab": "Bookmarks",
     "bookmarksTabShort": "Bookm.",
+    "postsTab": "Blogs",
+    "postsTabShort": "Blogs",
+    "discussionsTab": "Forums",
+    "discussionsTabShort": "Forums",
+    "noPostsOwn": "You haven't published any posts yet",
+    "noPostsOther": "Author hasn't published any posts yet",
+    "noDiscussionsOwn": "You haven't started any discussions yet",
+    "noDiscussionsOther": "Author hasn't started any discussions yet",
     "noArticlesOwn": "You haven't published any articles yet",
     "noArticlesOther": "Author hasn't published any articles yet",
     "activityStreak": "Activity streak",
@@ -4584,6 +4592,17 @@
     "title": "Notifications",
     "filterAll": "All",
     "filterUnread": "Unread",
+    "filters": {
+      "status": "Status",
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "menu": {
+      "title": "Actions",
+      "settings": "Notification settings",
+      "markAllAsRead": "Mark all as read"
+    },
     "back": "Back",
     "description": "Stay up to date with reactions, comments, and editorial updates.",
     "markAllAsRead": "Mark all as read",
@@ -4593,10 +4612,13 @@
     "new": "{count} new",
     "zeroNew": "0 new",
     "categories": {
+      "all": "All",
       "comments": "Comments",
       "reactions": "Reactions",
       "editorial": "Editorial",
-      "followers": "Followers"
+      "followers": "Followers",
+      "posts": "Posts",
+      "system": "System"
     },
     "types": {
       "comment": "Comments",
@@ -5112,7 +5134,28 @@
       "periodQuarter": "3 months",
       "periodYear": "Year",
       "discountQuarter": "−20%",
-      "discountYear": "−30%"
+      "discountYear": "−30%",
+      "saveYear": "Save {amount}/year",
+      "saveQuarter": "Save {amount}"
+    },
+    "statusCard": {
+      "title": "Voyager — your current plan",
+      "expiresOn": "Expires: {date}",
+      "willNotRenewExplanation": "Auto-renewal is off — after {date} access to paid features will end.",
+      "ctaRenew": "Renew subscription",
+      "ctaManage": "Manage subscription",
+      "ctaChangePlan": "Choose another plan"
+    },
+    "heroHeading": "Plans that grow with you",
+    "heroSubtitle": "From a free start to premium features. Choose the plan that's right for you.",
+    "comparison": {
+      "title": "Compare plans",
+      "featureColumn": "Feature",
+      "forum": { "label": "Forum access", "free": "Yes", "voyager": "Yes" },
+      "articles": { "label": "Article creation", "free": "Up to 5/month", "voyager": "Unlimited" },
+      "analytics": { "label": "Analytics", "free": "Basic", "voyager": "Advanced" },
+      "support": { "label": "Support", "free": "Community", "voyager": "Priority" },
+      "themes": { "label": "Custom themes", "free": "—", "voyager": "Yes" }
     },
     "title": "Pricing",
     "forEveryone": "for everyone",

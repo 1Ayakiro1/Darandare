@@ -46,7 +46,7 @@ export function PillsGroup<T extends string>({
         inline
           ? 'flex flex-wrap gap-2'
           : 'relative -mx-2 flex gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:flex-wrap sm:px-0',
-        !inline && (align === 'center' ? 'justify-center' : 'justify-start'),
+        !inline && (align === 'center' ? 'justify-start sm:justify-center' : 'justify-start'),
         !inline && (compact ? 'mb-4 sm:mb-4' : 'mb-6 sm:mb-8'),
         className
       )}

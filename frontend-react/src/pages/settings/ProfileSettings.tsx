@@ -16,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type PreferredContactMethod } from '@/stores/profileDetailsStore'
-import { updateUserProfile, getUserProfile } from '@/api/profile'
+import { updateUserProfile, getProfileHeader } from '@/api/profile'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, type RealmSlug } from '@/lib/realms'
@@ -53,7 +53,7 @@ export function ProfileSettings() {
 
   const { data: profileByRealm } = useQuery({
     queryKey: ['profile', user?.uuid, editingRealmId ?? ''],
-    queryFn: () => getUserProfile(user!.uuid, editingRealmId ?? undefined),
+    queryFn: () => getProfileHeader(user!.uuid, editingRealmId ?? undefined),
     enabled: !!user?.uuid,
   })
 

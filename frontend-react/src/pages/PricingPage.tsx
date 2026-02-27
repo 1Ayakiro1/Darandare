@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
-import { ArrowLeft, Sparkles, Rocket, Check, Loader2 } from 'lucide-react'
+import { Sparkles, Rocket, Check, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-
-import { AccountSheet } from '@/components/AccountSheet'
 import { SplittingText } from '@/components/SplittingText'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -68,8 +66,18 @@ const PLANS: Array<{
 
 const FAQ_KEYS = ['changePlan', 'cancel', 'yearly'] as const
 
+const COMPARISON_ROW_KEYS = ['forum', 'articles', 'analytics', 'support', 'themes'] as const
+
 function formatPrice(amount: number, currency: string): string {
   return currency === '$' ? `${currency}${amount}` : `${amount}${currency}`
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
 }
 
 export default function PricingPage() {
@@ -77,7 +85,7 @@ export default function PricingPage() {
   const communityBase = useCommunityBasePath()
   const [searchParams, setSearchParams] = useSearchParams()
   const { t } = useTranslation()
-  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('month')
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('year')
   const [purchasing, setPurchasing] = useState(false)
   const [awaitingPayment, setAwaitingPayment] = useState(false)
   useDocumentTitle(t('pricing.pageTitle'))
@@ -173,17 +181,36 @@ export default function PricingPage() {
     }
   }
 
-  const billingOptions: Array<{ value: BillingPeriod; label: string; discount?: string }> = [
+  const priceMonth = parseInt(t('pricing.plans.voyager.priceMonth'), 10) || 0
+  const savedYearAmount =
+    priceMonth > 0 ? formatPrice(Math.round(priceMonth * 12 * 0.3), currency) : null
+  const savedQuarterAmount =
+    priceMonth > 0 ? formatPrice(Math.round(priceMonth * 3 * 0.2), currency) : null
+
+  const billingOptions: Array<{
+    value: BillingPeriod
+    label: string
+    discount?: string
+    saveSuffix?: string
+  }> = [
     { value: 'month', label: t('pricing.billing.periodMonth') },
     {
       value: 'quarter',
       label: t('pricing.billing.periodQuarter'),
       discount: t('pricing.billing.discountQuarter'),
+      saveSuffix:
+        savedQuarterAmount != null
+          ? t('pricing.billing.saveQuarter', { amount: savedQuarterAmount })
+          : undefined,
     },
     {
       value: 'year',
       label: t('pricing.billing.periodYear'),
       discount: t('pricing.billing.discountYear'),
+      saveSuffix:
+        savedYearAmount != null
+          ? t('pricing.billing.saveYear', { amount: savedYearAmount })
+          : undefined,
     },
   ]
 
@@ -229,32 +256,7 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-              aria-label={t('common.back')}
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <h1 className="truncate text-base font-semibold text-foreground">
-              {t('pricing.pageTitle')}
-            </h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
-
+    <div className="min-h-full bg-background">
       <main className="container px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         {/* Payment awaiting banner */}
         {awaitingPayment && (
@@ -271,41 +273,11 @@ export default function PricingPage() {
           </motion.div>
         )}
 
-        {/* Active subscription banner */}
-        {isVoyager && !awaitingPayment && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mx-auto mb-6 flex max-w-xl items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4"
-          >
-            <Check className="h-5 w-5 shrink-0 text-primary" />
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                {t('pricing.activeSubscription')}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t('pricing.expiresIn', { days: String(daysLeft) })}
-                {subscription?.cancel_at_period_end &&
-                  ` \u00b7 ${t('pricing.willNotRenew')}`}
-              </p>
-            </div>
-          </motion.div>
-        )}
-
         {/* Hero */}
         <section className="mx-auto max-w-3xl space-y-4 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
             <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
-              {t('pricing.title')}{' '}
-            </SplittingText>
-            <SplittingText
-              as="span"
-              split="words"
-              staggerDelay={0.05}
-              delayUntilInView={false}
-              className="text-primary"
-            >
-              {t('pricing.forEveryone')}
+              {t('pricing.heroHeading')}
             </SplittingText>
           </h2>
 
@@ -317,14 +289,20 @@ export default function PricingPage() {
             options={billingOptions.map((opt) => ({
               value: opt.value,
               label: opt.label,
-              suffix: opt.discount ? `(${opt.discount})` : undefined,
+              suffix:
+                opt.discount || opt.saveSuffix
+                  ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
+                  : undefined,
             }))}
             unselectedVariant="card"
           />
         </section>
 
         {/* Pricing cards */}
-        <section className="mt-8 sm:mt-10 lg:mt-12">
+        <section id="plans" className="mt-8 sm:mt-10 lg:mt-12 scroll-mt-6" aria-labelledby="pricing-plans-heading">
+          <h2 id="pricing-plans-heading" className="sr-only">
+            {t('pricing.title')}
+          </h2>
           <div className="mx-auto grid max-w-3xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
             {PLANS.map((plan, idx) => {
               const Icon = plan.icon
@@ -467,31 +445,56 @@ export default function PricingPage() {
                       )}
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col pt-0">
-                      <Button
-                        size="lg"
-                        className={cn(
-                          'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]',
-                          plan.popular && !isCurrentPlan &&
-                            'bg-primary hover:bg-primary/90 hover:shadow-primary/30',
-                          isCurrentPlan && 'bg-primary/20 text-primary hover:bg-primary/30'
-                        )}
-                        onClick={() => handleCta(plan.id)}
-                        disabled={purchasing || awaitingPayment || isCurrentPlan}
-                      >
-                        {purchasing && plan.id === 'voyager' ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t('pricing.processing')}
-                          </>
-                        ) : isCurrentPlan ? (
-                          <>
-                            <Check className="mr-2 h-4 w-4" />
+                      {plan.id === 'voyager' && isCurrentPlan && subscription && !awaitingPayment ? (
+                        <>
+                          <p className="text-sm text-muted-foreground mb-2">
+                            {t('pricing.statusCard.expiresOn', {
+                              date: formatDate(subscription.current_period_end),
+                            })}
+                          </p>
+                          {subscription.cancel_at_period_end && (
+                            <p className="text-sm text-muted-foreground mb-3">
+                              {t('pricing.statusCard.willNotRenewExplanation', {
+                                date: formatDate(subscription.current_period_end),
+                              })}
+                            </p>
+                          )}
+                          <Button
+                            size="lg"
+                            className="mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 bg-primary/20 text-primary hover:bg-primary/30"
+                            disabled
+                            aria-label={t('pricing.currentPlan')}
+                          >
                             {t('pricing.currentPlan')}
-                          </>
-                        ) : (
-                          getCtaLabel(plan.id)
-                        )}
-                      </Button>
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="lg"
+                          className={cn(
+                            'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]',
+                            plan.popular && !isCurrentPlan &&
+                              'bg-primary hover:bg-primary/90 hover:shadow-primary/30',
+                            isCurrentPlan && 'bg-primary/20 text-primary hover:bg-primary/30'
+                          )}
+                          onClick={() => handleCta(plan.id)}
+                          disabled={purchasing || awaitingPayment || isCurrentPlan}
+                        >
+                          {purchasing && plan.id === 'voyager' ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              {t('pricing.processing')}
+                            </>
+                          ) : isCurrentPlan ? (
+                            <>
+                              <Check className="mr-2 h-4 w-4" />
+                              {t('pricing.currentPlan')}
+                            </>
+                          ) : (
+                            getCtaLabel(plan.id)
+                          )}
+                        </Button>
+                      )}
                       <Separator className="mb-4" />
 
                       {/* Features list */}
@@ -518,9 +521,48 @@ export default function PricingPage() {
           </div>
         </section>
 
+        {/* Comparison table */}
+        <section className="mt-10 sm:mt-12 lg:mt-14" aria-labelledby="pricing-comparison-heading">
+          <h2 id="pricing-comparison-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl mb-6">
+            {t('pricing.comparison.title')}
+          </h2>
+          <div className="mx-auto max-w-2xl overflow-x-auto rounded-lg border border-border/60">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b border-border/60 bg-muted/30">
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    {t('pricing.comparison.featureColumn')}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground text-center w-28">
+                    {t('pricing.plans.free.name')}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-primary text-center w-28">
+                    {t('pricing.plans.voyager.name')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON_ROW_KEYS.map((rowKey) => (
+                  <tr key={rowKey} className="border-b border-border/40 last:border-b-0">
+                    <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                      {t(`pricing.comparison.${rowKey}.label`)}
+                    </th>
+                    <td className="px-4 py-3 text-muted-foreground text-center">
+                      {t(`pricing.comparison.${rowKey}.free`)}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground text-center">
+                      {t(`pricing.comparison.${rowKey}.voyager`)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         {/* FAQ */}
-        <section className="mt-10 space-y-4 sm:mt-12 lg:mt-14">
-          <h2 className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
+        <section className="mt-10 space-y-4 sm:mt-12 lg:mt-14" aria-labelledby="pricing-faq-heading">
+          <h2 id="pricing-faq-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
             <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={true}>
               {t('pricing.faq.title')}
             </SplittingText>

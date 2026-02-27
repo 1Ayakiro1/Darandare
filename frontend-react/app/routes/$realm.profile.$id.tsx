@@ -2,9 +2,9 @@ import { lazy, Suspense } from 'react'
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router'
 import { queryClient } from '@/lib/queryClient'
 import { getRealms } from '@/api/realms'
-import { getUserProfile } from '@/api/profile'
+import { getProfileHeader } from '@/api/profile'
 import { isValidRealmSlug } from '@/lib/realms'
-import type { UserProfile } from '@/types/profile'
+import type { ProfileHeaderResult } from '@/api/profile'
 
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 
@@ -19,7 +19,7 @@ export async function clientLoader({ params }: LoaderFunctionArgs) {
     if (!realmId) throw new Response(null, { status: 404 })
     const profile = await queryClient.ensureQueryData({
       queryKey: ['profile', id, realmId],
-      queryFn: () => getUserProfile(id, realmId),
+      queryFn: () => getProfileHeader(id, realmId),
     })
     return { profile, realm }
   } catch (e: unknown) {
@@ -37,7 +37,7 @@ function getBaseUrl(): string {
 }
 
 export const meta: MetaFunction = ({ data, params }) => {
-  const p = (data as { profile?: UserProfile; realm?: string } | undefined)?.profile
+  const p = (data as { profile?: ProfileHeaderResult; realm?: string } | undefined)?.profile
   const realm = (data as { realm?: string } | undefined)?.realm ?? params?.realm ?? 'it'
   if (!p) return [{ title: 'Profile | Aetheris' }]
   const name = p.user?.nickname ?? p.user?.username ?? 'Profile'

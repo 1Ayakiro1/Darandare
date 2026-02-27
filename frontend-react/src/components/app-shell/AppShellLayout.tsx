@@ -15,7 +15,7 @@ import { AppShellFAB } from './AppShellFAB'
 import { AppShellRightPanel } from './AppShellRightPanel'
 import { AppShellRightPanelSheet } from './AppShellRightPanelSheet'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
-import { isPhaseAtLeast, RIGHT_PANEL_IN_FLOW_MIN_PHASE, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE, isRightPanelInFlow } from './layoutPhaseConfig'
+import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE, isRightPanelInFlow } from './layoutPhaseConfig'
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
@@ -25,7 +25,6 @@ function AppShellLayoutInner() {
   const realmId = useRealmId()
   const setCurrentRealmId = useGamificationStore((s) => s.setCurrentRealmId)
   const prevPhaseRef = useRef(layoutPhase)
-  const hasAppliedInitialRef = useRef(false)
   const hasRightPanelContent = rightPanelContent != null
 
   // Gamification sync is per-realm (user_gamification PK: user_id, realm_id); set current realm when in realm route.
@@ -33,23 +32,20 @@ function AppShellLayoutInner() {
     setCurrentRealmId(realmId ?? null)
   }, [realmId, setCurrentRealmId])
 
-  // Phase-based auto-open: on first content or when phase changes — open when phase >= desktopMd, close when desktopSm.
-  // On desktopXl/desktopXxl always keep panel open when there is content (so it stays visible after navigation or cleanup).
+  // Phase-based right panel state: only force-open on desktopXl/desktopXxl. On desktopSm/desktopMd/desktopLg
+  // the panel is toggleable and must stay closed by default (user opens via TopBar); no auto-open on navigation.
   useEffect(() => {
     if (!hasRightPanelContent) return
     if (isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)) {
       setRightPanelOpen(true)
+      prevPhaseRef.current = layoutPhase
       return
     }
     const phaseChanged = prevPhaseRef.current !== layoutPhase
-    if (phaseChanged) prevPhaseRef.current = layoutPhase
-    if (phaseChanged || !hasAppliedInitialRef.current) {
-      hasAppliedInitialRef.current = true
-      if (isPhaseAtLeast(layoutPhase, RIGHT_PANEL_IN_FLOW_MIN_PHASE)) {
-        setRightPanelOpen(true)
-      } else {
-        setRightPanelOpen(false)
-      }
+    const wasAlwaysOpen = isPhaseAtLeast(prevPhaseRef.current, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
+    if (phaseChanged) {
+      prevPhaseRef.current = layoutPhase
+      if (wasAlwaysOpen) setRightPanelOpen(false)
     }
   }, [hasRightPanelContent, layoutPhase, setRightPanelOpen])
 

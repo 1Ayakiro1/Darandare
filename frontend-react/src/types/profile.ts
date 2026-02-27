@@ -1,16 +1,42 @@
 import type { Article } from '@/types/article'
+import type { Post } from '@/types/post'
+import type { Discussion } from '@/types/discussion'
 
+/**
+ * Profile stats returned with initial profile load. Used for tab badges without loading full lists.
+ * All counts are realm-scoped when realmId is provided.
+ */
 export interface ProfileStats {
   publishedArticles: number
   totalLikes: number
+  /** Unified comment count: article comments + post comments + discussion replies (realm-scoped). */
   totalComments: number
   followers: number
   following: number
+  /** Total posts by user in current realm */
+  postsCount?: number
+  /** Total discussions by user in current realm */
+  discussionsCount?: number
+  /** Total bookmarks by user in current realm (articles only). */
+  bookmarksCount?: number
 }
 
 export interface ProfileHighlights {
   tags: string[]
   recentArticleCount: number
+}
+
+export type ProfileCommentTargetType = 'article' | 'post' | 'discussion'
+
+/** Single comment/reply for profile "Comments" tab; target can be article, post, or discussion. */
+export interface ProfileUnifiedComment {
+  id: string
+  targetType: ProfileCommentTargetType
+  targetId: string
+  targetTitle: string
+  targetPath: string
+  createdAt: string
+  text: string
 }
 
 export interface ProfileComment {

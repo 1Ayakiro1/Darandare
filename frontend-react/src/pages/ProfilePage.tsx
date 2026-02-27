@@ -14,6 +14,7 @@ import {
   Calendar,
   Github,
   Globe,
+  LayoutGrid,
   Link2,
   MapPin,
   MessageCircle,
@@ -33,17 +34,27 @@ import {
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
-import { getUserProfile } from '@/api/profile'
+import {
+  getProfileHeader,
+  getProfileArticles,
+  getProfilePosts,
+  getProfileDiscussions,
+  getProfileUnifiedComments,
+  getProfileBookmarks,
+} from '@/api/profile'
 import { followUser, unfollowUser, checkFollowStatus } from '@/api/follow'
 import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
 import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
+import { PostCard } from '@/components/community/PostCard'
+import { DiscussionCard } from '@/components/community/DiscussionCard'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { ReportDialog } from '@/components/ReportDialog'
 import { useGamificationStore } from '@/stores/gamificationStore'
+import { useStoreWithEqualityFn } from 'zustand/traditional'
 import { shallow } from 'zustand/shallow'
 import { cn } from '@/lib/utils'
 import {
@@ -127,14 +138,18 @@ function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ 
   )
 }
 
+type ProfileTab = 'articles' | 'posts' | 'discussions' | 'comments' | 'bookmarks'
+
 function CommentsTab({
   comments,
-  onArticleClick,
+  onTargetClick,
 }: {
-  comments: Array<{ id: string; text: string; createdAt: string; article: { id: string; title: string } }>
-  onArticleClick: (id: string) => void
+  comments: Array<{ id: string; text: string; createdAt: string; targetType: 'article' | 'post' | 'discussion'; targetTitle: string; targetPath: string }>
+  onTargetClick: (path: string) => void
 }) {
   const { t, language } = useTranslation()
+  const targetLabelKey = (type: 'article' | 'post' | 'discussion') =>
+    type === 'article' ? 'profile.commentTargetArticle' : type === 'post' ? 'profile.commentTargetPost' : 'profile.commentTargetDiscussion'
   if (comments.length === 0) {
     return (
       <div className={EMPTY_STATE}>
@@ -147,7 +162,7 @@ function CommentsTab({
     <div className="space-y-3">
       {comments.map((c, idx) => (
         <motion.article
-          key={c.id}
+          key={`${c.targetType}-${c.id}`}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}
@@ -155,11 +170,14 @@ function CommentsTab({
         >
           <CardContent className="p-4 sm:p-5">
             <button
-              onClick={() => onArticleClick(c.article.id)}
+              onClick={() => onTargetClick(c.targetPath)}
               className="text-left w-full group"
             >
-              <p className="text-sm font-semibold text-primary group-hover:underline line-clamp-2">
-                {c.article.title}
+              <span className="text-[10px] sm:text-xs uppercase tracking-wide text-muted-foreground">
+                {t(targetLabelKey(c.targetType))}
+              </span>
+              <p className="text-sm font-semibold text-primary group-hover:underline line-clamp-2 mt-0.5">
+                {c.targetTitle}
               </p>
             </button>
             <p className="mt-2 text-sm text-foreground/90 line-clamp-3">{c.text}</p>
@@ -408,7 +426,7 @@ export default function ProfilePage() {
 
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
-  const [activeTab, setActiveTab] = useState<'articles' | 'comments' | 'bookmarks'>('articles')
+  const [activeTab, setActiveTab] = useState<ProfileTab>('articles')
   const [avatarError, setAvatarError] = useState(false)
   const [coverError, setCoverError] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
@@ -469,7 +487,7 @@ export default function ProfilePage() {
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', profileId, realmId ?? ''],
-    queryFn: () => getUserProfile(profileId!, realmId ?? undefined),
+    queryFn: () => getProfileHeader(profileId!, realmId ?? undefined),
     enabled: !!profileId,
     refetchOnMount: false,
     refetchOnWindowFocus: true,
@@ -477,10 +495,42 @@ export default function ProfilePage() {
     gcTime: 10 * 60 * 1000,
   })
 
+  const { data: tabArticles, isLoading: loadingArticles } = useQuery({
+    queryKey: ['profile-articles', profileId, realmId ?? ''],
+    queryFn: () => getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined }),
+    enabled: !!profileId && activeTab === 'articles',
+    staleTime: 2 * 60 * 1000,
+  })
+  const { data: tabPosts, isLoading: loadingPosts } = useQuery({
+    queryKey: ['profile-posts', profileId, realmId ?? ''],
+    queryFn: () => getProfilePosts({ userId: profileId!, realmId: realmId ?? undefined }),
+    enabled: !!profileId && activeTab === 'posts',
+    staleTime: 2 * 60 * 1000,
+  })
+  const { data: tabDiscussions, isLoading: loadingDiscussions } = useQuery({
+    queryKey: ['profile-discussions', profileId, realmId ?? ''],
+    queryFn: () => getProfileDiscussions({ userId: profileId!, realmId: realmId ?? undefined }),
+    enabled: !!profileId && activeTab === 'discussions',
+    staleTime: 2 * 60 * 1000,
+  })
+  const { data: tabComments, isLoading: loadingComments } = useQuery({
+    queryKey: ['profile-comments', profileId, realmId ?? ''],
+    queryFn: () => getProfileUnifiedComments({ userId: profileId!, realmId: realmId ?? undefined }),
+    enabled: !!profileId && activeTab === 'comments',
+    staleTime: 2 * 60 * 1000,
+  })
+  const { data: tabBookmarks, isLoading: loadingBookmarks } = useQuery({
+    queryKey: ['profile-bookmarks', profileId, realmId ?? ''],
+    queryFn: () => getProfileBookmarks({ userId: profileId!, realmId: realmId ?? undefined }),
+    enabled: !!profileId && activeTab === 'bookmarks',
+    staleTime: 2 * 60 * 1000,
+  })
+
   useDocumentTitle(profile?.user?.nickname || profile?.user?.username || t('accountSheet.profile'))
 
   const { level, xpIntoLevel, xpForLevel, streakDays, achievements, recentActivity, setStatsForAchievements } =
-    useGamificationStore(
+    useStoreWithEqualityFn(
+      useGamificationStore,
       (s) => ({
         level: s.level,
         xpIntoLevel: s.xpIntoLevel,
@@ -570,7 +620,7 @@ export default function ProfilePage() {
     setStatsForAchievements({
       publishedArticles: profile.stats?.publishedArticles ?? 0,
       totalComments: profile.stats?.totalComments ?? 0,
-      bookmarksCount: profile.bookmarks?.length ?? 0,
+      bookmarksCount: profile.stats?.bookmarksCount ?? 0,
     })
   }, [profile, isOwnProfile, setStatsForAchievements])
 
@@ -645,8 +695,17 @@ export default function ProfilePage() {
     setReportOpen(true)
   }
 
-  const comments = profile?.comments || []
-  const bookmarks = profile?.bookmarks || []
+  const comments = activeTab === 'comments' ? (tabComments ?? []) : []
+  const bookmarks = activeTab === 'bookmarks' ? (tabBookmarks ?? []) : []
+  const displayedArticlesFromTab = tabArticles ?? []
+  const displayedPosts = tabPosts ?? []
+  const displayedDiscussions = tabDiscussions ?? []
+  const isLoadingTab =
+    (activeTab === 'articles' && loadingArticles) ||
+    (activeTab === 'posts' && loadingPosts) ||
+    (activeTab === 'discussions' && loadingDiscussions) ||
+    (activeTab === 'comments' && loadingComments) ||
+    (activeTab === 'bookmarks' && loadingBookmarks)
   const activityFeed = useMemo(
     () =>
       isOwnProfile
@@ -785,26 +844,53 @@ export default function ProfilePage() {
 
   const roleStyle = effectiveRole && effectiveRole !== 'user' ? (roleStyles[effectiveRole] ?? { bg: 'bg-muted-foreground', label: effectiveRole }) : null
 
-  const normalizeId = (x: unknown) => (x == null ? '' : String(x).toLowerCase())
-  const ownerId = normalizeId(profile?.user?.uuid)
-  const displayedArticles = (profile?.articles || []).filter((art) => {
-    const aid = normalizeId((art as { author?: { uuid?: string; id?: string } })?.author?.uuid) ||
-      normalizeId((art as { author?: { uuid?: string; id?: string } })?.author?.id) ||
-      normalizeId((art as { author_id?: string })?.author_id)
-    if (!ownerId || !aid) return true
-    return aid === ownerId
-  })
+  const displayedArticles = activeTab === 'articles' ? (displayedArticlesFromTab ?? []) : []
 
-  const pillsOptions: Array<{ value: 'articles' | 'comments' | 'bookmarks'; label: React.ReactNode }> = [
+  const stats = profile?.stats
+  const articlesCount = stats?.publishedArticles ?? 0
+  const postsCount = stats?.postsCount ?? 0
+  const discussionsCount = stats?.discussionsCount ?? 0
+  const commentsCount = stats?.totalComments ?? 0
+  const bookmarksCount = stats?.bookmarksCount ?? 0
+
+  const pillsOptions: Array<{ value: ProfileTab; label: React.ReactNode }> = [
     {
       value: 'articles',
       label: (
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
           <NotebookPen className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           {t('profile.articlesTab')}
-          {displayedArticles.length > 0 && (
+          {articlesCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
-              {displayedArticles.length}
+              {articlesCount}
+            </Badge>
+          )}
+        </span>
+      ),
+    },
+    {
+      value: 'posts',
+      label: (
+        <span className="inline-flex items-center gap-1.5 sm:gap-2">
+          <LayoutGrid className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          {t('profile.postsTab')}
+          {postsCount > 0 && (
+            <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
+              {postsCount}
+            </Badge>
+          )}
+        </span>
+      ),
+    },
+    {
+      value: 'discussions',
+      label: (
+        <span className="inline-flex items-center gap-1.5 sm:gap-2">
+          <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          {t('profile.discussionsTab')}
+          {discussionsCount > 0 && (
+            <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
+              {discussionsCount}
             </Badge>
           )}
         </span>
@@ -816,9 +902,9 @@ export default function ProfilePage() {
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
           <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           {t('profile.commentsTab')}
-          {comments.length > 0 && (
+          {commentsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
-              {comments.length}
+              {commentsCount}
             </Badge>
           )}
         </span>
@@ -830,9 +916,9 @@ export default function ProfilePage() {
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
           <Bookmark className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           {t('profile.bookmarksTab')}
-          {bookmarks.length > 0 && (
+          {bookmarksCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
-              {bookmarks.length}
+              {bookmarksCount}
             </Badge>
           )}
         </span>
@@ -1102,7 +1188,11 @@ export default function ProfilePage() {
                     transition={{ duration: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
                     className="space-y-3"
                   >
-                    {displayedArticles.length === 0 ? (
+                    {isLoadingTab ? (
+                      <div className={EMPTY_STATE}>
+                        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+                      </div>
+                    ) : displayedArticles.length === 0 ? (
                       <div className={EMPTY_STATE}>
                         <NotebookPen className="h-12 w-12 text-muted-foreground/40" />
                         <p className="mt-3 text-sm font-medium text-muted-foreground">
@@ -1143,14 +1233,76 @@ export default function ProfilePage() {
                     )}
                   </motion.div>
                 )}
+                {activeTab === 'posts' && (
+                  <motion.div key="posts" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }} className="space-y-3">
+                    {isLoadingTab ? (
+                      <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
+                    ) : displayedPosts.length === 0 ? (
+                      <div className={EMPTY_STATE}>
+                        <LayoutGrid className="h-12 w-12 text-muted-foreground/40" />
+                        <p className="mt-3 text-sm font-medium text-muted-foreground">
+                          {isOwnProfile ? t('profile.noPostsOwn') : t('profile.noPostsOther')}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {displayedPosts.map((post, idx) => (
+                          <motion.div key={post.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}>
+                            <PostCard post={post} />
+                          </motion.div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+                {activeTab === 'discussions' && (
+                  <motion.div key="discussions" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }} className="space-y-3">
+                    {isLoadingTab ? (
+                      <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
+                    ) : displayedDiscussions.length === 0 ? (
+                      <div className={EMPTY_STATE}>
+                        <MessageCircle className="h-12 w-12 text-muted-foreground/40" />
+                        <p className="mt-3 text-sm font-medium text-muted-foreground">
+                          {isOwnProfile ? t('profile.noDiscussionsOwn') : t('profile.noDiscussionsOther')}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {displayedDiscussions.map((d, idx) => (
+                          <motion.div key={d.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}>
+                            <DiscussionCard discussion={d} />
+                          </motion.div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
                 {activeTab === 'comments' && (
                   <motion.div key="comments" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <CommentsTab comments={comments} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
+                    {isLoadingTab ? (
+                      <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
+                    ) : (
+                      <CommentsTab
+                        comments={comments.map((c: { id: string; text: string; createdAt: string; targetType?: 'article' | 'post' | 'discussion'; targetTitle?: string; targetPath?: string; article?: { id: string; title: string } }) => ({
+                          id: c.id,
+                          text: c.text,
+                          createdAt: c.createdAt,
+                          targetType: c.targetType ?? 'article',
+                          targetTitle: c.targetTitle ?? c.article?.title ?? '',
+                          targetPath: c.targetPath ?? `/community/articles/${c.article?.id ?? ''}`,
+                        }))}
+                        onTargetClick={(path) => navigate(communityBase + path)}
+                      />
+                    )}
                   </motion.div>
                 )}
                 {activeTab === 'bookmarks' && (
                   <motion.div key="bookmarks" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
+                    {isLoadingTab ? (
+                      <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
+                    ) : (
+                      <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

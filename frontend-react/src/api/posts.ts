@@ -172,6 +172,35 @@ export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResp
 }
 
 /**
+ * Fetch posts by author (for profile tab). Optional realm scope.
+ */
+export async function getPostsByAuthor(
+  authorId: string,
+  options?: { realmId?: string | null; limit?: number; offset?: number }
+): Promise<PostsResponse> {
+  try {
+    const limit = options?.limit ?? 50;
+    const offset = options?.offset ?? 0;
+    let query = supabase
+      .from('posts')
+      .select(postSelectWithChannel, { count: 'exact' })
+      .eq('author_id', authorId)
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (options?.realmId) query = query.eq('realm_id', options.realmId);
+    const { data: rows, error, count } = await query;
+    if (error) {
+      logger.error('[posts] getPostsByAuthor failed:', error);
+      throw error;
+    }
+    return { posts: (rows || []).map(transformPost), total: count ?? 0 };
+  } catch (err) {
+    logger.error('[posts] getPostsByAuthor failed:', err);
+    throw err;
+  }
+}
+
+/**
  * Fetch a single post by ID
  */
 export async function getPost(

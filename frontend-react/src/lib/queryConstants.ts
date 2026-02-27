@@ -7,7 +7,7 @@ import type { NotificationType } from '@/types/notification';
 
 /** Filter params for notifications list (URL → API). Use prefix ['notifications'] for invalidation. */
 export interface NotificationsListFilter {
-  filter?: 'all' | 'unread';
+  filter?: 'all' | 'unread' | 'read';
   type?: NotificationType;
 }
 
