@@ -14,10 +14,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { useAppShell } from './AppShellContext'
-import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
 import { normalizeCommunityPathname } from '@/lib/realms'
 import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useAppShell } from './AppShellContext'
+import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
+import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
 
 interface AppShellTopBarProps {
   /** Whether we're on mobile (show Back to go back in history) */
@@ -31,7 +32,16 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
   const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
-  const { pageTitle, customTitle, leftActions, rightActions, rightPanelContent, rightPanelOpen, setRightPanelOpen } = useAppShell()
+  const {
+    pageTitle,
+    customTitle,
+    leftActions,
+    rightActions,
+    rightPanelContent,
+    rightPanelOpen,
+    setRightPanelOpen,
+    layoutPhase,
+  } = useAppShell()
 
   const isAdmin = location.pathname.startsWith('/admin')
   const normalPath = normalizeCommunityPathname(location.pathname)
@@ -45,6 +55,9 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
   const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
   const isCommunityRoot = normalPath === '/community' || normalPath === '/community/'
+
+  const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
+  const showRightPanelToggle = rightPanelContent != null && !isRightPanelAlwaysOpen
 
   const toCommunityFullPath = (p: string) =>
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
@@ -130,7 +143,7 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
         )}
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {rightPanelContent != null && (
+          {showRightPanelToggle && (
             <button
               type="button"
               onClick={() => setRightPanelOpen(!rightPanelOpen)}
