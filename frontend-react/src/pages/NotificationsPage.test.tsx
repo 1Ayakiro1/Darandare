@@ -5,9 +5,17 @@ import NotificationsPage from './NotificationsPage'
 
 const mockMarkAsRead = vi.fn()
 const mockMarkAllAsRead = vi.fn()
-const mockDelete = vi.fn()
+const mockNavigate = vi.fn()
 
 let mutationCallIndex = 0
+
+vi.mock('react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router')>()
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  }
+})
 vi.mock('@tanstack/react-query', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-query')>()
   return {
@@ -35,8 +43,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
     useMutation: () => {
       const index = mutationCallIndex++
       if (index === 0) return { mutate: mockMarkAsRead, isPending: false }
-      if (index === 1) return { mutate: mockMarkAllAsRead, isPending: false }
-      return { mutate: mockDelete, isPending: false }
+      return { mutate: mockMarkAllAsRead, isPending: false }
     },
   }
 })
@@ -65,22 +72,22 @@ describe('NotificationsPage', () => {
     mutationCallIndex = 0
   })
 
-  it('renders inbox overview and notification list', () => {
+  it('renders notification list', () => {
     render(<NotificationsPage />)
-    expect(screen.getByText('notifications.inboxOverview')).toBeInTheDocument()
     expect(screen.getByText('notifications.messages.comment')).toBeInTheDocument()
   })
 
-  it('mark as read button has accessible label', () => {
+  it('marks notification as read and navigates when card is clicked', () => {
     render(<NotificationsPage />)
-    const markReadButton = screen.getByRole('button', { name: 'notifications.markAsRead' })
-    expect(markReadButton).toBeInTheDocument()
+    const cardButton = screen.getByRole('button', { name: /notifications.messages.comment/ })
+    fireEvent.click(cardButton)
+    expect(mockMarkAsRead).toHaveBeenCalledWith('n1')
+    expect(mockNavigate).toHaveBeenCalled()
   })
 
-  it('calls markAsRead when mark-read button is clicked', () => {
-    render(<NotificationsPage />)
-    const markReadButton = screen.getByRole('button', { name: 'notifications.markAsRead' })
-    fireEvent.click(markReadButton)
-    expect(mockMarkAsRead).toHaveBeenCalledWith('n1')
+  it('calls markAllAsRead on unmount when there are unread notifications', () => {
+    const { unmount } = render(<NotificationsPage />)
+    unmount()
+    expect(mockMarkAllAsRead).toHaveBeenCalled()
   })
 })

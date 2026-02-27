@@ -22,6 +22,8 @@ interface DiscussionCardProps {
   onReact?: (discussionId: string, code: string) => void | Promise<void>;
   /** When true, reaction buttons are disabled (e.g. not logged in) */
   reactionsDisabled?: boolean;
+  /** When set (e.g. on For You page), use for community links instead of route realm */
+  realmSlugOverride?: string;
 }
 
 const statusConfig = {
@@ -45,10 +47,12 @@ export function DiscussionCard({
   discussion,
   onReact,
   reactionsDisabled = true,
+  realmSlugOverride,
 }: DiscussionCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const communityBase = useCommunityBasePath();
+  const routeCommunityBase = useCommunityBasePath();
+  const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
 
   const handleReact = (code: string) => {
     onReact?.(discussion.id, code);

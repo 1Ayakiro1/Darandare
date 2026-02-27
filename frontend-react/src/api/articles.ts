@@ -55,8 +55,10 @@ export interface ArticleQueryParams {
   hubIds?: string[];
   /** Realm UUID for scoping (IT / Science / Life); null = backend default (IT) */
   realmId?: string | null;
-  /** When true, search across all realms (ignores realmId). */
+  /** When true, search across all realms (ignores realmId). Used by search and by For You feed. */
   searchAllRealms?: boolean;
+  /** When true, list articles from all realms (RPC p_all_realms). Used by For You feed. */
+  allRealms?: boolean;
 }
 
 const applyClientFilters = (articles: Article[], filters: Partial<ArticleQueryParams>): Article[] => {
@@ -504,6 +506,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       p_hub_ids: hubIds || null,
       p_include_content: false,
       p_realm_id: params?.realmId ?? null,
+      p_all_realms: params?.allRealms ?? false,
     };
 
     const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);

@@ -657,6 +657,8 @@
       "profileUpdateFailed": "Update failed",
       "nicknameTooShort": "Nickname too short",
       "nicknameTooShortDescription": "Nickname must be at least 3 characters long.",
+      "nicknameTooLong": "Nickname too long",
+      "nicknameTooLongDescription": "Nickname must be at most 24 characters.",
       "bioTooLong": "Bio is too long",
       "bioTooLongDescription": "Bio must be {limit} characters or less.",
       "tagInvalid": "Invalid tag",
@@ -5890,6 +5892,15 @@
     "failedToSaveProfile": "Failed to save profile",
     "pleaseTryAgain": "Please try again",
     "failedToSaveSubscriptions": "Failed to save subscriptions"
+  },
+  "forYou": {
+    "title": "For You",
+    "description": "Feed from all realms: IT, Science, Life.",
+    "empty": "No items yet. Check out the community sections.",
+    "typeArticle": "Article",
+    "typePost": "Post",
+    "typeDiscussion": "Discussion",
+    "untitled": "Untitled"
   },
   "appShell": {
     "nav": {

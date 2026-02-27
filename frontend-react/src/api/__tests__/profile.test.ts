@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getUserProfileMinimal, getUserProfile, getProfileHeader } from '../profile'
+import { getUserProfileMinimal, getUserProfile, getProfileHeader, updateProfile } from '../profile'
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
 
@@ -172,5 +172,11 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     expect('articles' in header).toBe(false)
     expect('comments' in header).toBe(false)
     expect('bookmarks' in header).toBe(false)
+  })
+
+  it('updateProfile throws when username exceeds 24 characters', async () => {
+    await expect(
+      updateProfile({ username: 'a'.repeat(25) }, mockUserId, null)
+    ).rejects.toThrow('Nickname must be at most 24 characters')
   })
 })

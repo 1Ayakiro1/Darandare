@@ -21,9 +21,8 @@ import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
+import { NICKNAME_MIN_LENGTH, NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { ArrowRight } from 'lucide-react'
-
-const NICKNAME_MIN = 3
 const uuidToNumber = (uuid: string): number => {
   let hash = 0
   for (let i = 0; i < uuid.length; i++) {
@@ -71,7 +70,7 @@ export default function OnboardingPage() {
 
   const isValid = useMemo(() => {
     // Разрешаем сохранить, если заполнен никнейм (тег опционален)
-    return nickname.trim().length >= NICKNAME_MIN
+    return nickname.trim().length >= NICKNAME_MIN_LENGTH
   }, [nickname])
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -130,9 +129,14 @@ export default function OnboardingPage() {
       return
     }
 
+    const nicknameTrimmed = nickname.trim()
+    if (nicknameTrimmed.length > NICKNAME_MAX_LENGTH) {
+      toast.error(t('settings.profile.nicknameTooLong'))
+      return
+    }
+
     setIsSubmitting(true)
     try {
-      const nicknameTrimmed = nickname.trim()
       const tagTrimmed = tag.trim()
       const bioValue = bio.trim()
 
@@ -251,6 +255,8 @@ export default function OnboardingPage() {
     }
   }
 
+  // На онбординге намеренно показываем глобальный список хабов без привязки к конкретному реалму.
+  // В отличие от страниц фида/редактора, здесь пользователь выбирает общие интересы.
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
     queryKey: queryKeys.hubGroupsWithHubs(undefined),
     queryFn: getHubGroupsWithHubs,
@@ -354,6 +360,7 @@ export default function OnboardingPage() {
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                   placeholder="Enter your nickname"
+                  maxLength={NICKNAME_MAX_LENGTH}
                 />
               </div>
 
@@ -364,6 +371,7 @@ export default function OnboardingPage() {
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
                   placeholder="your_tag"
+                  maxLength={PROFILE_TAG_MAX_LENGTH}
                 />
               </div>
 

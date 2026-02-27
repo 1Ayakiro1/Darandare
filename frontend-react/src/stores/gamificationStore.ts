@@ -943,7 +943,7 @@ export const useGamificationStore = create<GamificationState>()(
           achievements: evaluateAchievements({ ...state, statsForAchievements: stats }),
         }))
       },
-      setCurrentRealmId: (realmId) => set({ currentRealmId: realmId }),
+      setCurrentRealmId: (realmId) => set({ currentRealmId: realmId === '' ? null : realmId }),
       resetDailyQuests: () => {
         set({
           dailyQuests: buildFreshQuests(),

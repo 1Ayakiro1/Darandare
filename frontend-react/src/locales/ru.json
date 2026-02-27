@@ -667,6 +667,8 @@
       "profileUpdateFailed": "Не удалось обновить профиль",
       "nicknameTooShort": "Псевдоним слишком короткий",
       "nicknameTooShortDescription": "Псевдоним должен содержать не менее 3 символов.",
+      "nicknameTooLong": "Псевдоним слишком длинный",
+      "nicknameTooLongDescription": "Псевдоним должен содержать не более 24 символов.",
       "bioTooLong": "Биография слишком длинная",
       "bioTooLongDescription": "Биография должна содержать не более {limit} символов.",
       "tagInvalid": "Некорректный тег",
@@ -5875,6 +5877,15 @@
     "failedToSaveProfile": "Не удалось сохранить профиль",
     "pleaseTryAgain": "Попробуйте ещё раз",
     "failedToSaveSubscriptions": "Не удалось сохранить подписки"
+  },
+  "forYou": {
+    "title": "Для вас",
+    "description": "Лента из всех разделов: IT, Наука, Жизнь.",
+    "empty": "Пока нет записей. Загляните в разделы сообщества.",
+    "typeArticle": "Статья",
+    "typePost": "Пост",
+    "typeDiscussion": "Обсуждение",
+    "untitled": "Без названия"
   },
   "appShell": {
     "nav": {

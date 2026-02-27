@@ -64,6 +64,7 @@ export const queryKeys = {
   trendingAuthorsSnapshotPrefix: (realmKey?: RealmKey) => ['trending-authors-snapshot', R(realmKey)] as const,
   /** Prefix for invalidation (matches all realm variants) */
   articlesPrefix: () => ['articles'] as const,
+  forYou: (page?: number) => (page != null ? ['for-you', page] : ['for-you']) as const,
   postsPrefix: () => ['posts'] as const,
   hubGroupsWithHubsPrefix: () => ['hub-groups-with-hubs'] as const,
   subscribedHubIdsPrefix: () => ['subscribed-hub-ids'] as const,

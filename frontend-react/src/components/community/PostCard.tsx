@@ -32,13 +32,17 @@ interface PostCardProps {
   onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void;
   /** Show "You're subscribed" badge when post is from a channel the user is subscribed to */
   isFromSubscribedChannel?: boolean;
+  /** When set (e.g. on For You page), use for community links and profile path instead of route realm */
+  realmSlugOverride?: string;
 }
 
-export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel }: PostCardProps) {
+export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel, realmSlugOverride }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const communityBase = useCommunityBasePath();
-  const realmSlug = useRealmSlugOrDefault();
+  const routeCommunityBase = useCommunityBasePath();
+  const routeRealmSlug = useRealmSlugOrDefault();
+  const realmSlug = realmSlugOverride ?? routeRealmSlug;
+  const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
   const user = useAuthStore((s) => s.user);
   const [expanded, setExpanded] = useState(false);
   const [isReacting, setIsReacting] = useState(false);

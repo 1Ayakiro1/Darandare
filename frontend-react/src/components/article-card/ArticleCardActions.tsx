@@ -67,7 +67,7 @@ export function ArticleCardActions({
       className={cn(
         'hidden lg:flex shrink-0',
         vertical
-          ? 'h-full flex-col items-center w-12 bg-surface-subtle rounded-[var(--radius-md)] py-[var(--card-padding-block)]'
+          ? 'h-full flex-col items-stretch w-11 bg-surface-subtle/80 border border-border/50 rounded-[var(--radius-md)] py-[var(--card-padding-block)]'
           : 'items-center gap-1.5',
         className
       )}
@@ -104,7 +104,7 @@ export function ArticleCardActions({
       <div
         className={cn(
           'flex items-center gap-1.5',
-          vertical && 'mt-auto mb-1 flex-col'
+          vertical && 'mt-auto flex-col items-center gap-[var(--card-section-gap)]'
         )}
       >
         <Button
@@ -153,10 +153,10 @@ export function ArticleCardActions({
           onClick={handleClickComments}
         >
           {vertical ? (
-            <span className="flex flex-col items-center gap-2">
+            <span className="flex flex-col items-center gap-1">
               <MessageCircle className="h-4 w-4 shrink-0" />
               {showCommentsCount && (
-                <span className="tabular-nums text-[10px] leading-none text-muted-foreground/70">
+                <span className="tabular-nums text-[10px] leading-tight text-muted-foreground/70">
                   {commentsCount}
                 </span>
               )}

@@ -3,30 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
-  Check,
-  Eye,
   Loader2,
   ArrowDown,
   Megaphone,
-  Trash2,
-  ChevronDown,
-  MoreHorizontal,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-
 import { cn } from '@/lib/utils'
 import {
   COMMUNITY_PAGE_CONTENT_CLASS,
@@ -38,10 +22,9 @@ import {
 import { useTranslation } from '@/hooks/useTranslation'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useAppShell } from '@/components/app-shell/AppShellContext'
 import type { NotificationCategory, Notification, NotificationType } from '@/types/notification'
 import { NOTIFICATION_TYPES } from '@/types/notification'
-import { getNotifications, getUnreadCount, markAsRead, markAllAsRead, deleteNotification } from '@/api/notifications'
+import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
 import type { GetNotificationsOptions } from '@/api/notifications'
 import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
@@ -52,7 +35,6 @@ import {
   formatNotificationMessage,
   getNotificationCategory,
   getNotificationNavigationPath,
-  getNotificationActionLabelKey,
 } from '@/lib/notifications'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import type { NotificationsListFilter } from '@/lib/queryConstants'
@@ -91,7 +73,6 @@ export default function NotificationsPage() {
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
   /** Same as app shell: show category tabs when bottom bar is visible / left nav is drawer (TABLET_BREAKPOINT). */
   const showCategoryTabs = useMediaQuery(TABLET_BREAKPOINT)
-  const { setRightActions } = useAppShell()
 
   const filterParam = searchParams.get('filter')
   const typeParam = searchParams.get('type')
@@ -263,49 +244,6 @@ export default function NotificationsPage() {
     },
   })
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteNotification,
-    onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
-      await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
-      const previousList = queryClient.getQueryData<Notification[]>(listKey)
-      const previousCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
-      const removed = previousList?.find((n) => n.id === notificationId)
-      if (previousList) {
-        queryClient.setQueryData<Notification[]>(
-          listKey,
-          previousList.filter((n) => n.id !== notificationId)
-        )
-      }
-      if (previousCount !== undefined && removed && !removed.isRead) {
-        queryClient.setQueryData<number>(
-          queryKeys.notificationsUnreadCount(),
-          Math.max(0, previousCount - 1)
-        )
-      }
-      return { previousList, previousCount }
-    },
-    onError: (err, _id, context) => {
-      if (context?.previousList) {
-        queryClient.setQueryData(listKey, context.previousList)
-      }
-      if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousCount)
-      }
-      toast.error(err instanceof Error ? err.message : t('common.error'))
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
-    },
-  })
-
-  const handleDelete = useCallback(
-    (id: string) => {
-      deleteMutation.mutate(id)
-    },
-    [deleteMutation]
-  )
-
   const categoryLabels: Record<NotificationCategory, string> = {
     today: t('notifications.groups.today'),
     'this-week': t('notifications.groups.thisWeek'),
@@ -357,9 +295,15 @@ export default function NotificationsPage() {
 
   const markAllAsReadMutateRef = useRef(markAllAsReadMutation.mutate)
   markAllAsReadMutateRef.current = markAllAsReadMutation.mutate
-  const handleMarkAllAsRead = useCallback(() => {
-    markAllAsReadMutateRef.current()
-  }, [])
+
+  useEffect(() => {
+    // When leaving the notifications page, mark all as read if there are any unread
+    return () => {
+      if (unreadCount > 0) {
+        markAllAsReadMutateRef.current()
+      }
+    }
+  }, [unreadCount])
 
   const handleStatusChange = useCallback(
     (next: NotificationStatusFilter) => {
@@ -393,94 +337,6 @@ export default function NotificationsPage() {
     },
     [setSearchParams]
   )
-
-  const handleOpenSettings = useCallback(() => {
-    navigate('/community/settings/notifications')
-  }, [navigate])
-
-  // Keep deps without `t` to avoid infinite loop: setRightActions(topBarActions) triggers context
-  // re-render; if topBarActions is recreated every time (e.g. unstable t()), the effect runs again.
-  const topBarActions = useMemo(
-    () => (
-      <div className="flex items-center gap-2 sm:gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm inline-flex items-center gap-1 sm:gap-1.5"
-              aria-label={t('notifications.filters.status') || t('notifications.filters.all')}
-            >
-              <span className="truncate">
-                {t(
-                  STATUS_OPTIONS.find((o) => o.value === statusFilter)?.translationKey ??
-                    'notifications.filters.all'
-                )}
-              </span>
-              <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
-            <DropdownMenuLabel className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              {t('notifications.filters.status')}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={statusFilter}
-              onValueChange={(value) => handleStatusChange(value as NotificationStatusFilter)}
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <DropdownMenuRadioItem key={option.value} value={option.value}>
-                  {t(option.translationKey)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 sm:h-9 sm:w-9"
-              aria-label={t('notifications.menu.title') || t('common.moreOptions')}
-            >
-              <MoreHorizontal className="h-4 w-4" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuLabel className="text-xs">
-              {t('notifications.menu.title')}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleOpenSettings}>
-              {t('notifications.menu.settings')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={handleMarkAllAsRead}
-              disabled={markAllAsReadMutation.isPending || unreadCount === 0}
-            >
-              {t('notifications.menu.markAllAsRead')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    ),
-    [
-      handleMarkAllAsRead,
-      handleOpenSettings,
-      handleStatusChange,
-      markAllAsReadMutation.isPending,
-      statusFilter,
-      unreadCount,
-    ]
-  )
-
-  useEffect(() => {
-    setRightActions(topBarActions)
-    return () => setRightActions(null)
-  }, [setRightActions, topBarActions])
 
   if (isLoading) {
     return (
@@ -621,7 +477,6 @@ export default function NotificationsPage() {
                       key={notification.id}
                       notification={notification}
                       onMarkRead={handleMarkRead}
-                      onDelete={handleDelete}
                     />
                   ))}
                 </div>
@@ -652,26 +507,22 @@ export default function NotificationsPage() {
 interface NotificationRowProps {
   notification: Notification & { message?: string; isUnread?: boolean }
   onMarkRead: (id: string) => void
-  onDelete: (id: string) => void
 }
 
-const NotificationRow = memo(function NotificationRow({ notification, onMarkRead, onDelete }: NotificationRowProps) {
+const NotificationRow = memo(function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const navigate = useNavigate()
   const isSystemAnnouncement = notification.type === 'system_announcement'
-  const handleMarkRead = useCallback(() => {
-    if (notification.isRead) return
-    onMarkRead(notification.id)
-  }, [notification.id, notification.isRead, onMarkRead])
+  const isUnread = notification.isUnread ?? !notification.isRead
 
-  const handleView = useCallback(() => {
-    if (!notification.isRead) {
+  const handleActivate = useCallback(() => {
+    if (isUnread) {
       onMarkRead(notification.id)
     }
     const path = getNotificationNavigationPath(notification)
     navigate(path)
-  }, [notification, navigate, onMarkRead])
+  }, [isUnread, navigate, notification, onMarkRead])
 
   // Функция для обрезки названия статьи
   const truncateTitle = (title: string, maxLength: number = 60) => {
@@ -685,14 +536,23 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
   return (
     <div className="flex w-full items-stretch gap-2">
       <Card
+        role="button"
+        tabIndex={0}
+        onClick={handleActivate}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            handleActivate()
+          }
+        }}
         className={cn(
-          'relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50',
-          !notification.isRead && 'border border-primary/60 bg-primary/5 hover:bg-primary/5',
-          notification.isRead && 'opacity-75'
+          'relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer',
+          isUnread && 'border border-primary/60 bg-primary/5 hover:bg-primary/5',
+          !isUnread && 'opacity-75'
         )}
       >
         <CardContent
-          className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)] pr-[calc(var(--card-padding-inline)+7.5rem)]"
+          className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]"
         >
           <header className="flex items-start gap-3">
             {isSystemAnnouncement ? (
@@ -757,40 +617,6 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
             </div>
           </header>
         </CardContent>
-
-        <div
-          className="absolute top-[var(--card-padding-block)] right-[var(--card-padding-inline)] flex items-center gap-1"
-        >
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 min-w-[44px] gap-1.5 rounded-[var(--radius-md)] text-xs"
-            onClick={handleView}
-            aria-label={t(getNotificationActionLabelKey(notification.type))}
-          >
-            <Eye className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">{t(getNotificationActionLabelKey(notification.type))}</span>
-          </Button>
-          <Button
-            variant={!notification.isRead ? 'default' : 'outline'}
-            size="icon"
-            className="h-8 w-8 min-w-[44px] min-h-[44px] rounded-[var(--radius-md)]"
-            onClick={handleMarkRead}
-            disabled={notification.isRead}
-            aria-label={!notification.isRead ? t('notifications.markAsRead') : t('notifications.alreadyRead')}
-          >
-            <Check className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 min-w-[44px] min-h-[44px] rounded-[var(--radius-md)] text-muted-foreground hover:text-destructive"
-            onClick={() => onDelete(notification.id)}
-            aria-label={t('notifications.action.delete')}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
       </Card>
     </div>
   )

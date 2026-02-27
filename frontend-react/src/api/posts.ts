@@ -23,7 +23,8 @@ export type { PostSortOption, PostsQueryParams } from '@/types/post';
 
 // --- Helpers ---
 
-function transformPost(raw: unknown): Post {
+/** Transform raw RPC/API row to Post; exported for For You feed payload parsing */
+export function transformPost(raw: unknown): Post {
   const r = raw as Record<string, unknown>;
   const authorRaw = r.author as Record<string, unknown> | null;
   const channelRaw = r.channel as Record<string, unknown> | null;

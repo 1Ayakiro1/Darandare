@@ -257,53 +257,54 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-full bg-background">
-      <main className="container px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-        {/* Payment awaiting banner */}
-        {awaitingPayment && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mx-auto mb-6 flex max-w-xl items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4"
-          >
-            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
-            <div>
-              <p className="text-sm font-medium text-foreground">{t('pricing.awaitingPayment')}</p>
-              <p className="text-xs text-muted-foreground">{t('pricing.awaitingPaymentDescription')}</p>
-            </div>
-          </motion.div>
-        )}
+      <main className="container mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="space-y-8 sm:space-y-10 lg:space-y-12 pb-20 sm:pb-24 lg:pb-12">
+          {/* Payment awaiting banner */}
+          {awaitingPayment && (
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:p-5"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">{t('pricing.awaitingPayment')}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t('pricing.awaitingPaymentDescription')}</p>
+              </div>
+            </motion.div>
+          )}
 
-        {/* Hero */}
-        <section className="mx-auto max-w-3xl space-y-4 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-            <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
-              {t('pricing.heroHeading')}
-            </SplittingText>
-          </h2>
+          {/* Hero */}
+          <section className="mx-auto max-w-3xl text-center space-y-4 sm:space-y-5" aria-labelledby="pricing-hero-heading">
+            <h2 id="pricing-hero-heading" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+              <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
+                {t('pricing.heroHeading')}
+              </SplittingText>
+            </h2>
+            <PillsGroup
+              layoutId="billing-pill"
+              value={billingPeriod}
+              onChange={setBillingPeriod}
+              options={billingOptions.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+                suffix:
+                  opt.discount || opt.saveSuffix
+                    ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
+                    : undefined,
+              }))}
+              unselectedVariant="card"
+            />
+          </section>
 
-          {/* Billing period */}
-          <PillsGroup
-            layoutId="billing-pill"
-            value={billingPeriod}
-            onChange={setBillingPeriod}
-            options={billingOptions.map((opt) => ({
-              value: opt.value,
-              label: opt.label,
-              suffix:
-                opt.discount || opt.saveSuffix
-                  ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
-                  : undefined,
-            }))}
-            unselectedVariant="card"
-          />
-        </section>
-
-        {/* Pricing cards */}
-        <section id="plans" className="mt-8 sm:mt-10 lg:mt-12 scroll-mt-6" aria-labelledby="pricing-plans-heading">
-          <h2 id="pricing-plans-heading" className="sr-only">
-            {t('pricing.title')}
-          </h2>
-          <div className="mx-auto grid max-w-3xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
+          {/* Pricing cards */}
+          <section id="plans" className="scroll-mt-6" aria-labelledby="pricing-plans-heading">
+            <h2 id="pricing-plans-heading" className="sr-only">
+              {t('pricing.title')}
+            </h2>
+            <div className="mx-auto grid max-w-4xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
             {PLANS.map((plan, idx) => {
               const Icon = plan.icon
               const badge = plan.badgeKey ? t(plan.badgeKey) : null
@@ -446,14 +447,14 @@ export default function PricingPage() {
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col pt-0">
                       {plan.id === 'voyager' && isCurrentPlan && subscription && !awaitingPayment ? (
-                        <>
-                          <p className="text-sm text-muted-foreground mb-2">
+                        <div className="space-y-3">
+                          <p className="text-sm text-muted-foreground">
                             {t('pricing.statusCard.expiresOn', {
                               date: formatDate(subscription.current_period_end),
                             })}
                           </p>
                           {subscription.cancel_at_period_end && (
-                            <p className="text-sm text-muted-foreground mb-3">
+                            <p className="text-sm text-muted-foreground">
                               {t('pricing.statusCard.willNotRenewExplanation', {
                                 date: formatDate(subscription.current_period_end),
                               })}
@@ -461,13 +462,13 @@ export default function PricingPage() {
                           )}
                           <Button
                             size="lg"
-                            className="mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 bg-primary/20 text-primary hover:bg-primary/30"
+                            className="h-11 w-full min-h-[44px] sm:h-12 bg-primary/20 text-primary hover:bg-primary/30"
                             disabled
                             aria-label={t('pricing.currentPlan')}
                           >
                             {t('pricing.currentPlan')}
                           </Button>
-                        </>
+                        </div>
                       ) : (
                         <Button
                           size="lg"
@@ -518,72 +519,73 @@ export default function PricingPage() {
                 </motion.div>
               )
             })}
-          </div>
-        </section>
+            </div>
+          </section>
 
-        {/* Comparison table */}
-        <section className="mt-10 sm:mt-12 lg:mt-14" aria-labelledby="pricing-comparison-heading">
-          <h2 id="pricing-comparison-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl mb-6">
-            {t('pricing.comparison.title')}
-          </h2>
-          <div className="mx-auto max-w-2xl overflow-x-auto rounded-lg border border-border/60">
-            <table className="w-full text-sm text-left">
-              <thead>
-                <tr className="border-b border-border/60 bg-muted/30">
-                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
-                    {t('pricing.comparison.featureColumn')}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold text-foreground text-center w-28">
-                    {t('pricing.plans.free.name')}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold text-primary text-center w-28">
-                    {t('pricing.plans.voyager.name')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON_ROW_KEYS.map((rowKey) => (
-                  <tr key={rowKey} className="border-b border-border/40 last:border-b-0">
-                    <th scope="row" className="px-4 py-3 font-medium text-foreground">
-                      {t(`pricing.comparison.${rowKey}.label`)}
+          {/* Comparison table */}
+          <section className="space-y-4 sm:space-y-5" aria-labelledby="pricing-comparison-heading">
+            <h2 id="pricing-comparison-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              {t('pricing.comparison.title')}
+            </h2>
+            <div className="mx-auto max-w-2xl overflow-x-auto rounded-lg border border-border/60">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-border/60 bg-muted/30">
+                    <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                      {t('pricing.comparison.featureColumn')}
                     </th>
-                    <td className="px-4 py-3 text-muted-foreground text-center">
-                      {t(`pricing.comparison.${rowKey}.free`)}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground text-center">
-                      {t(`pricing.comparison.${rowKey}.voyager`)}
-                    </td>
+                    <th scope="col" className="px-4 py-3 font-semibold text-foreground text-center w-28">
+                      {t('pricing.plans.free.name')}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-primary text-center w-28">
+                      {t('pricing.plans.voyager.name')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {COMPARISON_ROW_KEYS.map((rowKey) => (
+                    <tr key={rowKey} className="border-b border-border/40 last:border-b-0">
+                      <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                        {t(`pricing.comparison.${rowKey}.label`)}
+                      </th>
+                      <td className="px-4 py-3 text-muted-foreground text-center">
+                        {t(`pricing.comparison.${rowKey}.free`)}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground text-center">
+                        {t(`pricing.comparison.${rowKey}.voyager`)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        {/* FAQ */}
-        <section className="mt-10 space-y-4 sm:mt-12 lg:mt-14" aria-labelledby="pricing-faq-heading">
-          <h2 id="pricing-faq-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-            <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={true}>
-              {t('pricing.faq.title')}
-            </SplittingText>
-          </h2>
-          <Accordion type="single" collapsible className="mx-auto max-w-2xl space-y-2">
-            {FAQ_KEYS.map((key) => (
-              <AccordionItem
-                key={key}
-                value={key}
-                className="rounded-[var(--radius-lg)] border border-border/50 px-4"
-              >
-                <AccordionTrigger className="hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-border/60 [&[data-state=open]]:pb-3">
-                  {t(`pricing.faq.${key}.question`)}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {t(`pricing.faq.${key}.answer`)}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
+          {/* FAQ */}
+          <section className="space-y-4 sm:space-y-5" aria-labelledby="pricing-faq-heading">
+            <h2 id="pricing-faq-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
+              <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={true}>
+                {t('pricing.faq.title')}
+              </SplittingText>
+            </h2>
+            <Accordion type="single" collapsible className="mx-auto max-w-2xl space-y-2">
+              {FAQ_KEYS.map((key) => (
+                <AccordionItem
+                  key={key}
+                  value={key}
+                  className="rounded-[var(--radius-lg)] border border-border/50 px-4"
+                >
+                  <AccordionTrigger className="hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-border/60 [&[data-state=open]]:pb-3">
+                    {t(`pricing.faq.${key}.question`)}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                    {t(`pricing.faq.${key}.answer`)}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
+        </div>
       </main>
     </div>
   )

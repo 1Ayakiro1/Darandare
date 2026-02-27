@@ -11,6 +11,7 @@ import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { createCroppedImageBlob } from '@/lib/image-crop'
+import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 
 const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
@@ -96,8 +97,6 @@ export function EditProfileModal({
 
   const bioLength = bio?.length ?? 0
   const bioRemaining = BIO_LIMIT - bioLength
-  const NICKNAME_LIMIT = 60
-  const TAG_LIMIT = 24
   const URL_LIMIT = 500
 
   const getAvatarColor = (nick: string) => {
@@ -441,12 +440,12 @@ export function EditProfileModal({
                       onFocus={() => setIsNicknameFocused(true)}
                       onBlur={() => setIsNicknameFocused(false)}
                       placeholder=""
-                      maxLength={NICKNAME_LIMIT}
+                      maxLength={NICKNAME_MAX_LENGTH}
                       className={cn("h-10", isNicknameFocused ? "pr-12" : "pr-3")}
                     />
                     {isNicknameFocused && (
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                        {NICKNAME_LIMIT - nickname.length}
+                        {NICKNAME_MAX_LENGTH - nickname.length}
                       </span>
                     )}
                   </div>
@@ -463,12 +462,12 @@ export function EditProfileModal({
                         onFocus={() => setIsTagFocused(true)}
                         onBlur={() => setIsTagFocused(false)}
                         placeholder={t('settings.profile.tagHint')}
-                        maxLength={TAG_LIMIT}
+                        maxLength={PROFILE_TAG_MAX_LENGTH}
                         className={cn("h-10", isTagFocused ? "pr-12" : "pr-3")}
                       />
                       {isTagFocused && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                          {TAG_LIMIT - tag.length}
+                          {PROFILE_TAG_MAX_LENGTH - tag.length}
                         </span>
                       )}
                     </div>

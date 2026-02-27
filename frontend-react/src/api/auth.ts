@@ -4,6 +4,7 @@
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
+import { NICKNAME_MAX_LENGTH } from '@/lib/profile-constants';
 import type { User } from '@/types/user';
 import { getGamification } from '@/api/gamification';
 import { calculateLevelInfo } from '@/lib/gamification';
@@ -43,15 +44,16 @@ export async function getCurrentUser(): Promise<User | null> {
         return `${randomAdjective}_${randomNoun}_${randomNum}`
       }
       
-      // Используем рандомный username вместо данных из Google
+      // Используем рандомный username вместо данных из Google (обрезаем по лимиту БД)
       const usernameFromMeta = generateRandomUsername(authUser.id)
+      const safeNickname = usernameFromMeta.slice(0, NICKNAME_MAX_LENGTH)
       // Не используем аватарку из Google - всегда null
       const avatarFromMeta = null
 
     const buildFallbackProfile = () => ({
       id: authUser.id,
-      username: usernameFromMeta,
-      nickname: usernameFromMeta,
+      username: safeNickname,
+      nickname: safeNickname,
       avatar: avatarFromMeta,
       avatar_url: avatarFromMeta,
       tag: null,
@@ -81,8 +83,8 @@ export async function getCurrentUser(): Promise<User | null> {
         .from('profiles')
         .insert({
           id: authUser.id,
-          username: usernameFromMeta,
-          nickname: usernameFromMeta,
+          username: safeNickname,
+          nickname: safeNickname,
           avatar: avatarFromMeta, // null - не используем данные из Google
           avatar_url: avatarFromMeta, // null - не используем данные из Google
         })

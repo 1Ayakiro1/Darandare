@@ -5,6 +5,7 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
+import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants';
 import type { UserProfile, ProfileUnifiedComment, ProfileBookmark } from '@/types/profile';
 import type { Article } from '@/types/article';
 import type { Post } from '@/types/post';
@@ -736,6 +737,11 @@ export async function updateProfile(
     const effectiveUserId = userIdOverride || user?.id;
     if (!effectiveUserId) throw new Error('Not authenticated');
 
+    const trimmedUsername = input.username !== undefined ? input.username.trim() : undefined;
+    if (trimmedUsername !== undefined && trimmedUsername.length > NICKNAME_MAX_LENGTH) {
+      throw new Error('Nickname must be at most 24 characters');
+    }
+
     if (realmId) {
       const existing = await getRealmProfileRow(effectiveUserId, realmId);
       const base = existing ?? {
@@ -753,8 +759,8 @@ export async function updateProfile(
       const row: Record<string, unknown> = {
         user_id: effectiveUserId,
         realm_id: realmId,
-        username: input.username !== undefined ? input.username : (base.username ?? null),
-        nickname: input.username !== undefined ? input.username : (base.nickname ?? base.username ?? null),
+        username: trimmedUsername !== undefined ? trimmedUsername : (base.username ?? null),
+        nickname: trimmedUsername !== undefined ? trimmedUsername : (base.nickname ?? base.username ?? null),
         tag: base.tag ?? null,
         bio: input.bio !== undefined ? input.bio : (base.bio ?? null),
         avatar: input.avatar !== undefined ? input.avatar : (base.avatar ?? null),
@@ -764,8 +770,9 @@ export async function updateProfile(
       };
       if (input.tag !== undefined) {
         const trimmedTag = input.tag.trim();
-        if (!/^[a-zA-Z0-9_]{3,24}$/.test(trimmedTag)) {
-          throw new Error('Tag must be 3-24 chars: letters, numbers, underscore');
+        const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
+        if (!tagRe.test(trimmedTag)) {
+          throw new Error(`Tag must be ${PROFILE_TAG_MIN_LENGTH}-${PROFILE_TAG_MAX_LENGTH} chars: letters, numbers, underscore`);
         }
         const { data: existingTag, error: tagError } = await supabase
           .from('realm_profiles')
@@ -794,7 +801,7 @@ export async function updateProfile(
     }
 
     const updateData: any = {};
-    if (input.username !== undefined) updateData.username = input.username;
+    if (trimmedUsername !== undefined) updateData.username = trimmedUsername;
     if (input.bio !== undefined) updateData.bio = input.bio;
     if (input.avatar !== undefined) {
       updateData.avatar = input.avatar;
@@ -807,8 +814,9 @@ export async function updateProfile(
     }
     if (input.tag !== undefined) {
       const trimmedTag = input.tag.trim();
-      if (!/^[a-zA-Z0-9_]{3,24}$/.test(trimmedTag)) {
-        throw new Error('Tag must be 3-24 chars: letters, numbers, underscore');
+      const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
+      if (!tagRe.test(trimmedTag)) {
+        throw new Error(`Tag must be ${PROFILE_TAG_MIN_LENGTH}-${PROFILE_TAG_MAX_LENGTH} chars: letters, numbers, underscore`);
       }
       const { data: existingTag, error: tagError } = await supabase
         .from('profiles')

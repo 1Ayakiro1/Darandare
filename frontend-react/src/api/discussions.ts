@@ -21,7 +21,8 @@ export type { DiscussionSortOption, DiscussionsQueryParams } from '@/types/discu
 
 // --- Helpers ---
 
-function transformDiscussion(raw: unknown): Discussion {
+/** Transform raw RPC/API row to Discussion; exported for For You feed payload parsing */
+export function transformDiscussion(raw: unknown): Discussion {
   const r = raw as Record<string, unknown>;
   const authorRaw = r.author as Record<string, unknown> | null;
 

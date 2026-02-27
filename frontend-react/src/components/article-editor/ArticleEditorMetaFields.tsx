@@ -12,6 +12,7 @@ import { queryKeys } from '@/lib/queryConstants'
 import { TAG_MAX_LENGTH, MAX_TAGS, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
 import { cn } from '@/lib/utils'
 import type { PublicationType } from '@/types/article'
+import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced'
 
@@ -55,9 +56,12 @@ export function ArticleEditorMetaFields({
   const [isTagInputFocused, setIsTagInputFocused] = useState(false)
   const publicationTypes: PublicationType[] = ['article', 'tutorial', 'discuss', 'news']
 
+  const realmSlug = useRealmSlugOrDefault()
+  const realmId = useRealmId()
+
   const { data: hubGroups = [], isLoading: hubsLoading } = useQuery({
-    queryKey: queryKeys.hubGroupsWithHubs(undefined),
-    queryFn: getHubGroupsWithHubs,
+    queryKey: queryKeys.hubGroupsWithHubs(realmSlug),
+    queryFn: () => getHubGroupsWithHubs(realmId),
     ...hubsQueryOptions,
   })
 

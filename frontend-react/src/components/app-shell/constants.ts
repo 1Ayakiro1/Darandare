@@ -135,9 +135,10 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
   },
 ]
 
-/** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
+/** Main nav: Home, For You, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
   { path: '/community', labelKey: 'appShell.nav.overview', icon: SquaresFour },
+  { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
   { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
@@ -146,6 +147,7 @@ export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
 
 /** Pathname -> i18n key for TopBar page title */
 export const PATH_TO_TITLE_KEY: Record<string, string> = {
+  '/for-you': 'forYou.title',
   '/community': 'appShell.nav.home',
   '/community/articles': 'appShell.secondPanel.articles.feed',
   '/community/articles/explore': 'community.discover',
@@ -232,6 +234,7 @@ export function getSettingsBreadcrumbs(pathname: string): SettingsBreadcrumbItem
 }
 
 export function getTitleKeyForPath(pathname: string): string | undefined {
+  if (pathname === '/for-you') return 'forYou.title'
   const normal = normalizeCommunityPathname(pathname)
   if (PATH_TO_TITLE_KEY[normal]) return PATH_TO_TITLE_KEY[normal]
   if (normal.startsWith('/community/articles/') && normal.includes('/edit')) return 'common.edit'

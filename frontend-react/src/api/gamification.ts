@@ -71,11 +71,20 @@ export async function getGamification(realmId?: string | null): Promise<Gamifica
   }
 }
 
+/** UUID v4 pattern; used to avoid 400 from Supabase when realm_id is invalid. */
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+function isValidRealmId(value: string | null): value is string {
+  if (value == null || typeof value !== 'string' || value.trim() === '') return false
+  return UUID_REGEX.test(value.trim())
+}
+
 /**
  * Синхронизировать данные геймификации (upsert) для текущего реалма.
- * Таблица user_gamification имеет PK (user_id, realm_id); без realm_id upsert даёт 400.
+ * Таблица user_gamification имеет PK (user_id, realm_id); без валидного realm_id upsert даёт 400.
+ * Не вызывать upsert при realmId === null, пустой строке или не-UUID.
  * Вызывается после addExperience и других изменений в store.
- * @param realmId — UUID реалма (IT/Science/Life); при null синхронизация не выполняется.
+ * @param realmId — UUID реалма (IT/Science/Life); при null, '' или не-UUID синхронизация не выполняется.
  */
 export async function syncGamification(
   payload: {
@@ -86,7 +95,7 @@ export async function syncGamification(
   },
   realmId: string | null
 ): Promise<void> {
-  if (!realmId) return
+  if (!isValidRealmId(realmId)) return
   try {
     const {
       data: { user },
@@ -96,7 +105,7 @@ export async function syncGamification(
     const { error } = await supabase.from('user_gamification').upsert(
       {
         user_id: user.id,
-        realm_id: realmId,
+        realm_id: realmId.trim(),
         experience: Math.max(0, Math.floor(payload.experience)),
         streak_days: Math.max(0, Math.floor(payload.streak_days)),
         best_streak: Math.max(0, Math.floor(payload.best_streak)),

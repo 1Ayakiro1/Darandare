@@ -1,4 +1,7 @@
 import { Navigate } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
 export default function CreateRedirect() {
-  return <Navigate to="/community/articles/create" replace />
+  const slug = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  return <Navigate to={`/${slug}/community/articles/create`} replace />
 }

@@ -29,6 +29,7 @@ import { ProfilePreviewCard } from '@/components/settings/ProfilePreviewCard'
 import { EditProfileModal } from '@/components/settings/EditProfileModal'
 import { SocialLinksModal } from '@/components/settings/SocialLinksModal'
 import { ProfessionalDetailsModal } from '@/components/settings/ProfessionalDetailsModal'
+import { NICKNAME_MAX_LENGTH } from '@/lib/profile-constants'
 
 const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
@@ -231,6 +232,10 @@ export function ProfileSettings() {
     const trimmedNickname = nickname.trim()
     if (trimmedNickname.length < 3) {
       toast.error(t('settings.profile.nicknameTooShort'))
+      return
+    }
+    if (trimmedNickname.length > NICKNAME_MAX_LENGTH) {
+      toast.error(t('settings.profile.nicknameTooLong'))
       return
     }
 

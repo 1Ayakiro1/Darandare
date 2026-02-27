@@ -131,10 +131,7 @@ export function BillingSettings() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <SettingsSection
-          title={t('settings.billing.title')}
-          description={t('settings.billing.description')}
-        >
+        <SettingsSection>
           <div className="rounded-lg border border-border/60 p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-2 min-w-0 flex-1">
@@ -186,12 +183,9 @@ export function BillingSettings() {
   return (
     <div className="space-y-6">
       {/* Current Plan */}
-      <SettingsSection
-        title={t('settings.billing.title')}
-        description={t('settings.billing.description')}
-      >
+      <SettingsSection>
         <div className="space-y-4">
-          <div className="rounded-lg border border-border/60 p-4 space-y-3">
+          <div className="rounded-lg border border-border/60 bg-surface-subtle p-4 sm:p-5 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -206,11 +200,7 @@ export function BillingSettings() {
                       : t('settings.billing.planFree')}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {isVoyager
-                    ? t('settings.billing.planVoyagerDescription')
-                    : t('settings.billing.planFreeDescription')}
-                </p>
+                {/* Intentionally no extra description here — details are visible in subscription info below. */}
               </div>
               {isVoyager && (
                 <Badge variant="secondary" className="text-xs shrink-0">
@@ -308,7 +298,7 @@ export function BillingSettings() {
       {/* Payment History — always visible */}
       <SettingsSection title={t('settings.billing.paymentHistory')}>
         {payments.length === 0 ? (
-          <div className="rounded-lg border border-border/60 p-4 text-center">
+          <div className="rounded-lg border border-border/60 bg-surface-subtle p-4 sm:p-5 text-center space-y-1.5">
             <p className="text-sm text-muted-foreground">{t('settings.billing.noPaymentsYet')}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {t('settings.billing.noPaymentsHint')}
@@ -319,14 +309,18 @@ export function BillingSettings() {
             {payments.map((payment) => (
               <div
                 key={payment.id}
-                className="flex flex-col gap-2 rounded-lg border border-border/60 p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="rounded-lg border border-border/60 bg-surface-subtle p-3 sm:p-4"
               >
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="text-sm font-medium">
-                    {payment.description || billingPeriodLabel(payment.billing_period)}
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate">
+                      {payment.description || billingPeriodLabel(payment.billing_period)}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {formatDate(payment.created_at)}
+                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span>{formatDate(payment.created_at)}</span>
+                  <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground sm:justify-end">
                     <span className="font-medium text-foreground">
                       {formatAmount(payment.amount, payment.currency)}
                     </span>

@@ -7,7 +7,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -33,6 +32,7 @@ import { getSubscribedChannels, getChannelIdsByHubIds } from '@/api/channels';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
+import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import type { PostSortOption } from '@/types/post';
 
 const PAGE_SIZE = 20;
@@ -45,7 +45,7 @@ export default function PostsPage() {
   const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const { setRightPanelContent, setRightPanelOpen } = useAppShell();
+  const { setRightPanelContent, setRightPanelOpen, setRightActions } = useAppShell();
   const [searchParams, setSearchParams] = useSearchParams();
   const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription();
 
@@ -57,7 +57,6 @@ export default function PostsPage() {
   useDocumentTitle(t('posts.title'));
 
   // State
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [sort, setSort] = useState<PostSortOption>(
     (searchParams.get('sort') as PostSortOption) || 'newest'
   );
@@ -91,7 +90,11 @@ export default function PostsPage() {
   const feedChannelIdsList = feedChannelIds ?? [];
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: [...queryKeys.postsList(undefined, page, PAGE_SIZE, sort, searchQuery, tagFilter ?? null, user?.id), 'feed', feedChannelIdsList],
+    queryKey: [
+      ...queryKeys.postsList(undefined, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id),
+      'feed',
+      feedChannelIdsList,
+    ],
     queryFn: () =>
       getPosts({
         channelIds: feedChannelIdsList,
@@ -119,17 +122,6 @@ export default function PostsPage() {
       .slice(0, 12)
       .map(([tag]) => tag);
   }, [postsList]);
-
-  // Handlers
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchParams((prev) => {
-      if (searchQuery) prev.set('q', searchQuery);
-      else prev.delete('q');
-      prev.delete('page');
-      return prev;
-    });
-  };
 
   const handleSortChange = (newSort: PostSortOption) => {
     setSort(newSort);
@@ -161,7 +153,6 @@ export default function PostsPage() {
   };
 
   const handleClearFilters = () => {
-    setSearchQuery('');
     setSort('newest');
     setSearchParams({});
   };
@@ -285,6 +276,49 @@ export default function PostsPage() {
   // Only depend on primitive key so effect does not re-run on context re-renders (avoids update loop).
   }, [rightPanelContentKey]);
 
+  // TopBar right actions (search command palette + filters) — Telegram-style icons in header.
+  useEffect(() => {
+    const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true);
+    const isMac =
+      typeof navigator !== 'undefined' &&
+      /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '');
+    const searchShortcut = isMac
+      ? tRef.current('home.search.shortcutMac')
+      : tRef.current('home.search.shortcutWin');
+    const searchButtonTitle = tRef.current('home.search.buttonTitle', { shortcut: searchShortcut });
+
+    const rightNode = (
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={searchButtonTitle}
+          title={searchButtonTitle}
+        >
+          <Search className="h-5 w-5" />
+          <span
+            className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+            aria-hidden
+          >
+            {searchShortcut}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowFilters(true)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={tRef.current('home.filters.title')}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+        </button>
+      </div>
+    );
+
+    setRightActions(rightNode);
+    return () => setRightActions(null);
+  }, [setRightActions, setShowFilters]);
+
   const _mobileSidebar = (
     <MobileHorizontalSidebar>
       {/* My Hubs card */}
@@ -371,65 +405,38 @@ export default function PostsPage() {
         )}
 
         {!showFeedPlaceholder && (
-          <>
-        {/* Toolbar: search + filter button */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <form onSubmit={handleSearch} className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground z-10" />
-              <Input
-                type="text"
-                placeholder={t('posts.search.placeholder')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 text-sm rounded-[var(--radius-sm)] border-border/60 bg-surface-subtle"
-              />
-            </form>
-
-            {/* Filter button */}
+        <>
+        {/* Active filters (search & filters controls moved to AppShell TopBar) */}
+        {(tagFilter || sort !== 'newest') && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {sort !== 'newest' && (
+              <Badge
+                variant="secondary"
+                className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                onClick={() => handleSortChange('newest')}
+              >
+                {t(`posts.sort.${sort}`)} &times;
+              </Badge>
+            )}
+            {tagFilter && (
+              <Badge
+                variant="secondary"
+                className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                onClick={() => handleTagClick(tagFilter)}
+              >
+                #{tagFilter} &times;
+              </Badge>
+            )}
             <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 shrink-0 border-border/60 bg-surface-subtle"
-              onClick={() => setShowFilters(true)}
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs px-2"
+              onClick={handleClearFilters}
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              {t('common.clearAll')}
             </Button>
           </div>
-
-          {/* Active filters */}
-          {(tagFilter || sort !== 'newest') && (
-            <div className="flex items-center gap-2 flex-wrap">
-              {sort !== 'newest' && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
-                  onClick={() => handleSortChange('newest')}
-                >
-                  {t(`posts.sort.${sort}`)} &times;
-                </Badge>
-              )}
-              {tagFilter && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
-                  onClick={() => handleTagClick(tagFilter)}
-                >
-                  #{tagFilter} &times;
-                </Badge>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs px-2"
-                onClick={handleClearFilters}
-              >
-                {t('common.clearAll')}
-              </Button>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Filters drawer */}
         <PostsFiltersDrawer

@@ -38,6 +38,8 @@ interface ArticleCardProps {
   subscribedHubIds?: string[]
   /** Called when user clicks Subscribe to hub; use to toggle subscription and show toast */
   onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void
+  /** When set (e.g. on For You page), use for profile link and show realm badge */
+  realmSlugOverride?: string
 }
 
 export const ArticleCard = memo(function ArticleCard({
@@ -48,9 +50,10 @@ export const ArticleCard = memo(function ArticleCard({
   hidePreview = false,
   subscribedHubIds = [],
   onSubscribeToHub,
+  realmSlugOverride,
 }: ArticleCardProps) {
   const { t } = useTranslation()
-  const realmSlug = useRealmSlugOrDefault()
+  const realmSlug = realmSlugOverride ?? useRealmSlugOrDefault()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const [previewLoaded, setPreviewLoaded] = useState(false)
@@ -286,6 +289,11 @@ export const ArticleCard = memo(function ArticleCard({
           )}
 
           <div className="flex items-center gap-4 flex-wrap">
+            {realmSlugOverride && (
+              <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 font-medium text-muted-foreground">
+                {t(`realms.${realmSlugOverride}`)}
+              </Badge>
+            )}
             {article.difficulty && (
               <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
                 {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
