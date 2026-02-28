@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
+import type { ShellRouteProps } from './shellRouteProps'
 
 export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
@@ -31,7 +32,14 @@ const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
 
-export function AppShellLeftCluster() {
+export function AppShellLeftCluster({
+  pathname,
+  pathnameNormalized: _pathnameNormalized,
+  section: _section,
+  isSettingsPage,
+  isAdmin: _isAdmin,
+  search: _search,
+}: ShellRouteProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -48,9 +56,6 @@ export function AppShellLeftCluster() {
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
   const [gearPressed, setGearPressed] = useState(false)
   const isDraggingRef = useRef(false)
-  const isSettingsPage =
-    location.pathname === `${communityBase}/settings` ||
-    location.pathname.startsWith(`${communityBase}/settings/`)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   const footerCardRef = useRef<HTMLDivElement>(null)
@@ -232,11 +237,11 @@ export function AppShellLeftCluster() {
               ) : (
                 <>
                   <Button
-                    variant={location.pathname === '/auth' ? 'outline' : 'default'}
-                    disabled={location.pathname === '/auth'}
+                    variant={pathname === '/auth' ? 'outline' : 'default'}
+                    disabled={pathname === '/auth'}
                     onClick={() => {
-                      if (location.pathname === '/auth') return
-                      const currentPath = location.pathname + location.search
+                      if (pathname === '/auth') return
+                      const currentPath = pathname + (location.search ?? '')
                       if (currentPath !== '/auth' && currentPath !== '/auth?') {
                         navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
                       } else {
@@ -245,11 +250,11 @@ export function AppShellLeftCluster() {
                     }}
                     className={cn(
                       'h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-sm font-semibold gap-2',
-                      location.pathname === '/auth' &&
+                      pathname === '/auth' &&
                         'border-primary/50 bg-primary/10 text-primary cursor-not-allowed opacity-90'
                     )}
                   >
-                    {location.pathname === '/auth' ? (
+                    {pathname === '/auth' ? (
                       <motion.span
                         animate={{ rotate: [0, -12, 12, -8, 8, 0], scale: [1, 1.15, 1] }}
                         transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.8 }}
@@ -260,7 +265,7 @@ export function AppShellLeftCluster() {
                     ) : (
                       <LogIn className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
                     )}
-                    {location.pathname === '/auth' ? (
+                    {pathname === '/auth' ? (
                       <motion.span
                         animate={{ opacity: [0.92, 1, 0.92] }}
                         transition={{ duration: 1.5, repeat: Infinity }}

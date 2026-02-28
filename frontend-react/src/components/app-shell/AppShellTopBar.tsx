@@ -2,7 +2,7 @@
  * Top bar for App Shell: on mobile shows Back (by history); page title or breadcrumbs; optional actions.
  * Back button goes back in history; when no history, fallback to /community.
  */
-import { useLocation, useNavigate, Link } from 'react-router'
+import { useNavigate, Link } from 'react-router'
 import { CaretLeft, SidebarSimple } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
@@ -14,22 +14,30 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { normalizeCommunityPathname } from '@/lib/realms'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useAppShell } from './AppShellContext'
 import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
 import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
+import type { ShellRouteProps } from './shellRouteProps'
 
-interface AppShellTopBarProps {
+interface AppShellTopBarProps extends ShellRouteProps {
   /** Whether we're on mobile (show Back to go back in history) */
   isMobile?: boolean
   /** On mobile: true when content column is visible (TopBar is only rendered then) */
   showContentColumn?: boolean
 }
 
-export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarProps) {
+export function AppShellTopBar({
+  pathname,
+  pathnameNormalized,
+  search: _search,
+  section: _section,
+  isAdmin,
+  isSettingsPage: isSettings,
+  isMobile,
+  showContentColumn,
+}: AppShellTopBarProps) {
   const { t } = useTranslation()
-  const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
   const {
@@ -43,18 +51,15 @@ export function AppShellTopBar({ isMobile, showContentColumn }: AppShellTopBarPr
     layoutPhase,
   } = useAppShell()
 
-  const isAdmin = location.pathname.startsWith('/admin')
-  const normalPath = normalizeCommunityPathname(location.pathname)
-  const isSettings = normalPath.startsWith('/community/settings')
-  const adminCrumbs = isAdmin ? getAdminBreadcrumbs(location.pathname) : []
-  const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(location.pathname) : []
+  const adminCrumbs = isAdmin ? getAdminBreadcrumbs(pathname) : []
+  const settingsCrumbs = isSettings ? getSettingsBreadcrumbs(pathname) : []
 
-  const titleKey = pageTitle !== null ? null : getTitleKeyForPath(location.pathname)
+  const titleKey = pageTitle !== null ? null : getTitleKeyForPath(pathname)
   const title = pageTitle ?? (titleKey ? t(titleKey) : '')
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
   const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
-  const isCommunityRoot = normalPath === '/community' || normalPath === '/community/'
+  const isCommunityRoot = pathnameNormalized === '/community' || pathnameNormalized === '/community/'
 
   const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
   const showRightPanelToggle = rightPanelContent != null && !isRightPanelAlwaysOpen

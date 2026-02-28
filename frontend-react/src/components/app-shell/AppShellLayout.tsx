@@ -9,6 +9,7 @@ import { useRealmId } from '@/hooks/useRealm'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { cn } from '@/lib/utils'
 import { AppShellProvider, useAppShell } from './AppShellContext'
+import { getShellRouteProps } from './shellRouteProps'
 import { AppShellLeftCluster } from './AppShellLeftCluster'
 import { AppShellTopBar } from './AppShellTopBar'
 import { AppShellFAB } from './AppShellFAB'
@@ -21,7 +22,7 @@ function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const { mobileNavOpen, rightPanelOpen, rightPanelContent, setRightPanelOpen, layoutPhase } = useAppShell()
   const location = useLocation()
-  const isAdminContext = location.pathname.startsWith('/admin')
+  const shellRoute = getShellRouteProps(location.pathname, location.search ?? '')
   const realmId = useRealmId()
   const setCurrentRealmId = useGamificationStore((s) => s.setCurrentRealmId)
   const prevPhaseRef = useRef(layoutPhase)
@@ -55,7 +56,7 @@ function AppShellLayoutInner() {
 
   return (
     <div className="flex min-h-0 flex-1 w-full flex-row overflow-hidden bg-background">
-      <AppShellLeftCluster />
+      <AppShellLeftCluster {...shellRoute} />
 
       <div
         className={cn(
@@ -63,7 +64,7 @@ function AppShellLayoutInner() {
           !showContentColumn && 'hidden'
         )}
       >
-        <AppShellTopBar isMobile={isMobile} showContentColumn={showContentColumn} />
+        <AppShellTopBar isMobile={isMobile} showContentColumn={showContentColumn} {...shellRoute} />
 
         <div
           id="app-shell-scroll"
@@ -74,14 +75,14 @@ function AppShellLayoutInner() {
           )}
           tabIndex={-1}
         >
-          {isAdminContext ? (
+          {shellRoute.isAdmin ? (
             <div className="w-full max-w-[1600px] mx-auto p-4 sm:p-6">
               <Outlet />
             </div>
           ) : (
             <Outlet />
           )}
-          <AppShellFAB />
+          <AppShellFAB {...shellRoute} />
         </div>
       </div>
 

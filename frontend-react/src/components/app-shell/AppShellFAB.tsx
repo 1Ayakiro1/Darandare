@@ -3,7 +3,7 @@
  * Shown on hub and list pages; opens menu or navigates to create.
  */
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { PencilSimple, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
@@ -14,8 +14,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import { normalizeCommunityPathname } from '@/lib/realms'
 import { useCommunityBasePath } from '@/hooks/useRealm'
+import type { ShellRouteProps } from './shellRouteProps'
 
 const CREATE_PATHS = [
   { path: '/community/articles/create', labelKey: 'bottomBar.createArticle', icon: FileText },
@@ -23,24 +23,23 @@ const CREATE_PATHS = [
   { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: ChatsTeardrop },
 ]
 
-export function AppShellFAB() {
+export function AppShellFAB({
+  pathnameNormalized,
+}: Pick<ShellRouteProps, 'pathnameNormalized'>) {
   const { t } = useTranslation()
-  const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
   const [open, setOpen] = useState(false)
 
-  const pathname = location.pathname
-  const normalPath = normalizeCommunityPathname(pathname)
   const isListOrHub =
-    normalPath === '/community' ||
-    normalPath === '/community/' ||
-    normalPath === '/community/articles' ||
-    normalPath === '/community/posts' ||
-    normalPath === '/community/discussions'
+    pathnameNormalized === '/community' ||
+    pathnameNormalized === '/community/' ||
+    pathnameNormalized === '/community/articles' ||
+    pathnameNormalized === '/community/posts' ||
+    pathnameNormalized === '/community/discussions'
   const isCreatePage =
-    normalPath.startsWith('/community/articles/create') ||
-    normalPath.startsWith('/community/discussions/create')
+    pathnameNormalized.startsWith('/community/articles/create') ||
+    pathnameNormalized.startsWith('/community/discussions/create')
 
   const toFullPath = (p: string) =>
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
