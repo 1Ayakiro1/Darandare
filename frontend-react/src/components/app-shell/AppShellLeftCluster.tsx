@@ -51,6 +51,7 @@ function AppShellLeftClusterInner({
   } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
   const [gearPressed, setGearPressed] = useState(false)
+  const hasNavigatedRef = useRef(false)
   const isDraggingRef = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
@@ -195,8 +196,8 @@ function AppShellLeftClusterInner({
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
-                    <Link
-                      to={`${communityBase}/settings`}
+                    <button
+                      type="button"
                       onClick={() => setGearPressed(true)}
                       className={cn(
                         'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
@@ -216,7 +217,20 @@ function AppShellLeftClusterInner({
                             : {}
                         }
                         transition={{ duration: 0.5, ease: 'easeOut' }}
-                        onAnimationComplete={() => setGearPressed(false)}
+                        onAnimationComplete={() => {
+                          if (!communityBase) {
+                            setGearPressed(false)
+                            return
+                          }
+                          if (hasNavigatedRef.current) {
+                            setGearPressed(false)
+                            return
+                          }
+                          hasNavigatedRef.current = true
+                          navigate(`${communityBase}/settings`)
+                          setGearPressed(false)
+                          hasNavigatedRef.current = false
+                        }}
                       >
                         <Gear
                           className="h-6 w-6 shrink-0"
@@ -224,7 +238,7 @@ function AppShellLeftClusterInner({
                           aria-hidden
                         />
                       </motion.div>
-                    </Link>
+                    </button>
                   </div>
                 </>
               ) : (
