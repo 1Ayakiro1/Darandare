@@ -260,8 +260,8 @@ export default function BlogPage() {
   }
 
   return (
-    <main id="main" className="container py-6 px-4 sm:px-6 pb-24">
-      <div className="space-y-6">
+    <main id="main" className="container flex min-h-full flex-col py-6 px-4 sm:px-6">
+      <div className="min-h-0 flex-1 space-y-6">
         {/* Manage blog (owner only); Publish via TopBar menu */}
         {isOwner && blog && (
           <BlogManageSheet
@@ -348,13 +348,12 @@ export default function BlogPage() {
         )}
       </div>
 
-      {/* Fixed bottom bar: Subscribe / Unsubscribe (like Telegram "DISCUSS") */}
-      {user && (
+      {/* Sticky bar full width of main (-mx breaks out of container padding); -mb compensates for extra scroll space at end */}
+      {user && !isOwner && !isSubscribed && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-end gap-2 border-t border-border/50 bg-background/95 backdrop-blur px-4 py-3 safe-area-pb"
-          style={{ paddingLeft: 'max(1rem, env(safe-area-inset-left))', paddingRight: 'max(1rem, env(safe-area-inset-right))', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-shrink-0 items-center justify-center border-t border-border/50 bg-background/95 backdrop-blur sm:-mx-6 px-4 sm:px-6"
         >
-          {!isOwner && (
+          <div className="flex w-full items-center justify-center py-3">
             <Button
               variant={isSubscribed ? 'outline' : 'default'}
               size="sm"
@@ -364,7 +363,7 @@ export default function BlogPage() {
             >
               {isSubscribed ? t('channel.unsubscribe') : t('channel.subscribe')}
             </Button>
-          )}
+          </div>
         </div>
       )}
 

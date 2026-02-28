@@ -7,7 +7,7 @@ import { useState, useRef, useCallback, useEffect, memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Gear, Confetti } from '@phosphor-icons/react'
 import { LogIn } from 'lucide-react'
-import { motion } from 'motion/react'
+import { motion, useAnimate, useReducedMotion } from 'motion/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { Button } from '@/components/ui/button'
@@ -28,6 +28,7 @@ export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
 export const SIDEBAR_PANEL_DEFAULT = 330 // Previously 240; consider tuning
+
 const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
@@ -52,8 +53,10 @@ function AppShellLeftClusterInner({
     setLeftPanelOverride,
   } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
-  const [gearPressed, setGearPressed] = useState(false)
-  const hasNavigatedRef = useRef(false)
+  // Imperative animation via useAnimate so it is not tied to React state and survives re-render after navigate.
+  const prefersReducedMotion = useReducedMotion()
+  const [gearScope, animateGear] = useAnimate()
+  const isGearAnimatingRef = useRef(false)
   const isDraggingRef = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
@@ -209,7 +212,27 @@ function AppShellLeftClusterInner({
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <button
                       type="button"
-                      onClick={() => setGearPressed(true)}
+                      onClick={() => {
+                        if (communityBase) navigate(`${communityBase}/settings`)
+                        if (prefersReducedMotion) return
+                        if (isGearAnimatingRef.current || !gearScope.current) return
+                        isGearAnimatingRef.current = true
+                        animateGear(
+                          gearScope.current,
+                          { rotate: 360, scale: [1, 1.15, 1] },
+                          { duration: 0.5, ease: 'easeOut' }
+                        )
+                          .then(() => {
+                            if (!gearScope.current) return
+                            return animateGear(gearScope.current, { rotate: 0, scale: 1 }, { duration: 0 })
+                          })
+                          .then(() => {
+                            isGearAnimatingRef.current = false
+                          })
+                          .catch(() => {
+                            isGearAnimatingRef.current = false
+                          })
+                      }}
                       className={cn(
                         'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
                         isSettingsPage
@@ -220,35 +243,17 @@ function AppShellLeftClusterInner({
                       aria-label={t('accountSheet.settings')}
                       aria-current={isSettingsPage ? 'page' : undefined}
                     >
-                      <motion.div
+                      <div
+                        ref={gearScope}
                         className="flex items-center justify-center"
-                        animate={
-                          gearPressed
-                            ? { rotate: [0, 360], scale: [1, 1.15, 1] }
-                            : {}
-                        }
-                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                        onAnimationComplete={() => {
-                          if (!communityBase) {
-                            setGearPressed(false)
-                            return
-                          }
-                          if (hasNavigatedRef.current) {
-                            setGearPressed(false)
-                            return
-                          }
-                          hasNavigatedRef.current = true
-                          navigate(`${communityBase}/settings`)
-                          setGearPressed(false)
-                          hasNavigatedRef.current = false
-                        }}
+                        style={{ transformOrigin: 'center center' }}
                       >
                         <Gear
                           className="h-6 w-6 shrink-0"
                           weight={isSettingsPage ? 'fill' : 'regular'}
                           aria-hidden
                         />
-                      </motion.div>
+                      </div>
                     </button>
                   </div>
                 </>

@@ -4,7 +4,7 @@
  * Works on both mobile and desktop.
  */
 import { useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { Rows, LayoutGrid, MessageSquare, PlusCircle, FileText } from 'lucide-react';
 import { SplittingText } from '@/components/SplittingText';
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions';
@@ -14,8 +14,8 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommunityBasePath } from '@/hooks/useRealm';
-import { REALMS, isValidRealmSlug, DEFAULT_REALM_SLUG, type RealmSlug } from '@/lib/realms';
-import { cn } from '@/lib/utils';
+import { isValidRealmSlug, DEFAULT_REALM_SLUG, type RealmSlug } from '@/lib/realms';
+import { RealmSwitcher } from '@/components/app-shell/RealmSwitcher';
 
 const sections = [
   { id: 'articles' as const, icon: Rows, path: '/community/articles', titleKey: 'communityHub.articles.title' },
@@ -31,7 +31,6 @@ function pickHubWelcomeIndex(): number {
 
 export default function CommunityHubPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { realm } = useParams<{ realm?: string }>();
   const communityBase = useCommunityBasePath();
   const user = useAuthStore((s) => s.user);
@@ -43,29 +42,11 @@ export default function CommunityHubPage() {
 
   const mainContent = (
     <main className="container px-4 sm:px-6 py-6 space-y-8 pb-24 max-w-5xl mx-auto">
-        {/* Realm switcher: IT | Science | Life — above hero */}
+        {/* Realm switcher: same style as App Shell (surfaces, radius, Link-based) */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-muted-foreground">{t('realms.current')}:</span>
-          <div className="flex items-center gap-0.5 p-1.5 rounded-[var(--radius-md)] bg-muted/40" role="tablist" aria-label={t('realmPicker.title')}>
-            {REALMS.map((r) => {
-              const isActive = r.slug === currentSlug;
-              return (
-                <button
-                  key={r.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => navigate(`/${r.slug}/community`)}
-                  className={cn(
-                    'flex-1 min-w-0 py-1.5 px-3 rounded-[var(--radius-sm)] text-sm font-medium transition-colors',
-                    'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                    isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {t(`realms.${r.slug}`)}
-                </button>
-              );
-            })}
+          <div className="w-full sm:w-auto sm:min-w-[200px] sm:max-w-[260px]">
+            <RealmSwitcher />
           </div>
         </div>
 

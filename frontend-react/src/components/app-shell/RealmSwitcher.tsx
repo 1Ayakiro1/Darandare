@@ -1,52 +1,48 @@
 /**
- * Compact realm switcher (IT | Science | Life) for app shell.
- * Renders in second panel; current realm highlighted; click navigates to /:slug/community.
+ * Realm switcher (IT | Science | Life) for app shell second panel.
+ * Styled as nav: same surfaces, radius, typography as second-panel links.
+ * Uses Link for navigation (URL as source of truth, a11y, open-in-new-tab).
  */
-import { useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useTranslation } from '@/hooks/useTranslation'
 import { REALMS, setLastRealmSlug, isValidRealmSlug, type RealmSlug } from '@/lib/realms'
 import { cn } from '@/lib/utils'
 
+const segmentBase =
+  'flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-2.5 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
 export function RealmSwitcher() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const { realm } = useParams<{ realm: string }>()
   const currentSlug: RealmSlug | null =
     realm && isValidRealmSlug(realm) ? realm : null
 
-  const handleSelect = (slug: RealmSlug) => {
-    if (slug === currentSlug) return
-    setLastRealmSlug(slug)
-    navigate(`/${slug}/community`)
-  }
-
   return (
-    <div
-      className="flex items-center gap-0.5 p-1.5 rounded-[var(--radius-md)] bg-muted/40"
-      role="tablist"
+    <nav
+      className="flex items-stretch gap-1"
+      role="navigation"
       aria-label={t('realmPicker.title')}
     >
       {REALMS.map((r) => {
         const isActive = r.slug === currentSlug
+        const to = `/${r.slug}/community`
         return (
-          <button
+          <Link
             key={r.slug}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => handleSelect(r.slug)}
+            to={to}
+            onClick={() => setLastRealmSlug(r.slug)}
             className={cn(
-              'flex-1 min-w-0 py-1.5 px-2 rounded-[var(--radius-sm)] text-xs font-medium transition-colors',
-              'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              segmentBase,
               isActive
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-surface-hover text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             )}
+            aria-current={isActive ? 'page' : undefined}
           >
             {t(`realms.${r.slug}`)}
-          </button>
+          </Link>
         )
       })}
-    </div>
+    </nav>
   )
 }

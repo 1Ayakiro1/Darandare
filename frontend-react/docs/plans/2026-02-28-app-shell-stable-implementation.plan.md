@@ -270,3 +270,11 @@ Plan complete and saved to `docs/plans/2026-02-28-app-shell-stable-implementatio
 2. **Parallel Session (separate)** — Open a new session with executing-plans and run the plan task-by-task with checkpoints.
 
 Which approach do you want to use?
+
+---
+
+### Update: Gear animation (useAnimate)
+
+**Problem:** Declarative `motion.div` + `animate` + `gearPressed` state was restarted on every parent re-render (e.g. after `navigate()`), so the spin animation was interrupted when opening settings.
+
+**Solution (by design, no workaround):** Use **imperative** animation via Motion’s `useAnimate()` (see [Motion: useAnimate](https://motion.dev/docs/react-use-animate)). On click: `navigate()` then `animateGear(scope.current, { rotate: 360, scale: [1, 1.15, 1] }, { duration: 0.5, ease: 'easeOut' })`. The animation runs on the DOM element and is not driven by React state, so it completes even when the layout re-renders with new route props. After completion we reset transform (`rotate: 0`, `scale: 1`) so the next click can run the same animation. Guard with `isGearAnimatingRef` to avoid double-trigger; `.catch()` on the animate promise to always clear the ref.

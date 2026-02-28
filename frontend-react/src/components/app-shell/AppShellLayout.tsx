@@ -20,7 +20,7 @@ import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE, isRightPanelInFlow }
 
 function AppShellLayoutInner() {
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
-  const { mobileNavOpen, rightPanelOpen, rightPanelContent, setRightPanelOpen, layoutPhase } = useAppShell()
+  const { rightPanelOpen, rightPanelContent, setRightPanelOpen, layoutPhase } = useAppShell()
   const location = useLocation()
   const shellRoute = getShellRouteProps(location.pathname, location.search ?? '')
   const realmId = useRealmId()

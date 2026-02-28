@@ -4,7 +4,7 @@
  * Icons: Phosphor (outline by default, fill for active).
  */
 import type { Icon } from '@phosphor-icons/react'
-import { normalizeCommunityPathname, getProfilePath } from '@/lib/realms'
+import { normalizeCommunityPathname, getProfilePath, isValidRealmSlug } from '@/lib/realms'
 import {
   House,
   Newspaper,
@@ -29,8 +29,6 @@ import {
   Scales,
   Question,
   Headset,
-  GitBranch,
-  ShieldCheck,
   ShareNetwork,
   Layout,
   FileText,
@@ -43,10 +41,7 @@ import {
   Image,
   Tag,
   Heart,
-  EnvelopeOpen,
-  ArrowBendUpRight,
   UserPlus,
-  Broadcast,
   MagnifyingGlass,
   EnvelopeSimple,
   ArrowUUpRight,
@@ -461,7 +456,12 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
     path: '/profile',
     labelKey: 'bottomBar.profile',
     icon: List,
-    getPath: (user, ctx) => (user ? getProfilePath(ctx?.realmSlug ?? null, user.id) : '/auth'),
+    getPath: (user, ctx) => {
+      if (!user) return '/auth'
+      const raw = ctx?.realmSlug ?? null
+      const realmSlug = raw !== null && isValidRealmSlug(raw) ? raw : null
+      return getProfilePath(realmSlug, user.id)
+    },
     isActive: (pathname) =>
       pathname.startsWith('/profile/') ||
       /^\/[^/]+\/profile\//.test(pathname) ||

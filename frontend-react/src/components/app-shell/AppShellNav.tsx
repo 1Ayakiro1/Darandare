@@ -3,7 +3,7 @@
  * Used in left rail (desktop) and in mobile Drawer; variant controls spacing/size.
  */
 import { memo } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -54,7 +54,7 @@ function AppShellNavInner({
   variant,
   pathname,
   pathnameNormalized,
-  section: sectionProp,
+  section: _sectionProp,
   onNavigate,
   onRailItemClick,
   showAccount = true,
@@ -158,7 +158,6 @@ function AppShellNavInner({
       {APP_SHELL_NAV_ITEMS.map((item, index) => {
         const Icon = item.icon
         const sectionForItem = getSectionFromPath(item.path)
-        const fullPath = toFullPath(item.path)
         const isActiveByPath =
           item.path === '/community'
             ? (pathnameNormalized === '/community' || pathnameNormalized === '/community/')

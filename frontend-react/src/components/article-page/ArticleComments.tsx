@@ -30,6 +30,9 @@ import {
   reactToComment,
 } from '@/api/comments'
 import type { Comment as RemoteComment } from '@/api/comments'
+
+/** Shape of the article-comments query data */
+type ArticleCommentsQueryData = { comments: RemoteComment[]; meta?: { total?: number; start?: number; limit?: number } }
 import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
@@ -38,7 +41,6 @@ import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useLocalCommentsStore, selectLocalComments } from '@/stores/localCommentsStore'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -333,8 +335,8 @@ export function ArticleComments({
     mutationFn: ({ commentId, reaction }: { commentId: string; reaction: string }) =>
       reactToComment(commentId, reaction),
     onSuccess: (updatedComment) => {
-      queryClient.setQueryData(['article-comments', articleId, user?.id], (old: any) => {
-        if (!old) return old
+      queryClient.setQueryData<ArticleCommentsQueryData>(['article-comments', articleId, user?.id], (old) => {
+        if (!old?.comments) return old ?? { comments: [] }
         const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] =>
           comments.map((comment) => {
             if (comment.id === updatedComment.id) {
@@ -352,7 +354,7 @@ export function ArticleComments({
             }
             return comment
           })
-        return { ...old, comments: updateCommentInList(old.comments || []) }
+        return { ...old, comments: updateCommentInList(old.comments) }
       })
     },
     onError: (error: unknown) => {
@@ -560,8 +562,15 @@ export function ArticleComments({
               +{overflowDepth}
             </span>
           )}
-          <Card className={cn('border-none bg-muted/[0.06] shadow-none transition-all duration-700 rounded-[var(--radius-md)]', dimClass)}>
-            <CardContent className="pt-3 sm:pt-4 space-y-2 sm:space-y-3 p-3 sm:p-6">
+          <div
+            className={cn(
+              'rounded-[var(--radius-lg)] border border-border/60 overflow-hidden bg-surface-subtle transition-colors',
+              dimClass
+            )}
+            role="article"
+            aria-labelledby={`comment-author-${node.id}`}
+          >
+            <div className="p-4 sm:p-5 space-y-2 sm:space-y-3">
               <div className="flex items-start gap-2 sm:gap-3">
                 <button
                   onClick={() => navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))}
@@ -577,6 +586,7 @@ export function ArticleComments({
                 <div className="flex-1 space-y-1.5 sm:space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <button
+                      id={`comment-author-${node.id}`}
                       onClick={() => navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))}
                       className="text-xs sm:text-sm font-semibold text-foreground hover:underline"
                     >
@@ -853,8 +863,8 @@ export function ArticleComments({
                   </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       )
 
@@ -910,12 +920,9 @@ export function ArticleComments({
                         'rounded-full border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium transition hover:bg-surface-hover hover:text-foreground',
                         node.id === threadRootId && 'border-primary/40 text-primary'
                       )}
-                      onClick={() => {
-                        setThreadRootId(node.id)
-                        navigate(getProfilePath(realmSlug, node.author.uuid || node.author.id))
-                      }}
+onClick={() => setThreadRootId(node.id)}
                     >
-                      @{node.author.tag || node.author.username}
+                    @{node.author.tag || node.author.username}
                     </button>
                     {index !== chain.length - 1 && <span className="text-muted-foreground/60">/</span>}
                   </div>

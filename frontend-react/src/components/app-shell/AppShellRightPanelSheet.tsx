@@ -17,7 +17,7 @@ export function AppShellRightPanelSheet({ open, onOpenChange }: AppShellRightPan
 
   if (!rightPanelContent) return null
 
-  const handleCloseAutoFocus = (e: Event) => {
+  const handleCloseAutoFocus = (_e: Event) => {
     const target = document.activeElement as HTMLElement | null
     if (target?.closest('[role="dialog"]')) {
       target.blur()
