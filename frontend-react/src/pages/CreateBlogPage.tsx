@@ -118,7 +118,7 @@ export default function CreateBlogPage() {
         e.target.value = '';
         return;
       }
-      if (file.size > CHANNEL_BANNER_MAX_SIZE) {
+      if (file.size > BLOG_BANNER_MAX_SIZE) {
         toast.error(t('createArticle.fileTooLarge') ?? 'File too large');
         e.target.value = '';
         return;

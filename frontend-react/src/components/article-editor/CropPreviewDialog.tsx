@@ -69,8 +69,8 @@ export function CropPreviewDialog({
         </button>
       </div>
 
-      <div className={cn('flex flex-col overflow-hidden', isMobile ? 'overflow-y-auto' : 'flex-1 min-h-0')}>
-        <div className={cn('overflow-x-hidden px-4 sm:px-6 pt-4 sm:pt-6 pb-4 sm:pb-6', isMobile ? '' : 'flex-1 min-h-0 overflow-y-auto')}>
+      <div className={cn('flex flex-col overflow-hidden relative', isMobile ? 'overflow-y-auto' : 'flex-1 min-h-0')}>
+        <div className={cn('overflow-x-hidden px-4 sm:px-6 pt-4 sm:pt-6 pb-4 sm:pb-6', isMobile ? '' : 'flex-1 min-h-0 overflow-y-auto relative')}>
           <div
             className={cn(
               'relative w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40',
