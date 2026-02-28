@@ -22,7 +22,7 @@ import {
 import { useTranslation } from '@/hooks/useTranslation'
 import { usePullToRefresh, PULL_THRESHOLD } from '@/hooks/usePullToRefresh'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import type { NotificationCategory, Notification, NotificationType } from '@/types/notification'
+import type { Notification, NotificationType } from '@/types/notification'
 import { NOTIFICATION_TYPES } from '@/types/notification'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
 import type { GetNotificationsOptions } from '@/api/notifications'
@@ -30,12 +30,15 @@ import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
+import { useAuthStore } from '@/stores/authStore'
 import {
   getNotificationIcon,
   formatNotificationMessage,
   getNotificationCategory,
   getNotificationNavigationPath,
+  formatNotificationDateKey,
 } from '@/lib/notifications'
+import { timeAgo } from '@/lib/date'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import type { NotificationsListFilter } from '@/lib/queryConstants'
 import {
@@ -70,6 +73,7 @@ export default function NotificationsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryClient = useQueryClient()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
   /** Same as app shell: show category tabs when bottom bar is visible / left nav is drawer (TABLET_BREAKPOINT). */
   const showCategoryTabs = useMediaQuery(TABLET_BREAKPOINT)
@@ -118,7 +122,7 @@ export default function NotificationsPage() {
   })
   const handleRateLimitError = useRateLimitHandler()
 
-  // Fetch notifications (filtered by URL)
+  // Fetch notifications (filtered by URL); only when authenticated to avoid "Not authenticated" errors during auth init/refresh
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: listKey,
     queryFn: () => getNotifications(0, 100, apiOptions),
@@ -127,6 +131,7 @@ export default function NotificationsPage() {
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+    enabled: isAuthenticated,
   })
 
   // Fetch unread count
@@ -138,6 +143,7 @@ export default function NotificationsPage() {
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+    enabled: isAuthenticated,
   })
 
   // Mark as read mutation
@@ -244,11 +250,14 @@ export default function NotificationsPage() {
     },
   })
 
-  const categoryLabels: Record<NotificationCategory, string> = {
-    today: t('notifications.groups.today'),
-    'this-week': t('notifications.groups.thisWeek'),
-    earlier: t('notifications.groups.earlier'),
-  }
+  const getCategoryLabel = useCallback(
+    (key: string) => {
+      if (key === 'today') return t('notifications.groups.today')
+      if (key === 'yesterday') return t('notifications.groups.yesterday')
+      return formatNotificationDateKey(key)
+    },
+    [t]
+  )
 
   const filteredNotifications = useMemo(() => {
     const byStatus = filterNotificationsByStatus(notifications, statusFilter)
@@ -260,7 +269,7 @@ export default function NotificationsPage() {
     [notifications, statusFilter]
   )
 
-  // Add computed fields to notifications
+  // Add computed fields to notifications (category = 'today' | 'yesterday' | YYYY-MM-DD)
   const enrichedNotifications = useMemo(() => {
     return filteredNotifications.map((notification) => ({
       ...notification,
@@ -271,20 +280,28 @@ export default function NotificationsPage() {
   }, [filteredNotifications, t])
 
   const groupedNotifications = useMemo(() => {
-    return enrichedNotifications.reduce<Record<NotificationCategory, Notification[]>>(
+    return enrichedNotifications.reduce<Record<string, Notification[]>>(
       (acc, notification) => {
-        const category = notification.category || 'earlier'
-        acc[category] = acc[category] || []
+        const category = notification.category ?? ''
+        if (!acc[category]) acc[category] = []
         acc[category].push(notification)
         return acc
       },
-      {
-        today: [],
-        'this-week': [],
-        earlier: [],
-      }
+      {}
     )
   }, [enrichedNotifications])
+
+  const orderedGroupKeys = useMemo(() => {
+    const keys = Object.keys(groupedNotifications)
+    const today = 'today'
+    const yesterday = 'yesterday'
+    const dateKeys = keys.filter((k) => k !== today && k !== yesterday).sort((a, b) => b.localeCompare(a))
+    const result: string[] = []
+    if (keys.includes(today)) result.push(today)
+    if (keys.includes(yesterday)) result.push(yesterday)
+    result.push(...dateKeys)
+    return result
+  }, [groupedNotifications])
 
   const handleMarkRead = useCallback(
     (id: string) => {
@@ -457,17 +474,17 @@ export default function NotificationsPage() {
             </div>
           )}
 
-          {(['today', 'this-week', 'earlier'] as NotificationCategory[]).map((category) => {
-            const notifications = groupedNotifications[category]
+          {orderedGroupKeys.map((categoryKey) => {
+            const notifications = groupedNotifications[categoryKey]
             if (!notifications || notifications.length === 0) {
               return null
             }
 
             return (
-              <div key={category} className="space-y-2">
+              <div key={categoryKey} className="space-y-2">
                 <div className="flex items-center gap-3">
                   <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:text-sm">
-                    {categoryLabels[category]}
+                    {getCategoryLabel(categoryKey)}
                   </h2>
                   <Separator className="flex-1" />
                 </div>
@@ -509,12 +526,22 @@ interface NotificationRowProps {
   onMarkRead: (id: string) => void
 }
 
+function getNotificationSourceTitle(notification: NotificationRowProps['notification']): string | undefined {
+  return notification.article?.title ?? notification.post?.title ?? notification.discussion?.title
+}
+
+function truncateTitle(title: string, maxLength: number = 60): string {
+  if (title.length <= maxLength) return title
+  return title.slice(0, maxLength) + '...'
+}
+
 const NotificationRow = memo(function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const navigate = useNavigate()
   const isSystemAnnouncement = notification.type === 'system_announcement'
   const isUnread = notification.isUnread ?? !notification.isRead
+  const sourceTitle = getNotificationSourceTitle(notification)
 
   const handleActivate = useCallback(() => {
     if (isUnread) {
@@ -523,15 +550,6 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
     const path = getNotificationNavigationPath(notification)
     navigate(path)
   }, [isUnread, navigate, notification, onMarkRead])
-
-  // Функция для обрезки названия статьи
-  const truncateTitle = (title: string, maxLength: number = 60) => {
-    if (title.length <= maxLength) return title
-    return title.slice(0, maxLength) + '...'
-  }
-
-  // Определяем, нужно ли показывать название статьи сразу после сообщения
-  const shouldShowArticleTitleInline = ['comment', 'comment_reply', 'article_like', 'article_published'].includes(notification.type)
 
   return (
     <div className="flex w-full items-stretch gap-2">
@@ -545,15 +563,9 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
             handleActivate()
           }
         }}
-        className={cn(
-          'relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer',
-          isUnread && 'border border-primary/60 bg-primary/5 hover:bg-primary/5',
-          !isUnread && 'opacity-75'
-        )}
+        className="relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <CardContent
-          className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]"
-        >
+        <CardContent className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]">
           <header className="flex items-start gap-3">
             {isSystemAnnouncement ? (
               <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-border/60">
@@ -570,50 +582,44 @@ const NotificationRow = memo(function NotificationRow({ notification, onMarkRead
                 </AvatarFallback>
               </Avatar>
             )}
-            <div className="min-w-0 flex-1 space-y-[var(--card-section-gap)]">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="text-xs sm:text-sm font-semibold text-foreground">
+            <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+              {/* Line 1: name + badges + relative time */}
+              <div className="flex items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                <span
+                  className={cn(
+                    'text-xs sm:text-sm truncate min-w-0',
+                    isUnread ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
+                  )}
+                >
                   {isSystemAnnouncement ? 'Aetheris' : notification.actor.username}
                 </span>
                 {isSystemAnnouncement && (
-                  <Badge variant="outline" className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-primary/30 text-primary">
+                  <Badge variant="outline" className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-primary/30 text-primary shrink-0">
                     {t('notifications.platform') || 'Платформа'}
                   </Badge>
                 )}
                 {!isSystemAnnouncement && notification.realmSlug && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-border/50 text-muted-foreground"
+                    className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-border/50 text-muted-foreground shrink-0"
                     aria-label={t(`realms.${notification.realmSlug}`)}
                   >
                     {t(`realms.${notification.realmSlug}`)}
                   </Badge>
                 )}
-                <span className="text-[10px] sm:text-xs text-muted-foreground/60">·</span>
-                <span className="text-[10px] sm:text-xs text-muted-foreground/60">
-                  {new Date(notification.createdAt).toLocaleString(undefined, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    day: 'numeric',
-                    month: 'short',
-                  })}
+                <span className="text-xs text-muted-foreground shrink-0 ml-auto">
+                  {timeAgo(notification.createdAt, t)}
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-muted-foreground leading-relaxed break-words">
+              {/* Line 2: action text + «Title» (single line, truncate) */}
+              <div className="text-sm text-muted-foreground truncate min-w-0">
                 {notification.message}
-                {shouldShowArticleTitleInline && notification.article?.title && (
-                  <span className="ml-1 sm:ml-1.5 font-medium text-foreground/90">
-                    "{truncateTitle(notification.article.title, 40)}"
+                {sourceTitle && (
+                  <span className="ml-1 font-medium text-foreground/90">
+                    «{truncateTitle(sourceTitle, 40)}»
                   </span>
                 )}
               </div>
-              {notification.comment?.text && (
-                <div className="mt-[var(--card-section-gap)] rounded-[var(--radius-sm)] bg-muted/40 px-2 py-1.5">
-                  <p className="text-[10px] sm:text-xs leading-relaxed text-muted-foreground line-clamp-2 break-words">
-                    {notification.comment.text}
-                  </p>
-                </div>
-              )}
             </div>
           </header>
         </CardContent>
