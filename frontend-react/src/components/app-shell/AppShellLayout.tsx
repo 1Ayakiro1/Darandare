@@ -50,21 +50,14 @@ function AppShellLayoutInner() {
     }
   }, [hasRightPanelContent, layoutPhase, setRightPanelOpen])
 
-  const showContentColumn = true
-  const hasContent = rightPanelContent != null
-  const showRightPanel = isRightPanelInFlow(layoutPhase, hasContent, rightPanelOpen)
+  const showRightPanel = isRightPanelInFlow(layoutPhase, hasRightPanelContent, rightPanelOpen)
 
   return (
     <div className="flex min-h-0 flex-1 w-full flex-row overflow-hidden bg-background">
       <AppShellLeftCluster {...shellRoute} />
 
-      <div
-        className={cn(
-          'flex min-w-0 flex-1 flex-col',
-          !showContentColumn && 'hidden'
-        )}
-      >
-        <AppShellTopBar isMobile={isMobile} showContentColumn={showContentColumn} {...shellRoute} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppShellTopBar isMobile={isMobile} showContentColumn {...shellRoute} />
 
         <div
           id="app-shell-scroll"

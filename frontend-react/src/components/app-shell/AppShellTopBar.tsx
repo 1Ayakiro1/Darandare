@@ -116,7 +116,7 @@ export function AppShellTopBar({
         ) : showSettingsBreadcrumbs ? (
           <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('settings.title')}>
             <BreadcrumbList className="text-base sm:text-lg font-semibold">
-                {settingsCrumbs.map((crumb, i) => (
+              {settingsCrumbs.map((crumb, i) => (
                 <span key={crumb.path} className="contents">
                   {i > 0 && <BreadcrumbSeparator />}
                   <BreadcrumbItem>

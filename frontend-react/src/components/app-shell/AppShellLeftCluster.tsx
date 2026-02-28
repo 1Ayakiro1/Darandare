@@ -27,7 +27,7 @@ import type { ShellRouteProps } from './shellRouteProps'
 export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
-export const SIDEBAR_PANEL_DEFAULT = 330 //Ранее было 240 подумать
+export const SIDEBAR_PANEL_DEFAULT = 330 // Previously 240; consider tuning
 const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
@@ -152,10 +152,7 @@ export function AppShellLeftCluster({
         {/* Second panel: fixed width on mobile for drawer; resizable on desktop */}
         <div
           ref={panelRef}
-          className={cn(
-            'flex min-h-0 flex-col overflow-hidden',
-            isMobile ? 'shrink-0' : 'shrink-0'
-          )}
+          className="flex min-h-0 flex-col overflow-hidden shrink-0"
           style={isMobile ? { width: SIDEBAR_PANEL_DEFAULT } : { width: panelWidth }}
         >
           <AppShellSecondPanel onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined} />
