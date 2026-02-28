@@ -3,8 +3,8 @@
  * For Forum (discussions): "Лента" + Discord-style category tree (groups + channel links).
  * On mobile: visible when mobileNavOpen; onNavigate closes nav after link click.
  */
-import { useState, useRef } from 'react'
-import { useLocation, useSearchParams, Link } from 'react-router'
+import { useState, useRef, memo } from 'react'
+import { Link } from 'react-router'
 import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useQuery } from '@tanstack/react-query'
 import { CaretDown, CaretRight, Hash } from '@phosphor-icons/react'
@@ -14,20 +14,18 @@ import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
 import { getSubscribedBlogs } from '@/api/blogs'
 import { getGroupIcon } from './discussionCategoryIcons'
-import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
+import { SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
 import { useAppShell } from './AppShellContext'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { queryKeys } from '@/lib/queryConstants'
 import { getR2ImageSrc } from '@/lib/r2-url-helper'
-import type { AdminSecondPanelItem } from './constants'
+import type { AdminSecondPanelItem, AppShellSectionId } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { useCommunityBasePath, useRealmId, useRealm } from '@/hooks/useRealm'
-import { normalizeCommunityPathname } from '@/lib/realms'
-import { RealmSwitcher } from './RealmSwitcher'
 import { getUiCategoryForType } from '@/lib/notificationCategories'
 import type { NotificationType } from '@/types/notification'
 
@@ -35,22 +33,29 @@ const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 export interface AppShellSecondPanelProps {
+  pathname: string
+  pathnameNormalized: string
+  search: string
+  section: AppShellSectionId
   /** Called when a link is clicked (e.g. on mobile close nav) */
   onNavigate?: () => void
 }
 
-export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
+function AppShellSecondPanelInner({
+  pathname,
+  pathnameNormalized,
+  search,
+  section: sectionProp,
+  onNavigate,
+}: AppShellSecondPanelProps) {
   const { t } = useTranslation()
-  const location = useLocation()
-  const [searchParams] = useSearchParams()
-  const pathname = location.pathname
-  const search = location.search ?? ''
   const communityBase = useCommunityBasePath()
   const navRef = useRef<HTMLElement>(null)
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const { mobileSelectedSection } = useAppShell()
-  /** On mobile: when user tapped rail item, show that section's items; else derive from pathname. */
-  const section = (isMobile && mobileSelectedSection != null) ? mobileSelectedSection : getSectionFromPath(pathname)
+  const searchParams = new URLSearchParams(search)
+  /** On mobile: when user tapped rail item, show that section's items; else use section from layout. */
+  const section = (isMobile && mobileSelectedSection != null) ? mobileSelectedSection : sectionProp
   const items = SECOND_PANEL_CONFIG[section]
 
   const toFullPath = (p: string) =>
@@ -159,18 +164,11 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
     )
   }
 
-  const showRealmSwitcher = !pathname.startsWith('/admin')
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {showRealmSwitcher && (
-        <div className="shrink-0 px-3 pt-3 pb-2">
-          <RealmSwitcher />
-        </div>
-      )}
       <nav
         ref={navRef}
-        className={cn('flex min-h-0 flex-1 flex-col gap-1 overscroll-contain px-3 pb-3', showRealmSwitcher ? 'pt-1' : 'pt-4')}
+        className="flex min-h-0 flex-1 flex-col gap-1 overscroll-contain px-3 pt-4 pb-3"
         style={navOverflowStyle}
         aria-label={t('appShell.secondPanel.ariaLabel')}
       >
@@ -199,7 +197,7 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
               )
             })}
           </>
-        ) : section === 'articles' && normalizeCommunityPathname(pathname).startsWith('/community/articles/create') ? (
+        ) : section === 'articles' && pathnameNormalized.startsWith('/community/articles/create') ? (
           <>
             {CREATE_ARTICLE_STEPS.map((item, index) => {
               const stepFromUrl = searchParams.get('step')
@@ -412,3 +410,5 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
     </div>
   )
 }
+
+export const AppShellSecondPanel = memo(AppShellSecondPanelInner)

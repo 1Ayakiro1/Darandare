@@ -157,7 +157,13 @@ function AppShellLeftClusterInner({
           className="flex min-h-0 flex-col overflow-hidden shrink-0"
           style={isMobile ? { width: SIDEBAR_PANEL_DEFAULT } : { width: panelWidth }}
         >
-          <AppShellSecondPanel onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined} />
+          <AppShellSecondPanel
+            pathname={pathname}
+            pathnameNormalized={pathnameNormalized}
+            search={search}
+            section={section}
+            onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined}
+          />
         </div>
       </div>
 
