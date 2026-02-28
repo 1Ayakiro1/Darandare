@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
-import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { getR2ImageSrc } from '@/lib/r2-url-helper';
 import type { ForYouItem, ForYouItemType } from '@/types/forYou';
 import { DEFAULT_REALM_SLUG } from '@/lib/realms';
 
@@ -51,7 +51,7 @@ export function ForYouCard({ item, realmSlug }: ForYouCardProps) {
           {item.previewImageUrl && (
             <div className="shrink-0 w-20 h-20 rounded-md overflow-hidden bg-muted">
               <img
-                src={normalizeR2Url(item.previewImageUrl) ?? item.previewImageUrl}
+                src={getR2ImageSrc(item.previewImageUrl) ?? item.previewImageUrl}
                 alt=""
                 className="w-full h-full object-cover"
               />
@@ -77,7 +77,7 @@ export function ForYouCard({ item, realmSlug }: ForYouCardProps) {
             )}
             <div className="flex items-center gap-2 mt-2">
               <Avatar className="h-6 w-6">
-                <AvatarImage src={normalizeR2Url(item.author?.avatar_url ?? '') ?? undefined} alt={displayName} />
+                <AvatarImage src={getR2ImageSrc(item.author?.avatar_url ?? '') ?? undefined} alt={displayName} />
                 <AvatarFallback className="text-xs">{initial}</AvatarFallback>
               </Avatar>
               <span className="text-xs text-muted-foreground truncate">{displayName}</span>

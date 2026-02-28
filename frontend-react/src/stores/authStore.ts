@@ -81,7 +81,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         get().setUser(user)
         // Fetch subscription data in background (non-blocking)
         useSubscriptionStore.getState().fetchSubscription().catch((err) => {
-          logger.warn('Failed to fetch subscription during auth init:', err)
+          const msg = err instanceof Error ? err.message : String(err)
+          if (msg.includes('Auth session not available') || msg.includes('Not authenticated')) {
+            logger.debug('Fetch subscription skipped during auth init: session not ready')
+          } else {
+            logger.warn('Failed to fetch subscription during auth init:', err)
+          }
         })
       } else {
         logger.warn('🔐 No user returned from getCurrentUser - session invalid')

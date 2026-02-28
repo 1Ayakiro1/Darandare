@@ -1,0 +1,732 @@
+/**
+ * Blogs API (Telegram-style): CRUD, subscriptions
+ */
+import { supabase } from '@/lib/supabase';
+import { logger } from '@/lib/logger';
+import {
+  BLOG_NAME_MAX_LENGTH,
+  BLOG_DESCRIPTION_MAX_LENGTH,
+  BLOG_SLUG_MAX_LENGTH,
+  MAX_BLOG_HUBS,
+} from '@/lib/blog-constants';
+import { isValidMediaUrl } from '@/lib/r2-url-helper';
+import type {
+  Blog,
+  CreateBlogInput,
+  UpdateBlogInput,
+  BlogsQueryParams,
+  BlogEditor,
+  BlogBan,
+} from '@/types/blog';
+
+/** Escape string for safe use in PostgreSQL LIKE/ILIKE (%, _, \ become literal). */
+function escapeForLike(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
+
+function transformBlog(raw: unknown): Blog {
+  const r = raw as Record<string, unknown>;
+  return {
+    id: String(r.id),
+    owner_id: String(r.owner_id),
+    name: String(r.name ?? ''),
+    slug: String(r.slug ?? ''),
+    description: (r.description as string) || null,
+    avatar_url: (r.avatar_url as string) || null,
+    banner_url: (r.banner_url as string) || null,
+    created_at: String(r.created_at),
+    updated_at: String(r.updated_at ?? r.created_at),
+    realm_id: r.realm_id != null ? String(r.realm_id) : undefined,
+    subscribers_count: r.subscribers_count != null ? Number(r.subscribers_count) : undefined,
+    hubs: Array.isArray(r.hubs)
+      ? (r.hubs as { id?: string; name?: string; slug?: string }[]).map((h) => ({
+          id: String(h?.id ?? ''),
+          name: String(h?.name ?? ''),
+          slug: String(h?.slug ?? ''),
+        }))
+      : undefined,
+    owner:
+      r.owner && typeof r.owner === 'object'
+        ? {
+            id: String((r.owner as Record<string, unknown>).id),
+            username: String((r.owner as Record<string, unknown>).username ?? ''),
+            nickname: String((r.owner as Record<string, unknown>).nickname ?? ''),
+            avatar_url: ((r.owner as Record<string, unknown>).avatar_url as string) || null,
+          }
+        : undefined,
+  };
+}
+
+/**
+ * Create a blog (name, slug, avatar_url required)
+ */
+export async function createBlog(input: CreateBlogInput): Promise<Blog> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  if (!input.name?.trim()) throw new Error('Blog name is required');
+  if (input.name.length > BLOG_NAME_MAX_LENGTH) {
+    throw new Error(`Blog name must not exceed ${BLOG_NAME_MAX_LENGTH} characters`);
+  }
+  if (!input.slug?.trim()) throw new Error('Blog slug is required');
+  if (input.slug.length > BLOG_SLUG_MAX_LENGTH) {
+    throw new Error(`Blog slug must not exceed ${BLOG_SLUG_MAX_LENGTH} characters`);
+  }
+  if (!input.realm_id) throw new Error('Realm is required to create a blog');
+  if (!input.avatar_url?.trim()) throw new Error('Blog avatar is required');
+  if (!isValidMediaUrl(input.avatar_url)) {
+    throw new Error('Blog avatar URL must be a full URL or a path starting with blogs/, channels/, or avatars/');
+  }
+  if (input.banner_url != null && input.banner_url !== '' && !isValidMediaUrl(input.banner_url)) {
+    throw new Error('Blog banner URL must be a full URL or a path starting with blogs/, blog-banners/, or channels/');
+  }
+
+  const { data, error } = await supabase
+    .from('blogs')
+    .insert({
+      owner_id: user.id,
+      realm_id: input.realm_id,
+      name: input.name.trim(),
+      slug: input.slug.trim().toLowerCase().replace(/\s+/g, '-'),
+      avatar_url: input.avatar_url || null,
+      banner_url: input.banner_url ?? null,
+    })
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .single();
+
+  if (error) {
+    logger.error('[blogs] createBlog', error);
+    throw error;
+  }
+  return transformBlog(data);
+}
+
+/**
+ * Update blog (description, banner, hubs, name, slug, avatar)
+ */
+export async function updateBlog(blogId: string, input: UpdateBlogInput): Promise<Blog> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  if (input.name != null) {
+    if (!input.name.trim()) throw new Error('Blog name cannot be empty');
+    if (input.name.length > BLOG_NAME_MAX_LENGTH) {
+      throw new Error(`Blog name must not exceed ${BLOG_NAME_MAX_LENGTH} characters`);
+    }
+  }
+  if (input.slug != null) {
+    if (!input.slug.trim()) throw new Error('Blog slug cannot be empty');
+    if (input.slug.length > BLOG_SLUG_MAX_LENGTH) {
+      throw new Error(`Blog slug must not exceed ${BLOG_SLUG_MAX_LENGTH} characters`);
+    }
+  }
+  if (input.description != null && input.description.length > BLOG_DESCRIPTION_MAX_LENGTH) {
+    throw new Error(`Description must not exceed ${BLOG_DESCRIPTION_MAX_LENGTH} characters`);
+  }
+  if (input.hubIds != null && input.hubIds.length > MAX_BLOG_HUBS) {
+    throw new Error(`At most ${MAX_BLOG_HUBS} hubs per blog`);
+  }
+  if (input.avatar_url !== undefined && input.avatar_url != null && input.avatar_url !== '' && !isValidMediaUrl(input.avatar_url)) {
+    throw new Error('Blog avatar URL must be a full URL or a path starting with blogs/, channels/, or avatars/');
+  }
+  if (input.banner_url !== undefined && input.banner_url != null && input.banner_url !== '' && !isValidMediaUrl(input.banner_url)) {
+    throw new Error('Blog banner URL must be a full URL or a path starting with blogs/, blog-banners/, or channels/');
+  }
+
+  const updatePayload: Record<string, unknown> = {};
+  if (input.name !== undefined) updatePayload.name = input.name.trim();
+  if (input.slug !== undefined) updatePayload.slug = input.slug.trim().toLowerCase().replace(/\s+/g, '-');
+  if (input.description !== undefined) updatePayload.description = input.description || null;
+  if (input.avatar_url !== undefined) updatePayload.avatar_url = input.avatar_url;
+  if (input.banner_url !== undefined) updatePayload.banner_url = input.banner_url;
+  updatePayload.updated_at = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from('blogs')
+    .update(updatePayload)
+    .eq('id', blogId)
+    .eq('owner_id', user.id)
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .single();
+
+  if (error) {
+    logger.error('[blogs] updateBlog', error);
+    throw error;
+  }
+  if (!data) throw new Error('Blog not found or access denied');
+
+  if (input.hubIds !== undefined) {
+    if (input.hubIds.length > 0) {
+      const blogRealmId = (data as { realm_id?: string | null }).realm_id ?? null;
+      if (blogRealmId) {
+        const { data: hubs } = await supabase.from('hubs').select('id, realm_id').in('id', input.hubIds);
+        const found = hubs ?? [];
+        if (found.length !== input.hubIds.length) {
+          throw new Error('One or more hubs not found');
+        }
+        const wrongRealm = found.find((h) => (h as { realm_id: string }).realm_id !== blogRealmId);
+        if (wrongRealm) {
+          throw new Error('All hubs must belong to the same realm as the blog');
+        }
+      }
+    }
+    await supabase.from('blog_hubs').delete().eq('blog_id', blogId);
+    if (input.hubIds.length > 0) {
+      const { error: hubsError } = await supabase.from('blog_hubs').insert(
+        input.hubIds.map((hub_id) => ({ blog_id: blogId, hub_id }))
+      );
+      if (hubsError) {
+        logger.error('[blogs] updateBlog hubs', hubsError);
+        throw hubsError;
+      }
+    }
+  }
+
+  const withHubs = await getBlogById(blogId);
+  return withHubs;
+}
+
+/**
+ * Delete a blog. Only the owner can delete. RLS and DB cascades apply.
+ */
+export async function deleteBlog(blogId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { error } = await supabase.from('blogs').delete().eq('id', blogId).eq('owner_id', user.id);
+
+  if (error) {
+    logger.error('[blogs] deleteBlog', error);
+    throw error;
+  }
+}
+
+/**
+ * Get blog by slug (public). With per-realm slug uniqueness (UNIQUE(realm_id, slug)), realmId should be
+ * provided to resolve the correct blog; otherwise multiple rows may match and the query can fail or return arbitrary one.
+ */
+export async function getBlogBySlug(slug: string, options?: { realmId?: string | null }): Promise<Blog | null> {
+  let query = supabase
+    .from('blogs')
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .eq('slug', slug);
+  if (options?.realmId) query = query.eq('realm_id', options.realmId);
+  const { data, error } = await query.maybeSingle();
+
+  if (error) {
+    logger.error('[blogs] getBlogBySlug', error);
+    throw error;
+  }
+  if (!data) return null;
+
+  const blog = transformBlog(data);
+
+  const { data: hubs } = await supabase
+    .from('blog_hubs')
+    .select('hub_id, hubs(id, name, slug)')
+    .eq('blog_id', blog.id);
+  if (hubs?.length) {
+    blog.hubs = hubs
+      .filter((r) => (r as { hubs: unknown }).hubs)
+      .map((r) => {
+        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs;
+        return { id: h.id, name: h.name, slug: h.slug };
+      });
+  }
+
+  return blog;
+}
+
+/**
+ * Get blog by id (for internal use / after update)
+ */
+export async function getBlogById(id: string): Promise<Blog> {
+  const { data, error } = await supabase
+    .from('blogs')
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .eq('id', id)
+    .single();
+
+  if (error || !data) {
+    logger.error('[blogs] getBlogById', error);
+    throw new Error('Blog not found');
+  }
+
+  const blog = transformBlog(data);
+  const { data: hubRows } = await supabase
+    .from('blog_hubs')
+    .select('hub_id, hubs(id, name, slug)')
+    .eq('blog_id', id);
+  if (hubRows?.length) {
+    blog.hubs = hubRows
+      .filter((r) => (r as { hubs: unknown }).hubs)
+      .map((r) => {
+        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs;
+        return { id: h.id, name: h.name, slug: h.slug };
+      });
+  }
+  return blog;
+}
+
+/**
+ * List blogs (for catalog). Supports search, hubIds filter, sort, pagination. When realmId is set, only blogs in that realm are returned.
+ */
+export async function getBlogs(params: BlogsQueryParams = {}): Promise<{ blogs: Blog[]; total: number }> {
+  const limit = params.limit ?? 50;
+  const page = params.page ?? 1;
+  const skip = (page - 1) * limit;
+
+  let blogIdsFilter: string[] | undefined;
+  if (params.hubIds?.length) {
+    const { data: hubRows } = await supabase
+      .from('blog_hubs')
+      .select('blog_id')
+      .in('hub_id', params.hubIds);
+    const ids = [...new Set((hubRows || []).map((r) => r.blog_id))];
+    if (ids.length === 0) return { blogs: [], total: 0 };
+    blogIdsFilter = ids;
+  }
+
+  let query = supabase
+    .from('blogs')
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `,
+      { count: 'exact' }
+    )
+    .range(skip, skip + limit - 1);
+
+  if (params.realmId) {
+    query = query.eq('realm_id', params.realmId);
+  }
+  if (blogIdsFilter?.length) {
+    query = query.in('id', blogIdsFilter);
+  }
+
+  const search = params.search?.trim();
+  if (search) {
+    const escaped = escapeForLike(search);
+    query = query.or(`name.ilike.%${escaped}%,description.ilike.%${escaped}%`);
+  }
+
+  const sort = params.sort ?? 'newest';
+  if (sort === 'subscribers') {
+    query = query.order('subscribers_count', { ascending: false }).order('created_at', { ascending: false });
+  } else if (sort === 'activity') {
+    query = query.order('updated_at', { ascending: false });
+  } else {
+    query = query.order('created_at', { ascending: false });
+  }
+
+  const { data: rows, error, count } = await query;
+
+  if (error) {
+    logger.error('[blogs] getBlogs', error);
+    throw error;
+  }
+
+  const blogs = (rows || []).map(transformBlog);
+  return { blogs, total: count ?? 0 };
+}
+
+/**
+ * Return blog IDs that have at least one of the given hub IDs and belong to realmId (when set). For feed recommendations.
+ */
+export async function getBlogIdsByHubIds(hubIds: string[], realmId?: string | null): Promise<string[]> {
+  if (!hubIds.length) return [];
+  const { data: hubRows } = await supabase.from('blog_hubs').select('blog_id').in('hub_id', hubIds);
+  const candidateIds = [...new Set((hubRows || []).map((r) => r.blog_id))];
+  if (candidateIds.length === 0) return [];
+  if (!realmId) return candidateIds;
+  const { data: blogs } = await supabase
+    .from('blogs')
+    .select('id')
+    .in('id', candidateIds)
+    .eq('realm_id', realmId);
+  return (blogs || []).map((r) => r.id);
+}
+
+/**
+ * Get blogs the current user is subscribed to in the given realm (for second panel / feed). When realmId is set, only blogs in that realm are returned.
+ */
+export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data: subs, error } = await supabase
+    .from('blog_subscriptions')
+    .select('blog_id')
+    .eq('user_id', user.id);
+
+  if (error) {
+    logger.warn('[blogs] blog_subscriptions unavailable', error);
+    return [];
+  }
+  if (!subs?.length) return [];
+
+  const ids = subs.map((s) => s.blog_id);
+  let query = supabase
+    .from('blogs')
+    .select('id, name, slug, avatar_url, owner_id, realm_id')
+    .in('id', ids);
+  if (realmId) query = query.eq('realm_id', realmId);
+  const { data: blogs, error: chError } = await query;
+
+  if (chError || !blogs?.length) return [];
+
+  return blogs.map((c) => transformBlog(c));
+}
+
+/**
+ * Subscribe to a blog. Fails if user is banned in the blog.
+ */
+export async function subscribeToBlog(blogId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const banned = await isUserBannedInBlog(blogId, user.id);
+  if (banned) throw new Error('You cannot subscribe to this blog');
+
+  const { error } = await supabase.from('blog_subscriptions').insert({
+    user_id: user.id,
+    blog_id: blogId,
+  });
+
+  if (error) {
+    if (error.code === '23505') return;
+    logger.error('[blogs] subscribeToBlog', error);
+    throw error;
+  }
+}
+
+/**
+ * Unsubscribe from a blog
+ */
+export async function unsubscribeFromBlog(blogId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { error } = await supabase
+    .from('blog_subscriptions')
+    .delete()
+    .eq('user_id', user.id)
+    .eq('blog_id', blogId);
+
+  if (error) {
+    logger.error('[blogs] unsubscribeFromBlog', error);
+    throw error;
+  }
+}
+
+/**
+ * Check if current user is subscribed to a blog
+ */
+export async function isSubscribedToBlog(blogId: string): Promise<boolean> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data } = await supabase
+    .from('blog_subscriptions')
+    .select('blog_id')
+    .eq('user_id', user.id)
+    .eq('blog_id', blogId)
+    .maybeSingle();
+
+  return !!data;
+}
+
+/**
+ * Check if user is banned in blog (active ban: no expires or expires_at > now)
+ */
+export async function isUserBannedInBlog(blogId: string, userId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from('blog_bans')
+    .select('blog_id')
+    .eq('blog_id', blogId)
+    .eq('user_id', userId)
+    .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+    .maybeSingle();
+  return !!data;
+}
+
+/**
+ * Check if current user is blog owner or editor (can publish/edit/delete posts)
+ */
+export async function isBlogOwnerOrEditor(blogId: string): Promise<boolean> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data: blog } = await supabase
+    .from('blogs')
+    .select('owner_id')
+    .eq('id', blogId)
+    .single();
+  if (blog && (blog as { owner_id: string }).owner_id === user.id) return true;
+
+  const { data: editor } = await supabase
+    .from('blog_editors')
+    .select('user_id')
+    .eq('blog_id', blogId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  return !!editor;
+}
+
+/**
+ * Get editors of a blog (owner only)
+ */
+export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  if (!blog || (blog as { owner_id: string }).owner_id !== user.id) {
+    throw new Error('Only the blog owner can list editors');
+  }
+
+  const { data, error } = await supabase
+    .from('blog_editors')
+    .select(
+      `
+      blog_id, user_id, added_by, created_at,
+      user:profiles!channel_editors_user_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .eq('blog_id', blogId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    logger.error('[blogs] getBlogEditors', error);
+    throw error;
+  }
+
+  return (data || []).map((r) => {
+    const row = r as Record<string, unknown>;
+    const u = row.user as Record<string, unknown> | null;
+    return {
+      blog_id: String(row.blog_id),
+      user_id: String(row.user_id),
+      added_by: String(row.added_by),
+      created_at: String(row.created_at),
+      user: u
+        ? {
+            id: String(u.id),
+            username: String(u.username ?? ''),
+            nickname: String(u.nickname ?? ''),
+            avatar_url: (u.avatar_url as string) || null,
+          }
+        : undefined,
+    };
+  });
+}
+
+/**
+ * Add editor to blog (owner only)
+ */
+export async function addBlogEditor(blogId: string, userId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  if (!blog || (blog as { owner_id: string }).owner_id !== user.id) {
+    throw new Error('Only the blog owner can add editors');
+  }
+  if ((blog as { owner_id: string }).owner_id === userId) {
+    throw new Error('Owner is already the blog owner');
+  }
+
+  const { error } = await supabase.from('blog_editors').insert({
+    blog_id: blogId,
+    user_id: userId,
+    added_by: user.id,
+  });
+  if (error) {
+    if (error.code === '23505') return;
+    logger.error('[blogs] addBlogEditor', error);
+    throw error;
+  }
+}
+
+/**
+ * Remove editor from blog (owner only)
+ */
+export async function removeBlogEditor(blogId: string, userId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  if (!blog || (blog as { owner_id: string }).owner_id !== user.id) {
+    throw new Error('Only the blog owner can remove editors');
+  }
+
+  const { error } = await supabase
+    .from('blog_editors')
+    .delete()
+    .eq('blog_id', blogId)
+    .eq('user_id', userId);
+  if (error) {
+    logger.error('[blogs] removeBlogEditor', error);
+    throw error;
+  }
+}
+
+/**
+ * Get banned users in blog (owner or editor)
+ */
+export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  const isOwner = blog && (blog as { owner_id: string }).owner_id === user.id;
+  const { data: editor } = await supabase
+    .from('blog_editors')
+    .select('user_id')
+    .eq('blog_id', blogId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (!isOwner && !editor) throw new Error('Only owner or editors can list bans');
+
+  const { data, error } = await supabase
+    .from('blog_bans')
+    .select(
+      `
+      blog_id, user_id, banned_by, reason, expires_at, created_at,
+      user:profiles!channel_bans_user_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .eq('blog_id', blogId)
+    .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    logger.error('[blogs] getBlogBans', error);
+    throw error;
+  }
+
+  return (data || []).map((r) => {
+    const row = r as Record<string, unknown>;
+    const u = row.user as Record<string, unknown> | null;
+    return {
+      blog_id: String(row.blog_id),
+      user_id: String(row.user_id),
+      banned_by: String(row.banned_by),
+      reason: (row.reason as string) || null,
+      expires_at: (row.expires_at as string) || null,
+      created_at: String(row.created_at),
+      user: u
+        ? {
+            id: String(u.id),
+            username: String(u.username ?? ''),
+            nickname: String(u.nickname ?? ''),
+            avatar_url: (u.avatar_url as string) || null,
+          }
+        : undefined,
+    };
+  });
+}
+
+/**
+ * Ban user in blog (owner or editor). Banned user cannot subscribe or comment.
+ */
+export async function banUserInBlog(blogId: string, userId: string, reason?: string, expiresAt?: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  const isOwner = blog && (blog as { owner_id: string }).owner_id === user.id;
+  const { data: editor } = await supabase
+    .from('blog_editors')
+    .select('user_id')
+    .eq('blog_id', blogId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (!isOwner && !editor) throw new Error('Only owner or editors can ban users');
+  if ((blog as { owner_id: string }).owner_id === userId) {
+    throw new Error('Cannot ban the blog owner');
+  }
+
+  const { error } = await supabase.from('blog_bans').upsert(
+    {
+      blog_id: blogId,
+      user_id: userId,
+      banned_by: user.id,
+      reason: reason || null,
+      expires_at: expiresAt || null,
+    },
+    { onConflict: 'blog_id,user_id' }
+  );
+  if (error) {
+    logger.error('[blogs] banUserInBlog', error);
+    throw error;
+  }
+}
+
+/**
+ * Unban user in blog (owner only)
+ */
+export async function unbanUserInBlog(blogId: string, userId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  if (!blog || (blog as { owner_id: string }).owner_id !== user.id) {
+    throw new Error('Only the blog owner can unban users');
+  }
+
+  const { error } = await supabase.from('blog_bans').delete().eq('blog_id', blogId).eq('user_id', userId);
+  if (error) {
+    logger.error('[blogs] unbanUserInBlog', error);
+    throw error;
+  }
+}

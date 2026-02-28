@@ -5,6 +5,8 @@ import {
   markAsRead,
   markAllAsRead,
   deleteNotification,
+  getNotificationPreferences,
+  updateNotificationPreferences,
 } from '../notifications'
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
@@ -12,6 +14,8 @@ const notificationId = 'n1111111-2222-4000-8000-333333333333'
 
 const updateCalls: unknown[] = []
 const deleteCalls: { id?: string; user_id?: string }[] = []
+let preferencesSelectReturnsNull = true
+const upsertCalls: unknown[] = []
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
@@ -98,6 +102,29 @@ vi.mock('@/lib/supabase', () => ({
           }),
         }
       }
+      if (table === 'notification_preferences') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: () =>
+                Promise.resolve({
+                  data: preferencesSelectReturnsNull
+                    ? null
+                    : {
+                        push_comments: true,
+                        push_reactions: false,
+                        push_add_to_collection: true,
+                      },
+                  error: null,
+                }),
+            }),
+          }),
+          upsert: (payload: unknown, _opts: unknown) => {
+            upsertCalls.push(payload)
+            return Promise.resolve({ data: null, error: null })
+          },
+        }
+      }
       return {}
     },
   },
@@ -108,6 +135,8 @@ describe('notifications API (mocked Supabase, verify payloads)', () => {
     vi.clearAllMocks()
     updateCalls.length = 0
     deleteCalls.length = 0
+    upsertCalls.length = 0
+    preferencesSelectReturnsNull = true
   })
 
   it('getNotifications returns array', async () => {
@@ -142,5 +171,37 @@ describe('notifications API (mocked Supabase, verify payloads)', () => {
     expect(result).toBe(true)
     expect(deleteCalls).toHaveLength(1)
     expect(deleteCalls[0]).toMatchObject({ id: notificationId, user_id: mockUserId })
+  })
+
+  it('getNotificationPreferences returns defaults when no row', async () => {
+    preferencesSelectReturnsNull = true
+    const prefs = await getNotificationPreferences()
+    expect(prefs).toEqual({
+      push_comments: true,
+      push_reactions: true,
+      push_add_to_collection: true,
+    })
+  })
+
+  it('getNotificationPreferences returns row when present', async () => {
+    preferencesSelectReturnsNull = false
+    const prefs = await getNotificationPreferences()
+    expect(prefs.push_comments).toBe(true)
+    expect(prefs.push_reactions).toBe(false)
+    expect(prefs.push_add_to_collection).toBe(true)
+  })
+
+  it('updateNotificationPreferences sends upsert with user_id and booleans', async () => {
+    await updateNotificationPreferences({
+      push_comments: false,
+      push_reactions: true,
+      push_add_to_collection: false,
+    })
+    expect(upsertCalls).toHaveLength(1)
+    const payload = upsertCalls[0] as Record<string, unknown>
+    expect(payload.user_id).toBe(mockUserId)
+    expect(payload.push_comments).toBe(false)
+    expect(payload.push_reactions).toBe(true)
+    expect(payload.push_add_to_collection).toBe(false)
   })
 })

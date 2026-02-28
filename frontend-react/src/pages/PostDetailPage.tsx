@@ -1,19 +1,15 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate, useLocation, useLoaderData } from 'react-router';
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  MessageCircle,
-  Share2,
   Trash2,
   Send,
   Loader2,
   Flag,
 } from 'lucide-react';
-import { ReactionBar } from '@/components/ReactionBar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,11 +17,20 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
-import { getPost, reactToPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
+import { getPost, getPostComments, createPostComment, deletePostComment } from '@/api/posts';
+import { getBlogById, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
 import { queryKeys } from '@/lib/queryConstants';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import type { Post } from '@/types/post';
+import { toast } from 'sonner';
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
+import { PostCard } from '@/components/community/PostCard';
+import { BlogInfoContent } from '@/components/community/BlogInfoContent';
+
+export interface LocationStatePostDetail {
+  post?: Post;
+  isFromSubscribedBlog?: boolean;
+}
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
   const now = Date.now();
@@ -42,6 +47,7 @@ export default function PostDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const communityBase = useCommunityBasePath();
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
@@ -49,129 +55,120 @@ export default function PostDetailPage() {
   const user = useAuthStore((s) => s.user);
   const { setRightPanelContent, setRightPanelOpen } = useAppShell();
 
-  const [commentText, setCommentText] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isReacting, setIsReacting] = useState(false);
+  const state = location.state as LocationStatePostDetail | null | undefined;
+  const statePost = state?.post;
+  const isFromSubscribedBlogFromState = state?.isFromSubscribedBlog;
+
+  const [localPost, setLocalPost] = useState<Post | null>(statePost ?? null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
     type: ReportTargetType;
     id: string;
     label?: string;
   } | null>(null);
+  const [commentText, setCommentText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const loaderData = useLoaderData() as { post?: Post } | undefined;
+  const loaderPost = loaderData?.post;
 
   const postQuery = useQuery({
-    queryKey: ['post', id, realmId ?? ''],
+    queryKey: queryKeys.post(id!, realmSlug),
     queryFn: () => getPost(id!, { realmId: realmId ?? undefined }),
-    enabled: !!id,
+    enabled: !!id && !statePost,
+    initialData: !statePost && loaderPost && id === loaderPost.id ? loaderPost : undefined,
+    retry: 2,
   });
 
   const commentsQuery = useQuery({
     queryKey: ['post-comments', id],
     queryFn: () => getPostComments(id!),
     enabled: !!id,
+    retry: 2,
   });
 
-  useDocumentTitle(
-    postQuery.data?.title || postQuery.data?.content?.slice(0, 50) || t('community.post')
-  );
-
-  const post = postQuery.data;
+  const post = statePost ? localPost : postQuery.data;
   const comments = commentsQuery.data || [];
 
-  // Right panel: author card + basic stats for the post
+  const blogQuery = useQuery({
+    queryKey: ['blog', post?.blog_id],
+    queryFn: () => getBlogById(post!.blog_id),
+    enabled: !!post?.blog_id,
+  });
+
+  const isSubscribedQuery = useQuery({
+    queryKey: ['blog-subscribed', post?.blog_id],
+    queryFn: () => isSubscribedToBlog(post!.blog_id),
+    enabled: !!post?.blog_id,
+  });
+  const isFromSubscribedBlog =
+    statePost !== undefined ? (isFromSubscribedBlogFromState ?? false) : (isSubscribedQuery.data ?? false);
+
+  const blog = blogQuery.data;
+  const isSubscribed = isSubscribedQuery.data ?? false;
+  const isBlogOwner = user && blog && String((user as unknown as Record<string, unknown>).id) === blog.owner_id;
+
+  const handleSubscribe = useCallback(async () => {
+    if (!blog) return;
+    await subscribeToBlog(blog.id);
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
+    queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+  }, [blog, queryClient, realmSlug]);
+
+  const handleUnsubscribe = useCallback(async () => {
+    if (!blog) return;
+    await unsubscribeFromBlog(blog.id);
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
+    queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+  }, [blog, queryClient, realmSlug]);
+
+  useDocumentTitle(
+    post?.title || post?.content?.slice(0, 50) || t('community.post')
+  );
+
+  // Right panel: blog info (same as BlogPage) when post has blog_id
   useEffect(() => {
-    if (!post) {
+    if (!post?.blog_id || !blog) {
       setRightPanelContent(null);
       setRightPanelOpen(false);
       return;
     }
-    const authorInitial = (post.author.nickname || '?')[0]?.toUpperCase();
-    const panel = (
+    setRightPanelContent(
       <div className="space-y-3 p-3 pt-4">
-        <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden p-4">
-          <div className="flex items-center gap-3">
-            <Avatar
-              className="h-10 w-10 cursor-pointer"
-              onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
-            >
-              <AvatarImage
-                src={normalizeR2Url(post.author.avatar_url || '') ?? undefined}
-                alt={post.author.nickname}
-              />
-              <AvatarFallback>{authorInitial}</AvatarFallback>
-            </Avatar>
-            <div>
-              <button
-                type="button"
-                className="text-sm font-medium hover:underline"
-                onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
-              >
-                {post.author.nickname || post.author.tag || 'User'}
-              </button>
-              <p className="text-xs text-muted-foreground">
-                {timeAgo(post.published_at, t)}
-                {post.edited_at && (
-                  <>
-                    <span className="text-muted-foreground/70"> · </span>
-                    <span className="text-muted-foreground/70">{t('channel.edited')}</span>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground border-t border-border/50 pt-3">
-            <span className="flex items-center gap-1">
-              <MessageCircle className="h-3.5 w-3.5" />
-              {comments.length}
-            </span>
-          </div>
-          {user && String((user as unknown as Record<string, unknown>).id) !== post.author_id && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full gap-1.5 text-destructive hover:text-destructive"
-              onClick={() => {
-                setReportTarget({
-                  type: 'post',
-                  id: post.id,
-                  label: post.title || post.content?.slice(0, 80) || undefined,
-                });
-                setReportOpen(true);
-              }}
-            >
-              <Flag className="h-4 w-4" />
-              {t('report.title')}
-            </Button>
-          )}
-        </div>
+        <BlogInfoContent
+          blog={blog}
+          realmSlug={realmSlug}
+          isOwner={!!isBlogOwner}
+          isSubscribed={isSubscribed}
+          onSubscribe={handleSubscribe}
+          onUnsubscribe={handleUnsubscribe}
+          onReport={() => {
+            setReportTarget({
+              type: 'blog',
+              id: blog.id,
+              label: blog.name ?? undefined,
+            });
+            setReportOpen(true);
+          }}
+        />
       </div>
     );
-    setRightPanelContent(panel);
     return () => {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [post, comments.length, realmSlug, navigate, t, user, setRightPanelContent, setRightPanelOpen, setReportTarget, setReportOpen]);
+  }, [post?.blog_id, blog, realmSlug, isBlogOwner, isSubscribed, handleSubscribe, handleUnsubscribe, setRightPanelContent, setRightPanelOpen, setReportTarget, setReportOpen]);
 
-  const handleReaction = async (code: string) => {
-    if (!user || !post || isReacting) return;
-    setIsReacting(true);
-    try {
-      const result = await reactToPost(post.id, code);
-      queryClient.setQueryData(['post', id], (old: Post | undefined) => {
-        if (!old) return old;
-        return {
-          ...old,
-          likes_count: result.likes_count,
-          dislikes_count: result.dislikes_count,
-          reaction_counts: result.reaction_counts,
-          user_reaction: result.user_reaction ?? null,
-        };
-      });
-    } catch {
-      // silently fail
-    } finally {
-      setIsReacting(false);
+  const handlePostUpdate = (updated: Post) => {
+    if (statePost) {
+      setLocalPost(updated);
+    } else {
+      queryClient.setQueryData(queryKeys.post(id!, realmSlug), updated);
+    }
+    if (updated.blog_id) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(updated.blog_id) });
     }
   };
 
@@ -182,11 +179,19 @@ export default function PostDetailPage() {
       await createPostComment(id, commentText.trim());
       setCommentText('');
       queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
-      if (post.channel_id) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.postsChannel(post.channel_id) });
+      const nextCount = (post.comments_count ?? 0) + 1;
+      if (statePost) {
+        setLocalPost((p) => (p ? { ...p, comments_count: nextCount } : null));
+      } else {
+        queryClient.setQueryData(queryKeys.post(id!, realmSlug), (old: Post | undefined) =>
+          old ? { ...old, comments_count: nextCount } : old
+        );
+      }
+      if (post.blog_id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(post.blog_id) });
       }
     } catch {
-      // silently fail
+      toast.error(t('common.error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -197,15 +202,23 @@ export default function PostDetailPage() {
     try {
       await deletePostComment(commentId);
       queryClient.invalidateQueries({ queryKey: ['post-comments', id] });
-      if (post.channel_id) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.postsChannel(post.channel_id) });
+      const nextCount = Math.max(0, (post.comments_count ?? 0) - 1);
+      if (statePost) {
+        setLocalPost((p) => (p ? { ...p, comments_count: nextCount } : null));
+      } else {
+        queryClient.setQueryData(queryKeys.post(id!, realmSlug), (old: Post | undefined) =>
+          old ? { ...old, comments_count: nextCount } : old
+        );
+      }
+      if (post.blog_id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(post.blog_id) });
       }
     } catch {
-      // silently fail
+      toast.error(t('common.error'));
     }
   };
 
-  if (postQuery.isLoading) {
+  if (!statePost && postQuery.isLoading) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
@@ -232,123 +245,20 @@ export default function PostDetailPage() {
     );
   }
 
-  const isPostAuthor =
-    user && String((user as unknown as Record<string, unknown>).id) === post.author_id;
-  const authorInitial = (post.author.nickname || '?')[0]?.toUpperCase();
-
   return (
     <>
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* Post */}
-        <Card>
-          <CardContent className="p-6">
-            {/* Author */}
-            <div className="mb-4 flex items-center gap-3">
-              <Avatar
-                className="h-10 w-10 cursor-pointer"
-                onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
-              >
-                <AvatarImage
-                  src={normalizeR2Url(post.author.avatar_url || '') ?? undefined}
-                  alt={post.author.nickname}
-                />
-                <AvatarFallback>{authorInitial}</AvatarFallback>
-              </Avatar>
-              <div>
-                <button
-                  className="text-sm font-medium hover:underline"
-                  onClick={() => navigate(getProfilePath(realmSlug, String(post.author.id)))}
-                >
-                  {post.author.nickname || post.author.tag || 'User'}
-                </button>
-                <p className="text-xs text-muted-foreground">
-                  {timeAgo(post.published_at, t)}
-                  {post.edited_at && (
-                    <>
-                      <span className="text-muted-foreground/70"> · </span>
-                      <span className="text-muted-foreground/70">{t('channel.edited')}</span>
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Title */}
-            {post.title && (
-              <h1 className="mb-3 text-xl font-bold">{post.title}</h1>
-            )}
-
-            {/* Content */}
-            <div className="mb-4 whitespace-pre-wrap text-sm leading-relaxed">
-              {post.content}
-            </div>
-
-            {/* Image */}
-            {post.image_url && (
-              <div className="mb-4 overflow-hidden rounded-lg">
-                <img
-                  src={normalizeR2Url(post.image_url || '') ?? undefined}
-                  alt=""
-                  className="max-h-96 w-full object-cover"
-                />
-              </div>
-            )}
-
-            {/* Tags */}
-            {post.tags.length > 0 && (
-              <div className="mb-4 flex flex-wrap gap-1.5">
-                {post.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="secondary"
-                    className="cursor-pointer text-xs"
-                    onClick={() => navigate(`${communityBase}/posts?tag=${tag}`)}
-                  >
-                    #{tag}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex items-center gap-1 border-t pt-3 flex-wrap">
-              <ReactionBar
-                userReaction={post.user_reaction ?? null}
-                reactionCounts={post.reaction_counts}
-                onReact={handleReaction}
-                disabled={!user || isReacting}
-              />
-              <Button variant="ghost" size="sm" className="gap-1.5">
-                <MessageCircle className="h-4 w-4" />
-                {comments.length}
-              </Button>
-              <div className="flex-1" />
-              {user && !isPostAuthor && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 text-destructive"
-                  onClick={() => {
-                    setReportTarget({
-                      type: 'post',
-                      id: post.id,
-                      label: post.title || post.content?.slice(0, 80) || undefined,
-                    });
-                    setReportOpen(true);
-                  }}
-                >
-                  <Flag className="h-4 w-4" />
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" className="gap-1.5">
-                <Share2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <PostCard
+          post={post}
+          isFromSubscribedBlog={isFromSubscribedBlog}
+          defaultExpanded
+          detailView
+          onUpdate={handlePostUpdate}
+        />
 
         {/* Comments */}
-        <div className="mt-6">
+        <div id="comments" className="mt-6">
           <h2 className="mb-4 text-lg font-semibold">
             {t('community.comments')} ({comments.length})
           </h2>
@@ -406,6 +316,37 @@ export default function PostDetailPage() {
           )}
 
           {/* Comments list */}
+          {commentsQuery.isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Card key={i}>
+                  <CardContent className="p-4">
+                    <div className="flex gap-3">
+                      <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-3 w-24" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : commentsQuery.isError ? (
+            <Card className="border-destructive/50">
+              <CardContent className="flex flex-col items-center gap-2 py-6">
+                <p className="text-sm text-muted-foreground">{t('common.error')}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => commentsQuery.refetch()}
+                >
+                  {t('common.retry')}
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
           <div className="space-y-3">
             {comments.map((comment) => {
               const cAuthorInitial = (comment.author.nickname || '?')[0]?.toUpperCase();
@@ -460,6 +401,7 @@ export default function PostDetailPage() {
               );
             })}
           </div>
+          )}
         </div>
       </div>
       {reportTarget && (

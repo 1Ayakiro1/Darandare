@@ -1,17 +1,17 @@
 /**
- * Channel page: TopBar shows channel name + subscribers and left actions (search, info, menu).
+ * Blog page: TopBar shows blog name + subscribers and left actions (search, info, menu).
  * Main area: feed of posts. Fixed bottom bar: Subscribe / Unsubscribe, and for owner: Manage, Publish.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, MoreVertical } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getChannelBySlug, subscribeToChannel, unsubscribeFromChannel, isSubscribedToChannel, isChannelOwnerOrEditor } from '@/api/channels';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, isBlogOwnerOrEditor } from '@/api/blogs';
 import { getPosts } from '@/api/posts';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { Button } from '@/components/ui/button';
@@ -24,9 +24,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { PostCard } from '@/components/community/PostCard';
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
-import { ChannelPostEditor } from '@/components/community/ChannelPostEditor';
-import { ChannelManageSheet } from '@/components/community/ChannelManageSheet';
-import { ChannelInfoContent } from '@/components/community/ChannelInfoContent';
+import { BlogPostEditor } from '@/components/community/BlogPostEditor';
+import { BlogManageSheet } from '@/components/community/BlogManageSheet';
+import { BlogInfoContent } from '@/components/community/BlogInfoContent';
 import { ReportDialog } from '@/components/ReportDialog';
 import {
   Pagination,
@@ -41,10 +41,12 @@ import { toast } from 'sonner';
 
 const PAGE_SIZE = 20;
 
-export default function ChannelPage() {
+export default function BlogPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
@@ -61,44 +63,45 @@ export default function ChannelPage() {
   const [showReportDialog, setShowReportDialog] = useState(false);
   const setCommandPaletteOpen = useCommandPaletteStore((s) => s.setOpen);
 
-  const channelQuery = useQuery({
-    queryKey: queryKeys.channelBySlug(slug!),
-    queryFn: () => getChannelBySlug(slug!),
+  const blogQuery = useQuery({
+    queryKey: queryKeys.blogBySlug(realmSlug, slug!),
+    queryFn: () => getBlogBySlug(slug!, { realmId: realmId ?? undefined }),
     enabled: !!slug,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
 
-  const channel = channelQuery.data ?? null;
+  const blog = blogQuery.data ?? null;
 
-  const isOwner = user && channel && channel.owner_id === user.id;
+  const isOwner = user && blog && blog.owner_id === user.id;
 
   const canPublishQuery = useQuery({
-    queryKey: ['channel-can-publish', channel?.id],
-    queryFn: () => (channel ? isChannelOwnerOrEditor(channel.id) : Promise.resolve(false)),
-    enabled: !!channel?.id && !!user,
+    queryKey: ['blog-can-publish', blog?.id],
+    queryFn: () => (blog ? isBlogOwnerOrEditor(blog.id) : Promise.resolve(false)),
+    enabled: !!blog?.id && !!user,
     staleTime: 60 * 1000,
   });
   const canPublish = canPublishQuery.data ?? false;
 
   const subscribedQuery = useQuery({
-    queryKey: ['channel-subscribed', channel?.id],
-    queryFn: () => (channel ? isSubscribedToChannel(channel.id) : Promise.resolve(false)),
-    enabled: !!channel && !!user,
+    queryKey: ['blog-subscribed', blog?.id],
+    queryFn: () => (blog ? isSubscribedToBlog(blog.id) : Promise.resolve(false)),
+    enabled: !!blog && !!user,
     staleTime: 60 * 1000,
   });
 
   const isSubscribed = subscribedQuery.data ?? false;
 
   const postsQuery = useQuery({
-    queryKey: [...queryKeys.postsChannel(channel?.id ?? ''), page],
+    queryKey: [...queryKeys.postsBlog(blog?.id ?? ''), page, realmSlug],
     queryFn: () =>
       getPosts({
-        channelId: channel!.id,
+        blogId: blog!.id,
+        realmId: realmId ?? undefined,
         page,
         limit: PAGE_SIZE,
       }),
-    enabled: !!channel?.id,
+    enabled: !!blog?.id,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
@@ -107,56 +110,59 @@ export default function ChannelPage() {
   const total = postsQuery.data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
-  useDocumentTitle(channel ? channel.name : t('appShell.title.channel'));
+  useDocumentTitle(blog ? blog.name : t('appShell.title.blog'));
 
   const handleSubscribe = useCallback(async () => {
-    if (!channel || !user) return;
+    if (!blog || !user) return;
     try {
-      await subscribeToChannel(channel.id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
-      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
-      toast.success(t('channel.subscribe'));
+      await subscribeToBlog(blog.id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
+      queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+      toast.success(t('blog.subscribe'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to subscribe');
     }
-  }, [channel, user, queryClient, t]);
+  }, [blog, user, queryClient, realmSlug, t]);
 
   const handleUnsubscribe = useCallback(async () => {
-    if (!channel || !user) return;
+    if (!blog || !user) return;
     try {
-      await unsubscribeFromChannel(channel.id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
-      queryClient.invalidateQueries({ queryKey: ['channel-subscribed', channel.id] });
-      toast.success(t('channel.unsubscribe'));
+      await unsubscribeFromBlog(blog.id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
+      queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+      toast.success(t('blog.unsubscribe'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to unsubscribe');
     }
-  }, [channel, user, queryClient, t]);
+  }, [blog, user, queryClient, realmSlug, t]);
 
-  // TopBar: channel name + subscribers; right actions: search, (panel toggle in TopBar when rightPanelContent set), menu. Right panel content: channel info.
+  // TopBar: blog name + subscribers; right actions: search, (panel toggle in TopBar when rightPanelContent set), menu. Right panel content: channel info.
   useEffect(() => {
-    if (!channel) {
+    if (!blog) {
       setCustomTitle(null);
       setRightActions(null);
       setRightPanelContent(null);
       setRightPanelOpen(false);
       return;
     }
-    const subs = channel.subscribers_count ?? 0;
+    const subs = blog.subscribers_count ?? 0;
     setCustomTitle(
       <div className="flex flex-col justify-center gap-0.5 min-w-0 py-0.5">
         <span className="truncate text-sm font-medium text-foreground">
-          {channel.name}
+          {blog.name}
         </span>
         <span className="truncate text-xs text-muted-foreground">
-          {subs.toLocaleString()} {t('channel.subscribers')}
+          {subs.toLocaleString()} {t('blog.subscribers')}
         </span>
       </div>
     );
     setRightPanelContent(
       <div className="space-y-3 p-3 pt-4">
-        <ChannelInfoContent
-          channel={channel}
+        <BlogInfoContent
+          blog={blog}
+          realmSlug={realmSlug}
           isOwner={!!isOwner}
           isSubscribed={isSubscribed}
           onSubscribe={handleSubscribe}
@@ -195,12 +201,12 @@ export default function ChannelPage() {
           <DropdownMenuContent align="end">
             {isOwner && (
               <DropdownMenuItem onClick={() => { setShowManageSheet(true); }}>
-                {t('channel.manage')}
+                {t('blog.manage')}
               </DropdownMenuItem>
             )}
             {canPublish && (
               <DropdownMenuItem onClick={() => setShowPostEditor(true)}>
-                {t('channel.publish')}
+                {t('blog.publish')}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -213,14 +219,14 @@ export default function ChannelPage() {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [channel, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
+  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);
-    queryClient.invalidateQueries({ queryKey: queryKeys.postsChannel(channel?.id ?? '') });
+    queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(blog?.id ?? '') });
   };
 
-  if (channelQuery.isLoading || (slug && !channel && !channelQuery.isError)) {
+  if (blogQuery.isLoading || (slug && !blog && !blogQuery.isError)) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
         <Card className="border-border/60 rounded-[var(--radius-md)]">
@@ -237,13 +243,13 @@ export default function ChannelPage() {
     );
   }
 
-  if (channelQuery.isError || !channel) {
+  if (blogQuery.isError || !blog) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
         <Card className="border-destructive/50">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{t('channel.notFound')}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t('blog.notFound')}</p>
             <Button variant="outline" onClick={() => navigate(`${communityBase}/posts`)} className="mt-4 min-w-[44px]">
               {t('common.back')}
             </Button>
@@ -256,27 +262,28 @@ export default function ChannelPage() {
   return (
     <main id="main" className="container py-6 px-4 sm:px-6 pb-24">
       <div className="space-y-6">
-        {/* Manage channel (owner only); Publish via TopBar menu */}
-        {isOwner && channel && (
-          <ChannelManageSheet
-            channelId={channel.id}
+        {/* Manage blog (owner only); Publish via TopBar menu */}
+        {isOwner && blog && (
+          <BlogManageSheet
+            blogId={blog.id}
             open={showManageSheet}
             onOpenChange={setShowManageSheet}
+            onDeleted={() => navigate(`${communityBase}/posts`)}
           />
         )}
 
         <ReportDialog
           open={showReportDialog}
           onOpenChange={setShowReportDialog}
-          targetType="channel"
-          targetId={channel.id}
-          targetLabel={channel.name}
+          targetType="blog"
+          targetId={blog.id}
+          targetLabel={blog.name}
         />
 
         {/* Post editor (owner or editor) */}
         {canPublish && showPostEditor && (
-          <ChannelPostEditor
-            channelId={channel.id}
+          <BlogPostEditor
+            blogId={blog.id}
             onSuccess={handlePostCreated}
             onCancel={() => setShowPostEditor(false)}
           />
@@ -292,11 +299,11 @@ export default function ChannelPage() {
         ) : posts.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
-              <p className="text-lg font-medium">{t('channel.noPosts')}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{t('channel.noPostsDescription')}</p>
+              <p className="text-lg font-medium">{t('blog.noPosts')}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t('blog.noPostsDescription')}</p>
               {canPublish && (
                 <Button className="mt-4 min-w-[44px]" onClick={() => setShowPostEditor(true)}>
-                  {t('channel.publish')}
+                  {t('blog.publish')}
                 </Button>
               )}
             </CardContent>
@@ -307,7 +314,7 @@ export default function ChannelPage() {
               <PostCard
                 key={post.id}
                 post={post}
-                isFromSubscribedChannel={isSubscribed}
+                isFromSubscribedBlog={isSubscribed}
               />
             ))}
           </div>

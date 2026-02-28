@@ -13,6 +13,8 @@ vi.mock('@/hooks/useDocumentTitle', () => ({
 
 vi.mock('@/hooks/useRealm', () => ({
   useCommunityBasePath: () => '/community',
+  useRealmSlugOrDefault: () => 'it',
+  useRealmId: () => null,
 }))
 
 vi.mock('@/stores/authStore', () => ({
@@ -34,9 +36,9 @@ vi.mock('@/components/app-shell', () => ({
   }),
 }))
 
-vi.mock('@/api/channels', () => ({
-  getSubscribedChannels: vi.fn().mockResolvedValue([]),
-  getChannelIdsByHubIds: vi.fn().mockResolvedValue([]),
+vi.mock('@/api/blogs', () => ({
+  getSubscribedBlogs: vi.fn().mockResolvedValue([]),
+  getBlogIdsByHubIds: vi.fn().mockResolvedValue([]),
 }))
 
 vi.mock('@/api/posts', () => ({

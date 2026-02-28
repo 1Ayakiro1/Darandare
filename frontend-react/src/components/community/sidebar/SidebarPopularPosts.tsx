@@ -3,23 +3,27 @@
  * Shows trending posts by reactions in the last 24h.
  */
 import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { TrendingUp, ThumbsUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getPosts } from '@/api/posts';
+import { queryKeys } from '@/lib/queryConstants';
 import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 
 export function SidebarPopularPosts() {
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const { t } = useTranslation();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['sidebar-popular-posts'],
+    queryKey: queryKeys.sidebarPopularPosts(realmSlug),
     queryFn: () =>
       getPosts({
+        realmId: realmId ?? undefined,
         sort: 'popular',
         limit: 5,
       }),

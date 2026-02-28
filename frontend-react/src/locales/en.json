@@ -507,7 +507,10 @@
     "addReaction": "Add reaction",
     "notImplemented": "Not implemented yet",
     "unknownError": "Unknown error",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "imageUnavailable": "Image unavailable",
+    "share": "Share",
+    "copied": "Copied"
   },
   "time": {
     "justNow": "just now",
@@ -664,7 +667,8 @@
       "tagInvalid": "Invalid tag",
       "tagInvalidDescription": "Use 3–24 characters: letters, numbers, underscore. Must be unique.",
       "uploadError": "Image upload failed. Check file format (JPG, PNG, WEBP) and size (max 8MB).",
-      "authError": "Authorization required. Please sign in again."
+      "authError": "Authorization required. Please sign in again.",
+      "waitForRealms": "Loading realms. Please wait a moment and try again."
     },
     "appearance": {
       "title": "Appearance",
@@ -3117,8 +3121,8 @@
       "pushNotifications": "Push notifications",
       "commentsOnArticles": "Notify me when someone comments on my articles",
       "commentsOnArticlesDescription": "Instant alerts when readers leave feedback on your stories.",
-      "reactionsBookmarks": "Notify me about reactions and bookmarks on my articles",
-      "reactionsBookmarksDescription": "Know when your stories resonate with the community.",
+      "reactions": "Notify me about reactions",
+      "addToCollection": "Notify me when my article is added to a collection",
       "saveSettings": "Save",
       "preferencesSaved": "Notification preferences saved",
       "preferencesSavedDescription": "Settings saved."
@@ -4215,6 +4219,9 @@
     "streakDays": "{count} {count, plural, one {day} other {days}}",
     "noComments": "No comments yet",
     "noBookmarks": "No bookmarks yet",
+    "commentTargetArticle": "Article",
+    "commentTargetPost": "Post",
+    "commentTargetDiscussion": "Discussion",
     "likes": "{count} {count, plural, one {like} other {likes}}",
     "moreAchievements": "+{count} more",
     "audienceInsights": "Audience Insights",
@@ -4249,7 +4256,13 @@
     "main_admin": "Main Admin",
     "admin": "Admin",
     "moderator": "Moderator",
-    "developer": "Developer"
+    "developer": "Developer",
+    "manager": "Manager",
+    "editor": "Editor",
+    "writer": "Writer",
+    "designer": "Designer",
+    "tester": "Tester",
+    "support": "Support"
   },
   "trending": {
     "title": "Trending",
@@ -4632,6 +4645,7 @@
     },
     "groups": {
       "today": "Today",
+      "yesterday": "Yesterday",
       "thisWeek": "This week",
       "earlier": "Earlier"
     },
@@ -4653,6 +4667,9 @@
       "readAll": "Read all",
       "viewAll": "View all notifications",
       "justNow": "just now",
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count} d",
       "minutesAgo": "{count}m ago",
       "hoursAgo": "{count}h ago",
       "daysAgo": "{count}d ago"
@@ -4671,11 +4688,13 @@
       "articleLikeThreshold": "Your article reached {threshold} likes",
       "commentLikeFirst": "{actor} reacted to your comment",
       "commentLikeThreshold": "Your comment reached {threshold} likes",
+      "articleAddedToCollection": "{actor} added your article to a collection",
       "unknown": "New notification",
       "systemAnnouncement": "Platform announcement",
       "postComment": "{actor} commented on a post",
       "postReaction": "{actor} reacted to a post",
       "channelNewPost": "{actor} published a new post in a channel you follow",
+      "blogNewPost": "{actor} published a new post in a blog you follow",
       "discussionReply": "{actor} replied in a discussion",
       "discussionReplyAccepted": "{actor} accepted your answer in a discussion",
       "discussionMention": "{actor} mentioned you in a discussion",
@@ -5473,7 +5492,7 @@
     "hero": {
       "title": "Aetheris",
       "subtitle": "Where ideas are born",
-      "description": "Our community is the embodiment of eternity, boundless and multifaceted. Elegance and ideas are our unique feature.",
+      "description": "Articles, blogs, forums, and gamification. Three realms — like three worlds. Share what you know, find answers, discuss.",
       "audience": "For scientists • developers • gamers • students • freelancers",
       "startFree": "Start free",
       "pricing": "Pricing",
@@ -5559,7 +5578,7 @@
       }
     },
     "privacy": {
-      "title": "We don't know your email. Seriously.",
+      "title": "We don't store your email.",
       "description": "Only OAuth2 - sign in through Google, GitHub, Discord, etc. Instead of email, we store a hash. Even if we get hacked - there's nothing to take.",
       "oauth2": "OAuth2",
       "hash": "Hash instead of email",
@@ -5567,9 +5586,9 @@
     },
     "features": {
       "badge": "What's inside",
-      "title": "Your new home",
+      "title": "Everything in one place",
       "titleHighlight": "on the internet",
-      "subtitle": "Seriously, we packed everything in here. Even more than needed",
+      "subtitle": "Write, discuss, and level up — without the noise.",
       "playVideo": "Play video",
       "playToWatch": "Click to watch",
       "videoLoading": "Loading video...",
@@ -5635,7 +5654,7 @@
       },
       "editor": {
         "title": "Monster editor",
-        "description": "Seriously, there's a ton of stuff. Markdown, media, embeds - make beauty without workarounds."
+        "description": "Markdown, media, embeds — everything you need to publish without workarounds."
       },
       "tokens": {
         "title": "Your own tokens",
@@ -5646,18 +5665,56 @@
         "description": "We don't even know your email. Only OAuth2 and hash. Leak? There's nothing to take."
       }
     },
+    "realms": {
+      "title": "Three realms, one place",
+      "subtitle": "Like three separate worlds. Everyone finds their place.",
+      "it": {
+        "title": "IT",
+        "description": "Dev, infra, data, design. For anyone into tech."
+      },
+      "science": {
+        "title": "Science",
+        "description": "Physics, biology, medicine, research. For scientists and the curious."
+      },
+      "life": {
+        "title": "Life",
+        "description": "Hobbies, travel, creativity, subcultures. For when you want to unwind."
+      },
+      "explore": "Explore"
+    },
+    "customization": {
+      "title": "Customization",
+      "subtitle": "Set up the platform your way.",
+      "description": "Hundreds of themes, light and dark modes, dozens of accents and surfaces. Create and save your own in settings."
+    },
+    "formats": {
+      "title": "Articles, blogs, and forums",
+      "subtitle": "Different formats for different content and tastes.",
+      "articles": {
+        "title": "Articles",
+        "description": "Rich editor. Articles of any kind."
+      },
+      "blogs": {
+        "title": "Blogs",
+        "description": "Run your own blog or follow others."
+      },
+      "forums": {
+        "title": "Forums",
+        "description": "Threads, questions, opinions, polls. Discussions for every taste."
+      }
+    },
     "finalCta": {
       "badge": "Start now",
-      "titlePrefix": "So, ",
-      "titleUnderline": "are you in?",
-      "titleHighlight": "Registration in 10 seconds",
-      "description": "Click the button, choose Google/GitHub/Discord, done. Welcome to Aetheris. Seriously, you don't even need to enter an email.",
+      "titlePrefix": "",
+      "titleUnderline": "Join us!",
+      "titleHighlight": "",
+      "description": "Sign in with Google, GitHub, or Discord. No email, no password — you're in.",
       "registerFree": "Register free",
       "watchDemo": "Watch demo"
     },
     "seo": {
       "title": "Aetheris — IT Forum",
-      "description": "Our community is the embodiment of eternity, boundless and multifaceted. Articles, tutorials, gamification. Join developers, scientists, gamers."
+      "description": "Aetheris: community for IT, Science, and Life. Articles, tutorials, gamification. Join developers, scientists, and creators."
     },
     "footer": {
       "text": "© 2025 Aetheris. Made with ❤️ for the community.",
@@ -5665,47 +5722,47 @@
       "privacy": "Privacy",
       "terms": "Terms of Service"
     },
-    "techTags": {
-      "react": "React",
-      "typescript": "TypeScript",
-      "nextjs": "Next.js",
-      "tailwind": "Tailwind CSS",
-      "nodejs": "Node.js",
+    "marqueeTags": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "devops": "DevOps",
+      "cloud": "Cloud",
+      "javascript": "JavaScript",
       "python": "Python",
       "go": "Go",
       "rust": "Rust",
-      "docker": "Docker",
-      "kubernetes": "Kubernetes",
-      "postgresql": "PostgreSQL",
-      "redis": "Redis",
-      "graphql": "GraphQL",
-      "restapi": "REST API",
-      "websocket": "WebSocket",
-      "aiml": "AI/ML",
-      "devops": "DevOps",
-      "cloud": "Cloud",
-      "microservices": "Microservices",
-      "systemdesign": "System Design",
-      "git": "Git",
-      "linux": "Linux",
-      "cicd": "CI/CD",
-      "testing": "Testing",
+      "open-source": "Open Source",
+      "ai-ml": "AI/ML",
+      "data-science": "Data Science",
       "security": "Security",
-      "frontend": "Frontend",
-      "backend": "Backend",
-      "fullstack": "Full-stack",
-      "mobile": "Mobile Development",
-      "gamedev": "Game Development",
-      "blockchain": "Blockchain",
-      "iot": "IoT",
-      "ar": "AR",
-      "vr": "VR",
-      "quantum": "Quantum Computing",
-      "agile": "Agile",
-      "scrum": "Scrum",
-      "opensource": "Open Source",
-      "api": "API",
-      "database": "Databases"
+      "design": "Design",
+      "databases": "Databases",
+      "physics": "Physics",
+      "mathematics": "Mathematics",
+      "chemistry": "Chemistry",
+      "biology": "Biology",
+      "genetics": "Genetics",
+      "ecology": "Ecology",
+      "neuroscience": "Neuroscience",
+      "astrophysics": "Astrophysics",
+      "geology": "Geology",
+      "climatology": "Climatology",
+      "medicine": "Medicine",
+      "astronomy": "Astronomy",
+      "research": "Research",
+      "travel": "Travel",
+      "food-cooking": "Food & Cooking",
+      "fitness": "Fitness",
+      "photography-hobby": "Photography",
+      "books": "Books",
+      "personal-finance": "Finance",
+      "parenting": "Parenting",
+      "pets": "Pets",
+      "sports-outdoors": "Sports & Outdoors",
+      "health-fitness": "Health & Fitness",
+      "hobbies-creativity": "Hobbies & Creativity",
+      "recipes": "Recipes",
+      "nutrition": "Nutrition"
     }
   },
   "developers": {
@@ -5915,7 +5972,8 @@
       "article": "Article",
       "post": "Post",
       "discussion": "Discussion",
-      "channel": "Channel"
+      "channel": "Channel",
+      "blog": "Blog"
     },
     "searchPlaceholder": "Search...",
     "openNav": "Open menu",
@@ -6035,6 +6093,60 @@
     "refineBannerImage": "Edit banner",
     "submit": "Create",
     "creating": "Creating..."
+  },
+  "createBlog": {
+    "title": "Create blog",
+    "nameLabel": "Blog name",
+    "namePlaceholder": "Enter blog name",
+    "slugLabel": "URL slug",
+    "slugPlaceholder": "my-blog",
+    "avatarLabel": "Avatar",
+    "avatarHint": "Max 2 MB. Required.",
+    "bannerLabel": "Blog banner",
+    "bannerHint": "Max 2 MB. Optional.",
+    "addBannerImage": "Add banner 21:9",
+    "refineBannerImage": "Edit banner",
+    "submit": "Create",
+    "creating": "Creating..."
+  },
+  "blog": {
+    "description": "Description",
+    "link": "Link",
+    "copyLink": "Copy link",
+    "leaveBlog": "Leave blog",
+    "report": "Report",
+    "discuss": "To feed",
+    "linkedHubs": "Hubs",
+    "editorial": "Editorial",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "publish": "Publish",
+    "subscribers": "subscribers",
+    "subscribedBadge": "You're subscribed",
+    "edited": "Edited",
+    "noPosts": "No posts yet",
+    "noPostsDescription": "Publish the first post in this blog.",
+    "notFound": "Blog not found",
+    "manage": "Manage blog",
+    "editors": "Editors",
+    "bans": "Banned users",
+    "searchByTag": "Search by username or tag",
+    "addEditor": "Add",
+    "editorAdded": "Editor added",
+    "editorRemoved": "Editor removed",
+    "editorsList": "Editors",
+    "noEditors": "No editors yet",
+    "banReasonOptional": "Reason (optional)",
+    "ban": "Ban",
+    "unban": "Unban",
+    "userBanned": "User banned",
+    "userUnbanned": "User unbanned",
+    "bannedList": "Banned users",
+    "noBans": "No banned users",
+    "deleteBlog": "Delete blog",
+    "deleteBlogTitle": "Delete blog?",
+    "deleteBlogConfirm": "All posts and subscriptions will be removed. This action cannot be undone.",
+    "deleteBlogSuccess": "Blog deleted"
   },
   "channel": {
     "description": "Description",

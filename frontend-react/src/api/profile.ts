@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants';
-import type { UserProfile, ProfileUnifiedComment, ProfileBookmark } from '@/types/profile';
+import type { UserProfile, ProfileUnifiedComment } from '@/types/profile';
 import type { Article } from '@/types/article';
 import type { Post } from '@/types/post';
 import type { Discussion } from '@/types/discussion';
@@ -65,7 +65,8 @@ function toMinimalShape(row: { id?: string; user_id?: string; username?: string 
 const PROFILE_STATS_IDS_LIMIT = 5000;
 
 /**
- * Count-only stats for profile tab badges: unified comments (article + post + discussion) and bookmarks.
+ * Count-only stats for profile tab badges: unified comments (article + post + discussion).
+ * Bookmarks are not exposed in profile; use getBookmarksCount() for current user only.
  * Realm-scoped when realmId is provided.
  */
 async function getProfileStatsCounts(
@@ -75,18 +76,17 @@ async function getProfileStatsCounts(
   const hasRealm = Boolean(realmId);
 
   if (!hasRealm) {
-    const [commentsRes, postCommentsRes, discussionRepliesRes, bookmarksRes] = await Promise.all([
+    const [commentsRes, postCommentsRes, discussionRepliesRes] = await Promise.all([
       supabase.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
       supabase.from('post_comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
       supabase.from('discussion_replies').select('id', { count: 'exact', head: true }).eq('author_id', userId),
-      supabase.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', userId),
     ]);
     const unifiedCommentsCount =
       (commentsRes.count ?? 0) + (postCommentsRes.count ?? 0) + (discussionRepliesRes.count ?? 0);
-    return { unifiedCommentsCount, bookmarksCount: bookmarksRes.count ?? 0 };
+    return { unifiedCommentsCount, bookmarksCount: 0 };
   }
 
-  const [articleIdsRes, postIdsRes, discussionIdsRes, bookmarksCountRes] = await Promise.all([
+  const [articleIdsRes, postIdsRes, discussionIdsRes] = await Promise.all([
     supabase
       .from('articles')
       .select('id')
@@ -95,7 +95,6 @@ async function getProfileStatsCounts(
       .limit(PROFILE_STATS_IDS_LIMIT),
     supabase.from('posts').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
     supabase.from('discussions').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
-    supabase.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', userId),
   ]);
 
   const articleIds = (articleIdsRes.data || []).map((r: any) => r.id);
@@ -132,20 +131,7 @@ async function getProfileStatsCounts(
   }
 
   const unifiedCommentsCount = articleCommentsCount + postCommentsCount + discussionRepliesCount;
-
-  let bookmarksCount = bookmarksCountRes.count ?? 0;
-  if (bookmarksCount > 0) {
-    const { data: bookmarkRows } = await supabase
-      .from('bookmarks')
-      .select('article:articles!bookmarks_article_id_fkey(realm_id, published_at)')
-      .eq('user_id', userId);
-    const valid = (bookmarkRows || []).filter(
-      (b: any) => b?.article?.realm_id === realmId && b?.article?.published_at
-    );
-    bookmarksCount = valid.length;
-  }
-
-  return { unifiedCommentsCount, bookmarksCount };
+  return { unifiedCommentsCount, bookmarksCount: 0 };
 }
 
 /**
@@ -796,12 +782,25 @@ export async function updateProfile(
         logger.error('Error updating realm_profiles', error);
         throw error;
       }
+      // Display name is also synced to profiles by DB trigger (064_sync_realm_profile_display_name_to_profiles) so comments, notifications, posts use the new name. Client update below is a fallback if trigger not yet applied.
+      if (trimmedUsername !== undefined) {
+        const { error: profileSyncError } = await supabase
+          .from('profiles')
+          .update({ username: trimmedUsername, nickname: trimmedUsername })
+          .eq('id', effectiveUserId);
+        if (profileSyncError) {
+          logger.warn('Failed to sync display name to profiles (realm update succeeded; trigger may still have synced)', profileSyncError);
+        }
+      }
       const header = await getProfileHeader(effectiveUserId, realmId);
       return { ...header, articles: [], comments: [], bookmarks: [] };
     }
 
     const updateData: any = {};
-    if (trimmedUsername !== undefined) updateData.username = trimmedUsername;
+    if (trimmedUsername !== undefined) {
+      updateData.username = trimmedUsername;
+      updateData.nickname = trimmedUsername;
+    }
     if (input.bio !== undefined) updateData.bio = input.bio;
     if (input.avatar !== undefined) {
       updateData.avatar = input.avatar;
@@ -920,7 +919,7 @@ export interface ProfileHeaderResult {
 
 /**
  * Get profile header and stats only (no article/comment/bookmark lists).
- * Use with getProfileArticles, getProfilePosts, getProfileDiscussions, getProfileUnifiedComments, getProfileBookmarks for tab data.
+ * Use with getProfileArticles, getProfilePosts, getProfileDiscussions, getProfileUnifiedComments for tab data.
  */
 export async function getProfileHeader(userId: string, realmId?: string | null): Promise<ProfileHeaderResult> {
   const full = await getUserProfile(userId, realmId, { lists: false });
@@ -1104,49 +1103,3 @@ export async function getProfileUnifiedComments(params: GetProfileListParams): P
   list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   return list.slice(0, limit);
 }
-
-/**
- * Bookmarks for profile user (only meaningful when viewing own profile). Filter by realm if realmId set.
- */
-export async function getProfileBookmarks(params: GetProfileListParams): Promise<ProfileBookmark[]> {
-  const { userId, realmId, limit = 50, offset = 0 } = params;
-  let query = supabase
-    .from('bookmarks')
-    .select(`
-      id,
-      created_at,
-      article:articles!bookmarks_article_id_fkey (
-        id,
-        title,
-        excerpt,
-        preview_image,
-        realm_id,
-        published_at
-      )
-    `)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  const { data, error } = await query;
-  if (error) {
-    logger.error('[getProfileBookmarks] Error:', error);
-    return [];
-  }
-  const filtered = (data || []).filter((b: any) => {
-    const a = b?.article;
-    if (!a?.id || !a?.published_at) return false;
-    if (realmId && a.realm_id !== realmId) return false;
-    return true;
-  });
-  return filtered.map((b: any) => ({
-    id: String(b.id),
-    createdAt: b.created_at,
-    article: {
-      id: String(b.article?.id || ''),
-      title: b.article?.title || '',
-      excerpt: b.article?.excerpt ?? null,
-      previewImage: b.article?.preview_image ?? null,
-    },
-  }));
-}
-

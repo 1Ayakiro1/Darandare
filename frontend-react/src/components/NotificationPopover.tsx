@@ -315,12 +315,20 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
                     {t('notifications.popover.nothingNew')}
                   </p>
                 ) : (
-                  <div className={cn('min-w-0 px-2 py-2', FEED_CARD_GAP_CLASS)}>
+                  <div
+                    className={cn(
+                      'min-w-0',
+                      triggerVariant === 'sidebar'
+                        ? 'py-[10px] pl-[6px] pr-2 space-y-3'
+                        : cn('py-2 px-2', FEED_CARD_GAP_CLASS)
+                    )}
+                  >
                     {unreadNotifications.map((notification) => (
                       <NotificationCard
                         key={notification.id}
                         notification={{ ...notification, isUnread: !notification.isRead }}
                         onActivate={() => handleNotificationClick(notification)}
+                        alignAvatarLeft={triggerVariant === 'sidebar'}
                       />
                     ))}
                   </div>

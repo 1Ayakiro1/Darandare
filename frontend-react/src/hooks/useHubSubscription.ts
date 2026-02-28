@@ -1,6 +1,7 @@
 /**
  * Hub subscription: subscribed hub IDs query + toggle mutation with shared invalidation.
  * Use on HomePage, HubPage, PostsPage, FeedSettingsPage for consistent cache behaviour.
+ * When realmSlug is passed, only hub IDs in that realm are returned (for realm-scoped feeds).
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions, HUB_SUBSCRIPTION_INVALIDATE_KEYS } from '@/api/hubs';
@@ -9,14 +10,14 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 
-export function useHubSubscription() {
+export function useHubSubscription(realmId?: string | null) {
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
   const { data: subscribedHubIds = [], isLoading: isLoadingSubscribed } = useQuery({
-    queryKey: queryKeys.subscribedHubIds(undefined),
-    queryFn: getSubscribedHubIds,
+    queryKey: queryKeys.subscribedHubIds(realmId ?? undefined),
+    queryFn: () => getSubscribedHubIds(realmId ?? undefined),
     ...hubsQueryOptions,
     enabled: !!user?.id,
   });

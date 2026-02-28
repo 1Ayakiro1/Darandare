@@ -14,6 +14,8 @@ export type NotificationCardNotification = Notification & { message?: string; is
 export interface NotificationCardProps {
   notification: NotificationCardNotification
   onActivate: () => void
+  /** When true, removes left padding so the card avatar aligns with sidebar footer avatar. */
+  alignAvatarLeft?: boolean
 }
 
 function getSourceTitle(notification: NotificationCardNotification): string | undefined {
@@ -25,7 +27,7 @@ function truncateTitle(title: string, maxLength: number = 60): string {
   return title.slice(0, maxLength) + '…'
 }
 
-export const NotificationCard = memo(function NotificationCard({ notification, onActivate }: NotificationCardProps) {
+export const NotificationCard = memo(function NotificationCard({ notification, onActivate, alignAvatarLeft }: NotificationCardProps) {
   const { t } = useTranslation()
   const Icon = getNotificationIcon(notification.type)
   const isSystemAnnouncement = notification.type === 'system_announcement'
@@ -44,27 +46,35 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
   )
 
   return (
-    <div className="flex w-full items-stretch gap-2">
+    <div className={cn('flex w-full gap-2', alignAvatarLeft ? 'items-start' : 'items-stretch')}>
       <Card
         role="button"
         tabIndex={0}
         onClick={onActivate}
         onKeyDown={handleKeyDown}
-        className="relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={cn(
+          'relative min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          alignAvatarLeft ? 'w-full' : 'flex-1 min-w-0'
+        )}
       >
-        <CardContent className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]">
+        <CardContent
+          className={cn(
+            'relative flex flex-col p-0',
+            alignAvatarLeft ? 'py-0 pl-1 pr-[var(--card-padding-inline)]' : 'py-[var(--card-padding-block)] px-[var(--card-padding-inline)]'
+          )}
+        >
           <header className="flex items-start gap-3">
             {isSystemAnnouncement ? (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-border/60">
-                <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" />
-                <AvatarFallback className="bg-primary/10 text-primary rounded-[var(--radius-md)]">
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-primary/10 ring-1 ring-border/20">
+                <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" className="rounded-[var(--radius-md)]" />
+                <AvatarFallback className="rounded-[var(--radius-md)] bg-primary/10 text-primary">
                   <Megaphone className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
             ) : (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-border/60">
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-muted/40 ring-1 ring-border/20">
                 <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="bg-primary/10 text-primary rounded-[var(--radius-md)]">
+                <AvatarFallback className="rounded-[var(--radius-md)] bg-muted/60 text-muted-foreground">
                   <Icon className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
@@ -95,7 +105,7 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
                   </Badge>
                 )}
                 <span className="text-xs text-muted-foreground shrink-0 ml-auto">
-                  {timeAgo(notification.createdAt, t)}
+                  {timeAgo(notification.createdAt, t, { omitAgo: true })}
                 </span>
               </div>
               {/* Line 2: action text + «Title» (single line, truncate) */}

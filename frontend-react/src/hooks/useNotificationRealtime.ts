@@ -44,10 +44,11 @@ export function useNotificationRealtime() {
 
   useEffect(() => {
     if (!isAuthenticated || !userUuid) {
-      if (channelRef.current) {
+      const ch = channelRef.current
+      if (ch) {
         unsubscribingRef.current = true
-        supabase.removeChannel(channelRef.current)
         channelRef.current = null
+        supabase.removeChannel(ch).catch(() => {})
       }
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
@@ -229,10 +230,12 @@ export function useNotificationRealtime() {
         retryTimeoutRef.current = null
       }
       stopSafetyRefetch()
-      if (channelRef.current) {
+      const ch = channelRef.current
+      if (ch) {
         unsubscribingRef.current = true
-        supabase.removeChannel(channelRef.current)
         channelRef.current = null
+        // removeChannel can reject if WebSocket closed before connection established (e.g. HMR unmount)
+        supabase.removeChannel(ch).catch(() => {})
       }
       realtimeOkRef.current = false
       stopPolling()

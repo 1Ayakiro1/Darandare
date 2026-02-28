@@ -10,8 +10,7 @@ export const ROLE_BY_UUID: Record<string, string> = {
   // '': 'main_admin',
 
   // admin
-  '': 'admin',
-  'ab3d05e1-45e0-4191-9aa0-22a24ecf0806' : 'admin', //Thaelen
+  'ab3d05e1-45e0-4191-9aa0-22a24ecf0806': 'admin', // Thaelen
   // super_admin
   // '018eeeb8-80d5-40c7-b8da-a99900000002': 'super_admin',
 

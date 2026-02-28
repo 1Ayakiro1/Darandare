@@ -134,7 +134,7 @@ export default function DiscussionDetailPage() {
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
 
-  // Right panel: author card, stats, report (same pattern as ChannelPage / ProfilePage)
+  // Right panel: author card, stats, report (same pattern as BlogPage / ProfilePage)
   useEffect(() => {
     if (!discussion) {
       setRightPanelContent(null);

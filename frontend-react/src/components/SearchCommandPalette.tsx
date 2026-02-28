@@ -19,7 +19,7 @@ import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
-import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { normalizeR2Url, getR2ImageSrc } from '@/lib/r2-url-helper'
 import { REALMS } from '@/lib/realms'
 import { getSectionFromPath } from '@/components/app-shell/constants'
 import {
@@ -374,9 +374,11 @@ export function SearchCommandPalette() {
                 <div className="flex w-full items-start gap-3">
                   {post.image_url && (
                     <img
-                      src={post.image_url}
+                      src={getR2ImageSrc(post.image_url) ?? post.image_url}
                       alt=""
                       className="h-12 w-12 shrink-0 rounded-[var(--radius-md)] object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
                     />
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
@@ -475,7 +477,6 @@ export function SearchCommandPalette() {
         className="max-w-2xl overflow-hidden p-0 gap-0 border border-border rounded-[var(--radius-lg)] shadow-lg"
         hideCloseButton={false}
         aria-label={t('home.search.placeholderPalette')}
-        aria-describedby={undefined}
       >
         <div className="flex flex-col max-h-[85vh]">{content}</div>
       </DialogContent>

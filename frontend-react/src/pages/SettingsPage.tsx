@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useLocation, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { cn } from '@/lib/utils'
 import { settingsNavItems } from '@/pages/settings/settingsConstants'
 import { ProfileSettings } from '@/pages/settings/ProfileSettings'
@@ -12,12 +13,10 @@ import { AppearanceSettings } from '@/pages/settings/AppearanceSettings'
 import { LanguageSettings } from '@/pages/settings/LanguageSettings'
 import { HotkeysSettings } from '@/pages/settings/HotkeysSettings'
 import { EditorSettings } from '@/pages/settings/EditorSettings'
-import { PrivacySettings } from '@/pages/settings/PrivacySettings'
 import { NotificationsSettings } from '@/pages/settings/NotificationsSettings'
 import { SessionsSettings } from '@/pages/settings/SessionsSettings'
 import { BillingSettings } from '@/pages/settings/BillingSettings'
 
-const SETTINGS_BASE = '/community/settings'
 
 // Custom hook for responsive breakpoint (match app shell mobile)
 function useIsMobile(breakpoint = 1024) {
@@ -45,8 +44,6 @@ function SettingsContent({ section }: { section: string }) {
       return <HotkeysSettings />
     case 'editor':
       return <EditorSettings />
-    case 'privacy':
-      return <PrivacySettings />
     case 'notifications':
       return <NotificationsSettings />
     case 'sessions':
@@ -60,15 +57,15 @@ function SettingsContent({ section }: { section: string }) {
 
 export default function SettingsPage() {
   const navigate = useNavigate()
-  const location = useLocation()
-  const { section: sectionParam } = useParams<{ section: string }>()
+  const { section: sectionParam } = useParams<{ section?: string }>()
+  const communityBase = useCommunityBasePath()
+  const settingsBase = `${communityBase}/settings`
   const { t } = useTranslation()
   useDocumentTitle(t('settings.title'))
   const isMobile = useIsMobile()
 
-  const pathname = location.pathname
   const currentSection = sectionParam ?? 'profile'
-  const isSettingsListRoute = pathname === SETTINGS_BASE || pathname === `${SETTINGS_BASE}/`
+  const isSettingsListRoute = sectionParam === undefined
 
   const settingsNav = settingsNavItems.map((item) => ({
     ...item,
@@ -76,15 +73,15 @@ export default function SettingsPage() {
   }))
 
   const handleSectionNavigate = (sectionId: string) => {
-    navigate(`${SETTINGS_BASE}/${sectionId}`, { replace: !isSettingsListRoute })
+    navigate(`${settingsBase}/${sectionId}`, { replace: !isSettingsListRoute })
   }
 
   // Desktop: ensure a section in URL so second panel highlights correctly
   useEffect(() => {
-    if (!isMobile && (pathname === SETTINGS_BASE || pathname === `${SETTINGS_BASE}/`)) {
-      navigate(`${SETTINGS_BASE}/profile`, { replace: true })
+    if (!isMobile && sectionParam === undefined) {
+      navigate(`${settingsBase}/profile`, { replace: true })
     }
-  }, [isMobile, pathname, navigate])
+  }, [isMobile, sectionParam, settingsBase, navigate])
 
   return (
     <div className="container py-4 sm:py-6 px-4 sm:px-6">

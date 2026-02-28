@@ -8,6 +8,7 @@ export interface SettingsRowProps {
   toggle?: {
     value: boolean
     onChange: (checked: boolean) => void
+    disabled?: boolean
   }
   separator?: boolean
   children?: ReactNode
@@ -39,6 +40,7 @@ export function SettingsRow({
           <Switch
             checked={toggle.value}
             onCheckedChange={toggle.onChange}
+            disabled={toggle.disabled}
           />
         )}
       </div>

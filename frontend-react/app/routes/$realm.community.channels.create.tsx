@@ -1,13 +1,13 @@
 import { lazy, Suspense } from 'react'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 
-const CreateChannelPage = lazy(() => import('@/pages/CreateChannelPage'))
+const CreateBlogPage = lazy(() => import('@/pages/CreateBlogPage'))
 
 export default function CreateChannelRoute() {
   return (
     <ProtectedRoute>
       <Suspense fallback={null}>
-        <CreateChannelPage />
+        <CreateBlogPage />
       </Suspense>
     </ProtectedRoute>
   )

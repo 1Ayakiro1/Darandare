@@ -12,6 +12,7 @@ function corsHeaders(): Record<string, string> {
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
   };
 }
 
@@ -239,7 +240,7 @@ async function verifyPaymentViaYooKassa(
 /* ================================================================== */
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders() });
+    return new Response("ok", { status: 200, headers: corsHeaders() });
   }
 
   if (req.method !== "GET" && req.method !== "POST") {

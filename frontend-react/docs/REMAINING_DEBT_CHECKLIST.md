@@ -60,7 +60,7 @@
 |-----|-----|----------|
 | Mock-данные | ~~`src/data/mockSections.ts`~~ (удалён), `friendsMockData.ts`, `feedbackMockData.ts` | TODO: заменить на Supabase/API. |
 | DevelopmentBanner | `src/components/DevelopmentBanner.tsx` | **Сделано:** скрыт в production (import.meta.env.PROD). |
-| API-вызовы | `FeedbackPage.tsx` (отправка фидбека), локали (preferences/notifications) | TODO: подключить к бэкенду. |
+| API-вызовы | `FeedbackPage.tsx` (отправка фидбека) | TODO: подключить к бэкенду. Настройки уведомлений (preferences/notifications) — **сделано:** таблица `notification_preferences`, API, триггеры. |
 | Логгер | `src/lib/logger.ts` | TODO: в prod отправлять в Sentry/мониторинг. |
 | localCommentsStore | Комментарий про замену на реальный бэкенд. | Оставить как напоминание. |
 | themeStoreUtils | «Legacy fallback: add a temporary attribute» | При рефакторе тем — упростить. |

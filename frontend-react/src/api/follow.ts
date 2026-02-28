@@ -4,17 +4,7 @@
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
-
-/**
- * Валидация UUID
- */
-function validateUuid(id: string): string {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!id || (typeof id !== 'string') || !uuidRegex.test(id)) {
-    throw new Error(`Invalid UUID format: ${id}`);
-  }
-  return id;
-}
+import { validateUuid } from '@/lib/uuid';
 
 /**
  * Подписаться на пользователя
@@ -27,10 +17,12 @@ export async function followUser(followingId: string): Promise<{ id: string }> {
       throw new Error('Not authenticated');
     }
 
+    const validatedFollowingId = validateUuid(followingId);
+
     // Используем Database Function с UUID (параметры в правильном порядке)
     const { data, error } = await supabase.rpc('toggle_follow', {
       p_follower_id: user.id,
-      p_following_id: followingId,
+      p_following_id: validatedFollowingId,
     });
 
     logger.debug('toggle_follow response:', { data, error, dataType: typeof data, isArray: Array.isArray(data) });

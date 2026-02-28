@@ -4,7 +4,7 @@
  */
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
 import { getPosts } from '@/api/posts';
-import { getSubscribedChannels, getChannelIdsByHubIds } from '@/api/channels';
+import { getSubscribedBlogs, getBlogIdsByHubIds } from '@/api/blogs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
@@ -43,11 +43,13 @@ export default function PostsPage() {
   tRef.current = t;
   const queryClient = useQueryClient();
   const communityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const { setRightPanelContent, setRightPanelOpen, setRightActions } = useAppShell();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription();
+  const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription(realmId);
 
   const communityBaseRef = useRef(communityBase);
   const navigateRef = useRef(navigate);
@@ -64,45 +66,46 @@ export default function PostsPage() {
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
 
-  // Subscribed channels (for feed: show posts from these when no single channel selected)
-  const { data: subscribedChannels = [] } = useQuery({
-    queryKey: queryKeys.subscribedChannels(),
-    queryFn: getSubscribedChannels,
+  // Subscribed blogs in this realm (for feed)
+  const { data: subscribedBlogs = [] } = useQuery({
+    queryKey: queryKeys.subscribedBlogs(realmSlug),
+    queryFn: () => getSubscribedBlogs(realmId ?? undefined),
     enabled: !!user,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
-  const subscribedChannelIds = subscribedChannels.map((c) => c.id);
+  const subscribedBlogIds = subscribedBlogs.map((c) => c.id);
 
-  // Phase 2: feed = subscribed channels + recommendation channels (by subscribed hubs)
-  const { data: feedChannelIds, isLoading: isLoadingFeedChannels } = useQuery({
-    queryKey: ['feed-channel-ids', subscribedChannelIds, subscribedHubIds],
+  // Phase 2: feed = subscribed blogs in realm + recommendation blogs (by subscribed hubs in realm)
+  const { data: feedBlogIds, isLoading: isLoadingFeedBlogs } = useQuery({
+    queryKey: ['feed-blog-ids', realmSlug, subscribedBlogIds, subscribedHubIds],
     queryFn: async () => {
-      const recIds = await getChannelIdsByHubIds(subscribedHubIds);
-      const merged = new Set([...subscribedChannelIds, ...recIds]);
+      const recIds = await getBlogIdsByHubIds(subscribedHubIds, realmId ?? undefined);
+      const merged = new Set([...subscribedBlogIds, ...recIds]);
       return Array.from(merged);
     },
-    enabled: subscribedChannelIds.length > 0 || subscribedHubIds.length > 0,
+    enabled: subscribedBlogIds.length > 0 || subscribedHubIds.length > 0,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
 
-  const feedChannelIdsList = feedChannelIds ?? [];
+  const feedBlogIdsList = feedBlogIds ?? [];
 
   const { data, isLoading, isError } = useQuery({
     queryKey: [
-      ...queryKeys.postsList(undefined, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id),
+      ...queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id),
       'feed',
-      feedChannelIdsList,
+      feedBlogIdsList,
     ],
     queryFn: () =>
       getPosts({
-        channelIds: feedChannelIdsList,
+        blogIds: feedBlogIdsList,
+        realmId: realmId ?? undefined,
         sort,
         page,
         limit: PAGE_SIZE,
       }),
-    enabled: feedChannelIdsList.length > 0,
+    enabled: feedBlogIdsList.length > 0,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
   });
@@ -111,7 +114,7 @@ export default function PostsPage() {
   const posts = postsList;
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  const showFeedPlaceholder = !isLoading && !isLoadingFeedChannels && feedChannelIdsList.length === 0;
+  const showFeedPlaceholder = !isLoading && !isLoadingFeedBlogs && feedBlogIdsList.length === 0;
 
   // Computed popular tags (stable ref when posts unchanged)
   const popularTags = useMemo(() => {
@@ -164,8 +167,8 @@ export default function PostsPage() {
 
   // Data for mobile sidebar: popular posts (shared with SidebarPopularPosts via query key)
   const { data: popularPostsData } = useQuery({
-    queryKey: ['sidebar-popular-posts'],
-    queryFn: () => getPosts({ sort: 'popular', limit: 5 }),
+    queryKey: queryKeys.sidebarPopularPosts(realmSlug),
+    queryFn: () => getPosts({ realmId: realmId ?? undefined, sort: 'popular', limit: 5 }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
@@ -493,7 +496,7 @@ export default function PostsPage() {
                 post={post}
                 subscribedHubIds={subscribedHubIds}
                 onSubscribeToHub={user ? handleSubscribeToHub : undefined}
-                isFromSubscribedChannel={subscribedChannelIds.includes(post.channel_id)}
+                isFromSubscribedBlog={subscribedBlogIds.includes(post.blog_id)}
               />
             ))}
           </div>

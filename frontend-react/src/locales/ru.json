@@ -517,7 +517,10 @@
     "addReaction": "Добавить реакцию",
     "notImplemented": "Пока не реализовано",
     "unknownError": "Неизвестная ошибка",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "imageUnavailable": "Изображение недоступно",
+    "share": "Поделиться",
+    "copied": "Скопировано"
   },
   "time": {
     "justNow": "только что",
@@ -674,7 +677,8 @@
       "tagInvalid": "Некорректный тег",
       "tagInvalidDescription": "3–24 символа: буквы, цифры, подчёркивание. Должен быть уникальным.",
       "uploadError": "Ошибка загрузки изображения. Проверьте формат (JPG, PNG, WEBP) и размер (макс. 8MB).",
-      "authError": "Требуется авторизация. Пожалуйста, войдите снова."
+      "authError": "Требуется авторизация. Пожалуйста, войдите снова.",
+      "waitForRealms": "Загрузка разделов. Подождите немного и попробуйте снова."
     },
     "appearance": {
       "title": "Внешний вид",
@@ -3108,8 +3112,8 @@
       "pushNotifications": "Push-уведомления",
       "commentsOnArticles": "Уведомлять о новых комментариях к моим статьям",
       "commentsOnArticlesDescription": "Мгновенные уведомления, когда читатели оставляют отзывы на ваших историях.",
-      "reactionsBookmarks": "Уведомлять о реакциях и добавлении моих статей в закладки",
-      "reactionsBookmarksDescription": "Узнавайте, когда ваши истории находят отклик в сообществе.",
+      "reactions": "Уведомлять о реакциях",
+      "addToCollection": "Уведомлять о добавлении моей статьи в коллекцию",
       "saveSettings": "Сохранить",
       "preferencesSaved": "Настройки уведомлений сохранены",
       "preferencesSavedDescription": "Настройки сохранены."
@@ -4200,6 +4204,9 @@
     "streakDays": "{count} {count, plural, one {день} few {дня} other {дней}}",
     "noComments": "Комментариев пока нет",
     "noBookmarks": "Закладок пока нет",
+    "commentTargetArticle": "Статья",
+    "commentTargetPost": "Пост",
+    "commentTargetDiscussion": "Обсуждение",
     "likes": "{count} {count, plural, one {лайк} few {лайка} other {лайков}}",
     "moreAchievements": "+{count} ещё",
     "audienceInsights": "Аналитика аудитории",
@@ -4234,7 +4241,13 @@
     "main_admin": "Главный админ",
     "admin": "Админ",
     "moderator": "Модератор",
-    "developer": "Разработчик"
+    "developer": "Разработчик",
+    "manager": "Менеджер",
+    "editor": "Редактор",
+    "writer": "Автор",
+    "designer": "Дизайнер",
+    "tester": "Тестировщик",
+    "support": "Поддержка"
   },
   "trending": {
     "title": "В тренде",
@@ -4617,6 +4630,7 @@
     },
     "groups": {
       "today": "Сегодня",
+      "yesterday": "Вчера",
       "thisWeek": "Эта неделя",
       "earlier": "Ранее"
     },
@@ -4638,6 +4652,9 @@
       "readAll": "Прочитать все",
       "viewAll": "Все уведомления",
       "justNow": "только что",
+      "minutes": "{count} мин",
+      "hours": "{count} ч",
+      "days": "{count} д",
       "minutesAgo": "{count} мин назад",
       "hoursAgo": "{count} ч назад",
       "daysAgo": "{count} д назад"
@@ -4656,11 +4673,13 @@
       "articleLikeThreshold": "Ваша статья набрала {threshold} лайков",
       "commentLikeFirst": "{actor} отреагировал на ваш комментарий",
       "commentLikeThreshold": "Ваш комментарий набрал {threshold} лайков",
+      "articleAddedToCollection": "{actor} добавил вашу статью в коллекцию",
       "unknown": "Новое уведомление",
       "systemAnnouncement": "Объявление от платформы",
       "postComment": "{actor} прокомментировал пост",
       "postReaction": "{actor} отреагировал на пост",
       "channelNewPost": "{actor} опубликовал новый пост в канале, на который вы подписаны",
+      "blogNewPost": "{actor} опубликовал новый пост в блоге, на который вы подписаны",
       "discussionReply": "{actor} ответил в обсуждении",
       "discussionReplyAccepted": "{actor} принял ваш ответ в обсуждении",
       "discussionMention": "{actor} упомянул вас в обсуждении",
@@ -5458,7 +5477,7 @@
     "hero": {
       "title": "Aetheris",
       "subtitle": "Где рождаются идеи",
-      "description": "Наше сообщество — воплощение вечности, бескрайное и многогранное. Элегантность и идея выступают нашей уникальной чертой.",
+      "description": "Статьи, блоги, форумы и геймификация. Три реалма — как три мира. Делитесь опытом, находите ответы, обсуждайте.",
       "audience": "Для ученых • разработчиков • геймеров • студентов • фрилансеров",
       "startFree": "Начать бесплатно",
       "pricing": "Тарифы",
@@ -5544,7 +5563,7 @@
       }
     },
     "privacy": {
-      "title": "Мы не знаем твой email. Серьёзно.",
+      "title": "Мы не храним ваш email.",
       "description": "Только OAuth2 - входишь через Google, GitHub, Discord и т.д. Вместо почты храним хеш. Даже если нас взломают - взять нечего.",
       "oauth2": "OAuth2",
       "hash": "Хеш вместо email",
@@ -5552,9 +5571,9 @@
     },
     "features": {
       "badge": "Что внутри",
-      "title": "Твой новый дом",
+      "title": "Всё в одном месте",
       "titleHighlight": "в интернете",
-      "subtitle": "Серьезно, мы засунули сюда всё. Даже больше чем нужно",
+      "subtitle": "Пишите, обсуждайте, прокачивайтесь — без лишнего шума.",
       "playVideo": "Воспроизвести видео",
       "playToWatch": "Нажмите, чтобы смотреть",
       "videoLoading": "Загрузка видео...",
@@ -5596,7 +5615,7 @@
       },
       "learning": {
         "title": "Учись чему хочешь",
-        "description": "Курсы от профи, интерактивные статьи с выбором, туториалы. Всё в одном месте."
+        "description": "Курсы, интерактивные статьи, туториалы. Всё тут."
       },
       "money": {
         "title": "Бабки капают",
@@ -5620,7 +5639,7 @@
       },
       "editor": {
         "title": "Редактор-монстр",
-        "description": "Серьёзно, там куча всего. Markdown, медиа, эмбеды - делай красоту без костылей."
+        "description": "Markdown, медиа, эмбеды — всё, чтобы публиковать без костылей."
       },
       "tokens": {
         "title": "Свои токены",
@@ -5631,18 +5650,56 @@
         "description": "Мы даже email не знаем. Только OAuth2 и хеш. Утечка? Да там взять нечего."
       }
     },
+    "realms": {
+      "title": "Три реалма, одно место",
+      "subtitle": "Как три отдельных мира. Каждый найдёт своё место.",
+      "it": {
+        "title": "IT",
+        "description": "Разработка, инфра, данные, дизайн. Для тех, кто интересуется технологиями."
+      },
+      "science": {
+        "title": "Наука",
+        "description": "Физика, биология, медицина, исследования. Для учёных и любознательных."
+      },
+      "life": {
+        "title": "Жизнь",
+        "description": "Хобби, путешествия, творчество, субкультуры. Для тех, кто зашёл отвлечься."
+      },
+      "explore": "Перейти"
+    },
+    "customization": {
+      "title": "Кастомизация",
+      "subtitle": "Настройте платформу под себя.",
+      "description": "Сотни тем, светлый и темный режимы, огромная куча акцентов и поверхностей. Создавайте свои темы в настройках."
+    },
+    "formats": {
+      "title": "Статьи, блоги и форумы",
+      "subtitle": "Разные форматы под разный контент и вкус.",
+      "articles": {
+        "title": "Статьи",
+        "description": "Богатый редактор. Статьи любого типа."
+      },
+      "blogs": {
+        "title": "Блоги",
+        "description": "Ведите свой блог или подписывайтесь на других."
+      },
+      "forums": {
+        "title": "Форумы",
+        "description": "Треды, вопросы, мнения, опросы. Обсуждения на любой вкус."
+      }
+    },
     "finalCta": {
       "badge": "Начни сейчас",
-      "titlePrefix": "Ну что, ",
-      "titleUnderline": "заходишь?",
-      "titleHighlight": "Регистрация за 10 секунд",
-      "description": "Кликаешь на кнопку, выбираешь Google/GitHub/Discord, всё. Добро пожаловать в Aetheris. Серьёзно, даже email вводить не надо.",
+      "titlePrefix": "",
+      "titleUnderline": "Присоединяйтесь к нам!",
+      "titleHighlight": "",
+      "description": "Вход через Google, GitHub или Discord. Без email и пароля — и вы внутри.",
       "registerFree": "Регистрация бесплатно",
       "watchDemo": "Смотреть демо"
     },
     "seo": {
       "title": "Aetheris — IT Форум",
-      "description": "Наше сообщество — воплощение вечности, бескрайнее и многогранное. Статьи, туториалы, геймификация. Присоединяйся к разработчикам, учёным, геймерам."
+      "description": "Aetheris — сообщество по темам IT, Наука и Жизнь. Статьи, туториалы, геймификация. Присоединяйтесь к разработчикам, учёным и авторам."
     },
     "footer": {
       "text": "© 2025 Aetheris. Создано с ❤️ для комьюнити.",
@@ -5650,47 +5707,47 @@
       "privacy": "Конфиденциальность",
       "terms": "Условия использования"
     },
-    "techTags": {
-      "react": "React",
-      "typescript": "TypeScript",
-      "nextjs": "Next.js",
-      "tailwind": "Tailwind CSS",
-      "nodejs": "Node.js",
+    "marqueeTags": {
+      "frontend": "Фронтенд",
+      "backend": "Бэкенд",
+      "devops": "DevOps",
+      "cloud": "Облака",
+      "javascript": "JavaScript",
       "python": "Python",
       "go": "Go",
       "rust": "Rust",
-      "docker": "Docker",
-      "kubernetes": "Kubernetes",
-      "postgresql": "PostgreSQL",
-      "redis": "Redis",
-      "graphql": "GraphQL",
-      "restapi": "REST API",
-      "websocket": "WebSocket",
-      "aiml": "AI/ML",
-      "devops": "DevOps",
-      "cloud": "Облачные технологии",
-      "microservices": "Микросервисы",
-      "systemdesign": "Проектирование систем",
-      "git": "Git",
-      "linux": "Linux",
-      "cicd": "CI/CD",
-      "testing": "Тестирование",
+      "open-source": "Open Source",
+      "ai-ml": "AI/ML",
+      "data-science": "Data Science",
       "security": "Безопасность",
-      "frontend": "Фронтенд",
-      "backend": "Бэкенд",
-      "fullstack": "Full-stack",
-      "mobile": "Мобильная разработка",
-      "gamedev": "Геймдев",
-      "blockchain": "Блокчейн",
-      "iot": "IoT",
-      "ar": "AR",
-      "vr": "VR",
-      "quantum": "Квантовые вычисления",
-      "agile": "Agile",
-      "scrum": "Scrum",
-      "opensource": "Open Source",
-      "api": "API",
-      "database": "Базы данных"
+      "design": "Дизайн",
+      "databases": "Базы данных",
+      "physics": "Физика",
+      "mathematics": "Математика",
+      "chemistry": "Химия",
+      "biology": "Биология",
+      "genetics": "Генетика",
+      "ecology": "Экология",
+      "neuroscience": "Нейронаука",
+      "astrophysics": "Астрофизика",
+      "geology": "Геология",
+      "climatology": "Климатология",
+      "medicine": "Медицина",
+      "astronomy": "Астрономия",
+      "research": "Наука",
+      "travel": "Путешествия",
+      "food-cooking": "Еда и кулинария",
+      "fitness": "Фитнес",
+      "photography-hobby": "Фотография",
+      "books": "Книги",
+      "personal-finance": "Финансы",
+      "parenting": "Семья и дети",
+      "pets": "Питомцы",
+      "sports-outdoors": "Спорт и отдых",
+      "health-fitness": "Здоровье и фитнес",
+      "hobbies-creativity": "Хобби и творчество",
+      "recipes": "Рецепты",
+      "nutrition": "Питание"
     }
   },
   "developers": {
@@ -5900,7 +5957,8 @@
       "article": "Статья",
       "post": "Пост",
       "discussion": "Обсуждение",
-      "channel": "Канал"
+      "channel": "Канал",
+      "blog": "Блог"
     },
     "searchPlaceholder": "Поиск...",
     "openNav": "Открыть меню",
@@ -6020,6 +6078,60 @@
     "refineBannerImage": "Редактирование баннера",
     "submit": "Создать",
     "creating": "Создаём..."
+  },
+  "createBlog": {
+    "title": "Создать блог",
+    "nameLabel": "Название блога",
+    "namePlaceholder": "Введите название",
+    "slugLabel": "URL-адрес (slug)",
+    "slugPlaceholder": "moy-blog",
+    "avatarLabel": "Аватар",
+    "avatarHint": "Макс. 2 МБ. Обязательно.",
+    "bannerLabel": "Баннер блога",
+    "bannerHint": "Макс. 2 МБ. Необязательно.",
+    "addBannerImage": "Добавить баннер 21:9",
+    "refineBannerImage": "Редактирование баннера",
+    "submit": "Создать",
+    "creating": "Создаём..."
+  },
+  "blog": {
+    "description": "Описание",
+    "link": "Ссылка",
+    "copyLink": "Копировать ссылку",
+    "leaveBlog": "Покинуть блог",
+    "report": "Пожаловаться",
+    "discuss": "К ленте",
+    "linkedHubs": "Хабы",
+    "editorial": "Редакция",
+    "subscribe": "Подписаться",
+    "unsubscribe": "Отписаться",
+    "publish": "Опубликовать",
+    "subscribers": "подписчиков",
+    "subscribedBadge": "Вы подписаны",
+    "edited": "Изменён",
+    "noPosts": "Пока нет постов",
+    "noPostsDescription": "Опубликуйте первый пост в этом блоге.",
+    "notFound": "Блог не найден",
+    "manage": "Управление блогом",
+    "editors": "Редакторы",
+    "bans": "Заблокированные",
+    "searchByTag": "Поиск по имени или тегу",
+    "addEditor": "Добавить",
+    "editorAdded": "Редактор добавлен",
+    "editorRemoved": "Редактор удалён",
+    "editorsList": "Редакторы",
+    "noEditors": "Пока нет редакторов",
+    "banReasonOptional": "Причина (необязательно)",
+    "ban": "Забанить",
+    "unban": "Разбанить",
+    "userBanned": "Пользователь заблокирован",
+    "userUnbanned": "Пользователь разблокирован",
+    "bannedList": "Заблокированные",
+    "noBans": "Нет заблокированных",
+    "deleteBlog": "Удалить блог",
+    "deleteBlogTitle": "Удалить блог?",
+    "deleteBlogConfirm": "Все посты и подписки будут удалены. Это действие нельзя отменить.",
+    "deleteBlogSuccess": "Блог удалён"
   },
   "channel": {
     "description": "Описание",

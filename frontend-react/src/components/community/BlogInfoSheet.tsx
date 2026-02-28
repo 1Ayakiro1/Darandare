@@ -1,6 +1,6 @@
 /**
- * Sheet with channel info: name, description, subscriber count. Owner can open Manage from here.
- * Uses ChannelInfoContent for the body (same content as right panel in AppShell).
+ * Sheet with blog info: name, description, subscriber count. Owner can open Manage from here.
+ * Uses BlogInfoContent for the body (same content as right panel in AppShell).
  */
 import {
   Sheet,
@@ -8,11 +8,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { ChannelInfoContent } from './ChannelInfoContent'
-import type { Channel } from '@/types/channel'
+import { BlogInfoContent } from './BlogInfoContent'
+import type { Blog } from '@/types/blog'
 
-interface ChannelInfoSheetProps {
-  channel: Channel | null
+interface BlogInfoSheetProps {
+  blog: Blog | null
+  /** Realm slug for correct blog/hub links. */
+  realmSlug?: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
   isOwner: boolean
@@ -23,8 +25,9 @@ interface ChannelInfoSheetProps {
   onReport?: () => void
 }
 
-export function ChannelInfoSheet({
-  channel,
+export function BlogInfoSheet({
+  blog,
+  realmSlug,
   open,
   onOpenChange,
   isOwner,
@@ -33,18 +36,19 @@ export function ChannelInfoSheet({
   onSubscribe,
   onUnsubscribe,
   onReport,
-}: ChannelInfoSheetProps) {
-  if (!channel) return null
+}: BlogInfoSheetProps) {
+  if (!blog) return null
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex flex-col w-full sm:max-w-md">
         <SheetHeader>
-          <SheetTitle className="sr-only">{channel.name}</SheetTitle>
+          <SheetTitle className="sr-only">{blog.name}</SheetTitle>
         </SheetHeader>
         <div className="space-y-3 p-3 pt-4">
-          <ChannelInfoContent
-            channel={channel}
+          <BlogInfoContent
+            blog={blog}
+            realmSlug={realmSlug}
             isOwner={isOwner}
             onOpenManage={onOpenManage}
             onOpenManageFromPanel={() => onOpenChange(false)}

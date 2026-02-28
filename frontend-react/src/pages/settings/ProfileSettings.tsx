@@ -229,6 +229,13 @@ export function ProfileSettings() {
   const handleSaveBasicProfile = async () => {
     if (!user) return
 
+    // Avoid saving to global profiles when in realm context but realms not loaded yet (race)
+    const isRealmTab = REALMS.some((r) => r.slug === editingRealmSlug)
+    if (isRealmTab && realms === undefined) {
+      toast.info(t('settings.profile.waitForRealms'))
+      return
+    }
+
     const trimmedNickname = nickname.trim()
     if (trimmedNickname.length < 3) {
       toast.error(t('settings.profile.nicknameTooShort'))
@@ -307,7 +314,9 @@ export function ProfileSettings() {
       setAvatarPreview(updatedUser.avatar ?? null)
       setCoverPreview(updatedUser.coverImage ?? null)
 
-      await queryClient.invalidateQueries({ queryKey: ['profile', user.id, editingRealmId ?? ''] })
+      if (user.uuid) {
+        await queryClient.invalidateQueries({ queryKey: ['profile', user.uuid, editingRealmId ?? ''] })
+      }
 
       toast.success(t('settings.profile.profileUpdated'))
       

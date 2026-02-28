@@ -1,6 +1,6 @@
 /**
- * Post editor for a channel: content (required), optional title, one preview image.
- * Uses channel-constants for validation.
+ * Post editor for a blog: content (required), optional title, one preview image.
+ * Uses blog-constants for validation.
  */
 import { useState, useRef, useCallback } from 'react';
 import { Loader2, Send, X } from 'lucide-react';
@@ -15,19 +15,19 @@ import {
   POST_CONTENT_MAX_LENGTH,
   POST_TITLE_MAX_LENGTH,
   POST_PREVIEW_IMAGE_MAX_SIZE,
-} from '@/lib/channel-constants';
+} from '@/lib/blog-constants';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const MIN_CONTENT_LENGTH = 1;
 
-interface ChannelPostEditorProps {
-  channelId: string;
+interface BlogPostEditorProps {
+  blogId: string;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
-export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPostEditorProps) {
+export function BlogPostEditor({ blogId, onSuccess, onCancel }: BlogPostEditorProps) {
   const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -68,7 +68,7 @@ export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPos
   const handleSubmit = async () => {
     if (!isValid || isSubmitting) return;
     if (imageFile && imageFile.size > POST_PREVIEW_IMAGE_MAX_SIZE) {
-      toast.error(t('createChannel.avatarHint'));
+      toast.error(t('createBlog.avatarHint'));
       return;
     }
 
@@ -76,11 +76,11 @@ export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPos
     try {
       let imageUrl: string | undefined;
       if (imageFile) {
-        const res = await uploadImage(imageFile, 'articles');
+        const res = await uploadImage(imageFile, 'blogs', undefined, undefined, blogId);
         imageUrl = res.url;
       }
       await createPost({
-        channel_id: channelId,
+        blog_id: blogId,
         content: content.trim(),
         title: title.trim() || undefined,
         image_url: imageUrl,
@@ -103,7 +103,7 @@ export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPos
       <CardContent className="p-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">{t('channel.publish')}</h3>
+            <h3 className="text-sm font-medium">{t('blog.publish')}</h3>
             <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onCancel} aria-label={t('common.cancel')}>
               <X className="h-4 w-4" />
             </Button>
@@ -153,8 +153,8 @@ export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPos
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">{t('createChannel.avatarLabel')} ({t('common.optional')})</Label>
-            <p className="text-xs text-muted-foreground">{t('createChannel.avatarHint')}</p>
+            <Label className="text-xs text-muted-foreground">{t('createBlog.avatarLabel')} ({t('common.optional')})</Label>
+            <p className="text-xs text-muted-foreground">{t('createBlog.avatarHint')}</p>
             <div className="flex items-center gap-3">
               {imagePreview && (
                 <img
@@ -171,7 +171,7 @@ export function ChannelPostEditor({ channelId, onSuccess, onCancel }: ChannelPos
               />
             </div>
             {imageFile && imageFile.size > POST_PREVIEW_IMAGE_MAX_SIZE && (
-              <p className="text-xs text-destructive">{t('createChannel.avatarHint')}</p>
+              <p className="text-xs text-destructive">{t('createBlog.avatarHint')}</p>
             )}
           </div>
 

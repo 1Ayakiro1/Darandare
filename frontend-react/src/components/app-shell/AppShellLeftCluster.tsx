@@ -46,7 +46,11 @@ export function AppShellLeftCluster() {
     setLeftPanelOverride,
   } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
+  const [gearPressed, setGearPressed] = useState(false)
   const isDraggingRef = useRef(false)
+  const isSettingsPage =
+    location.pathname === `${communityBase}/settings` ||
+    location.pathname.startsWith(`${communityBase}/settings/`)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   const footerCardRef = useRef<HTMLDivElement>(null)
@@ -195,14 +199,33 @@ export function AppShellLeftCluster() {
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <Link
                       to={`${communityBase}/settings`}
+                      onClick={() => setGearPressed(true)}
                       className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
-                        'hover:bg-surface-hover active:bg-muted/80',
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                        isSettingsPage
+                          ? 'bg-surface-hover text-foreground'
+                          : 'text-foreground hover:bg-surface-hover active:bg-muted/80',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
                       aria-label={t('accountSheet.settings')}
+                      aria-current={isSettingsPage ? 'page' : undefined}
                     >
-                      <Gear className="h-6 w-6 shrink-0" aria-hidden />
+                      <motion.div
+                        className="flex items-center justify-center"
+                        animate={
+                          gearPressed
+                            ? { rotate: [0, 360], scale: [1, 1.15, 1] }
+                            : {}
+                        }
+                        transition={{ duration: 0.5, ease: 'easeOut' }}
+                        onAnimationComplete={() => setGearPressed(false)}
+                      >
+                        <Gear
+                          className="h-6 w-6 shrink-0"
+                          weight={isSettingsPage ? 'fill' : 'regular'}
+                          aria-hidden
+                        />
+                      </motion.div>
                     </Link>
                   </div>
                 </>

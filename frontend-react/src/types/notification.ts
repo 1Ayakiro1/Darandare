@@ -7,9 +7,10 @@ export type NotificationType =
   | 'article_published'
   | 'article_like'
   | 'comment_like'
+  | 'article_added_to_collection'
   | 'post_comment'
   | 'post_reaction'
-  | 'channel_new_post'
+  | 'blog_new_post'
   | 'discussion_reply'
   | 'discussion_reply_accepted'
   | 'discussion_mention'
@@ -24,9 +25,10 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   'article_published',
   'article_like',
   'comment_like',
+  'article_added_to_collection',
   'post_comment',
   'post_reaction',
-  'channel_new_post',
+  'blog_new_post',
   'discussion_reply',
   'discussion_reply_accepted',
   'discussion_mention',

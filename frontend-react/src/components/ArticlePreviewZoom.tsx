@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ZoomIn } from 'lucide-react'
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { useTranslation } from '@/hooks/useTranslation'
 
 interface ArticlePreviewZoomProps {
@@ -26,8 +26,9 @@ export function ArticlePreviewZoom({ src, alt }: ArticlePreviewZoomProps) {
         <ZoomIn className="h-4 w-4" aria-hidden />
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none" aria-describedby={undefined}>
+        <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden border-0 bg-transparent shadow-none">
           <DialogTitle className="sr-only">{t('article.viewPreview')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('article.previewZoomDescription')}</DialogDescription>
           <button
             type="button"
             onClick={() => setOpen(false)}

@@ -155,24 +155,23 @@ BEGIN
     LEFT JOIN profiles pr ON d.author_id = pr.id
   ),
   unified AS (
-    SELECT id, content_type, realm_id, sort_at, payload FROM arts
+    SELECT arts.id AS feed_id, arts.content_type, arts.realm_id, arts.sort_at, arts.payload FROM arts
     UNION ALL
-    SELECT id, content_type, realm_id, sort_at, payload FROM pos
+    SELECT pos.id AS feed_id, pos.content_type, pos.realm_id, pos.sort_at, pos.payload FROM pos
     UNION ALL
-    SELECT id, content_type, realm_id, sort_at, payload FROM disc
+    SELECT disc.id AS feed_id, disc.content_type, disc.realm_id, disc.sort_at, disc.payload FROM disc
   ),
   counted AS (
-    SELECT u.id, u.content_type, u.realm_id, u.sort_at, u.payload, COUNT(*) OVER() AS total_count
+    SELECT u.feed_id, u.content_type, u.realm_id, u.sort_at, u.payload, COUNT(*) OVER() AS total_count
     FROM unified u
   )
   SELECT
-    c.id,
+    c.feed_id AS id,
     c.content_type,
     c.realm_id,
     c.sort_at,
     c.total_count,
-    -- Inject total_count into payload so transform functions that expect it don't break
-    jsonb_set(c.payload, '{total_count}', to_jsonb(c.total_count::bigint))
+    jsonb_set(c.payload, '{total_count}', to_jsonb(c.total_count::bigint)) AS payload
   FROM counted c
   ORDER BY c.sort_at DESC
   LIMIT p_limit OFFSET p_offset;

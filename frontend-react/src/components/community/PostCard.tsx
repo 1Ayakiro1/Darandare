@@ -8,6 +8,7 @@ import {
   MoreHorizontal,
   Pin,
   Bell,
+  ImageIcon,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +20,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { reactToPost } from '@/api/posts';
-import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { getR2ImageSrc } from '@/lib/r2-url-helper';
 import { toast } from 'sonner';
 import type { Post } from '@/types/post';
 
@@ -30,13 +31,17 @@ interface PostCardProps {
   subscribedHubIds?: string[];
   /** Called when user clicks Subscribe to hub */
   onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void;
-  /** Show "You're subscribed" badge when post is from a channel the user is subscribed to */
-  isFromSubscribedChannel?: boolean;
+  /** Show "You're subscribed" badge when post is from a blog the user is subscribed to */
+  isFromSubscribedBlog?: boolean;
   /** When set (e.g. on For You page), use for community links and profile path instead of route realm */
   realmSlugOverride?: string;
+  /** When true, show full content without truncation and no "Show more" */
+  defaultExpanded?: boolean;
+  /** When true, card is on post detail page; do not navigate to post on click */
+  detailView?: boolean;
 }
 
-export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedChannel, realmSlugOverride }: PostCardProps) {
+export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedBlog, realmSlugOverride, defaultExpanded = false, detailView = false }: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const routeCommunityBase = useCommunityBasePath();
@@ -44,9 +49,15 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
   const realmSlug = realmSlugOverride ?? routeRealmSlug;
   const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
   const user = useAuthStore((s) => s.user);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [isReacting, setIsReacting] = useState(false);
   const [localPost, setLocalPost] = useState(post);
+  const [postImageError, setPostImageError] = useState(false);
+
+  // Reset image error when post (or its image_url) changes
+  useEffect(() => {
+    setPostImageError(false);
+  }, [localPost.id, localPost.image_url]);
 
   // Sync comments_count from server when parent refetches (e.g. after adding a comment)
   useEffect(() => {
@@ -56,13 +67,21 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
     );
   }, [post.comments_count]);
 
-  const displayContent = expanded
+  const showFullContent = expanded || defaultExpanded;
+  const displayContent = showFullContent
     ? localPost.content
     : localPost.content.length > 280
       ? localPost.content.slice(0, 280) + '...'
       : localPost.content;
 
-  const needsTruncation = localPost.content.length > 280;
+  const needsTruncation = !defaultExpanded && localPost.content.length > 280;
+
+  const goToPost = () => {
+    if (detailView) return;
+    navigate(`${communityBase}/posts/${localPost.id}`, {
+      state: { post: localPost, isFromSubscribedBlog },
+    });
+  };
 
   const handleReaction = async (code: string) => {
     if (!user || isReacting) return;
@@ -92,41 +111,41 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
   return (
     <Card className="group border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <CardContent className="p-4">
-        {/* Telegram-style: channel name (no time), then image, then content */}
+        {/* Telegram-style: blog name (no time), then image, then content */}
         <div className="mb-3 flex items-start gap-3">
           <Avatar
             className="h-9 w-9 cursor-pointer shrink-0"
             onClick={(e) => {
               e.stopPropagation();
-              if (localPost.channel) navigate(`${communityBase}/channels/${localPost.channel.slug}`);
+              if (localPost.blog) navigate(`${communityBase}/blogs/${localPost.blog.slug}`);
               else navigate(getProfilePath(realmSlug, String(localPost.author.id)));
             }}
           >
-            {localPost.channel?.avatar_url ? (
+            {localPost.blog?.avatar_url ? (
               <AvatarImage
-                src={normalizeR2Url(localPost.channel.avatar_url) ?? undefined}
-                alt={localPost.channel.name}
+                src={getR2ImageSrc(localPost.blog.avatar_url) ?? undefined}
+                alt={localPost.blog.name}
               />
             ) : (
               <AvatarImage
-                src={normalizeR2Url(localPost.author.avatar_url || '') ?? undefined}
+                src={getR2ImageSrc(localPost.author.avatar_url || '') ?? undefined}
                 alt={authorName}
               />
             )}
-            <AvatarFallback className="text-xs">{localPost.channel ? localPost.channel.name[0]?.toUpperCase() : authorInitial}</AvatarFallback>
+            <AvatarFallback className="text-xs">{localPost.blog ? localPost.blog.name[0]?.toUpperCase() : authorInitial}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-1 flex-col">
-            {/* First line: channel name (or author if no channel) — no time */}
+            {/* First line: blog name (or author if no blog) — no time */}
             <div className="flex items-center gap-1.5">
-              {localPost.channel ? (
+              {localPost.blog ? (
                 <button
                   className="truncate text-sm font-medium hover:underline"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate(`${communityBase}/channels/${localPost.channel!.slug}`);
+                    navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
                   }}
                 >
-                  {localPost.channel.name}
+                  {localPost.blog.name}
                 </button>
               ) : (
                 <button
@@ -141,10 +160,10 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
               )}
             </div>
             {/* Second line: only subscribed badge when relevant */}
-            {isFromSubscribedChannel && (
+            {isFromSubscribedBlog && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/10 text-primary border-0">
-                  {t('channel.subscribedBadge')}
+                  {t('blog.subscribedBadge')}
                 </Badge>
               </div>
             )}
@@ -157,16 +176,28 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
           </Button>
         </div>
 
-        {/* Image right after channel name (Telegram/Habr style) */}
+        {/* Image right after channel name (Telegram/Habr style); placeholder on 404/CORS */}
         {localPost.image_url && (
-          <div className="mb-3 overflow-hidden rounded-[var(--radius-lg)]">
-            <img
-              src={normalizeR2Url(localPost.image_url || '') ?? undefined}
-              alt=""
-              className="w-full max-w-full h-auto cursor-pointer"
-              loading="lazy"
-              onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
-            />
+          <div
+            className="mb-3 overflow-hidden rounded-[var(--radius-lg)] bg-muted/50 min-h-[120px] flex items-center justify-center cursor-pointer"
+            onClick={goToPost}
+          >
+            {postImageError ? (
+              <span className="flex flex-col items-center gap-1.5 text-muted-foreground py-8" aria-hidden>
+                <ImageIcon className="h-10 w-10 opacity-60" />
+                <span className="text-xs">{t('common.imageUnavailable')}</span>
+              </span>
+            ) : (
+              <img
+                src={getR2ImageSrc(localPost.image_url || '') ?? undefined}
+                alt=""
+                className="w-full max-w-full h-auto"
+                loading="lazy"
+                crossOrigin="anonymous"
+                referrerPolicy="no-referrer"
+                onError={() => setPostImageError(true)}
+              />
+            )}
           </div>
         )}
 
@@ -174,7 +205,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
         {localPost.title && (
           <h3
             className="mb-2 cursor-pointer text-base font-semibold leading-snug hover:underline"
-            onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
+            onClick={goToPost}
           >
             {localPost.title}
           </h3>
@@ -183,10 +214,10 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
         {/* Content */}
         <div
           className="cursor-pointer text-sm leading-relaxed text-foreground/90"
-          onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
+          onClick={goToPost}
         >
           <p className="whitespace-pre-wrap">{displayContent}</p>
-          {needsTruncation && !expanded && (
+          {needsTruncation && !showFullContent && (
             <button
               className="mt-1 text-xs font-medium text-primary hover:underline"
               onClick={(e) => {
@@ -227,7 +258,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
                 <span key={hub.id} className="inline-flex items-center gap-1">
                   <HubCardPopover hub={hub}>
                     <Link
-                      to={`/community/hubs/${hub.slug}`}
+                      to={`${communityBase}/hubs/${hub.slug}`}
                       className="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium rounded-[var(--radius-sm)] border-border hover:bg-muted"
                     >
                       {getHubDisplayName(hub, t)}
@@ -267,14 +298,31 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             variant="ghost"
             size="sm"
             className="h-8 min-w-[44px] gap-1.5 px-2 text-xs shrink-0"
-            onClick={() => navigate(`${communityBase}/posts/${localPost.id}`)}
+            onClick={detailView ? () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) : goToPost}
             aria-label={t('post.commentsCount', { count: localPost.comments_count ?? 0 })}
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>{localPost.comments_count ?? 0}</span>
           </Button>
           <div className="flex-1" />
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1.5 px-2 text-xs"
+            aria-label={t('common.share')}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const url = `${typeof window !== 'undefined' ? window.location.origin : ''}${communityBase}/posts/${localPost.id}`;
+              if (typeof navigator !== 'undefined' && navigator.share) {
+                navigator.share({ url, title: localPost.title || localPost.content.slice(0, 80) }).catch(() => {
+                  navigator.clipboard?.writeText(url).then(() => toast.success(t('common.copied')));
+                });
+              } else {
+                navigator.clipboard?.writeText(url).then(() => toast.success(t('common.copied')));
+              }
+            }}
+          >
             <Share2 className="h-3.5 w-3.5" />
           </Button>
         </div>

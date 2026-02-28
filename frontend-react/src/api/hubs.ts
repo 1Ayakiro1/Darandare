@@ -104,8 +104,8 @@ export async function toggleHubSubscription(
   };
 }
 
-/** Get list of hub IDs the current user is subscribed to */
-export async function getSubscribedHubIds(): Promise<string[]> {
+/** Get list of hub IDs the current user is subscribed to. When realmId is set, only hubs in that realm are returned. */
+export async function getSubscribedHubIds(realmId?: string | null): Promise<string[]> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -119,7 +119,10 @@ export async function getSubscribedHubIds(): Promise<string[]> {
     logger.error('[hubs] getSubscribedHubIds', error);
     throw error;
   }
-  return (data || []).map((r) => String(r.hub_id));
+  const ids = (data || []).map((r) => String(r.hub_id));
+  if (!realmId || ids.length === 0) return ids;
+  const { data: hubs } = await supabase.from('hubs').select('id').in('id', ids).eq('realm_id', realmId);
+  return (hubs || []).map((h) => String(h.id));
 }
 
 /** Get subscribed hubs with id, name, slug for sidebar display. When realmId is set, only hubs in that realm are returned. */

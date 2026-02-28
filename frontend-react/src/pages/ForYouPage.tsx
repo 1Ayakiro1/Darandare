@@ -95,36 +95,38 @@ export default function ForYouPage() {
           ) : items.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center">{t('forYou.empty')}</p>
           ) : (
-            items.map((item: ForYouFeedItem) => {
-              const realmSlug = getRealmSlug(item.realmId);
-              const key = `${item.type}-${item.data.id}`;
+            items
+              .filter((item): item is ForYouFeedItem => item != null && item.data != null)
+              .map((item: ForYouFeedItem) => {
+                const realmSlug = getRealmSlug(item.realmId);
+                const key = `${item.type}-${item.data.id}`;
 
-              if (item.type === 'article') {
-                return (
-                  <ArticleCard
-                    key={key}
-                    article={item.data}
-                    onArticleClick={handleArticleClick}
-                    realmSlugOverride={realmSlug}
-                  />
-                );
-              }
-              if (item.type === 'post') {
-                return (
-                  <PostCard key={key} post={item.data} realmSlugOverride={realmSlug} />
-                );
-              }
-              if (item.type === 'discussion') {
-                return (
-                  <DiscussionCard
-                    key={key}
-                    discussion={item.data}
-                    realmSlugOverride={realmSlug}
-                  />
-                );
-              }
-              return null;
-            })
+                if (item.type === 'article') {
+                  return (
+                    <ArticleCard
+                      key={key}
+                      article={item.data}
+                      onArticleClick={handleArticleClick}
+                      realmSlugOverride={realmSlug}
+                    />
+                  );
+                }
+                if (item.type === 'post') {
+                  return (
+                    <PostCard key={key} post={item.data} realmSlugOverride={realmSlug} />
+                  );
+                }
+                if (item.type === 'discussion') {
+                  return (
+                    <DiscussionCard
+                      key={key}
+                      discussion={item.data}
+                      realmSlugOverride={realmSlug}
+                    />
+                  );
+                }
+                return null;
+              })
           )}
         </div>
 

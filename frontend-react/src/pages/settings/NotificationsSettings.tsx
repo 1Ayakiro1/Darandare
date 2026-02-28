@@ -1,54 +1,105 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingsRow } from '@/components/settings/SettingsRow'
 import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
+import {
+  getNotificationPreferences,
+  updateNotificationPreferences,
+  type NotificationPreferences,
+} from '@/api/notifications'
+import { queryKeys } from '@/lib/queryConstants'
 
 type NotificationState = {
   pushComments: boolean
   pushReactions: boolean
+  pushAddToCollection: boolean
+}
+
+function toState(prefs: NotificationPreferences): NotificationState {
+  return {
+    pushComments: prefs.push_comments,
+    pushReactions: prefs.push_reactions,
+    pushAddToCollection: prefs.push_add_to_collection,
+  }
 }
 
 export function NotificationsSettings() {
   const { t } = useTranslation()
-  const baseState = useMemo<NotificationState>(
-    () => ({
-      pushComments: true,
-      pushReactions: true,
-    }),
-    []
-  )
-  const [preferences, setPreferences] = useState<NotificationState>(baseState)
-  const initialRef = useRef(baseState)
-  const [saving, setSaving] = useState(false)
+  const queryClient = useQueryClient()
+  const [preferences, setPreferences] = useState<NotificationState | null>(null)
+  const initialRef = useRef<NotificationState | null>(null)
+
+  const { data: serverPrefs, isLoading, error } = useQuery({
+    queryKey: queryKeys.notificationPreferences(),
+    queryFn: getNotificationPreferences,
+    staleTime: 2 * 60 * 1000,
+  })
 
   useEffect(() => {
-    initialRef.current = baseState
-    setPreferences(baseState)
-  }, [baseState])
+    if (serverPrefs) {
+      const state = toState(serverPrefs)
+      setPreferences(state)
+      initialRef.current = state
+    }
+  }, [serverPrefs])
 
-  const hasChanges = useMemo(
-    () =>
-      (Object.keys(preferences) as Array<keyof NotificationState>).some(
-        (key) => preferences[key] !== initialRef.current[key]
-      ),
-    [preferences]
-  )
+  const saveMutation = useMutation({
+    mutationFn: (prefs: NotificationState) =>
+      updateNotificationPreferences({
+        push_comments: prefs.pushComments,
+        push_reactions: prefs.pushReactions,
+        push_add_to_collection: prefs.pushAddToCollection,
+      }),
+    onSuccess: (_, variables) => {
+      initialRef.current = variables
+      queryClient.invalidateQueries({ queryKey: queryKeys.notificationPreferences() })
+      toast.success(t('settings.notifications.preferencesSaved'))
+    },
+    onError: () => {
+      toast.error(t('common.error') || 'Ошибка сохранения')
+    },
+  })
+
+  const hasChanges = useMemo(() => {
+    if (preferences === null || initialRef.current === null) return false
+    return (
+      preferences.pushComments !== initialRef.current.pushComments ||
+      preferences.pushReactions !== initialRef.current.pushReactions ||
+      preferences.pushAddToCollection !== initialRef.current.pushAddToCollection
+    )
+  }, [preferences])
 
   const handleToggle = (key: keyof NotificationState) => (next: boolean) => {
-    setPreferences((prev) => ({ ...prev, [key]: next }))
+    setPreferences((prev) => (prev ? { ...prev, [key]: next } : null))
   }
 
-  const handleReset = () => setPreferences(initialRef.current)
+  const handleReset = () => {
+    if (initialRef.current) {
+      setPreferences(initialRef.current)
+    }
+  }
 
-  const handleSave = async () => {
-    setSaving(true)
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    initialRef.current = preferences
-    setSaving(false)
-    toast.success(t('settings.notifications.preferencesSaved'))
+  const handleSave = () => {
+    if (preferences) {
+      saveMutation.mutate(preferences)
+    }
+  }
+
+  const saving = saveMutation.isPending
+  const disabled = isLoading || saving || preferences === null
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <p className="text-sm text-destructive">
+          {t('common.error') || 'Не удалось загрузить настройки.'}
+        </p>
+      </div>
+    )
   }
 
   return (
@@ -58,16 +109,27 @@ export function NotificationsSettings() {
           <SettingsRow
             label={t('settings.notifications.commentsOnArticles')}
             toggle={{
-              value: preferences.pushComments,
+              value: preferences?.pushComments ?? true,
               onChange: handleToggle('pushComments'),
+              disabled,
             }}
             separator
           />
           <SettingsRow
-            label={t('settings.notifications.reactionsBookmarks')}
+            label={t('settings.notifications.reactions')}
             toggle={{
-              value: preferences.pushReactions,
+              value: preferences?.pushReactions ?? true,
               onChange: handleToggle('pushReactions'),
+              disabled,
+            }}
+            separator
+          />
+          <SettingsRow
+            label={t('settings.notifications.addToCollection')}
+            toggle={{
+              value: preferences?.pushAddToCollection ?? true,
+              onChange: handleToggle('pushAddToCollection'),
+              disabled,
             }}
           />
         </div>
@@ -78,14 +140,14 @@ export function NotificationsSettings() {
           variant="ghost"
           size="sm"
           onClick={handleReset}
-          disabled={!hasChanges || saving}
+          disabled={!hasChanges || disabled}
         >
           {t('common.reset')}
         </Button>
         <Button
           size="sm"
           onClick={handleSave}
-          disabled={!hasChanges || saving}
+          disabled={!hasChanges || disabled}
           className="gap-2"
         >
           {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

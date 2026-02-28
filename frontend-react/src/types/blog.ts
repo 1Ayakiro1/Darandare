@@ -1,6 +1,6 @@
-// Types for Channels (Telegram-style blogs)
+// Types for Blogs (Telegram-style)
 
-export interface Channel {
+export interface Blog {
   id: string
   owner_id: string
   name: string
@@ -10,22 +10,26 @@ export interface Channel {
   banner_url: string | null
   created_at: string
   updated_at: string
+  /** Realm this blog belongs to (IT, Science, Life) */
+  realm_id?: string
   /** Subscriber count (optional, from API) */
   subscribers_count?: number
-  /** Hubs the channel is linked to */
+  /** Hubs the blog is linked to */
   hubs?: { id: string; name: string; slug: string }[]
   /** Owner profile (optional) */
   owner?: { id: string; username: string; nickname: string; avatar_url: string | null }
 }
 
-export interface CreateChannelInput {
+export interface CreateBlogInput {
   name: string
   slug: string
   avatar_url: string
   banner_url?: string | null
+  /** Realm to create the blog in (required). */
+  realm_id: string
 }
 
-export interface UpdateChannelInput {
+export interface UpdateBlogInput {
   name?: string
   slug?: string
   description?: string | null
@@ -34,26 +38,28 @@ export interface UpdateChannelInput {
   hubIds?: string[]
 }
 
-export interface ChannelsQueryParams {
+export interface BlogsQueryParams {
   search?: string
   hubIds?: string[]
   sort?: 'subscribers' | 'newest' | 'activity'
   page?: number
   limit?: number
+  /** Scope to this realm (required for realm-scoped catalog). */
+  realmId?: string | null
 }
 
-/** Editor of a channel (can publish/edit/delete posts) */
-export interface ChannelEditor {
-  channel_id: string
+/** Editor of a blog (can publish/edit/delete posts) */
+export interface BlogEditor {
+  blog_id: string
   user_id: string
   added_by: string
   created_at: string
   user?: { id: string; username: string; nickname: string; avatar_url: string | null }
 }
 
-/** Ban record: user cannot subscribe or comment in channel */
-export interface ChannelBan {
-  channel_id: string
+/** Ban record: user cannot subscribe or comment in blog */
+export interface BlogBan {
+  blog_id: string
   user_id: string
   banned_by: string
   reason: string | null

@@ -24,7 +24,7 @@ import { supabase } from '@/lib/supabase';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
-export type ReportTargetType = 'article' | 'post' | 'discussion' | 'comment' | 'post_comment' | 'discussion_reply' | 'user' | 'channel';
+export type ReportTargetType = 'article' | 'post' | 'discussion' | 'comment' | 'post_comment' | 'discussion_reply' | 'user' | 'blog';
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'misinformation' | 'other';
 
 interface ReportDialogProps {

@@ -64,6 +64,11 @@ vi.mock('@/hooks/useRateLimitHandler', () => ({
   useRateLimitHandler: () => () => false,
 }))
 
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: (selector: (s: { isAuthenticated: boolean }) => boolean) =>
+    selector({ isAuthenticated: true }),
+}))
+
 vi.mock('sonner', () => ({ toast: vi.fn() }))
 
 describe('NotificationsPage', () => {

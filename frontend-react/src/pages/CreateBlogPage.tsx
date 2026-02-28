@@ -1,21 +1,21 @@
 /**
- * Create Channel page — name, slug, avatar (required), optional banner with crop (same UX as article cover).
+ * Create Blog page — name, slug, avatar (required), optional banner with crop (same UX as article cover).
  */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import type { Area } from 'react-easy-crop';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
-import { createChannel } from '@/api/channels';
+import { createBlog } from '@/api/blogs';
 import { uploadImage } from '@/lib/upload';
 import {
-  CHANNEL_NAME_MAX_LENGTH,
-  CHANNEL_SLUG_MAX_LENGTH,
-  CHANNEL_AVATAR_MAX_SIZE,
-  CHANNEL_BANNER_MAX_SIZE,
-} from '@/lib/channel-constants';
+  BLOG_NAME_MAX_LENGTH,
+  BLOG_SLUG_MAX_LENGTH,
+  BLOG_AVATAR_MAX_SIZE,
+  BLOG_BANNER_MAX_SIZE,
+} from '@/lib/blog-constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,17 +34,18 @@ function slugFromName(name: string): string {
     .toLowerCase()
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9а-яё_-]/gi, '')
-    .slice(0, CHANNEL_SLUG_MAX_LENGTH);
+    .slice(0, BLOG_SLUG_MAX_LENGTH);
 }
 
-export default function CreateChannelPage() {
+export default function CreateBlogPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
 
-  useDocumentTitle(t('createChannel.title'));
+  useDocumentTitle(t('createBlog.title'));
 
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -65,22 +66,22 @@ export default function CreateChannelPage() {
   const effectiveSlug = slug.trim() || slugDerived;
 
   const nameError =
-    name.trim().length > CHANNEL_NAME_MAX_LENGTH
-      ? t('createChannel.nameLabel') + ` (max ${CHANNEL_NAME_MAX_LENGTH})`
+    name.trim().length > BLOG_NAME_MAX_LENGTH
+      ? t('createBlog.nameLabel') + ` (max ${BLOG_NAME_MAX_LENGTH})`
       : null;
   const slugError =
-    effectiveSlug.length > CHANNEL_SLUG_MAX_LENGTH
-      ? t('createChannel.slugLabel') + ` (max ${CHANNEL_SLUG_MAX_LENGTH})`
+    effectiveSlug.length > BLOG_SLUG_MAX_LENGTH
+      ? t('createBlog.slugLabel') + ` (max ${BLOG_SLUG_MAX_LENGTH})`
       : null;
-  const avatarError = avatarFile && avatarFile.size > CHANNEL_AVATAR_MAX_SIZE ? t('createChannel.avatarHint') : null;
+  const avatarError = avatarFile && avatarFile.size > BLOG_AVATAR_MAX_SIZE ? t('createBlog.avatarHint') : null;
 
   const isValid =
     name.trim().length >= 1 &&
-    name.trim().length <= CHANNEL_NAME_MAX_LENGTH &&
+    name.trim().length <= BLOG_NAME_MAX_LENGTH &&
     effectiveSlug.length >= 1 &&
-    effectiveSlug.length <= CHANNEL_SLUG_MAX_LENGTH &&
+    effectiveSlug.length <= BLOG_SLUG_MAX_LENGTH &&
     !!avatarFile &&
-    avatarFile.size <= CHANNEL_AVATAR_MAX_SIZE;
+    avatarFile.size <= BLOG_AVATAR_MAX_SIZE;
 
   useEffect(() => {
     if (!user) {
@@ -202,26 +203,32 @@ export default function CreateChannelPage() {
     try {
       let avatarUrl = '';
       if (avatarFile) {
-        const res = await uploadImage(avatarFile, 'channels');
+        const res = await uploadImage(avatarFile, 'blogs');
         avatarUrl = res.url;
       }
       let bannerUrl: string | null = null;
       if (bannerCroppedBlob) {
         const file = new File([bannerCroppedBlob], 'banner.jpg', { type: 'image/jpeg' });
-        const res = await uploadImage(file, 'channel-banners');
+        const res = await uploadImage(file, 'blog-banners');
         bannerUrl = res.url;
       }
-      const channel = await createChannel({
+      if (!realmId) {
+        toast.error(t('common.error') ?? 'Realm is required');
+        return;
+      }
+      const blog = await createBlog({
         name: name.trim(),
         slug: effectiveSlug,
         avatar_url: avatarUrl,
         banner_url: bannerUrl,
+        realm_id: realmId,
       });
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedChannels() });
-      toast.success(t('createChannel.title'));
-      navigate(`${communityBase}/channels/${channel.slug}`, { replace: true });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
+      toast.success(t('createBlog.title'));
+      navigate(`${communityBase}/blogs/${blog.slug}`, { replace: true });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to create channel';
+      const msg = err instanceof Error ? err.message : 'Failed to create blog';
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -237,39 +244,39 @@ export default function CreateChannelPage() {
     >
       <Card className="border-border/60 bg-surface-subtle rounded-[var(--radius-md)]">
         <CardHeader>
-          <h1 className="text-xl font-semibold">{t('createChannel.title')}</h1>
+          <h1 className="text-xl font-semibold">{t('createBlog.title')}</h1>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="channel-name">{t('createChannel.nameLabel')}</Label>
+              <Label htmlFor="blog-name">{t('createBlog.nameLabel')}</Label>
               <Input
-                id="channel-name"
+                id="blog-name"
                 value={name}
                 onChange={handleNameChange}
-                placeholder={t('createChannel.namePlaceholder')}
-                maxLength={CHANNEL_NAME_MAX_LENGTH + 10}
+                placeholder={t('createBlog.namePlaceholder')}
+                maxLength={BLOG_NAME_MAX_LENGTH + 10}
                 className="border-border/60 bg-background rounded-[var(--radius-md)]"
               />
               {nameError && <p className="text-sm text-destructive">{nameError}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="channel-slug">{t('createChannel.slugLabel')}</Label>
+              <Label htmlFor="blog-slug">{t('createBlog.slugLabel')}</Label>
               <Input
-                id="channel-slug"
+                id="blog-slug"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                placeholder={slugDerived || t('createChannel.slugPlaceholder')}
-                maxLength={CHANNEL_SLUG_MAX_LENGTH + 10}
+                placeholder={slugDerived || t('createBlog.slugPlaceholder')}
+                maxLength={BLOG_SLUG_MAX_LENGTH + 10}
                 className="border-border/60 bg-background rounded-[var(--radius-md)]"
               />
               {slugError && <p className="text-sm text-destructive">{slugError}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label>{t('createChannel.avatarLabel')}</Label>
-              <p className="text-xs text-muted-foreground">{t('createChannel.avatarHint')}</p>
+              <Label>{t('createBlog.avatarLabel')}</Label>
+              <p className="text-xs text-muted-foreground">{t('createBlog.avatarHint')}</p>
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16 rounded-[var(--radius-md)]">
                   <AvatarImage src={avatarPreview ?? undefined} alt="" />
@@ -286,8 +293,8 @@ export default function CreateChannelPage() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-semibold">{t('createChannel.bannerLabel')}</Label>
-              <p className="text-xs text-muted-foreground">{t('createChannel.bannerHint')}</p>
+              <Label className="text-sm font-semibold">{t('createBlog.bannerLabel')}</Label>
+              <p className="text-xs text-muted-foreground">{t('createBlog.bannerHint')}</p>
               {bannerCroppedUrl ? (
                 <>
                   <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-[21/9] w-full">
@@ -335,7 +342,7 @@ export default function CreateChannelPage() {
                   onKeyDown={(e) => e.key === 'Enter' && bannerFileInputRef.current?.click()}
                 >
                   <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
-                  <p className="text-sm font-medium">{t('createChannel.addBannerImage')}</p>
+                  <p className="text-sm font-medium">{t('createBlog.addBannerImage')}</p>
                   <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">21:9</p>
                 </div>
               )}
@@ -362,11 +369,11 @@ export default function CreateChannelPage() {
               onConfirm={handleBannerConfirmCrop}
               onCancel={handleBannerCancelCrop}
               aspect={21 / 9}
-              titleKey="createChannel.refineBannerImage"
+              titleKey="createBlog.refineBannerImage"
             />
 
             <Button type="submit" disabled={!isValid || isSubmitting} className="min-w-[44px]">
-              {isSubmitting ? t('createChannel.creating') : t('createChannel.submit')}
+              {isSubmitting ? t('createBlog.creating') : t('createBlog.submit')}
             </Button>
           </form>
         </CardContent>

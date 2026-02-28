@@ -50,9 +50,24 @@ export const queryKeys = {
   ) => ['posts', R(realmKey), page, pageSize, sort, searchQuery, tagFilter, userId] as const,
   postsHub: (realmKey: RealmKey | undefined, hubId: string | undefined, sort?: string) =>
     ['posts', R(realmKey), 'hub', hubId, sort] as const,
-  postsChannel: (channelId: string) => ['posts', 'channel', channelId] as const,
-  channelBySlug: (slug: string) => ['channel-by-slug', slug] as const,
-  subscribedChannels: () => ['subscribed-channels'] as const,
+  postsBlog: (blogId: string) => ['posts', 'blog', blogId] as const,
+  /** Single post by id; realmKey optional for cache scoping. */
+  post: (id: string, realmKey?: RealmKey) => ['post', id, R(realmKey)] as const,
+  /** Popular posts for sidebar (same key in PostsPage and SidebarPopularPosts). */
+  sidebarPopularPosts: (realmKey?: RealmKey) => ['sidebar-popular-posts', R(realmKey)] as const,
+  blogBySlug: (realmKey: RealmKey | undefined, slug: string) => ['blog-by-slug', R(realmKey), slug] as const,
+  /** Catalog of blogs (list with search, hub, sort, page). Invalidate via blogsPrefix() after create/update/delete. */
+  blogsCatalog: (
+    realmKey: RealmKey | undefined,
+    searchQuery: string,
+    hubId: string,
+    sort: string,
+    page: number
+  ) => ['blogs', 'catalog', R(realmKey), searchQuery, hubId, sort, page] as const,
+  /** Prefix for invalidation (catalog and any other blog list). */
+  blogsPrefix: () => ['blogs'] as const,
+  subscribedBlogs: (realmKey?: RealmKey) => ['subscribed-blogs', R(realmKey)] as const,
+  subscribedBlogsPrefix: () => ['subscribed-blogs'] as const,
   subscribedHubs: (realmKey?: RealmKey) => ['subscribed-hubs', R(realmKey)] as const,
   article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
   trendingArticlesSnapshot: (realmKey: RealmKey | undefined, period: string, userId?: string | null) =>
@@ -73,4 +88,5 @@ export const queryKeys = {
   notificationsPrefix: () => ['notifications'] as const,
   notificationsList: (filter?: NotificationsListFilter) => ['notifications', 'list', filter ?? {}] as const,
   notificationsUnreadCount: () => ['notifications', 'unreadCount'] as const,
+  notificationPreferences: () => ['notifications', 'preferences'] as const,
 } as const;

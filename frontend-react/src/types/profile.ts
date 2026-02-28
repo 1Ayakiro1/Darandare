@@ -17,7 +17,7 @@ export interface ProfileStats {
   postsCount?: number
   /** Total discussions by user in current realm */
   discussionsCount?: number
-  /** Total bookmarks by user in current realm (articles only). */
+  /** Not returned in profile API; for gamification use getBookmarksCount() when viewing own profile. */
   bookmarksCount?: number
 }
 
@@ -60,21 +60,32 @@ export interface ProfileBookmark {
   }
 }
 
+/** Profile user; API may return camelCase or snake_case. Prefer avatarUrl/coverImageUrl. */
+export interface ProfileUser {
+  id: number
+  uuid?: string
+  username: string
+  nickname?: string
+  tag?: string
+  bio?: string | null
+  memberSince: string
+  avatarUrl?: string | null
+  coverImageUrl?: string | null
+  role?: string
+  location?: string | null
+  website?: string | null
+  /** Legacy / API snake_case variants */
+  avatar?: string | null
+  avatar_url?: string | null
+  cover_image?: string | null
+  cover_url?: string | null
+  photo_url?: string | null
+  banner_url?: string | null
+  coverImage?: string | null
+}
+
 export interface UserProfile {
-  user: {
-    id: number
-    uuid?: string // UUID для навигации к профилю
-    username: string
-    nickname?: string
-    tag?: string
-    bio?: string | null
-    memberSince: string
-    avatarUrl?: string | null
-    coverImageUrl?: string | null
-    role?: string
-    location?: string | null
-    website?: string | null
-  }
+  user: ProfileUser
   stats: ProfileStats
   highlights: ProfileHighlights
   articles: Article[]

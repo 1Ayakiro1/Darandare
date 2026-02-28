@@ -36,13 +36,14 @@ const DialogContent = React.forwardRef<
   }
 >(({ className, children, container, hideCloseButton, 'aria-describedby': ariaDescribedBy, onPointerDownOutside, ...props }, ref) => {
   const titleId = React.useId()
+  const descId = React.useId()
   return (
   <DialogPortal container={container || undefined}>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       aria-labelledby={titleId}
-      aria-describedby={ariaDescribedBy ?? undefined}
+      aria-describedby={ariaDescribedBy ?? descId}
       onPointerDownOutside={(e) => {
         if (e.target instanceof Element && e.target.closest('[data-sonner-toast]')) {
           e.preventDefault()
@@ -58,6 +59,10 @@ const DialogContent = React.forwardRef<
       {/* Fallback hidden title for a11y — consumers can add their own DialogTitle */}
       <VisuallyHidden asChild>
         <DialogPrimitive.Title id={titleId}>Dialog</DialogPrimitive.Title>
+      </VisuallyHidden>
+      {/* Fallback hidden description so aria-describedby is never undefined (Radix a11y) */}
+      <VisuallyHidden asChild>
+        <DialogPrimitive.Description id={descId}>Dialog content</DialogPrimitive.Description>
       </VisuallyHidden>
       {children}
       {!hideCloseButton && (

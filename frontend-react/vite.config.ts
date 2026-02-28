@@ -3,7 +3,7 @@ import fs from "node:fs"
 import dns from "node:dns"
 import { reactRouter } from "@react-router/dev/vite"
 import { VitePWA } from "vite-plugin-pwa"
-import { defineConfig } from "vite"
+import { defineConfig, loadEnv } from "vite"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { OPTIMIZE_DEPS_INCLUDE } from "./vite.optimize-deps-include"
 
@@ -136,7 +136,10 @@ function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const r2PublicUrl = env.VITE_R2_PUBLIC_URL?.trim() || ''
+  return {
   plugins: [
     ...(process.env.VITEST ? [] : [vitePluginSSRErrorDoc()]),
     ...(forCloudflare ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
@@ -221,8 +224,23 @@ export default defineConfig(({ command }) => ({
     headers: {
       'Cache-Control': 'no-store',
     },
-    // ⚠️ Прокси удален - бэкенд теперь полностью на Supabase
-    // Все API вызовы идут напрямую через @supabase/supabase-js
+    // R2 images same-origin в dev: избегаем OpaqueResponseBlocking и CORS/404 при загрузке превью
+    // Allowed path prefixes (must match ALLOWED_R2_PATH_PREFIXES in r2-url-helper)
+    ...(r2PublicUrl ? {
+      proxy: {
+        '/api/r2-proxy': {
+          target: r2PublicUrl.replace(/\/$/, ''),
+          changeOrigin: true,
+          rewrite: (reqPath: string) => {
+            const p = reqPath.replace(/^\/api\/r2-proxy\/?/, '').trim()
+            if (!p || p.includes('..')) return '/__invalid__'
+            const allowed = ['blogs/', 'channels/', 'avatars/', 'covers/', 'articles/', 'blog-banners/']
+            if (!allowed.some((prefix) => p.startsWith(prefix))) return '/__invalid__'
+            return '/' + p
+          },
+        },
+      },
+    } : {}),
   },
   test: {
     globals: true,
@@ -230,5 +248,6 @@ export default defineConfig(({ command }) => ({
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
   },
-}))
+  }
+})
 

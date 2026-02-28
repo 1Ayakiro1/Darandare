@@ -273,3 +273,67 @@ export async function deleteNotification(notificationId: string): Promise<boolea
   }
 }
 
+// ─── Notification preferences (settings toggles) ───────────────────────────
+
+export interface NotificationPreferences {
+  push_comments: boolean;
+  push_reactions: boolean;
+  push_add_to_collection: boolean;
+}
+
+const DEFAULT_PREFERENCES: NotificationPreferences = {
+  push_comments: true,
+  push_reactions: true,
+  push_add_to_collection: true,
+};
+
+/**
+ * Load current user's notification preferences. If no row exists, returns defaults without writing to DB.
+ */
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const user = await getSessionUser();
+  if (!user) {
+    throw new Error('Not authenticated');
+  }
+  const { data, error } = await supabase
+    .from('notification_preferences')
+    .select('push_comments, push_reactions, push_add_to_collection')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) {
+    logger.error('Error fetching notification preferences', error);
+    throw error;
+  }
+  if (!data) {
+    return { ...DEFAULT_PREFERENCES };
+  }
+  return {
+    push_comments: data.push_comments ?? true,
+    push_reactions: data.push_reactions ?? true,
+    push_add_to_collection: data.push_add_to_collection ?? true,
+  };
+}
+
+/**
+ * Save notification preferences (upsert by user_id). RLS allows only own row.
+ */
+export async function updateNotificationPreferences(prefs: Partial<NotificationPreferences>): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) {
+    throw new Error('Not authenticated');
+  }
+  const payload = {
+    user_id: user.id,
+    push_comments: prefs.push_comments ?? DEFAULT_PREFERENCES.push_comments,
+    push_reactions: prefs.push_reactions ?? DEFAULT_PREFERENCES.push_reactions,
+    push_add_to_collection: prefs.push_add_to_collection ?? DEFAULT_PREFERENCES.push_add_to_collection,
+  };
+  const { error } = await supabase.from('notification_preferences').upsert(payload, {
+    onConflict: 'user_id',
+  });
+  if (error) {
+    logger.error('Error updating notification preferences', error);
+    throw error;
+  }
+}
+

@@ -21,7 +21,6 @@ import {
   Translate,
   Keyboard,
   SlidersHorizontal,
-  Shield,
   Bell,
   Monitor,
   CreditCard,
@@ -162,7 +161,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
-  '/community/channels/create': 'createChannel.title',
+  '/community/blogs/create': 'createBlog.title',
   '/feedback': 'accountSheet.feedback',
   '/news': 'header.news',
   '/rules': 'header.rules',
@@ -240,7 +239,7 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (normal.startsWith('/community/articles/') && normal.includes('/edit')) return 'common.edit'
   if (normal.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
   if (normal.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
-  if (normal.match(/^\/community\/channels\/[^/]+$/)) return 'appShell.title.channel'
+  if (normal.match(/^\/community\/blogs\/[^/]+$/)) return 'appShell.title.blog'
   if (normal.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
   if (pathname.match(/^\/profile\/[^/]+$/)) return 'profile.pageTitle'
   if (normal.startsWith('/community/settings')) return 'settings.title'
@@ -296,7 +295,6 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/settings/language', labelKey: 'settings.language.title', icon: Translate },
     { path: '/community/settings/hotkeys', labelKey: 'settings.hotkeys.title', icon: Keyboard },
     { path: '/community/settings/editor', labelKey: 'settings.editor.title', icon: SlidersHorizontal },
-    { path: '/community/settings/privacy', labelKey: 'settings.privacy.title', icon: Shield },
     { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell },
     { path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
     { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
@@ -354,8 +352,8 @@ export function getParentPath(pathname: string): string | null {
     if (base === '/community/posts/catalog') return withRealm('/community/posts')
     if (base.match(/^\/community\/posts\/[^/]+$/)) return withRealm('/community/posts')
 
-    if (base === '/community/channels/create' || base.match(/^\/community\/channels\/[^/]+$/)) return withRealm('/community/channels')
-    if (base === '/community/channels') return withRealm('/community/posts')
+    if (base === '/community/blogs/create' || base.match(/^\/community\/blogs\/[^/]+$/)) return withRealm('/community/blogs')
+    if (base === '/community/blogs') return withRealm('/community/posts')
 
     if (base === '/community/discussions/create') return withRealm('/community/discussions')
     if (base.match(/^\/community\/discussions\/[^/]+$/)) return withRealm('/community/discussions')
@@ -400,7 +398,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base === '/community/feed-settings') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
-  if (base.startsWith('/community/channels')) return 'posts'
+  if (base.startsWith('/community/blogs')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'
   if (base.startsWith('/community/settings')) return 'settings'
   if (base === '/community/notifications') return 'notifications'

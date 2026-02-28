@@ -5,6 +5,7 @@ import {
   getNotificationCategory,
   getNotificationNavigationPath,
   getNotificationActionLabelKey,
+  formatNotificationDateKey,
 } from './notifications'
 import type { Notification } from '@/types/notification'
 
@@ -20,21 +21,28 @@ describe('notifications helpers', () => {
     expect(Icon.displayName || Icon.name).toBeDefined()
   })
 
-  it('getNotificationCategory returns today for same day', () => {
+  it('getNotificationCategory returns today for same calendar day', () => {
     const now = new Date()
     expect(getNotificationCategory(now.toISOString())).toBe('today')
   })
 
-  it('getNotificationCategory returns this-week for 3 days ago', () => {
+  it('getNotificationCategory returns yesterday for previous calendar day', () => {
     const d = new Date()
-    d.setDate(d.getDate() - 3)
-    expect(getNotificationCategory(d.toISOString())).toBe('this-week')
+    d.setDate(d.getDate() - 1)
+    d.setHours(12, 0, 0, 0)
+    expect(getNotificationCategory(d.toISOString())).toBe('yesterday')
   })
 
-  it('getNotificationCategory returns earlier for 10 days ago', () => {
+  it('getNotificationCategory returns YYYY-MM-DD for older dates', () => {
     const d = new Date()
-    d.setDate(d.getDate() - 10)
-    expect(getNotificationCategory(d.toISOString())).toBe('earlier')
+    d.setDate(d.getDate() - 3)
+    d.setHours(12, 0, 0, 0)
+    const key = getNotificationCategory(d.toISOString())
+    expect(key).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('formatNotificationDateKey formats YYYY-MM-DD as DD.MM', () => {
+    expect(formatNotificationDateKey('2024-12-28')).toBe('28.12')
   })
 
   it('formatNotificationMessage uses t for comment type', () => {
@@ -105,5 +113,34 @@ describe('notifications helpers', () => {
 
   it('getNotificationActionLabelKey returns viewComment for comment', () => {
     expect(getNotificationActionLabelKey('comment')).toBe('notifications.action.viewComment')
+  })
+
+  it('formatNotificationMessage uses articleAddedToCollection for article_added_to_collection', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'article_added_to_collection',
+      actor: { id: 'a', username: 'bob' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    const msg = formatNotificationMessage(n, t)
+    expect(t).toHaveBeenCalledWith('notifications.messages.articleAddedToCollection', { actor: 'bob' })
+    expect(msg).toContain('articleAddedToCollection')
+  })
+
+  it('getNotificationNavigationPath returns article path for article_added_to_collection', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'article_added_to_collection',
+      actor: { id: 'a', username: 'u' },
+      article: { id: 'art1', title: 'Title' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/articles/art1')
+  })
+
+  it('getNotificationActionLabelKey returns viewArticle for article_added_to_collection', () => {
+    expect(getNotificationActionLabelKey('article_added_to_collection')).toBe('notifications.action.viewArticle')
   })
 })

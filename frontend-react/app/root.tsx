@@ -153,7 +153,7 @@ export default function Root() {
           <SkipLink />
           <HotkeysListener />
           <SearchCommandPalette />
-          <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
             {isNavigating && (
               <div
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px]"

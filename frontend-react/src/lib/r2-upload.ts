@@ -45,24 +45,27 @@ function checkR2Config(): void {
 /**
  * Загрузить изображение в Cloudflare R2
  */
-export type R2Folder = 'avatars' | 'covers' | 'articles' | 'channels' | 'channel-banners';
+export type R2Folder = 'avatars' | 'covers' | 'articles' | 'blogs' | 'blog-banners';
 
 export async function uploadToR2(
   file: File,
   folder: R2Folder = 'articles',
   userId: string,
   deleteOldFiles: boolean = true, // Удалять ли старые файлы перед загрузкой
-  articleId?: string | number // ID статьи (только для folder === 'articles')
+  articleId?: string | number, // ID статьи (только для folder === 'articles')
+  blogId?: string // ID блога для превью поста (folder === 'blogs' → blogs/{blogId}/...)
 ): Promise<R2UploadResult> {
   try {
     checkR2Config();
 
     // Генерируем уникальное имя файла
     const fileExt = file.name.split('.').pop();
-    // Статьи: {userId}/articles/{articleId}/... ; остальное: {folder}/{userId}/...
+    // Статьи: {userId}/articles/{articleId}/... ; блоги: blogs/{blogId}/... (превью поста) или blogs/{userId}/... (аватар); остальное: {folder}/{userId}/...
     let fileName: string;
     if (folder === 'articles' && articleId) {
       fileName = `${userId}/articles/${articleId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    } else if (folder === 'blogs' && blogId) {
+      fileName = `blogs/${blogId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     } else {
       fileName = `${folder}/${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     }
@@ -82,9 +85,11 @@ export async function uploadToR2(
     // Для статей: удаляем только если передан articleId (редактирование конкретной статьи)
     // При создании новой статьи (без articleId) старые превью не удаляются
     if (deleteOldFiles) {
-      if (folder === 'avatars' || folder === 'covers' || folder === 'channels') {
-        const deletedCount = await deleteOldFilesFromR2(folder, userId, fileName);
-        logger.debug('[uploadToR2] Deleted old files before upload:', { deletedCount, folder });
+      if (folder === 'avatars' || folder === 'covers' || folder === 'blogs') {
+        const deletedCount = folder === 'blogs' && blogId
+          ? await deleteOldFilesFromR2(folder, userId, fileName, undefined, blogId)
+          : await deleteOldFilesFromR2(folder, userId, fileName);
+        logger.debug('[uploadToR2] Deleted old files before upload:', { deletedCount, folder, blogId });
       } else if (folder === 'articles' && articleId) {
         // Для статей удаляем только превью конкретной редактируемой статьи
         const deletedCount = await deleteOldFilesFromR2(folder, userId, fileName, articleId);
@@ -178,22 +183,22 @@ export async function deleteFromR2(path: string): Promise<boolean> {
  * Для аватаров и баннеров: удаляет все старые файлы пользователя
  */
 export async function deleteOldFilesFromR2(
-  folder: 'avatars' | 'covers' | 'articles' | 'channels',
+  folder: 'avatars' | 'covers' | 'articles' | 'blogs',
   userId: string,
   excludePath?: string, // Путь к файлу, который нужно сохранить (новый файл)
-  articleId?: string | number // ID статьи (только для folder === 'articles')
+  articleId?: string | number, // ID статьи (только для folder === 'articles')
+  blogId?: string // ID блога (только для folder === 'blogs' — удалять только blogs/{blogId}/)
 ): Promise<number> {
   try {
     checkR2Config();
 
-    // Новая структура пути для статей: {userId}/articles/{articleId}/...
-    // Старая структура для аватаров и баннеров: {folder}/{userId}/...
+    // Статьи: {userId}/articles/{articleId}/ ; блоги с blogId: blogs/{blogId}/ ; аватары/баннеры: {folder}/{userId}/
     let prefix: string;
     if (folder === 'articles' && articleId) {
-      // Для статей: {userId}/articles/{articleId}/
       prefix = `${userId}/articles/${articleId}/`;
+    } else if (folder === 'blogs' && blogId) {
+      prefix = `blogs/${blogId}/`;
     } else {
-      // Для аватаров и баннеров: {folder}/{userId}/
       prefix = `${folder}/${userId}/`;
     }
     

@@ -12,6 +12,7 @@ function corsHeaders(): Record<string, string> {
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
   };
 }
 
@@ -1153,7 +1154,7 @@ async function handleReportsCreate(
     return err("Missing target_type, target_id, or reason");
   }
 
-  const validTypes = ["user", "article", "post", "discussion", "comment", "post_comment", "discussion_reply"];
+  const validTypes = ["user", "article", "post", "discussion", "comment", "post_comment", "discussion_reply", "blog"];
   if (!validTypes.includes(targetType)) return err("Invalid target_type");
 
   const validReasons = ["spam", "harassment", "inappropriate", "misinformation", "other"];
@@ -1229,7 +1230,7 @@ const ACTION_ROLES: Record<string, string[]> = {
 /* ================================================================== */
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders() });
+    return new Response("ok", { status: 200, headers: corsHeaders() });
   }
 
   if (req.method !== "POST") {

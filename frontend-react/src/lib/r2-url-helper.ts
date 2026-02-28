@@ -1,10 +1,44 @@
 /**
  * R2 URL Helper
- * Утилита для преобразования R2 URLs в правильный формат
+ * Утилита для преобразования R2 URLs в правильный формат.
+ * Контракт: в БД храним полный URL или path с префиксом (blogs/, channels/, avatars/, …).
+ * Голое имя файла без пути не поддерживается — объект в R2 всегда по ключу prefix/id/file.
  */
 
 const r2PublicUrl = import.meta.env.VITE_R2_PUBLIC_URL;
 const r2BucketName = import.meta.env.VITE_R2_BUCKET_NAME;
+
+/** Allowed R2 object key prefixes for proxy and validation. Legacy channels/ supported for existing objects. */
+export const ALLOWED_R2_PATH_PREFIXES = [
+  'blogs/',
+  'channels/',
+  'avatars/',
+  'covers/',
+  'articles/',
+  'blog-banners/',
+] as const;
+
+/**
+ * Validate media URL/path before persisting to DB.
+ * Allowed: empty, full http(s) URL, or path starting with ALLOWED_R2_PATH_PREFIXES (no '..').
+ */
+export function isValidMediaUrl(value: string | null | undefined): boolean {
+  if (value == null || value.trim() === '') return true;
+  const s = value.trim();
+  if (s.startsWith('http://') || s.startsWith('https://')) return true;
+  if (s.includes('..')) return false;
+  return ALLOWED_R2_PATH_PREFIXES.some((prefix) => s.startsWith(prefix));
+}
+
+/**
+ * Extract path from proxy path for validation (no rewrite). Used by Vite proxy.
+ */
+export function getR2ProxyPathForValidation(proxyPath: string): string | null {
+  const p = proxyPath.replace(/^\/api\/r2-proxy\/?/, '').trim();
+  if (!p || p.includes('..')) return null;
+  if (!ALLOWED_R2_PATH_PREFIXES.some((prefix) => p.startsWith(prefix))) return null;
+  return p;
+}
 
 /**
  * Blob URLs are origin-bound. Never persist them (another origin cannot load blob:...).
@@ -18,51 +52,52 @@ export function stripBlobUrlForApi(url: string | null | undefined): string | nul
 }
 
 /**
- * Преобразовать старый R2 URL в новый формат с Public Development URL
- * Если URL уже в правильном формате или не является R2 URL, возвращает исходный URL.
- * Blob URLs возвращаются как null (нельзя использовать с другого origin).
+ * Преобразовать R2 URL или path-only ключ в полный публичный URL.
+ * - Blob URLs → null.
+ * - Пустая строка → null.
+ * - Уже полный R2 public URL → как есть.
+ * - Старый S3 endpoint URL → конвертация в public URL.
+ * - Path-only (например "blogs/uuid/name.png") → prepend VITE_R2_PUBLIC_URL когда задан.
+ * Иначе возвращает исходную строку (например Supabase Storage URL).
  */
 export function normalizeR2Url(url: string | null | undefined): string | null {
-  if (!url) return null;
-  if (url.startsWith('blob:')) return null;
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('blob:')) return null;
 
-  // Если уже используется правильный публичный URL, возвращаем как есть
-  if (r2PublicUrl && url.includes(r2PublicUrl)) {
-    return url;
+  const base = r2PublicUrl ? r2PublicUrl.replace(/\/$/, '') : '';
+
+  // Full R2 or any http(s) URL — use as-is (legacy channels/ keys stay valid in R2)
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    if (base && trimmed.includes(base)) return trimmed;
+    return trimmed;
   }
 
-  // Если URL содержит старый формат R2 (S3 endpoint)
-  // Преобразуем его в новый формат с Public Development URL
-  if (r2PublicUrl && r2BucketName) {
-    // Паттерн для старого формата: https://{account-id}.r2.cloudflarestorage.com/{bucket}/{path}
-    // Также обрабатываем формат с bucket в пути: https://{account-id}.r2.cloudflarestorage.com/{bucket}/{path}
+  // Old R2 S3 endpoint URL → public URL (keep path as-is, including channels/)
+  if (base && r2BucketName) {
     const oldR2Pattern = /https?:\/\/[^/]+\.r2\.cloudflarestorage\.com\/([^/]+)\/(.+)/;
-    const match = url.match(oldR2Pattern);
-    
+    const match = trimmed.match(oldR2Pattern);
     if (match) {
       const bucketInUrl = match[1];
       const filePath = match[2];
-      
-      // Если bucket в URL совпадает с нашим bucket, преобразуем URL
-      if (bucketInUrl === r2BucketName) {
-        // Формируем новый URL с Public Development URL
-        return `${r2PublicUrl.replace(/\/$/, '')}/${filePath}`;
-      }
+      if (bucketInUrl === r2BucketName) return `${base}/${filePath}`;
     }
-    
-    // Также обрабатываем случай, когда bucket уже есть в пути
-    // Формат: https://{account-id}.r2.cloudflarestorage.com/aetheris-media/avatars/...
-    if (url.includes(`/${r2BucketName}/`)) {
-      const pathMatch = url.match(/https?:\/\/[^/]+\.r2\.cloudflarestorage\.com\/[^/]+\/(.+)/);
-      if (pathMatch) {
-        const filePath = pathMatch[1];
-        return `${r2PublicUrl.replace(/\/$/, '')}/${filePath}`;
-      }
+    if (trimmed.includes(`/${r2BucketName}/`)) {
+      const pathMatch = trimmed.match(/https?:\/\/[^/]+\.r2\.cloudflarestorage\.com\/[^/]+\/(.+)/);
+      if (pathMatch) return `${base}/${pathMatch[1]}`;
     }
   }
 
-  // Если это не R2 URL или формат не распознан, возвращаем исходный URL
-  return url;
+  // Path-only: must contain '/' (prefix/id/file). Bare filename is invalid — return null to avoid 404.
+  if (!trimmed.startsWith('/') && !trimmed.includes('/')) return null;
+  if (base && !trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+    const path = trimmed.startsWith('/') ? trimmed.slice(1) : trimmed;
+    if (!ALLOWED_R2_PATH_PREFIXES.some((prefix) => path.startsWith(prefix))) return null;
+    return `${base}/${path}`;
+  }
+
+  return trimmed;
 }
 
 /**
@@ -71,4 +106,23 @@ export function normalizeR2Url(url: string | null | undefined): string | null {
 export function isR2Url(url: string | null | undefined): boolean {
   if (!url) return false;
   return url.includes('.r2.cloudflarestorage.com') || (r2PublicUrl ? url.includes(r2PublicUrl) : false);
+}
+
+/**
+ * URL для отображения R2-изображений в <img>.
+ * В dev использует same-origin proxy (/api/r2-proxy/...), чтобы избежать OpaqueResponseBlocking и CORS.
+ * В prod возвращает нормализованный R2 URL (нужна CORS-политика на бакете).
+ */
+export function getR2ImageSrc(url: string | null | undefined): string | null {
+  const normalized = normalizeR2Url(url);
+  if (!normalized || !r2PublicUrl) return normalized;
+
+  const base = r2PublicUrl.replace(/\/$/, '');
+  if (!normalized.startsWith(base)) return normalized;
+
+  if (import.meta.env.DEV) {
+    const path = normalized.slice(base.length).replace(/^\//, '');
+    return `/api/r2-proxy/${path}`;
+  }
+  return normalized;
 }

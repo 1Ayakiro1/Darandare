@@ -12,19 +12,20 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName, discussionCategoryGroupNameToSlug } from '@/lib/discussion-i18n'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
-import { getSubscribedChannels } from '@/api/channels'
+import { getSubscribedBlogs } from '@/api/blogs'
 import { getGroupIcon } from './discussionCategoryIcons'
 import { getSectionFromPath, SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
 import { useAppShell } from './AppShellContext'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { queryKeys } from '@/lib/queryConstants'
-import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { getR2ImageSrc } from '@/lib/r2-url-helper'
 import type { AdminSecondPanelItem } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmId, useRealm } from '@/hooks/useRealm'
 import { normalizeCommunityPathname } from '@/lib/realms'
 import { RealmSwitcher } from './RealmSwitcher'
 import { getUiCategoryForType } from '@/lib/notificationCategories'
@@ -61,6 +62,7 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
   const channelParam = section === 'discussions' ? searchParams.get('channel') : null
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
   const realmId = useRealmId()
+  const realmSlug = useRealm()
   const { canAccess } = useAdminRole()
   const { pendingCount, reportsCount } = useAdminStats()
 
@@ -73,18 +75,19 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
     enabled: section === 'discussions',
   })
 
-  const { data: subscribedChannels = [], isLoading: channelsLoading } = useQuery({
-    queryKey: queryKeys.subscribedChannels(),
-    queryFn: getSubscribedChannels,
+  const { data: subscribedBlogs = [], isLoading: blogsLoading } = useQuery({
+    queryKey: queryKeys.subscribedBlogs(realmSlug ?? undefined),
+    queryFn: () => getSubscribedBlogs(realmId ?? undefined),
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
+    refetchOnMount: 'always',
     enabled: section === 'posts',
   })
 
   const navOverflowStyle = useScrollOnlyWhenOverflow(navRef, [
     section,
     categoryGroups.length,
-    subscribedChannels.length,
+    subscribedBlogs.length,
     items?.length ?? 0,
   ])
 
@@ -311,46 +314,38 @@ export function AppShellSecondPanel({ onNavigate }: AppShellSecondPanelProps) {
             {items.map((item) => {
               const itemPath = item.path.split('?')[0]
               const fullPath = toFullPath(itemPath)
-              const isActive = pathname === fullPath || pathname.startsWith(fullPath + '/')
+              // Exact match so "Лента" (/posts) and "Каталог" (/posts/catalog) don't both highlight
+              const isActive = pathname === fullPath
               return renderItem(item, isActive)
             })}
             <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
-            {channelsLoading ? (
+            {blogsLoading ? (
               <div className="mt-2 space-y-2">
                 {[1, 2].map((i) => (
                   <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
                 ))}
               </div>
             ) : (
-              subscribedChannels.map((ch) => {
-                const to = `${communityBase}/channels/${ch.slug}`
+              subscribedBlogs.map((blog) => {
+                const to = `${communityBase}/blogs/${blog.slug}`
                 const isActive = pathname === to || pathname.startsWith(to + '/')
                 return (
                   <Link
-                    key={ch.id}
+                    key={blog.id}
                     to={to}
                     className={cn(linkBase, 'py-2 min-h-[40px]', isActive && 'bg-surface-hover')}
                     aria-current={isActive ? 'page' : undefined}
-                    title={ch.name}
+                    title={blog.name}
                     onClick={onNavigate}
                   >
-                    {ch.avatar_url ? (
-                      <img
-                        src={normalizeR2Url(ch.avatar_url) ?? ch.avatar_url}
-                        alt=""
-                        className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)] object-cover"
-                        aria-hidden
-                      />
-                    ) : (
-                      <div
-                        className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)] bg-muted flex items-center justify-center text-muted-foreground text-xs font-medium"
-                        aria-hidden
-                      >
-                        {ch.name.slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
+                    <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
+                      <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                      <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
+                        {blog.name.slice(0, 1).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                     <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
-                      {ch.name}
+                      {blog.name}
                     </span>
                   </Link>
                 )

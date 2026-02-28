@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react'
 
-const ChannelPage = lazy(() => import('@/pages/ChannelPage'))
+const BlogPage = lazy(() => import('@/pages/BlogPage'))
 
 export default function ChannelBySlugRoute() {
   return (
     <Suspense fallback={null}>
-      <ChannelPage />
+      <BlogPage />
     </Suspense>
   )
 }

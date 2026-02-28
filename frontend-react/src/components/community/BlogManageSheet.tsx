@@ -1,17 +1,18 @@
 /**
- * Sheet for channel owner: manage editors and banned users.
+ * Sheet for blog owner: manage editors and banned users.
  */
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
-  getChannelEditors,
-  getChannelBans,
-  addChannelEditor,
-  removeChannelEditor,
-  banUserInChannel,
-  unbanUserInChannel,
-} from '@/api/channels';
+  getBlogEditors,
+  getBlogBans,
+  addBlogEditor,
+  removeBlogEditor,
+  banUserInBlog,
+  unbanUserInBlog,
+  deleteBlog,
+} from '@/api/blogs';
 import { searchProfilesByTag } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,33 +26,48 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { queryKeys } from '@/lib/queryConstants';
 import { toast } from 'sonner';
-import { Loader2, UserPlus, Ban, Trash2 } from 'lucide-react';
+import { Loader2, UserPlus, Ban, Trash2, AlertTriangle } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
-interface ChannelManageSheetProps {
-  channelId: string;
+interface BlogManageSheetProps {
+  blogId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Called after blog is successfully deleted (navigate and close). */
+  onDeleted?: () => void;
 }
 
-export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelManageSheetProps) {
+export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogManageSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [editorSearch, setEditorSearch] = useState('');
   const [banSearch, setBanSearch] = useState('');
   const [banReason, setBanReason] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
   const [banSearchResults, setBanSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
 
   const editorsQuery = useQuery({
-    queryKey: ['channel-editors', channelId],
-    queryFn: () => getChannelEditors(channelId),
-    enabled: open && !!channelId,
+    queryKey: ['blog-editors', blogId],
+    queryFn: () => getBlogEditors(blogId),
+    enabled: open && !!blogId,
   });
 
   const bansQuery = useQuery({
-    queryKey: ['channel-bans', channelId],
-    queryFn: () => getChannelBans(channelId),
-    enabled: open && !!channelId,
+    queryKey: ['blog-bans', blogId],
+    queryFn: () => getBlogBans(blogId),
+    enabled: open && !!blogId,
   });
 
   const editors = editorsQuery.data ?? [];
@@ -66,11 +82,11 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
 
   const handleAddEditor = async (userId: string) => {
     try {
-      await addChannelEditor(channelId, userId);
-      queryClient.invalidateQueries({ queryKey: ['channel-editors', channelId] });
+      await addBlogEditor(blogId, userId);
+      queryClient.invalidateQueries({ queryKey: ['blog-editors', blogId] });
       setEditorSearch('');
       setSearchResults([]);
-      toast.success(t('channel.editorAdded'));
+      toast.success(t('blog.editorAdded'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to add editor');
     }
@@ -78,9 +94,9 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
 
   const handleRemoveEditor = async (userId: string) => {
     try {
-      await removeChannelEditor(channelId, userId);
-      queryClient.invalidateQueries({ queryKey: ['channel-editors', channelId] });
-      toast.success(t('channel.editorRemoved'));
+      await removeBlogEditor(blogId, userId);
+      queryClient.invalidateQueries({ queryKey: ['blog-editors', blogId] });
+      toast.success(t('blog.editorRemoved'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to remove editor');
     }
@@ -95,12 +111,12 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
 
   const handleBanUser = async (userId: string) => {
     try {
-      await banUserInChannel(channelId, userId, banReason.trim() || undefined);
-      queryClient.invalidateQueries({ queryKey: ['channel-bans', channelId] });
+      await banUserInBlog(blogId, userId, banReason.trim() || undefined);
+      queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
       setBanSearch('');
       setBanReason('');
       setBanSearchResults([]);
-      toast.success(t('channel.userBanned'));
+      toast.success(t('blog.userBanned'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to ban user');
     }
@@ -108,11 +124,28 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
 
   const handleUnban = async (userId: string) => {
     try {
-      await unbanUserInChannel(channelId, userId);
-      queryClient.invalidateQueries({ queryKey: ['channel-bans', channelId] });
-      toast.success(t('channel.userUnbanned'));
+      await unbanUserInBlog(blogId, userId);
+      queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
+      toast.success(t('blog.userUnbanned'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to unban');
+    }
+  };
+
+  const handleDeleteBlog = async () => {
+    try {
+      setIsDeleting(true);
+      await deleteBlog(blogId);
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
+      toast.success(t('blog.deleteBlogSuccess'));
+      setDeleteDialogOpen(false);
+      onOpenChange(false);
+      onDeleted?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to delete blog');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -120,17 +153,17 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>{t('channel.manage')}</SheetTitle>
+          <SheetTitle>{t('blog.manage')}</SheetTitle>
         </SheetHeader>
         <Tabs defaultValue="editors" className="flex-1 flex flex-col min-h-0 mt-4">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="editors">{t('channel.editors')}</TabsTrigger>
-            <TabsTrigger value="bans">{t('channel.bans')}</TabsTrigger>
+            <TabsTrigger value="editors">{t('blog.editors')}</TabsTrigger>
+            <TabsTrigger value="bans">{t('blog.bans')}</TabsTrigger>
           </TabsList>
           <TabsContent value="editors" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
             <div className="flex gap-2">
               <Input
-                placeholder={t('channel.searchByTag')}
+                placeholder={t('blog.searchByTag')}
                 value={editorSearch}
                 onChange={(e) => setEditorSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleEditorSearch()}
@@ -147,18 +180,18 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
                     <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
                     <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0" onClick={() => handleAddEditor(u.id)}>
                       <UserPlus className="h-3.5 w-3.5" />
-                      {t('channel.addEditor')}
+                      {t('blog.addEditor')}
                     </Button>
                   </li>
                 ))}
               </ul>
             )}
             <div>
-              <p className="text-sm font-medium text-muted-foreground mb-2">{t('channel.editorsList')}</p>
+              <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.editorsList')}</p>
               {editorsQuery.isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               ) : editors.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('channel.noEditors')}</p>
+                <p className="text-sm text-muted-foreground">{t('blog.noEditors')}</p>
               ) : (
                 <ul className="space-y-2">
                   {editors.map((e) => (
@@ -182,7 +215,7 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
           <TabsContent value="bans" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
             <div className="flex gap-2">
               <Input
-                placeholder={t('channel.searchByTag')}
+                placeholder={t('blog.searchByTag')}
                 value={banSearch}
                 onChange={(e) => setBanSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleBanSearch()}
@@ -193,7 +226,7 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
               </Button>
             </div>
             <Input
-              placeholder={t('channel.banReasonOptional')}
+              placeholder={t('blog.banReasonOptional')}
               value={banReason}
               onChange={(e) => setBanReason(e.target.value)}
               className="text-sm"
@@ -205,18 +238,18 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
                     <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
                     <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
                       <Ban className="h-3.5 w-3.5" />
-                      {t('channel.ban')}
+                      {t('blog.ban')}
                     </Button>
                   </li>
                 ))}
               </ul>
             )}
             <div>
-              <p className="text-sm font-medium text-muted-foreground mb-2">{t('channel.bannedList')}</p>
+              <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.bannedList')}</p>
               {bansQuery.isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               ) : bans.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('channel.noBans')}</p>
+                <p className="text-sm text-muted-foreground">{t('blog.noBans')}</p>
               ) : (
                 <ul className="space-y-2">
                   {bans.map((b) => (
@@ -232,7 +265,7 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
                         </div>
                       </div>
                       <Button size="sm" variant="outline" className="shrink-0" onClick={() => handleUnban(b.user_id)}>
-                        {t('channel.unban')}
+                        {t('blog.unban')}
                       </Button>
                     </li>
                   ))}
@@ -241,6 +274,37 @@ export function ChannelManageSheet({ channelId, open, onOpenChange }: ChannelMan
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Danger zone: delete blog */}
+        <div className="mt-6 pt-4 border-t border-border/60">
+          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                <AlertTriangle className="h-4 w-4" aria-hidden />
+                {t('blog.deleteBlog')}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleDeleteBlog();
+                  }}
+                  disabled={isDeleting}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {isDeleting ? t('common.deleting') : t('common.delete')}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </SheetContent>
     </Sheet>
   );

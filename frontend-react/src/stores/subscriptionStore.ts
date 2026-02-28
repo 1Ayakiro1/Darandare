@@ -79,8 +79,13 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
       })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to fetch subscription'
-      logger.warn('Failed to fetch subscription:', message)
-      set({ loading: false, error: message })
+      const isAuthUnavailable = message.includes('Auth session not available') || message.includes('Not authenticated')
+      if (isAuthUnavailable) {
+        logger.debug('Fetch subscription skipped: no auth session')
+      } else {
+        logger.warn('Failed to fetch subscription:', message)
+      }
+      set({ loading: false, error: isAuthUnavailable ? null : message })
     }
   },
 

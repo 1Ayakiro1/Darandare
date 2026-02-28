@@ -4,13 +4,12 @@
  */
 
 import { useEffect, useState, useRef, useMemo } from 'react'
-import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router'
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { getProfilePath, REALMS, isValidRealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Bookmark,
   Calendar,
   Github,
   Globe,
@@ -40,8 +39,8 @@ import {
   getProfilePosts,
   getProfileDiscussions,
   getProfileUnifiedComments,
-  getProfileBookmarks,
 } from '@/api/profile'
+import { getBookmarksCount } from '@/api/bookmarks'
 import { followUser, unfollowUser, checkFollowStatus } from '@/api/follow'
 import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
@@ -54,8 +53,7 @@ import { PillsGroup } from '@/components/ui/pills-group'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { ReportDialog } from '@/components/ReportDialog'
 import { useGamificationStore } from '@/stores/gamificationStore'
-import { useStoreWithEqualityFn } from 'zustand/traditional'
-import { shallow } from 'zustand/shallow'
+import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import {
   DropdownMenu,
@@ -69,8 +67,10 @@ import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAppShell } from '@/components/app-shell/AppShellContext'
-import { getRoleByUuid, ROLE_BY_UUID } from '@/config/admins'
+import { getRoleByUuid } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { getSafeHrefUrl, getSafeRelativePath } from '@/lib/url-utils'
+import { isValidUuid } from '@/lib/uuid'
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton'
 import { LevelCard } from '@/components/profile/LevelCard'
 import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard'
@@ -81,10 +81,6 @@ const PARALLAX_MAX_OFFSET_FRACTION = 0.30
 /** Scale only to cover gap: 1 + 2*offset — ~1.1 so zoom is almost imperceptible. */
 const PARALLAX_SCALE_MAX = 1 + 2 * PARALLAX_MAX_OFFSET_FRACTION
 
-const HEADER_CLASS =
-  'fixed top-0 left-0 z-50 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-500 ease-out'
-const HEADER_INNER =
-  'container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6'
 const CARD_BASE =
   'rounded-[var(--radius-lg)] border-2 border-border/50 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:bg-surface-hover'
 const SIDEBAR_CARD = 'rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle overflow-hidden shadow-sm'
@@ -93,7 +89,9 @@ const EMPTY_STATE =
 
 function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ id: string; title: string; unlocked: boolean }>; fillHeight?: boolean }) {
   const { t } = useTranslation()
-  const unlocked = achievements.filter((a) => a.unlocked).slice(0, 3)
+  const unlockedList = achievements.filter((a) => a.unlocked)
+  const unlocked = unlockedList.slice(0, 3)
+  const extraCount = unlockedList.length > 3 ? unlockedList.length - 3 : 0
   if (unlocked.length === 0) return null
 
   return (
@@ -105,40 +103,40 @@ function AchievementsCard({ achievements, fillHeight }: { achievements: Array<{ 
         {fillHeight ? (
           <ScrollableWithVerticalFade>
             <div className="space-y-1">
-          {unlocked.map((a) => (
-            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
-              <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <p className="text-xs font-medium line-clamp-1">{a.title}</p>
-            </div>
-          ))}
-          {achievements.filter((a) => a.unlocked).length > 3 && (
-            <p className="text-[10px] text-muted-foreground text-center pt-1">
-              {t('profile.moreAchievements', { count: achievements.filter((a) => a.unlocked).length - 3 })}
-            </p>
-          )}
+              {unlocked.map((a) => (
+                <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
+                  <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <p className="text-xs font-medium line-clamp-1">{a.title}</p>
+                </div>
+              ))}
+              {extraCount > 0 && (
+                <p className="text-[10px] text-muted-foreground text-center pt-1">
+                  {t('profile.moreAchievements', { count: extraCount })}
+                </p>
+              )}
             </div>
           </ScrollableWithVerticalFade>
         ) : (
           <div className="space-y-1">
-          {unlocked.map((a) => (
-            <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
-              <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <p className="text-xs font-medium line-clamp-1">{a.title}</p>
-            </div>
-          ))}
-          {achievements.filter((a) => a.unlocked).length > 3 && (
-            <p className="text-[10px] text-muted-foreground text-center pt-1">
-              {t('profile.moreAchievements', { count: achievements.filter((a) => a.unlocked).length - 3 })}
-            </p>
-          )}
-        </div>
+            {unlocked.map((a) => (
+              <div key={a.id} className="flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left hover:bg-surface-hover">
+                <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <p className="text-xs font-medium line-clamp-1">{a.title}</p>
+              </div>
+            ))}
+            {extraCount > 0 && (
+              <p className="text-[10px] text-muted-foreground text-center pt-1">
+                {t('profile.moreAchievements', { count: extraCount })}
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>
   )
 }
 
-type ProfileTab = 'articles' | 'posts' | 'discussions' | 'comments' | 'bookmarks'
+type ProfileTab = 'articles' | 'posts' | 'discussions' | 'comments'
 
 function CommentsTab({
   comments,
@@ -160,12 +158,9 @@ function CommentsTab({
   }
   return (
     <div className="space-y-3">
-      {comments.map((c, idx) => (
-        <motion.article
+      {comments.map((c) => (
+        <article
           key={`${c.targetType}-${c.id}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}
           className={cn(CARD_BASE, 'cursor-pointer')}
         >
           <CardContent className="p-4 sm:p-5">
@@ -188,50 +183,7 @@ function CommentsTab({
               })}
             </p>
           </CardContent>
-        </motion.article>
-      ))}
-    </div>
-  )
-}
-
-function BookmarksTab({
-  bookmarks,
-  onArticleClick,
-}: {
-  bookmarks: Array<{
-    id: string
-    createdAt: string
-    article: { id: string; title: string; excerpt?: string | null; previewImage?: string | null }
-  }>
-  onArticleClick: (id: string) => void
-}) {
-  const { t } = useTranslation()
-  if (bookmarks.length === 0) {
-    return (
-      <div className={EMPTY_STATE}>
-        <Bookmark className="h-12 w-12 text-muted-foreground/40" />
-        <p className="mt-3 text-sm font-medium text-muted-foreground">{t('profile.noBookmarks')}</p>
-      </div>
-    )
-  }
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3">
-      {bookmarks.map((b, idx) => (
-        <motion.article
-          key={b.id}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}
-          className={cn(CARD_BASE, 'cursor-pointer')}
-          onClick={() => onArticleClick(b.article.id)}
-        >
-          <CardContent className="p-4 sm:p-5">
-            <p className="text-sm font-semibold line-clamp-2">{b.article.title}</p>
-            {b.article.excerpt && (
-              <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{b.article.excerpt}</p>
-            )}
-          </CardContent>
-        </motion.article>
+        </article>
       ))}
     </div>
   )
@@ -299,119 +251,6 @@ function ActivityFeedCard({
 
 const MAIN_CONTENT_CLASS = 'w-full min-w-0 space-y-4 sm:space-y-6 lg:space-y-6 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6'
 
-interface ProfileRightPanelProps {
-  avatarSrc: string | null
-  displayUsername: string
-  displayTag: string | null
-  displayLocation: string | null
-  displayWebsiteHref: string | null
-  followers: number
-  memberSinceLabel: string | null
-  socialEntries: Array<{ k: string; href: string; Icon: React.ComponentType<{ className?: string }> }>
-}
-/** Legacy sidebar panel when outside AppShell; kept for reference. */
-/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
-function ProfileRightPanel({
-  avatarSrc,
-  displayUsername,
-  displayTag,
-  displayLocation,
-  displayWebsiteHref,
-  followers,
-  memberSinceLabel,
-  socialEntries,
-}: ProfileRightPanelProps) {
-  const { t } = useTranslation()
-
-  return (
-    <div className="flex flex-col gap-4 py-3">
-      <div className="flex items-center gap-3">
-        <div className="h-12 w-12 overflow-hidden rounded-[var(--radius-md)] bg-muted shrink-0">
-          {avatarSrc ? (
-            <img
-              src={avatarSrc}
-              alt={displayUsername}
-              className="h-full w-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-primary/10 text-sm font-semibold text-primary">
-              {displayUsername.charAt(0).toUpperCase()}
-            </div>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
-            {displayUsername}
-          </p>
-          {displayTag && (
-            <p className="truncate text-xs text-muted-foreground">
-              @{displayTag}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-1.5 text-xs text-muted-foreground">
-        {displayLocation && (
-          <div className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{displayLocation}</span>
-          </div>
-        )}
-        {displayWebsiteHref && displayWebsiteHref !== '#' && (
-          <div className="inline-flex items-center gap-1.5">
-            <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <a
-              href={displayWebsiteHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="truncate text-primary hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {displayWebsiteHref.replace(/^https?:\/\//, '')}
-            </a>
-          </div>
-        )}
-        {memberSinceLabel && (
-          <div className="inline-flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>{memberSinceLabel}</span>
-          </div>
-        )}
-        <div className="inline-flex items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span>
-            <span className="font-semibold text-foreground">{followers}</span>{' '}
-            <span>{t('profile.followersLabel')}</span>
-          </span>
-        </div>
-      </div>
-
-      {socialEntries.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('profile.socialNetworks')}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {socialEntries.map(({ k, href, Icon }) => (
-              <a
-                key={k}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background px-2 py-1 text-[11px] text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="capitalize">{k}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function ProfilePage() {
   const { id, realm: realmSlug } = useParams<{ id: string; realm?: string }>()
   const navigate = useNavigate()
@@ -448,6 +287,7 @@ export default function ProfilePage() {
 
   const routeProfileId = id || undefined
   const profileId = routeProfileId || currentUser?.uuid
+  const profileIdValid = isValidUuid(profileId)
 
   useEffect(() => {
     if (!routeProfileId && currentUser?.uuid) {
@@ -488,7 +328,7 @@ export default function ProfilePage() {
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', profileId, realmId ?? ''],
     queryFn: () => getProfileHeader(profileId!, realmId ?? undefined),
-    enabled: !!profileId,
+    enabled: !!profileId && profileIdValid,
     refetchOnMount: false,
     refetchOnWindowFocus: true,
     staleTime: 2 * 60 * 1000,
@@ -498,40 +338,33 @@ export default function ProfilePage() {
   const { data: tabArticles, isLoading: loadingArticles } = useQuery({
     queryKey: ['profile-articles', profileId, realmId ?? ''],
     queryFn: () => getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && activeTab === 'articles',
+    enabled: !!profileId && profileIdValid && activeTab === 'articles',
     staleTime: 2 * 60 * 1000,
   })
   const { data: tabPosts, isLoading: loadingPosts } = useQuery({
     queryKey: ['profile-posts', profileId, realmId ?? ''],
     queryFn: () => getProfilePosts({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && activeTab === 'posts',
+    enabled: !!profileId && profileIdValid && activeTab === 'posts',
     staleTime: 2 * 60 * 1000,
   })
   const { data: tabDiscussions, isLoading: loadingDiscussions } = useQuery({
     queryKey: ['profile-discussions', profileId, realmId ?? ''],
     queryFn: () => getProfileDiscussions({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && activeTab === 'discussions',
+    enabled: !!profileId && profileIdValid && activeTab === 'discussions',
     staleTime: 2 * 60 * 1000,
   })
   const { data: tabComments, isLoading: loadingComments } = useQuery({
     queryKey: ['profile-comments', profileId, realmId ?? ''],
     queryFn: () => getProfileUnifiedComments({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && activeTab === 'comments',
-    staleTime: 2 * 60 * 1000,
-  })
-  const { data: tabBookmarks, isLoading: loadingBookmarks } = useQuery({
-    queryKey: ['profile-bookmarks', profileId, realmId ?? ''],
-    queryFn: () => getProfileBookmarks({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && activeTab === 'bookmarks',
+    enabled: !!profileId && profileIdValid && activeTab === 'comments',
     staleTime: 2 * 60 * 1000,
   })
 
   useDocumentTitle(profile?.user?.nickname || profile?.user?.username || t('accountSheet.profile'))
 
   const { level, xpIntoLevel, xpForLevel, streakDays, achievements, recentActivity, setStatsForAchievements } =
-    useStoreWithEqualityFn(
-      useGamificationStore,
-      (s) => ({
+    useGamificationStore(
+      useShallow((s) => ({
         level: s.level,
         xpIntoLevel: s.xpIntoLevel,
         xpForLevel: s.xpForLevel,
@@ -539,8 +372,7 @@ export default function ProfilePage() {
         achievements: s.achievements,
         recentActivity: s.recentActivity,
         setStatsForAchievements: s.setStatsForAchievements,
-      }),
-      shallow
+      }))
     )
 
   const { details: profileDetails } = useProfileDetailsStore()
@@ -549,22 +381,34 @@ export default function ProfilePage() {
     profile?.user.uuid === currentUser?.uuid ||
     (!profile && profileId && currentUser?.uuid && profileId === currentUser.uuid)
 
+  const { data: bookmarksCountFromQuery } = useQuery({
+    queryKey: ['bookmarks', 'count'],
+    queryFn: getBookmarksCount,
+    enabled: Boolean(profileId && profileIdValid && isOwnProfile),
+    staleTime: 2 * 60 * 1000,
+  })
+
   const social: Partial<ProfileDetails['social']> = isOwnProfile ? (profileDetails?.social ?? {}) : {}
 
   const socialEntries = useMemo(() => {
-    const buildSocialHref = (k: string, v: string) => {
+    const buildSocialHref = (k: string, v: string): string | null => {
       const s = (v || '').trim()
       if (!s) return null
-      if (s.startsWith('http://') || s.startsWith('https://')) return s
-      switch (k) {
-        case 'discord': return s.includes('discord.gg') ? 'https://' + s.replace(/^https?:\/\//, '') : null
-        case 'telegram': return 'https://t.me/' + s.replace(/^@/, '')
-        case 'twitter': return 'https://x.com/' + s.replace(/^@/, '')
-        case 'github': return 'https://github.com/' + s.replace(/^(github\.com\/?|@)/, '')
-        case 'vk': return 'https://vk.com/' + s.replace(/^vk\.com\/?/, '')
-        case 'whatsapp': return 'https://wa.me/' + s.replace(/\D/g, '')
-        default: return null
+      let url: string
+      if (s.startsWith('http://') || s.startsWith('https://')) {
+        url = s
+      } else {
+        switch (k) {
+          case 'discord': url = s.includes('discord.gg') ? 'https://' + s.replace(/^https?:\/\//, '') : ''; break
+          case 'telegram': url = 'https://t.me/' + s.replace(/^@/, ''); break
+          case 'twitter': url = 'https://x.com/' + s.replace(/^@/, ''); break
+          case 'github': url = 'https://github.com/' + s.replace(/^(github\.com\/?|@)/, ''); break
+          case 'vk': url = 'https://vk.com/' + s.replace(/^vk\.com\/?/, ''); break
+          case 'whatsapp': url = 'https://wa.me/' + s.replace(/\D/g, ''); break
+          default: return null
+        }
       }
+      return getSafeHrefUrl(url) ?? null
     }
 
     return (['discord', 'telegram', 'twitter', 'github', 'vk', 'whatsapp'] as const)
@@ -576,13 +420,14 @@ export default function ProfilePage() {
       .filter((x): x is typeof x & { href: string } => !!x.href)
   }, [social])
 
+  const u = profile?.user
   const rawAvatar = isOwnProfile
-    ? profile?.user?.avatarUrl ?? (profile?.user as { avatar?: string })?.avatar ?? (profile?.user as { avatar_url?: string })?.avatar_url ?? (profile?.user as { photo_url?: string })?.photo_url ?? currentUser?.avatar ?? null
-    : profile?.user?.avatarUrl ?? (profile?.user as { avatar?: string })?.avatar ?? (profile?.user as { avatar_url?: string })?.avatar_url ?? (profile?.user as { photo_url?: string })?.photo_url ?? null
+    ? u?.avatarUrl ?? u?.avatar ?? u?.avatar_url ?? u?.photo_url ?? currentUser?.avatar ?? null
+    : u?.avatarUrl ?? u?.avatar ?? u?.avatar_url ?? u?.photo_url ?? null
 
   const rawCover = isOwnProfile
-    ? profile?.user?.coverImageUrl ?? (profile?.user as { coverImage?: string })?.coverImage ?? (profile?.user as { cover_image?: string })?.cover_image ?? (profile?.user as { cover_url?: string })?.cover_url ?? (profile?.user as { banner_url?: string })?.banner_url ?? currentUser?.coverImage ?? null
-    : profile?.user?.coverImageUrl ?? (profile?.user as { coverImage?: string })?.coverImage ?? (profile?.user as { cover_image?: string })?.cover_image ?? (profile?.user as { cover_url?: string })?.cover_url ?? (profile?.user as { banner_url?: string })?.banner_url ?? null
+    ? u?.coverImageUrl ?? u?.coverImage ?? u?.cover_image ?? u?.cover_url ?? u?.banner_url ?? currentUser?.coverImage ?? null
+    : u?.coverImageUrl ?? u?.coverImage ?? u?.cover_image ?? u?.cover_url ?? u?.banner_url ?? null
 
   const avatarSrc = avatarError ? null : normalizeR2Url(rawAvatar)
   const coverSrc = coverError ? null : normalizeR2Url(rawCover)
@@ -599,15 +444,13 @@ export default function ProfilePage() {
 
   const displayLocation = isOwnProfile
     ? (profileDetails?.location ?? '').trim() || null
-    : ((profile?.user as { location?: string })?.location ?? '').trim() || null
+    : (profile?.user?.location ?? '').trim() || null
   const displayWebsiteRaw = isOwnProfile
     ? (profileDetails?.website ?? '').trim() || null
-    : ((profile?.user as { website?: string })?.website ?? '').trim() || null
+    : (profile?.user?.website ?? '').trim() || null
   const displayWebsite = displayWebsiteRaw || null
   const displayWebsiteHref = displayWebsite
-    ? displayWebsite.startsWith('http://') || displayWebsite.startsWith('https://')
-      ? displayWebsite
-      : `https://${displayWebsite}`
+    ? getSafeHrefUrl(displayWebsite.startsWith('http://') || displayWebsite.startsWith('https://') ? displayWebsite : `https://${displayWebsite}`) ?? '#'
     : '#'
 
   useEffect(() => {
@@ -620,14 +463,14 @@ export default function ProfilePage() {
     setStatsForAchievements({
       publishedArticles: profile.stats?.publishedArticles ?? 0,
       totalComments: profile.stats?.totalComments ?? 0,
-      bookmarksCount: profile.stats?.bookmarksCount ?? 0,
+      bookmarksCount: bookmarksCountFromQuery ?? 0,
     })
-  }, [profile, isOwnProfile, setStatsForAchievements])
+  }, [profile, isOwnProfile, setStatsForAchievements, bookmarksCountFromQuery])
 
   const { data: followStatus } = useQuery({
     queryKey: ['follow-status', profileId, currentUser?.uuid],
     queryFn: () => (currentUser?.uuid && profileId && !isOwnProfile ? checkFollowStatus(profileId, currentUser.uuid) : null),
-    enabled: !!currentUser?.uuid && !!profileId && !isOwnProfile,
+    enabled: !!currentUser?.uuid && !!profileId && profileIdValid && !isOwnProfile,
   })
 
   const followMutation = useMutation({
@@ -696,7 +539,6 @@ export default function ProfilePage() {
   }
 
   const comments = activeTab === 'comments' ? (tabComments ?? []) : []
-  const bookmarks = activeTab === 'bookmarks' ? (tabBookmarks ?? []) : []
   const displayedArticlesFromTab = tabArticles ?? []
   const displayedPosts = tabPosts ?? []
   const displayedDiscussions = tabDiscussions ?? []
@@ -704,8 +546,7 @@ export default function ProfilePage() {
     (activeTab === 'articles' && loadingArticles) ||
     (activeTab === 'posts' && loadingPosts) ||
     (activeTab === 'discussions' && loadingDiscussions) ||
-    (activeTab === 'comments' && loadingComments) ||
-    (activeTab === 'bookmarks' && loadingBookmarks)
+    (activeTab === 'comments' && loadingComments)
   const activityFeed = useMemo(
     () =>
       isOwnProfile
@@ -720,18 +561,12 @@ export default function ProfilePage() {
     [recentActivity, isOwnProfile]
   )
 
-  useEffect(() => {
-    if (!profile) {
-      setRightPanelContent(null)
-      setRightPanelOpen(false)
-      return
-    }
-
+  const rightPanelContent = useMemo(() => {
+    if (!profile) return null
     const currentSlug = realmSlug && isValidRealmSlug(realmSlug) ? realmSlug : null
     const otherRealms = REALMS.filter((r) => r.slug !== currentSlug)
-    const viewedProfileId = String(profile?.user?.uuid ?? profile?.user?.id ?? '')
-
-    setRightPanelContent(
+    const viewedProfileId = String(profile.user?.uuid ?? profile.user?.id ?? '')
+    return (
       <div className="space-y-3 p-3 pt-4">
         <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
         <AchievementsCard achievements={achievements} />
@@ -769,11 +604,6 @@ export default function ProfilePage() {
         )}
       </div>
     )
-
-    return () => {
-      setRightPanelContent(null)
-      setRightPanelOpen(false)
-    }
   }, [
     profile,
     realmSlug,
@@ -785,10 +615,17 @@ export default function ProfilePage() {
     achievements,
     activityFeed,
     isOwnProfile,
-    setRightPanelContent,
-    setRightPanelOpen,
     t,
   ])
+
+  useEffect(() => {
+    setRightPanelContent(rightPanelContent)
+    if (rightPanelContent) setRightPanelOpen(true)
+    return () => {
+      setRightPanelContent(null)
+      setRightPanelOpen(false)
+    }
+  }, [rightPanelContent, setRightPanelContent, setRightPanelOpen])
 
   const formatDate = (date: string) => {
     const d = new Date(date)
@@ -802,7 +639,7 @@ export default function ProfilePage() {
     return v.trim().toLowerCase().replace(/[\s-]+/g, '_')
   }
 
-  const rawRole = profile?.user.role ?? (currentUser as { role?: string })?.role
+  const rawRole = profile?.user.role ?? currentUser?.role
   const cleanId = (v?: string | null) => {
     if (!v) return ''
     try { return decodeURIComponent(v).split('?')[0].split('#')[0].trim() }
@@ -814,14 +651,8 @@ export default function ProfilePage() {
     cleanId(profile?.user.id?.toString()) || cleanId((currentUser as { uuid?: string })?.uuid) || ''
 
   const overrideRole = (() => {
-    const c = normalizedUuid.toLowerCase()
-    const fn = getRoleByUuid(normalizedUuid) || getRoleByUuid(c)
-    if (fn) return normalizeRole(fn)
-    const d = ROLE_BY_UUID[normalizedUuid] || ROLE_BY_UUID[c]
-    if (d) return normalizeRole(d)
-    if (Object.keys(ROLE_BY_UUID).map((k) => k.toLowerCase()).includes(c)) return 'owner'
-    if (c === '018eeeb8-80d5-40c7-b8da-a9998d58679f') return 'owner'
-    return undefined
+    const r = getRoleByUuid(normalizedUuid) || getRoleByUuid(normalizedUuid.toLowerCase())
+    return r ? normalizeRole(r) : undefined
   })()
 
   const roleValue = overrideRole ?? (normalizeRole(rawRole) && normalizeRole(rawRole) !== 'user' ? normalizeRole(rawRole) : undefined)
@@ -834,12 +665,12 @@ export default function ProfilePage() {
     super_admin: { bg: 'bg-orange-500', label: t('roles.admin') },
     developer: { bg: 'bg-purple-500', label: t('roles.developer') },
     moderator: { bg: 'bg-sky-400', label: t('roles.moderator') },
-    manager: { bg: 'bg-emerald-500', label: 'Manager' },
-    editor: { bg: 'bg-amber-500', label: 'Editor' },
-    writer: { bg: 'bg-pink-500', label: 'Writer' },
-    designer: { bg: 'bg-indigo-500', label: 'Designer' },
-    tester: { bg: 'bg-lime-500', label: 'Tester' },
-    support: { bg: 'bg-cyan-500', label: 'Support' },
+    manager: { bg: 'bg-emerald-500', label: t('roles.manager') },
+    editor: { bg: 'bg-amber-500', label: t('roles.editor') },
+    writer: { bg: 'bg-pink-500', label: t('roles.writer') },
+    designer: { bg: 'bg-indigo-500', label: t('roles.designer') },
+    tester: { bg: 'bg-lime-500', label: t('roles.tester') },
+    support: { bg: 'bg-cyan-500', label: t('roles.support') },
   }
 
   const roleStyle = effectiveRole && effectiveRole !== 'user' ? (roleStyles[effectiveRole] ?? { bg: 'bg-muted-foreground', label: effectiveRole }) : null
@@ -851,7 +682,6 @@ export default function ProfilePage() {
   const postsCount = stats?.postsCount ?? 0
   const discussionsCount = stats?.discussionsCount ?? 0
   const commentsCount = stats?.totalComments ?? 0
-  const bookmarksCount = stats?.bookmarksCount ?? 0
 
   const pillsOptions: Array<{ value: ProfileTab; label: React.ReactNode }> = [
     {
@@ -910,23 +740,9 @@ export default function ProfilePage() {
         </span>
       ),
     },
-    {
-      value: 'bookmarks',
-      label: (
-        <span className="inline-flex items-center gap-1.5 sm:gap-2">
-          <Bookmark className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          {t('profile.bookmarksTab')}
-          {bookmarksCount > 0 && (
-            <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
-              {bookmarksCount}
-            </Badge>
-          )}
-        </span>
-      ),
-    },
   ]
 
-  if (!profileId && !isLoading) {
+  if ((!profileId || !profileIdValid) && !isLoading) {
     const emptyContent = (
       <div className={cn(EMPTY_STATE, 'mx-auto max-w-md')}>
         <Users className="h-12 w-12 text-muted-foreground/40" />
@@ -1178,16 +994,8 @@ export default function ProfilePage() {
             <div className="space-y-4 sm:space-y-6">
               <PillsGroup layoutId="profile-tabs-pill" align="start" value={activeTab} onChange={(v) => setActiveTab(v)} options={pillsOptions} className="mb-0 sm:mb-0" unselectedVariant="card" />
               <div className="min-h-[240px]">
-              <AnimatePresence mode="wait">
                 {activeTab === 'articles' && (
-                  <motion.div
-                    key="articles"
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 8 }}
-                    transition={{ duration: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
-                    className="space-y-3"
-                  >
+                  <div className="space-y-3">
                     {isLoadingTab ? (
                       <div className={EMPTY_STATE}>
                         <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
@@ -1207,34 +1015,20 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedArticles.slice(0, 12).map((art, idx) => (
-                          <motion.div
+                        {displayedArticles.map((art) => (
+                          <ArticleCard
                             key={art.id}
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}
-                          >
-                            <ArticleCard
-                              article={art}
-                              onArticleClick={(aid) => navigate(`${communityBase}/articles/${aid}`)}
-                              onTagClick={(tag) => navigate(`${communityBase}/articles?tag=${encodeURIComponent(tag)}`)}
-                            />
-                          </motion.div>
-                        ))}
-                        {displayedArticles.slice(12).map((art) => (
-                            <ArticleCard
-                              key={art.id}
-                              article={art}
-                              onArticleClick={(aid) => navigate(`${communityBase}/articles/${aid}`)}
-                              onTagClick={(tag) => navigate(`${communityBase}/articles?tag=${encodeURIComponent(tag)}`)}
-                            />
+                            article={art}
+                            onArticleClick={(aid) => navigate(`${communityBase}/articles/${aid}`)}
+                            onTagClick={(tag) => navigate(`${communityBase}/articles?tag=${encodeURIComponent(tag)}`)}
+                          />
                         ))}
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 )}
                 {activeTab === 'posts' && (
-                  <motion.div key="posts" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }} className="space-y-3">
+                  <div className="space-y-3">
                     {isLoadingTab ? (
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
                     ) : displayedPosts.length === 0 ? (
@@ -1246,17 +1040,15 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedPosts.map((post, idx) => (
-                          <motion.div key={post.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}>
-                            <PostCard post={post} />
-                          </motion.div>
+                        {displayedPosts.map((post) => (
+                          <PostCard key={post.id} post={post} />
                         ))}
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 )}
                 {activeTab === 'discussions' && (
-                  <motion.div key="discussions" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }} className="space-y-3">
+                  <div className="space-y-3">
                     {isLoadingTab ? (
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
                     ) : displayedDiscussions.length === 0 ? (
@@ -1268,17 +1060,15 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedDiscussions.map((d, idx) => (
-                          <motion.div key={d.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}>
-                            <DiscussionCard discussion={d} />
-                          </motion.div>
+                        {displayedDiscussions.map((d) => (
+                          <DiscussionCard key={d.id} discussion={d} />
                         ))}
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 )}
                 {activeTab === 'comments' && (
-                  <motion.div key="comments" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
+                  <div>
                     {isLoadingTab ? (
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
                     ) : (
@@ -1291,21 +1081,14 @@ export default function ProfilePage() {
                           targetTitle: c.targetTitle ?? c.article?.title ?? '',
                           targetPath: c.targetPath ?? `/community/articles/${c.article?.id ?? ''}`,
                         }))}
-                        onTargetClick={(path) => navigate(communityBase + path)}
+                        onTargetClick={(path) => {
+                          const safe = getSafeRelativePath(path)
+                          if (safe) navigate(communityBase + safe)
+                        }}
                       />
                     )}
-                  </motion.div>
+                  </div>
                 )}
-                {activeTab === 'bookmarks' && (
-                  <motion.div key="bookmarks" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.25 }}>
-                    {isLoadingTab ? (
-                      <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
-                    ) : (
-                      <BookmarksTab bookmarks={bookmarks} onArticleClick={(id) => navigate(`${communityBase}/articles/${id}`)} />
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
               </div>
             </div>
 

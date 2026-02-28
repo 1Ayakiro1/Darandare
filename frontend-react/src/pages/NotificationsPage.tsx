@@ -1,9 +1,8 @@
 import { useMemo, useCallback, useEffect, useRef, memo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Bell, Loader2, ArrowDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { Bell, CircleNotch, CaretDown } from '@phosphor-icons/react'
+import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import {
@@ -412,10 +411,12 @@ export default function NotificationsPage() {
                 )}
               </svg>
               {isRefreshing ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
+                <CircleNotch size={16} weight="bold" className="animate-spin text-primary" aria-hidden />
               ) : (
-                <ArrowDown
-                  className="h-3.5 w-3.5 text-primary/80 transition-transform duration-200 ease-out"
+                <CaretDown
+                  size={14}
+                  weight="regular"
+                  className="text-primary/80 transition-transform duration-200 ease-out"
                   style={{ transform: ready ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   aria-hidden
                 />
@@ -466,49 +467,49 @@ export default function NotificationsPage() {
             </div>
           )}
 
-          {orderedGroupKeys.map((categoryKey) => {
-            const notifications = groupedNotifications[categoryKey]
-            if (!notifications || notifications.length === 0) {
-              return null
-            }
+          <div className="space-y-6 sm:space-y-8 lg:space-y-10">
+            {orderedGroupKeys.map((categoryKey) => {
+              const notifications = groupedNotifications[categoryKey]
+              if (!notifications || notifications.length === 0) {
+                return null
+              }
 
-            return (
-              <div key={categoryKey} className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:text-sm">
-                    {getCategoryLabel(categoryKey)}
-                  </h2>
-                  <Separator className="flex-1" />
+              return (
+                <div key={categoryKey} className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:text-sm">
+                      {getCategoryLabel(categoryKey)}
+                    </h2>
+                    <Separator className="flex-1" />
+                  </div>
+                  <div className={FEED_CARD_GAP_CLASS}>
+                    {notifications.map((notification) => (
+                      <NotificationCard
+                        key={notification.id}
+                        notification={notification}
+                        onActivate={() => {
+                          if (notification.isUnread ?? !notification.isRead) {
+                            handleMarkRead(notification.id)
+                          }
+                          navigate(getNotificationNavigationPath(notification))
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div className={FEED_CARD_GAP_CLASS}>
-                  {notifications.map((notification) => (
-                    <NotificationCard
-                      key={notification.id}
-                      notification={notification}
-                      onActivate={() => {
-                        if (notification.isUnread ?? !notification.isRead) {
-                          handleMarkRead(notification.id)
-                        }
-                        navigate(getNotificationNavigationPath(notification))
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
 
           {enrichedNotifications.length === 0 && (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center py-8 sm:py-12 lg:py-16 text-center px-4">
-                <Bell className="mb-3 sm:mb-4 h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
-                <CardTitle className="text-sm sm:text-base lg:text-lg">{t('notifications.noNotifications')}</CardTitle>
-                <CardDescription className="mt-2 max-w-sm text-xs sm:text-sm">
-                  {t('notifications.emptyDescription')}
-                </CardDescription>
-                <Button className="mt-4 sm:mt-6 h-8 sm:h-9 lg:h-10 text-xs sm:text-sm" onClick={() => navigate('/')}>
-                  {t('notifications.browseArticles')}
-                </Button>
+            <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
+              <CardContent className="flex flex-row items-center gap-3 p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-border/60 bg-muted/40">
+                  <Bell size={16} weight="regular" className="text-muted-foreground" />
+                </div>
+                <p className="text-xs sm:text-sm font-medium text-foreground min-w-0 flex-1">
+                  {t('notifications.noNotifications')}
+                </p>
               </CardContent>
             </Card>
           )}

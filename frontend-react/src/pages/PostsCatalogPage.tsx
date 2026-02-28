@@ -1,5 +1,5 @@
 /**
- * Catalog of channels (Phase 2: search, hub filter, sort).
+ * Catalog of blogs (Phase 2: search, hub filter, sort).
  */
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -7,11 +7,11 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
-import { getChannels } from '@/api/channels';
+import { getBlogs } from '@/api/blogs';
 import { getHubGroupsWithHubs } from '@/api/hubs';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { DEFAULT_STALE_TIME, LONG_GC_TIME, queryKeys } from '@/lib/queryConstants';
-import { normalizeR2Url } from '@/lib/r2-url-helper';
+import { getR2ImageSrc } from '@/lib/r2-url-helper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { ChannelsQueryParams } from '@/types/channel';
+import type { BlogsQueryParams } from '@/types/blog';
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 
 const CATALOG_PAGE_SIZE = 24;
@@ -39,7 +39,7 @@ export default function PostsCatalogPage() {
 
   const searchQuery = searchParams.get('q') ?? '';
   const hubId = searchParams.get('hub') ?? '';
-  const sort = (searchParams.get('sort') as ChannelsQueryParams['sort']) ?? 'newest';
+  const sort = (searchParams.get('sort') as BlogsQueryParams['sort']) ?? 'newest';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '');
@@ -59,20 +59,23 @@ export default function PostsCatalogPage() {
   const allHubs = useMemo(() => hubGroups.flatMap((g) => g.hubs ?? []), [hubGroups]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['channels', 'catalog', searchQuery, hubId, sort, page],
+    queryKey: queryKeys.blogsCatalog(realmSlug, searchQuery, hubId, sort, page),
     queryFn: () =>
-      getChannels({
+      getBlogs({
         search: searchQuery || undefined,
         hubIds: hubId ? [hubId] : undefined,
+        realmId: realmId ?? undefined,
         sort,
         page,
         limit: CATALOG_PAGE_SIZE,
       }),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
+    // Refetch on every mount so that after creating a blog the list is fresh without toggling filters
+    refetchOnMount: 'always',
   });
 
-  const channels = data?.channels ?? [];
+  const blogs = data?.blogs ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / CATALOG_PAGE_SIZE);
 
@@ -142,8 +145,8 @@ export default function PostsCatalogPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <h1 className="text-xl font-semibold">{t('appShell.secondPanel.posts.catalog')}</h1>
         {user && (
-          <Button variant="default" onClick={() => navigate(`${communityBase}/channels/create`)} className="min-w-[44px]">
-            {t('createChannel.title')}
+          <Button variant="default" onClick={() => navigate(`${communityBase}/blogs/create`)} className="min-w-[44px]">
+            {t('createBlog.title')}
           </Button>
         )}
       </div>
@@ -169,7 +172,7 @@ export default function PostsCatalogPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={sort} onValueChange={(v) => setFilter({ sort: v as ChannelsQueryParams['sort'], page: 1 })}>
+        <Select value={sort} onValueChange={(v) => setFilter({ sort: v as BlogsQueryParams['sort'], page: 1 })}>
           <SelectTrigger className="w-[160px] border-border/60 rounded-[var(--radius-md)]">
             <SelectValue />
           </SelectTrigger>
@@ -180,7 +183,7 @@ export default function PostsCatalogPage() {
         </Select>
       </div>
 
-      {channels.length === 0 ? (
+      {blogs.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">
@@ -192,23 +195,23 @@ export default function PostsCatalogPage() {
       ) : (
         <>
           <ul className="space-y-2">
-            {channels.map((ch) => {
-              const initial = ch.name?.[0]?.toUpperCase() ?? '?';
+            {blogs.map((blog) => {
+              const initial = blog.name?.[0]?.toUpperCase() ?? '?';
               return (
-                <li key={ch.id}>
+                <li key={blog.id}>
                   <button
                     type="button"
                     className="w-full flex items-center gap-3 rounded-[var(--radius-md)] min-h-[44px] px-3 py-2 text-left transition-colors hover:bg-surface-hover border border-border/60 bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
-                    onClick={() => navigate(`${communityBase}/channels/${ch.slug}`)}
+                    onClick={() => navigate(`${communityBase}/blogs/${blog.slug}`)}
                   >
                     <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]">
-                      <AvatarImage src={normalizeR2Url(ch.avatar_url ?? '') ?? undefined} alt={ch.name} />
+                      <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? undefined} alt={blog.name} />
                       <AvatarFallback className="rounded-[var(--radius-md)]">{initial}</AvatarFallback>
                     </Avatar>
-                    <span className="font-medium truncate">{ch.name}</span>
-                    {ch.subscribers_count != null && (
+                    <span className="font-medium truncate">{blog.name}</span>
+                    {blog.subscribers_count != null && (
                       <span className="text-sm text-muted-foreground ml-auto shrink-0">
-                        {ch.subscribers_count} {t('channel.subscribers')}
+                        {blog.subscribers_count} {t('blog.subscribers')}
                       </span>
                     )}
                   </button>

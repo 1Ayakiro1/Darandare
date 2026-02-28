@@ -9,8 +9,8 @@ export interface PostAuthor {
   role: string;
 }
 
-/** Channel summary on a post (channel owns the post) */
-export interface PostChannel {
+/** Blog summary on a post (blog owns the post) */
+export interface PostBlog {
   id: string;
   name: string;
   slug: string;
@@ -21,9 +21,9 @@ export interface Post {
   id: string;
   author_id: string;
   author: PostAuthor;
-  /** Channel this post belongs to */
-  channel_id: string;
-  channel?: PostChannel;
+  /** Blog this post belongs to */
+  blog_id: string;
+  blog?: PostBlog;
   content: string;
   title: string | null;
   image_url: string | null;
@@ -41,8 +41,10 @@ export interface Post {
   user_reaction?: string | null;
   /** Per-code reaction counts (e.g. { like: 5, fire: 2 }) */
   reaction_counts?: Record<string, number>;
-  /** Hubs (from channel) — optional for display */
+  /** Hubs (from blog) — optional for display */
   hubs?: { id: string; name: string; slug: string }[];
+  /** Realm this post belongs to (IT, Science, Life) */
+  realm_id?: string;
 }
 
 export interface PostComment {
@@ -68,7 +70,7 @@ export interface PostsResponse {
 }
 
 export interface CreatePostInput {
-  channel_id: string;
+  blog_id: string;
   content: string;
   title?: string;
   image_url?: string;
@@ -90,10 +92,12 @@ export interface PostsQueryParams {
   sort?: PostSortOption;
   page?: number;
   limit?: number;
-  /** Filter by channel (single channel feed) */
-  channelId?: string;
-  /** Filter by multiple channels (e.g. feed from subscribed channels) */
-  channelIds?: string[];
-  /** Filter by these hub IDs (subscribed hubs for "my feed") */
+  /** Scope to this realm (required for realm-scoped feed). */
+  realmId?: string | null;
+  /** Filter by blog (single blog feed) */
+  blogId?: string;
+  /** Filter by multiple blogs (e.g. feed from subscribed blogs) */
+  blogIds?: string[];
+  /** Filter by these hub IDs (subscribed hubs for "my feed"); resolved to blogIds in API when realmId set. */
   hubIds?: string[];
 }

@@ -41,10 +41,10 @@ describe('getParentPath', () => {
     expect(getParentPath('/community/posts/abc')).toBe('/community/posts')
   })
 
-  it('returns /community/channels for channels subpaths, /community/posts for channels root', () => {
-    expect(getParentPath('/community/channels')).toBe('/community/posts')
-    expect(getParentPath('/community/channels/create')).toBe('/community/channels')
-    expect(getParentPath('/community/channels/some-slug')).toBe('/community/channels')
+  it('returns /community/blogs for blog subpaths, /community/posts for blogs root', () => {
+    expect(getParentPath('/community/blogs')).toBe('/community/posts')
+    expect(getParentPath('/community/blogs/create')).toBe('/community/blogs')
+    expect(getParentPath('/community/blogs/some-slug')).toBe('/community/blogs')
   })
 
   it('returns /community/discussions for discussions subpaths', () => {

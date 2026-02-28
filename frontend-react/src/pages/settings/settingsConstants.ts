@@ -4,7 +4,6 @@ import {
   Languages,
   Keyboard,
   Sliders,
-  Shield,
   Bell,
   Monitor,
   CreditCard,
@@ -24,10 +23,9 @@ export const settingsNavItems: Array<{
   { id: 'language', icon: Languages },
   { id: 'hotkeys', icon: Keyboard },
   { id: 'editor', icon: Sliders },
-  { id: 'privacy', icon: Shield, inDevelopment: true },
-  { id: 'notifications', icon: Bell, inDevelopment: true },
+  { id: 'notifications', icon: Bell },
   { id: 'sessions', icon: Monitor },
-  { id: 'billing', icon: CreditCard, inDevelopment: true },
+  { id: 'billing', icon: CreditCard },
 ]
 
 export const themeModeOptions: Array<{

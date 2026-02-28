@@ -40,7 +40,7 @@ export default function HubPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const { subscribedHubIds, toggleMutation, handleSubscribeToHub } = useHubSubscription();
+  const { subscribedHubIds, toggleMutation, handleSubscribeToHub } = useHubSubscription(realmId);
   const [sort, setSort] = useState<HubFeedSort>('newest');
 
   const { data: hub, isLoading: hubLoading } = useQuery({
@@ -60,7 +60,7 @@ export default function HubPage() {
 
   const { data: postsData, isLoading: postsLoading } = useQuery({
     queryKey: queryKeys.postsHub(realmSlug, hubId, sort),
-    queryFn: () => getPosts({ hubIds: hubId ? [hubId] : [], limit: 20, sort }),
+    queryFn: () => getPosts({ hubIds: hubId ? [hubId] : [], realmId: realmId ?? undefined, limit: 20, sort }),
     enabled: !!hubId,
   });
 

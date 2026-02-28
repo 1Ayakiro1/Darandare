@@ -103,8 +103,8 @@ export function useSessionGuard() {
             return validateSession()
           }
 
-          // Still failing after retry — log but don't sign out
-          logger.warn('Session guard: refresh failed after retry, but not an auth error — staying signed in')
+          // Still failing after retry (e.g. network) — don't sign out; log at debug to avoid console noise
+          logger.debug('Session guard: refresh failed after retry, but not an auth error — staying signed in')
           retryCount = 0
           return
         }

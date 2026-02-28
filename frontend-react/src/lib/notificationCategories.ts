@@ -16,9 +16,9 @@ const CATEGORY_TYPE_MAP: Record<Exclude<NotificationUiCategory, 'all'>, Notifica
     'discussion_reply_accepted',
     'discussion_mention',
   ],
-  reactions: ['article_like', 'comment_like', 'post_reaction', 'poll_ended'],
+  reactions: ['article_like', 'comment_like', 'article_added_to_collection', 'post_reaction', 'poll_ended'],
   followers: ['follow'],
-  posts: ['post_comment', 'channel_new_post'],
+  posts: ['post_comment', 'blog_new_post'],
   system: ['system_announcement', 'article_published'],
 }
 
