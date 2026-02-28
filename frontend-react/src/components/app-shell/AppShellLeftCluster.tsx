@@ -3,8 +3,8 @@
  * Composes: rail (nav) + resizable second panel + resize handle + footer bar.
  * Single border responsibility: only the root has border-r; internal divider rail|panel only.
  */
-import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router'
+import { useState, useRef, useCallback, useEffect, memo } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Gear, Confetti } from '@phosphor-icons/react'
 import { LogIn } from 'lucide-react'
 import { motion } from 'motion/react'
@@ -32,17 +32,13 @@ const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
 
-export function AppShellLeftCluster({
+function AppShellLeftClusterInner({
   pathname,
-  pathnameNormalized: _pathnameNormalized,
-  section: _section,
   isSettingsPage,
-  isAdmin: _isAdmin,
-  search: _search,
+  search,
 }: ShellRouteProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const location = useLocation()
   const communityBase = useCommunityBasePath()
   const isMobile = useMediaQuery(TABLET_BREAKPOINT)
   const {
@@ -238,7 +234,7 @@ export function AppShellLeftCluster({
                     disabled={pathname === '/auth'}
                     onClick={() => {
                       if (pathname === '/auth') return
-                      const currentPath = pathname + (location.search ?? '')
+                      const currentPath = pathname + (search ?? '')
                       if (currentPath !== '/auth' && currentPath !== '/auth?') {
                         navigate(`/auth?redirect=${encodeURIComponent(currentPath)}`)
                       } else {
@@ -412,3 +408,5 @@ export function AppShellLeftCluster({
     </>
   )
 }
+
+export const AppShellLeftCluster = memo(AppShellLeftClusterInner)
