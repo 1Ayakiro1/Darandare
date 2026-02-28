@@ -7,7 +7,6 @@ import type { ShellRouteProps } from './shellRouteProps'
 
 const mockNavigate = vi.fn()
 
-// useAnimate: imperative animation (survives re-render on navigate). Mock returns ref + animate that resolves.
 vi.mock('motion/react', () => {
   const React = require('react')
   const MockMotionDiv = (props: { children?: React.ReactNode; [k: string]: unknown }) =>
@@ -15,13 +14,14 @@ vi.mock('motion/react', () => {
   return {
     motion: { div: MockMotionDiv },
     useReducedMotion: () => false,
-    useAnimate: () => {
-      const ref = React.useRef(null)
-      const animate = vi.fn().mockResolvedValue(undefined)
-      return [ref, animate]
-    },
   }
 })
+
+const mockPlayGearAt = vi.fn()
+vi.mock('@/stores/gearAnimationStore', () => ({
+  useGearAnimationStore: (selector: (s: { playAt: (r: unknown) => void }) => unknown) =>
+    selector({ playAt: mockPlayGearAt }),
+}))
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()
@@ -88,6 +88,7 @@ function getSettingsShellRouteProps(overrides: Partial<ShellRouteProps> = {}): S
 describe('AppShellLeftCluster', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockPlayGearAt.mockClear()
   })
 
   it('shows Settings button with aria-current="page" when isSettingsPage is true', () => {
@@ -96,7 +97,7 @@ describe('AppShellLeftCluster', () => {
     expect(settingsBtn).toHaveAttribute('aria-current', 'page')
   })
 
-  it('navigates to settings on Settings button click, then animation runs', () => {
+  it('navigates to settings and triggers gear animation on Settings button click', () => {
     render(
       <AppShellLeftCluster
         {...getSettingsShellRouteProps({
@@ -111,5 +112,13 @@ describe('AppShellLeftCluster', () => {
     fireEvent.click(settingsBtn)
     expect(mockNavigate).toHaveBeenCalledTimes(1)
     expect(mockNavigate).toHaveBeenCalledWith('/it/community/settings')
+    expect(mockPlayGearAt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        top: expect.any(Number),
+        left: expect.any(Number),
+        width: expect.any(Number),
+        height: expect.any(Number),
+      })
+    )
   })
 })

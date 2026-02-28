@@ -7,7 +7,7 @@ import { useState, useRef, useCallback, useEffect, memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Gear, Confetti } from '@phosphor-icons/react'
 import { LogIn } from 'lucide-react'
-import { motion, useAnimate, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
 import type { ShellRouteProps } from './shellRouteProps'
+import { useGearAnimationStore } from '@/stores/gearAnimationStore'
 
 export const SIDEBAR_RAIL_WIDTH = 80
 export const SIDEBAR_PANEL_MIN = 200
@@ -53,10 +54,11 @@ function AppShellLeftClusterInner({
     setLeftPanelOverride,
   } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
-  // Imperative animation via useAnimate so it is not tied to React state and survives re-render after navigate.
+  // Animation runs in a root-level portal so it survives layout unmount (e.g. admin → settings, for-you → settings).
   const prefersReducedMotion = useReducedMotion()
-  const [gearScope, animateGear] = useAnimate()
+  const gearRef = useRef<HTMLDivElement>(null)
   const isGearAnimatingRef = useRef(false)
+  const playGearAt = useGearAnimationStore((s) => s.playAt)
   const isDraggingRef = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
@@ -214,24 +216,12 @@ function AppShellLeftClusterInner({
                       type="button"
                       onClick={() => {
                         if (communityBase) navigate(`${communityBase}/settings`)
-                        if (prefersReducedMotion) return
-                        if (isGearAnimatingRef.current || !gearScope.current) return
-                        isGearAnimatingRef.current = true
-                        animateGear(
-                          gearScope.current,
-                          { rotate: 360, scale: [1, 1.15, 1] },
-                          { duration: 0.5, ease: 'easeOut' }
-                        )
-                          .then(() => {
-                            if (!gearScope.current) return
-                            return animateGear(gearScope.current, { rotate: 0, scale: 1 }, { duration: 0 })
-                          })
-                          .then(() => {
-                            isGearAnimatingRef.current = false
-                          })
-                          .catch(() => {
-                            isGearAnimatingRef.current = false
-                          })
+                        if (prefersReducedMotion || isGearAnimatingRef.current) return
+                        const el = gearRef.current
+                        if (el) {
+                          const r = el.getBoundingClientRect()
+                          playGearAt({ top: r.top, left: r.left, width: r.width, height: r.height })
+                        }
                       }}
                       className={cn(
                         'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
@@ -244,7 +234,7 @@ function AppShellLeftClusterInner({
                       aria-current={isSettingsPage ? 'page' : undefined}
                     >
                       <div
-                        ref={gearScope}
+                        ref={gearRef}
                         className="flex items-center justify-center"
                         style={{ transformOrigin: 'center center' }}
                       >

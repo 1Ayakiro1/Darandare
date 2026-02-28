@@ -278,3 +278,11 @@ Which approach do you want to use?
 **Problem:** Declarative `motion.div` + `animate` + `gearPressed` state was restarted on every parent re-render (e.g. after `navigate()`), so the spin animation was interrupted when opening settings.
 
 **Solution (by design, no workaround):** Use **imperative** animation via Motion’s `useAnimate()` (see [Motion: useAnimate](https://motion.dev/docs/react-use-animate)). On click: `navigate()` then `animateGear(scope.current, { rotate: 360, scale: [1, 1.15, 1] }, { duration: 0.5, ease: 'easeOut' })`. The animation runs on the DOM element and is not driven by React state, so it completes even when the layout re-renders with new route props. After completion we reset transform (`rotate: 0`, `scale: 1`) so the next click can run the same animation. Guard with `isGearAnimatingRef` to avoid double-trigger; `.catch()` on the animate promise to always clear the ref.
+
+---
+
+### Update: Gear animation from different route branches (portal)
+
+**Problem:** App has multiple route trees that each render their own `AppShellLayout`: `_appshell.tsx` (e.g. `/for-you`), `admin.tsx` (`/admin/*`), `$realm.tsx` (`/:realm/community/*`). When the user clicks Settings from «Для вас» or «Админ», navigation goes to `/:realm/community/settings` — so the **current** layout unmounts and the **realm** layout mounts. The sidebar (and the gear element) unmounts, so any animation started on it is lost.
+
+**Solution:** Run the gear spin in a **root-level portal** that never unmounts on navigation. On Settings click: read `getBoundingClientRect()` of the gear wrapper, call `gearAnimationStore.playAt(rect)`, then `navigate()`. A `GearAnimationPortal` component in `app/root.tsx` subscribes to the store; when `rect` is set it renders a portal at `document.body` with a clone of the gear at that position and runs the spin with Motion’s imperative `animate()` from `"motion"`. When the animation completes (or `useReducedMotion`), the store is cleared and the portal unmounts. Thus the animation always completes regardless of which layout is mounting/unmounting. No route restructure required; one code path for all sections.

@@ -21,6 +21,7 @@ import { useViewModeStore } from '@/stores/viewModeStore'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
 import { HotkeysListener } from '@/components/HotkeysListener'
 import { SearchCommandPalette } from '@/components/SearchCommandPalette'
+import { GearAnimationPortal } from '@/components/app-shell/GearAnimationPortal'
 import { SkipLink } from '@/components/SkipLink'
 import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
@@ -153,6 +154,7 @@ export default function Root() {
           <SkipLink />
           <HotkeysListener />
           <SearchCommandPalette />
+          <GearAnimationPortal />
           <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
             {isNavigating && (
               <div

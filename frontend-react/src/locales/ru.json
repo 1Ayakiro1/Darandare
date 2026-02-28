@@ -3664,7 +3664,11 @@
     "thisArticle": "эту статью",
     "info": "Информация",
     "replyTo": "Ответ на @{username}",
-    "viewProfile": "Посмотреть профиль"
+    "viewProfile": "Посмотреть профиль",
+    "profile": "Профиль",
+    "react": "Реакция",
+    "addReaction": "Добавить реакцию",
+    "collapseLabel": "Свернуть"
   },
   "createArticle": {
     "title": "Создать статью",

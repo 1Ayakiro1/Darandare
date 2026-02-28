@@ -3679,7 +3679,11 @@
     "thisArticle": "this article",
     "info": "Info",
     "replyTo": "Reply to @{username}",
-    "viewProfile": "View Profile"
+    "viewProfile": "View Profile",
+    "profile": "Profile",
+    "react": "React",
+    "addReaction": "Add reaction",
+    "collapseLabel": "Collapse"
   },
   "createArticle": {
     "title": "Create Article",

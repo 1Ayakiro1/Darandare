@@ -351,7 +351,7 @@ export default function BlogPage() {
       {/* Sticky bar full width of main (-mx breaks out of container padding); -mb compensates for extra scroll space at end */}
       {user && !isOwner && !isSubscribed && (
         <div
-          className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-shrink-0 items-center justify-center border-t border-border/50 bg-background/95 backdrop-blur sm:-mx-6 px-4 sm:px-6"
+          className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-shrink-0 items-center justify-center border-t border-border/50 bg-background/95 backdrop-blur -mb-16 sm:-mb-8 sm:-mx-6 px-4 sm:px-6"
         >
           <div className="flex w-full items-center justify-center py-3">
             <Button

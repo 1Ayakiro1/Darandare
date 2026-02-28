@@ -75,6 +75,11 @@
     /* Feed: max-width for main content (readability). */
     --feed-max-width: 48rem;
 
+    /* Comment thread: single source of truth for indent and lines (rem = responsive, no px hacks). */
+    --comment-thread-indent: 2.375rem; /* avatar + gap ≈ 38px */
+    --comment-thread-line-bridge: 3.75rem; /* vertical line extension to meet horizontal bar (mt-4 + pt-4 + buffer) */
+    --comment-avatar-center: 0.875rem; /* half of 1.75rem (size-7) */
+
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
        from --background and --muted. No more JS HSL math for these. */
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
@@ -100,6 +105,13 @@
     --sidebar-ring: 222.2 84% 4.9%;
     --highlight: oklch(0.852 0.199 91.936);
     --brand: oklch(0.623 0.214 259.815);
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --comment-thread-indent: 2.75rem; /* ≈ 44px sm */
+      --comment-avatar-center: 1rem; /* half of 2rem (size-8) */
+    }
   }
 
   /* Dark mode overrides for CSS-derived variables and hljs colors */
