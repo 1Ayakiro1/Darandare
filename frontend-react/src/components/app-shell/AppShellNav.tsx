@@ -2,7 +2,8 @@
  * Shared nav block for App Shell: logo, Home, Articles, Posts, Discuss, and avatar at bottom.
  * Used in left rail (desktop) and in mobile Drawer; variant controls spacing/size.
  */
-import { useLocation, useNavigate, useParams, Link } from 'react-router'
+import { memo } from 'react'
+import { useNavigate, Link } from 'react-router'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -27,6 +28,12 @@ export type AppShellNavVariant = 'rail' | 'drawer'
 
 interface AppShellNavProps {
   variant: AppShellNavVariant
+  /** Full pathname (with realm) for navigation and realm derivation. */
+  pathname: string
+  /** Normalized pathname (/community/...) for active-state logic. */
+  pathnameNormalized: string
+  /** Current section from layout; optional for backward compat. */
+  section?: AppShellSectionId
   onNavigate?: () => void
   /** When set (mobile rail): rail item click only selects section and does not navigate; second panel shows sub-items. */
   onRailItemClick?: (path: string, section: AppShellSectionId) => void
@@ -43,24 +50,31 @@ const navLinkClass =
 const railItemClass =
   'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount = true, showLogo = true }: AppShellNavProps) {
+function AppShellNavInner({
+  variant,
+  pathname,
+  pathnameNormalized,
+  section: sectionProp,
+  onNavigate,
+  onRailItemClick,
+  showAccount = true,
+  showLogo = true,
+}: AppShellNavProps) {
   const { t } = useTranslation()
-  const location = useLocation()
   const navigate = useNavigate()
-  const { realm: realmParam } = useParams<{ realm?: string }>()
   const communityBase = useCommunityBasePath()
   const isDrawer = variant === 'drawer'
   const { isModerator } = useAdminRole()
   const { totalBadge } = useAdminStats()
   const { mobileSelectedSection } = useAppShell()
 
+  const realmFromPath = pathname.startsWith('/') ? pathname.split('/')[1] : undefined
   const currentSlug: RealmSlug | null =
-    realmParam && isValidRealmSlug(realmParam) ? realmParam : null
+    realmFromPath && isValidRealmSlug(realmFromPath) ? realmFromPath : null
 
   const handleRealmSelect = (slug: RealmSlug) => {
     if (slug === currentSlug) return
     setLastRealmSlug(slug)
-    const pathname = location.pathname
     if (/^\/[^/]+\//.test(pathname)) {
       navigate(pathname.replace(/^\/[^/]+/, `/${slug}`), { replace: true })
     } else {
@@ -147,10 +161,10 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
         const fullPath = toFullPath(item.path)
         const isActiveByPath =
           item.path === '/community'
-            ? (location.pathname === communityBase || location.pathname === communityBase + '/')
+            ? (pathnameNormalized === '/community' || pathnameNormalized === '/community/')
             : item.path === '/community/more'
-              ? isMoreSectionPath(location.pathname)
-              : location.pathname === fullPath || location.pathname.startsWith(fullPath + '/')
+              ? isMoreSectionPath(pathnameNormalized)
+              : pathnameNormalized === item.path || pathnameNormalized.startsWith(item.path + '/')
         /** On mobile rail with selection: highlight only the selected section; else use path. */
         const isActive =
           onRailItemClick && mobileSelectedSection != null
@@ -221,7 +235,7 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
       {/* Admin (moderator+ only): light divider + rail/drawer item, label "Admin"; badge when pending + reports > 0 */}
       {isModerator && (() => {
         const adminPath = '/admin'
-        const isAdminActiveByPath = location.pathname.startsWith(adminPath)
+        const isAdminActiveByPath = pathname.startsWith(adminPath)
         const isAdminActive =
           onRailItemClick && mobileSelectedSection != null
             ? mobileSelectedSection === 'admin'
@@ -343,3 +357,5 @@ export function AppShellNav({ variant, onNavigate, onRailItemClick, showAccount 
     </nav>
   )
 }
+
+export const AppShellNav = memo(AppShellNavInner)

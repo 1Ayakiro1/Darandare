@@ -34,6 +34,8 @@ export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
 
 function AppShellLeftClusterInner({
   pathname,
+  pathnameNormalized,
+  section,
   isSettingsPage,
   search,
 }: ShellRouteProps) {
@@ -138,10 +140,13 @@ function AppShellLeftClusterInner({
           >
             <AppShellNav
               variant="rail"
+              pathname={pathname}
+              pathnameNormalized={pathnameNormalized}
+              section={section}
               showAccount={false}
               showLogo={true}
               onNavigate={isMobile ? () => { setMobileSelectedSection(null); setMobileNavOpen(false) } : undefined}
-              onRailItemClick={isMobile ? (_, section) => setMobileSelectedSection(section) : undefined}
+              onRailItemClick={isMobile ? (_, s) => setMobileSelectedSection(s) : undefined}
             />
           </div>
         </div>
