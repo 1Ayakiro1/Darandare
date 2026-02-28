@@ -2,7 +2,7 @@
  * Floating action button for creating content (article / post / discussion).
  * Shown on hub and list pages; opens menu or navigates to create.
  */
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { PencilSimple, FileText, SquaresFour, ChatsTeardrop } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -23,7 +23,7 @@ const CREATE_PATHS = [
   { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: ChatsTeardrop },
 ]
 
-export function AppShellFAB({
+function AppShellFABInner({
   pathnameNormalized,
 }: Pick<ShellRouteProps, 'pathnameNormalized'>) {
   const { t } = useTranslation()
@@ -84,3 +84,5 @@ export function AppShellFAB({
     </DropdownMenu>
   )
 }
+
+export const AppShellFAB = memo(AppShellFABInner)

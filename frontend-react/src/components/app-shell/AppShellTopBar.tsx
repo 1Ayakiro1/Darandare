@@ -2,6 +2,7 @@
  * Top bar for App Shell: on mobile shows Back (by history); page title or breadcrumbs; optional actions.
  * Back button goes back in history; when no history, fallback to /community.
  */
+import { memo } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { CaretLeft, SidebarSimple } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -27,7 +28,7 @@ interface AppShellTopBarProps extends ShellRouteProps {
   showContentColumn?: boolean
 }
 
-export function AppShellTopBar({
+function AppShellTopBarInner({
   pathname,
   pathnameNormalized,
   search: _search,
@@ -165,3 +166,5 @@ export function AppShellTopBar({
     </header>
   )
 }
+
+export const AppShellTopBar = memo(AppShellTopBarInner)
