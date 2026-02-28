@@ -1,15 +1,9 @@
 import { useMemo, useCallback, useEffect, useRef, memo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  Bell,
-  Loader2,
-  ArrowDown,
-  Megaphone,
-} from 'lucide-react'
+import { Bell, Loader2, ArrowDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import {
@@ -28,17 +22,15 @@ import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/a
 import type { GetNotificationsOptions } from '@/api/notifications'
 import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useAuthStore } from '@/stores/authStore'
 import {
-  getNotificationIcon,
   formatNotificationMessage,
   getNotificationCategory,
   getNotificationNavigationPath,
   formatNotificationDateKey,
 } from '@/lib/notifications'
-import { timeAgo } from '@/lib/date'
+import { NotificationCard } from '@/components/notification-card'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 import type { NotificationsListFilter } from '@/lib/queryConstants'
 import {
@@ -490,10 +482,15 @@ export default function NotificationsPage() {
                 </div>
                 <div className={FEED_CARD_GAP_CLASS}>
                   {notifications.map((notification) => (
-                    <NotificationRow
+                    <NotificationCard
                       key={notification.id}
                       notification={notification}
-                      onMarkRead={handleMarkRead}
+                      onActivate={() => {
+                        if (notification.isUnread ?? !notification.isRead) {
+                          handleMarkRead(notification.id)
+                        }
+                        navigate(getNotificationNavigationPath(notification))
+                      }}
                     />
                   ))}
                 </div>
@@ -521,109 +518,3 @@ export default function NotificationsPage() {
   )
 }
 
-interface NotificationRowProps {
-  notification: Notification & { message?: string; isUnread?: boolean }
-  onMarkRead: (id: string) => void
-}
-
-function getNotificationSourceTitle(notification: NotificationRowProps['notification']): string | undefined {
-  return notification.article?.title ?? notification.post?.title ?? notification.discussion?.title
-}
-
-function truncateTitle(title: string, maxLength: number = 60): string {
-  if (title.length <= maxLength) return title
-  return title.slice(0, maxLength) + '…'
-}
-
-const NotificationRow = memo(function NotificationRow({ notification, onMarkRead }: NotificationRowProps) {
-  const { t } = useTranslation()
-  const Icon = getNotificationIcon(notification.type)
-  const navigate = useNavigate()
-  const isSystemAnnouncement = notification.type === 'system_announcement'
-  const isUnread = notification.isUnread ?? !notification.isRead
-  const sourceTitle = getNotificationSourceTitle(notification)
-
-  const handleActivate = useCallback(() => {
-    if (isUnread) {
-      onMarkRead(notification.id)
-    }
-    const path = getNotificationNavigationPath(notification)
-    navigate(path)
-  }, [isUnread, navigate, notification, onMarkRead])
-
-  return (
-    <div className="flex w-full items-stretch gap-2">
-      <Card
-        role="button"
-        tabIndex={0}
-        onClick={handleActivate}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            handleActivate()
-          }
-        }}
-        className="relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        <CardContent className="relative flex flex-col p-0 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]">
-          <header className="flex items-start gap-3">
-            {isSystemAnnouncement ? (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-border/60">
-                <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" />
-                <AvatarFallback className="bg-primary/10 text-primary rounded-[var(--radius-md)]">
-                  <Megaphone className="h-4 w-4" />
-                </AvatarFallback>
-              </Avatar>
-            ) : (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-border/60">
-                <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="bg-primary/10 text-primary rounded-[var(--radius-md)]">
-                  <Icon className="h-4 w-4" />
-                </AvatarFallback>
-              </Avatar>
-            )}
-            <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-              {/* Line 1: name + badges + relative time */}
-              <div className="flex items-center gap-x-1.5 gap-y-0.5 min-w-0">
-                <span
-                  className={cn(
-                    'text-xs sm:text-sm truncate min-w-0',
-                    isUnread ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
-                  )}
-                >
-                  {isSystemAnnouncement ? 'Aetheris' : notification.actor.username}
-                </span>
-                {isSystemAnnouncement && (
-                  <Badge variant="outline" className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-primary/30 text-primary shrink-0">
-                    {t('notifications.platform') || 'Платформа'}
-                  </Badge>
-                )}
-                {!isSystemAnnouncement && notification.realmSlug && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-border/50 text-muted-foreground shrink-0"
-                    aria-label={t(`realms.${notification.realmSlug}`)}
-                  >
-                    {t(`realms.${notification.realmSlug}`)}
-                  </Badge>
-                )}
-                <span className="text-xs text-muted-foreground shrink-0 ml-auto">
-                  {timeAgo(notification.createdAt, t)}
-                </span>
-              </div>
-              {/* Line 2: action text + «Title» (single line, truncate) */}
-              <div className="text-sm text-muted-foreground truncate min-w-0">
-                {notification.message}
-                {sourceTitle && (
-                  <span className="ml-1 font-medium text-foreground/90">
-                    «{truncateTitle(sourceTitle, 40)}»
-                  </span>
-                )}
-              </div>
-            </div>
-          </header>
-        </CardContent>
-      </Card>
-    </div>
-  )
-})

@@ -4,25 +4,15 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { Check, ArrowRight, Loader2, Megaphone } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { Bell } from '@phosphor-icons/react'
-import { Button } from '@/components/ui/button'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { useTranslation } from '@/hooks/useTranslation'
-import {
-  getNotifications,
-  getUnreadCount,
-  markAsRead,
-} from '@/api/notifications'
+import { getNotifications, getUnreadCount, markAsRead } from '@/api/notifications'
 import type { Notification } from '@/types/notification'
 import { cn } from '@/lib/utils'
-import {
-  getNotificationIcon,
-  formatNotificationMessage,
-  getNotificationNavigationPath,
-} from '@/lib/notifications'
-import { timeAgo } from '@/lib/date'
+import { getNotificationNavigationPath } from '@/lib/notifications'
+import { NotificationCard } from '@/components/notification-card'
+import { FEED_CARD_GAP_CLASS } from '@/lib/constants'
 import { queryKeys, NOTIFICATIONS_STALE_TIME, NOTIFICATIONS_GC_TIME } from '@/lib/queryConstants'
 
 // ─── constants ────────────────────────────────────────
@@ -325,15 +315,12 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
                     {t('notifications.popover.nothingNew')}
                   </p>
                 ) : (
-                  <div className="min-w-0">
-                    {unreadNotifications.map((notification, index) => (
-                      <NotificationRow
+                  <div className={cn('min-w-0 px-2 py-2', FEED_CARD_GAP_CLASS)}>
+                    {unreadNotifications.map((notification) => (
+                      <NotificationCard
                         key={notification.id}
-                        notification={notification}
-                        t={t}
-                        onClick={() => handleNotificationClick(notification)}
-                        onMarkRead={() => markAsReadMutation.mutate(notification.id)}
-                        isLast={index === unreadNotifications.length - 1}
+                        notification={{ ...notification, isUnread: !notification.isRead }}
+                        onActivate={() => handleNotificationClick(notification)}
                       />
                     ))}
                   </div>
@@ -360,113 +347,3 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
   )
 }
 
-// ─── notification row ─────────────────────────────────
-
-interface NotificationRowProps {
-  notification: Notification
-  t: (key: string, params?: Record<string, unknown>) => string
-  onClick: () => void
-  onMarkRead: () => void
-  isLast: boolean
-}
-
-function NotificationRow({ notification, t, onClick, onMarkRead, isLast }: NotificationRowProps) {
-  const Icon = getNotificationIcon(notification.type)
-  const message = formatNotificationMessage(notification, t)
-  const ago = timeAgo(notification.createdAt, t)
-  const isSystemAnnouncement = notification.type === 'system_announcement'
-
-  const truncateTitle = (title: string, max = 35) =>
-    title.length <= max ? title : title.slice(0, max) + '…'
-
-  const showArticleTitle = ['comment', 'comment_reply', 'article_like', 'article_published'].includes(
-    notification.type,
-  )
-
-  return (
-    <div
-      className={cn(
-        'group relative flex min-w-0 items-start gap-2 px-2 py-2 cursor-pointer transition-colors hover:bg-accent/50',
-        !isLast && 'border-b border-border/30',
-      )}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onClick()
-        }
-      }}
-    >
-      {/* Avatar */}
-      {isSystemAnnouncement ? (
-        <Avatar className="mt-0.5 h-8 w-8 shrink-0">
-          <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" />
-          <AvatarFallback className="bg-primary/10 text-primary text-xs">
-            <Megaphone className="h-3.5 w-3.5" />
-          </AvatarFallback>
-        </Avatar>
-      ) : (
-        <Avatar className="mt-0.5 h-8 w-8 shrink-0">
-          <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} />
-          <AvatarFallback className="bg-primary/10 text-primary text-xs">
-            <Icon className="h-3.5 w-3.5" />
-          </AvatarFallback>
-        </Avatar>
-      )}
-
-      {/* Content */}
-      <div className="flex-1 min-w-0 space-y-1">
-        <p className="break-words text-[13px] leading-snug text-foreground/90">
-          {isSystemAnnouncement ? (
-            <>
-              <span className="font-semibold">Aetheris</span>
-              <span className="ml-1.5 inline-flex items-center rounded-full bg-primary/15 text-primary px-1.5 py-0 text-[9px] font-bold uppercase tracking-wider">
-                {t('notifications.official')}
-              </span>
-              <br />
-              <span className="text-foreground/80">{message}</span>
-            </>
-          ) : (
-            <>
-              <span className="font-semibold">{notification.actor.username}</span>{' '}
-              <span className="text-muted-foreground">
-                {message.replace(notification.actor.username, '').trim()}
-              </span>
-              {notification.realmSlug && (
-                <Badge
-                  variant="outline"
-                  className="ml-1 inline-flex items-center rounded-full border-border/50 px-1.5 py-0 text-[9px] font-medium text-muted-foreground"
-                  aria-label={t(`realms.${notification.realmSlug}`)}
-                >
-                  {t(`realms.${notification.realmSlug}`)}
-                </Badge>
-              )}
-              {showArticleTitle && notification.article?.title && (
-                <span className="ml-1 font-medium text-foreground/80">
-                  "{truncateTitle(notification.article.title)}"
-                </span>
-              )}
-            </>
-          )}
-        </p>
-        <p className="text-[11px] text-muted-foreground/70">{ago}</p>
-      </div>
-
-      {/* Mark as read button (on hover) */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity self-center"
-        onClick={(e) => {
-          e.stopPropagation()
-          onMarkRead()
-        }}
-        aria-label={t('notifications.markAsRead')}
-      >
-        <Check className="h-3 w-3" />
-      </Button>
-    </div>
-  )
-}
