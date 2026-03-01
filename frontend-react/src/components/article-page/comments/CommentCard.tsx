@@ -37,11 +37,6 @@ type TFunction = (key: string, params?: Record<string, string | number>) => stri
 
 const MAX_COMMENT_LENGTH = 2000
 
-/** After N nesting levels we reset visual hierarchy (Mangalib-style). Indent = depth % N. */
-const HIERARCHY_RESET_AFTER_LEVELS = 5
-
-/** All thread indent/line sizes use CSS var(--comment-thread-indent) and --comment-thread-line-bridge in index.css (rem, responsive). */
-
 const EMOJI_CATEGORIES = [
   {
     label: 'Common',
@@ -155,7 +150,11 @@ export interface CommentCardProps {
   onReact: (commentId: string, emojiOrCode: string) => void
   t: TFunction
   isReplyPending?: boolean
-  depth?: number
+  displayDepth: number
+  replyCount: number
+  isCollapsed: boolean
+  onToggleCollapse: (id: string) => void
+  parentIdForReply: string
 }
 
 function getInitials(username: string): string {
@@ -183,16 +182,19 @@ export function CommentCard({
   onReact,
   t,
   isReplyPending = false,
-  depth = 0,
+  displayDepth,
+  replyCount,
+  isCollapsed,
+  onToggleCollapse,
+  parentIdForReply,
 }: CommentCardProps) {
   const [isReplying, setIsReplying] = useState(false)
-  const [isCollapsed, setIsCollapsed] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.text)
   const [replyText, setReplyText] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
 
-  const hasReplies = comment.replies && comment.replies.length > 0
+  const hasReplies = replyCount > 0
   const isOwnComment =
     currentUser &&
     (String(comment.author.id) === String(currentUser.id) ||
@@ -220,7 +222,7 @@ export function CommentCard({
   const handleReplySubmit = () => {
     const trimmed = replyText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
-    onReplySubmit(trimmed, comment.id, comment.author.username)
+    onReplySubmit(trimmed, parentIdForReply, comment.author.username)
     setReplyText('')
     setIsReplying(false)
   }
@@ -253,34 +255,22 @@ export function CommentCard({
       id={`comment-${comment.id}`}
       role="article"
       aria-label={t('article.commentBy', { username: comment.author.username })}
-      className="group/comment"
+      className={cn('group/comment', displayDepth > 0 && 'border-l-2 border-primary/30 pl-2 sm:pl-2.5')}
     >
       <div className="flex gap-2.5 sm:gap-3">
         {/* Avatar + thread line — V0 */}
         <div className="flex flex-col items-center shrink-0">
-          <div className="relative z-10">
-            <Avatar className="size-7 sm:size-8 ring-2 ring-background">
-              {comment.author.avatar ? (
-                <AvatarImage src={comment.author.avatar} alt={comment.author.username} />
-              ) : null}
-              <AvatarFallback className="text-[10px] sm:text-[11px] font-semibold bg-secondary text-muted-foreground">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-          </div>
-          {hasReplies && !isCollapsed && (() => {
-            const nextDepth = depth + 1
-            const willResetNext = nextDepth > 0 && nextDepth % HIERARCHY_RESET_AFTER_LEVELS === 0
-            return (
-              <div
-                className={cn(
-                  'mt-1.5 w-px bg-border/60',
-                  willResetNext ? 'min-h-0' : 'flex-1'
-                )}
-                style={willResetNext ? { height: 'var(--comment-thread-line-bridge)' } : undefined}
-              />
-            )
-          })()}
+          <Avatar className="size-7 sm:size-8 ring-2 ring-background">
+            {comment.author.avatar ? (
+              <AvatarImage src={comment.author.avatar} alt={comment.author.username} />
+            ) : null}
+            <AvatarFallback className="text-[10px] sm:text-[11px] font-semibold bg-secondary text-muted-foreground">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          {hasReplies && !isCollapsed && (
+            <div className="mt-1.5 w-px flex-1 bg-border" />
+          )}
         </div>
 
         {/* Content — V0 */}
@@ -470,22 +460,22 @@ className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
                   variant="ghost"
                   size="sm"
                   className="h-7 gap-1 px-2 text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground"
-                  onClick={() => setIsCollapsed(!isCollapsed)}
+                  onClick={() => onToggleCollapse(comment.id)}
                   aria-expanded={!isCollapsed}
                   aria-label={
                     isCollapsed
-                      ? t('article.showReplies', { count: comment.replies.length })
-                      : t('article.collapse', { count: comment.replies.length })
+                      ? t('article.showReplies', { count: replyCount })
+                      : t('article.collapse', { count: replyCount })
                   }
                 >
                   {isCollapsed ? (
                     <>
                       <ChevronDown className="size-3.5" />
                       <span className="sm:hidden tabular-nums">
-                        {comment.replies.length}
+                        {replyCount}
                       </span>
                       <span className="hidden sm:inline">
-                        {t('article.showReplies', { count: comment.replies.length })}
+                        {t('article.showReplies', { count: replyCount })}
                       </span>
                     </>
                   ) : (
@@ -566,83 +556,6 @@ className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
               </div>
             </div>
           )}
-
-          {/* Nested replies */}
-          {hasReplies && !isCollapsed && (() => {
-            const childDepth = depth + 1
-            const needReset =
-              childDepth > 0 &&
-              childDepth % HIERARCHY_RESET_AFTER_LEVELS === 0
-
-            if (needReset) {
-              const isFirstReset = childDepth === HIERARCHY_RESET_AFTER_LEVELS
-              const resetLevels = isFirstReset ? HIERARCHY_RESET_AFTER_LEVELS - 1 : HIERARCHY_RESET_AFTER_LEVELS
-              const barLevels = isFirstReset ? HIERARCHY_RESET_AFTER_LEVELS - 2 : HIERARCHY_RESET_AFTER_LEVELS - 1
-
-              return (
-                <div
-                  className="relative z-10 bg-background mt-4 sm:mt-5"
-                  style={{
-                    marginLeft: `calc(-1 * var(--comment-thread-indent) * ${resetLevels})`,
-                  }}
-                >
-                  {/* Horizontal bar: connects the first vertical of the segment to the last vertical of the segment. */}
-                  <div
-                    className="absolute top-0 left-0 h-px bg-border/60"
-                    style={{
-                      width: `calc(var(--comment-thread-indent) * ${barLevels} + var(--comment-avatar-center))`,
-                    }}
-                    aria-hidden
-                  />
-                  <div className="pt-4 sm:pt-5 space-y-4 sm:space-y-5">
-                    {comment.replies.map((reply) => (
-                      <CommentCard
-                        key={reply.id}
-                        comment={reply}
-                        currentUser={currentUser}
-                        formatTime={formatTime}
-                        navigate={navigate}
-                        getProfilePath={getProfilePath}
-                        realmSlug={realmSlug}
-                        onReplySubmit={onReplySubmit}
-                        onEdit={onEdit}
-                        onDelete={onDelete}
-                        onReport={onReport}
-                        onReact={onReact}
-                        t={t}
-                        isReplyPending={isReplyPending}
-                        depth={childDepth}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )
-            }
-
-            return (
-              <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-                {comment.replies.map((reply) => (
-                  <CommentCard
-                    key={reply.id}
-                    comment={reply}
-                    currentUser={currentUser}
-                    formatTime={formatTime}
-                    navigate={navigate}
-                    getProfilePath={getProfilePath}
-                    realmSlug={realmSlug}
-                    onReplySubmit={onReplySubmit}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                    onReport={onReport}
-                    onReact={onReact}
-                    t={t}
-                    isReplyPending={isReplyPending}
-                    depth={childDepth}
-                  />
-                ))}
-              </div>
-            )
-          })()}
         </div>
       </div>
     </article>
