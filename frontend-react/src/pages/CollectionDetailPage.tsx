@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useAppShell } from '@/components/app-shell'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft,
   Bookmark,
   Calendar,
   Clock,
@@ -41,7 +41,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import {
@@ -59,6 +58,7 @@ export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const { setPageTitle } = useAppShell()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
@@ -75,6 +75,13 @@ export default function CollectionDetailPage() {
     staleTime: 2 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   })
+
+  useEffect(() => {
+    if (collection?.title) {
+      setPageTitle(collection.title)
+      return () => setPageTitle(null)
+    }
+  }, [collection?.title, setPageTitle])
 
   const updateMutation = useMutation({
     mutationFn: ({
@@ -107,7 +114,7 @@ export default function CollectionDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['collections'] })
       setDeleteOpen(false)
       toast.success(t('collections.deleted'))
-      navigate('/collections')
+      navigate(`${communityBase}/collections`)
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
@@ -153,63 +160,37 @@ export default function CollectionDetailPage() {
     navigate(`${communityBase}/articles/${articleId}`)
   }
 
-  const header = (
-    <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0 min-w-[44px]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-          <h1 className="text-sm sm:text-lg font-semibold truncate">
-            {collection?.title ?? t('collections.title')}
-          </h1>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {collection ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 sm:h-9 sm:w-9 min-w-[44px] min-h-[44px]"
-                  aria-label={t('collections.actions')}
-                >
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleOpenEdit}>
-                  <Pencil className="h-4 w-4 mr-2" />
-                  {t('collections.edit')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  {t('collections.delete')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-          <AccountSheet />
-        </div>
-      </div>
-    </header>
-  )
+  const collectionActions = collection ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 sm:h-9 sm:w-9 min-w-[44px] min-h-[44px]"
+          aria-label={t('collections.actions')}
+        >
+          <MoreVertical className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={handleOpenEdit}>
+          <Pencil className="h-4 w-4 mr-2" />
+          {t('collections.edit')}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-destructive focus:text-destructive"
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 className="h-4 w-4 mr-2" />
+          {t('collections.delete')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null
 
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
-        {header}
-        <div className="h-14 sm:h-16" />
         <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
@@ -230,8 +211,6 @@ export default function CollectionDetailPage() {
   if (isLoading || !id) {
     return (
       <div className="min-h-screen app-surface">
-        {header}
-        <div className="h-14 sm:h-16" />
         <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             <Skeleton className="h-4 w-48 mb-4" />
@@ -253,15 +232,13 @@ export default function CollectionDetailPage() {
   if (!collection) {
     return (
       <div className="min-h-screen app-surface">
-        {header}
-        <div className="h-14 sm:h-16" />
         <main className="container py-6 sm:py-8 px-4 sm:px-6">
           <Card>
             <CardContent className="flex flex-col items-center justify-center gap-4 py-12 sm:py-16 px-4 sm:px-6">
               <p className="text-sm sm:text-base text-muted-foreground">
                 {t('collections.notFound')}
               </p>
-              <Button variant="outline" onClick={() => navigate('/collections')}>
+              <Button variant="outline" onClick={() => navigate(`${communityBase}/collections`)}>
                 {t('collections.backToList')}
               </Button>
             </CardContent>
@@ -275,9 +252,8 @@ export default function CollectionDetailPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      {header}
-      <div className="h-14 sm:h-16" />
       <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+        <div className="flex justify-end mb-4">{collectionActions}</div>
         {collection.description ? (
           <p className="text-sm text-muted-foreground mb-4 max-w-2xl">
             {collection.description}

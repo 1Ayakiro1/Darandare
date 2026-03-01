@@ -52,8 +52,17 @@ describe('getParentPath', () => {
     expect(getParentPath('/community/discussions/xyz')).toBe('/community/discussions')
   })
 
+  it('returns /community/articles for collections, /community/collections for collection detail', () => {
+    expect(getParentPath('/community/collections')).toBe('/community/articles')
+    expect(getParentPath('/community/collections/abc')).toBe('/community/collections')
+  })
+
+  it('returns /community for reading-list and drafts', () => {
+    expect(getParentPath('/community/reading-list')).toBe('/community')
+    expect(getParentPath('/community/drafts')).toBe('/community/articles')
+  })
+
   it('returns /community/more for More section paths', () => {
-    expect(getParentPath('/feedback')).toBe('/community/more')
     expect(getParentPath('/news')).toBe('/community/more')
     expect(getParentPath('/rules')).toBe('/community/more')
     expect(getParentPath('/faq')).toBe('/community/more')

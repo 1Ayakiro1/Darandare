@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import {
   Dialog,
   DialogContent,
@@ -21,8 +20,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useAuthStore } from '@/stores/authStore'
 import {
   getMyCollections,
@@ -39,6 +38,7 @@ import type { Collection } from '@/types/collection'
 
 export default function CollectionsListPage() {
   const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
@@ -72,7 +72,7 @@ export default function CollectionsListPage() {
       setFormTitle('')
       setFormDescription('')
       toast.success(t('collections.created'))
-      navigate(`/collections/${data.id}`)
+      navigate(`${communityBase}/collections/${data.id}`)
     },
     onError: (error) => {
       if (handleRateLimitError(error)) return
@@ -150,36 +150,9 @@ export default function CollectionsListPage() {
     }
   }
 
-  const header = (
-    <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0 min-w-[44px]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-          <h1 className="text-sm sm:text-lg font-semibold truncate">
-            {t('collections.myCollections')}
-          </h1>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <AccountSheet />
-        </div>
-      </div>
-    </header>
-  )
-
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
-        {header}
-        <div className="h-14 sm:h-16" />
         <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
@@ -203,8 +176,6 @@ export default function CollectionsListPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen app-surface">
-        {header}
-        <div className="h-14 sm:h-16" />
         <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             {[1, 2, 3].map((i) => (
@@ -224,8 +195,6 @@ export default function CollectionsListPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      {header}
-      <div className="h-14 sm:h-16" />
       <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         {collections.length === 0 ? (
           <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30">
@@ -264,7 +233,7 @@ export default function CollectionsListPage() {
                   <CardHeader className="flex flex-row items-start justify-between gap-2 p-4 sm:p-6">
                     <div
                       className="flex-1 min-w-0 cursor-pointer"
-                      onClick={() => navigate(`/collections/${c.id}`)}
+                      onClick={() => navigate(`${communityBase}/collections/${c.id}`)}
                     >
                       <CardTitle className="text-base sm:text-lg truncate">{c.title}</CardTitle>
                       {c.description ? (
@@ -283,7 +252,7 @@ export default function CollectionsListPage() {
                         variant="outline"
                         size="sm"
                         className="h-8 sm:h-9 min-w-[44px]"
-                        onClick={() => navigate(`/collections/${c.id}`)}
+                        onClick={() => navigate(`${communityBase}/collections/${c.id}`)}
                       >
                         {t('collections.open')}
                       </Button>

@@ -176,10 +176,37 @@
 </head>
 
 <body>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        var hasActive = false;
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+          hasActive = true;
+        }
+        if (hasActive && (location.hostname === 'localhost' || location.hostname.startsWith('192.168.')) && location.port === '5173') {
+          window.location.reload();
+        }
+      });
+    }
+  </script>
   <div id="app-preloader" aria-hidden="false" aria-label="Loading">
     <div class="preloader-logo"></div>
   </div>
   <div id="root"></div>
+  <!-- Safety net: hide preloader if React fails to load (network error, JS exception). -->
+  <!-- Normal load: PreloaderDismiss component hides it after first render (~1-2s). -->
+  <script>
+    (function () {
+      var el = document.getElementById('app-preloader');
+      if (el) setTimeout(function () {
+        if (el && !el.hasAttribute('data-hidden')) {
+          el.setAttribute('data-hidden', '');
+          el.setAttribute('aria-hidden', 'true');
+        }
+      }, 8000);
+    })();
+  </script>
   <!-- React Router v7 Vite plugin injects entry.client in dev/build -->
 </body>
 

@@ -13,8 +13,13 @@ const PORT = process.env.PORT || 5173;
 const clientDir = join(__dirname, 'dist', 'client');
 app.use(express.static(clientDir));
 
-// SPA fallback: serve index.html for any non-file route
-app.get('*', (req, res) => {
+// SPA fallback: serve index.html for document navigation only.
+// Never serve index.html for /assets/* — browser expects JS/CSS; returning HTML causes
+// "Refused to execute script... MIME type ('text/html') is not a valid JavaScript MIME type".
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/assets/')) {
+    return res.status(404).send('Not Found');
+  }
   try {
     const indexPath = join(clientDir, 'index.html');
     const indexHtml = readFileSync(indexPath, 'utf-8');

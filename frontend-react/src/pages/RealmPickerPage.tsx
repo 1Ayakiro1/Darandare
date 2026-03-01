@@ -14,14 +14,14 @@ export default function RealmPickerPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background">
-      <h1 className="text-2xl font-semibold text-foreground mb-1">
+    <div className="h-[100dvh] min-h-0 flex flex-col items-center justify-center p-4 sm:p-6 bg-background overflow-hidden">
+      <h1 className="text-xl sm:text-2xl font-semibold text-foreground mb-1 text-center">
         {t('realmPicker.title')}
       </h1>
-      <p className="text-muted-foreground mb-8">
+      <p className="text-muted-foreground mb-4 sm:mb-8 text-center text-sm sm:text-base">
         {t('realmPicker.subtitle')}
       </p>
-      <div className="grid gap-4 w-full max-w-md sm:grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 w-full max-w-md grid-cols-1 sm:grid-cols-3">
         {REALMS.map((realm) => (
           <Card
             key={realm.slug}

@@ -3,6 +3,9 @@
  * Used by the nesting-depth hook to cap visual depth and apply marginLeft.
  */
 
+/** Depth up to which replies are visible by default (0 and 1). Deeper replies are behind "N more replies". */
+export const DEFAULT_VISIBLE_DEPTH = 1;
+
 /** Horizontal indent per nesting level (px). */
 export const COMMENT_INDENT_PX = 40;
 

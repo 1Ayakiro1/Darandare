@@ -34,13 +34,12 @@ const platformItems = [
   { path: '/pricing', labelKey: 'header.pricing' as const },
 ]
 
-/** Resources: news, rules, help, feedback, trending, achievements */
+/** Resources: news, rules, help, trending, achievements */
 const resourceItems = [
   { path: '/news', labelKey: 'header.news' as const },
   { path: '/rules', labelKey: 'header.rules' as const },
   { path: '/faq', labelKey: 'header.faq' as const },
   { path: '/help', labelKey: 'accountSheet.helpCenter' as const },
-  { path: '/feedback', labelKey: 'accountSheet.feedback' as const },
   { path: '/trending', labelKey: 'footer.trending' as const },
   { path: '/achievements', labelKey: 'footer.achievements' as const },
 ]

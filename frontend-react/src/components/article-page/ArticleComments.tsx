@@ -1,6 +1,6 @@
 /**
- * Comments section for ArticlePage: list, form, replies, edit/delete, reactions.
- * Owns comment query, mutations, and local state; receives articleId, enableQuery, onAuthRequired, onReport.
+ * Unified comments section for articles, posts, and discussions.
+ * Same UI and behaviour everywhere: list, form, nested replies, edit/delete, reactions.
  */
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -16,6 +16,21 @@ import {
   reactToComment,
 } from '@/api/comments'
 import type { Comment as RemoteComment } from '@/api/comments'
+import {
+  getPostComments,
+  createPostComment,
+  updatePostComment,
+  deletePostComment,
+  reactToPostComment,
+} from '@/api/posts'
+import type { PostComment } from '@/types/post'
+import {
+  getDiscussionReplies,
+  createReply,
+  deleteReply,
+  reactToReply,
+} from '@/api/discussions'
+import type { DiscussionReply } from '@/types/discussion'
 
 /** Shape of the article-comments query data */
 type ArticleCommentsQueryData = { comments: RemoteComment[]; meta?: { total?: number; start?: number; limit?: number } }
@@ -25,15 +40,15 @@ import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
+import { useCommentMaxDepth } from '@/hooks/useCommentMaxDepth'
 import { useLocalCommentsStore, selectLocalComments } from '@/stores/localCommentsStore'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { CommentCard } from './comments/CommentCard'
-import { flattenCommentTree } from './comments/flattenCommentTree'
-import { COMMENT_INDENT_PX } from './comments/constants'
-import { useCommentMaxDepth } from '@/hooks/useCommentMaxDepth'
 import { cn } from '@/lib/utils'
+
+export type CommentsEntityType = 'article' | 'post' | 'discussion'
 
 type CommentSource = 'remote' | 'local'
 
@@ -48,21 +63,77 @@ interface CommentNode extends UnifiedComment {
 
 const MAX_COMMENT_LENGTH = 2000
 
+function postCommentToUnified(pc: PostComment): UnifiedComment {
+  return {
+    id: pc.id,
+    text: pc.content,
+    createdAt: pc.created_at,
+    updatedAt: pc.updated_at,
+    author: {
+      id: pc.author.id,
+      username: pc.author.nickname || pc.author.username || '',
+      avatar: pc.author.avatar_url ?? undefined,
+      uuid: pc.author.id,
+    },
+    parentId: pc.parent_id ?? null,
+    source: 'remote',
+    likes: pc.likes_count ?? 0,
+    dislikes: pc.dislikes_count ?? 0,
+    userReaction: pc.user_reaction ?? null,
+    reactionCounts: undefined,
+  }
+}
+
+function discussionReplyToUnified(dr: DiscussionReply): UnifiedComment {
+  return {
+    id: dr.id,
+    text: dr.content,
+    createdAt: dr.created_at,
+    updatedAt: dr.updated_at,
+    author: {
+      id: dr.author.id,
+      username: dr.author.nickname || dr.author.username || '',
+      avatar: dr.author.avatar_url ?? undefined,
+      uuid: dr.author.id,
+    },
+    parentId: dr.parent_id ?? null,
+    source: 'remote',
+    likes: dr.likes_count ?? 0,
+    dislikes: dr.dislikes_count ?? 0,
+    userReaction: dr.user_reaction ?? null,
+    reactionCounts: dr.reaction_counts,
+  }
+}
+
 export interface ArticleCommentsProps {
-  articleId: string
-  enableQuery: boolean
+  /** Entity to attach comments to. For articles, use articleId (legacy) or entityType + entityId. */
+  articleId?: string
+  /** When set, entityId is required and comments are loaded from the corresponding API. */
+  entityType?: CommentsEntityType
+  entityId?: string
+  enableQuery?: boolean
   onAuthRequired: () => void
   onReport?: (target: { type: 'comment'; id: string; label?: string }) => void
+  /** Called after create/delete (and optionally refetch) for post/discussion so parent can update counts. */
+  onCommentsChange?: () => void
   dateDisplay?: 'relative' | 'absolute'
 }
 
 export function ArticleComments({
-  articleId,
-  enableQuery,
+  articleId: articleIdProp,
+  entityType = 'article',
+  entityId: entityIdProp,
+  enableQuery = true,
   onAuthRequired,
   onReport,
+  onCommentsChange,
   dateDisplay = 'relative',
 }: ArticleCommentsProps) {
+  const entityId = entityIdProp ?? articleIdProp ?? ''
+  const isArticle = entityType === 'article'
+  const isPost = entityType === 'post'
+  const isDiscussion = entityType === 'discussion'
+
   const navigate = useNavigate()
   const realmSlug = useRealmSlugOrDefault()
   const user = useAuthStore((s) => s.user)
@@ -73,62 +144,101 @@ export function ArticleComments({
 
   const [commentText, setCommentText] = useState('')
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set())
-
-  const maxDepth = useCommentMaxDepth()
-  const onToggleCollapse = (id: string) => {
-    setCollapsedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
 
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null)
 
-  const {
-    data: commentsResponse,
-    isLoading: isCommentsLoading,
-    isRefetching: isCommentsRefetching,
-  } = useQuery({
-    queryKey: ['article-comments', articleId, user?.id],
-    queryFn: () => getArticleComments(articleId),
-    enabled: !!articleId && enableQuery,
+  const articleCommentsQuery = useQuery({
+    queryKey: ['article-comments', entityId, user?.id],
+    queryFn: () => getArticleComments(entityId),
+    enabled: isArticle && !!entityId && enableQuery,
     staleTime: 0,
     gcTime: 10 * 60 * 1000,
     refetchOnMount: true,
   })
 
-  const localCommentsSelector = useMemo(() => selectLocalComments(articleId), [articleId])
+  const postCommentsQuery = useQuery({
+    queryKey: ['post-comments', entityId],
+    queryFn: () => getPostComments(entityId),
+    enabled: isPost && !!entityId && enableQuery,
+    staleTime: 0,
+    gcTime: 10 * 60 * 1000,
+    refetchOnMount: true,
+  })
+
+  const discussionRepliesQuery = useQuery({
+    queryKey: ['discussion-replies', entityId],
+    queryFn: () => getDiscussionReplies(entityId),
+    enabled: isDiscussion && !!entityId && enableQuery,
+    staleTime: 0,
+    gcTime: 10 * 60 * 1000,
+    refetchOnMount: true,
+  })
+
+  const commentsResponse = articleCommentsQuery.data
+  const isCommentsLoading =
+    (isArticle && articleCommentsQuery.isLoading) ||
+    (isPost && postCommentsQuery.isLoading) ||
+    (isDiscussion && discussionRepliesQuery.isLoading)
+  const isCommentsRefetching =
+    (isArticle && articleCommentsQuery.isRefetching) ||
+    (isPost && postCommentsQuery.isRefetching) ||
+    (isDiscussion && discussionRepliesQuery.isRefetching)
+
+  const localCommentsSelector = useMemo(
+    () => (isArticle ? selectLocalComments(entityId) : () => []),
+    [isArticle, entityId]
+  )
   const localComments = useLocalCommentsStore(localCommentsSelector)
 
   const combinedComments = useMemo<UnifiedComment[]>(() => {
-    const remote: UnifiedComment[] = (commentsResponse?.comments ?? []).map((comment) => ({
-      ...comment,
-      source: 'remote' as const,
-    }))
-    const local: UnifiedComment[] = localComments.map((comment) => ({
-      id: comment.id,
-      text: comment.text,
-      createdAt: comment.createdAt,
-      updatedAt: undefined,
-      author: {
-        id: comment.author.id,
-        username: comment.author.username,
-        avatar: comment.author.avatar,
-      },
-      parentId: comment.parentId ?? null,
-      source: 'local' as const,
-      likes: 0,
-      dislikes: 0,
-      userReaction: null,
-    }))
-    const merged = [...remote, ...local]
-    return merged.sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    )
-  }, [commentsResponse?.comments, localComments])
+    if (isArticle) {
+      const remote: UnifiedComment[] = (commentsResponse?.comments ?? []).map((comment) => ({
+        ...comment,
+        source: 'remote' as const,
+      }))
+      const local: UnifiedComment[] = localComments.map((comment) => ({
+        id: comment.id,
+        text: comment.text,
+        createdAt: comment.createdAt,
+        updatedAt: undefined,
+        author: {
+          id: comment.author.id,
+          username: comment.author.username,
+          avatar: comment.author.avatar,
+        },
+        parentId: comment.parentId ?? null,
+        source: 'local' as const,
+        likes: 0,
+        dislikes: 0,
+        userReaction: null,
+      }))
+      const merged = [...remote, ...local]
+      return merged.sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      )
+    }
+    if (isPost) {
+      const list = (postCommentsQuery.data ?? []).map(postCommentToUnified)
+      return list.sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      )
+    }
+    if (isDiscussion) {
+      const list = (discussionRepliesQuery.data ?? []).map(discussionReplyToUnified)
+      return list.sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      )
+    }
+    return []
+  }, [
+    isArticle,
+    isPost,
+    isDiscussion,
+    commentsResponse?.comments,
+    localComments,
+    postCommentsQuery.data,
+    discussionRepliesQuery.data,
+  ])
 
   const commentGraph = useMemo(() => {
     const nodes = new Map<string, CommentNode>()
@@ -156,10 +266,6 @@ export function ArticleComments({
 
   const commentTree = commentGraph.roots
 
-  const flatList = useMemo(
-    () => flattenCommentTree(commentTree as import('./comments/types').CommentNode[], collapsedIds),
-    [commentTree, collapsedIds]
-  )
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
@@ -199,27 +305,45 @@ export function ArticleComments({
     return true
   }
 
+  const queryKey = isArticle
+    ? ['article-comments', entityId, user?.id]
+    : isPost
+      ? ['post-comments', entityId]
+      : ['discussion-replies', entityId]
+
   const createCommentMutation = useMutation({
-    mutationFn: ({ text, parentId }: { text: string; parentId?: string | null }) =>
-      createComment({ articleId, text, parentId: parentId || null }),
+    mutationFn: async ({ text, parentId }: { text: string; parentId?: string | null }) => {
+      if (isArticle) return createComment({ articleId: entityId, text, parentId: parentId || null })
+      if (isPost) return createPostComment(entityId, text, parentId ?? undefined).then(postCommentToUnified)
+      if (isDiscussion) {
+        const reply = await createReply(entityId, { content: text, parent_id: parentId ?? undefined })
+        return discussionReplyToUnified(reply)
+      }
+      throw new Error('Unsupported entityType')
+    },
     onSuccess: (_newComment, variables) => {
       registerActivity('add_comment')
       if (!variables.parentId) setCommentText('')
-      queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
+      queryClient.invalidateQueries({ queryKey })
+      onCommentsChange?.()
       toast.success(t('article.commentSaved'))
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
-      queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
+      queryClient.invalidateQueries({ queryKey })
       toast.error(getErrorMessage(error, t) || t('article.commentError'))
     },
   })
 
   const updateCommentMutation = useMutation({
-    mutationFn: ({ commentId, text }: { commentId: string; text: string }) =>
-      updateComment(commentId, { text }),
+    mutationFn: async ({ commentId, text }: { commentId: string; text: string }) => {
+      if (isArticle) return updateComment(commentId, { text })
+      if (isPost) return updatePostComment(commentId, text).then(postCommentToUnified)
+      if (isDiscussion) return Promise.resolve(null as unknown as RemoteComment)
+      throw new Error('Unsupported entityType')
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
+      queryClient.invalidateQueries({ queryKey })
       toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
     },
     onError: (error: unknown) => {
@@ -229,10 +353,16 @@ export function ArticleComments({
   })
 
   const deleteCommentMutation = useMutation({
-    mutationFn: (commentId: string) => deleteComment(commentId),
+    mutationFn: async (commentId: string) => {
+      if (isArticle) return deleteComment(commentId)
+      if (isPost) return deletePostComment(commentId).then(() => true)
+      if (isDiscussion) return deleteReply(commentId).then(() => true)
+      throw new Error('Unsupported entityType')
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['article-comments', articleId, user?.id] })
+      queryClient.invalidateQueries({ queryKey })
       setDeletingCommentId(null)
+      onCommentsChange?.()
       toast.success(t('article.commentDeleted') || 'Комментарий удален')
     },
     onError: (error: unknown) => {
@@ -242,33 +372,60 @@ export function ArticleComments({
   })
 
   const reactCommentMutation = useMutation({
-    mutationFn: ({ commentId, reaction }: { commentId: string; reaction: string }) =>
-      reactToComment(commentId, reaction),
+    mutationFn: async ({ commentId, reaction }: { commentId: string; reaction: string }) => {
+      if (isArticle) return reactToComment(commentId, reaction)
+      if (isPost) {
+        const result = await reactToPostComment(commentId, reaction)
+        return {
+          id: commentId,
+          text: '',
+          createdAt: '',
+          author: { id: '', username: '' },
+          parentId: null,
+          reactionCounts: result.reaction_counts,
+          userReaction: result.user_reaction,
+          likes: result.likes_count,
+          dislikes: result.dislikes_count,
+        } as RemoteComment
+      }
+      if (isDiscussion) {
+        const result = await reactToReply(commentId, reaction)
+        return {
+          id: commentId,
+          text: '',
+          createdAt: '',
+          author: { id: '', username: '' },
+          parentId: null,
+          reactionCounts: result.reaction_counts,
+          userReaction: result.user_reaction,
+          likes: result.likes_count,
+          dislikes: result.dislikes_count,
+        } as RemoteComment
+      }
+      throw new Error('Unsupported entityType')
+    },
     onSuccess: (updatedComment) => {
-      queryClient.setQueryData(
-        ['article-comments', articleId, user?.id],
-        (old: ArticleCommentsQueryData | undefined) => {
-          if (!old?.comments) return old ?? { comments: [] }
-          const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] =>
-            comments.map((comment) => {
-              if (comment.id === updatedComment.id) {
-                const existingParentId = comment.parentId !== undefined ? comment.parentId : null
-                return {
-                  ...updatedComment,
-                  author: comment.author || updatedComment.author,
-                  parentId: existingParentId,
-                  createdAt: comment.createdAt || updatedComment.createdAt,
-                  reactionCounts: updatedComment.reactionCounts,
-                  userReaction: updatedComment.userReaction ?? null,
-                  likes: updatedComment.likes,
-                  dislikes: updatedComment.dislikes,
-                }
-              }
-              return comment
-            })
-          return { ...old, comments: updateCommentInList(old.comments) }
-        }
-      );
+      if ((isArticle || isPost) && updatedComment) {
+        queryClient.setQueryData(
+          queryKey,
+          (old: ArticleCommentsQueryData | undefined) => {
+            if (!old?.comments) return old ?? { comments: [] }
+            const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] =>
+              comments.map((c) =>
+                c.id === updatedComment.id
+                  ? {
+                      ...updatedComment,
+                      author: c.author || updatedComment.author,
+                      parentId: c.parentId,
+                      createdAt: c.createdAt,
+                    }
+                  : c
+              )
+            return { ...old, comments: updateCommentInList(old.comments) }
+          }
+        )
+      }
+      if (isDiscussion) queryClient.invalidateQueries({ queryKey })
     },
     onError: (error: unknown) => {
       if (handleRateLimitError(error)) return
@@ -304,6 +461,9 @@ export function ArticleComments({
     createCommentMutation.mutate({ text: trimmedText, parentId: null })
   }
 
+  const displayRoots = commentTree
+  const commentMaxDepth = useCommentMaxDepth()
+
   const currentUserForCard = user
     ? { id: String(user.id), nickname: user.nickname, uuid: user.uuid }
     : null
@@ -323,84 +483,93 @@ export function ArticleComments({
             <div className="flex items-center gap-1.5 pt-0.5">
               <Skeleton className="h-6 w-14" />
               <Skeleton className="h-6 w-12" />
-            </div>
-          </div>
-        </div>
+                          </div>
+                        </div>
+                      </div>
       ))}
-    </div>
+                      </div>
   ) : combinedComments.length === 0 ? (
     <div className="rounded-lg border border-dashed border-border py-10 sm:py-12 text-center px-4">
       <MessageSquare className="mx-auto mb-2.5 size-6 sm:size-7 text-muted-foreground/30" aria-hidden />
       <p className="text-[13px] sm:text-sm text-muted-foreground/60 leading-relaxed">
         {t('article.noComments')} {t('article.beFirst')}
       </p>
-    </div>
-  ) : (
+                    </div>
+                  ) : (
     <div className="space-y-4 sm:space-y-5">
-      {flatList.map((item) => {
-        const displayDepth = Math.min(item.depth, maxDepth)
-        const parentIdForReply =
-          item.depth >= maxDepth
-            ? (item.node.parentId ?? item.node.id)
-            : item.node.id
-        return (
-          <div
-            key={item.node.id}
-            style={{ marginLeft: displayDepth * COMMENT_INDENT_PX }}
-          >
-            <CommentCard
-              comment={item.node as import('./comments/types').CommentNode}
-              currentUser={currentUserForCard}
-              formatTime={formatCommentTimestamp}
-              navigate={navigate}
-              getProfilePath={(realm, id) =>
-                getProfilePath(realm as RealmSlug | null, String(id))
-              }
-              realmSlug={realmSlug}
-              onReplySubmit={(text, parentId) =>
-                createCommentMutation.mutate({ text, parentId })
-              }
-              onEdit={(commentId, text) =>
-                updateCommentMutation.mutate({ commentId, text })
-              }
-              onDelete={setDeletingCommentId}
-              onReport={
-                onReport
-                  ? (commentId) =>
-                      onReport({ type: 'comment', id: commentId })
-                  : undefined
-              }
-              onReact={handleCommentReaction}
-              t={t}
-              isReplyPending={createCommentMutation.isPending}
-              displayDepth={displayDepth}
-              replyCount={item.replyCount}
-              isCollapsed={item.isCollapsed}
-              onToggleCollapse={onToggleCollapse}
-              parentIdForReply={parentIdForReply}
-            />
-          </div>
-        )
-      })}
-    </div>
-  )
+      {displayRoots.map((root) => (
+        <CommentCard
+          key={root.id}
+          comment={root}
+          currentUser={currentUserForCard}
+          formatTime={formatCommentTimestamp}
+          navigate={navigate}
+          getProfilePath={(realm, id) => getProfilePath(realm as RealmSlug | null, String(id))}
+          realmSlug={realmSlug}
+          onReplySubmit={(text, parentId) =>
+            createCommentMutation.mutate({ text, parentId })
+          }
+          onEdit={
+            isDiscussion
+              ? () => {}
+              : (commentId, text) =>
+                  updateCommentMutation.mutate({ commentId, text })
+          }
+          onDelete={setDeletingCommentId}
+          onReport={
+            onReport
+              ? (commentId) =>
+                  onReport({ type: 'comment', id: commentId })
+              : undefined
+          }
+          onReact={handleCommentReaction}
+          t={t}
+          isReplyPending={createCommentMutation.isPending}
+          maxDepth={commentMaxDepth}
+        />
+      ))}
+        </div>
+      )
 
-  if (!enableQuery) {
+  const sectionTitleLabel = isArticle
+    ? t('article.commentsSectionTitle')
+    : isPost
+      ? t('community.comments')
+      : t('community.replies')
+  const commentsCountLabel =
+    isArticle
+      ? t('article.comments', { count: combinedComments.length })
+      : isPost
+        ? `${sectionTitleLabel} (${combinedComments.length})`
+        : `${sectionTitleLabel} (${combinedComments.length})`
+  const placeholder = user
+    ? isArticle
+      ? t('article.writeComment')
+      : isPost
+        ? t('community.writeComment')
+        : t('community.writeReply')
+    : isArticle
+      ? t('article.signInToComment')
+      : isPost
+        ? t('community.loginToComment')
+        : t('community.loginToReply')
+
+  if (isArticle && !enableQuery) {
     return (
       <div className="space-y-3 sm:space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t('article.commentsSectionTitle')}</h2>
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{sectionTitleLabel}</h2>
         <p className="text-sm text-muted-foreground">{t('article.scrollToLoadComments')}</p>
       </div>
     )
   }
 
   return (
-    <section aria-label={t('article.commentsSectionTitle')} className="w-full">
+    <section aria-label={sectionTitleLabel} className="w-full">
       {/* Header */}
       <div className="flex items-center gap-2 mb-5 sm:mb-6">
         <h2 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
-          {t('article.comments', { count: combinedComments.length })}
-        </h2>
+          {commentsCountLabel}
+      </h2>
       </div>
 
       {/* Main composer — our block (0/2000, Отправить) */}
@@ -412,7 +581,7 @@ export function ArticleComments({
           )}
         >
           <textarea
-            placeholder={user ? t('article.writeComment') : t('article.signInToComment')}
+            placeholder={placeholder}
             className="min-h-[72px] sm:min-h-[80px] w-full resize-none bg-transparent px-4 pt-3 pb-3 text-[13px] sm:text-sm leading-relaxed outline-none rounded-t-[var(--radius-lg)] placeholder:text-[13px] sm:placeholder:text-sm placeholder:text-muted-foreground"
             value={commentText}
             onChange={(event) => {
@@ -429,7 +598,7 @@ export function ArticleComments({
               }
             }}
           />
-          <div className="flex items-center justify-between gap-2 border-t border-border/50 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 border-t border-border/50 pl-4 pr-2.5 py-2.5">
             <span
               className={cn('text-[11px] sm:text-xs tabular-nums', commentText.length > MAX_COMMENT_LENGTH ? 'text-destructive font-medium' : 'text-muted-foreground')}
               aria-hidden

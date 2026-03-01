@@ -214,7 +214,7 @@ function AppShellSecondPanelInner({
               const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
               let isActive: boolean
               if (itemPath === '/reading-list') {
-                isActive = pathname === toFullPath('/community/reading-list') || pathname === '/reading-list'
+                isActive = pathname === toFullPath('/community/reading-list')
               } else if (itemTab === 'mine') {
                 isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
               } else {
@@ -398,7 +398,7 @@ function AppShellSecondPanelInner({
             } else if (pathname.startsWith(fullPath + '/')) {
               const subPath = pathname.slice(fullPath.length + 1)
               const firstSegment = subPath.split('/')[0]
-              const reserved = ['explore', 'trending', 'create']
+              const reserved = ['trending', 'create']
               isActive = !reserved.includes(firstSegment)
             } else {
               isActive = false

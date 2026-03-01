@@ -116,7 +116,6 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
     items: [
       { path: '/admin/news', labelKey: 'admin.nav.news', icon: Newspaper, level: 'admin' },
       { path: '/admin/notifications', labelKey: 'admin.nav.notifications', icon: Bell, level: 'admin' },
-      { path: '/admin/feedback', labelKey: 'admin.nav.feedback', icon: ChatCircle, level: 'moderator' },
     ],
   },
   {
@@ -144,12 +143,14 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/for-you': 'forYou.title',
   '/community': 'appShell.nav.home',
   '/community/articles': 'appShell.secondPanel.articles.feed',
-  '/community/articles/explore': 'community.discover',
   '/community/articles/trending': 'appShell.secondPanel.articles.stats',
   '/community/posts': 'appShell.secondPanel.posts.feed',
   '/community/posts/catalog': 'appShell.secondPanel.posts.catalog',
   '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
   '/community/feed-settings': 'appShell.secondPanel.configureFeed',
+  '/community/collections': 'appShell.secondPanel.articles.collections',
+  '/community/reading-list': 'readingList.title',
+  '/community/drafts': 'drafts.pageTitle',
   '/community/notifications': 'notifications.title',
   '/community/settings': 'settings.title',
   '/community/more': 'appShell.nav.more',
@@ -157,7 +158,6 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
   '/community/blogs/create': 'createBlog.title',
-  '/feedback': 'accountSheet.feedback',
   '/news': 'header.news',
   '/rules': 'header.rules',
   '/faq': 'header.faq',
@@ -166,6 +166,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/admin': 'admin.title',
   '/social': 'header.socialNetworks',
   '/auth': 'auth.pageTitle',
+  '/achievements': 'achievements.pageTitle',
   '/pricing': 'header.pricing',
   '/legal/privacy': 'legal.privacyPolicy.title',
   '/legal/terms': 'legal.termsOfService.title',
@@ -183,7 +184,6 @@ export const ADMIN_SEGMENT_TO_LABEL: Record<string, string> = {
   audit: 'admin.nav.audit',
   news: 'admin.nav.news',
   notifications: 'admin.nav.notifications',
-  feedback: 'admin.nav.feedback',
   settings: 'admin.nav.settings',
   tasks: 'admin.nav.tasks',
 }
@@ -235,6 +235,7 @@ export function getTitleKeyForPath(pathname: string): string | undefined {
   if (normal.match(/^\/community\/articles\/[^/]+$/)) return 'appShell.title.article'
   if (normal.match(/^\/community\/posts\/[^/]+$/)) return 'appShell.title.post'
   if (normal.match(/^\/community\/blogs\/[^/]+$/)) return 'appShell.title.blog'
+  if (normal.match(/^\/community\/collections\/[^/]+$/)) return 'collections.title'
   if (normal.match(/^\/community\/discussions\/[^/]+$/)) return 'appShell.title.discussion'
   if (pathname.match(/^\/profile\/[^/]+$/)) return 'profile.pageTitle'
   if (normal.startsWith('/community/settings')) return 'settings.title'
@@ -255,14 +256,14 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/articles', labelKey: 'appShell.secondPanel.home.feed', icon: Newspaper },
     { path: '/community/posts', labelKey: 'appShell.secondPanel.home.feed', icon: MegaphoneSimple },
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.home.feed', icon: ChatsTeardrop },
-    { path: '/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
+    { path: '/community/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
     { path: '/community/articles', labelKey: 'appShell.secondPanel.articles.feed', icon: List },
     { path: '/community/feed-settings', labelKey: 'appShell.secondPanel.configureFeed', icon: SlidersHorizontal },
     { path: '/community/articles/trending', labelKey: 'appShell.secondPanel.articles.stats', icon: ChartBar },
-    { path: '/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
+    { path: '/community/collections', labelKey: 'appShell.secondPanel.articles.collections', icon: FolderOpen },
   ],
   posts: [
     { path: '/community/posts', labelKey: 'appShell.secondPanel.posts.feed', icon: List },
@@ -270,7 +271,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   discussions: [
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
-    { path: '/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
+    { path: '/community/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
   ],
   notifications: [
@@ -296,7 +297,6 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   more: [
     { path: '/news', labelKey: 'header.news', icon: Newspaper },
-    { path: '/feedback', labelKey: 'accountSheet.feedback', icon: ChatCircle },
     { path: '/rules', labelKey: 'header.rules', icon: Scales },
     { path: '/faq', labelKey: 'header.faq', icon: Question },
     { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset },
@@ -305,7 +305,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   admin: [],
 }
 
-const MORE_PATHS = ['/feedback', '/news', '/rules', '/faq', '/help', '/social'] as const
+const MORE_PATHS = ['/news', '/rules', '/faq', '/help', '/social'] as const
 
 /**
  * Parent path for Up-navigation (one level up in route hierarchy).
@@ -353,7 +353,15 @@ export function getParentPath(pathname: string): string | null {
     if (base === '/community/discussions/create') return withRealm('/community/discussions')
     if (base.match(/^\/community\/discussions\/[^/]+$/)) return withRealm('/community/discussions')
 
+    if (base === '/community/collections') return withRealm('/community/articles')
+    if (base.match(/^\/community\/collections\/[^/]+$/)) return withRealm('/community/collections')
+    if (base === '/community/reading-list') return withRealm('/community')
+    if (base === '/community/drafts') return withRealm('/community/articles')
+
     const sectionRoots = [
+      '/community/collections',
+      '/community/reading-list',
+      '/community/drafts',
       '/community/articles',
       '/community/posts',
       '/community/discussions',
@@ -391,7 +399,10 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base.startsWith('/profile/')) return 'home'
   if (base === '/community' || base === '/community/') return 'home'
   if (base === '/community/feed-settings') return 'articles'
+  if (base === '/community/reading-list') return 'home'
+  if (base === '/community/drafts') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'
+  if (base.startsWith('/community/collections')) return 'articles'
   if (base.startsWith('/community/posts')) return 'posts'
   if (base.startsWith('/community/blogs')) return 'posts'
   if (base.startsWith('/community/discussions')) return 'discussions'

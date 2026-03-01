@@ -2,10 +2,10 @@
 
 import type { GetInfo, GetAnnotations } from "react-router/internal";
 
-type Module = typeof import("../explore.events.$id.js")
+type Module = typeof import("../$realm.community.collections._index.js")
 
 type Info = GetInfo<{
-  file: "routes/explore.events.$id.tsx",
+  file: "routes/$realm.community.collections._index.tsx",
   module: Module
 }>
 
@@ -13,8 +13,14 @@ type Matches = [{
   id: "root";
   module: typeof import("../../root.js");
 }, {
-  id: "routes/explore.events.$id";
-  module: typeof import("../explore.events.$id.js");
+  id: "routes/$realm";
+  module: typeof import("../$realm.js");
+}, {
+  id: "routes/$realm.community";
+  module: typeof import("../$realm.community.js");
+}, {
+  id: "routes/$realm.community.collections._index";
+  module: typeof import("../$realm.community.collections._index.js");
 }];
 
 type Annotations = GetAnnotations<Info & { module: Module, matches: Matches }, false>;

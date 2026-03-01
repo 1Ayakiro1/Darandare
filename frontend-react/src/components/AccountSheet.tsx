@@ -406,11 +406,11 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.writeStory')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/drafts')}>
+                    <NavItem onClick={() => navigate(`${communityBase}/drafts`)}>
                       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.drafts')}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/reading-list')} className="justify-between">
+                    <NavItem onClick={() => navigate(`${communityBase}/reading-list`)} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Bookmark className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.readingList')}
@@ -421,7 +421,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                         </Badge>
                       )}
                     </NavItem>
-                    <NavItem onClick={() => navigate('/collections')}>
+                    <NavItem onClick={() => navigate(`${communityBase}/collections`)}>
                       <FolderPlus className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.collections')}
                     </NavItem>

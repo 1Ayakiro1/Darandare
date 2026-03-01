@@ -179,6 +179,23 @@ export async function getPosts(params: PostsQueryParams = {}): Promise<PostsResp
     }
 
     const list = (rows || []).map(transformPost);
+
+    // Batch-fetch current user's reaction for all posts so "my reaction" persists after reload
+    if (user && list.length > 0) {
+      const postIds = list.map((p) => p.id);
+      const { data: reactions } = await supabase
+        .from('post_reactions')
+        .select('post_id, reaction')
+        .in('post_id', postIds)
+        .eq('user_id', user.id);
+      if (reactions?.length) {
+        const reactionByPost = new Map(reactions.map((r) => [r.post_id, r.reaction as string]));
+        list.forEach((p) => {
+          p.user_reaction = reactionByPost.get(p.id) ?? null;
+        });
+      }
+    }
+
     return { posts: list, total: count ?? 0 };
   } catch (err) {
     logger.error('[posts] getPosts failed:', err);
@@ -194,6 +211,10 @@ export async function getPostsByAuthor(
   options?: { realmId?: string | null; limit?: number; offset?: number }
 ): Promise<PostsResponse> {
   try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
     const limit = options?.limit ?? 50;
     const offset = options?.offset ?? 0;
     let query = supabase
@@ -208,7 +229,24 @@ export async function getPostsByAuthor(
       logger.error('[posts] getPostsByAuthor failed:', error);
       throw error;
     }
-    return { posts: (rows || []).map(transformPost), total: count ?? 0 };
+    const list = (rows || []).map(transformPost);
+
+    if (user && list.length > 0) {
+      const postIds = list.map((p) => p.id);
+      const { data: reactions } = await supabase
+        .from('post_reactions')
+        .select('post_id, reaction')
+        .in('post_id', postIds)
+        .eq('user_id', user.id);
+      if (reactions?.length) {
+        const reactionByPost = new Map(reactions.map((r) => [r.post_id, r.reaction as string]));
+        list.forEach((p) => {
+          p.user_reaction = reactionByPost.get(p.id) ?? null;
+        });
+      }
+    }
+
+    return { posts: list, total: count ?? 0 };
   } catch (err) {
     logger.error('[posts] getPostsByAuthor failed:', err);
     throw err;
@@ -451,6 +489,54 @@ export async function reactToPost(
     };
   } catch (err) {
     logger.error('[posts] reactToPost failed:', err);
+    throw err;
+  }
+}
+
+/**
+ * Toggle a reaction on a post comment by code (e.g. 'heart', 'fire').
+ * Returns updated reaction_counts, user_reaction, likes_count, dislikes_count.
+ */
+export async function reactToPostComment(
+  commentId: string,
+  reactionCode: string
+): Promise<{
+  reaction_counts: Record<string, number>;
+  user_reaction: string | null;
+  likes_count: number;
+  dislikes_count: number;
+}> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase.rpc('toggle_post_comment_reaction', {
+      p_comment_id: commentId,
+      p_user_id: user.id,
+      p_reaction: reactionCode,
+    });
+
+    if (error) {
+      logger.error('[posts] Error reacting to post comment:', error);
+      throw error;
+    }
+
+    const result = data as {
+      reaction_counts?: Record<string, number>;
+      user_reaction?: string | null;
+      likes_count?: number;
+      dislikes_count?: number;
+    };
+    return {
+      reaction_counts: result?.reaction_counts ?? {},
+      user_reaction: result?.user_reaction ?? null,
+      likes_count: result?.likes_count ?? 0,
+      dislikes_count: result?.dislikes_count ?? 0,
+    };
+  } catch (err) {
+    logger.error('[posts] reactToPostComment failed:', err);
     throw err;
   }
 }

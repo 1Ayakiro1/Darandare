@@ -1,11 +1,20 @@
 /**
- * Reaction bar: row of emoji reactions (Phase 1 global types). Toggle on click; show counts.
- * Optional "+" button opens picker. primaryReactionCode keeps one reaction (e.g. heart) first for comments.
- * Touch targets min 44px; aria-label from reaction type.
+ * Unified reaction bar — single source of truth for all reaction UI across the site.
+ *
+ * Used on article cards, post cards, discussion cards, article pages, discussion pages,
+ * and comment cards. Any visual or behavioural changes here propagate to every surface.
+ *
+ * Key design decisions:
+ * - Pills are compact (h-[30px]) with a subtle ring-based active state.
+ * - The "+" picker button is shown inline when the user is authenticated.
+ * - Reaction types are sourced from the `reaction_types` DB table via getGlobalReactionTypes().
+ * - Backward compat: `reactionCounts` keys may be legacy emoji unicode strings (e.g. "🔥")
+ *   from old comment reactions. These are normalised to their corresponding codes using the
+ *   emoji field from `reaction_types`, so old data displays correctly alongside new.
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { SmilePlus } from 'lucide-react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
 import type { ReactionType } from '@/types/reactions';
 import {
@@ -13,31 +22,41 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 
 export interface ReactionBarProps {
-  /** Current user's reaction code (or null) */
+  /** Current user's reaction code (or null). May be a legacy emoji unicode string. */
   userReaction: string | null;
-  /** Per-code counts (e.g. { like: 5, fire: 2 }) */
+  /** Per-code counts. Keys may be codes (e.g. "fire") or legacy emoji strings (e.g. "🔥"). */
   reactionCounts?: Record<string, number>;
-  /** Called when user clicks a reaction (toggle) */
+  /** Called when user clicks a reaction pill or selects from picker. Always emits a code. */
   onReact: (code: string) => void;
   disabled?: boolean;
-  /** Optional: restrict to these codes (e.g. ['like', 'dislike'] for posts) */
+  /** Optional: restrict picker to these codes */
   allowedCodes?: string[];
-  /** Optional: show this reaction first and always (e.g. 'heart' for comments) */
+  /** Optional: always show this reaction first (e.g. 'heart') */
   primaryReactionCode?: string;
-  /** Show "+" add-reaction button (default true) */
+  /** Show "+" picker button (default true). Pass false to hide for unauthenticated users. */
   showAddButton?: boolean;
   className?: string;
 }
+
+/**
+ * Emoji font stack for consistent cross-platform rendering.
+ * Matches the font stack used in the legacy CommentCard reaction system.
+ */
+const EMOJI_FONT =
+  "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif";
+
+/**
+ * Frontend category groups for the reaction picker.
+ * Grouped by feel rather than a DB column to avoid schema churn.
+ */
+const PICKER_CATEGORIES: { label: string; codes: string[] }[] = [
+  { label: 'Common', codes: ['like', 'dislike', 'heart', 'think'] },
+  { label: 'Hype', codes: ['fire', 'celebrate'] },
+];
 
 function ReactionPicker({
   types,
@@ -48,29 +67,43 @@ function ReactionPicker({
   onSelect: (code: string) => void;
   disabled?: boolean;
 }) {
+  const byCode = Object.fromEntries(types.map((r) => [r.code, r]));
+
   return (
-    <div
-      className="grid grid-cols-5 gap-1.5 max-h-[200px] overflow-y-auto p-0.5"
-      role="listbox"
-      aria-label="Reaction picker"
-    >
-      {types.map((r) => (
-        <button
-          key={r.id}
-          type="button"
-          role="option"
-          disabled={disabled}
-          className={cn(
-            'flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[var(--radius-md)]',
-            'text-lg transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-          )}
-          onClick={() => onSelect(r.code)}
-          aria-label={r.label}
-          title={r.label}
-        >
-          {r.emoji}
-        </button>
-      ))}
+    <div className="p-2 space-y-1.5">
+      {PICKER_CATEGORIES.map((cat) => {
+        const catTypes = cat.codes.map((c) => byCode[c]).filter(Boolean);
+        if (!catTypes.length) return null;
+        return (
+          <div key={cat.label}>
+            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60 px-1 mb-1">
+              {cat.label}
+            </p>
+            <div className="grid grid-cols-6 gap-px">
+              {catTypes.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  disabled={disabled}
+                  className="flex items-center justify-center size-10 rounded-[var(--radius-sm)] hover:bg-accent active:scale-90 transition-all duration-100 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                  onClick={() => onSelect(r.code)}
+                  aria-label={`React with ${r.label}`}
+                  title={r.label}
+                >
+                  <span
+                    className="text-[22px] leading-[0] pt-[2px] select-none"
+                    role="img"
+                    aria-label={r.label}
+                    style={{ fontFamily: EMOJI_FONT }}
+                  >
+                    {r.emoji}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -93,11 +126,28 @@ export function ReactionBar({
     ...reactionTypesQueryOptions,
   });
 
+  // Build emoji→code map for legacy data normalisation
+  const emojiToCode = Object.fromEntries(types.map((r) => [r.emoji, r.code]));
+
+  /**
+   * Normalise reactionCounts: merge emoji-keyed entries into their code equivalents.
+   * e.g. { "🔥": 2, "fire": 1 } → { "fire": 3 }
+   */
+  const normalisedCounts: Record<string, number> = {};
+  for (const [key, count] of Object.entries(reactionCounts)) {
+    const code = emojiToCode[key] ?? key; // if key is an emoji, map to code; else keep as-is
+    normalisedCounts[code] = (normalisedCounts[code] ?? 0) + count;
+  }
+
+  /** Normalise userReaction: convert legacy emoji to code */
+  const normalisedUserReaction: string | null = userReaction
+    ? (emojiToCode[userReaction] ?? userReaction)
+    : null;
+
   const filtered: ReactionType[] = allowedCodes?.length
     ? types.filter((r) => allowedCodes.includes(r.code))
     : types;
 
-  // Order: primary first (if set), then the rest by sort_order
   const displayTypes: ReactionType[] = primaryReactionCode
     ? (() => {
         const primary = filtered.find((r) => r.code === primaryReactionCode);
@@ -106,10 +156,10 @@ export function ReactionBar({
       })()
     : filtered;
 
-  // Pills: show types that have count > 0, or the primary (always show primary even at 0)
+  // Pills: show types with count > 0, or the primary type (always visible)
   const pills = displayTypes.filter(
     (r) =>
-      (reactionCounts[r.code] ?? 0) > 0 ||
+      (normalisedCounts[r.code] ?? 0) > 0 ||
       (primaryReactionCode != null && r.code === primaryReactionCode)
   );
 
@@ -118,82 +168,83 @@ export function ReactionBar({
     setPickerOpen(false);
   };
 
-  const pillBase =
-    'inline-flex items-center justify-center gap-1.5 h-8 min-w-[2rem] px-2.5 rounded-[var(--radius-md)] text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
-  const touchWrapper = 'flex items-center justify-center min-h-[44px] min-w-[44px]';
+  const hasPills = pills.length > 0;
 
   return (
     <div
-      className={cn('flex items-center gap-2 flex-wrap', className)}
+      className={cn('flex flex-wrap items-center gap-1.5', className)}
       role="group"
       aria-label="Reactions"
     >
-      <TooltipProvider delayDuration={300}>
-        {pills.map((r) => {
-          const count = reactionCounts[r.code] ?? 0;
-          const isActive = userReaction === r.code;
-          return (
-            <span key={r.id} className={touchWrapper}>
+      {pills.map((r) => {
+        const count = normalisedCounts[r.code] ?? 0;
+        const isActive = normalisedUserReaction === r.code;
+        return (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => onReact(r.code)}
+            disabled={disabled}
+            className={cn(
+              'inline-flex items-center gap-1.5 h-[30px] px-2 rounded-[var(--radius-sm)] text-sm transition-all duration-100 select-none cursor-pointer active:scale-95',
+              'disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              isActive
+                ? 'bg-primary/[0.08] ring-1 ring-primary/20 text-foreground'
+                : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground'
+            )}
+            aria-label={isActive ? `Remove ${r.label} reaction` : `Add ${r.label} reaction`}
+            aria-pressed={isActive}
+          >
+            <span
+              className="text-[17px] leading-[0] pt-[2px]"
+              role="img"
+              aria-label={r.label}
+              style={{ fontFamily: EMOJI_FONT }}
+            >
+              {r.emoji}
+            </span>
+            {count > 0 && (
+              <span className="tabular-nums text-xs font-medium leading-none">{count}</span>
+            )}
+          </button>
+        );
+      })}
+
+      {showAddButton && !disabled && (
+        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+          <PopoverTrigger asChild>
+            {hasPills ? (
               <button
                 type="button"
-                className={cn(
-                  pillBase,
-                  isActive
-                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                    : 'bg-muted hover:bg-muted/80 border border-transparent'
-                )}
-                onClick={() => onReact(r.code)}
-                disabled={disabled}
-                aria-label={r.label}
-                aria-pressed={isActive}
+                className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={t('common.addReaction')}
               >
-                <span className="text-base leading-none" aria-hidden>
-                  {r.emoji}
-                </span>
-                {count > 0 && <span>{count}</span>}
+                <SmilePlus className="size-3.5" />
               </button>
-            </span>
-          );
-        })}
-
-        {showAddButton && !disabled && (
-          <span className={touchWrapper}>
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        pillBase,
-                        'shrink-0 px-2.5 bg-muted hover:bg-muted/80 border border-transparent data-[state=open]:bg-muted/90 data-[state=open]:ring-2 data-[state=open]:ring-ring/50'
-                      )}
-                      aria-label={t('common.addReaction')}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </PopoverTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  {t('common.addReaction')}
-                </TooltipContent>
-              </Tooltip>
-              <PopoverContent
-              side="top"
-              align="start"
-              sideOffset={6}
-              className="p-2 w-auto"
-            >
-              <ReactionPicker
-                types={displayTypes}
-                onSelect={handlePickerSelect}
-                disabled={disabled}
-              />
-            </PopoverContent>
-            </Popover>
-          </span>
-        )}
-      </TooltipProvider>
+            ) : (
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={t('common.addReaction')}
+              >
+                <SmilePlus className="size-3.5" aria-hidden />
+                <span className="hidden sm:inline">{t('article.react')}</span>
+              </button>
+            )}
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
+            sideOffset={6}
+          >
+            <ReactionPicker
+              types={displayTypes}
+              onSelect={handlePickerSelect}
+              disabled={disabled}
+            />
+          </PopoverContent>
+        </Popover>
+      )}
     </div>
   );
 }

@@ -20,6 +20,7 @@ function vitePluginSSRErrorDoc() {
 <body><h1>Internal Server Error</h1><p>Check the dev server terminal for the error.</p><pre>${escapeHtml(msg)}</pre></body></html>`
 
   function wrapResEndFor500(
+    req: { headers?: { accept?: string } },
     res: {
       statusCode: number
       setHeader: (n: string, v: string) => void
@@ -38,12 +39,12 @@ function vitePluginSSRErrorDoc() {
     if (origWrite) {
       res.write = function (chunk: unknown, encoding?: string | (() => void), cb?: () => void) {
         if (chunk != null) writeBuffer.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
-        if (res.statusCode === 500) return true
+        if (res.statusCode === 500 && req.headers?.accept?.includes('text/html')) return true
         return origWrite(chunk as any, encoding as any, cb)
       }
     }
     res.end = function (chunk: unknown, encoding?: string | (() => void), cb?: () => void) {
-      if (res.statusCode === 500) {
+      if (res.statusCode === 500 && req.headers?.accept?.includes('text/html')) {
         const fromWrite = writeBuffer.length ? Buffer.concat(writeBuffer).toString() : ""
         const fromEnd = typeof chunk === "string" ? chunk : (chunk != null && typeof (chunk as Buffer).toString === "function" ? (chunk as Buffer).toString() : "") ?? ""
         const body = fromWrite + fromEnd
@@ -75,8 +76,8 @@ function vitePluginSSRErrorDoc() {
           console.warn("[vite-plugin-ssr-error-doc] httpServer is null, 500 body replacement may not run")
           return
         }
-        httpServer.prependListener("request", (_req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => {
-          wrapResEndFor500(res, res.end.bind(res), errorHtml)
+        httpServer.prependListener("request", (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => {
+          wrapResEndFor500(req, res, res.end.bind(res), errorHtml)
         })
       }
       // Favicon redirect only; document requests (GET /, GET /pricing, etc.) go to RR plugin so HTML gets __reactRouterContext and full route tree.
@@ -93,12 +94,13 @@ function vitePluginSSRErrorDoc() {
 
       // Wrap res.end so 500 responses get DOCTYPE (avoid Quirks Mode in Firefox)
       const wrapResEnd = (req: unknown, res: unknown, next: (err?: unknown) => void) => {
+        const request = req as { headers?: { accept?: string } }
         const r = res as {
           statusCode: number
           end: (c?: unknown, e?: unknown, cb?: () => void) => void
           setHeader: (n: string, v: string) => void
         }
-        wrapResEndFor500(r, r.end.bind(r), errorHtml)
+        wrapResEndFor500(request, r, r.end.bind(r), errorHtml)
         next()
       }
 
@@ -113,8 +115,12 @@ function vitePluginSSRErrorDoc() {
       }
 
       // Error handler when next(err) is called
-      server.middlewares.use((err: unknown, _req: unknown, res: unknown, next: (e?: unknown) => void) => {
+      server.middlewares.use((err: unknown, req: unknown, res: unknown, next: (e?: unknown) => void) => {
         if (!err) return next!()
+        const request = req as { headers?: { accept?: string } }
+        // Let Vite's default error handler deal with JS module errors (so it shows the overlay)
+        if (!request.headers?.accept?.includes("text/html")) return next(err)
+
         const r = res as { setHeader: (a: string, b: string) => void; statusCode: number; end: (s: string) => void }
         const msg = err instanceof Error ? err.message : String(err)
         const stack = err instanceof Error ? err.stack : ""
@@ -198,10 +204,80 @@ export default defineConfig(({ command, mode }) => {
     rollupOptions: {
       output: {
         manualChunks(id) {
-          // Single vendor chunk to avoid cross-chunk init order / React reference errors (createContext, forwardRef, lexical 'Vr' in supabase)
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('react-router') || id.includes('@tanstack/react-query') || id.includes('@radix-ui') || id.includes('vaul') || id.includes('lucide-react') || id.includes('@supabase/')) return 'react-vendor'
-          // Do NOT split prosemirror into a separate chunk — causes "localsInner" when two copies exist
-          if (id.includes('highlight.js') || id.includes('lowlight')) return 'editor'
+          // ── Strategy: split the old monolithic react-vendor into parallel-loadable chunks.
+          //
+          // All vendor chunks get <link rel="modulepreload"> from React Router 7 (via manifest),
+          // so they download simultaneously over HTTP/2 — no waterfall.
+          // Smaller individual chunks → faster per-chunk parse time on mobile Safari
+          // (Nitro JIT doesn't get V8-style streaming/background compilation).
+          //
+          // Single React instance is guaranteed by resolve.dedupe — no double-context risk.
+          //
+          // RULE: only explicitly chunk deps that are ALWAYS loaded on every page.
+          // Heavy page-specific deps (recharts, dnd-kit, etc.) are NOT listed here so
+          // Rollup auto-splits them into the route chunks that actually need them.
+          //
+          // prosemirror / yjs / @blocknote / @tiptap / @platejs are intentionally omitted:
+          // they must stay inside the lazy editor route chunks to avoid "localsInner" errors.
+
+          // ── 1. React runtime — minimum needed before any component can run ──
+          if (
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/scheduler/')
+          ) return 'vendor-react'
+
+          // ── 2. React Router — routing layer ──
+          if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
+
+          // ── 3. TanStack — QueryClientProvider in root.tsx; needed on every page ──
+          if (id.includes('/@tanstack/')) return 'vendor-tanstack'
+
+          // ── 4. Supabase — auth/data layer; loads in parallel, not blocking ──
+          if (id.includes('/@supabase/')) return 'vendor-supabase'
+
+          // ── 5. Radix UI + lightweight UI primitives (vaul, cmdk) ──
+          if (
+            id.includes('/@radix-ui/') ||
+            id.includes('/node_modules/vaul/') ||
+            id.includes('/node_modules/cmdk/')
+          ) return 'vendor-radix'
+
+          // ── 6. Icon libraries (tree-shaken but sizeable in aggregate) ──
+          if (
+            id.includes('/node_modules/lucide-react/') ||
+            id.includes('/@phosphor-icons/')
+          ) return 'vendor-icons'
+
+          // ── 7. Animation library ──
+          if (
+            id.includes('/node_modules/motion/') ||
+            id.includes('/node_modules/framer-motion/')
+          ) return 'vendor-motion'
+
+          // ── 8. Tiny universal utilities (always present, cheap to include) ──
+          if (
+            id.includes('/node_modules/zustand/') ||
+            id.includes('/node_modules/nanoid/') ||
+            id.includes('/node_modules/clsx/') ||
+            id.includes('/node_modules/class-variance-authority/') ||
+            id.includes('/node_modules/tailwind-merge/') ||
+            id.includes('/node_modules/fast-deep-equal/') ||
+            id.includes('/node_modules/extend/') ||
+            id.includes('/node_modules/dompurify/') ||
+            id.includes('/node_modules/isbot/') ||
+            id.includes('/node_modules/@floating-ui/') ||
+            id.includes('/node_modules/react-helmet-async/') ||
+            id.includes('/node_modules/sonner/')
+          ) return 'vendor-utils'
+
+          // ── Syntax highlighting — kept with editor lazy chunks ──
+          // highlight.js / lowlight are imported only by @blocknote/code-block; they remain
+          // auto-split alongside blocknote (no explicit chunk → Rollup co-locates them).
+
+          // Everything else (recharts, dnd-kit, date-fns, AWS SDK, prosemirror, yjs,
+          // @blocknote, @tiptap, @platejs …) → no explicit chunk: Rollup auto-splits
+          // these into the route/component chunks that actually import them.
         },
       },
     },

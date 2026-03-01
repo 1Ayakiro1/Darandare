@@ -155,6 +155,10 @@ export async function getDiscussionsByAuthor(
   options?: { realmId?: string | null; limit?: number; offset?: number }
 ): Promise<DiscussionsResponse> {
   try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
     const limit = options?.limit ?? 50;
     const offset = options?.offset ?? 0;
     let query = supabase
@@ -177,10 +181,26 @@ export async function getDiscussionsByAuthor(
       logger.error('[discussions] getDiscussionsByAuthor failed:', error);
       throw error;
     }
-    return {
-      discussions: (rows || []).map(transformDiscussion),
-      total: count ?? 0,
-    };
+
+    const list = (rows || []).map(transformDiscussion);
+
+    // Batch-fetch current user's reaction for all discussions
+    if (user && list.length > 0) {
+      const discussionIds = list.map((d) => d.id);
+      const { data: reactions } = await supabase
+        .from('discussion_reactions')
+        .select('discussion_id, reaction')
+        .in('discussion_id', discussionIds)
+        .eq('user_id', user.id);
+      if (reactions?.length) {
+        const reactionByDiscussion = new Map(reactions.map((r) => [r.discussion_id, r.reaction as string]));
+        list.forEach((d) => {
+          d.user_reaction = reactionByDiscussion.get(d.id) ?? null;
+        });
+      }
+    }
+
+    return { discussions: list, total: count ?? 0 };
   } catch (err) {
     logger.error('[discussions] getDiscussionsByAuthor failed:', err);
     throw err;

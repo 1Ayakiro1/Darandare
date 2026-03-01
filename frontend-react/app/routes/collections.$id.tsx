@@ -1,10 +1,10 @@
-import { lazy, Suspense } from 'react'
-import { ProtectedRoute } from '@/components/ProtectedRoute'
-const CollectionDetailPage = lazy(() => import('@/pages/CollectionDetailPage'))
-export default function CollectionById() {
-  return (
-    <ProtectedRoute>
-      <Suspense fallback={null}><CollectionDetailPage /></Suspense>
-    </ProtectedRoute>
-  )
+import { Navigate, useParams } from 'react-router'
+import { getLastRealmSlug, DEFAULT_REALM_SLUG } from '@/lib/realms'
+
+/** Redirect /collections/:id to /:realm/community/collections/:id */
+export default function CollectionByIdRedirect() {
+  const { id } = useParams<{ id: string }>()
+  const realm = getLastRealmSlug() ?? DEFAULT_REALM_SLUG
+  if (!id) return <Navigate to={`/${realm}/community`} replace />
+  return <Navigate to={`/${realm}/community/collections/${id}`} replace />
 }

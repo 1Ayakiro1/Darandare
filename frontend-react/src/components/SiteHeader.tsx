@@ -28,7 +28,6 @@ const destinationKeys = [
     path: '/community/articles',
     extraPaths: ['/community/articles', '/community/posts', '/community/discussions'],
   },
-  { key: 'explore', icon: Swords, path: '/explore', extraPaths: [] as string[] },
   { key: 'networking', icon: UsersRound, path: '/networking', extraPaths: [] as string[] },
   { key: 'courses', icon: GraduationCap, path: '/courses', extraPaths: [] as string[] },
   { key: 'developers', icon: Code2, path: '/developers', extraPaths: [] as string[] },
@@ -129,7 +128,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                 aria-label="Select section"
               >
                 <ActiveIcon className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">{isAdminRoute ? t('admin.title') : (activeDestination?.label ?? t('header.explore'))}</span>
+                <span className="hidden sm:inline">{isAdminRoute ? t('admin.title') : (activeDestination?.label ?? t('appShell.nav.home'))}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="start">

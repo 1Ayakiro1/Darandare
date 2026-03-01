@@ -129,6 +129,7 @@ export default function DiscussionsPage() {
           tagFilter,
           categorySlug,
           user?.id,
+          realmId ?? '',
         ],
         (old: { discussions: typeof discussions; total: number } | undefined) => {
           if (!old) return old;

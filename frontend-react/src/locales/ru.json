@@ -421,8 +421,8 @@
     "switchRealm": "Переключить реалм"
   },
   "realmPicker": {
-    "title": "Выберите сообщество",
-    "subtitle": "Выберите реалм для перехода"
+    "title": "Выберите реалм",
+    "subtitle": "Не волнуйтесь, это легко изменить позже"
   },
   "authRequired": {
     "title": "Требуется авторизация",
@@ -3589,6 +3589,7 @@
     "depth": "глубина",
     "inReplyTo": "В ответ @{username}",
     "showReplies": "Показать ответы ({count})",
+    "moreReplies": "{count} ответов",
     "collapse": "Свернуть ({count})",
     "openThread": "Открыть ветку",
     "exit": "Выход",

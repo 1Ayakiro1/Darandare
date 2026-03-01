@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, copyFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { PRELOADER_STYLES, PRELOADER_DIV } from './preloader-snippet.js';
+import { PRELOADER_STYLES, PRELOADER_DIV, PRELOADER_SAFETY_SCRIPT } from './preloader-snippet.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -75,9 +75,9 @@ if (existsSync(outPath)) {
         html = html.replace('</head>', PRELOADER_STYLES + '\n</head>');
       }
       if (html.includes('<body>')) {
-        html = html.replace('<body>', '<body>\n' + PRELOADER_DIV);
+        html = html.replace('<body>', '<body>\n' + PRELOADER_DIV + '\n' + PRELOADER_SAFETY_SCRIPT);
       } else if (html.includes('<body ')) {
-        html = html.replace(/<body([^>]*)>/, '<body$1>\n' + PRELOADER_DIV);
+        html = html.replace(/<body([^>]*)>/, '<body$1>\n' + PRELOADER_DIV + '\n' + PRELOADER_SAFETY_SCRIPT);
       }
     }
     fixManifestAssetPaths();

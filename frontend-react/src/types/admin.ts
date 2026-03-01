@@ -116,20 +116,6 @@ export interface AdminTask {
   profiles_assigned?: { username: string; avatar_url: string | null };
 }
 
-export interface AdminFeedbackItem {
-  id: string;
-  user_id?: string;
-  type: string;
-  title: string;
-  description: string;
-  status: string;
-  priority: string;
-  admin_note?: string;
-  created_at: string;
-  updated_at: string;
-  profiles?: { username: string; avatar_url: string | null };
-}
-
 export interface DashboardStats {
   totalUsers: number;
   totalArticles: number;
@@ -166,5 +152,4 @@ export type AdminAction =
   | 'settings.get' | 'settings.update'
   | 'notifications.broadcast'
   | 'tasks.list' | 'tasks.create' | 'tasks.update' | 'tasks.delete'
-  | 'feedback.list' | 'feedback.update'
   | 'subscriptions.create';

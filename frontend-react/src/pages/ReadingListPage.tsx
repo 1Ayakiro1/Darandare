@@ -2,13 +2,10 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Bookmark, Calendar, Clock, Trash2 } from 'lucide-react'
+import { Bookmark, Calendar, Clock, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-
-import { AccountSheet } from '@/components/AccountSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAuthStore } from '@/stores/authStore'
 import { getBookmarks, removeBookmark } from '@/api/bookmarks'
@@ -95,29 +92,6 @@ export default function ReadingListPage() {
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate(-1)}
-                className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('readingList.back')}</span>
-              </Button>
-              <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-              <h1 className="text-sm sm:text-lg font-semibold truncate">{t('readingList.title')}</h1>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-
-              <AccountSheet />
-            </div>
-          </div>
-        </header>
-        <div className="h-14 sm:h-16" />
-
         <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
@@ -137,29 +111,6 @@ export default function ReadingListPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate(-1)}
-                className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('readingList.back')}</span>
-              </Button>
-              <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-              <h1 className="text-sm sm:text-lg font-semibold truncate">{t('readingList.title')}</h1>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-
-              <AccountSheet />
-            </div>
-          </div>
-        </header>
-        <div className="h-14 sm:h-16" />
-
         <main id="main" className="container py-6 sm:py-8 px-4 sm:px-6">
           <Card>
             <CardContent className="flex items-center justify-center py-12 sm:py-16 px-4 sm:px-6">
@@ -173,29 +124,19 @@ export default function ReadingListPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t('readingList.back')}
-            </Button>
-            <Separator orientation="vertical" className="h-6" />
-            <h1 className="text-lg font-semibold">{t('readingList.title')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-16" />
-
       <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+        <div className="flex justify-end mb-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleClearAll}
+            disabled={sortedItems.length === 0}
+            className="gap-1.5 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
+          >
+            <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">{t('readingList.clearAll')}</span>
+          </Button>
+        </div>
         {sortedItems.length === 0 ? (
           <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center gap-3 sm:gap-4 py-10 sm:py-12 text-center px-4 sm:px-6">
@@ -204,7 +145,7 @@ export default function ReadingListPage() {
               <CardDescription className="max-w-md text-xs sm:text-sm">
                 {t('readingList.noSavedArticlesDescription')}
               </CardDescription>
-              <Button onClick={() => navigate('/')} className="h-9 sm:h-10 text-xs sm:text-sm">{t('readingList.browseArticles')}</Button>
+              <Button onClick={() => navigate(communityBase)} className="h-9 sm:h-10 text-xs sm:text-sm">{t('readingList.browseArticles')}</Button>
             </CardContent>
           </Card>
         ) : (

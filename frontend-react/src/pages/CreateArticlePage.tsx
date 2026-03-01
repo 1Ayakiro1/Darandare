@@ -1401,8 +1401,7 @@ export default function CreateArticlePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <div className={cn(
-        "flex-1 flex flex-col min-h-0 container py-4 sm:py-6 px-4 sm:px-6",
-        isMobile ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "pb-6"
+        "flex-1 flex flex-col min-h-0 container py-4 sm:py-6 px-4 sm:px-6 pb-0"
       )}>
         <div className="flex-1 min-h-0 flex flex-col w-full">
           <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out pb-24 sm:pb-20">
@@ -1483,55 +1482,79 @@ export default function CreateArticlePage() {
             </p>
           )}
 
-          {/* Плавающая панель действий внизу: sticky + тень + фон */}
+          {/* Статичная панель: всегда grid 50/50 — левая кнопка, правая группа Назад/Далее */}
           <div
             className={cn(
-              "sticky z-40 shrink-0 flex flex-col gap-2 sm:flex-row sm:flex-nowrap items-stretch sm:items-center sm:justify-between sm:gap-4 min-h-[52px] sm:min-h-[44px]",
-              "mt-6 sm:mt-8 pt-4 sm:pt-4 pb-4 sm:pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6",
-              "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]",
-              isMobile && "bottom-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+              "grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4",
+              "mt-6 sm:mt-8 pt-3 sm:pt-4 pb-0 -mx-4 px-4 sm:-mx-6 sm:px-6",
+              "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]"
             )}
           >
             <Button
               variant="outline"
               onClick={handleSaveDraft}
-              className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm w-full sm:w-auto order-1 sm:order-none"
+              className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
               disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
             >
-              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
+              <Save className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="min-w-0 truncate">
+                {isSavingDraft ? t('settings.profile.saving') : t('draftRecovery.saveToDraft')}
+              </span>
             </Button>
-            <div className="flex gap-2 order-1 sm:order-none sm:ml-auto">
-              {currentStep > 0 && (
+            {currentStep > 0 ? (
+              <div className="flex min-w-0 flex-nowrap gap-2">
                 <Button
                   variant="outline"
                   onClick={handlePrevious}
-                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
+                  aria-label={t('createArticle.previous')}
+                  className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                 >
-                  <ChevronLeft className="h-4 w-4" />
-                  {t('createArticle.previous')}
+                  <ChevronLeft className="h-4 w-4 shrink-0" />
+                  <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.previous')}</span>
                 </Button>
-              )}
-              {currentStep === steps.length - 1 ? (
-                <Button
-                  onClick={handlePublish}
-                  disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
-                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
-                >
-                  <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  {isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
-                </Button>
-              ) : (
-                <Button
-                  onClick={handleNext}
-                  disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-                  className="gap-1.5 sm:gap-2 min-h-[44px] sm:h-10 text-sm flex-1 sm:flex-initial"
-                >
-                  {t('createArticle.next')}
-                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </Button>
-              )}
-            </div>
+                {currentStep === steps.length - 1 ? (
+                  <Button
+                    onClick={handlePublish}
+                    disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
+                    aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
+                    className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                  >
+                    <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                    <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleNext}
+                    disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
+                    aria-label={t('createArticle.next')}
+                    className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                  >
+                    <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  </Button>
+                )}
+              </div>
+            ) : currentStep === steps.length - 1 ? (
+              <Button
+                onClick={handlePublish}
+                disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
+                aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
+                className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+              >
+                <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
+              </Button>
+            ) : (
+              <Button
+                onClick={handleNext}
+                disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
+                aria-label={t('createArticle.next')}
+                className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+              >
+                <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              </Button>
+            )}
           </div>
         </div>
       </div>

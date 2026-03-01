@@ -2,14 +2,11 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FileText, Clock, PencilLine, Trash2, ArrowLeft } from 'lucide-react'
+import { FileText, Clock, PencilLine, Trash2 } from 'lucide-react'
 import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-
-import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { getDrafts, deleteDraft } from '@/api/drafts'
 import type { Article } from '@/types/article'
@@ -192,23 +189,6 @@ export default function DraftsPage() {
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
-        <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-              <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0">
-                <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('common.back')}</span>
-              </Button>
-              <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-              <h1 className="text-sm sm:text-lg font-semibold truncate">{t('drafts.title')}</h1>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <AccountSheet />
-            </div>
-          </div>
-        </header>
-        <div className="h-14 sm:h-16" />
-
         <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
           <Card className="max-w-md w-full border-dashed bg-muted/20">
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
@@ -227,28 +207,13 @@ export default function DraftsPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 shrink-0">
-              <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-            <h1 className="text-sm sm:text-lg font-semibold truncate">{t('drafts.pageTitle')}</h1>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Button size="sm" onClick={handleCreateDraft} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm">
-              <PencilLine className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">{t('drafts.newDraft')}</span>
-            </Button>
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
-
       <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+        <div className="flex justify-end mb-4">
+          <Button size="sm" onClick={handleCreateDraft} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm">
+            <PencilLine className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">{t('drafts.newDraft')}</span>
+          </Button>
+        </div>
         {isLoading ? (
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             {Array.from({ length: 3 }).map((_, index) => (

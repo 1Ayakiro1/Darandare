@@ -417,8 +417,8 @@
     "switchRealm": "Switch realm"
   },
   "realmPicker": {
-    "title": "Choose a community",
-    "subtitle": "Select the realm you want to explore"
+    "title": "Choose a realm",
+    "subtitle": "Don't worry, you can change this later"
   },
   "bottomBar": {
     "home": "Home",
@@ -3604,6 +3604,7 @@
     "depth": "depth",
     "inReplyTo": "In reply to @{username}",
     "showReplies": "Show replies ({count})",
+    "moreReplies": "{count} more replies",
     "collapse": "Collapse ({count})",
     "openThread": "Open thread",
     "exit": "Exit",

@@ -8,7 +8,7 @@ import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { ArrowLeft, Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, X } from 'lucide-react'
+import { Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, X } from 'lucide-react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,6 +42,7 @@ import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useAppShell } from '@/components/app-shell'
 import {
   EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
@@ -60,11 +61,18 @@ import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEdit
 export default function EditArticlePage() {
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
+  const { setPageTitle } = useAppShell()
   const user = useAuthStore((s) => s.user)
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT)
+
+  useEffect(() => {
+    const label = t('createArticle.editingTitle') || t('common.edit')
+    setPageTitle(label)
+    return () => setPageTitle(null)
+  }, [t, setPageTitle])
 
   const [title, setTitle] = useState('')
   const [blocks, setBlocks] = useState<Block[]>([])
@@ -2048,32 +2056,6 @@ export default function EditArticlePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0 flex-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm shrink-0"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">{t('common.back')}</span>
-            </Button>
-            <Separator orientation="vertical" className="h-4 sm:h-6 hidden sm:block" />
-            <h1 className="text-base sm:text-lg font-semibold truncate">
-              {t('createArticle.editingTitle') || t('article.edit') || 'Editing article'}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-14 sm:h-16" />
-
       <div className="container pt-4 sm:pt-8 pb-4 sm:pb-6 px-4 sm:px-6">
         {/* Navigation Strip - Modern Design */}
         <div className="mb-6 sm:mb-12">

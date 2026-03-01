@@ -43,7 +43,7 @@ export function HotkeysListener() {
             navigate(`${communityBase}/notifications`)
             break
           case 'goToReadingList':
-            navigate('/reading-list')
+            navigate(`${communityBase}/reading-list`)
             break
           case 'goToSettings':
             navigate(`${communityBase}/settings/profile`)

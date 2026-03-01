@@ -674,7 +674,20 @@ export async function getArticle(
           slug: String(r.hubs?.slug ?? ''),
         }))
       : []
-    const dataWithHubs = { ...data, hubs }
+
+    // Прямой select не включает user_reaction — подгружаем из article_reactions
+    let userReaction: string | null = null
+    if (userId) {
+      const { data: reactionRow } = await supabase
+        .from('article_reactions')
+        .select('reaction')
+        .eq('article_id', articleId)
+        .eq('user_id', userId)
+        .maybeSingle()
+      userReaction = (reactionRow?.reaction as string) || null
+    }
+
+    const dataWithHubs = { ...data, hubs, user_reaction: userReaction }
 
     return transformArticle(dataWithHubs, userId)
   } catch (error: any) {

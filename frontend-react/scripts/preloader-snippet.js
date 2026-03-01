@@ -26,3 +26,16 @@ export const PRELOADER_STYLES = `
 
 export const PRELOADER_DIV =
   '<div id="app-preloader" aria-hidden="false" aria-label="Loading"><div class="preloader-logo"></div></div>';
+
+/**
+ * Safety-net: if React never calls PreloaderDismiss (network error, JS exception),
+ * hide the preloader after 8 s so users aren't stuck on a blank screen forever.
+ * Normal fast load: PreloaderDismiss hides it well under 2 s.
+ * Build closing tag with string concat so this file does not contain literal </script> (would break when injected into HTML).
+ */
+const PRELOADER_MAX_MS = 8000;
+export const PRELOADER_SAFETY_SCRIPT =
+  '<!-- Safety net: hide preloader if React fails to load -->'
+  + '<script>(function(){var el=document.getElementById("app-preloader");if(el)setTimeout(function(){if(el&&!el.hasAttribute("data-hidden")){el.setAttribute("data-hidden","");el.setAttribute("aria-hidden","true");}},'
+  + PRELOADER_MAX_MS + ');})();'
+  + '</scr' + 'ipt>';

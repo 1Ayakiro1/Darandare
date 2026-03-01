@@ -10,7 +10,6 @@ const LAZY_ROUTE_IMPORTS = [
   () => import('@/pages/EditArticlePage'),
   () => import('@/pages/SettingsPage'),
   () => import('@/pages/OnboardingPage'),
-  () => import('@/pages/FeedbackPage'),
   () => import('@/pages/AchievementsPage'),
   () => import('@/pages/FAQPage'),
   () => import('@/pages/TermsOfServicePage'),

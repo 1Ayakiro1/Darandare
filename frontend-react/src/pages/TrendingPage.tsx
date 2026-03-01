@@ -1,13 +1,7 @@
 import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
-import { normalizeCommunityPathname } from '@/lib/realms'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
-
-import { AccountSheet } from '@/components/AccountSheet'
 import { SidebarCard, SidebarCardHeader } from '@/components/community/sidebar/SidebarCard'
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuthors'
@@ -42,9 +36,7 @@ function formatDateShort(value: string | undefined): string {
 export default function TrendingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const location = useLocation()
   const communityBase = useCommunityBasePath()
-  const isInAppShell = normalizeCommunityPathname(location.pathname) === '/community/articles/trending'
   const [period, setPeriod] = useState<TrendingPeriod>('week')
 
   const { data: articlesRaw = [], isLoading: loadingArticles } = useQuery({
@@ -148,42 +140,11 @@ export default function TrendingPage() {
     </>
   )
 
-  if (isInAppShell) {
-    return (
-      <ScrollArea className="h-full">
-        <div className="w-full min-w-0 space-y-4 sm:space-y-6 p-4 sm:p-6 pb-4 sm:pb-6">
-          {mainContent}
-        </div>
-      </ScrollArea>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(-1)}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t('common.back')}
-            </Button>
-            <Separator orientation="vertical" className="h-6" />
-            <h1 className="text-lg font-semibold">{t('trending.pageTitle')}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <AccountSheet />
-          </div>
-        </div>
-      </header>
-      <div className="h-16" />
-      <main id="main" className="w-full min-w-0 space-y-4 sm:space-y-6 p-4 sm:p-6 pb-4 sm:pb-6">
+    <ScrollArea className="h-full">
+      <div className="w-full min-w-0 space-y-4 sm:space-y-6 p-4 sm:p-6 pb-4 sm:pb-6">
         {mainContent}
-      </main>
-    </div>
+      </div>
+    </ScrollArea>
   )
 }

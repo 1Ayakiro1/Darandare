@@ -70,7 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning>
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(location.hostname==='localhost'&&location.port==='5173'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})})}`,
+            __html: `if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){var hasActive=false;for(var i=0;i<regs.length;i++){regs[i].unregister();hasActive=true}if(hasActive&&(location.hostname==='localhost'||location.hostname.startsWith('192.168.'))&&location.port==='5173'){window.location.reload()}})}`,
           }}
         />
         {/* Preloader: must match scripts/preloader-snippet.js for post-build inject */}
