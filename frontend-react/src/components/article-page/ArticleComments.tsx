@@ -30,6 +30,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { CommentCard } from './comments/CommentCard'
+import { flattenCommentTree } from './comments/flattenCommentTree'
+import { COMMENT_INDENT_PX } from './comments/constants'
+import { useCommentMaxDepth } from '@/hooks/useCommentMaxDepth'
 import { cn } from '@/lib/utils'
 
 type CommentSource = 'remote' | 'local'
@@ -70,6 +73,17 @@ export function ArticleComments({
 
   const [commentText, setCommentText] = useState('')
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set())
+
+  const maxDepth = useCommentMaxDepth()
+  const onToggleCollapse = (id: string) => {
+    setCollapsedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null)
 
@@ -142,6 +156,10 @@ export function ArticleComments({
 
   const commentTree = commentGraph.roots
 
+  const flatList = useMemo(
+    () => flattenCommentTree(commentTree as import('./comments/types').CommentNode[], collapsedIds),
+    [commentTree, collapsedIds]
+  )
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
@@ -286,8 +304,6 @@ export function ArticleComments({
     createCommentMutation.mutate({ text: trimmedText, parentId: null })
   }
 
-  const displayRoots = commentTree
-
   const currentUserForCard = user
     ? { id: String(user.id), nickname: user.nickname, uuid: user.uuid }
     : null
@@ -321,33 +337,51 @@ export function ArticleComments({
     </div>
   ) : (
     <div className="space-y-4 sm:space-y-5">
-      {displayRoots.map((root) => (
-        <CommentCard
-          key={root.id}
-          comment={root}
-          currentUser={currentUserForCard}
-          formatTime={formatCommentTimestamp}
-          navigate={navigate}
-          getProfilePath={(realm, id) => getProfilePath(realm as RealmSlug | null, String(id))}
-          realmSlug={realmSlug}
-          onReplySubmit={(text, parentId) =>
-            createCommentMutation.mutate({ text, parentId })
-          }
-          onEdit={(commentId, text) =>
-            updateCommentMutation.mutate({ commentId, text })
-          }
-          onDelete={setDeletingCommentId}
-          onReport={
-            onReport
-              ? (commentId) =>
-                  onReport({ type: 'comment', id: commentId })
-              : undefined
-          }
-          onReact={handleCommentReaction}
-          t={t}
-          isReplyPending={createCommentMutation.isPending}
-        />
-      ))}
+      {flatList.map((item) => {
+        const displayDepth = Math.min(item.depth, maxDepth)
+        const parentIdForReply =
+          item.depth >= maxDepth
+            ? (item.node.parentId ?? item.node.id)
+            : item.node.id
+        return (
+          <div
+            key={item.node.id}
+            style={{ marginLeft: displayDepth * COMMENT_INDENT_PX }}
+          >
+            <CommentCard
+              comment={item.node as import('./comments/types').CommentNode}
+              currentUser={currentUserForCard}
+              formatTime={formatCommentTimestamp}
+              navigate={navigate}
+              getProfilePath={(realm, id) =>
+                getProfilePath(realm as RealmSlug | null, String(id))
+              }
+              realmSlug={realmSlug}
+              onReplySubmit={(text, parentId) =>
+                createCommentMutation.mutate({ text, parentId })
+              }
+              onEdit={(commentId, text) =>
+                updateCommentMutation.mutate({ commentId, text })
+              }
+              onDelete={setDeletingCommentId}
+              onReport={
+                onReport
+                  ? (commentId) =>
+                      onReport({ type: 'comment', id: commentId })
+                  : undefined
+              }
+              onReact={handleCommentReaction}
+              t={t}
+              isReplyPending={createCommentMutation.isPending}
+              displayDepth={displayDepth}
+              replyCount={item.replyCount}
+              isCollapsed={item.isCollapsed}
+              onToggleCollapse={onToggleCollapse}
+              parentIdForReply={parentIdForReply}
+            />
+          </div>
+        )
+      })}
     </div>
   )
 
