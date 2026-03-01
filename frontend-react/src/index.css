@@ -75,11 +75,6 @@
     /* Feed: max-width for main content (readability). */
     --feed-max-width: 48rem;
 
-    /* Comment thread: single source of truth for indent and lines (rem = responsive, no px hacks). */
-    --comment-thread-indent: 2.375rem; /* avatar + gap ≈ 38px */
-    --comment-thread-line-bridge: 3.75rem; /* vertical line extension to meet horizontal bar (mt-4 + pt-4 + buffer) */
-    --comment-avatar-center: 0.875rem; /* half of 1.75rem (size-7) */
-
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
        from --background and --muted. No more JS HSL math for these. */
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
@@ -105,13 +100,6 @@
     --sidebar-ring: 222.2 84% 4.9%;
     --highlight: oklch(0.852 0.199 91.936);
     --brand: oklch(0.623 0.214 259.815);
-  }
-
-  @media (min-width: 640px) {
-    :root {
-      --comment-thread-indent: 2.75rem; /* ≈ 44px sm */
-      --comment-avatar-center: 1rem; /* half of 2rem (size-8) */
-    }
   }
 
   /* Dark mode overrides for CSS-derived variables and hljs colors */
@@ -1745,6 +1733,75 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* Default nested indent for comment replies */
+  .comment-replies {
+    margin-left: 1.5rem; /* ~24px for mobile */
+  }
+
+  @media (min-width: 640px) {
+    .comment-replies {
+      margin-left: 2rem; /* ~32px for larger screens */
+    }
+  }
+
+  /* MOBILE (< 640px): Cap at depth 2 (0, 1, 2 indent. 3+ do not indent) */
+  @media (max-width: 639px) {
+    .comment-card[data-depth="2"] .comment-replies,
+    .comment-card[data-depth="3"] .comment-replies,
+    .comment-card[data-depth="4"] .comment-replies,
+    .comment-card[data-depth="5"] .comment-replies,
+    .comment-card[data-depth="6"] .comment-replies,
+    .comment-card[data-depth="7"] .comment-replies,
+    .comment-card[data-depth="8"] .comment-replies,
+    .comment-card[data-depth="9"] .comment-replies {
+      margin-left: 0;
+    }
+    
+    /* Hide the thread line when no indent */
+    .comment-card[data-depth="2"] > div > .comment-thread-line,
+    .comment-card[data-depth="3"] > div > .comment-thread-line,
+    .comment-card[data-depth="4"] > div > .comment-thread-line,
+    .comment-card[data-depth="5"] > div > .comment-thread-line {
+      display: none;
+    }
+  }
+
+  /* TABLET (640px - 1023px): Cap at depth 4 */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .comment-card[data-depth="4"] .comment-replies,
+    .comment-card[data-depth="5"] .comment-replies,
+    .comment-card[data-depth="6"] .comment-replies,
+    .comment-card[data-depth="7"] .comment-replies,
+    .comment-card[data-depth="8"] .comment-replies,
+    .comment-card[data-depth="9"] .comment-replies {
+      margin-left: 0;
+    }
+    
+    .comment-card[data-depth="4"] > div > .comment-thread-line,
+    .comment-card[data-depth="5"] > div > .comment-thread-line,
+    .comment-card[data-depth="6"] > div > .comment-thread-line {
+      display: none;
+    }
+  }
+
+  /* DESKTOP (>= 1024px): Cap at depth 6 */
+  @media (min-width: 1024px) {
+    .comment-card[data-depth="6"] .comment-replies,
+    .comment-card[data-depth="7"] .comment-replies,
+    .comment-card[data-depth="8"] .comment-replies,
+    .comment-card[data-depth="9"] .comment-replies {
+      margin-left: 0;
+    }
+    
+    .comment-card[data-depth="6"] > div > .comment-thread-line,
+    .comment-card[data-depth="7"] > div > .comment-thread-line,
+    .comment-card[data-depth="8"] > div > .comment-thread-line {
+      display: none;
+    }
   }
 }
 

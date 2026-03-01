@@ -150,11 +150,7 @@ export interface CommentCardProps {
   onReact: (commentId: string, emojiOrCode: string) => void
   t: TFunction
   isReplyPending?: boolean
-  displayDepth: number
-  replyCount: number
-  isCollapsed: boolean
-  onToggleCollapse: (id: string) => void
-  parentIdForReply: string
+  depth?: number
 }
 
 function getInitials(username: string): string {
@@ -182,19 +178,16 @@ export function CommentCard({
   onReact,
   t,
   isReplyPending = false,
-  displayDepth,
-  replyCount,
-  isCollapsed,
-  onToggleCollapse,
-  parentIdForReply,
+  depth = 0,
 }: CommentCardProps) {
   const [isReplying, setIsReplying] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.text)
   const [replyText, setReplyText] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
 
-  const hasReplies = replyCount > 0
+  const hasReplies = comment.replies && comment.replies.length > 0
   const isOwnComment =
     currentUser &&
     (String(comment.author.id) === String(currentUser.id) ||
@@ -222,7 +215,7 @@ export function CommentCard({
   const handleReplySubmit = () => {
     const trimmed = replyText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
-    onReplySubmit(trimmed, parentIdForReply, comment.author.username)
+    onReplySubmit(trimmed, comment.id, comment.author.username)
     setReplyText('')
     setIsReplying(false)
   }
@@ -255,7 +248,8 @@ export function CommentCard({
       id={`comment-${comment.id}`}
       role="article"
       aria-label={t('article.commentBy', { username: comment.author.username })}
-      className={cn('group/comment', displayDepth > 0 && 'border-l-2 border-primary/30 pl-2 sm:pl-2.5')}
+      className="group/comment comment-card"
+      data-depth={depth}
     >
       <div className="flex gap-2.5 sm:gap-3">
         {/* Avatar + thread line — V0 */}
@@ -269,7 +263,7 @@ export function CommentCard({
             </AvatarFallback>
           </Avatar>
           {hasReplies && !isCollapsed && (
-            <div className="mt-1.5 w-px flex-1 bg-border" />
+            <div className="comment-thread-line mt-1.5 w-px flex-1 bg-border" />
           )}
         </div>
 
@@ -460,22 +454,22 @@ className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
                   variant="ghost"
                   size="sm"
                   className="h-7 gap-1 px-2 text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground"
-                  onClick={() => onToggleCollapse(comment.id)}
+                  onClick={() => setIsCollapsed(!isCollapsed)}
                   aria-expanded={!isCollapsed}
                   aria-label={
                     isCollapsed
-                      ? t('article.showReplies', { count: replyCount })
-                      : t('article.collapse', { count: replyCount })
+                      ? t('article.showReplies', { count: comment.replies.length })
+                      : t('article.collapse', { count: comment.replies.length })
                   }
                 >
                   {isCollapsed ? (
                     <>
                       <ChevronDown className="size-3.5" />
                       <span className="sm:hidden tabular-nums">
-                        {replyCount}
+                        {comment.replies.length}
                       </span>
                       <span className="hidden sm:inline">
-                        {t('article.showReplies', { count: replyCount })}
+                        {t('article.showReplies', { count: comment.replies.length })}
                       </span>
                     </>
                   ) : (
@@ -554,6 +548,31 @@ className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Nested replies — V0 */}
+          {hasReplies && !isCollapsed && (
+            <div className="comment-replies mt-4 space-y-4 sm:space-y-5">
+              {comment.replies.map((reply) => (
+                <CommentCard
+                  key={reply.id}
+                  comment={reply}
+                  currentUser={currentUser}
+                  formatTime={formatTime}
+                  navigate={navigate}
+                  getProfilePath={getProfilePath}
+                  realmSlug={realmSlug}
+                  onReplySubmit={onReplySubmit}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onReport={onReport}
+                  onReact={onReact}
+                  t={t}
+                  isReplyPending={isReplyPending}
+                  depth={depth + 1}
+                />
+              ))}
             </div>
           )}
         </div>
