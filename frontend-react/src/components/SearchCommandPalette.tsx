@@ -78,13 +78,15 @@ interface SearchSurfaceProps {
   onClose?: () => void
   /** Whether to autofocus the input on mount. */
   autoFocus?: boolean
+  /** Visual style: overlay (Dialog/Drawer) vs full page. */
+  variant?: 'overlay' | 'page'
 }
 
 /**
  * Shared search UI + data layer used both by the command palette (Dialog/Drawer)
  * and by the dedicated mobile search page.
  */
-export function SearchSurface({ open, onClose, autoFocus = true }: SearchSurfaceProps) {
+export function SearchSurface({ open, onClose, autoFocus = true, variant = 'overlay' }: SearchSurfaceProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
@@ -233,7 +235,11 @@ export function SearchSurface({ open, onClose, autoFocus = true }: SearchSurface
     <Command
       label={t('home.search.placeholderPalette')}
       shouldFilter={false}
-      className="rounded-none border-0"
+      className={cn(
+        'rounded-none border-0',
+        variant === 'overlay' && 'bg-transparent text-foreground shadow-none',
+        variant === 'page' && 'bg-background text-foreground shadow-none'
+      )}
     >
       <CommandInput
         placeholder={t('home.search.placeholderPalette')}
@@ -274,7 +280,7 @@ export function SearchSurface({ open, onClose, autoFocus = true }: SearchSurface
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/30">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60 bg-surface-subtle">
         <Label htmlFor="search-all-realms" className="text-xs font-medium text-muted-foreground cursor-pointer flex-1">
           {t('home.search.searchAllRealms')}
         </Label>
@@ -486,7 +492,7 @@ export function SearchCommandPalette() {
           hideCloseButton={false}
         >
           <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
-            <SearchSurface open={open} onClose={handleClose} />
+            <SearchSurface open={open} onClose={handleClose} variant="overlay" />
           </div>
         </Drawer.Content>
       </Drawer>
@@ -496,12 +502,12 @@ export function SearchCommandPalette() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="max-w-2xl overflow-hidden p-0 gap-0 border border-border rounded-[var(--radius-lg)] shadow-lg bg-popover text-popover-foreground"
+        className="max-w-2xl overflow-hidden p-0 gap-0 border border-border/60 rounded-[var(--radius-lg)] shadow-lg bg-surface-subtle text-foreground"
         hideCloseButton={false}
         aria-label={t('home.search.placeholderPalette')}
       >
         <div className="flex flex-col max-h-[85vh]">
-          <SearchSurface open={open} onClose={handleClose} />
+          <SearchSurface open={open} onClose={handleClose} variant="overlay" />
         </div>
       </DialogContent>
     </Dialog>

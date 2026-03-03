@@ -5,19 +5,21 @@ import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
 import {
   Bell,
-  Bookmark,
+  BookmarkSimple,
   FileText,
-  LogIn,
-  LogOut,
-  PenSquare,
-  Settings,
+  SignIn,
+  SignOut,
+  Gear,
   User,
-  Flame,
-  Sparkles,
+  Fire,
+  Sparkle,
   X,
-  FolderPlus,
+  FolderSimplePlus,
   Crown,
-} from 'lucide-react'
+  Newspaper,
+  MegaphoneSimple,
+  ChatsTeardrop,
+} from '@phosphor-icons/react'
 import { logger } from '@/lib/logger'
 import {
   Sheet,
@@ -140,7 +142,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
           className="h-11 w-11 shrink-0 rounded-[var(--radius-md)] border-border/60 bg-background hover:bg-surface-hover"
           aria-label={t('accountSheet.signIn')}
         >
-          <LogIn className="h-5 w-5 shrink-0" aria-hidden />
+          <SignIn className="h-5 w-5 shrink-0" aria-hidden />
         </Button>
       )
     }
@@ -210,7 +212,12 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto">
-        <div className="flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pt-2 pb-4 text-left sm:px-5 sm:pt-3 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]">
+        <div
+          className={cn(
+            "flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pb-4 text-left sm:px-5 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]",
+            isMobile ? "pt-5 sm:pt-6" : "pt-2 sm:pt-3"
+          )}
+        >
             {/* Profile + XP: один блок (аватар, ник, уровень + прогресс) */}
             <Card className="overflow-hidden border-border/60">
               <CardContent className="p-3">
@@ -290,7 +297,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               <Card className="overflow-hidden border-border/60">
                 <CardContent className="flex flex-col gap-0.5 p-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Flame className="h-3.5 w-3.5 text-primary/80" />
+                    <Fire className="h-3.5 w-3.5 text-primary/80" />
                     {t('accountSheet.streakLabel')}
                   </span>
                   <span className="text-sm font-medium text-foreground">{t('accountSheet.days', { count: streakDays })}</span>
@@ -371,12 +378,12 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       )}
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/settings`, { state: { from: location.pathname } })}>
-                      <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <Gear className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
                     </NavItem>
                     <NavItem onClick={() => navigate('/achievements')} className="justify-between">
                       <span className="flex items-center gap-3">
-                        <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <Sparkle className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.viewAchievements')}
                       </span>
                       {unlockedAchievementsCount > 0 && (
@@ -396,8 +403,16 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                 <AccordionContent className="px-0 pb-2 pt-0 [&>div]:px-0">
                   <nav className="space-y-1">
                     <NavItem onClick={() => navigate(`${communityBase}/articles/create`)}>
-                      <PenSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.writeStory')}
+                      <Newspaper className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.writeArticle')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate(`${communityBase}/posts/create`)}>
+                      <MegaphoneSimple className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.writeBlog')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate(`${communityBase}/discussions/create`)}>
+                      <ChatsTeardrop className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.writeDiscussion')}
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/drafts`)}>
                       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -405,7 +420,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/bookmarks`)} className="justify-between">
                       <span className="flex items-center gap-3">
-                        <Bookmark className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <BookmarkSimple className="h-4 w-4 shrink-0 text-muted-foreground" />
                         {t('accountSheet.bookmarks')}
                       </span>
                       {bookmarksCount > 0 && (
@@ -415,7 +430,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       )}
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/collections`)}>
-                      <FolderPlus className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <FolderSimplePlus className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.collections')}
                     </NavItem>
                   </nav>
@@ -431,7 +446,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               className="w-full"
               onClick={handleLogout}
             >
-              <LogOut className="mr-2 h-4 w-4" />
+              <SignOut className="mr-2 h-4 w-4" />
               {t('accountSheet.signOut')}
             </Button>
           </div>

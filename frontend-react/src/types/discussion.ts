@@ -102,6 +102,8 @@ export interface CreateDiscussionInput {
   tags?: string[];
   type?: DiscussionType;
   category_id?: string;
+   /** Realm UUID discussion belongs to (IT / Science / Life). Required on create. */
+  realmId?: string;
   // For polls
   poll_options?: string[];
   poll_multiple_choice?: boolean;
@@ -129,6 +131,8 @@ export interface DiscussionsQueryParams {
   status?: DiscussionStatus;
   sort?: DiscussionSortOption;
   category_id?: string;
+  /** Filter by discussion category id (channel). */
+  categoryId?: string;
   page?: number;
   limit?: number;
   /** Realm UUID; when set, scope to this realm. */

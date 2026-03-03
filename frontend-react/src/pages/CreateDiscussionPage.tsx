@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import {
   MessageSquare,
   HelpCircle,
@@ -33,6 +33,7 @@ export default function CreateDiscussionPage() {
   useDocumentTitle(t('community.newDiscussion'));
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
+  const realmId = useRealmId();
   const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
 
@@ -76,7 +77,7 @@ export default function CreateDiscussionPage() {
   };
 
   const handleSubmit = async () => {
-    if (!isValid || isSubmitting || !user) return;
+    if (!isValid || isSubmitting || !user || !realmId) return;
     setIsSubmitting(true);
     try {
       const discussion = await createDiscussion({
@@ -84,6 +85,7 @@ export default function CreateDiscussionPage() {
         content: content.trim(),
         tags: tags.length > 0 ? tags : undefined,
         type,
+        realmId,
         poll_options: type === 'poll' ? pollOptions.filter((o) => o.trim()) : undefined,
         poll_multiple_choice: type === 'poll' ? pollMultipleChoice : undefined,
       });

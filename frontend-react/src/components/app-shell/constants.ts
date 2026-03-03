@@ -128,10 +128,9 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
   },
 ]
 
-/** Main nav: Home, For You, Articles, Posts, Discussions, More (Ещё). */
+/** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
   { path: '/community', labelKey: 'appShell.nav.overview', icon: SquaresFour },
-  { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
   { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
@@ -253,9 +252,8 @@ export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
-    { path: '/community/articles', labelKey: 'appShell.secondPanel.home.feed', icon: Newspaper },
-    { path: '/community/posts', labelKey: 'appShell.secondPanel.home.feed', icon: MegaphoneSimple },
-    { path: '/community/discussions', labelKey: 'appShell.secondPanel.home.feed', icon: ChatsTeardrop },
+    { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour },
+    { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
     { path: '/community/bookmarks', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],

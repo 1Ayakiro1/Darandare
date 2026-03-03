@@ -509,9 +509,8 @@ export function ProfileSettings() {
       {/* Realm switcher: edit profile per realm */}
       <section className="space-y-2">
         <Label className="text-sm font-semibold">{t('settings.profile.realmSwitcher')}</Label>
-        <div
-          className="flex items-center gap-0.5 p-1.5 rounded-[var(--radius-md)] bg-muted/40 w-fit"
-          role="tablist"
+        <nav
+          className="flex items-stretch gap-1 min-w-[196px] max-w-[260px]"
           aria-label={t('settings.profile.realmSwitcher')}
         >
           {REALMS.map((r) => {
@@ -520,14 +519,11 @@ export function ProfileSettings() {
               <button
                 key={r.slug}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
                 onClick={() => setEditingRealmSlug(r.slug)}
                 className={cn(
-                  'flex-1 min-w-0 py-1.5 px-3 rounded-[var(--radius-sm)] text-xs font-medium transition-colors',
-                  'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  'flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-2.5 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   isActive
-                    ? 'bg-background text-foreground shadow-sm'
+                    ? 'bg-surface-hover text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -535,7 +531,7 @@ export function ProfileSettings() {
               </button>
             )
           })}
-        </div>
+        </nav>
       </section>
 
       {/* Section 1: Profile Preview */}

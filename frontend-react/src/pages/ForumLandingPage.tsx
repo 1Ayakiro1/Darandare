@@ -27,6 +27,9 @@ import {
   Newspaper,
   MegaphoneSimple,
   ChatsTeardrop,
+  Laptop,
+  DeviceMobile,
+  Browsers,
 } from '@phosphor-icons/react'
 import { REALMS } from '@/lib/realms'
 
@@ -277,7 +280,12 @@ export default function ForumLandingPage() {
         </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {REALMS.map((realm) => {
-            const Icon = realm.slug === 'it' ? Code : realm.slug === 'science' ? Flask : Heart
+            const Icon =
+              realm.slug === 'it'
+                ? Code
+                : realm.slug === 'science'
+                  ? Flask
+                  : Palette
             return (
               <Link
                 key={realm.slug}
@@ -348,6 +356,35 @@ export default function ForumLandingPage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="border-t border-border/50 bg-background" aria-labelledby="apps-heading">
+        <div className="container px-6 py-14 sm:py-16 lg:py-20 space-y-4 sm:space-y-5">
+          <div className="max-w-xl space-y-3 sm:space-y-4">
+            <h2 id="apps-heading" className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+              {t('forumLanding.apps.title')}
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {t('forumLanding.apps.subtitle')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            {[
+              { key: 'desktop', Icon: Laptop },
+              { key: 'mobile', Icon: DeviceMobile },
+              { key: 'crossPlatform', Icon: Browsers },
+            ].map(({ key, Icon }) => (
+              <div
+                key={key}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-surface-subtle px-3.5 py-1.5 text-xs sm:text-sm font-medium text-foreground"
+              >
+                <Icon size={16} weight="regular" className="text-primary shrink-0" aria-hidden />
+                <span>{t(`forumLanding.apps.${key}.title`)}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

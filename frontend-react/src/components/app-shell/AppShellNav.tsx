@@ -4,7 +4,7 @@
  */
 import { memo } from 'react'
 import { useNavigate } from 'react-router'
-import { ShieldCheck } from '@phosphor-icons/react'
+import { ShieldCheck, Code, Flask, Palette } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
 import { APP_SHELL_NAV_ITEMS, isMoreSectionPath, getSectionFromPath, getDefaultPathForSection } from './constants'
@@ -119,21 +119,31 @@ function AppShellNavInner({
               'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
               isDrawer
                 ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-                : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]'
+                : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-subtle text-primary hover:bg-surface-hover active:scale-[0.98] border border-border/60'
             )}
           >
             <button type="button" aria-label={t('realms.switchRealm')}>
               {isDrawer ? (
                 <span className="text-base font-semibold text-foreground">Aetheris</span>
-              ) : (
-                <img
-                  src="/aetheris_logo.svg"
-                  alt=""
-                  className="h-full w-full object-contain object-center invert opacity-90"
-                  width={44}
-                  height={44}
-                />
-              )}
+              ) : (() => {
+                const slug = currentSlug ?? DEFAULT_REALM_SLUG
+                const Icon =
+                  slug === 'it'
+                    ? Code
+                    : slug === 'science'
+                      ? Flask
+                      : Palette
+                return (
+                  <span className="flex h-full w-full items-center justify-center">
+                    <Icon
+                      size={24}
+                      weight="regular"
+                      className="text-primary"
+                      aria-hidden
+                    />
+                  </span>
+                )
+              })()}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align={isDrawer ? 'start' : 'center'} side={isDrawer ? 'right' : 'bottom'} className="min-w-[180px]">
@@ -160,7 +170,12 @@ function AppShellNavInner({
         const sectionForItem = getSectionFromPath(item.path)
         const isActiveByPath =
           item.path === '/community'
-            ? (pathnameNormalized === '/community' || pathnameNormalized === '/community/')
+            ? (
+                pathnameNormalized === '/community' ||
+                pathnameNormalized === '/community/' ||
+                // Treat /for-you as part of the home/overview section so the "Обзор" rail item stays active
+                pathnameNormalized === '/for-you'
+              )
             : item.path === '/community/more'
               ? isMoreSectionPath(pathnameNormalized)
               : pathnameNormalized === item.path || pathnameNormalized.startsWith(item.path + '/')

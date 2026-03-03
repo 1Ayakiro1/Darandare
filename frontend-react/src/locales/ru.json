@@ -534,6 +534,29 @@
   "settings": {
     "title": "Настройки",
     "inDevelopment": "В разработке",
+    "hotkeys": {
+      "title": "Горячие клавиши",
+      "createPost": "Создать пост",
+      "createPostDescription": "Открыть меню создания поста",
+      "goToForum": "Перейти в сообщество",
+      "goToForumDescription": "Открыть ленту статей и постов",
+      "goToNotifications": "Открыть уведомления",
+      "goToNotificationsDescription": "Перейти к центру уведомлений",
+      "goToBookmarks": "Перейти к закладкам",
+      "goToBookmarksDescription": "Открыть список сохранённых материалов",
+      "goToSettings": "Открыть настройки",
+      "goToSettingsDescription": "Перейти к настройкам аккаунта",
+      "goToProfile": "Открыть профиль",
+      "goToProfileDescription": "Перейти к вашему профилю",
+      "toggleTheme": "Переключить тему",
+      "toggleThemeDescription": "Быстро переключать светлую и тёмную темы",
+      "resetToDefaults": "Сбросить горячие клавиши",
+      "resetDone": "Горячие клавиши сброшены к значениям по умолчанию",
+      "pressKeys": "Нажмите желаемое сочетание…",
+      "reassigned": "Сочетание уже использовалось — привязка переназначена",
+      "hint": "Используйте Ctrl, Alt, Shift или ⌘ (Cmd на Mac) как модификаторы, чтобы не пересекаться с вводом текста.",
+      "browserNote": "Некоторые сочетания могут быть зарезервированы браузером."
+    },
     "profile": {
       "title": "Профиль",
       "description": "Обновите, как ваш профиль отображается другим читателям",
@@ -3031,8 +3054,8 @@
         "fabAnimationBounce": "Подпрыгивание",
         "fabAnimationRotate": "Вращение",
         "fabAnimationNone": "Без анимации",
-      "showLabels": "Показывать подписи",
-      "showLabelsDesc": "Отображать текстовые подписи под иконками",
+      "showLabels": "Показывать подписи у кнопок в нижней панели",
+      "showLabelsDesc": "",
       "hapticFeedback": "Тактильная отдача",
       "hapticFeedbackDesc": "Вибрация при нажатии на кнопки (если поддерживается)",
       "barBlur": "Размытие панели",
@@ -4710,6 +4733,9 @@
     "quickActions": "Быстрые действия",
     "viewProfile": "Профиль",
     "writeStory": "Написать",
+    "writeArticle": "Написать статью",
+    "writeBlog": "Написать блог",
+    "writeDiscussion": "Создать обсуждение",
     "achievements": "Достижения",
     "settings": "Настройки",
     "keepExploring": "Продолжайте исследовать",
@@ -5626,6 +5652,19 @@
         "description": "Треды, вопросы, мнения, опросы. Обсуждения на любой вкус."
       }
     },
+    "apps": {
+      "title": "Приложения для всех ваших устройств",
+      "subtitle": "Aetheris работает как нативное приложение на десктопе и остаётся удобным на телефоне.",
+      "desktop": {
+        "title": "Десктопные клиенты"
+      },
+      "mobile": {
+        "title": "Удобно на телефоне"
+      },
+      "crossPlatform": {
+        "title": "Обновления выходят одновременно на все платформы"
+      }
+    },
     "finalCta": {
       "badge": "Начни сейчас",
       "titlePrefix": "",
@@ -5933,6 +5972,8 @@
         "suggestTopic": "Предложить тему"
       },
       "home": {
+        "dashboard": "Дашборд",
+        "realmSection": "Текущий реалм",
         "feed": "Лента",
         "trending": "Тренды",
         "bookmarks": "Закладки",

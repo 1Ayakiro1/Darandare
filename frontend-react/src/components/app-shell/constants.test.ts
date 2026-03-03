@@ -103,6 +103,7 @@ describe('getParentPath', () => {
     const homeItems = SECOND_PANEL_CONFIG.home
     const paths = homeItems.map((item) => item.path)
     expect(paths).toEqual([
+      '/community',
       '/for-you',
       '/community/bookmarks',
       '/community/discussions?sort=active',

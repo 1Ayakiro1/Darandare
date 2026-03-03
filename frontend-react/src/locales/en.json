@@ -524,6 +524,29 @@
   "settings": {
     "title": "Settings",
     "inDevelopment": "In Development",
+    "hotkeys": {
+      "title": "Keyboard shortcuts",
+      "createPost": "Create post",
+      "createPostDescription": "Open the create post menu",
+      "goToForum": "Go to community",
+      "goToForumDescription": "Open the main articles and posts feed",
+      "goToNotifications": "Open notifications",
+      "goToNotificationsDescription": "Jump to the notifications center",
+      "goToBookmarks": "Go to bookmarks",
+      "goToBookmarksDescription": "Open your saved items list",
+      "goToSettings": "Open settings",
+      "goToSettingsDescription": "Navigate to account settings",
+      "goToProfile": "Open profile",
+      "goToProfileDescription": "Navigate to your profile",
+      "toggleTheme": "Toggle theme",
+      "toggleThemeDescription": "Quickly switch between light and dark themes",
+      "resetToDefaults": "Reset shortcuts",
+      "resetDone": "Keyboard shortcuts have been reset to defaults",
+      "pressKeys": "Press the desired key combination…",
+      "reassigned": "Shortcut was already in use — binding has been reassigned",
+      "hint": "Use Ctrl, Alt, Shift or ⌘ (Cmd on Mac) as modifiers to avoid conflicting with text input.",
+      "browserNote": "Some combinations may be reserved by the browser."
+    },
     "profile": {
       "title": "Profile Settings",
       "description": "Update how your profile appears to other readers",
@@ -4731,6 +4754,9 @@
     "quickActions": "Quick actions",
     "viewProfile": "View profile",
     "writeStory": "Write a story",
+    "writeArticle": "Write article",
+    "writeBlog": "Write blog",
+    "writeDiscussion": "Start discussion",
     "achievements": "Achievements",
     "settings": "Settings",
     "keepExploring": "Keep exploring",
@@ -5647,6 +5673,19 @@
         "description": "Threads, questions, opinions, polls. Discussions for every taste."
       }
     },
+    "apps": {
+      "title": "Apps for all your devices",
+      "subtitle": "Aetheris feels like a native app on desktop and stays comfortable to use on your phone.",
+      "desktop": {
+        "title": "Desktop clients"
+      },
+      "mobile": {
+        "title": "Comfortable on mobile"
+      },
+      "crossPlatform": {
+        "title": "Updates ship to all platforms at the same time"
+      }
+    },
     "finalCta": {
       "badge": "Start now",
       "titlePrefix": "",
@@ -5954,6 +5993,8 @@
         "suggestTopic": "Suggest topic"
       },
       "home": {
+        "dashboard": "Dashboard",
+        "realmSection": "Current realm",
         "feed": "Feed",
         "trending": "Trending",
         "bookmarks": "Bookmarks",

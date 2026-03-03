@@ -30,6 +30,7 @@ import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 import { getDiscussions, reactToDiscussion } from '@/api/discussions';
+import { getDiscussionCategories } from '@/api/discussionCategories';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
@@ -62,6 +63,23 @@ export default function DiscussionsPage() {
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
 
+  // Categories (for mapping channel slug -> category id for RPC)
+  const { data: categoryGroups = [] } = useQuery({
+    queryKey: ['discussion-categories', realmId ?? ''],
+    queryFn: () => getDiscussionCategories(realmId ?? null),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+
+  const categoryId = useMemo(() => {
+    if (!categorySlug || !categoryGroups.length) return undefined;
+    for (const group of categoryGroups) {
+      const match = group.categories.find((cat) => cat.slug === categorySlug);
+      if (match) return match.id;
+    }
+    return undefined;
+  }, [categorySlug, categoryGroups]);
+
   // Keep search query in sync with URL (e.g. when set from command palette or link)
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
@@ -79,6 +97,7 @@ export default function DiscussionsPage() {
       searchQuery,
       tagFilter,
       categorySlug,
+      categoryId,
       user?.id,
       realmId ?? '',
     ],
@@ -92,6 +111,7 @@ export default function DiscussionsPage() {
         page,
         limit: PAGE_SIZE,
         realmId: realmId ?? undefined,
+        categoryId,
       }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

@@ -15,15 +15,11 @@ export function AppearanceSectionBottomBar() {
           <Label htmlFor="bottom-bar-show-labels" className="text-sm font-semibold">
             {t('settings.appearance.bottomBarSettings.showLabels')}
           </Label>
-          <span id="bottom-bar-show-labels-desc" className="text-xs text-muted-foreground">
-            {t('settings.appearance.bottomBarSettings.showLabelsDesc')}
-          </span>
         </div>
         <Switch
           id="bottom-bar-show-labels"
           checked={showLabels}
           onCheckedChange={setShowLabels}
-          aria-describedby="bottom-bar-show-labels-desc"
         />
       </div>
     </section>

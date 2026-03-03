@@ -333,16 +333,6 @@ export function BillingSettings() {
         )}
       </SettingsSection>
 
-      <div className="rounded-lg border border-border/50 bg-muted/20 p-4">
-        <p className="text-sm font-medium">{t('settings.billing.needHelp')}</p>
-        <p className="text-xs text-muted-foreground mt-1">
-          {t('settings.billing.needHelpDescription')}
-        </p>
-        <Button variant="link" size="sm" className="h-auto p-0 mt-2 font-medium" asChild>
-          <a href={`mailto:${supportEmail}`}>{t('settings.billing.needHelpCta')}</a>
-        </Button>
-      </div>
-
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

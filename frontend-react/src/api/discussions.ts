@@ -127,6 +127,7 @@ export async function getDiscussions(
       p_user_id: user?.id || null,
       p_realm_id: params.realmId ?? null,
       p_all_realms: searchAllRealms,
+      p_category_id: params.categoryId ?? null,
     });
 
     if (error) {
@@ -362,6 +363,10 @@ export async function createDiscussion(input: CreateDiscussionInput): Promise<Di
     } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
+    if (!input.realmId) {
+      throw new Error('Missing realmId for discussion');
+    }
+
     const type = input.type || 'discussion';
 
     // Create discussion
@@ -373,6 +378,8 @@ export async function createDiscussion(input: CreateDiscussionInput): Promise<Di
         content: input.content,
         tags: input.tags || [],
         type,
+        realm_id: input.realmId,
+        ...(input.category_id ? { category_id: input.category_id } : {}),
       })
       .select(
         `

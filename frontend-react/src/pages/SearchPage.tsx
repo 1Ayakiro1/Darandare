@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getSectionFromPath } from '@/components/app-shell/constants'
 import { useAppShell } from '@/components/app-shell'
 import { SearchSurface } from '@/components/SearchCommandPalette'
 import { useLocation } from 'react-router'
@@ -10,25 +9,21 @@ export default function SearchPage() {
   const location = useLocation()
   const { setPageTitle } = useAppShell()
 
-  // Синхронизируем заголовок верхней панели AppShell c текущим разделом поиска.
+  // Синхронизируем заголовок верхней панели AppShell c экраном поиска.
   useEffect(() => {
-    const section = getSectionFromPath(location.pathname)
-    const baseTitle = t('home.search.placeholderPalette') || 'Поиск'
-    const sectionLabel =
-      section === 'posts'
-        ? t('home.sections.posts')
-        : section === 'discussions'
-          ? t('home.sections.discussions')
-          : t('home.sections.articles')
+    const baseTitle =
+      t('bottomBar.explore') // "Поиск" в ru.json
+      || t('home.search.placeholderPalette')?.replace(/\.\.\.$/, '')
+      || 'Поиск'
 
-    setPageTitle(`${baseTitle} · ${sectionLabel}`)
+    setPageTitle(baseTitle)
     return () => setPageTitle(null)
   }, [location.pathname, setPageTitle, t])
 
   return (
-    <main id="main" className="flex-1 flex flex-col min-h-0 w-full bg-background lg:bg-popover lg:text-popover-foreground">
-      <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)] bg-popover text-popover-foreground rounded-none border-0">
-        <SearchSurface open={true} autoFocus />
+    <main id="main" className="flex-1 flex flex-col min-h-0 w-full bg-background">
+      <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        <SearchSurface open={true} autoFocus variant="page" />
       </div>
     </main>
   )
