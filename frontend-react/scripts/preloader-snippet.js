@@ -4,7 +4,7 @@
  */
 export const PRELOADER_STYLES = `
   <style>
-    html:has(#app-preloader:not([data-hidden])) { overflow: hidden; }
+    html:has(#app-preloader:not([data-hidden])), html.preloader-active { overflow: hidden; }
     #app-preloader, #app-preloader * { box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; }
     #app-preloader {
       position: fixed !important; inset: 0 !important; z-index: 99999 !important;
@@ -27,6 +27,10 @@ export const PRELOADER_STYLES = `
 export const PRELOADER_DIV =
   '<div id="app-preloader" aria-hidden="false" aria-label="Loading"><div class="preloader-logo"></div></div>';
 
+/** Run as soon as preloader is in DOM: lock body scroll in browsers that don't support :has(). */
+export const PRELOADER_ACTIVE_SCRIPT =
+  '<script>document.documentElement.classList.add("preloader-active");</script>';
+
 /**
  * Safety-net: if React never calls PreloaderDismiss (network error, JS exception),
  * hide the preloader after 8 s so users aren't stuck on a blank screen forever.
@@ -36,6 +40,6 @@ export const PRELOADER_DIV =
 const PRELOADER_MAX_MS = 8000;
 export const PRELOADER_SAFETY_SCRIPT =
   '<!-- Safety net: hide preloader if React fails to load -->'
-  + '<script>(function(){var el=document.getElementById("app-preloader");if(el)setTimeout(function(){if(el&&!el.hasAttribute("data-hidden")){el.setAttribute("data-hidden","");el.setAttribute("aria-hidden","true");}},'
+  + '<script>(function(){var el=document.getElementById("app-preloader");if(el)setTimeout(function(){if(el&&!el.hasAttribute("data-hidden")){el.setAttribute("data-hidden","");el.setAttribute("aria-hidden","true");document.documentElement.classList.remove("preloader-active");}},'
   + PRELOADER_MAX_MS + ');})();'
   + '</scr' + 'ipt>';

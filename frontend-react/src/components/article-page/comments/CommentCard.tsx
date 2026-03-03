@@ -362,34 +362,31 @@ export function CommentCard({
               </p>
             )}
 
-            {/* Reactions — unified module: pills + picker */}
+            {/* Reactions: when there are pills, they're on first row; add reaction + Reply on second row */}
             {!isEditing && (
-              <div className="mt-2.5">
+              <div className="mt-2.5 -ml-2">
                 <ReactionBar
                   userReaction={comment.userReaction ?? null}
                   reactionCounts={comment.reactionCounts ?? {}}
                   onReact={(code) => onReact(comment.id, code)}
                   disabled={!currentUser}
                   showAddButton={!!currentUser}
+                  stackWhenPills
+                  actions={
+                    currentUser ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 gap-1 px-2 rounded-md text-[11px] sm:text-xs font-normal text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors shrink-0"
+                        onClick={() => setIsReplying(!isReplying)}
+                        aria-label={t('article.reply')}
+                      >
+                        <MessageSquare className="size-3.5" />
+                        <span className="hidden sm:inline">{t('article.reply')}</span>
+                      </Button>
+                    ) : undefined
+                  }
                 />
-              </div>
-            )}
-
-            {/* Actions */}
-            {!isEditing && (
-              <div className="mt-1.5 flex items-center gap-0.5 -ml-2">
-                {currentUser && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 gap-1 px-2 text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground"
-                    onClick={() => setIsReplying(!isReplying)}
-                    aria-label={t('article.reply')}
-                  >
-                    <MessageSquare className="size-3.5" />
-                    <span className="hidden sm:inline">{t('article.reply')}</span>
-                  </Button>
-                )}
               </div>
             )}
 

@@ -213,8 +213,8 @@ function AppShellSecondPanelInner({
               const itemPath = item.path.split('?')[0]
               const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
               let isActive: boolean
-              if (itemPath === '/reading-list') {
-                isActive = pathname === toFullPath('/community/reading-list')
+              if (itemPath === '/community/bookmarks') {
+                isActive = pathname === toFullPath('/community/bookmarks')
               } else if (itemTab === 'mine') {
                 isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
               } else {

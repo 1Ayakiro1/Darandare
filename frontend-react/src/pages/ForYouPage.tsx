@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getForYouFeed } from '@/api/forYou';
 import { ArticleCard } from '@/components/ArticleCard';
 import { PostCard } from '@/components/community/PostCard';
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
 import { DiscussionCard } from '@/components/community/DiscussionCard';
 import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton';
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
@@ -15,6 +16,7 @@ import { ForYouCardSkeleton } from '@/components/skeletons/ForYouCardSkeleton';
 import { useRealmsQuery } from '@/hooks/useRealm';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useQueryClient } from '@tanstack/react-query';
 import { DEFAULT_REALM_SLUG } from '@/lib/realms';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import {
@@ -45,7 +47,14 @@ function ForYouFeedSkeletons() {
 export default function ForYouPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    type: ReportTargetType;
+    id: string;
+    label?: string;
+  } | null>(null);
 
   useDocumentTitle(t('forYou.title'));
 
@@ -84,6 +93,7 @@ export default function ForYouPage() {
   );
 
   return (
+    <>
     <div className="min-h-screen bg-background">
       <main className="container px-4 sm:px-6 py-6 pb-24 max-w-3xl mx-auto">
         <h1 className="text-2xl font-bold tracking-tight mb-2">{t('forYou.title')}</h1>
@@ -113,7 +123,19 @@ export default function ForYouPage() {
                 }
                 if (item.type === 'post') {
                   return (
-                    <PostCard key={key} post={item.data} realmSlugOverride={realmSlug} />
+                    <PostCard
+                      key={key}
+                      post={item.data}
+                      realmSlugOverride={realmSlug}
+                      onReport={(target) => {
+                        setReportTarget(target);
+                        setReportOpen(true);
+                      }}
+                      onDeleted={() => {
+                        queryClient.invalidateQueries({ queryKey: queryKeys.forYou(page) });
+                        queryClient.invalidateQueries({ queryKey: queryKeys.forYou() });
+                      }}
+                    />
                   );
                 }
                 if (item.type === 'discussion') {
@@ -181,5 +203,18 @@ export default function ForYouPage() {
         )}
       </main>
     </div>
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={(open) => {
+            setReportOpen(open);
+            if (!open) setReportTarget(null);
+          }}
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          targetLabel={reportTarget.label}
+        />
+      )}
+    </>
   );
 }

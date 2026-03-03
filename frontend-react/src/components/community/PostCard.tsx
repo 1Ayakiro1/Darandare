@@ -9,20 +9,48 @@ import {
   Pin,
   Bell,
   ImageIcon,
+  Pencil,
+  Trash2,
+  Flag,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { ReactionBar } from '@/components/ReactionBar';
 import { HubCardPopover } from '@/components/community/HubCardPopover';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
-import { reactToPost } from '@/api/posts';
+import { reactToPost, deletePost } from '@/api/posts';
 import { getR2ImageSrc } from '@/lib/r2-url-helper';
 import { toast } from 'sonner';
 import type { Post } from '@/types/post';
+
+export interface PostCardReportTarget {
+  type: 'post';
+  id: string;
+  label?: string;
+}
 
 interface PostCardProps {
   post: Post;
@@ -39,9 +67,27 @@ interface PostCardProps {
   defaultExpanded?: boolean;
   /** When true, card is on post detail page; do not navigate to post on click */
   detailView?: boolean;
+  /** When parent already knows (e.g. PostDetailPage with blog loaded), pass to avoid relying on post.blog.owner_id */
+  isBlogOwnerOverride?: boolean;
+  /** Called when user chooses Report; parent should open ReportDialog with target */
+  onReport?: (target: PostCardReportTarget) => void;
+  /** Called after post is deleted (e.g. invalidate queries, redirect) */
+  onDeleted?: () => void;
 }
 
-export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToHub, isFromSubscribedBlog, realmSlugOverride, defaultExpanded = false, detailView = false }: PostCardProps) {
+export function PostCard({
+  post,
+  onUpdate,
+  subscribedHubIds = [],
+  onSubscribeToHub,
+  isFromSubscribedBlog,
+  realmSlugOverride,
+  defaultExpanded = false,
+  detailView = false,
+  isBlogOwnerOverride,
+  onReport,
+  onDeleted,
+}: PostCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const routeCommunityBase = useCommunityBasePath();
@@ -53,6 +99,71 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
   const [isReacting, setIsReacting] = useState(false);
   const [localPost, setLocalPost] = useState(post);
   const [postImageError, setPostImageError] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const isBlogOwner =
+    isBlogOwnerOverride ??
+    (!!user && !!localPost.blog?.owner_id && String(user.id) === String(localPost.blog.owner_id));
+
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${communityBase}/posts/${localPost.id}`
+      : `${communityBase}/posts/${localPost.id}`;
+
+  const handleShare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator
+        .share({ url: shareUrl, title: localPost.title || localPost.content.slice(0, 80) })
+        .catch(() => {
+          navigator.clipboard?.writeText(shareUrl).then(() => toast.success(t('common.copied')));
+        });
+    } else {
+      navigator.clipboard?.writeText(shareUrl).then(() => toast.success(t('common.copied')));
+    }
+  };
+
+  const handleCopyLink = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard?.writeText(shareUrl).then(() => toast.success(t('common.copied')));
+  };
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (localPost.blog) {
+      navigate(`${communityBase}/blogs/${localPost.blog.slug}`, {
+        state: { editPostId: localPost.id },
+      });
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+    try {
+      await deletePost(localPost.id);
+      toast.success(t('common.success'));
+      setDeleteConfirmOpen(false);
+      onDeleted?.();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleReport = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onReport?.({
+      type: 'post',
+      id: localPost.id,
+      label: localPost.title || localPost.content.slice(0, 50),
+    });
+  };
 
   // Reset image error when post (or its image_url) changes
   useEffect(() => {
@@ -171,9 +282,63 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
           {localPost.is_pinned && (
             <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
           )}
-          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 shrink-0">
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={t('post.actions')}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onSelect={handleShare}>
+                <Share2 className="mr-2 h-4 w-4" />
+                {t('common.share')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleCopyLink}>
+                <Copy className="mr-2 h-4 w-4" />
+                {t('post.copyLink')}
+              </DropdownMenuItem>
+              {!detailView && (
+                <DropdownMenuItem onSelect={() => goToPost()}>
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  {t('post.openPost')}
+                </DropdownMenuItem>
+              )}
+              {isBlogOwner && localPost.blog && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleEdit}>
+                    <Pencil className="mr-2 h-4 w-4" />
+                    {t('post.edit')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      setDeleteConfirmOpen(true);
+                    }}
+                    className="text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    {t('post.delete')}
+                  </DropdownMenuItem>
+                </>
+              )}
+              {user && !isBlogOwner && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleReport} className="text-destructive focus:text-destructive">
+                    <Flag className="mr-2 h-4 w-4" />
+                    {t('profile.report')}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Image right after channel name (Telegram/Habr style); placeholder on 404/CORS */}
@@ -286,7 +451,7 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
           </div>
         )}
 
-        {/* Actions bar */}
+        {/* Actions bar: reactions + comments only (share moved to ⋯ menu) */}
         <div className="-mb-1 mt-3 flex items-center gap-1 flex-wrap" onClick={(e) => e.stopPropagation()}>
           <ReactionBar
             userReaction={localPost.user_reaction ?? null}
@@ -304,29 +469,29 @@ export function PostCard({ post, onUpdate, subscribedHubIds = [], onSubscribeToH
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>{localPost.comments_count ?? 0}</span>
           </Button>
-          <div className="flex-1" />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 gap-1.5 px-2 text-xs"
-            aria-label={t('common.share')}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const url = `${typeof window !== 'undefined' ? window.location.origin : ''}${communityBase}/posts/${localPost.id}`;
-              if (typeof navigator !== 'undefined' && navigator.share) {
-                navigator.share({ url, title: localPost.title || localPost.content.slice(0, 80) }).catch(() => {
-                  navigator.clipboard?.writeText(url).then(() => toast.success(t('common.copied')));
-                });
-              } else {
-                navigator.clipboard?.writeText(url).then(() => toast.success(t('common.copied')));
-              }
-            }}
-          >
-            <Share2 className="h-3.5 w-3.5" />
-          </Button>
         </div>
       </CardContent>
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('post.deleteConfirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('post.deleteConfirmDescription')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDeleteConfirm();
+              }}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? t('common.deleting') : t('post.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

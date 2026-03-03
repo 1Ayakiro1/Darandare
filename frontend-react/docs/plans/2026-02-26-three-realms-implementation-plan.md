@@ -313,9 +313,9 @@ One commit per logical group (e.g. articles, posts, discussions) or one big comm
 
 - `_appshell.profile.$id.tsx`: redirect to `/it/profile/:id` (or add $realm.profile.$id and redirect old profile to /it/profile/:id).
 
-**Step 3: Trending, reading-list, drafts**
+**Step 3: Trending, bookmarks, drafts**
 
-- Add `$realm.trending.tsx`, `$realm.reading-list.tsx`, `$realm.drafts.tsx` (or under $realm.community if they live under community). Redirect old `trending.tsx`, `reading-list.tsx`, `drafts.tsx` to `/it/trending`, `/it/reading-list`, `/it/drafts`.
+- Add `$realm.trending.tsx`, `$realm.bookmarks.tsx`, `$realm.drafts.tsx` (or under $realm.community if they live under community). Redirect old `trending.tsx`, `bookmarks.tsx`, `drafts.tsx` to `/it/trending`, `/it/bookmarks`, `/it/drafts`.
 
 **Step 4: Commit**
 

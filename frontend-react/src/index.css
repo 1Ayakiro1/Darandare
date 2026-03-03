@@ -76,7 +76,10 @@
     --feed-max-width: 48rem;
 
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
-       from --background and --muted. No more JS HSL math for these. */
+       from --background and --muted. No more JS HSL math for these.
+       Fallback values below are used by Safari 16.0–16.1 (no color-mix(in oklch)).
+       In light mode the @property initial-values (near-white grays) are acceptable.
+       @supports block below overrides with precise color-mix for modern browsers. */
     --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
     --surface-hover: color-mix(in oklch, hsl(var(--background)) 78%, hsl(var(--muted)));
 
@@ -212,6 +215,12 @@
   .h-screen-dynamic {
     height: 100vh;
     height: 100dvh;
+  }
+
+  /* Modal/drawer max height: 92dvh with 92vh fallback for browsers that don't support dvh. */
+  .max-h-modal-dynamic {
+    max-height: 92vh;
+    max-height: 92dvh;
   }
 
   .text-balance {
@@ -1733,6 +1742,30 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* ─── Cross-browser fallbacks ────────────────────────────────────────────────
+   Target: Chrome 116+, Firefox 113+, Safari 16+.
+   Edge case: Safari 16.0–16.1 supports oklch() but NOT color-mix(in oklch).
+   @supports not block fires in those browsers; unlayered rules override @layer.
+
+   Light mode: @property initial-values for --surface-subtle / --surface-hover
+   are near-white grays (oklch(0.965…) / oklch(0.945…)) — acceptable for light.
+   Dark mode: would show light grays on dark bg without these overrides.
+   --code-block-bg: not @property, would be transparent without override.
+   ───────────────────────────────────────────────────────────────────────── */
+@supports not (color: color-mix(in oklch, black, white)) {
+  :root {
+    --surface-subtle: hsl(210 20% 91%);
+    --surface-hover:  hsl(210 20% 88%);
+    --code-block-bg:  hsl(var(--border));
+  }
+
+  .dark {
+    --surface-subtle: hsl(0 0% 10%);
+    --surface-hover:  hsl(0 0% 13%);
+    --code-block-bg:  hsl(0 0% 11%);
   }
 }
 

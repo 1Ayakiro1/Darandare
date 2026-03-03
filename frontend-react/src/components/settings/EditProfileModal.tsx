@@ -3,7 +3,7 @@ import { Camera, Trash2, X, ImagePlus, Loader2, Check, Link as LinkIcon } from '
 import Cropper, { type Area } from 'react-easy-crop'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -554,11 +554,13 @@ export function EditProfileModal({
 
   return isMobile ? (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+          <Drawer.Title className="sr-only">{t('settings.profile.editProfile')}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('settings.profile.editProfileDescription') || 'Edit cover, avatar and bio'}</Drawer.Description>
           {content}
-        </SheetContent>
-      </Sheet>
+        </Drawer.Content>
+      </Drawer>
 
       {/* Avatar crop dialog */}
       <Dialog open={isAvatarCropOpen} onOpenChange={(o) => !o && setIsAvatarCropOpen(false)}>

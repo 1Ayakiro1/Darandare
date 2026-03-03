@@ -20,6 +20,7 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { PostCard } from '@/components/community/PostCard';
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs';
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
@@ -63,6 +64,12 @@ export default function PostsPage() {
     (searchParams.get('sort') as PostSortOption) || 'newest'
   );
   const [showFilters, setShowFilters] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    type: ReportTargetType;
+    id: string;
+    label?: string;
+  } | null>(null);
   const tagFilter = searchParams.get('tag');
   const page = Number(searchParams.get('page')) || 1;
 
@@ -497,6 +504,14 @@ export default function PostsPage() {
                 subscribedHubIds={subscribedHubIds}
                 onSubscribeToHub={user ? handleSubscribeToHub : undefined}
                 isFromSubscribedBlog={subscribedBlogIds.includes(post.blog_id)}
+                onReport={(target) => {
+                  setReportTarget(target);
+                  setReportOpen(true);
+                }}
+                onDeleted={() => {
+                  queryClient.invalidateQueries({ queryKey: queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id) });
+                  queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
+                }}
               />
             ))}
           </div>
@@ -535,10 +550,24 @@ export default function PostsPage() {
   );
 
   return (
-    <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-      <div className="space-y-6 min-w-0 w-full max-w-full">
-        {feedContent}
-      </div>
-    </main>
+    <>
+      <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+        <div className="space-y-6 min-w-0 w-full max-w-full">
+          {feedContent}
+        </div>
+      </main>
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={(open) => {
+            setReportOpen(open);
+            if (!open) setReportTarget(null);
+          }}
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          targetLabel={reportTarget.label}
+        />
+      )}
+    </>
   );
 }

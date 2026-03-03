@@ -178,6 +178,18 @@ export default function PostDetailPage() {
           defaultExpanded
           detailView
           onUpdate={handlePostUpdate}
+          isBlogOwnerOverride={isBlogOwner}
+          onReport={(target) => {
+            setReportTarget(target);
+            setReportOpen(true);
+          }}
+          onDeleted={() => {
+            if (post.blog_id) {
+              queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(post.blog_id) });
+            }
+            queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
+            navigate(communityBase);
+          }}
         />
 
         {/* Comments — same module as articles */}

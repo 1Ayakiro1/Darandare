@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { X, Mail, Globe, MapPin, MessageCircle, Send, Twitter, Github, Loader2, Plus } from 'lucide-react'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -414,11 +414,13 @@ export function SocialLinksModal({
   )
 
   return isMobile ? (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[92vh] p-0 gap-0" hideCloseButton>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+        <Drawer.Title className="sr-only">{t('settings.profile.contactAndSocial')}</Drawer.Title>
+        <Drawer.Description className="sr-only">{t('settings.profile.contactAndSocialDescription') || 'Contacts and social links'}</Drawer.Description>
         {content}
-      </SheetContent>
-    </Sheet>
+      </Drawer.Content>
+    </Drawer>
   ) : (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>

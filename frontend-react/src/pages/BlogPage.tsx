@@ -3,7 +3,7 @@
  * Main area: feed of posts. Fixed bottom bar: Subscribe / Unsubscribe, and for owner: Manage, Publish.
  */
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, useLocation } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, MoreVertical } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, isBlogOwnerOrEditor } from '@/api/blogs';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
 import { getPosts } from '@/api/posts';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import { BlogPostEditor } from '@/components/community/BlogPostEditor';
 import { BlogManageSheet } from '@/components/community/BlogManageSheet';
 import { BlogInfoContent } from '@/components/community/BlogInfoContent';
-import { ReportDialog } from '@/components/ReportDialog';
+import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
 import {
   Pagination,
   PaginationContent,
@@ -44,6 +44,7 @@ const PAGE_SIZE = 20;
 export default function BlogPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const communityBase = useCommunityBasePath();
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
@@ -60,7 +61,11 @@ export default function BlogPage() {
   const [page, setPage] = useState(1);
   const [showPostEditor, setShowPostEditor] = useState(false);
   const [showManageSheet, setShowManageSheet] = useState(false);
-  const [showReportDialog, setShowReportDialog] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    type: ReportTargetType;
+    id: string;
+    label?: string;
+  } | null>(null);
   const setCommandPaletteOpen = useCommandPaletteStore((s) => s.setOpen);
 
   const blogQuery = useQuery({
@@ -73,15 +78,18 @@ export default function BlogPage() {
 
   const blog = blogQuery.data ?? null;
 
-  const isOwner = user && blog && blog.owner_id === user.id;
+  // Open post editor when navigated from Create post flow (FAB → Create post → choose blog)
+  useEffect(() => {
+    const state = location.state as { openPostEditor?: boolean } | null;
+    if (state?.openPostEditor && blog) {
+      setShowPostEditor(true);
+      navigate(communityBase + '/blogs/' + (slug ?? ''), { replace: true, state: {} });
+    }
+  }, [location.state, blog, navigate, communityBase, slug]);
 
-  const canPublishQuery = useQuery({
-    queryKey: ['blog-can-publish', blog?.id],
-    queryFn: () => (blog ? isBlogOwnerOrEditor(blog.id) : Promise.resolve(false)),
-    enabled: !!blog?.id && !!user,
-    staleTime: 60 * 1000,
-  });
-  const canPublish = canPublishQuery.data ?? false;
+  // Only the blog owner can publish posts. Editor publishing is not yet implemented.
+  const isOwner = !!(user && blog && blog.owner_id === user.id);
+  const canPublish = isOwner;
 
   const subscribedQuery = useQuery({
     queryKey: ['blog-subscribed', blog?.id],
@@ -167,7 +175,7 @@ export default function BlogPage() {
           isSubscribed={isSubscribed}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
-          onReport={() => setShowReportDialog(true)}
+          onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
           onOpenManage={() => setShowManageSheet(true)}
           onOpenManageFromPanel={() => {
             setRightPanelOpen(false);
@@ -272,13 +280,15 @@ export default function BlogPage() {
           />
         )}
 
-        <ReportDialog
-          open={showReportDialog}
-          onOpenChange={setShowReportDialog}
-          targetType="blog"
-          targetId={blog.id}
-          targetLabel={blog.name}
-        />
+        {reportTarget && (
+          <ReportDialog
+            open={!!reportTarget}
+            onOpenChange={(open) => { if (!open) setReportTarget(null); }}
+            targetType={reportTarget.type}
+            targetId={reportTarget.id}
+            targetLabel={reportTarget.label}
+          />
+        )}
 
         {/* Post editor (owner or editor) */}
         {canPublish && showPostEditor && (
@@ -315,6 +325,11 @@ export default function BlogPage() {
                 key={post.id}
                 post={post}
                 isFromSubscribedBlog={isSubscribed}
+                onReport={(target) => setReportTarget(target)}
+                onDeleted={() => {
+                  queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(blog!.id) });
+                  queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
+                }}
               />
             ))}
           </div>

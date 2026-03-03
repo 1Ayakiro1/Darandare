@@ -43,7 +43,7 @@ export const OPTIMIZE_DEPS_INCLUDE = [
   '@radix-ui/react-toolbar',
   '@radix-ui/react-tooltip',
   '@supabase/supabase-js',
-  // Excluded: @tanstack/react-query — pre-bundling it in dev can load before React, causing "createContext of undefined". Load with app instead.
+  '@tanstack/react-query',
   '@tanstack/react-table',
   '@tiptap/extension-character-count',
   '@tiptap/extension-code-block-lowlight',

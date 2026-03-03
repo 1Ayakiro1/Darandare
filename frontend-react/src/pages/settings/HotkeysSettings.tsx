@@ -21,7 +21,7 @@ export function HotkeysSettings() {
     { id: 'createPost', labelKey: 'settings.hotkeys.createPost', descKey: 'settings.hotkeys.createPostDescription' },
     { id: 'goToForum', labelKey: 'settings.hotkeys.goToForum', descKey: 'settings.hotkeys.goToForumDescription' },
     { id: 'goToNotifications', labelKey: 'settings.hotkeys.goToNotifications', descKey: 'settings.hotkeys.goToNotificationsDescription' },
-    { id: 'goToReadingList', labelKey: 'settings.hotkeys.goToReadingList', descKey: 'settings.hotkeys.goToReadingListDescription' },
+    { id: 'goToBookmarks', labelKey: 'settings.hotkeys.goToBookmarks', descKey: 'settings.hotkeys.goToBookmarksDescription' },
     { id: 'goToSettings', labelKey: 'settings.hotkeys.goToSettings', descKey: 'settings.hotkeys.goToSettingsDescription' },
     { id: 'goToProfile', labelKey: 'settings.hotkeys.goToProfile', descKey: 'settings.hotkeys.goToProfileDescription' },
     { id: 'toggleTheme', labelKey: 'settings.hotkeys.toggleTheme', descKey: 'settings.hotkeys.toggleThemeDescription' },

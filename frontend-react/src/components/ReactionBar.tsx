@@ -12,7 +12,7 @@
  *   from old comment reactions. These are normalised to their corresponding codes using the
  *   emoji field from `reaction_types`, so old data displays correctly alongside new.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SmilePlus } from 'lucide-react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
@@ -40,6 +40,10 @@ export interface ReactionBarProps {
   /** Show "+" picker button (default true). Pass false to hide for unauthenticated users. */
   showAddButton?: boolean;
   className?: string;
+  /** When true and there are pills: pills on first row, then (add button + actions) on second row. Use for comment card so "Reply" sits next to add reaction below pills. */
+  stackWhenPills?: boolean;
+  /** Rendered after the add-reaction control when stackWhenPills; e.g. Reply button. */
+  actions?: ReactNode;
 }
 
 /**
@@ -117,6 +121,8 @@ export function ReactionBar({
   primaryReactionCode,
   showAddButton = true,
   className,
+  stackWhenPills = false,
+  actions,
 }: ReactionBarProps) {
   const { t } = useTranslation();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -170,12 +176,8 @@ export function ReactionBar({
 
   const hasPills = pills.length > 0;
 
-  return (
-    <div
-      className={cn('flex flex-wrap items-center gap-1.5', className)}
-      role="group"
-      aria-label="Reactions"
-    >
+  const pillsRow = (
+    <div className="flex flex-wrap items-center gap-1.5">
       {pills.map((r) => {
         const count = normalisedCounts[r.code] ?? 0;
         const isActive = normalisedUserReaction === r.code;
@@ -209,42 +211,81 @@ export function ReactionBar({
           </button>
         );
       })}
+    </div>
+  );
 
-      {showAddButton && !disabled && (
-        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-          <PopoverTrigger asChild>
-            {hasPills ? (
-              <button
-                type="button"
-                className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={t('common.addReaction')}
-              >
-                <SmilePlus className="size-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={t('common.addReaction')}
-              >
-                <SmilePlus className="size-3.5" aria-hidden />
-                <span className="hidden sm:inline">{t('article.react')}</span>
-              </button>
-            )}
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
-            sideOffset={6}
+  const addButton = showAddButton && !disabled && (
+    <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+      <PopoverTrigger asChild>
+        {hasPills ? (
+          <button
+            type="button"
+            className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t('common.addReaction')}
           >
-            <ReactionPicker
-              types={displayTypes}
-              onSelect={handlePickerSelect}
-              disabled={disabled}
-            />
-          </PopoverContent>
-        </Popover>
-      )}
+            <SmilePlus className="size-3.5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t('common.addReaction')}
+          >
+            <SmilePlus className="size-3.5" aria-hidden />
+            <span className="hidden sm:inline">{t('article.react')}</span>
+          </button>
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
+        sideOffset={6}
+      >
+        <ReactionPicker
+          types={displayTypes}
+          onSelect={handlePickerSelect}
+          disabled={disabled}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+
+  if (stackWhenPills) {
+    const hasActions = actions != null && actions !== false;
+    return (
+      <div
+        className={cn('flex flex-col gap-1.5', className)}
+        role="group"
+        aria-label="Reactions"
+      >
+        {hasPills ? (
+          <>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {pillsRow}
+              {addButton}
+            </div>
+            {hasActions && (
+              <div className="flex flex-wrap items-center gap-1">{actions}</div>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1">
+            {addButton}
+            {hasActions && actions}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn('flex flex-wrap items-center gap-1.5', className)}
+      role="group"
+      aria-label="Reactions"
+    >
+      {pillsRow}
+      {addButton}
     </div>
   );
 }

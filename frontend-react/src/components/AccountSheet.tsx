@@ -13,7 +13,6 @@ import {
   Settings,
   User,
   Flame,
-  Users,
   Sparkles,
   X,
   FolderPlus,
@@ -42,7 +41,6 @@ import { Progress } from '@/components/ui/progress'
 import { useAuthStore } from '@/stores/authStore'
 import { useAccountSheetStore } from '@/stores/accountSheetStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
-import { FriendsSheet } from '@/components/FriendsSheet'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useQuery } from '@tanstack/react-query'
 import { getUnreadCount } from '@/api/notifications'
@@ -70,7 +68,6 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const communityBase = useCommunityBasePath()
   const realmSlug = useRealmSlugOrDefault()
   const isMobile = useMediaQuery('(max-width: 767px)')
-  const [friendsSheetOpen, setFriendsSheetOpen] = useState(false)
   const open = useAccountSheetStore((s) => s.open)
   const setOpen = useAccountSheetStore((s) => s.setOpen)
   const { user, logout } = useAuthStore((state) => ({
@@ -86,7 +83,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   })
-  const { data: readingListCount = 0 } = useQuery({
+  const { data: bookmarksCount = 0 } = useQuery({
     queryKey: ['bookmarks', 'count'],
     queryFn: getBookmarksCount,
     enabled: !!user,
@@ -373,10 +370,6 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                         </Badge>
                       )}
                     </NavItem>
-                    <NavItem onClick={() => { setFriendsSheetOpen(true); if (isMobile) setOpen(false) }}>
-                      <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.friends')}
-                    </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/settings`, { state: { from: location.pathname } })}>
                       <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
@@ -410,14 +403,14 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.drafts')}
                     </NavItem>
-                    <NavItem onClick={() => navigate(`${communityBase}/reading-list`)} className="justify-between">
+                    <NavItem onClick={() => navigate(`${communityBase}/bookmarks`)} className="justify-between">
                       <span className="flex items-center gap-3">
                         <Bookmark className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        {t('accountSheet.readingList')}
+                        {t('accountSheet.bookmarks')}
                       </span>
-                      {readingListCount > 0 && (
+                      {bookmarksCount > 0 && (
                         <Badge variant="secondary" className="rounded-full px-2 py-0 text-xs">
-                          {readingListCount}
+                          {bookmarksCount}
                         </Badge>
                       )}
                     </NavItem>
@@ -529,7 +522,6 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
       )}
       {/* Notification popover — visible on lg+ in sidebar footer (after avatar); can be rendered separately when renderNotificationPopover=false */}
       {renderNotificationPopover && <NotificationPopover />}
-      <FriendsSheet open={friendsSheetOpen} onOpenChange={setFriendsSheetOpen} />
     </>
   )
 }

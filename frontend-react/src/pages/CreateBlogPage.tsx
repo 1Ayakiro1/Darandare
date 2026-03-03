@@ -2,13 +2,14 @@
  * Create Blog page — name, slug, avatar (required), optional banner with crop (same UX as article cover).
  */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useBlocker } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import type { Area } from 'react-easy-crop';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
-import { createBlog } from '@/api/blogs';
+import { createBlogWithoutMedia, isBlogSlugAvailable, updateBlog, deleteBlog } from '@/api/blogs';
+import type { Blog } from '@/types/blog';
 import { uploadImage } from '@/lib/upload';
 import {
   BLOG_NAME_MAX_LENGTH,
@@ -49,6 +50,7 @@ export default function CreateBlogPage() {
 
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [bannerOriginalUrl, setBannerOriginalUrl] = useState<string | null>(null);
@@ -61,27 +63,36 @@ export default function CreateBlogPage() {
   const [isBannerProcessingImage, setIsBannerProcessingImage] = useState(false);
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
 
   const slugDerived = useMemo(() => slugFromName(name), [name]);
-  const effectiveSlug = slug.trim() || slugDerived;
+  const effectiveSlug = (slugTouched ? slug.trim() : slugDerived) || '';
+
+  const nameTrimmed = name.trim();
+  const slugTrimmed = effectiveSlug.trim();
+  const normalizedSlug = slugTrimmed.toLowerCase().replace(/\s+/g, '-');
 
   const nameError =
-    name.trim().length > BLOG_NAME_MAX_LENGTH
-      ? t('createBlog.nameLabel') + ` (max ${BLOG_NAME_MAX_LENGTH})`
+    nameTrimmed.length > BLOG_NAME_MAX_LENGTH
+      ? t('createBlog.nameTooLong', { max: BLOG_NAME_MAX_LENGTH })
       : null;
   const slugError =
-    effectiveSlug.length > BLOG_SLUG_MAX_LENGTH
-      ? t('createBlog.slugLabel') + ` (max ${BLOG_SLUG_MAX_LENGTH})`
+    slugTrimmed.length > BLOG_SLUG_MAX_LENGTH
+      ? t('createBlog.slugTooLong', { max: BLOG_SLUG_MAX_LENGTH })
       : null;
-  const avatarError = avatarFile && avatarFile.size > BLOG_AVATAR_MAX_SIZE ? t('createBlog.avatarHint') : null;
+  const avatarError =
+    avatarFile && avatarFile.size > BLOG_AVATAR_MAX_SIZE ? t('createBlog.avatarTooLarge') : null;
 
   const isValid =
-    name.trim().length >= 1 &&
-    name.trim().length <= BLOG_NAME_MAX_LENGTH &&
-    effectiveSlug.length >= 1 &&
-    effectiveSlug.length <= BLOG_SLUG_MAX_LENGTH &&
+    nameTrimmed.length >= 1 &&
+    nameTrimmed.length <= BLOG_NAME_MAX_LENGTH &&
+    normalizedSlug.length >= 1 &&
+    normalizedSlug.length <= BLOG_SLUG_MAX_LENGTH &&
     !!avatarFile &&
-    avatarFile.size <= BLOG_AVATAR_MAX_SIZE;
+    avatarFile.size <= BLOG_AVATAR_MAX_SIZE &&
+    !nameError &&
+    !slugError &&
+    !avatarError;
 
   useEffect(() => {
     if (!user) {
@@ -89,18 +100,82 @@ export default function CreateBlogPage() {
     }
   }, [user, navigate]);
 
+  // Track unsaved changes for navigation / tab-close guards
+  useEffect(() => {
+    const hasChanges =
+      nameTrimmed.length > 0 ||
+      slugTrimmed.length > 0 ||
+      !!avatarFile ||
+      !!bannerOriginalUrl ||
+      !!bannerCroppedUrl;
+    setIsDirty(hasChanges);
+  }, [nameTrimmed, slugTrimmed, avatarFile, bannerOriginalUrl, bannerCroppedUrl]);
+
+  const blocker = useBlocker(
+    useCallback(
+      ({ currentLocation, nextLocation }) =>
+        isDirty &&
+        (currentLocation.pathname !== nextLocation.pathname ||
+          currentLocation.search !== nextLocation.search ||
+          currentLocation.hash !== nextLocation.hash),
+      [isDirty],
+    ),
+  );
+
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      const confirmLeave =
+        window.confirm(
+          (t('createArticle.unsavedChangesWarning') as string) ||
+            'You have unsaved changes. Are you sure you want to leave this page?',
+        );
+      if (confirmLeave) {
+        blocker.proceed();
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker, blocker.state, t]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value;
     setName(v);
-    if (!slug.trim()) setSlug(slugFromName(v));
+    if (!slugTouched) setSlug(slugFromName(v));
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
-    setAvatarFile(file);
+
     if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast.error(t('createBlog.avatarInvalidType'));
+        e.target.value = '';
+        setAvatarFile(null);
+        setAvatarPreview(null);
+        return;
+      }
+      if (file.size > BLOG_AVATAR_MAX_SIZE) {
+        toast.error(t('createBlog.avatarTooLarge'));
+        e.target.value = '';
+        setAvatarFile(null);
+        setAvatarPreview(null);
+        return;
+      }
+      setAvatarFile(file);
       setAvatarPreview(URL.createObjectURL(file));
     } else {
+      setAvatarFile(null);
       setAvatarPreview(null);
     }
   };
@@ -200,34 +275,61 @@ export default function CreateBlogPage() {
     if (!isValid || !user || isSubmitting) return;
 
     setIsSubmitting(true);
+    let createdBlog: Blog | null = null;
     try {
-      let avatarUrl = '';
-      if (avatarFile) {
-        const res = await uploadImage(avatarFile, 'blogs');
-        avatarUrl = res.url;
-      }
-      let bannerUrl: string | null = null;
-      if (bannerCroppedBlob) {
-        const file = new File([bannerCroppedBlob], 'banner.jpg', { type: 'image/jpeg' });
-        const res = await uploadImage(file, 'blog-banners');
-        bannerUrl = res.url;
-      }
       if (!realmId) {
         toast.error(t('common.error') ?? 'Realm is required');
         return;
       }
-      const blog = await createBlog({
-        name: name.trim(),
-        slug: effectiveSlug,
-        avatar_url: avatarUrl,
-        banner_url: bannerUrl,
+
+      const slugAvailable = await isBlogSlugAvailable(normalizedSlug, realmId);
+      if (!slugAvailable) {
+        toast.error(t('createBlog.slugTaken'));
+        return;
+      }
+
+      // Phase 1: create blog row without media
+      createdBlog = await createBlogWithoutMedia({
+        name: nameTrimmed,
+        slug: normalizedSlug,
         realm_id: realmId,
       });
+
+      let avatarUrl: string | null = createdBlog.avatar_url ?? null;
+      let bannerUrl: string | null = createdBlog.banner_url ?? null;
+
+      // Phase 2: upload avatar and banner with stable blogId-based paths
+      if (avatarFile) {
+        const res = await uploadImage(avatarFile, 'blogs', undefined, undefined, createdBlog.id);
+        avatarUrl = res.url;
+      }
+      if (bannerCroppedBlob) {
+        const file = new File([bannerCroppedBlob], 'banner.jpg', { type: 'image/jpeg' });
+        const res = await uploadImage(file, 'blog-banners', undefined, undefined, createdBlog.id);
+        bannerUrl = res.url;
+      }
+
+      let blog: Blog = createdBlog;
+      if (avatarUrl !== createdBlog.avatar_url || bannerUrl !== createdBlog.banner_url) {
+        blog = await updateBlog(createdBlog.id, {
+          avatar_url: avatarUrl ?? undefined,
+          banner_url: bannerUrl ?? undefined,
+        });
+      }
+
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
       toast.success(t('createBlog.title'));
+      setIsDirty(false);
       navigate(`${communityBase}/blogs/${blog.slug}`, { replace: true });
     } catch (err: unknown) {
+      if (createdBlog) {
+        try {
+          await deleteBlog(createdBlog.id);
+        } catch {
+          // ignore cleanup failure; original error is more important for UX
+        }
+      }
       const msg = err instanceof Error ? err.message : 'Failed to create blog';
       toast.error(msg);
     } finally {
@@ -266,9 +368,12 @@ export default function CreateBlogPage() {
               <Input
                 id="blog-slug"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(e.target.value);
+                }}
                 placeholder={slugDerived || t('createBlog.slugPlaceholder')}
-                maxLength={BLOG_SLUG_MAX_LENGTH + 10}
+                maxLength={BLOG_SLUG_MAX_LENGTH}
                 className="border-border/60 bg-background rounded-[var(--radius-md)]"
               />
               {slugError && <p className="text-sm text-destructive">{slugError}</p>}

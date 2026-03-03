@@ -741,10 +741,10 @@ export default function ArticlePage() {
         {
           onSuccess: () => {
             // Используем сохраненное значение wasSaved для правильного toast
-    toast.success(wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater'), {
+    toast.success(wasSaved ? t('article.removedFromBookmarks') : t('article.savedToBookmarks'), {
       description: wasSaved
-                ? t('article.removedFromReadingListDescription')
-                : t('article.savedForLaterDescription'),
+                ? t('article.removedFromBookmarksDescription')
+                : t('article.savedToBookmarksDescription'),
             })
           },
           onError: (error) => {

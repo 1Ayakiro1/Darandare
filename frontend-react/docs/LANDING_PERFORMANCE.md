@@ -57,20 +57,21 @@ AFTER:  8 файлов, загружаются ПАРАЛЛЕЛЬНО через
 
 | Чанк | Raw | Gzip |
 |---|---|---|
-| `vendor-react` (react + react-dom) | 140 KB | 46 KB |
+| `vendor-react` (react + react-dom + @tanstack/query+table) | ~236 KB | ~72 KB |
 | `vendor-router` (react-router) | 120 KB | 40 KB |
-| `vendor-tanstack` (@tanstack/query+table) | 92 KB | 26 KB |
 | `vendor-radix` (@radix-ui + vaul + cmdk) | 236 KB | 60 KB |
 | `vendor-icons` (lucide + phosphor) | 204 KB | 51 KB |
 | `vendor-supabase` (@supabase/supabase-js) | 176 KB | 46 KB |
 | `vendor-motion` (motion library) | 132 KB | 44 KB |
 | `vendor-utils` (zustand, clsx и т.д.) | 132 KB | 44 KB |
-| **Суммарно** | **1232 KB** | **357 KB** |
+| **Суммарно** | **~1232 KB** | **~357 KB** |
+
+**Примечание (2026-02-28):** @tanstack вынесен в тот же чанк, что и React (`vendor-react`), чтобы избежать ошибки `M.createContext is undefined` в Tauri и на части мобильных окружений (порядок выполнения чанков). См. `docs/PERFORMANCE_AND_TAURI_ANALYSIS.md`.
 
 **Ключевые числа:**
-- Наибольший одиночный чанк: **60 KB gzip** (vendor-radix) — вместо 503 KB
+- Наибольший одиночный чанк: **~72 KB gzip** (vendor-react, с TanStack) — вместо 503 KB монолита
 - Суммарный размер на 30% МЕНЬШЕ (357 KB vs 503 KB) — лучший tree-shaking при раздельных чанках
-- React Router 7 автоматически генерирует `<link rel="modulepreload">` для всех 8 чанков → браузер скачивает их одновременно
+- React Router 7 автоматически генерирует `<link rel="modulepreload">` для всех vendor-чанков → браузер скачивает их одновременно
 
 **Что НЕ выносится в vendor намеренно:**
 - prosemirror, yjs, @blocknote, @tiptap, @platejs — остаются в lazy editor-чанках (риск "localsInner" при двойном экземпляре)

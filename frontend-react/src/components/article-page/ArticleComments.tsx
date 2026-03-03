@@ -80,7 +80,7 @@ function postCommentToUnified(pc: PostComment): UnifiedComment {
     likes: pc.likes_count ?? 0,
     dislikes: pc.dislikes_count ?? 0,
     userReaction: pc.user_reaction ?? null,
-    reactionCounts: undefined,
+    reactionCounts: pc.reaction_counts ?? {},
   }
 }
 

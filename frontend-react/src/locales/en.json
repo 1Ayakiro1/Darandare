@@ -3218,8 +3218,8 @@
       "goToForumDescription": "Navigate to the main feed",
       "goToNotifications": "Go to Notifications",
       "goToNotificationsDescription": "Open notifications",
-      "goToReadingList": "Go to Reading list",
-      "goToReadingListDescription": "Open saved articles",
+      "goToBookmarks": "Go to Bookmarks",
+      "goToBookmarksDescription": "Open bookmarks",
       "goToSettings": "Go to Settings",
       "goToSettingsDescription": "Open settings",
       "goToProfile": "Go to Profile",
@@ -3568,6 +3568,10 @@
     "reactionRecorded": "Your reaction has been recorded",
     "removedFromReadingList": "Removed from Reading List",
     "removedFromReadingListDescription": "This article has been removed from your reading list.",
+    "savedToBookmarks": "Saved to bookmarks",
+    "savedToBookmarksDescription": "Article added to bookmarks.",
+    "removedFromBookmarks": "Removed from bookmarks",
+    "removedFromBookmarksDescription": "Article removed from bookmarks.",
     "savedForLater": "Saved for later",
     "savedForLaterDescription": "Article added to your reading list.",
     "emptyComment": "Empty comment",
@@ -4180,8 +4184,7 @@
     "settings": "Settings",
     "drafts": "Drafts",
     "notifications": "Notifications",
-    "readingList": "Favorites",
-    "friends": "Friends",
+    "bookmarks": "Bookmarks",
     "pageTitle": "Profile",
     "signOut": "Sign out",
     "profileNotFound": "Profile not found",
@@ -4594,9 +4597,9 @@
     "releaseHighlights": "Release highlights",
     "releaseDescription": "Recent improvements that may answer your question before contacting support.",
     "releases": {
-      "readingList": {
-        "title": "Reading list sync",
-        "description": "Saved articles now sync across web and mobile, with offline mode shipping next."
+      "bookmarks": {
+        "title": "Bookmarks sync",
+        "description": "Bookmarks now sync across web and mobile, with offline mode shipping next."
       },
       "appearancePresets": {
         "title": "Appearance presets",
@@ -4728,11 +4731,10 @@
     "quickActions": "Quick actions",
     "viewProfile": "View profile",
     "writeStory": "Write a story",
-    "friends": "Friends",
     "achievements": "Achievements",
     "settings": "Settings",
     "keepExploring": "Keep exploring",
-    "readingList": "Favorites",
+    "bookmarks": "Bookmarks",
     "collections": "My collections",
     "drafts": "Drafts",
     "helpCenter": "Help center",
@@ -4754,26 +4756,26 @@
     "sectionPlatform": "Platform & Info",
     "sectionSupport": "Support"
   },
-  "readingList": {
-    "title": "Favorites",
+  "bookmarks": {
+    "title": "Bookmarks",
     "back": "Back",
     "noSavedArticles": "No saved articles yet",
-    "noSavedArticlesDescription": "Use the \"Read later\" button on any article to add it to your personal reading queue.",
+    "noSavedArticlesDescription": "Use the \"Read later\" button on any article to add it to your bookmarks.",
     "browseArticles": "Browse articles",
-    "savedForLater": "Saved for later",
-    "oneArticleInQueue": "1 article in your queue",
+    "savedForLater": "Saved to bookmarks",
+    "oneArticleInQueue": "1 article in bookmarks",
     "articlesReadyToRead": "{count} articles ready to read",
-    "clearAll": "Clear all",
+    "clearAll": "Clear bookmarks",
     "savedOn": "Saved on {date}",
     "continueReading": "Continue reading",
     "remove": "Remove",
     "minRead": "{minutes} min read",
     "signInRequired": "Sign in required",
-    "signInDescription": "Sign in to save articles to favorites and sync them across devices.",
-    "removedFromFavorites": "Article removed from favorites",
-    "removeError": "Failed to remove article from favorites",
-    "allRemoved": "All articles removed from favorites",
-    "clearError": "Failed to clear favorites"
+    "signInDescription": "Sign in to save articles to bookmarks and sync them across devices.",
+    "removedFromBookmarks": "Article removed from bookmarks",
+    "removeError": "Failed to remove article from bookmarks",
+    "allRemoved": "All articles removed from bookmarks",
+    "clearError": "Failed to clear bookmarks"
   },
   "collections": {
     "title": "Collections",
@@ -4972,69 +4974,6 @@
         "content": "We may periodically update this Privacy Policy. We will notify you of significant changes by posting a new version on this page."
       },
       "contact": "For privacy-related questions, please contact us at hello@aetheris.dev"
-    }
-  },
-  "friends": {
-    "pageTitle": "Friends",
-    "hero": {
-      "title": "Friends",
-      "subtitle": "Manage your friends and find new ones",
-      "cta": "Find friends"
-    },
-    "stats": {
-      "total": "Total friends",
-      "online": "Online",
-      "requests": "Requests",
-      "activity": "Activity"
-    },
-    "tabs": {
-      "friends": "Friends",
-      "requests": "Requests",
-      "search": "Search",
-      "activity": "Activity"
-    },
-    "search": {
-      "placeholder": "Search friends...",
-      "inputPlaceholder": "Enter username..."
-    },
-    "sheet": {
-      "title": "Friends",
-      "description": "Manage friends and settings",
-      "incomingRequests": "Incoming requests",
-      "myFriends": "My friends",
-      "openFullPage": "Open friends page",
-      "friendsSettings": "Friends settings",
-      "noFriends": "No friends",
-      "noFriendsSearch": "No friends found",
-      "showAll": "Show all",
-      "profile": "Profile",
-      "message": "Message"
-    },
-    "empty": {
-      "friends": {
-        "title": "No friends found",
-        "description": "Try changing filters or search query"
-      },
-      "incoming": {
-        "title": "No incoming requests",
-        "description": "When someone sends a request, it will appear here"
-      },
-      "outgoing": {
-        "title": "No outgoing requests",
-        "description": "Send a request to add a friend"
-      },
-      "searchNoResults": {
-        "title": "Users not found",
-        "description": "Try changing the search query"
-      },
-      "searchStart": {
-        "title": "Start searching",
-        "description": "Enter a username to search"
-      },
-      "activity": {
-        "title": "No activity",
-        "description": "Your friends' activity will appear here"
-      }
     }
   },
   "editor": {
@@ -6051,7 +5990,14 @@
     "endsInHours": "Ends in {hours} hours"
   },
   "post": {
-    "commentsCount": "{count} comments"
+    "commentsCount": "{count} comments",
+    "actions": "Post actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete post?",
+    "deleteConfirmDescription": "The post will be permanently deleted.",
+    "openPost": "Open post",
+    "copyLink": "Copy link"
   },
   "posts": {
     "title": "Blogs",
@@ -6098,6 +6044,13 @@
     "refineBannerImage": "Edit banner",
     "submit": "Create",
     "creating": "Creating..."
+  },
+  "createPost": {
+    "title": "New post",
+    "noBlogs": "No blogs to publish to",
+    "createBlogFirst": "Create a blog first — posts are published in blogs.",
+    "chooseBlog": "Choose a blog to publish to",
+    "hint": "Blogs where you are owner or editor."
   },
   "createBlog": {
     "title": "Create blog",

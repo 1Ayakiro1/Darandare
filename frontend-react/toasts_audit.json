@@ -30,11 +30,6 @@
       "description": "t('settings.hotkeys.reassignedDescription', { other: t(`editor.hotkey${(prev[0] as string).charAt(0).toUpperCase() + (prev[0] as string).slice(1)}`)"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/FriendsSheet.tsx": [
-    {
-      "title": "t('common.inDevelopment')"
-    }
-  ],
   "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/AccountSheet.tsx": [
     {
       "title": "t('common.inDevelopment')"
@@ -441,21 +436,21 @@
       "variant": "'destructive'"
     },
     {
-      "title": "t('readingList.remove')",
-      "description": "t('readingList.removedFromFavorites')"
+      "title": "t('bookmarks.remove')",
+      "description": "t('bookmarks.removedFromBookmarks')"
     },
     {
       "title": "t('common.error')",
-      "description": "t('readingList.removeError')",
+      "description": "t('bookmarks.removeError')",
       "variant": "'destructive'"
     },
     {
-      "title": "t('readingList.clearAll')",
-      "description": "t('readingList.allRemoved')"
+      "title": "t('bookmarks.clearAll')",
+      "description": "t('bookmarks.allRemoved')"
     },
     {
       "title": "t('common.error')",
-      "description": "t('readingList.clearError')",
+      "description": "t('bookmarks.clearError')",
       "variant": "'destructive'"
     }
   ],
@@ -545,7 +540,7 @@
       "variant": "'destructive'"
     },
     {
-      "title": "wasSaved ? t('article.removedFromReadingList') : t('article.savedForLater')",
+      "title": "wasSaved ? t('article.removedFromBookmarks') : t('article.savedToBookmarks')",
       "description": "wasSaved"
     },
     {

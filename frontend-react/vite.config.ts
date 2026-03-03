@@ -199,95 +199,66 @@ export default defineConfig(({ command, mode }) => {
     ],
   },
   build: {
+    // Aligned with browserslist in package.json:
+    // color-mix(in oklch) → Chrome 116, Firefox 113, Safari 16.
+    // esbuild format: 'safari16' covers 16.0+; CSS fallbacks handle 16.0 vs 16.2 delta.
+    target: ['chrome116', 'firefox113', 'safari16', 'edge116'],
     // Avoid "Can't resolve original location of error" sourcemap warnings (Radix/shadcn and similar)
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          // ── Strategy: split the old monolithic react-vendor into parallel-loadable chunks.
-          //
-          // All vendor chunks get <link rel="modulepreload"> from React Router 7 (via manifest),
-          // so they download simultaneously over HTTP/2 — no waterfall.
-          // Smaller individual chunks → faster per-chunk parse time on mobile Safari
-          // (Nitro JIT doesn't get V8-style streaming/background compilation).
-          //
-          // Single React instance is guaranteed by resolve.dedupe — no double-context risk.
-          //
-          // RULE: only explicitly chunk deps that are ALWAYS loaded on every page.
-          // Heavy page-specific deps (recharts, dnd-kit, etc.) are NOT listed here so
-          // Rollup auto-splits them into the route chunks that actually need them.
-          //
-          // prosemirror / yjs / @blocknote / @tiptap / @platejs are intentionally omitted:
-          // they must stay inside the lazy editor route chunks to avoid "localsInner" errors.
-
-          // ── 1. React runtime — minimum needed before any component can run ──
-          if (
-            id.includes('/node_modules/react/') ||
-            id.includes('/node_modules/react-dom/') ||
-            id.includes('/node_modules/scheduler/')
-          ) return 'vendor-react'
-
-          // ── 2. React Router — routing layer ──
-          if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
-
-          // ── 3. TanStack — QueryClientProvider in root.tsx; needed on every page ──
-          if (id.includes('/@tanstack/')) return 'vendor-tanstack'
-
-          // ── 4. Supabase — auth/data layer; loads in parallel, not blocking ──
-          if (id.includes('/@supabase/')) return 'vendor-supabase'
-
-          // ── 5. Radix UI + lightweight UI primitives (vaul, cmdk) ──
-          if (
-            id.includes('/@radix-ui/') ||
-            id.includes('/node_modules/vaul/') ||
-            id.includes('/node_modules/cmdk/')
-          ) return 'vendor-radix'
-
-          // ── 6. Icon libraries (tree-shaken but sizeable in aggregate) ──
-          if (
-            id.includes('/node_modules/lucide-react/') ||
-            id.includes('/@phosphor-icons/')
-          ) return 'vendor-icons'
-
-          // ── 7. Animation library ──
-          if (
-            id.includes('/node_modules/motion/') ||
-            id.includes('/node_modules/framer-motion/')
-          ) return 'vendor-motion'
-
-          // ── 8. Tiny universal utilities (always present, cheap to include) ──
-          if (
-            id.includes('/node_modules/zustand/') ||
-            id.includes('/node_modules/nanoid/') ||
-            id.includes('/node_modules/clsx/') ||
-            id.includes('/node_modules/class-variance-authority/') ||
-            id.includes('/node_modules/tailwind-merge/') ||
-            id.includes('/node_modules/fast-deep-equal/') ||
-            id.includes('/node_modules/extend/') ||
-            id.includes('/node_modules/dompurify/') ||
-            id.includes('/node_modules/isbot/') ||
-            id.includes('/node_modules/@floating-ui/') ||
-            id.includes('/node_modules/react-helmet-async/') ||
-            id.includes('/node_modules/sonner/')
-          ) return 'vendor-utils'
-
-          // ── Syntax highlighting — kept with editor lazy chunks ──
-          // highlight.js / lowlight are imported only by @blocknote/code-block; they remain
-          // auto-split alongside blocknote (no explicit chunk → Rollup co-locates them).
-
-          // Everything else (recharts, dnd-kit, date-fns, AWS SDK, prosemirror, yjs,
-          // @blocknote, @tiptap, @platejs …) → no explicit chunk: Rollup auto-splits
-          // these into the route/component chunks that actually import them.
-        },
+        // Tauri: no manualChunks — WebView can execute chunks in different order than loaded,
+        // causing "Cannot access 'A' before initialization". Rollup auto-chunking preserves dependency order.
+        ...(forTauri
+          ? {}
+          : {
+              manualChunks(id: string) {
+                if (
+                  id.includes('/node_modules/react/') ||
+                  id.includes('/node_modules/react-dom/') ||
+                  id.includes('/node_modules/scheduler/')
+                ) return 'vendor-react'
+                if (id.includes('/@tanstack/')) return 'vendor-react'
+                if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
+                if (id.includes('/@supabase/')) return 'vendor-supabase'
+                if (
+                  id.includes('/@radix-ui/') ||
+                  id.includes('/node_modules/vaul/') ||
+                  id.includes('/node_modules/cmdk/')
+                ) return 'vendor-radix'
+                if (
+                  id.includes('/node_modules/lucide-react/') ||
+                  id.includes('/@phosphor-icons/')
+                ) return 'vendor-icons'
+                if (
+                  id.includes('/node_modules/motion/') ||
+                  id.includes('/node_modules/framer-motion/')
+                ) return 'vendor-motion'
+                if (
+                  id.includes('/node_modules/zustand/') ||
+                  id.includes('/node_modules/nanoid/') ||
+                  id.includes('/node_modules/clsx/') ||
+                  id.includes('/node_modules/class-variance-authority/') ||
+                  id.includes('/node_modules/tailwind-merge/') ||
+                  id.includes('/node_modules/fast-deep-equal/') ||
+                  id.includes('/node_modules/extend/') ||
+                  id.includes('/node_modules/dompurify/') ||
+                  id.includes('/node_modules/isbot/') ||
+                  id.includes('/node_modules/@floating-ui/') ||
+                  id.includes('/node_modules/react-helmet-async/') ||
+                  id.includes('/node_modules/sonner/')
+                ) return 'vendor-utils'
+              },
+            }),
       },
     },
   },
   optimizeDeps: {
-    force: true,
+    // false: use cached .vite/deps so restarts don't invalidate in-flight requests → fewer 504 Outdated Request.
+    // Full include list + noDiscovery avoid mid-session re-optimization; force only when deps/lockfile change.
+    force: false,
     noDiscovery: true,
     include: [...OPTIMIZE_DEPS_INCLUDE],
-    // Don't pre-bundle: loads before React in dev → "createContext of undefined"
-    exclude: ['@tanstack/react-query'],
   },
   ssr: {
     noExternal: ['react-helmet-async'],

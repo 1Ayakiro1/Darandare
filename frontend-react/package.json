@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "postinstall": "patch-package",
-    "dev": "rm -rf node_modules/.vite && vite",
-    "dev:fast": "vite",
+    "dev": "vite",
     "dev:clean": "rm -rf node_modules/.vite && vite",
     "dev:cloudflare": "CLOUDFLARE=1 vite",
     "build": "vite build && node scripts/generate-spa-index.js",
@@ -110,6 +109,13 @@
     "vaul": "^1.1.2",
     "zustand": "^4.5.0"
   },
+  "browserslist": [
+    "Chrome >= 116",
+    "Firefox >= 113",
+    "Safari >= 16",
+    "Edge >= 116",
+    "iOS >= 16"
+  ],
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.25.2",
     "@playwright/test": "^1.49.0",

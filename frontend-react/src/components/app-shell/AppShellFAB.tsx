@@ -19,7 +19,7 @@ import type { ShellRouteProps } from './shellRouteProps'
 
 const CREATE_PATHS = [
   { path: '/community/articles/create', labelKey: 'bottomBar.createArticle', icon: FileText },
-  { path: '/community/posts', labelKey: 'bottomBar.createPost', icon: SquaresFour },
+  { path: '/community/posts/create', labelKey: 'bottomBar.createPost', icon: SquaresFour },
   { path: '/community/discussions/create', labelKey: 'bottomBar.createDiscussion', icon: ChatsTeardrop },
 ]
 
@@ -39,6 +39,7 @@ function AppShellFABInner({
     pathnameNormalized === '/community/discussions'
   const isCreatePage =
     pathnameNormalized.startsWith('/community/articles/create') ||
+    pathnameNormalized.startsWith('/community/posts/create') ||
     pathnameNormalized.startsWith('/community/discussions/create')
 
   const toFullPath = (p: string) =>

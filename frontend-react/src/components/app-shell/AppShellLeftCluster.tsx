@@ -33,6 +33,8 @@ export const SIDEBAR_PANEL_DEFAULT = 330 // Previously 240; consider tuning
 const RESIZE_HANDLE_WIDTH = 4
 /** Mobile drawer: rail + second panel fixed width (no resize). */
 export const MOBILE_DRAWER_WIDTH = SIDEBAR_RAIL_WIDTH + SIDEBAR_PANEL_DEFAULT
+/** Min gap (px) visible to the right of the drawer on mobile so content behind stays visible. */
+export const MOBILE_DRAWER_RIGHT_GAP = 48
 
 function AppShellLeftClusterInner({
   pathname,
@@ -416,7 +418,7 @@ function AppShellLeftClusterInner({
         <div
           className="fixed inset-y-0 left-0 z-50 flex flex-col overflow-hidden border-r border-border/50 bg-background transition-transform duration-200 ease-out"
           style={{
-            width: MOBILE_DRAWER_WIDTH,
+            width: `min(${MOBILE_DRAWER_WIDTH}px, calc(100vw - ${MOBILE_DRAWER_RIGHT_GAP}px))`,
             transform: mobileNavOpen ? undefined : 'translateX(-100%)',
           }}
         >

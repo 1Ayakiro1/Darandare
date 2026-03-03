@@ -315,7 +315,7 @@ export default function CollectionDetailPage() {
                         </Badge>
                         <span className="flex items-center gap-0.5 sm:gap-1">
                           <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                          {t('readingList.minRead', { minutes: readTime })}
+                          {t('bookmarks.minRead', { minutes: readTime })}
                         </span>
                       </div>
                       <h2 className="text-base sm:text-lg md:text-xl font-semibold tracking-tight text-foreground hover:text-primary break-words">
@@ -351,7 +351,7 @@ export default function CollectionDetailPage() {
                         className="gap-1.5 sm:gap-2 h-8 sm:h-9 text-xs sm:text-sm flex-1 sm:flex-none min-w-[44px]"
                         onClick={() => handleOpenArticle(article.id)}
                       >
-                        {t('readingList.continueReading')}
+                        {t('bookmarks.continueReading')}
                       </Button>
                       <Button
                         variant="ghost"

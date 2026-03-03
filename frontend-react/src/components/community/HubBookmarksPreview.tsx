@@ -80,7 +80,7 @@ export function HubBookmarksPreview() {
             ))}
           </ul>
           <Link
-            to={`${communityBase}/reading-list`}
+            to={`${communityBase}/bookmarks`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
             <Bookmark className="h-3.5 w-3.5" aria-hidden />

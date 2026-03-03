@@ -2,8 +2,14 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * Playwright E2E config for Aetheris frontend.
- * Run with: npx playwright test
- * Ensure the app is served first (e.g. npm run dev on :5173 or npm run preview).
+ *
+ * Run all browsers:      npx playwright test
+ * Run specific browser:  npx playwright test --project=webkit
+ * Install browsers:      npx playwright install --with-deps
+ *
+ * Browsers required (run once):
+ *   npx playwright install chromium webkit firefox
+ *
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
@@ -17,7 +23,30 @@ export default defineConfig({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5173/',
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // ── Desktop ──────────────────────────────────────────────────────────────
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    // ── Mobile ───────────────────────────────────────────────────────────────
+    {
+      name: 'mobile-safari',
+      use: { ...devices['iPhone 14'] },
+    },
+    {
+      name: 'mobile-chrome',
+      use: { ...devices['Pixel 7'] },
+    },
+  ],
   /* Start dev server when not using PLAYWRIGHT_BASE_URL. */
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

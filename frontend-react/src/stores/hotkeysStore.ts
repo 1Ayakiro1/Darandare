@@ -12,7 +12,7 @@ export type HotkeyActionId =
   | 'createPost'
   | 'goToForum'
   | 'goToNotifications'
-  | 'goToReadingList'
+  | 'goToBookmarks'
   | 'goToSettings'
   | 'goToProfile'
   | 'toggleTheme'
@@ -25,7 +25,7 @@ export const DEFAULT_KEYBINDS: Record<HotkeyActionId, string> = {
   createPost: MOD,
   goToForum: '',
   goToNotifications: '',
-  goToReadingList: '',
+  goToBookmarks: '',
   goToSettings: '',
   goToProfile: '',
   toggleTheme: '',
@@ -106,6 +106,17 @@ export const useHotkeysStore = create<HotkeysState>()(
 
       resetToDefaults: () => set({ keybinds: { ...DEFAULT_KEYBINDS } }),
     }),
-    { name: 'aetheris-hotkeys', version: 1 }
+    {
+      name: 'aetheris-hotkeys',
+      version: 2,
+      migrate: (state: unknown) => {
+        const s = state as { keybinds?: Record<string, string> }
+        if (s?.keybinds?.goToReadingList !== undefined) {
+          s.keybinds = { ...s.keybinds, goToBookmarks: s.keybinds.goToReadingList }
+          delete s.keybinds.goToReadingList
+        }
+        return s
+      },
+    }
   )
 )

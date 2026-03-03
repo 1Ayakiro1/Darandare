@@ -10,14 +10,7 @@ import {
   MAX_BLOG_HUBS,
 } from '@/lib/blog-constants';
 import { isValidMediaUrl } from '@/lib/r2-url-helper';
-import type {
-  Blog,
-  CreateBlogInput,
-  UpdateBlogInput,
-  BlogsQueryParams,
-  BlogEditor,
-  BlogBan,
-} from '@/types/blog';
+import type { Blog, CreateBlogInput, UpdateBlogInput, BlogsQueryParams, BlogEditor, BlogBan } from '@/types/blog';
 
 /** Escape string for safe use in PostgreSQL LIKE/ILIKE (%, _, \ become literal). */
 function escapeForLike(s: string): string {
@@ -106,6 +99,82 @@ export async function createBlog(input: CreateBlogInput): Promise<Blog> {
     throw error;
   }
   return transformBlog(data);
+}
+
+/**
+ * Core blog creation without media. Used for two-phase create flow where avatar/banner
+ * are uploaded after the blog row exists. Keeps name/slug/realm validations consistent
+ * with createBlog but does not require avatar_url/banner_url.
+ */
+export async function createBlogWithoutMedia(params: {
+  name: string;
+  slug: string;
+  realm_id: string;
+}): Promise<Blog> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const name = params.name?.trim();
+  const slug = params.slug?.trim();
+
+  if (!name) throw new Error('Blog name is required');
+  if (name.length > BLOG_NAME_MAX_LENGTH) {
+    throw new Error(`Blog name must not exceed ${BLOG_NAME_MAX_LENGTH} characters`);
+  }
+  if (!slug) throw new Error('Blog slug is required');
+  if (slug.length > BLOG_SLUG_MAX_LENGTH) {
+    throw new Error(`Blog slug must not exceed ${BLOG_SLUG_MAX_LENGTH} characters`);
+  }
+  if (!params.realm_id) throw new Error('Realm is required to create a blog');
+
+  const { data, error } = await supabase
+    .from('blogs')
+    .insert({
+      owner_id: user.id,
+      realm_id: params.realm_id,
+      name,
+      slug: slug.toLowerCase().replace(/\s+/g, '-'),
+      avatar_url: null,
+      banner_url: null,
+    })
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `,
+    )
+    .single();
+
+  if (error) {
+    logger.error('[blogs] createBlogWithoutMedia', error);
+    throw error;
+  }
+  return transformBlog(data);
+}
+
+/**
+ * Check if a blog slug is available within an optional realm.
+ * Uses the same normalization as createBlog (lowercase + dash for spaces).
+ */
+export async function isBlogSlugAvailable(slug: string, realmId?: string | null): Promise<boolean> {
+  const normalized = slug.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!normalized) return false;
+
+  let query = supabase
+    .from('blogs')
+    .select('id', { count: 'exact', head: true })
+    .eq('slug', normalized);
+  if (realmId) query = query.eq('realm_id', realmId);
+
+  const { error, count } = await query;
+  if (error) {
+    logger.error('[blogs] isBlogSlugAvailable', error);
+    // On error, be safe and treat as unavailable so user cannot rely on a possibly-colliding slug.
+    return false;
+  }
+  return (count ?? 0) === 0;
 }
 
 /**
@@ -405,6 +474,54 @@ export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[
   if (chError || !blogs?.length) return [];
 
   return blogs.map((c) => transformBlog(c));
+}
+
+/**
+ * Blogs owned by the current user where they can publish posts.
+ * Only the blog owner can publish. Editor access for publishing is not yet implemented.
+ */
+export async function getBlogsWhereUserCanPublish(realmId?: string | null): Promise<Blog[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  let query = supabase
+    .from('blogs')
+    .select(
+      `
+      *,
+      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+    `
+    )
+    .eq('owner_id', user.id)
+    .order('updated_at', { ascending: false });
+  if (realmId) query = query.eq('realm_id', realmId);
+  const { data: rows, error } = await query;
+  if (error) {
+    logger.error('[blogs] getBlogsWhereUserCanPublish', error);
+    throw error;
+  }
+  return (rows || []).map(transformBlog);
+}
+
+/**
+ * Check if the current user is the owner of the blog.
+ * Used to gate publishing (create/edit/delete posts).
+ * Editor access for publishing is not yet implemented.
+ */
+export async function isBlogOwner(blogId: string): Promise<boolean> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data: blog } = await supabase
+    .from('blogs')
+    .select('owner_id')
+    .eq('id', blogId)
+    .single();
+  return !!blog && (blog as { owner_id: string }).owner_id === user.id;
 }
 
 /**

@@ -1399,9 +1399,9 @@ export default function CreateArticlePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-full bg-background flex flex-col">
       <div className={cn(
-        "flex-1 flex flex-col min-h-0 container py-4 sm:py-6 px-4 sm:px-6 pb-0"
+        "flex-1 flex flex-col min-h-0 container pt-4 sm:pt-6 px-4 sm:px-6 pb-0"
       )}>
         <div className="flex-1 min-h-0 flex flex-col w-full">
           <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out pb-24 sm:pb-20">
@@ -1485,8 +1485,8 @@ export default function CreateArticlePage() {
           {/* Статичная панель: всегда grid 50/50 — левая кнопка, правая группа Назад/Далее */}
           <div
             className={cn(
-              "grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4",
-              "mt-6 sm:mt-8 pt-3 sm:pt-4 pb-0 -mx-4 px-4 sm:-mx-6 sm:px-6",
+              "sticky bottom-0 z-10 grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4",
+              "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
               "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]"
             )}
           >

@@ -1,13 +1,6 @@
-import { Suspense } from 'react'
-import { ProtectedRoute } from '@/components/ProtectedRoute'
-import ReadingListPage from '@/pages/ReadingListPage'
+import { Navigate } from 'react-router'
 
-export default function CommunityReadingList() {
-  return (
-    <ProtectedRoute>
-      <Suspense fallback={null}>
-        <ReadingListPage />
-      </Suspense>
-    </ProtectedRoute>
-  )
+/** Redirect legacy /:realm/community/reading-list to /:realm/community/bookmarks */
+export default function ReadingListRedirect() {
+  return <Navigate to="../bookmarks" replace />
 }

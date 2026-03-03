@@ -14,7 +14,7 @@ export default function RealmPickerPage() {
   }
 
   return (
-    <div className="h-[100dvh] min-h-0 flex flex-col items-center justify-center p-4 sm:p-6 bg-background overflow-hidden">
+    <div className="min-h-0 flex flex-1 flex-col items-center justify-center p-4 sm:p-6 bg-background overflow-hidden">
       <h1 className="text-xl sm:text-2xl font-semibold text-foreground mb-1 text-center">
         {t('realmPicker.title')}
       </h1>

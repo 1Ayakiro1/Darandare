@@ -14,6 +14,7 @@ export function PreloaderDismiss() {
     const hide = () => {
       el.setAttribute('data-hidden', '')
       el.setAttribute('aria-hidden', 'true')
+      document.documentElement.classList.remove('preloader-active')
       const done = () => {
         el.style.display = 'none'
         el.removeEventListener('transitionend', done)

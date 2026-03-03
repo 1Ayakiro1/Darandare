@@ -45,7 +45,7 @@
 | 33 | ArticlePage.tsx | success | collections.addedToCollection | — | — | Да |
 | 34 | ArticlePage.tsx | error | common.error | getErrorMessage | — | Да |
 | 35 | ArticlePage.tsx | warning | article.authRequired | article.authRequiredToBookmark | — | Да |
-| 36 | ArticlePage.tsx | success | article.removedFromReadingList / article.savedForLater | wasSaved ? … : … | — | Да |
+| 36 | ArticlePage.tsx | success | article.removedFromBookmarks / article.savedToBookmarks | wasSaved ? … : … | — | Да |
 | 37 | ArticlePage.tsx | error | common.error | article.bookmarkError | — | Да |
 | 38 | ArticlePage.tsx | success | article.deleted | article.deletedDescription | — | Да (fallback) |
 | 39 | ArticlePage.tsx | error | article.articleError | getErrorMessage | — | Да (fallback) |
@@ -70,10 +70,10 @@
 | 58 | CollectionsListPage.tsx | error | common.error | getErrorMessage | — | Да |
 | 59 | CollectionsListPage.tsx | success | collections.updated | — | — | Да |
 | 60 | CollectionsListPage.tsx | success | collections.deleted | — | — | Да |
-| 61 | ReadingListPage.tsx | success | readingList.remove | readingList.removedFromFavorites | — | Да |
-| 62 | ReadingListPage.tsx | error | common.error | readingList.removeError | — | Да |
-| 63 | ReadingListPage.tsx | success | readingList.clearAll | readingList.allRemoved | — | Да |
-| 64 | ReadingListPage.tsx | error | common.error | readingList.clearError | — | Да |
+| 61 | ReadingListPage.tsx | success | bookmarks.remove | bookmarks.removedFromBookmarks | — | Да |
+| 62 | ReadingListPage.tsx | error | common.error | bookmarks.removeError | — | Да |
+| 63 | ReadingListPage.tsx | success | bookmarks.clearAll | bookmarks.allRemoved | — | Да |
+| 64 | ReadingListPage.tsx | error | common.error | bookmarks.clearError | — | Да |
 | 65 | DraftsPage.tsx | success | drafts.deleted | drafts.deletedDescription | — | Да |
 | 66 | DraftsPage.tsx | error | drafts.deleteError | description (или error) | — | Да |
 | 67 | DraftsPage.tsx | error | drafts.draftNotFound | drafts.draftNotFoundDescription (или error.message) | — | Да |
@@ -316,7 +316,7 @@
 | Ошибка добавления в коллекцию | `common.error` | getErrorMessage | default | Да |
 | Ошибка закладки | `common.error` | getErrorMessage | default | Да |
 | Требуется авторизация для закладки | `article.authRequired` | `article.authRequiredToBookmark` | default | Да |
-| Удалено из списка чтения / Сохранено на потом | `article.removedFromReadingList` / `article.savedForLater` | wasSaved ? … : … | default | Да |
+| Удалено из закладок / Добавлено в закладки | `article.removedFromBookmarks` / `article.savedToBookmarks` | wasSaved ? … : … | default | Да |
 | Ошибка закладки | `common.error` | `article.bookmarkError` | default | Да |
 | Статья удалена | `article.deleted` | `article.deletedDescription` | default | Да (с fallback) |
 | Ошибка загрузки/удаления статьи | `article.articleError` | getErrorMessage | default | Да (с fallback) |
@@ -374,10 +374,10 @@
 ### 2.19. `src/pages/ReadingListPage.tsx`
 | Событие | Title | Description | Вариант | Локализовано |
 |---------|--------|-------------|---------|--------------|
-| Удалено из избранного | `readingList.remove` | `readingList.removedFromFavorites` | default | Да |
-| Ошибка удаления | `common.error` | `readingList.removeError` | default | Да |
-| Список очищен | `readingList.clearAll` | `readingList.allRemoved` | default | Да |
-| Ошибка очистки | `common.error` | `readingList.clearError` | default | Да |
+| Удалено из закладок | `bookmarks.remove` | `bookmarks.removedFromBookmarks` | default | Да |
+| Ошибка удаления | `common.error` | `bookmarks.removeError` | default | Да |
+| Закладки очищены | `bookmarks.clearAll` | `bookmarks.allRemoved` | default | Да |
+| Ошибка очистки | `common.error` | `bookmarks.clearError` | default | Да |
 
 ---
 

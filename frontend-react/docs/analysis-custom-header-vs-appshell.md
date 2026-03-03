@@ -65,7 +65,7 @@
 
 ### 3. Компоненты с собственным header, но не как страница
 
-- **ReadingListPage.tsx** — рисует свой `fixed` header в нескольких ветках. Сейчас маршрут `/reading-list` только редиректит на `/:realm/community`, сам `ReadingListPage` ни один роут не рендерит (фактически не используется).
+- **ReadingListPage.tsx** — рисует свой `fixed` header в нескольких ветках. Сейчас маршрут `/reading-list` редиректит на `/:realm/community/bookmarks`, сам `ReadingListPage` ни один роут не рендерит (фактически не используется).
 - **DraftsPage.tsx** — рисует свой `fixed` header. Маршрут `/drafts` только редиректит на `/:realm/community`, `DraftsPage` ни один роут не импортирует (мёртвый или задел на будущее).
 
 ---
@@ -90,6 +90,6 @@
 2. **EditArticlePage** — убран `fixed` header; заголовок задаётся через `setPageTitle` в AppShell.
 3. **Collections** — маршруты перенесены под `/:realm/community/collections`; редиректы с `/collections`; хедеры убраны; заголовки через PATH_TO_TITLE_KEY и `setPageTitle` для детали.
 4. **Achievements** — маршрут перенесён под `_appshell.achievements` (URL остаётся `/achievements`); хедеры убраны.
-5. **ReadingListPage и DraftsPage** — добавлены маршруты `/:realm/community/reading-list` и `/:realm/community/drafts`; редиректы обновлены; хедеры убраны; кнопки (Clear all / New draft) перенесены в контент.
+5. **ReadingListPage и DraftsPage** — добавлены маршруты `/:realm/community/bookmarks` и `/:realm/community/drafts`; редиректы обновлены; хедеры убраны; кнопки (Clear all / New draft) перенесены в контент.
 
 Ссылки в AccountSheet, HotkeysListener и HubBookmarksPreview переведены на realm-scoped пути (`communityBase + '/collections'` и т.д.).

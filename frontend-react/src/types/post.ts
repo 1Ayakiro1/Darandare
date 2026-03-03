@@ -9,12 +9,14 @@ export interface PostAuthor {
   role: string;
 }
 
-/** Blog summary on a post (blog owns the post) */
+/** Blog summary on a post (blog owns the post). owner_id used to show Edit/Delete only to blog owner. */
 export interface PostBlog {
   id: string;
   name: string;
   slug: string;
   avatar_url: string | null;
+  /** Present when blog is selected with owner_id (e.g. in post list); used for permission checks on card. */
+  owner_id?: string;
 }
 
 export interface Post {
@@ -61,6 +63,8 @@ export interface PostComment {
   /** Set when content was edited */
   edited_at?: string | null;
   user_reaction?: string | null;
+  /** Per-code reaction counts (e.g. { heart: 1, fire: 2 }) from post_comments.reaction_counts */
+  reaction_counts?: Record<string, number>;
   replies?: PostComment[];
 }
 

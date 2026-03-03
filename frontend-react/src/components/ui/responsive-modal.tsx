@@ -40,7 +40,7 @@ const ResponsiveModalContent = React.forwardRef<HTMLDivElement, ResponsiveModalC
       return (
         <Drawer.Content
           ref={ref}
-          className={cn('max-h-[92dvh] flex flex-col', className)}
+          className={cn('max-h-modal-dynamic flex flex-col', className)}
           hideCloseButton={hideCloseButton}
           showHandle={true}
           {...(props as React.ComponentPropsWithoutRef<typeof Drawer.Content>)}

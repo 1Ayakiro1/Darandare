@@ -189,7 +189,7 @@
   - `/community/channels`, `/community/channels/:slug`, `/community/channels/create` — каналы/хабы.
   - `/community/settings`, `/community/settings/:section` — настройки приложения.
   - `/community/notifications` — уведомления в оболочке.
-  - Соседние разделы, доступные из AppShell: `/reading-list`, `/achievements`, `/trending`, страницы друзей, изменения и др.
+  - Соседние разделы, доступные из AppShell: `/bookmarks`, `/achievements`, `/trending`, страницы друзей, изменения и др.
 - **Информационные разделы внутри AppShell**
   - `/news` — новости (`_appshell.news._index.tsx` → `NewsPage`).
   - `/rules` — правила (`_appshell.rules._index.tsx` → `RulesPage`).
@@ -220,7 +220,7 @@
   - Из статьи переходит в редактор `/community/articles/:id/edit` (`push`; Back ожидаемо возвращает к статье, пока публикация не завершена).
   - После публикации редактор делает переход на `/community/articles/:id` с `replace: true`, чтобы стек выглядел как «лента → опубликованная статья», а Back не возвращал в мастер.
 - **Сценарий 2: Создание статьи из списка/других разделов**
-  - Старт из `/community/articles` или другой страницы AppShell (например, `/reading-list`).
+  - Старт из `/community/articles` или другой страницы AppShell (например, `/bookmarks`).
   - Переход на `/community/articles/create` (`push`; шаг истории, чтобы Back вернул туда, откуда пользователь пришёл).
   - После успешного создания — редирект на `/community/articles/:id` с `replace: true`, чтобы Back вёл обратно на исходный экран (лента, чтение списка, подборка и т.п.), а не в уже завершённый мастер.
 - **Сценарий 3: Защищённые страницы и логин/онбординг**

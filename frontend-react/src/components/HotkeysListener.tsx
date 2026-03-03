@@ -42,8 +42,8 @@ export function HotkeysListener() {
           case 'goToNotifications':
             navigate(`${communityBase}/notifications`)
             break
-          case 'goToReadingList':
-            navigate(`${communityBase}/reading-list`)
+          case 'goToBookmarks':
+            navigate(`${communityBase}/bookmarks`)
             break
           case 'goToSettings':
             navigate(`${communityBase}/settings/profile`)
@@ -64,7 +64,7 @@ export function HotkeysListener() {
         'createPost',
         'goToForum',
         'goToNotifications',
-        'goToReadingList',
+        'goToBookmarks',
         'goToSettings',
         'goToProfile',
         'toggleTheme',

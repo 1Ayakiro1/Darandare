@@ -219,11 +219,6 @@ export default function AchievementsPage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="container px-4 py-6 sm:px-6 sm:py-8">
-        {/* Title — large, bold */}
-        <h2 className="mb-4 text-2xl font-bold tracking-tight text-foreground sm:mb-5 sm:text-3xl">
-          {t('achievements.pageTitle')}
-        </h2>
-
         {/* Filter pills — unified pills with animated indicator */}
         <PillsGroup
           layoutId="achievements-filter-pill"

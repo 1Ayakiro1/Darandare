@@ -57,7 +57,7 @@ const DrawerContent = React.forwardRef<
     <VaulDrawer.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-[110] flex flex-col bg-background border-t border-border/50 rounded-t-[var(--radius-lg)] max-h-[92dvh]',
+        'fixed inset-x-0 bottom-0 z-[110] flex flex-col bg-background border-t border-border/50 rounded-t-[var(--radius-lg)] max-h-modal-dynamic',
         'pb-[env(safe-area-inset-bottom)]',
         className
       )}

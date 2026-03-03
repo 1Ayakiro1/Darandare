@@ -39,6 +39,7 @@ export function transformPost(raw: unknown): Post {
           name: String(blogRaw.name ?? ''),
           slug: String(blogRaw.slug ?? ''),
           avatar_url: (blogRaw.avatar_url as string) || null,
+          owner_id: blogRaw.owner_id != null ? String(blogRaw.owner_id) : undefined,
         }
       : undefined,
     author: authorRaw
@@ -106,6 +107,10 @@ function transformPostComment(raw: unknown): PostComment {
     updated_at: String(r.updated_at || r.created_at),
     edited_at: (r.edited_at as string) || null,
     user_reaction: (r.user_reaction as string) || null,
+    reaction_counts:
+      typeof r.reaction_counts === 'object' && r.reaction_counts !== null
+        ? (r.reaction_counts as Record<string, number>)
+        : undefined,
   };
 }
 
@@ -113,7 +118,7 @@ function transformPostComment(raw: unknown): PostComment {
 
 const postSelectWithBlog = `
   *,
-  blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url),
+  blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url, owner_id),
   author:profiles!posts_author_id_fkey (
     id, nickname, username, tag, avatar_url, role
   )
@@ -268,15 +273,7 @@ export async function getPost(
 
     let query = supabase
       .from('posts')
-      .select(
-        `
-        *,
-        blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url),
-        author:profiles!posts_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
-        )
-      `
-      )
+      .select(postSelectWithBlog)
       .eq('id', postId);
 
     // options.realmId is for cache key only; we do not filter by realm_id so deep links work.
@@ -331,9 +328,9 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
       throw new Error(`Title must not exceed ${POST_TITLE_MAX_LENGTH} characters`);
     }
 
-    const { isBlogOwnerOrEditor } = await import('@/api/blogs');
-    const canPublish = await isBlogOwnerOrEditor(input.blog_id);
-    if (!canPublish) throw new Error('Only the blog owner or editors can create posts');
+    const { isBlogOwner } = await import('@/api/blogs');
+    const canPublish = await isBlogOwner(input.blog_id);
+    if (!canPublish) throw new Error('Only the blog owner can create posts');
 
     const { data: blogRow } = await supabase
       .from('blogs')
@@ -384,9 +381,9 @@ export async function updatePost(postId: string, input: UpdatePostInput): Promis
   try {
     const { data: postRow } = await supabase.from('posts').select('blog_id').eq('id', postId).single();
     if (!postRow) throw new Error('Post not found');
-    const { isBlogOwnerOrEditor } = await import('@/api/blogs');
-    const canEdit = await isBlogOwnerOrEditor((postRow as { blog_id: string }).blog_id);
-    if (!canEdit) throw new Error('Only the blog owner or editors can edit posts');
+    const { isBlogOwner } = await import('@/api/blogs');
+    const canEdit = await isBlogOwner((postRow as { blog_id: string }).blog_id);
+    if (!canEdit) throw new Error('Only the blog owner can edit posts');
 
     const { data, error } = await supabase
       .from('posts')
@@ -427,9 +424,9 @@ export async function deletePost(postId: string): Promise<void> {
   try {
     const { data: postRow } = await supabase.from('posts').select('blog_id').eq('id', postId).single();
     if (!postRow) throw new Error('Post not found');
-    const { isBlogOwnerOrEditor } = await import('@/api/blogs');
-    const canDelete = await isBlogOwnerOrEditor((postRow as { blog_id: string }).blog_id);
-    if (!canDelete) throw new Error('Only the blog owner or editors can delete posts');
+    const { isBlogOwner } = await import('@/api/blogs');
+    const canDelete = await isBlogOwner((postRow as { blog_id: string }).blog_id);
+    if (!canDelete) throw new Error('Only the blog owner can delete posts');
 
     const { error } = await supabase.from('posts').delete().eq('id', postId);
 

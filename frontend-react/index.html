@@ -94,7 +94,8 @@
     })();
   </script>
   <style>
-    html:has(#app-preloader:not([data-hidden])) {
+    html:has(#app-preloader:not([data-hidden])),
+    html.preloader-active {
       overflow: hidden;
     }
 
@@ -193,6 +194,7 @@
   <div id="app-preloader" aria-hidden="false" aria-label="Loading">
     <div class="preloader-logo"></div>
   </div>
+  <script>document.documentElement.classList.add('preloader-active');</script>
   <div id="root"></div>
   <!-- Safety net: hide preloader if React fails to load (network error, JS exception). -->
   <!-- Normal load: PreloaderDismiss component hides it after first render (~1-2s). -->
@@ -203,6 +205,7 @@
         if (el && !el.hasAttribute('data-hidden')) {
           el.setAttribute('data-hidden', '');
           el.setAttribute('aria-hidden', 'true');
+          document.documentElement.classList.remove('preloader-active');
         }
       }, 8000);
     })();

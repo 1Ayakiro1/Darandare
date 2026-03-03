@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getParentPath } from './constants'
+import { getParentPath, SECOND_PANEL_CONFIG } from './constants'
 
 describe('getParentPath', () => {
   it('returns null for /community root', () => {
@@ -57,8 +57,8 @@ describe('getParentPath', () => {
     expect(getParentPath('/community/collections/abc')).toBe('/community/collections')
   })
 
-  it('returns /community for reading-list and drafts', () => {
-    expect(getParentPath('/community/reading-list')).toBe('/community')
+  it('returns /community for bookmarks and drafts', () => {
+    expect(getParentPath('/community/bookmarks')).toBe('/community')
     expect(getParentPath('/community/drafts')).toBe('/community/articles')
   })
 
@@ -97,5 +97,15 @@ describe('getParentPath', () => {
     expect(getParentPath('/science/community/articles/123')).toBe('/science/community/articles')
     expect(getParentPath('/life/community')).toBe(null)
     expect(getParentPath('/life/community/posts/catalog')).toBe('/life/community/posts')
+  })
+
+  it('has expected home-section items in second panel config', () => {
+    const homeItems = SECOND_PANEL_CONFIG.home
+    const paths = homeItems.map((item) => item.path)
+    expect(paths).toEqual([
+      '/for-you',
+      '/community/bookmarks',
+      '/community/discussions?sort=active',
+    ])
   })
 })

@@ -149,7 +149,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/discussions': 'appShell.secondPanel.discussions.allDiscussions',
   '/community/feed-settings': 'appShell.secondPanel.configureFeed',
   '/community/collections': 'appShell.secondPanel.articles.collections',
-  '/community/reading-list': 'readingList.title',
+  '/community/bookmarks': 'bookmarks.title',
   '/community/drafts': 'drafts.pageTitle',
   '/community/notifications': 'notifications.title',
   '/community/settings': 'settings.title',
@@ -256,7 +256,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/articles', labelKey: 'appShell.secondPanel.home.feed', icon: Newspaper },
     { path: '/community/posts', labelKey: 'appShell.secondPanel.home.feed', icon: MegaphoneSimple },
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.home.feed', icon: ChatsTeardrop },
-    { path: '/community/reading-list', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
+    { path: '/community/bookmarks', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
@@ -271,7 +271,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   discussions: [
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
-    { path: '/community/reading-list', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
+    { path: '/community/bookmarks', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
   ],
   notifications: [
@@ -355,12 +355,12 @@ export function getParentPath(pathname: string): string | null {
 
     if (base === '/community/collections') return withRealm('/community/articles')
     if (base.match(/^\/community\/collections\/[^/]+$/)) return withRealm('/community/collections')
-    if (base === '/community/reading-list') return withRealm('/community')
+    if (base === '/community/bookmarks') return withRealm('/community')
     if (base === '/community/drafts') return withRealm('/community/articles')
 
     const sectionRoots = [
       '/community/collections',
-      '/community/reading-list',
+      '/community/bookmarks',
       '/community/drafts',
       '/community/articles',
       '/community/posts',
@@ -399,7 +399,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   if (base.startsWith('/profile/')) return 'home'
   if (base === '/community' || base === '/community/') return 'home'
   if (base === '/community/feed-settings') return 'articles'
-  if (base === '/community/reading-list') return 'home'
+  if (base === '/community/bookmarks') return 'home'
   if (base === '/community/drafts') return 'articles'
   if (base.startsWith('/community/articles')) return 'articles'
   if (base.startsWith('/community/collections')) return 'articles'
@@ -450,11 +450,11 @@ export const BOTTOM_BAR_NAV_ITEMS: BottomBarNavItem[] = [
     action: 'openMobileNav',
   },
   {
-    path: '/community/articles',
+    path: '/community/search',
     labelKey: 'bottomBar.explore',
     icon: MagnifyingGlass,
     isActive: (pathname) =>
-      pathname === '/community/articles' || pathname.startsWith('/community/articles/'),
+      pathname === '/community/search' || pathname.startsWith('/community/search/'),
   },
   {
     path: '/community/notifications',

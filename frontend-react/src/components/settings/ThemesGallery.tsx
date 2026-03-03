@@ -2,7 +2,7 @@ import { useMemo, useState, useCallback, startTransition, useRef, useEffect } fr
 import { Search, X, Filter, Star, Sparkles, Palette, RotateCcw, Shuffle, ChevronDown, Sliders, User, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Drawer } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -865,27 +865,30 @@ export function ThemesGallery({
     </div>
   )
 
-  // Render as Sheet on mobile, Dialog on desktop
+  // Render as Drawer (vaul) on mobile, Dialog on desktop
   if (isMobile) {
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="h-[92vh] flex flex-col p-0 gap-0" hideCloseButton>
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+          <Drawer.Title className="sr-only">{t('settings.appearance.themesGallery') || 'Themes Gallery'}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('settings.appearance.themesGalleryDescription') || 'Browse and apply themes'}</Drawer.Description>
           <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
             <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.appearance.themesGallery') || 'Themes Gallery'}</h2>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
-              style={{ minWidth: 32, minHeight: 32 }}
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <Drawer.Close asChild>
+              <button
+                type="button"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                style={{ minWidth: 32, minHeight: 32 }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Drawer.Close>
           </div>
           <div className="flex-1 overflow-hidden px-5 pt-4 pb-4">
             {content}
           </div>
-        </SheetContent>
-      </Sheet>
+        </Drawer.Content>
+      </Drawer>
     )
   }
 

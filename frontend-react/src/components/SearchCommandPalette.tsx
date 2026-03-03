@@ -71,15 +71,26 @@ function getRealmNameById(
   return realm?.name ?? slug
 }
 
-export function SearchCommandPalette() {
+interface SearchSurfaceProps {
+  /** Controls query reset behaviour; true in palette, always true on page mount. */
+  open: boolean
+  /** Called after navigation (select result / view all) in palette mode. */
+  onClose?: () => void
+  /** Whether to autofocus the input on mount. */
+  autoFocus?: boolean
+}
+
+/**
+ * Shared search UI + data layer used both by the command palette (Dialog/Drawer)
+ * and by the dedicated mobile search page.
+ */
+export function SearchSurface({ open, onClose, autoFocus = true }: SearchSurfaceProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
   const realmId = useRealmId()
   const { data: realmsList } = useRealmsQuery()
-  const open = useCommandPaletteStore((s) => s.open)
-  const setOpen = useCommandPaletteStore((s) => s.setOpen)
   const user = useAuthStore((s) => s.user)
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
 
@@ -111,18 +122,6 @@ export function SearchCommandPalette() {
       setActiveTab(getDefaultTab(location.pathname))
     }
   }, [open, location.pathname])
-
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        if (isInputLike(e.target)) return
-        e.preventDefault()
-        setOpen(true)
-      }
-    }
-    document.addEventListener('keydown', down)
-    return () => document.removeEventListener('keydown', down)
-  }, [setOpen])
 
   const searchEnabled = debouncedQuery.length >= 2
 
@@ -197,25 +196,25 @@ export function SearchCommandPalette() {
   const handleSelectArticle = useCallback(
     (articleId: string) => {
       navigate(`${communityBase}/articles/${articleId}`)
-      setOpen(false)
+      onClose?.()
     },
-    [navigate, communityBase, setOpen]
+    [navigate, communityBase, onClose]
   )
 
   const handleSelectPost = useCallback(
     (postId: string) => {
       navigate(`${communityBase}/posts/${postId}`)
-      setOpen(false)
+      onClose?.()
     },
-    [navigate, communityBase, setOpen]
+    [navigate, communityBase, onClose]
   )
 
   const handleSelectDiscussion = useCallback(
     (discussionId: string) => {
       navigate(`${communityBase}/discussions/${discussionId}`)
-      setOpen(false)
+      onClose?.()
     },
-    [navigate, communityBase, setOpen]
+    [navigate, communityBase, onClose]
   )
 
   const viewAllPath =
@@ -227,10 +226,10 @@ export function SearchCommandPalette() {
 
   const handleViewAll = useCallback(() => {
     navigate(viewAllPath)
-    setOpen(false)
-  }, [navigate, viewAllPath, setOpen])
+    onClose?.()
+  }, [navigate, viewAllPath, onClose])
 
-  const content = (
+  return (
     <Command
       label={t('home.search.placeholderPalette')}
       shouldFilter={false}
@@ -240,7 +239,7 @@ export function SearchCommandPalette() {
         placeholder={t('home.search.placeholderPalette')}
         value={query}
         onValueChange={setQuery}
-        autoFocus
+        autoFocus={autoFocus}
         aria-label={t('home.search.placeholderPalette')}
       />
       <Tabs
@@ -454,17 +453,40 @@ export function SearchCommandPalette() {
       </CommandList>
     </Command>
   )
+}
+
+export function SearchCommandPalette() {
+  const { t } = useTranslation()
+  const open = useCommandPaletteStore((s) => s.open)
+  const setOpen = useCommandPaletteStore((s) => s.setOpen)
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        if (isInputLike(e.target)) return
+        e.preventDefault()
+        setOpen(true)
+      }
+    }
+    document.addEventListener('keydown', down)
+    return () => document.removeEventListener('keydown', down)
+  }, [setOpen])
+
+  const handleClose = useCallback(() => {
+    setOpen(false)
+  }, [setOpen])
 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={setOpen} direction="bottom" dismissible>
         <Drawer.Content
-          className="flex max-h-[92dvh] flex-col overflow-hidden p-0"
+          className="fixed inset-x-0 bottom-0 z-[110] bg-background border-t border-border/50 rounded-t-[var(--radius-lg)] max-h-modal-dynamic flex max-h-[92dvh] flex-col overflow-hidden p-0"
           showHandle
           hideCloseButton={false}
         >
           <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
-            {content}
+            <SearchSurface open={open} onClose={handleClose} />
           </div>
         </Drawer.Content>
       </Drawer>
@@ -474,11 +496,13 @@ export function SearchCommandPalette() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="max-w-2xl overflow-hidden p-0 gap-0 border border-border rounded-[var(--radius-lg)] shadow-lg"
+        className="max-w-2xl overflow-hidden p-0 gap-0 border border-border rounded-[var(--radius-lg)] shadow-lg bg-popover text-popover-foreground"
         hideCloseButton={false}
         aria-label={t('home.search.placeholderPalette')}
       >
-        <div className="flex flex-col max-h-[85vh]">{content}</div>
+        <div className="flex flex-col max-h-[85vh]">
+          <SearchSurface open={open} onClose={handleClose} />
+        </div>
       </DialogContent>
     </Dialog>
   )
