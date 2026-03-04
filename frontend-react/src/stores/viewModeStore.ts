@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-type ViewMode = 'default' | 'square' | 'compact'
+type ViewMode = 'default' | 'square'
 
 interface ViewModeState {
   mode: ViewMode
@@ -14,8 +14,13 @@ const STORAGE_KEY = 'aetheris:view-mode'
 function loadStoredMode(): ViewMode {
   if (typeof window === 'undefined') return 'default'
   const stored = window.localStorage.getItem(STORAGE_KEY)
-  if (stored === 'default' || stored === 'square' || stored === 'compact') return stored
-  if (window.innerWidth < 768) return 'square'
+  if (stored === 'default' || stored === 'square') return stored
+  const width = window.innerWidth
+  // Mobile: сохраняем старое поведение — сетка по умолчанию
+  if (width < 768) return 'square'
+  // Desktop MD+ (≥1280px): по умолчанию показываем сетку 2x2
+  if (width >= 1280) return 'square'
+  // Промежуточные десктопы (768–1279): стандартные карточки
   return 'default'
 }
 

@@ -21,9 +21,8 @@ export function SidebarUnanswered() {
     queryKey: ['sidebar-unanswered', realmId ?? ''],
     queryFn: () =>
       getDiscussions({
-        type: 'question',
         status: 'open',
-        sort: 'newest',
+        sort: 'unanswered',
         limit: 5,
         realmId: realmId ?? undefined,
       }),

@@ -52,19 +52,19 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head suppressHydrationWarning>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta charSet="utf-8" suppressHydrationWarning />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" suppressHydrationWarning />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/svg+xml" href="/aetheris_logo.svg" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#f2f2f2" suppressHydrationWarning />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Aetheris" />
+        <meta name="apple-mobile-web-app-capable" content="yes" suppressHydrationWarning />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" suppressHydrationWarning />
+        <meta name="apple-mobile-web-app-title" content="Aetheris" suppressHydrationWarning />
         <title>Aetheris</title>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <style dangerouslySetInnerHTML={{ __html: PRELOADER_STYLES }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} suppressHydrationWarning />
+        <style dangerouslySetInnerHTML={{ __html: PRELOADER_STYLES }} suppressHydrationWarning />
         <Links />
       </head>
       <body suppressHydrationWarning>

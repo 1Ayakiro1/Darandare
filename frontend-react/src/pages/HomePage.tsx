@@ -6,7 +6,6 @@ import {
   SlidersHorizontal,
   LayoutGrid,
   Rows,
-  ListChecks,
   ArrowDown,
   Loader2,
 } from 'lucide-react'
@@ -67,12 +66,11 @@ export default function HomePage() {
   const shouldReduceMotion = prefersReducedMotion || themeMotion === 'reduced'
 
   const viewModeOptions = useMemo<
-    Array<{ id: 'default' | 'square' | 'compact'; label: string; icon: LucideIcon }>
+    Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
   >(
     () => [
       { id: 'default', label: t('home.viewModes.standardCards'), icon: Rows },
       { id: 'square', label: t('home.viewModes.gridView'), icon: LayoutGrid },
-      { id: 'compact', label: t('home.viewModes.compactList'), icon: ListChecks },
     ],
     [t]
   )
@@ -85,8 +83,10 @@ export default function HomePage() {
   const [isMobileView, setIsMobileView] = useState(
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
-  // < lg means bottom bar is visible — force grid view
+  // < lg means bottom bar is visible — force list view
   const hasBottomBar = useMediaQuery('(max-width: 1023px)')
+  // Grid (2x2) on desktop MD+ (≥1280px)
+  const isDesktopMdOrUp = useMediaQuery('(min-width: 1280px)')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<ArticleDifficulty | 'all'>('all')
   const [sortOption, setSortOption] = useState<ArticleSortOption>('newest')
@@ -484,8 +484,8 @@ export default function HomePage() {
   }
 
 
-  // On mobile (bottom bar visible), use default list layout; on desktop use user's preference (default or square grid)
-  const effectiveViewMode = hasBottomBar ? 'default' : viewMode
+  // List on mobile/bottom-bar; grid only on desktop MD+ (≥1280px)
+  const effectiveViewMode = (hasBottomBar || !isDesktopMdOrUp) ? 'default' : viewMode
 
   // Функция для циклического переключения форматов отображения (стабильная для эффекта rightActions)
   const handleToggleViewMode = useCallback(() => {
@@ -525,8 +525,8 @@ export default function HomePage() {
           )}
         </button>
 
-        {/* View mode — only on desktop (hidden on mobile) */}
-        {!hasBottomBar && (
+        {/* View mode — only on desktop MD+ (≥1280px) */}
+        {!hasBottomBar && isDesktopMdOrUp && (
           <button
             type="button"
             onClick={handleToggleViewMode}
@@ -552,13 +552,7 @@ export default function HomePage() {
 
     setRightActions(node)
     return () => setRightActions(null)
-  }, [
-    setRightActions,
-    hasBottomBar,
-    handleToggleViewMode,
-    viewMode,
-    viewModeOptions,
-  ])
+  }, [setRightActions, hasBottomBar, isDesktopMdOrUp, handleToggleViewMode, viewMode, viewModeOptions])
 
   // const _handleDismissSpotlight = () => { // Unused, but may be needed in future
   //   setIsSpotlightDismissed(true)
@@ -707,7 +701,7 @@ export default function HomePage() {
             <div data-main-feed>
             {isLoading ? (
               effectiveViewMode === 'square' ? (
-                <div className="columns-1 sm:columns-2 gap-4">
+                <div className="columns-1 desktop-md:columns-2 gap-4">
                   {Array.from({ length: pageSize }).map((_, i) => (
                     <div key={i} className="break-inside-avoid mb-4">
                       <ArticleCardSquareSkeleton />
@@ -715,12 +709,7 @@ export default function HomePage() {
                   ))}
                 </div>
               ) : (
-                <div
-                  className={cn(
-                    'space-y-3 sm:space-y-4 lg:space-y-5',
-                    effectiveViewMode === 'compact' && 'feed-density-compact'
-                  )}
-                >
+                <div className="space-y-3 sm:space-y-4 lg:space-y-5">
                   {Array.from({ length: pageSize }).map((_, i) => (
                     <ArticleCardSkeleton key={i} />
                   ))}
@@ -759,7 +748,7 @@ export default function HomePage() {
             ) : (
               <>
                 {effectiveViewMode === 'square' ? (
-                  <div className="columns-1 sm:columns-2 gap-4">
+                  <div className="columns-1 desktop-md:columns-2 gap-4">
                     {articles.map((article, idx) => (
                       <motion.div
                         key={article.id}
@@ -781,12 +770,7 @@ export default function HomePage() {
                     ))}
                   </div>
                 ) : (
-                  <div
-                    className={cn(
-                      'space-y-3 sm:space-y-4 lg:space-y-5',
-                      effectiveViewMode === 'compact' && 'feed-density-compact'
-                    )}
-                  >
+                  <div className="space-y-3 sm:space-y-4 lg:space-y-5">
                     {articles.map((article, idx) => (
                       <motion.div
                         key={article.id}
@@ -882,8 +866,11 @@ export default function HomePage() {
           </>
         )
         return (
-          <main id="main" className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6 relative">
-            <div className="min-w-0 w-full max-w-[var(--feed-max-width)] mx-auto space-y-3 sm:space-y-4 lg:space-y-5">
+          <main
+            id="main"
+            className="w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10 p-4 sm:p-6 pb-4 sm:pb-6 relative"
+          >
+            <div className="min-w-0 w-full space-y-3 sm:space-y-4 lg:space-y-5">
               {feedContent}
             </div>
           </main>

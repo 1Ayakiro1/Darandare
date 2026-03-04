@@ -26,8 +26,12 @@ import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 const STORAGE_KEY = 'aetheris:appearance'
 
 // Единая «тема по умолчанию»: первый заход, кнопка «Сбросить по умолчанию» и карточка в галерее тем.
+// Требования продукта:
+// - по умолчанию у всех включен ТЁМНЫЙ режим;
+// - акцент по умолчанию — Pure (чёрно‑белый акцент);
+// - surface по умолчанию — базовый нейтральный пресет (первый кружок в списке).
 export const DEFAULT_PREFERENCES: StoredPreferences = {
-  theme: 'system',
+  theme: 'dark',
   accent: 'pure',
   surface: 'default',
   radius: 15 / 16, // 15px
@@ -91,9 +95,19 @@ export function loadPreferences(): StoredPreferences {
       const isAccentValid = validateAccent(accent)
       const secondaryAccent = validateAccent(parsed.secondaryAccent) ? parsed.secondaryAccent : undefined
       const tertiaryAccent = validateAccent(parsed.tertiaryAccent) ? parsed.tertiaryAccent : undefined
-      
-      return {
-        theme: parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : DEFAULT_PREFERENCES.theme,
+
+      // Normalize top-level theme: previously 'system' был дефолтом.
+      // Теперь хотим, чтобы все старые пользователи с theme === 'system'
+      // автоматически переехали на DEFAULT_PREFERENCES.theme (light),
+      // чтобы первый видимый режим был светлым, а не «зависим от ОС».
+      const rawTheme = parsed.theme
+      const normalizedTheme: ThemeMode =
+        rawTheme === 'light' || rawTheme === 'dark' || rawTheme === 'system'
+          ? rawTheme
+          : DEFAULT_PREFERENCES.theme
+
+      const base: StoredPreferences = {
+        theme: normalizedTheme,
         accent: isAccentValid ? (accent as AccentColor) : DEFAULT_PREFERENCES.accent,
         secondaryAccent,
         tertiaryAccent,
@@ -138,6 +152,18 @@ export function loadPreferences(): StoredPreferences {
           : DEFAULT_PREFERENCES.presets,
         activeThemeId: typeof parsed.activeThemeId === 'string' ? parsed.activeThemeId : undefined,
       }
+
+      // Миграция: если сохранённая тема была 'system', конвертируем её в новый
+      // дефолт (сейчас 'light') и сразу записываем обратно, чтобы:
+      // 1) стора и THEME_SCRIPT читали одно и то же значение;
+      // 2) пользователь на всех экранах видел «Light» как выбранный режим.
+      if (base.theme === 'system') {
+        const migrated: StoredPreferences = { ...base, theme: DEFAULT_PREFERENCES.theme }
+        savePreferencesImmediate(migrated)
+        return migrated
+      }
+
+      return base
     } catch {
       // ignore corrupted storage
     }
@@ -391,13 +417,30 @@ function applyThemePreferencesSync(state: ThemeState) {
     logger.error('❌ Surface "' + state.surface + '" not found in SURFACE_PRESETS')
     return
   }
+
+  // If this surface preset doesn't have values for the current resolved mode,
+  // fall back gracefully: prefer the default preset's matching mode rather
+  // than blindly using the other mode (e.g. showing dark-preset colors on a
+  // light background, which causes illegible text and invisible UI elements).
+  let effectiveSurface = surfacePreset
   if (!surfacePreset.values?.[actualResolved]) {
-    const fallbackMode = surfacePreset.values?.light ? 'light' : 'dark'
-    logger.warn('⚠️ Falling back to "' + fallbackMode + '" for surface "' + state.surface + '"')
-    actualResolved = fallbackMode as ResolvedTheme
+    if (surfacePreset.values?.[actualResolved === 'light' ? 'dark' : 'light']) {
+      // This preset is mode-specific (e.g. dark-only). Fall back to default preset
+      // for the requested mode so colors are always appropriate for light/dark bg.
+      const defaultPreset = SURFACE_PRESETS['default']
+      if (defaultPreset?.values?.[actualResolved]) {
+        logger.warn('⚠️ Surface "' + state.surface + '" has no ' + actualResolved + ' values — using default preset')
+        effectiveSurface = defaultPreset
+      } else {
+        // Last resort: use whatever mode the preset has
+        const fallbackMode = surfacePreset.values?.light ? 'light' : 'dark'
+        logger.warn('⚠️ Falling back to "' + fallbackMode + '" for surface "' + state.surface + '"')
+        actualResolved = fallbackMode as ResolvedTheme
+      }
+    }
   }
 
-  let surfaceValues = surfacePreset.values[actualResolved]
+  let surfaceValues = effectiveSurface.values[actualResolved]
   if (state.contrast === 'bold') {
     surfaceValues = applyBoldContrast(surfaceValues, actualResolved)
   }
@@ -407,15 +450,24 @@ function applyThemePreferencesSync(state: ThemeState) {
   const typographyScale = TYPOGRAPHY_SCALES[state.typography]?.scale ?? 1
 
   // ── tweakHSL shorthand aliases for readability ────────────────────────────
-  // muteSurface:      S×1.15, L +(1.5 light / 7 dark)   — vivid, lifted surfaces
-  // lightenMuted:     S×1.12, L +(4 light / 6 dark)     — brighter muted tones
-  // dimBorder:        S×0.75, L +(4 light / −3 dark)    — soft visible borders
-  // lightenSurface:   S×1.10, L +(2.5 light / 5 dark)   — secondary surfaces
-  // enhanceFg:        S×1.08, L −(2 light) / +(2 dark)  — higher-contrast text
-  const mS  = (v: string) => tweakHSL(v, 1.15, isLight ? 1.5 : 7)
-  const lM  = (v: string) => tweakHSL(v, 1.12, isLight ? 4 : 6)
-  const dB  = (v: string) => tweakHSL(v, 0.75, isLight ? 4 : -3)
-  const lS  = (v: string) => tweakHSL(v, 1.1,  isLight ? 2.5 : 5)
+  // Design principle (shadcn/ui / Material Design):
+  //   LIGHT mode  — depth hierarchy through DARKENING: muted/secondary/border
+  //                 must be DARKER than background so they don't dissolve.
+  //   DARK mode   — depth hierarchy through LIFTING: muted/card/secondary
+  //                 must be LIGHTER than the dark background.
+  //
+  // Previous bug: all light-mode shifts were positive (+L), pushing already
+  // near-100% values to 100%, making muted == background (zero contrast).
+  //
+  // fixedSurface:   S×1.0,  L  0 light / +7 dark   — cards stay white, dark cards lifted
+  // deepenMuted:    S×1.0,  L −3 light / +6 dark   — muted darker in light, lighter in dark
+  // sharpBorder:    S×0.85, L −5 light / −3 dark   — visible borders in both modes
+  // deepenSurface:  S×1.0,  L −2 light / +5 dark   — secondary/input slightly deeper in light
+  // enhanceFg:      S×1.08, L −2 light / +2 dark   — higher-contrast text (unchanged)
+  const mS  = (v: string) => tweakHSL(v, 1.0,  isLight ? 0 : 7)
+  const lM  = (v: string) => tweakHSL(v, 1.0,  isLight ? -3 : 6)
+  const dB  = (v: string) => tweakHSL(v, 0.85, isLight ? -5 : -3)
+  const lS  = (v: string) => tweakHSL(v, 1.0,  isLight ? -2 : 5)
   const eFg = (v: string) => tweakHSL(v, 1.08, isLight ? -2 : 2)
 
   // ── Build all CSS variables in a single Map, then apply in one pass ───────

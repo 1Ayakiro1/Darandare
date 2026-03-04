@@ -98,13 +98,18 @@ export default function ForumLandingPage() {
 
   const [featureIndex, setFeatureIndex] = useState(0)
   const heroHeadingRef = useRef<HTMLHeadingElement>(null)
-  const heroCardRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: heroCardRef,
-    offset: ['start end', 'end start'],
-  })
-  const heroCardRotateX = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [-36, -10, 0, 10, 36])
-  const heroCardRotateY = useTransform(scrollYProgress, [0, 0.5, 1], [16, 0, -16])
+  const { scrollYProgress } = useScroll()
+  // Parallax tilt: нет вращения на самом верху, заметный наклон при скролле, возвращаемся к 0 ближе к низу страницы.
+  const heroCardRotateX = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.4, 0.7, 1],
+    [0, -18, 0, 18, 0]
+  )
+  const heroCardRotateY = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.6, 1],
+    [0, 12, -8, 0]
+  )
   const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
@@ -191,7 +196,6 @@ export default function ForumLandingPage() {
 
             <div className="hidden lg:flex lg:justify-center lg:w-full relative">
               <motion.div
-                ref={heroCardRef}
                 className="relative w-fit max-w-[320px]"
                 style={{
                   ...(prefersReducedMotion ? {} : { rotateX: heroCardRotateX, rotateY: heroCardRotateY }),

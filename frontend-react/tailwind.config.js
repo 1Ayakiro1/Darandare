@@ -20,6 +20,11 @@ module.exports = {
   		}
   	},
   	extend: {
+  		screens: {
+  			'desktop-md': '1280px', // desktop MD phase (layoutPhaseConfig)
+  			'desktop-lg': '1440px', // desktop LG phase (layoutPhaseConfig)
+  			'desktop-xl': '1680px', // desktop XL phase (layoutPhaseConfig)
+  		},
   		colors: {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

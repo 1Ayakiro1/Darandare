@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { Clock, Eye, MoreHorizontal } from 'lucide-react'
+import { Clock, Eye, DotsThreeOutlineVertical } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -201,7 +201,7 @@ export const ArticleCard = memo(function ArticleCard({
   return (
     <div className="flex w-full items-stretch gap-2">
       <Card
-        className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-all duration-150 cursor-pointer hover:bg-surface-hover/50 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+        className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         style={{ borderRadius: 'var(--radius-md)' }}
         tabIndex={0}
         role="article"
@@ -246,36 +246,35 @@ export const ArticleCard = memo(function ArticleCard({
             />
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-center lg:hidden">
+        <div className="flex shrink-0 items-center justify-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-[var(--radius-md)]"
+                className="h-9 w-9 min-w-[44px] min-h-[44px] rounded-[var(--radius-md)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-opacity"
                 aria-label={t('common.moreOptions') || 'More options'}
                 onClick={(e) => e.stopPropagation()}
               >
-                <MoreHorizontal className="h-5 w-5" />
+                <DotsThreeOutlineVertical className="h-5 w-5" weight="fill" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuItem onSelect={() => onArticleClick?.(article.id)}>
                 {t('article.open') ?? 'Open article'}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => {
-                  navigator.clipboard?.writeText(window.location.origin + `/article/${article.id}`)
-                }}
-              >
-                {t('article.copyLink') ?? 'Copy link'}
+              <DropdownMenuItem onSelect={handleShareFromCard}>
+                {t('article.actions.share')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleToggleBookmark}>
+                {isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </header>
 
-      <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex flex-col flex-1 min-h-0">
         {/* Body: padding from tokens; section gap from --card-section-gap (8px grid) */}
         <div className="px-[var(--card-padding-inline)] pt-0 pb-0 space-y-[var(--card-section-gap)]">
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere word-break-break-word" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
@@ -307,6 +306,17 @@ export const ArticleCard = memo(function ArticleCard({
               <Eye className="h-4 w-4 shrink-0" />
               <span className="font-medium">{viewsCount}</span>
             </div>
+            <ArticleCardActions
+              articleId={article.id}
+              title={article.title}
+              commentsCount={article.commentsCount}
+              isBookmarked={isBookmarked}
+              onToggleBookmark={handleToggleBookmark}
+              onShare={handleShareFromCard}
+              onOpenComments={() => onArticleClick?.(article.id)}
+              onOpenArticle={() => onArticleClick?.(article.id)}
+              vertical={false}
+            />
           </div>
 
           {(article.hubs?.length ?? 0) > 0 && (
@@ -342,41 +352,17 @@ export const ArticleCard = memo(function ArticleCard({
           />
         </div>
 
-        {/* Footer: только реакции; действия — в отдельной панели справа от карточки */}
-        <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] flex items-center gap-2 shrink-0">
-          <div
-            className="flex items-center gap-2 flex-wrap"
-            onClick={(e) => e.stopPropagation()}
-            role="group"
-            aria-label="Reactions"
-          >
+          {/* Footer: только реакции */}
+          <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] shrink-0">
             <ReactionBar
               userReaction={article.userReaction ?? null}
               reactionCounts={article.reaction_counts}
               onReact={handleReaction}
               disabled={!user || isReacting}
             />
-          </div>
-        </footer>
+          </footer>
       </div>
     </Card>
-      <aside
-        className="hidden lg:flex shrink-0 items-stretch"
-        onClick={(e) => e.stopPropagation()}
-        aria-label={t('common.actions') || undefined}
-      >
-        <ArticleCardActions
-          articleId={article.id}
-          title={article.title}
-          commentsCount={article.commentsCount}
-          isBookmarked={isBookmarked}
-          onToggleBookmark={handleToggleBookmark}
-          onShare={handleShareFromCard}
-          onOpenComments={() => onArticleClick?.(article.id)}
-          onOpenArticle={() => onArticleClick?.(article.id)}
-          vertical
-        />
-      </aside>
     </div>
   )
 })

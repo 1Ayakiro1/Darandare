@@ -250,12 +250,7 @@ export default function DiscussionDetailPage() {
   }
 
   const status = statusConfig[discussion.status] || statusConfig.open;
-  const TypeIcon =
-    discussion.type === 'question'
-      ? HelpCircle
-      : discussion.type === 'poll'
-        ? BarChart3
-        : MessageSquare;
+  const TypeIcon = discussion.type === 'poll' ? BarChart3 : MessageSquare;
   const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
   const isAuthor =
     user && discussion && String((user as unknown as Record<string, unknown>).id) === discussion.author_id;

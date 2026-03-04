@@ -108,7 +108,7 @@ export function DiscussionCard({
               </div>
             )}
 
-            {/* Title + status */}
+            {/* Title + status (only non-open statuses get a badge) */}
             <div className="mb-1 flex items-start gap-2">
               <h3 className="flex-1 text-sm font-semibold leading-snug group-hover:underline">
                 {discussion.is_pinned && (
@@ -116,18 +116,20 @@ export function DiscussionCard({
                 )}
                 {discussion.title}
               </h3>
-              <Badge
-                variant="secondary"
-                className={cn('shrink-0 text-[10px] font-medium', status.color)}
-              >
-                {discussion.status === 'resolved' && (
-                  <CheckCircle2 className="mr-0.5 h-3 w-3" />
-                )}
-                {discussion.status === 'closed' && (
-                  <Lock className="mr-0.5 h-3 w-3" />
-                )}
-                {t(status.label)}
-              </Badge>
+              {discussion.status !== 'open' && (
+                <Badge
+                  variant="secondary"
+                  className={cn('shrink-0 text-[10px] font-medium', status.color)}
+                >
+                  {discussion.status === 'resolved' && (
+                    <CheckCircle2 className="mr-0.5 h-3 w-3" />
+                  )}
+                  {discussion.status === 'closed' && (
+                    <Lock className="mr-0.5 h-3 w-3" />
+                  )}
+                  {t(status.label)}
+                </Badge>
+              )}
             </div>
 
             {/* Content preview */}

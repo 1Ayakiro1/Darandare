@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import {
   MessageSquare,
-  HelpCircle,
   BarChart3,
   Plus,
   X,
@@ -11,19 +10,41 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { MetaSection } from '@/components/forms/MetaSection';
+import {
+  DISCUSSION_TITLE_MAX_LENGTH,
+  DISCUSSION_CONTENT_MAX_LENGTH,
+  DISCUSSION_MAX_TAGS,
+  DISCUSSION_TAG_MAX_LENGTH,
+} from '@/lib/discussion-constants';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { createDiscussion } from '@/api/discussions';
-import type { DiscussionType } from '@/types/discussion';
+import type { Discussion, DiscussionType } from '@/types/discussion';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getDiscussionCategories } from '@/api/discussionCategories';
+import {
+  getDiscussionCategoryDisplayName,
+  getDiscussionCategoryGroupDisplayName,
+} from '@/lib/discussion-i18n';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const typeOptions: { value: DiscussionType; icon: typeof MessageSquare; labelKey: string }[] = [
-  { value: 'question', icon: HelpCircle, labelKey: 'discussion.typeQuestion' },
   { value: 'discussion', icon: MessageSquare, labelKey: 'discussion.typeDiscussion' },
   { value: 'poll', icon: BarChart3, labelKey: 'discussion.typePoll' },
 ];
@@ -36,8 +57,12 @@ export default function CreateDiscussionPage() {
   const realmId = useRealmId();
   const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
 
-  const initialType = (searchParams.get('type') as DiscussionType) || 'question';
+  const initialTypeParam = searchParams.get('type');
+  const initialType: DiscussionType =
+    initialTypeParam === 'poll' ? 'poll' : 'discussion';
+  const initialChannelSlug = searchParams.get('channel');
 
   const [type, setType] = useState<DiscussionType>(initialType);
   const [title, setTitle] = useState('');
@@ -50,15 +75,58 @@ export default function CreateDiscussionPage() {
   const [pollMultipleChoice, setPollMultipleChoice] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
+    queryKey: ['discussion-categories', realmId ?? ''],
+    queryFn: () => getDiscussionCategories(realmId ?? null),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    enabled: !!realmId,
+  });
+
+  const flatCategories = useMemo(
+    () =>
+      categoryGroups.flatMap((group) =>
+        group.categories.map((cat) => ({
+          ...cat,
+          group_name: group.group_name,
+        }))
+      ),
+    [categoryGroups]
+  );
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!realmId || !flatCategories.length) return;
+
+    setSelectedCategoryId((prev) => {
+      if (prev) return prev;
+
+      if (initialChannelSlug) {
+        const bySlug = flatCategories.find((c) => c.slug === initialChannelSlug);
+        if (bySlug) return bySlug.id;
+      }
+
+      const general = flatCategories.find((c) => c.group_name === 'General');
+      if (general) return general.id;
+
+      return flatCategories[0]?.id ?? null;
+    });
+  }, [realmId, flatCategories, initialChannelSlug]);
 
   const isValid =
+    !!selectedCategoryId &&
     title.trim().length >= 5 &&
     content.trim().length >= 10 &&
     (type !== 'poll' || pollOptions.filter((o) => o.trim()).length >= 2);
 
   const addTag = () => {
-    const tag = tagInput.trim().toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '');
-    if (tag && !tags.includes(tag) && tags.length < 5) {
+    const tag = tagInput
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9а-яё_-]/gi, '')
+      .slice(0, DISCUSSION_TAG_MAX_LENGTH);
+    if (tag && !tags.includes(tag) && tags.length < DISCUSSION_MAX_TAGS) {
       setTags((prev) => [...prev, tag]);
       setTagInput('');
     }
@@ -77,7 +145,7 @@ export default function CreateDiscussionPage() {
   };
 
   const handleSubmit = async () => {
-    if (!isValid || isSubmitting || !user || !realmId) return;
+    if (!isValid || isSubmitting || !user || !realmId || !selectedCategoryId) return;
     setIsSubmitting(true);
     try {
       const discussion = await createDiscussion({
@@ -86,9 +154,91 @@ export default function CreateDiscussionPage() {
         tags: tags.length > 0 ? tags : undefined,
         type,
         realmId,
+        category_id: selectedCategoryId,
         poll_options: type === 'poll' ? pollOptions.filter((o) => o.trim()) : undefined,
         poll_multiple_choice: type === 'poll' ? pollMultipleChoice : undefined,
       });
+
+      // Optimistically update cached discussions lists so the new topic appears immediately
+      const newDiscussion = discussion as Discussion;
+      const realmKey = realmId ?? '';
+
+      const discussionQueries =
+        queryClient.getQueriesData<{ discussions: Discussion[]; total: number }>({
+          queryKey: ['discussions'],
+          exact: false,
+        });
+
+      discussionQueries.forEach(([key]) => {
+        const queryKey = key as (string | number | null | undefined)[];
+        if (!Array.isArray(queryKey) || queryKey.length < 12) return;
+
+        const [
+          _root,
+          page,
+          _pageSize,
+          sort,
+          typeFilter,
+          statusFilter,
+          searchQuery,
+          tagFilter,
+          _categorySlug,
+          categoryId,
+          _userId,
+          queryRealmId,
+        ] = queryKey;
+
+        // Only touch lists for the current realm
+        if (queryRealmId !== realmKey) return;
+
+        // Only first page for "newest" sort; other sorts будут пересчитаны сервером при будущем refetch
+        if (page !== 1 || sort !== 'newest') return;
+
+        // Не лезем в сильно отфильтрованные списки (по статусу, поиску, тегам)
+        if (statusFilter != null || searchQuery || tagFilter) return;
+
+        // Respect type filter: либо "all", либо конкретный тип, совпадающий с новой темой
+        if (
+          typeFilter &&
+          typeFilter !== 'all' &&
+          typeFilter !== newDiscussion.type
+        ) {
+          return;
+        }
+
+        // Respect category filter: либо без канала, либо канал совпадает
+        if (categoryId && categoryId !== newDiscussion.category_id) return;
+
+        queryClient.setQueryData(key, (oldData?: { discussions: Discussion[]; total: number }) => {
+          if (!oldData) return oldData;
+          if (oldData.discussions.some((d) => d.id === newDiscussion.id)) return oldData;
+          return {
+            ...oldData,
+            discussions: [newDiscussion, ...oldData.discussions],
+            total: oldData.total + 1,
+          };
+        });
+      });
+
+      // Update "unanswered" sidebar optimistically for this realm
+      if (!newDiscussion.accepted_reply_id && newDiscussion.status === 'open') {
+        queryClient.setQueryData(
+          ['sidebar-unanswered', realmKey],
+          (oldData?: { discussions: Discussion[]; total: number }) => {
+            if (!oldData) return oldData;
+            if (oldData.discussions.some((d) => d.id === newDiscussion.id)) {
+              return oldData;
+            }
+            const updated = [newDiscussion, ...oldData.discussions];
+            return {
+              ...oldData,
+              discussions: updated.slice(0, 5),
+              total: oldData.total + 1,
+            };
+          }
+        );
+      }
+
       navigate(`${communityBase}/discussions/${discussion.id}`);
     } catch {
       // Error handling in API layer
@@ -109,7 +259,7 @@ export default function CreateDiscussionPage() {
         <div className="space-y-6">
           {/* Type selector */}
           <div>
-            <Label className="mb-2 block text-sm font-medium">{t('discussion.type')}</Label>
+            <Label className="mb-2 block text-sm font-semibold">{t('discussion.type')}</Label>
             <div className="flex gap-2">
               {typeOptions.map((opt) => {
                 const Icon = opt.icon;
@@ -129,44 +279,96 @@ export default function CreateDiscussionPage() {
             </div>
           </div>
 
-          {/* Title */}
+          {/* Channel selector */}
           <div>
-            <Label htmlFor="title" className="mb-2 block text-sm font-medium">
-              {t('discussion.titleLabel')}
+            <Label className="mb-2 block text-sm font-semibold">
+              {t('discussions.channels.title')}
             </Label>
-            <Input
-              id="title"
-              placeholder={
-                type === 'question'
-                  ? t('discussion.titlePlaceholderQuestion')
-                  : t('discussion.titlePlaceholder')
-              }
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={300}
-            />
-            <p className="mt-1 text-xs text-muted-foreground">
-              {title.length}/300
-            </p>
+            <Select
+              value={selectedCategoryId ?? ''}
+              onValueChange={(value) => setSelectedCategoryId(value)}
+              disabled={categoriesLoading || !flatCategories.length}
+            >
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={
+                    categoriesLoading
+                      ? t('common.loading')
+                      : t('discussions.channels.all')
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryGroups.map((group) => (
+                  <SelectGroup key={group.group_name}>
+                    <SelectLabel>
+                      {getDiscussionCategoryGroupDisplayName(group.group_name, t)}
+                    </SelectLabel>
+                    {group.categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {getDiscussionCategoryDisplayName(cat.slug, t, cat.name)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
+          {/* Title */}
+          <MetaSection
+            label={t('discussion.titleLabel')}
+            required
+            hasValue={!!title.trim()}
+            htmlFor="title"
+          >
+            <div className="relative">
+              <Input
+                id="title"
+                placeholder={t('discussion.titlePlaceholder')}
+                value={title}
+                onChange={(e) =>
+                  setTitle(e.target.value.slice(0, DISCUSSION_TITLE_MAX_LENGTH))
+                }
+                maxLength={DISCUSSION_TITLE_MAX_LENGTH}
+                className={cn(
+                  'rounded-lg border bg-background px-4 py-3 text-base sm:text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all'
+                )}
+              />
+              <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">
+                {title.length}/{DISCUSSION_TITLE_MAX_LENGTH}
+              </span>
+            </div>
+          </MetaSection>
+
           {/* Content */}
-          <div>
-            <Label htmlFor="content" className="mb-2 block text-sm font-medium">
-              {t('discussion.contentLabel')}
-            </Label>
-            <textarea
-              id="content"
-              className={cn(
-                'w-full rounded-md border border-input bg-background px-3 py-2 text-sm',
-                'placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring',
-                'min-h-[120px] resize-y'
-              )}
-              placeholder={t('discussion.contentPlaceholder')}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-          </div>
+          <MetaSection
+            label={t('discussion.contentLabel')}
+            required
+            hasValue={!!content.trim()}
+            htmlFor="content"
+          >
+            <div className="relative">
+              <Textarea
+                id="content"
+                placeholder={t('discussion.contentPlaceholder')}
+                value={content}
+                onChange={(e) =>
+                  setContent(
+                    e.target.value.slice(0, DISCUSSION_CONTENT_MAX_LENGTH)
+                  )
+                }
+                maxLength={DISCUSSION_CONTENT_MAX_LENGTH}
+                rows={4}
+                className={cn(
+                  'min-h-[100px] sm:min-h-[120px] w-full resize-none rounded-lg border bg-background px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all'
+                )}
+              />
+              <span className="absolute bottom-3 right-3 text-xs text-muted-foreground tabular-nums">
+                {content.length}/{DISCUSSION_CONTENT_MAX_LENGTH}
+              </span>
+            </div>
+          </MetaSection>
 
           {/* Poll options */}
           {type === 'poll' && (
@@ -225,23 +427,15 @@ export default function CreateDiscussionPage() {
           )}
 
           {/* Tags */}
-          <div>
-            <Label className="mb-2 block text-sm font-medium">{t('discussion.tags')}</Label>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="gap-1 text-xs">
-                  #{tag}
-                  <button onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}>
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-              {tags.length < 5 && (
+          <MetaSection label={t('discussion.tags')}>
+            <div className="space-y-2">
+              <div className="relative">
                 <Input
-                  className="h-7 w-32 border-0 bg-transparent p-0 text-xs focus-visible:ring-0"
                   placeholder={t('community.addTag')}
                   value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
+                  onChange={(e) =>
+                    setTagInput(e.target.value.slice(0, DISCUSSION_TAG_MAX_LENGTH))
+                  }
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ',') {
                       e.preventDefault();
@@ -249,10 +443,37 @@ export default function CreateDiscussionPage() {
                     }
                   }}
                   onBlur={addTag}
+                  maxLength={DISCUSSION_TAG_MAX_LENGTH}
+                  disabled={tags.length >= DISCUSSION_MAX_TAGS}
+                  className={cn(
+                    'rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring-secondary,var(--ring)))] focus-visible:ring-offset-2 transition-all'
+                  )}
                 />
-              )}
+                <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground tabular-nums pointer-events-none">
+                  {tagInput.length}/{DISCUSSION_TAG_MAX_LENGTH}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className={cn(
+                      'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
+                      'border border-transparent bg-primary/10 text-primary hover:bg-primary/15',
+                      'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2'
+                    )}
+                    onClick={() => setTags((prev) => prev.filter((x) => x !== tag))}
+                  >
+                    #{tag}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-[10px] sm:text-xs text-muted-foreground tabular-nums">
+                {tags.length}/{DISCUSSION_MAX_TAGS}
+              </p>
             </div>
-          </div>
+          </MetaSection>
 
           {/* Submit */}
           <div className="flex justify-end gap-2">

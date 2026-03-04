@@ -1,15 +1,31 @@
 import { Link } from 'react-router'
-import { Clock, Eye } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Clock, Eye, DotsThreeOutlineVertical } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
+import { ArticleCardActions } from '@/components/article-card/ArticleCardActions'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ReactionBar } from '@/components/ReactionBar'
 import type { Article } from '@/types/article'
-import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
+import { useAuthStore } from '@/stores/authStore'
+import { reactToArticle } from '@/api/articles'
+import { toggleBookmark as toggleBookmarkApi } from '@/api/bookmarks'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 interface ArticleCardSquareProps {
   article: Article
@@ -26,10 +42,29 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 }: ArticleCardSquareProps) {
   const { t } = useTranslation()
   const realmSlug = useRealmSlugOrDefault()
+  const queryClient = useQueryClient()
+  const user = useAuthStore((s) => s.user)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
+  const [isReacting, setIsReacting] = useState(false)
+  const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
   const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
+
+  const handleReaction = useCallback(
+    async (code: string) => {
+      if (!user || isReacting) return
+      setIsReacting(true)
+      try {
+        await reactToArticle(article.id, code)
+        queryClient.invalidateQueries({ queryKey: ['articles'] })
+        queryClient.invalidateQueries({ queryKey: ['article', article.id] })
+      } finally {
+        setIsReacting(false)
+      }
+    },
+    [article.id, queryClient, user, isReacting]
+  )
 
   useEffect(() => {
     if (lastPreviewUrlRef.current !== article.previewImage) {
@@ -39,13 +74,29 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
     }
   }, [article.previewImage])
 
-  // Author data already comes from Supabase JOIN — no extra API call needed
+  useEffect(() => {
+    setIsBookmarked(article.isBookmarked)
+  }, [article.isBookmarked])
+
   const authorName =
     article.author?.username?.trim() ||
     article.author?.nickname?.trim() ||
-    (article as any).author_username ||
-    (article as any).username ||
+    (article as any).author_username?.trim() ||
+    (article as any).username?.trim() ||
     ''
+
+  const getDifficultyKey = (difficulty: string | undefined): string => {
+    if (!difficulty) return ''
+    const map: Record<string, string> = {
+      easy: 'beginner',
+      medium: 'intermediate',
+      hard: 'advanced',
+      beginner: 'beginner',
+      intermediate: 'intermediate',
+      advanced: 'advanced',
+    }
+    return map[difficulty.toLowerCase()] || difficulty
+  }
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
@@ -56,7 +107,6 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
     const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24))
     const diffInMonths = Math.floor(diffInDays / 30)
     const diffInYears = Math.floor(diffInDays / 365)
-
     if (diffInMinutes < 1) return t('time.justNow')
     if (diffInMinutes < 60) return t('time.minutesAgo', { count: diffInMinutes })
     if (diffInHours < 24) return t('time.hoursAgo', { count: diffInHours })
@@ -65,26 +115,60 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
     return t('time.yearsAgo', { count: diffInYears })
   }
 
-
-  const getReadMinutes = () => {
-    const apiMinutesRaw =
+  const getReadMinutes = (): number => {
+    const raw =
       article.readTimeMinutes ??
       (article as any).read_time_minutes ??
       (article as any).read_time ??
-      (article as any).readTime ??
-      (article as any).read_minutes ??
       undefined
-    const apiMinutesNum = Number(apiMinutesRaw)
-    return Number.isFinite(apiMinutesNum) && apiMinutesNum > 0
-      ? Math.max(1, Math.round(apiMinutesNum * 2) / 2)
-      : 1 // fallback to 1 minute if API doesn't provide value
+    const num = Number(raw)
+    return Number.isFinite(num) && num > 0 ? Math.max(1, Math.round(num * 2) / 2) : 1
   }
 
-  const formatReadMinutes = (minutes: number) => (Number.isInteger(minutes) ? minutes : minutes.toFixed(1))
+  const formatReadMinutes = (m: number) => (Number.isInteger(m) ? m : m.toFixed(1))
+
+  const viewsCount =
+    article.views ??
+    (article as any).views_count ??
+    (article as any).view_count ??
+    (article as any).viewsCount ??
+    (article as any).stats?.views ??
+    0
+
+  const handleToggleBookmark = useCallback(async () => {
+    if (!user) {
+      toast.warning(t('article.authRequired'), { description: t('article.authRequiredToBookmark') })
+      return
+    }
+    try {
+      const result = await toggleBookmarkApi(article.id)
+      setIsBookmarked(result.isBookmarked)
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+    } catch {
+      toast.error(t('article.bookmarkError'), { description: t('article.bookmarkErrorDescription') })
+    }
+  }, [article.id, queryClient, t, user])
+
+  const handleShare = useCallback(async () => {
+    if (typeof window === 'undefined') return
+    const url = `${window.location.origin}/community/articles/${article.id}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: article.title, url })
+        toast.success(t('article.shared'), { description: t('article.sharedDescription') })
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url)
+        toast.success(t('article.copied'), { description: t('article.shareLink') })
+      }
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') return
+      toast.error(t('article.shareFailed'), { description: t('article.shareFailedDescription') })
+    }
+  }, [article.id, article.title, t])
 
   return (
     <Card
-      className="group overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-all duration-150 cursor-pointer h-full flex flex-col hover:bg-surface-hover/50 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      className="group h-full flex flex-col overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
       style={{ borderRadius: 'var(--radius-md)' }}
       tabIndex={0}
       role="article"
@@ -98,41 +182,115 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
         }
       }}
     >
-      {/* Header: avatar + author + meta (one compact block) */}
-      <header className="flex items-center gap-2.5 p-4 pb-2" onClick={(e) => e.stopPropagation()}>
-        <Link
-          to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
-          className="shrink-0 rounded-[var(--radius-md)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-          onClick={(e) => e.stopPropagation()}
+      {/* Header — same tokens and structure as ArticleCard */}
+      <header
+        className="flex items-center justify-between gap-3 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Link
+            to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
+            className="shrink-0 rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Avatar className="h-9 w-9 rounded-[var(--radius-md)] border border-border/60">
+              {article.author?.avatar ? (
+                <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
+              ) : null}
+              <AvatarFallback className="rounded-[var(--radius-md)] text-xs font-medium text-muted-foreground">
+                {authorName.slice(0, 2).toUpperCase() || '?'}
+              </AvatarFallback>
+            </Avatar>
+          </Link>
+          <div className="min-w-0 flex-1 flex flex-col justify-center gap-0.5">
+            <p className="font-semibold text-foreground truncate leading-tight">{authorName}</p>
+            <ArticleCardMeta
+              hubs={article.hubs?.slice(0, MAX_ARTICLE_HUBS)}
+              createdAt={article.createdAt}
+              formatRelativeTime={formatRelativeTime}
+              compact
+              showHubs={false}
+            />
+          </div>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+              aria-label={t('common.moreOptions')}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <DotsThreeOutlineVertical className="h-4.5 w-4.5" weight="fill" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenuItem onSelect={() => onArticleClick?.(article.id)}>
+              {t('article.open')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleShare}>{t('article.actions.share')}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleToggleBookmark}>
+              {isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
+
+      {/* Body — same tokens and typography as ArticleCard */}
+      <div className="flex flex-1 flex-col min-h-0 px-[var(--card-padding-inline)] pt-0 pb-0 space-y-[var(--card-section-gap)]">
+        <h3
+          className="text-lg font-semibold leading-tight tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere"
+          style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
         >
-          <Avatar className="h-9 w-9 rounded-[var(--radius-md)] border border-border/60">
-            {article.author?.avatar ? (
-              <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
-            ) : null}
-            <AvatarFallback className="rounded-[var(--radius-md)] text-xs font-medium text-muted-foreground">
-              {authorName.slice(0, 2).toUpperCase() || '?'}
-            </AvatarFallback>
-          </Avatar>
-        </Link>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-foreground text-sm truncate">{authorName}</p>
+          {article.title}
+        </h3>
+        {(article.excerpt || article.content) && (
+          <p className="text-muted-foreground leading-relaxed line-clamp-2">
+            {article.excerpt ?? stripHtml(String(article.content || ''))}
+          </p>
+        )}
+
+        <div className="flex items-center gap-4 flex-wrap">
+          {article.difficulty && (
+            <Badge
+              variant="secondary"
+              className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent"
+            >
+              {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
+            </Badge>
+          )}
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Clock className="h-4 w-4 shrink-0" />
+            <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Eye className="h-4 w-4 shrink-0" />
+            <span className="font-medium">{viewsCount}</span>
+          </div>
+          <ArticleCardActions
+            articleId={article.id}
+            title={article.title}
+            commentsCount={article.commentsCount}
+            isBookmarked={isBookmarked}
+            onToggleBookmark={handleToggleBookmark}
+            onShare={handleShare}
+            onOpenComments={() => onArticleClick?.(article.id)}
+            onOpenArticle={() => onArticleClick?.(article.id)}
+            vertical={false}
+          />
+        </div>
+
+        {(article.hubs?.length ?? 0) > 0 && (
           <ArticleCardMeta
-            hubs={article.hubs}
+            hubs={article.hubs?.slice(0, MAX_ARTICLE_HUBS)}
             createdAt={article.createdAt}
             formatRelativeTime={formatRelativeTime}
             compact
+            showTime={false}
           />
-        </div>
-      </header>
+        )}
 
-      {/* Body: title, excerpt, preview, tags */}
-      <div className="flex flex-1 flex-col min-h-0 px-4 pb-0">
-        <h3 className="text-base font-semibold leading-tight tracking-tight line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere mb-1.5" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-          {article.title}
-        </h3>
-        <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-          {article.excerpt ?? stripHtml(String(article.content || ''))}
-        </p>
         <ArticleCardPreview
           src={previewSrc}
           alt=""
@@ -144,28 +302,24 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           compact
           loadErrorLabel={t('article.previewLoadError')}
           noPreviewLabel={t('article.noPreview')}
-          className="mb-3"
         />
+
         <ArticleCardTags
           tags={article.tags}
-          maxVisible={2}
+          maxVisible={3}
           onTagClick={onTagClick}
           ariaLabelForTag={(tag) => t('article.filterByTag', { tag }) || `Tag: ${tag}`}
-          className="mt-auto"
         />
       </div>
 
-      {/* Footer: views + read time only (time already in header meta) */}
-      <footer className="px-4 py-3 mt-auto border-t border-border/50 flex items-center gap-2 shrink-0 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <Eye className="h-3.5 w-3.5 shrink-0" />
-          {article.views ?? (article as any).views_count ?? (article as any).view_count ?? (article as any).viewsCount ?? (article as any).stats?.views ?? 0}
-        </span>
-        <span className="text-border">·</span>
-        <span className="flex items-center gap-1">
-          <Clock className="h-3.5 w-3.5 shrink-0" />
-          {formatReadMinutes(getReadMinutes())} {t('article.readTime')}
-        </span>
+      {/* Footer — ReactionBar, same as ArticleCard */}
+      <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] shrink-0">
+        <ReactionBar
+          userReaction={article.userReaction ?? null}
+          reactionCounts={article.reaction_counts}
+          onReact={handleReaction}
+          disabled={!user || isReacting}
+        />
       </footer>
     </Card>
   )

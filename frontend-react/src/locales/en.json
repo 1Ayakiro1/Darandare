@@ -6004,8 +6004,7 @@
   },
   "discussion": {
     "type": "Type",
-    "typeQuestion": "Question",
-    "typeDiscussion": "Discussion",
+    "typeDiscussion": "Topic",
     "typePoll": "Poll",
     "titleLabel": "Title",
     "titlePlaceholder": "Enter a title for your discussion...",

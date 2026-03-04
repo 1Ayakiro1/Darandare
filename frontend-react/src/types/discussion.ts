@@ -1,6 +1,6 @@
 // Types for the Community Discussions system
 
-export type DiscussionType = 'discussion' | 'question' | 'poll';
+export type DiscussionType = 'discussion' | 'poll';
 export type DiscussionStatus = 'open' | 'closed' | 'resolved';
 
 export interface DiscussionCategory {

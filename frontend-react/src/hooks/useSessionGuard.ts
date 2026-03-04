@@ -172,11 +172,19 @@ export function useSessionGuard() {
 
         if (!session || cancelled) return
 
-        // Decode JWT to get session_id and user_id (sub)
-        const payload = JSON.parse(atob(session.access_token.split('.')[1]))
-        const currentSessionId: string = payload.session_id
-        const userId: string = payload.sub
-
+        // Decode JWT payload (unsigned) to get session_id and user_id (sub) for Realtime channel
+        let currentSessionId: string
+        let userId: string
+        try {
+          const parts = session.access_token.split('.')
+          if (parts.length !== 3) throw new Error('Invalid JWT structure')
+          const payload = JSON.parse(atob(parts[1])) as { session_id?: string; sub?: string }
+          currentSessionId = payload.session_id ?? ''
+          userId = payload.sub ?? ''
+        } catch (e) {
+          logger.warn('Session guard: failed to decode JWT payload', e)
+          return
+        }
         if (!currentSessionId || !userId) return
 
         // Subscribe to broadcast channel scoped to this user

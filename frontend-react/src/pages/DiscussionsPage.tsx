@@ -53,9 +53,12 @@ export default function DiscussionsPage() {
     (searchParams.get('sort') as DiscussionSortOption) || 'newest'
   );
   const [showFilters, setShowFilters] = useState(false);
-  const [typeFilter, setTypeFilter] = useState<DiscussionType | 'all'>(
-    (searchParams.get('type') as DiscussionType) || 'all'
-  );
+  const initialTypeParam = searchParams.get('type');
+  const initialTypeFilter: DiscussionType | 'all' =
+    initialTypeParam === 'discussion' || initialTypeParam === 'poll'
+      ? (initialTypeParam as DiscussionType)
+      : 'all';
+  const [typeFilter, setTypeFilter] = useState<DiscussionType | 'all'>(initialTypeFilter);
   const [statusFilter] = useState<DiscussionStatus | undefined>(
     (searchParams.get('status') as DiscussionStatus) || undefined
   );
@@ -239,7 +242,13 @@ export default function DiscussionsPage() {
   // Data for mobile sidebar
   const { data: unansweredData } = useQuery({
     queryKey: ['sidebar-unanswered', realmId ?? ''],
-    queryFn: () => getDiscussions({ type: 'question', status: 'open', sort: 'newest', limit: 5, realmId: realmId ?? undefined }),
+    queryFn: () =>
+      getDiscussions({
+        status: 'open',
+        sort: 'unanswered',
+        limit: 5,
+        realmId: realmId ?? undefined,
+      }),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });

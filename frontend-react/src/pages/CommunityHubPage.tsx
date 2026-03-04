@@ -61,7 +61,7 @@ export default function CommunityHubPage() {
         <div className="mx-auto w-full max-w-[var(--feed-max-width)] space-y-6 sm:space-y-8">
           {/* Hero: welcome */}
           <section
-            className="rounded-[var(--radius-lg)] bg-muted/30 px-4 py-5 sm:px-5 sm:py-6"
+            className="px-0"
             aria-labelledby="hub-welcome-heading"
           >
             <h2
@@ -72,25 +72,19 @@ export default function CommunityHubPage() {
                 {t(`auth.welcomeVariants.${welcomeIndex}.title`)}
               </SplittingText>
             </h2>
-            <p className="mt-2 text-base leading-relaxed text-muted-foreground sm:mt-3 xl:text-lg max-w-2xl">
-              <SplittingText as="span" split="words" staggerDelay={0.04} delayUntilInView={false}>
-                {t(`auth.welcomeVariants.${welcomeIndex}.subtitle`)}
-              </SplittingText>
-            </p>
           </section>
 
-          {/* Quick access: For you (global) + sections (realm-scoped) */}
+          {/* Quick access: For you (global feed only) */}
           <section aria-labelledby="hub-quick-heading">
             <h2 id="hub-quick-heading" className="text-sm font-semibold text-foreground mb-3 sm:mb-4">
               {t('communityHub.quickAccess')}
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-              {/* For you — same as left nav: /for-you (global feed) */}
+            <div className="grid grid-cols-1 max-w-[420px]">
               <Link
                 to="/for-you"
                 className={cn(
                   cardBase,
-                  'bg-primary/10 border-primary/30 hover:border-primary/50 hover:shadow-primary/10'
+                  'border-primary/70 bg-primary/12 hover:bg-primary/16 hover:border-primary focus-visible:ring-primary shadow-sm hover:shadow-primary/20'
                 )}
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary/20">
@@ -100,65 +94,14 @@ export default function CommunityHubPage() {
                   <span className="block text-sm font-semibold text-foreground">
                     {t('forYou.title')}
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground mt-0.5">
+                  <span className="block truncate text-xs text-foreground/80 mt-0.5">
                     {t('forYou.description')}
                   </span>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
               </Link>
-
-              {/* Section cards — realm-scoped via toCommunity(communityBase) */}
-              {sections.map((section) => {
-                const Icon = section.icon
-                return (
-                  <Link
-                    key={section.id}
-                    to={toCommunity(section.path)}
-                    className={cardBase}
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
-                      <Icon className="h-5 w-5 text-primary" aria-hidden />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-foreground">
-                        {t(section.titleKey)}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground mt-0.5">
-                        {t(section.descKey)}
-                      </span>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                  </Link>
-                )
-              })}
             </div>
           </section>
-
-          {/* Primary CTAs — realm-scoped */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <Link
-              to={toCommunity('/community/discussions/create')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <PlusCircle className="h-4 w-4 shrink-0" aria-hidden />
-              {t('communityHub.cta.askQuestion')}
-            </Link>
-            <Link
-              to={toCommunity('/community/articles/create')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <FileText className="h-4 w-4 shrink-0" aria-hidden />
-              {t('communityHub.cta.createArticle')}
-            </Link>
-            {!user && (
-              <Link
-                to="/auth"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {t('communityHub.cta.signIn')}
-              </Link>
-            )}
-          </div>
 
           {/* Activity widgets */}
           <section aria-labelledby="hub-activity-heading">

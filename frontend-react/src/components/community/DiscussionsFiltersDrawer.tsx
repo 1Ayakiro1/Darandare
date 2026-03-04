@@ -185,7 +185,6 @@ export function DiscussionsFiltersDrawer({
 
   const typeOptions: { label: string; value: DiscussionType | 'all' }[] = [
     { label: t('discussions.filter.all'), value: 'all' },
-    { label: t('discussions.filter.questions'), value: 'question' },
     { label: t('discussions.filter.discussions'), value: 'discussion' },
     { label: t('discussions.filter.polls'), value: 'poll' },
   ];

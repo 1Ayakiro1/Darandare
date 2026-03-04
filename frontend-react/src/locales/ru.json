@@ -5983,8 +5983,7 @@
   },
   "discussion": {
     "type": "Тип",
-    "typeQuestion": "Вопрос",
-    "typeDiscussion": "Обсуждение",
+    "typeDiscussion": "Тема",
     "typePoll": "Опрос",
     "titleLabel": "Заголовок",
     "titlePlaceholder": "Введите заголовок обсуждения...",

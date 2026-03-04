@@ -46,7 +46,7 @@ export function ArticleCardPreview({
           <img
             src={src}
             alt={alt}
-            className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${loaded && !error ? 'opacity-100' : 'opacity-0'}`}
+            className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${loaded && !error ? 'opacity-100' : 'opacity-0'}`}
             loading="lazy"
             onLoad={onLoad}
             onError={onError}

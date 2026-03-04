@@ -1,11 +1,11 @@
 import path from "path"
-import fs from "node:fs"
 import dns from "node:dns"
 import { reactRouter } from "@react-router/dev/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import { defineConfig, loadEnv } from "vite"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { OPTIMIZE_DEPS_INCLUDE } from "./vite.optimize-deps-include"
+import { THEME_SCRIPT, PRELOADER_STYLES } from "./app/critical-head-content"
 
 // Avoid localhost DNS reordering (Node <17): Chrome/Firefox can resolve to different addresses and get 500/connection issues.
 dns.setDefaultResultOrder("verbatim")
@@ -142,12 +142,25 @@ function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
+/** Injects THEME_SCRIPT and PRELOADER_STYLES from critical-head-content.ts into index.html. Single source of truth. */
+function vitePluginInjectCriticalHead() {
+  return {
+    name: "inject-critical-head",
+    enforce: "pre" as const,
+    transformIndexHtml(html: string) {
+      return html
+        .replace("__AETHERIS_THEME_SCRIPT__", THEME_SCRIPT)
+        .replace("__AETHERIS_PRELOADER_STYLES__", PRELOADER_STYLES)
+    },
+  }
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const r2PublicUrl = env.VITE_R2_PUBLIC_URL?.trim() || ''
   return {
   plugins: [
-    ...(process.env.VITEST ? [] : [vitePluginSSRErrorDoc()]),
+    ...(process.env.VITEST ? [] : [vitePluginInjectCriticalHead(), vitePluginSSRErrorDoc()]),
     ...(forCloudflare ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
     ...(process.env.VITEST ? [] : [reactRouter()]),
     // No @vitejs/plugin-react: it duplicates React Refresh with RR's HMR and causes "RefreshRuntime has already been declared". Vite's esbuild handles JSX.

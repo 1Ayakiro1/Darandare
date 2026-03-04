@@ -8,7 +8,9 @@ export const THEME_SCRIPT = `(function () {
     var r = document.documentElement;
     var raw = localStorage.getItem('aetheris:appearance');
     var pref = null;
-    var resolved = 'light';
+    // Новый продуктовый дефолт: тёмная тема по умолчанию для всех,
+    // если пользователь ещё не сохранял свои настройки.
+    var resolved = 'dark';
     if (raw) {
       pref = JSON.parse(raw);
       var theme = pref.theme;
@@ -43,14 +45,14 @@ export const THEME_SCRIPT = `(function () {
       if (typeof pref.density === 'number') r.style.setProperty('--aetheris-density', '' + pref.density);
     }
     var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
-    r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%'));
+    r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 96%'));
     var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
     if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
     var preloaderColor = localStorage.getItem('aetheris:preloader-color');
-    r.style.setProperty('--preloader-color', preloaderColor || (resolved === 'dark' ? '0 0% 98%' : '222.2 84% 4.9%'));
+    r.style.setProperty('--preloader-color', preloaderColor || (resolved === 'dark' ? '0 0% 98%' : '0 0% 10%'));
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var bgHsl = preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 93%');
+      var bgHsl = preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 96%');
       var hp = bgHsl.trim().split(/\\s+/);
       if (hp.length === 3) {
         var hh = parseFloat(hp[0]), ss = parseFloat(hp[1]) / 100, ll = parseFloat(hp[2]) / 100;
@@ -60,7 +62,7 @@ export const THEME_SCRIPT = `(function () {
         var toH = function (v) { var c = Math.max(0, Math.min(255, Math.round((v + mm) * 255))); return (c < 16 ? '0' : '') + c.toString(16); };
         meta.setAttribute('content', '#' + toH(rr) + toH(gg) + toH(bb));
       } else {
-        meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#f2f2f2');
+        meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#f5f5f5');
       }
     }
   } catch (_) { }

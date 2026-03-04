@@ -1,4 +1,9 @@
-import { Bookmark, MessageCircle, MoreHorizontal, Share2 } from 'lucide-react'
+import {
+  BookmarkSimple,
+  ChatsTeardrop,
+  DotsThreeOutlineVertical,
+  ShareNetwork,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -21,10 +26,13 @@ interface ArticleCardActionsProps {
   onOpenArticle?: () => void
   /** Vertical strip (right panel); horizontal row when false */
   vertical?: boolean
+  /** Compact size for grid cards */
+  compact?: boolean
   className?: string
 }
 
 export function ArticleCardActions({
+  articleId,
   commentsCount,
   isBookmarked,
   onToggleBookmark,
@@ -32,6 +40,7 @@ export function ArticleCardActions({
   onOpenComments,
   onOpenArticle,
   vertical = false,
+  compact = false,
   className,
 }: ArticleCardActionsProps) {
   const { t } = useTranslation()
@@ -62,10 +71,39 @@ export function ArticleCardActions({
 
   const showCommentsCount = typeof commentsCount === 'number' && commentsCount > 0
 
+  // Горизонтальный вариант: только кнопка комментариев
+  if (!vertical) {
+    return (
+      <div className={cn('flex items-center text-muted-foreground', className)}>
+        <button
+          type="button"
+          className={cn(
+            'inline-flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[var(--radius-sm)]',
+            compact ? 'text-xs' : 'text-sm'
+          )}
+          aria-label={t('article.actions.comments')}
+          onClick={handleClickComments}
+        >
+          <ChatsTeardrop className={cn('shrink-0', compact ? 'h-3.5 w-3.5' : 'h-4 w-4')} />
+          {showCommentsCount && (
+            <span
+              className={cn(
+                'tabular-nums leading-none text-muted-foreground',
+                compact ? 'text-xs' : 'text-sm'
+              )}
+            >
+              {commentsCount}
+            </span>
+          )}
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div
       className={cn(
-        'hidden lg:flex shrink-0',
+        vertical ? 'hidden lg:flex shrink-0' : 'flex items-center gap-1.5',
         vertical
           ? 'h-full flex-col items-stretch w-11 bg-surface-subtle/80 border border-border/50 rounded-[var(--radius-md)] py-[var(--card-padding-block)]'
           : 'items-center gap-1.5',
@@ -86,7 +124,7 @@ export function ArticleCardActions({
                 aria-label={t('common.moreOptions') || 'More options'}
                 onClick={(e) => e.stopPropagation()}
               >
-                <MoreHorizontal className="h-4 w-4" />
+                <DotsThreeOutlineVertical className="h-4 w-4" weight="fill" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" side="left" sideOffset={4} onClick={(e) => e.stopPropagation()}>
@@ -119,7 +157,7 @@ export function ArticleCardActions({
           aria-pressed={isBookmarked ?? false}
           onClick={handleClickBookmark}
         >
-          <Bookmark
+          <BookmarkSimple
             className={cn(
               'h-4 w-4',
               isBookmarked && 'fill-current'
@@ -138,7 +176,7 @@ export function ArticleCardActions({
           aria-label={t('article.actions.share')}
           onClick={handleClickShare}
         >
-          <Share2 className="h-4 w-4" />
+          <ShareNetwork className="h-4 w-4" />
         </Button>
 
         <Button
@@ -154,7 +192,7 @@ export function ArticleCardActions({
         >
           {vertical ? (
             <span className="flex flex-col items-center gap-1">
-              <MessageCircle className="h-4 w-4 shrink-0" />
+              <ChatsTeardrop className="h-4 w-4 shrink-0" />
               {showCommentsCount && (
                 <span className="tabular-nums text-[10px] leading-tight text-muted-foreground/70">
                   {commentsCount}
@@ -163,7 +201,7 @@ export function ArticleCardActions({
             </span>
           ) : (
             <span className="flex items-center justify-center gap-1">
-              <MessageCircle className="h-4 w-4" />
+              <ChatsTeardrop className="h-4 w-4" />
               {showCommentsCount && (
                 <span className="ml-1 text-[10px] leading-none tabular-nums text-muted-foreground/70">
                   {commentsCount}

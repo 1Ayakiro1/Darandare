@@ -1,38 +1,55 @@
-import { MessageCircle, Send } from 'lucide-react'
-import { useTranslation } from '@/hooks/useTranslation'
+import { siDiscord, siTelegram, siBoosty, siYoutube } from 'simple-icons'
 import { communityLinks } from '@/lib/community-links'
-import { cn } from '@/lib/utils'
 
-const iconByKey: Record<string, typeof MessageCircle> = {
-  discord: MessageCircle,
-  telegram: Send,
+type CommunityKey = (typeof communityLinks)[number]['key']
+
+const iconByKey: Record<CommunityKey, { path: string; title: string }> = {
+  discord: siDiscord,
+  telegram: siTelegram,
+  boosty: siBoosty,
+  youtube: siYoutube,
+}
+
+function BrandIcon({ icon }: { icon: { path: string; title: string } }) {
+  return (
+    <svg
+      role="img"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      className="block h-9 w-9 sm:h-10 sm:w-10 shrink-0"
+      fill="currentColor"
+      aria-hidden
+    >
+      <title>{icon.title}</title>
+      <path d={icon.path} />
+    </svg>
+  )
 }
 
 export default function SocialLinksPage() {
-  const { t } = useTranslation()
-
   return (
     <div className="min-h-screen bg-background">
-      <main id="main" className="container max-w-2xl mx-auto space-y-6 px-4 sm:px-6 py-6 sm:py-8">
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t('header.socialNetworks')}</h1>
-          <p className="text-sm text-muted-foreground">{t('header.socialNetworksDescription')}</p>
-        </div>
-        <div className="flex flex-wrap gap-4">
+      <main
+        id="main"
+        className="container mx-auto max-w-xl px-4 sm:px-6 py-8 sm:py-10"
+      >
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
           {communityLinks.map((link) => {
-            const Icon = iconByKey[link.key] ?? MessageCircle
+            const icon = iconByKey[link.key as CommunityKey]
+            if (!icon) return null
+
             return (
               <a
                 key={link.key}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  'flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border p-6 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-                )}
+                className="flex w-[96px] sm:w-[112px] min-h-[96px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border/70 bg-card/40 text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <Icon className="h-8 w-8 shrink-0" aria-hidden />
-                <span className="text-sm font-medium">{t(`header.${link.key}`)}</span>
+                <BrandIcon icon={icon} />
+                <span className="text-xs sm:text-sm font-medium text-foreground">
+                  {link.label}
+                </span>
               </a>
             )
           })}
