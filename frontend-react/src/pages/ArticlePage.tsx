@@ -1568,16 +1568,10 @@ export default function ArticlePage() {
             </div>
           )}
 
-          {/* Article Header - Actions */}
+          {/* Article Header - Actions (без реакций) */}
           <div className="space-y-4 sm:space-y-6">
-            {/* Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <ReactionBar
-                userReaction={article.userReaction ?? null}
-                reactionCounts={article.reaction_counts}
-                onReact={handleReaction}
-                disabled={reactMutation.isPending}
-              />
+              {/* Сохранить в закладки/коллекции — отдельная кнопка рядом с реакциями */}
               {article && (
                 <Button
                   variant={isInReadingListOrCollection ? 'default' : 'outline'}
@@ -1591,83 +1585,103 @@ export default function ArticlePage() {
                   <span className="hidden sm:inline">{t('article.saveTo')}</span>
                 </Button>
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleShare}
-                className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-              >
-                <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">{t('article.share')}</span>
-              </Button>
-              {/* Display settings button */}
-              <Tooltip>
-                <TooltipTrigger asChild>
+
+              {/* Остальные действия — в меню троеточия */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={() => setArticleSettingsOpen(true)}
-                    className="h-8 sm:h-9 w-8 sm:w-9 p-0 text-muted-foreground hover:text-foreground"
+                    className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground"
+                    aria-label={t('common.moreOptions') || 'More options'}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  {/* Share */}
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault()
+                      handleShare()
+                    }}
+                    className="gap-2"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    <span className="flex-1 truncate">{t('article.share')}</span>
+                  </DropdownMenuItem>
+
+                  {/* Display settings */}
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault()
+                      setArticleSettingsOpen(true)
+                    }}
+                    className="gap-2"
                   >
                     <Settings className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t('article.displaySettings')}</TooltipContent>
-              </Tooltip>
+                    <span className="flex-1 truncate">{t('article.displaySettings')}</span>
+                  </DropdownMenuItem>
 
-              {/* Кнопки редактирования/удаления для автора статьи */}
-              {(() => {
-                if (!user || !article) {
-                  return null
-                }
+                  {/* Author-only actions */}
+                  {(() => {
+                    if (!user || !article) return null
 
-                const authorId = article.author?.id ? String(article.author.id) : null
-                const userIdStr = user?.id ? String(user.id) : null
-                const isAuthor =
-                  (authorId && userIdStr && authorId === userIdStr) ||
-                  (article.author.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
-                  (article.author.username && user.nickname && article.author.username === user.nickname)
+                    const authorId = article.author?.id ? String(article.author.id) : null
+                    const userIdStr = user?.id ? String(user.id) : null
+                    const isAuthor =
+                      (authorId && userIdStr && authorId === userIdStr) ||
+                      (article.author.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
+                      (article.author.username && user.nickname && article.author.username === user.nickname)
 
-                if (!isAuthor) {
-                  return null
-                }
+                    if (!isAuthor) return null
 
-                return (
-                  <>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate(`${communityBase}/articles/create?edit=${article.id}`)}
-                      className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3"
-                    >
-                      <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="hidden sm:inline">{t('article.edit') || 'Редактировать'}</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsDeleteArticleDialogOpen(true)}
-                      className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="hidden sm:inline">{t('article.deleteArticle') || 'Удалить'}</span>
-                    </Button>
-                  </>
-                )
-              })()}
-              {user && article && user.uuid !== article.author_id && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5"
-                  onClick={() => {
-                    setReportTarget({ type: 'article', id: article.id, label: article.title })
-                    setReportOpen(true)
-                  }}
-                >
-                  <Flag className="h-4 w-4" />
-                </Button>
-              )}
+                    return (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onSelect={(e) => {
+                            e.preventDefault()
+                            navigate(`${communityBase}/articles/create?edit=${article.id}`)
+                          }}
+                          className="gap-2"
+                        >
+                          <Pencil className="h-4 w-4" />
+                          <span className="flex-1 truncate">{t('article.edit') || 'Редактировать'}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={(e) => {
+                            e.preventDefault()
+                            setIsDeleteArticleDialogOpen(true)
+                          }}
+                          className="gap-2 text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span className="flex-1 truncate">{t('article.deleteArticle') || 'Удалить'}</span>
+                        </DropdownMenuItem>
+                      </>
+                    )
+                  })()}
+
+                  {/* Report (не для автора) */}
+                  {user && article && user.uuid !== article.author_id && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onSelect={(e) => {
+                          e.preventDefault()
+                          setReportTarget({ type: 'article', id: article.id, label: article.title })
+                          setReportOpen(true)
+                        }}
+                        className="gap-2 text-destructive focus:text-destructive"
+                      >
+                        <Flag className="h-4 w-4" />
+                        <span className="flex-1 truncate">{t('article.report') || 'Пожаловаться'}</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 
@@ -1705,10 +1719,10 @@ export default function ArticlePage() {
             <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
           </div>
 
-          {/* Теги и комментарии — показываются вместе с контентом (при contentLoading показывается только спиннер) */}
-          {/* Tags — below article content */}
+          {/* Теги и реакции — под контентом */}
+          {/* Tags — below article content, с аккуратным небольшим отступом сверху */}
           {article.tags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-2 mt-1.5 sm:mt-2">
               <span className="text-xs sm:text-sm text-muted-foreground font-medium shrink-0">
                 {t('article.tagsLabel')}:
               </span>
@@ -1724,6 +1738,16 @@ export default function ArticlePage() {
               ))}
             </div>
           )}
+
+          {/* Reactions — сразу под тегами */}
+          <div className="mt-3 sm:mt-4">
+            <ReactionBar
+              userReaction={article.userReaction ?? null}
+              reactionCounts={article.reaction_counts}
+              onReact={handleReaction}
+              disabled={reactMutation.isPending}
+            />
+          </div>
 
           <Separator className="my-8" />
 

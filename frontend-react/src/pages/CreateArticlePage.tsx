@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useNavigate, useSearchParams, useLocation, Link, useBlocker } from 'react-router'
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
@@ -197,6 +197,8 @@ export default function CreateArticlePage() {
   const [isLoadingArticle, setIsLoadingArticle] = useState(false)
   const [articleToEdit, setArticleToEdit] = useState<any>(null)
   const isEditing = Boolean(editArticleIdRef.current || articleToEdit?.id)
+
+  const bodyCharCount = useMemo(() => getPlainTextFromBlocks(blocks).length, [blocks])
 
   // Функция для загрузки медиа в редактор через R2
   const handleUploadMedia = useCallback(async (file: File, _type: 'image' | 'video' | 'audio'): Promise<string> => {
@@ -1279,7 +1281,6 @@ export default function CreateArticlePage() {
       return
     }
 
-    const bodyCharCount = getPlainTextFromBlocks(blocks).length
     if (bodyCharCount > CONTENT_MAX_LENGTH) {
       toast.error(t('createArticle.contentTooLong') || 'Content too long')
       return
@@ -1312,6 +1313,7 @@ export default function CreateArticlePage() {
         publicationType,
         publishedAt: new Date().toISOString(),
         hubIds: selectedHubIds.length > 0 ? selectedHubIds : undefined,
+        realmId: realmId ?? '',
       }
 
       let resultArticle: Article;
@@ -1350,8 +1352,19 @@ export default function CreateArticlePage() {
     } catch (error: any) {
       logger.error('Publish failed', error)
       const msg = error?.message ?? ''
+      const code = error?.code
+
+      // Бизнес-ошибка: превышено количество хабов
       if (msg.includes('3 hubs') || msg.includes('Max 3 hubs')) {
         toast.error(t('createArticle.maxHubsExceeded'))
+      }
+      // Явная ошибка отсутствия realmId на фронте или в API
+      else if (msg === 'Realm is not selected for article creation') {
+        toast.error(t('createArticle.error.realmRequired') || t('createArticle.publicationFailed'))
+      }
+      // Нарушение NOT NULL по колонке realm_id в БД (Postgres 23502)
+      else if (code === '23502' && typeof msg === 'string' && msg.includes('realm_id')) {
+        toast.error(t('createArticle.error.realmRequired') || t('createArticle.publicationFailed'))
       } else {
         toast.error(msg || t('createArticle.publicationFailed'))
       }
@@ -1369,7 +1382,6 @@ export default function CreateArticlePage() {
 
   const handleNext = () => {
     if (currentStep === 0) {
-      const bodyCharCount = getPlainTextFromBlocks(blocks).length
       if (bodyCharCount > CONTENT_MAX_LENGTH) {
         toast.error(t('createArticle.contentTooLong') || 'Content too long', {
           description: t('createArticle.contentTooLongDescription', { max: CONTENT_MAX_LENGTH }) || `Maximum ${CONTENT_MAX_LENGTH.toLocaleString()} characters allowed`,
@@ -1472,89 +1484,93 @@ export default function CreateArticlePage() {
             <p
               className={cn(
                 "text-xs tabular-nums text-right shrink-0 pt-1",
-                getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH
+              bodyCharCount > CONTENT_MAX_LENGTH
                   ? "text-destructive"
                   : "text-muted-foreground"
               )}
               aria-live="polite"
             >
-              {getPlainTextFromBlocks(blocks).length.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
+              {bodyCharCount.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
             </p>
           )}
 
-          {/* Статичная панель: всегда grid 50/50 — левая кнопка, правая группа Назад/Далее */}
+          {/* Статичная панель: всегда grid 50/50 — левая кнопка, правая группа Назад/Далее.
+              Обёртка на всю ширину контейнера, контент выровнен по внутренним отступам. */}
           <div
             className={cn(
-              "sticky bottom-0 z-10 grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4",
-              "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
+              "sticky bottom-0 z-10 w-full min-h-[44px] shrink-0",
+              "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3",
+              "-mx-4 sm:-mx-6",
               "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]"
             )}
           >
-            <Button
-              variant="outline"
-              onClick={handleSaveDraft}
-              className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
-              disabled={isSavingDraft || isPublishing || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-            >
-              <Save className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span className="min-w-0 truncate">
-                {isSavingDraft ? t('settings.profile.saving') : t('draftRecovery.saveToDraft')}
-              </span>
-            </Button>
-            {currentStep > 0 ? (
-              <div className="flex min-w-0 flex-nowrap gap-2">
+            <div className="grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4 px-4 sm:px-6">
+              <Button
+                variant="outline"
+                onClick={handleSaveDraft}
+                className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
+              disabled={isSavingDraft || isPublishing || isLoadingDraft || bodyCharCount > CONTENT_MAX_LENGTH}
+              >
+                <Save className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="min-w-0 truncate">
+                  {isSavingDraft ? t('settings.profile.saving') : t('draftRecovery.saveToDraft')}
+                </span>
+              </Button>
+              {currentStep > 0 ? (
+                <div className="flex min-w-0 flex-nowrap gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={handlePrevious}
+                    aria-label={t('createArticle.previous')}
+                    className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                  >
+                    <ChevronLeft className="h-4 w-4 shrink-0" />
+                    <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.previous')}</span>
+                  </Button>
+                  {currentStep === steps.length - 1 ? (
+                    <Button
+                      onClick={handlePublish}
+                    disabled={isPublishing || isSavingDraft || isLoadingDraft || bodyCharCount > CONTENT_MAX_LENGTH || !agreedToTerms}
+                      aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
+                      className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                    >
+                      <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                      <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleNext}
+                    disabled={bodyCharCount > CONTENT_MAX_LENGTH}
+                      aria-label={t('createArticle.next')}
+                      className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                    >
+                      <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                    </Button>
+                  )}
+                </div>
+              ) : currentStep === steps.length - 1 ? (
                 <Button
-                  variant="outline"
-                  onClick={handlePrevious}
-                  aria-label={t('createArticle.previous')}
+                  onClick={handlePublish}
+                  disabled={isPublishing || isSavingDraft || isLoadingDraft || bodyCharCount > CONTENT_MAX_LENGTH || !agreedToTerms}
+                  aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
                   className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                 >
-                  <ChevronLeft className="h-4 w-4 shrink-0" />
-                  <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.previous')}</span>
+                  <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
                 </Button>
-                {currentStep === steps.length - 1 ? (
-                  <Button
-                    onClick={handlePublish}
-                    disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
-                    aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
-                    className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
-                  >
-                    <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                    <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={handleNext}
-                    disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-                    aria-label={t('createArticle.next')}
-                    className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
-                  >
-                    <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                  </Button>
-                )}
-              </div>
-            ) : currentStep === steps.length - 1 ? (
-              <Button
-                onClick={handlePublish}
-                disabled={isPublishing || isSavingDraft || isLoadingDraft || getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH || !agreedToTerms}
-                aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
-                className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
-              >
-                <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
-              </Button>
-            ) : (
-              <Button
-                onClick={handleNext}
-                disabled={getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
-                aria-label={t('createArticle.next')}
-                className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
-              >
-                <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              </Button>
-            )}
+              ) : (
+                <Button
+                  onClick={handleNext}
+                  disabled={bodyCharCount > CONTENT_MAX_LENGTH}
+                  aria-label={t('createArticle.next')}
+                  className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
+                >
+                  <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

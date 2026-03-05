@@ -525,27 +525,31 @@
     "title": "Settings",
     "inDevelopment": "In Development",
     "hotkeys": {
-      "title": "Keyboard shortcuts",
+      "title": "Hotkeys",
+      "description": "Bind platform actions to keyboard shortcuts. Shortcuts work globally except when typing in text fields.",
       "createPost": "Create post",
-      "createPostDescription": "Open the create post menu",
-      "goToForum": "Go to community",
-      "goToForumDescription": "Open the main articles and posts feed",
-      "goToNotifications": "Open notifications",
-      "goToNotificationsDescription": "Jump to the notifications center",
-      "goToBookmarks": "Go to bookmarks",
-      "goToBookmarksDescription": "Open your saved items list",
-      "goToSettings": "Open settings",
-      "goToSettingsDescription": "Navigate to account settings",
-      "goToProfile": "Open profile",
-      "goToProfileDescription": "Navigate to your profile",
+      "createPostDescription": "Open the new article page",
+      "goToForum": "Go to Forum",
+      "goToForumDescription": "Navigate to the main feed",
+      "goToNotifications": "Go to Notifications",
+      "goToNotificationsDescription": "Open notifications",
+      "goToBookmarks": "Go to Bookmarks",
+      "goToBookmarksDescription": "Open bookmarks",
+      "goToSettings": "Go to Settings",
+      "goToSettingsDescription": "Open settings",
+      "goToProfile": "Go to Profile",
+      "goToProfileDescription": "Open your profile",
       "toggleTheme": "Toggle theme",
-      "toggleThemeDescription": "Quickly switch between light and dark themes",
-      "resetToDefaults": "Reset shortcuts",
-      "resetDone": "Keyboard shortcuts have been reset to defaults",
-      "pressKeys": "Press the desired key combination…",
-      "reassigned": "Shortcut was already in use — binding has been reassigned",
-      "hint": "Use Ctrl, Alt, Shift or ⌘ (Cmd on Mac) as modifiers to avoid conflicting with text input.",
-      "browserNote": "Some combinations may be reserved by the browser."
+      "toggleThemeDescription": "Switch between light and dark mode",
+      "pressKeys": "Press keys…",
+      "notSet": "Not set",
+      "hint": "Use Ctrl, Alt, Shift or ⌘ (Cmd on Mac) as modifiers to avoid conflicts with typing.",
+      "browserNote": "Hotkeys run in the browser via keyboard events and are saved in this device's storage.",
+      "resetToDefaults": "Reset to defaults",
+      "resetDone": "Hotkeys reset",
+      "resetDoneDescription": "All shortcuts have been restored to their defaults.",
+      "reassigned": "Shortcut reassigned",
+      "reassignedDescription": "This combination was previously assigned to «{other}}». It has been reassigned."
     },
     "profile": {
       "title": "Profile Settings",
@@ -759,7 +763,7 @@
         "fabShapeCircle": "Circle",
         "fabShapeRoundedSquare": "Rounded Square",
         "fabShapeSquare": "Square",
-      "fabAnimation": "Create button press effect",
+        "fabAnimation": "Create button press effect",
         "fabAnimationScale": "Scale",
         "fabAnimationBounce": "Bounce",
         "fabAnimationRotate": "Rotate",
@@ -829,9 +833,9 @@
       "resetRadiusToDefault": "Reset radius to default",
       "adjustGlobalBorderRadius": "Adjust global border radius",
       "customThemeDescription": "Custom theme with {accent} accent and {surface} surface",
-      "standardContrast": "Standard contrast",
+      "standardContrast": "Standard",
       "standardContrastDescription": "Balanced tone for everyday reading.",
-      "boldContrast": "Bold contrast",
+      "boldContrast": "Bold",
       "boldContrastDescription": "Higher contrast for more dramatic separation.",
       "depthShadows": "Depth & shadows",
       "depthShadowsDescription": "Choose how pronounced surface shadows should appear.",
@@ -846,7 +850,7 @@
       "density": "Density",
       "animated": "Animated",
       "animatedDescription": "Retain smooth transitions and micro-interactions.",
-      "reducedMotion": "Reduced motion",
+      "reducedMotion": "Reduced",
       "reducedMotionDescription": "Minimize motion for people sensitive to animation.",
       "accentColor": "Accent color",
       "accentColorDescription": "Set the brand hue used for primary actions and highlights.",
@@ -881,13 +885,13 @@
       "surfacePaletteLabel": "Surface palette:",
       "typographyScaleLabel": "Typography scale:",
       "densityLabel": "Density:",
-      "motionLabel": "Motion:",
+      "motionLabel": "Motion",
       "interfaceShape": "Interface shape",
       "interfaceShapeDescription": "Adjust corner rounding for cards, dialogs, and buttons.",
       "cornerSharpness": "Corner Sharpness",
       "sharper": "Sharper",
       "softer": "Softer",
-      "radius": "radius",
+      "radius": "Radius",
       "typographyScale": "Typography scale",
       "typographyScaleDescription": "Adjust reading size to fit your preferred density and display.",
       "typography": "Typography",
@@ -895,18 +899,959 @@
       "themeBuilder": "Theme Builder",
       "themeBuilderDescription": "Customize accent, surface, typography, and interface shape to create your perfect theme.",
       "advancedFilters": "Advanced Filters",
-      "typography": "Typography",
-      "themes": "Themes",
+      "themes": {
+        "defaultTheme": {
+          "name": "Default Theme",
+          "description": "The classic choice — pure elegance meets obsidian darkness. Timeless, refined, and effortlessly comfortable."
+        },
+        "midnightBlue": {
+          "name": "Midnight Blue",
+          "description": "Plunge into the abyss of focus. Sapphire depths meet cerulean brilliance under the nightfall sky — where productivity becomes an art form."
+        },
+        "sunsetWarm": {
+          "name": "Sunset Warm",
+          "description": "Bask in the firelight of inspiration. Tangerine flames dance with apricot embers and honeyed warmth — where every moment feels like golden hour."
+        },
+        "forestGreen": {
+          "name": "Forest Green",
+          "description": "Lost in the jungle of creativity. Jade shadows mingle with moss-green whispers and chartreuse bursts — where nature's wild heart beats in every pixel."
+        },
+        "minimalLight": {
+          "name": "Minimal Light",
+          "description": "Less is more, perfected. Ultra-clean aesthetics that strip away noise and let your content shine."
+        },
+        "cosmicDark": {
+          "name": "Cosmic Dark",
+          "description": "Wander among starlight dreams. Amethyst galaxies swirl with wisteria nebulae and lilac constellations — where the universe whispers secrets in purple hues."
+        },
+        "oceanBreeze": {
+          "name": "Ocean Breeze",
+          "description": "Drift on lake serenity. Aqua currents flow through cerulean depths and turquoise shallows — where calm waters reflect infinite peace."
+        },
+        "autumnWarmth": {
+          "name": "Autumn Warmth",
+          "description": "Embrace the valley's embrace. Vermillion leaves rustle with copper whispers and rust memories — where autumn's fire burns eternal."
+        },
+        "snowWhite": {
+          "name": "Snow White",
+          "description": "Pristine purity meets elegance. Crisp whites and subtle grays that create a canvas of infinite possibilities."
+        },
+        "deepPurple": {
+          "name": "Deep Purple",
+          "description": "Reign under eclipse majesty. Royal power meets mauve elegance and wisteria dreams — where purple passion rules supreme."
+        },
+        "cyberpunk": {
+          "name": "Cyberpunk 2077",
+          "description": "Wake up, samurai. Neon-pink streets bleed into neon-blue dreams under cyber's electric sky — where the future screams in technicolor."
+        },
+        "minecraft": {
+          "name": "Minecraft",
+          "description": "Craft your digital world. Blocky perfection meets earthy tones — where creativity knows no bounds."
+        },
+        "csgo": {
+          "name": "CS:GO",
+          "description": "Lock and load. Tangerine precision meets vermillion intensity — where every shot counts and victory tastes like fire."
+        },
+        "dota": {
+          "name": "Dota 2",
+          "description": "The ancient calls. Sapphire wisdom clashes with crimson fury and royal power — where legends are forged in eternal conflict."
+        },
+        "anime1": {
+          "name": "Studio Ghibli",
+          "description": "Whimsical wonder awaits. Soft pastels and gentle gradients that capture the magic of Miyazaki's worlds."
+        },
+        "anime2": {
+          "name": "Neon Genesis",
+          "description": "The future is now. Electric purples and cyber greens that pulse with the energy of tomorrow."
+        },
+        "anime3": {
+          "name": "One Piece",
+          "description": "Set sail for adventure. Vibrant blues and warm oranges that capture the spirit of the Grand Line."
+        },
+        "terraria": {
+          "description": "Dig deep, build high. Copper treasures gleam with honey warmth and rust memories — where adventure never ends.",
+          "name": "Terraria"
+        },
+        "geometryDash": {
+          "description": "Feel the beat. Neon-green chaos meets neon-cyan rhythm and chartreuse explosions — where every click is pure electric energy.",
+          "name": "Geometry Dash"
+        },
+        "valorant": {
+          "description": "Precision meets power. Stark red-black contrast that screams tactical excellence and lethal focus.",
+          "name": "Valorant"
+        },
+        "leagueOfLegends": {
+          "description": "Welcome to the Rift. Royal gold and blue unite in regal splendor — where champions are born.",
+          "name": "League of Legends"
+        },
+        "overwatch": {
+          "description": "Heroes never die. Cerulean courage meets tangerine power and aqua brilliance — where every play becomes legendary.",
+          "name": "Overwatch"
+        },
+        "apexLegends": {
+          "description": "Become a legend. Fiery orange-red energy that fuels your climb to the top of the arena.",
+          "name": "Apex Legends"
+        },
+        "fortnite": {
+          "description": "Victory royale vibes. Neon-pink celebrations explode with neon-cyan energy and periwinkle dreams — where every win is a party.",
+          "name": "Fortnite"
+        },
+        "amongUs": {
+          "description": "Sus vibes only. Crimson suspicion meets aqua innocence and lime chaos — where trust is dead and fun is mandatory.",
+          "name": "Among Us"
+        },
+        "pokemon": {
+          "description": "Gotta catch 'em all! Canary joy meets sapphire adventure and lemon sunshine — where friendship and adventure never end.",
+          "name": "Pokémon"
+        },
+        "zelda": {
+          "description": "Courage, wisdom, power. Honey treasures gleam with jade wisdom and chartreuse magic — where the hero's journey never ends.",
+          "name": "The Legend of Zelda"
+        },
+        "portal": {
+          "description": "The cake is a lie. Aperture Science's iconic blue-orange portals that bend reality itself.",
+          "name": "Portal"
+        },
+        "halfLife": {
+          "description": "Wake up, Mr. Freeman. Black Mesa's signature orange hazard warnings — where science meets survival.",
+          "name": "Half-Life"
+        },
+        "undertale": {
+          "description": "Determination flows through you. Warm, nostalgic earth tones that tell a story of friendship and choice.",
+          "name": "Undertale"
+        },
+        "hollowKnight": {
+          "description": "Descend into Hallownest. Dark depths pierced by pale white light — a kingdom of bugs and dreams.",
+          "name": "Hollow Knight"
+        },
+        "stardewValley": {
+          "description": "Simple life, endless joy. Warm greens and browns that capture the peaceful rhythm of farm living.",
+          "name": "Stardew Valley"
+        },
+        "balatro": {
+          "name": "Balatro",
+          "description": "All in. Butter luck meets canary fortune and honey riches — where every hand is a gamble and every win is golden."
+        },
+        "metroLastLight": {
+          "name": "Metro Last Light",
+          "description": "Survive the tunnels. Vermillion desperation burns with rust decay under eclipse darkness — where hope flickers in the void."
+        },
+        "metroExodus": {
+          "name": "Metro Exodus",
+          "description": "Escape the wasteland. Fiery orange-red tones that burn with the will to survive and find home."
+        },
+        "warThunder": {
+          "name": "War Thunder",
+          "description": "Take to the skies. Military precision in blue-gray tones — where every mission is a masterpiece."
+        },
+        "warhammer": {
+          "name": "Warhammer",
+          "description": "In the grim darkness, there is only war. Stark red-black contrast that embodies the eternal conflict."
+        },
+        "clashRoyale": {
+          "name": "Clash Royale",
+          "description": "Clash of colors! Vibrant mobile strategy that brings the arena to life with explosive energy."
+        },
+        "blockStrike": {
+          "name": "Block Strike",
+          "description": "Block by block, victory by victory. Voxel perfection meets FPS action in pixelated glory."
+        },
+        "scp": {
+          "name": "SCP Foundation",
+          "description": "[REDACTED]. Crimson warnings bleed into wine secrets and maroon containment — where knowledge is dangerous and silence is golden."
+        },
+        "backrooms": {
+          "name": "Backrooms",
+          "description": "You've nocliped out of reality. Vanilla walls stretch into beige infinity and tan liminal hell — where time is meaningless and escape is impossible."
+        },
+        "ussr": {
+          "name": "USSR",
+          "description": "Союз нерушимый. Crimson power meets honey glory and butter warmth — where history's red banner flies eternal."
+        },
+        "china": {
+          "name": "China",
+          "description": "Ancient wisdom, modern elegance. Wine traditions flow with honey prosperity and champagne luxury — where millennia of culture shine."
+        },
+        "banana": {
+          "name": "Banana",
+          "description": "Peel back the ordinary. Lemon sunshine bursts with canary joy and butter sweetness — where tropical energy goes absolutely bananas."
+        },
+        "appleInc": {
+          "name": "Apple Inc.",
+          "description": "Think different. Platinum precision meets titanium perfection and steel minimalism — where elegance is engineered, not designed."
+        },
+        "arasaka": {
+          "name": "Arasaka Inc.",
+          "description": "Corporate power, absolute control. Wine authority bleeds into maroon dominance and crimson control — where megacorp rules with iron fist."
+        },
+        "aliexpress": {
+          "name": "Aliexpress",
+          "description": "Shop the world. E-commerce orange-blue energy that brings global markets to your screen."
+        },
+        "alien": {
+          "name": "Alien",
+          "description": "In space, no one can hear you scream. Dark green-black terror that haunts your digital nightmares."
+        },
+        "predator": {
+          "name": "Predator",
+          "description": "If it bleeds, we can kill it. Red-green thermal vision aesthetics for the ultimate hunter."
+        },
+        "anime": {
+          "name": "Anime",
+          "description": "Kawaii overload! Vibrant Japanese animation energy that brings every scene to life with explosive color."
+        },
+        "demonSlayer": {
+          "name": "Demon Slayer",
+          "description": "Breath of the elements. Water and fire unite in a palette that channels the power of breathing techniques."
+        },
+        "onePiece": {
+          "name": "One Piece",
+          "description": "Set sail for adventure! Ocean blue tones that capture the spirit of the Grand Line and endless dreams."
+        },
+        "truffle": {
+          "name": "Truffle",
+          "description": "Luxury unearthed. Rich earthy browns that taste like sophistication and smell like success."
+        },
+        "calamity": {
+          "name": "Calamity",
+          "description": "Cosmic chaos unleashed. Terraria mod aesthetics where disaster meets beauty in violet cosmic splendor."
+        },
+        "berserk": {
+          "name": "Berserk",
+          "description": "Struggle, endure, contend. Dark fantasy brutality in red-black — where every panel bleeds with raw emotion and unrelenting will."
+        },
+        "vagabond": {
+          "name": "Vagabond",
+          "description": "The way of the sword, the way of the brush. Ink-wash perfection that captures the soul of a wandering samurai."
+        },
+        "chainsawMan": {
+          "name": "Chainsaw Man",
+          "description": "REV IT UP! Chaotic crimson energy that screams pure, unhinged action — where chainsaws meet demons meet madness."
+        },
+        "hunterXHunter": {
+          "name": "Hunter x Hunter",
+          "description": "Become a Hunter. Vibrant azure energy that captures the thrill of adventure, friendship, and limitless potential."
+        },
+        "manga": {
+          "name": "Manga",
+          "description": "Pure manga essence. Classic black-white perfection — where every line tells a story and every panel breathes life."
+        },
+        "madeInAbyss": {
+          "name": "Made in Abyss",
+          "description": "Descend into the unknown. Deep violet mysteries that echo the abyss's call — beautiful, terrifying, and unforgettable."
+        },
+        "rubyDawn": {
+          "name": "Ruby Dawn",
+          "description": "Bold, unapologetic crimson that bleeds intensity. This isn't just red — it's raw passion, fierce determination, and the fire that burns at the break of day."
+        },
+        "scarletFire": {
+          "name": "Scarlet Fire",
+          "description": "IGNITE! Pure electric energy that screams action. This red doesn't whisper — it roars with unstoppable momentum and demands your attention."
+        },
+        "cherryBlossom": {
+          "name": "Cherry Blossom",
+          "description": "Delicate yet defiant. Soft pink petals that bloom with confidence — where gentleness meets strength and spring never ends."
+        },
+        "burgundyWine": {
+          "name": "Burgundy Wine",
+          "description": "Refined rebellion. Deep, sophisticated elegance that whispers luxury while commanding respect. Aged to perfection, bold by nature."
+        },
+        "honeyGold": {
+          "name": "Honey Gold",
+          "description": "Liquid sunshine that drips with warmth. Sweet, golden radiance that wraps you in comfort and makes every moment feel like golden hour."
+        },
+        "butterSunshine": {
+          "name": "Butter Sunshine",
+          "description": "Pure joy, pure energy. Cheerful yellow that cuts through the gloom and reminds you that happiness is a choice — and this theme makes it easy."
+        },
+        "canaryBright": {
+          "name": "Canary Bright",
+          "description": "Optimism on steroids. Bright, unapologetic yellow that refuses to dim. This is the color of hope, energy, and unstoppable positivity."
+        },
+        "lemonFresh": {
+          "name": "Lemon Fresh",
+          "description": "Zing! Zesty citrus that wakes you up and keeps you sharp. Fresh, tangy, and impossible to ignore — like a splash of cold water on a hot day."
+        },
+        "chartreuseEnergy": {
+          "name": "Chartreuse Energy",
+          "description": "Bold? Try audacious. Yellow-green that doesn't ask permission — it takes over. Electric, vibrant, and absolutely unapologetic."
+        },
+        "jadeLuxury": {
+          "name": "Jade Luxury",
+          "description": "Ancient elegance meets modern power. Rich green gemstone that whispers wealth while screaming sophistication. Timeless, precious, unstoppable."
+        },
+        "aquaFresh": {
+          "name": "Aqua Fresh",
+          "description": "Dive in. Fresh cyan-blue that washes away the noise and leaves you with crystal clarity. Clean, crisp, and refreshingly bold."
+        },
+        "ceruleanSky": {
+          "name": "Cerulean Sky",
+          "description": "Infinite calm, infinite depth. Sky blue that stretches forever and reminds you that peace isn't passive — it's powerful."
+        },
+        "sapphirePrestige": {
+          "name": "Sapphire Prestige",
+          "description": "Premium by design, elite by nature. Blue gemstone that doesn't just look expensive — it IS expensive. Command respect, demand attention."
+        },
+        "royalElegance": {
+          "name": "Royal Elegance",
+          "description": "Regal. Majestic. Unquestionably blue. This isn't just a color — it's a statement. Rule your workspace like the monarch you are."
+        },
+        "periwinkleDream": {
+          "name": "Periwinkle Dream",
+          "description": "Gentle yet unyielding. Blue-purple that soothes the soul while sharpening the mind. Dreamy, yes — but dreams can be powerful."
+        },
+        "amethystMystic": {
+          "name": "Amethyst Mystic",
+          "description": "Mystical? Absolutely. Purple that channels ancient wisdom and modern magic. This theme doesn't just look mysterious — it IS mysterious."
+        },
+        "mauveElegance": {
+          "name": "Mauve Elegance",
+          "description": "Elegant with an edge. Purple-pink that whispers sophistication while packing a punch. Refined rebellion at its finest."
+        },
+        "lilacSpring": {
+          "name": "Lilac Spring",
+          "description": "Fresh, vibrant, unstoppable. Spring purple that blooms with confidence and refuses to fade. Renewal, rebirth, and raw energy."
+        },
+        "wisteriaCalm": {
+          "name": "Wisteria Calm",
+          "description": "Peaceful? Yes. Weak? Never. Lavender that soothes without surrendering. Calm is a superpower, and this theme proves it."
+        },
+        "wineSophisticated": {
+          "name": "Wine Sophisticated",
+          "description": "Mature, complex, intoxicating. Red-purple that's been aged to perfection. This isn't just sophisticated — it's dangerously refined."
+        },
+        "copperIndustrial": {
+          "name": "Copper Industrial",
+          "description": "Raw, unrefined power. Warm metallic that screams industrial strength. Built tough, designed bold, engineered to last."
+        },
+        "rustNatural": {
+          "name": "Rust Natural",
+          "description": "Weathered, worn, and absolutely unbreakable. Orange-brown that tells a story of endurance. Age isn't weakness — it's character."
+        },
+        "khakiOutdoor": {
+          "name": "Khaki Outdoor",
+          "description": "Military precision meets outdoor adventure. Green-brown that's ready for anything. Tactical, rugged, unstoppable."
+        },
+        "tanComfort": {
+          "name": "Tan Comfort",
+          "description": "Warm, welcoming, unapologetically cozy. Beige that wraps you in comfort without compromising on style. Soft but never weak."
+        },
+        "beigeMinimal": {
+          "name": "Beige Minimal",
+          "description": "Neutral? Yes. Boring? Never. Calm that commands attention through restraint. Minimalism is a statement, and this theme makes it loud."
+        },
+        "vanillaSweet": {
+          "name": "Vanilla Sweet",
+          "description": "Soft cream that's anything but plain. Sweet, smooth, and deceptively powerful. Sometimes the simplest things hit the hardest."
+        },
+        "champagneCelebration": {
+          "name": "Champagne Celebration",
+          "description": "Elegant gold-white that bubbles with sophistication. Every moment is a celebration, and this theme makes sure you know it."
+        },
+        "platinumModern": {
+          "name": "Platinum Modern",
+          "description": "Cool, cutting-edge, absolutely metallic. Platinum that doesn't just look modern — it defines it. Sleek, sharp, unstoppable."
+        },
+        "titaniumTech": {
+          "name": "Titanium Tech",
+          "description": "Strong? Try indestructible. Metallic that's built for the future. Tech-forward, bulletproof, and absolutely unbreakable."
+        },
+        "steelProfessional": {
+          "name": "Steel Professional",
+          "description": "Cool grey-blue that means business. Professional doesn't mean boring — it means powerful, precise, and absolutely in control."
+        },
+        "ironStrong": {
+          "name": "Iron Strong",
+          "description": "Dark, metallic, unyielding. Iron that doesn't bend, doesn't break, doesn't apologize. Strength in its purest form."
+        },
+        "eldenRing": {
+          "name": "Elden Ring",
+          "description": "Golden fantasy epic that demands greatness. This isn't just a theme — it's a legend. Majestic, powerful, and absolutely unforgiving."
+        },
+        "darkSouls": {
+          "name": "Dark Souls",
+          "description": "Dark fantasy despair that embraces the struggle. Every shadow tells a story of endurance. Hard? Yes. Worth it? Absolutely."
+        },
+        "bloodborne": {
+          "name": "Bloodborne",
+          "description": "Gothic horror nightmare that's beautiful in its brutality. Dark, elegant, and absolutely terrifying. Fear is a feature, not a bug."
+        },
+        "sekiro": {
+          "name": "Sekiro",
+          "description": "Feudal Japan precision that cuts through everything. Sharp, focused, and absolutely lethal. Perfection isn't a goal — it's a requirement."
+        },
+        "celeste": {
+          "name": "Celeste",
+          "description": "Mountain climbing adventure that reaches for the stars. Climb higher, push further, never stop. The summit is just the beginning."
+        },
+        "ori": {
+          "name": "Ori and the Blind Forest",
+          "description": "Beautiful forest adventure that blooms with life. Nature's magic meets digital perfection. Gorgeous, enchanting, and absolutely alive."
+        },
+        "cuphead": {
+          "name": "Cuphead",
+          "description": "1930s cartoon style that packs a punch. Retro charm meets modern attitude. Classic, bold, and absolutely unapologetic."
+        },
+        "animalCrossing": {
+          "name": "Animal Crossing",
+          "description": "Peaceful island life that never gets old. Calm, cozy, and absolutely delightful. Sometimes the best adventures are the quietest ones."
+        },
+        "minecraftClassic": {
+          "name": "Minecraft Classic",
+          "description": "Blocky creativity that builds worlds. Simple blocks, infinite possibilities. Classic, timeless, and absolutely limitless."
+        },
+        "teamFortress": {
+          "name": "Team Fortress 2",
+          "description": "Colorful team shooter that never takes itself too seriously. Bold, vibrant, and absolutely chaotic. Fun is mandatory."
+        },
+        "left4Dead": {
+          "name": "Left 4 Dead",
+          "description": "Zombie apocalypse that's as intense as it gets. Dark, gritty, and absolutely relentless. Survival isn't optional — it's everything."
+        },
+        "marbleElegance": {
+          "name": "Marble Elegance",
+          "description": "Classic white stone that's been polished to perfection. Timeless elegance that never goes out of style. Refined, pure, and absolutely majestic."
+        },
+        "moonlightSerenity": {
+          "name": "Moonlight Serenity",
+          "description": "Peaceful night blue that whispers calm into chaos. Serenity isn't weakness — it's power. Let the moonlight guide you."
+        },
+        "neonCyberpunk": {
+          "name": "Neon Cyberpunk",
+          "description": "Electric future that's already here. Neon-soaked streets, digital dreams, and absolutely no apologies. The future is now, and it's bold."
+        },
+        "tropicalParadise": {
+          "name": "Tropical Paradise",
+          "description": "Turquoise and coral that scream vacation vibes. Paradise isn't a place — it's a state of mind, and this theme brings it home."
+        },
+        "luxuryGold": {
+          "name": "Luxury Gold",
+          "description": "Premium elegance that doesn't just look expensive — it IS expensive. Gold that commands respect and demands attention. Elite by design."
+        },
+        "woodNatural": {
+          "name": "Wood Natural",
+          "description": "Rustic warmth that feels like home. Natural, authentic, and absolutely unpretentious. Sometimes the simplest things are the most powerful."
+        },
+        "bladeRunner": {
+          "name": "Blade Runner",
+          "description": "Neon crimson in cyberpunk city that bleeds atmosphere. Dark, moody, and absolutely cinematic. The future is neon, and it's beautiful."
+        },
+        "starWars": {
+          "name": "Star Wars",
+          "description": "Galactic blue and red that screams epic adventure. The Force is strong with this one. May the theme be with you."
+        },
+        "google": {
+          "name": "Google",
+          "description": "Colorful and playful that never takes itself too seriously. Bold, vibrant, and absolutely fun. Innovation meets joy."
+        },
+        "microsoft": {
+          "name": "Microsoft",
+          "description": "Professional blue that means business. Corporate power meets digital excellence. Built for productivity, designed for success."
+        },
+        "netflix": {
+          "name": "Netflix",
+          "description": "Bold red streaming that commands attention. Binge-worthy aesthetics for binge-worthy content. Entertainment, elevated."
+        },
+        "spotify": {
+          "name": "Spotify",
+          "description": "Green music vibes that never stop. Rhythm, energy, and absolutely infectious. Your workspace just got a soundtrack."
+        },
+        "discord": {
+          "name": "Discord",
+          "description": "Blurple community that brings people together. Social, vibrant, and absolutely connected. Where conversations come alive."
+        },
+        "github": {
+          "name": "GitHub",
+          "description": "Code green that means business. Developer-approved, productivity-driven, and absolutely essential. Code, commit, conquer."
+        },
+        "twitter": {
+          "name": "Twitter",
+          "description": "Sky blue social that's always trending. Fast, fresh, and absolutely current. Stay connected, stay informed."
+        },
+        "instagram": {
+          "name": "Instagram",
+          "description": "Gradient purple to pink that screams creativity. Visual storytelling meets digital perfection. Your feed, your story."
+        },
+        "youtube": {
+          "name": "YouTube",
+          "description": "Red video platform that's impossible to ignore. Content creation, elevated. Watch, create, dominate."
+        },
+        "amazon": {
+          "name": "Amazon",
+          "description": "Orange shopping that delivers everything. Bold, reliable, and absolutely unstoppable. Prime time, all the time."
+        },
+        "tesla": {
+          "name": "Tesla",
+          "description": "Electric red that's charged with innovation. Future-forward, sleek, and absolutely powerful. Drive the future."
+        },
+        "nasa": {
+          "name": "NASA",
+          "description": "Space blue that reaches for the stars. Infinite possibilities, endless exploration. The final frontier, now on your screen."
+        },
+        "starbucks": {
+          "name": "Starbucks",
+          "description": "Green coffee that's always brewing. Caffeinated creativity meets premium aesthetics. Fuel your hustle."
+        },
+        "cocaCola": {
+          "name": "Coca-Cola",
+          "description": "Classic red that's been refreshing the world for generations. Timeless, iconic, and absolutely unforgettable. The real thing."
+        },
+        "mcdonalds": {
+          "name": "McDonald's",
+          "description": "Golden arches that shine bright. Fast, bold, and absolutely recognizable. I'm lovin' it, and you will too."
+        },
+        "forestDawn": {
+          "name": "Forest Dawn",
+          "description": "Lost in jungle dreams. Jade shadows dance with moss-green whispers and chartreuse dawn — where nature's wild heart beats eternal."
+        },
+        "oceanDepths": {
+          "name": "Ocean Depths",
+          "description": "Dive into lake serenity. Sapphire depths flow through cerulean currents and aqua tranquility — where peace runs deep and calm never ends."
+        },
+        "sunsetBeach": {
+          "name": "Sunset Beach",
+          "description": "Bask on beach paradise. Tangerine sunsets melt into apricot waves and honeyed sands — where vacation never ends and warmth is eternal."
+        },
+        "mountainPeak": {
+          "name": "Mountain Peak",
+          "description": "Reach for mountain heights. Cerulean peaks pierce aqua skies with periwinkle majesty — where the summit calls and clarity reigns supreme."
+        },
+        "autumnLeaves": {
+          "name": "Autumn Leaves",
+          "description": "Embrace the valley's fire. Vermillion leaves burn with rust memories and copper warmth — where autumn's blaze never fades."
+        },
+        "springBloom": {
+          "name": "Spring Bloom",
+          "description": "Fresh greens and pinks that burst with life. Renewal, rebirth, and absolutely unstoppable growth. Spring never looked so good."
+        },
+        "winterFrost": {
+          "name": "Winter Frost",
+          "description": "Cool blues and silvers that sparkle with elegance. Crisp, clean, and absolutely pristine. Winter's beauty, captured forever."
+        },
+        "ibm": {
+          "name": "IBM",
+          "description": "Enterprise precision, engineered. Sapphire trust meets cerulean reliability and steel perfection — where decades of excellence shine."
+        },
+        "oracle": {
+          "name": "Oracle",
+          "description": "Corporate power, absolute authority. Crimson dominance meets wine prestige and platinum excellence — where business means everything."
+        },
+        "adobe": {
+          "name": "Adobe",
+          "description": "Creative fire, innovation's spark. Vermillion passion burns with rust intensity and titanium precision — where artistry meets excellence."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Cloud blue that scales to infinity. Enterprise power meets cloud flexibility. The sky's the limit, and this theme proves it."
+        },
+        "paypal": {
+          "name": "PayPal",
+          "description": "Payment blue that you can trust. Secure, reliable, and absolutely essential. When money moves, this theme moves with it."
+        },
+        "visa": {
+          "name": "Visa",
+          "description": "Blue and gold that's accepted everywhere. Classic, trusted, and absolutely universal. The world's payment system, now on your screen."
+        },
+        "mastercard": {
+          "name": "Mastercard",
+          "description": "Red and orange that's impossible to miss. Bold, vibrant, and absolutely recognizable. There are things money can't buy, but this theme isn't one of them."
+        },
+        "eightiesNeon": {
+          "name": "80s Neon",
+          "description": "The 80s called — they want their aesthetic back. Neon-pink dreams bleed into neon-cyan nights and neon-blue futures — where retro never dies."
+        },
+        "vaporwave": {
+          "name": "Vaporwave",
+          "description": "A E S T H E T I C perfection. Pastel-pink dreams float through aqua waves and periwinkle skies — where nostalgia meets surreal beauty."
+        },
+        "synthwave": {
+          "name": "Synthwave",
+          "description": "The future that never was, now on your screen. Tangerine sunsets pulse with amethyst dreams and wisteria nights — where synth-driven nostalgia never ends."
+        },
+        "retroGaming": {
+          "name": "Retro Gaming",
+          "description": "Game over? Never. Game on? Always. Neon-green pixels clash with neon-pink chaos and neon-cyan glory — where arcade perfection lives forever."
+        },
+        "crimsonDawn": {
+          "name": "Crimson Dawn",
+          "description": "Deep red morning light"
+        },
+        "limeFresh": {
+          "name": "Lime Fresh",
+          "description": "Vibrant green energy"
+        },
+        "roseGarden": {
+          "name": "Rose Garden",
+          "description": "Elegant pink blooms"
+        },
+        "mintBreeze": {
+          "name": "Mint Breeze",
+          "description": "Fresh cool mint"
+        },
+        "lavenderDreams": {
+          "name": "Lavender Dreams",
+          "description": "Peaceful purple calm"
+        },
+        "turquoiseWaves": {
+          "name": "Turquoise Waves",
+          "description": "Ocean blue-green"
+        },
+        "sageWisdom": {
+          "name": "Sage Wisdom",
+          "description": "Muted green tranquility"
+        },
+        "coralReef": {
+          "name": "Coral Reef",
+          "description": "Tropical underwater"
+        },
+        "orchidElegance": {
+          "name": "Orchid Elegance",
+          "description": "Sophisticated purple"
+        },
+        "seafoamSerene": {
+          "name": "Seafoam Serene",
+          "description": "Calm mint-green"
+        },
+        "saffronGold": {
+          "name": "Saffron Gold",
+          "description": "Golden spice warmth"
+        },
+        "peachBlossom": {
+          "name": "Peach Blossom",
+          "description": "Soft spring pink"
+        },
+        "salmonSunset": {
+          "name": "Salmon Sunset",
+          "description": "Warm evening glow"
+        },
+        "oliveNature": {
+          "name": "Olive Nature",
+          "description": "Earthy green tones"
+        },
+        "navyProfessional": {
+          "name": "Navy Professional",
+          "description": "Deep blue business"
+        },
+        "skyOpen": {
+          "name": "Sky Open",
+          "description": "Bright open blue"
+        },
+        "oceanDeep": {
+          "name": "Ocean Deep",
+          "description": "Deep blue depths"
+        },
+        "bronzeVintage": {
+          "name": "Bronze Vintage",
+          "description": "Classic warm bronze"
+        },
+        "silverModern": {
+          "name": "Silver Modern",
+          "description": "Cool metallic silver"
+        },
+        "graphiteMinimal": {
+          "name": "Graphite Minimal",
+          "description": "Modern grey minimalism"
+        },
+        "crimsonAmber": {
+          "name": "Crimson Amber",
+          "description": "Bold red and gold"
+        },
+        "limeCyan": {
+          "name": "Lime Cyan",
+          "description": "Fresh green-blue"
+        },
+        "roseGold": {
+          "name": "Rose Gold",
+          "description": "Elegant pink-gold"
+        },
+        "mintTeal": {
+          "name": "Mint Teal",
+          "description": "Cool mint-blue"
+        },
+        "lavenderPlum": {
+          "name": "Lavender Plum",
+          "description": "Soft purple harmony"
+        },
+        "turquoiseAzure": {
+          "name": "Turquoise Azure",
+          "description": "Bright blue-green"
+        },
+        "coralPeach": {
+          "name": "Coral Peach",
+          "description": "Warm coral-pink"
+        },
+        "orchidViolet": {
+          "name": "Orchid Violet",
+          "description": "Rich purple elegance"
+        },
+        "seafoamEmerald": {
+          "name": "Seafoam Emerald",
+          "description": "Calm green-blue"
+        },
+        "sageForest": {
+          "name": "Sage Forest",
+          "description": "Natural green harmony"
+        },
+        "doomEternal": {
+          "name": "Doom Eternal",
+          "description": "Rip and tear, until it is done. Crimson hellfire burns with wine darkness and maroon fury — where demons fear to tread."
+        },
+        "tronLegacy": {
+          "name": "Tron Legacy",
+          "description": "Enter the grid. Neon-cyan circuits pulse with neon-blue energy and aqua brilliance — where digital dreams become reality."
+        },
+        "massEffect": {
+          "name": "Mass Effect",
+          "description": "Commander, the galaxy awaits. Royal majesty meets periwinkle stars and amethyst nebulas — where space opera dreams come true."
+        },
+        "borderlands": {
+          "name": "Borderlands",
+          "description": "Welcome to Pandora. Tangerine wastelands burn with vermillion chaos and rust decay — where cell-shaded madness never ends."
+        },
+        "bioshock": {
+          "name": "BioShock",
+          "description": "Would you kindly? Honey elegance flows with butter luxury and champagne decadence — where art deco meets underwater dreams."
+        },
+        "fallout": {
+          "name": "Fallout",
+          "description": "Post-apocalyptic wasteland"
+        },
+        "destiny": {
+          "name": "Destiny",
+          "description": "Space fantasy epic"
+        },
+        "deadSpace": {
+          "name": "Dead Space",
+          "description": "Horror in space"
+        },
+        "mirrorsEdge": {
+          "name": "Mirror's Edge",
+          "description": "Parkour white city"
+        },
+        "cyberpunk2077": {
+          "name": "Cyberpunk 2077",
+          "description": "Neon future dystopia"
+        },
+        "titanfall": {
+          "name": "Titanfall",
+          "description": "Mech combat action"
+        },
+        "overwatch2": {
+          "name": "Overwatch 2",
+          "description": "Colorful hero shooter"
+        },
+        "rainbowSix": {
+          "name": "Rainbow Six",
+          "description": "Tactical military ops"
+        },
+        "callOfDuty": {
+          "name": "Call of Duty",
+          "description": "Military action shooter"
+        },
+        "matrix": {
+          "name": "The Matrix",
+          "description": "Green code reality"
+        },
+        "muted90s": {
+          "name": "Muted 90s",
+          "description": "Dusty colors of a forgotten decade. Retro vibes that hit different. When dial-up was king and aesthetics were simpler. Throwback to the good old days."
+        },
+        "dispatch": {
+          "name": "Dispatch",
+          "description": "Terminal aesthetics meet tactical precision. Clean, functional, and absolutely no-nonsense. When you need results, not excuses."
+        },
+        "teardown": {
+          "name": "Teardown",
+          "description": "Voxel destruction meets strategic chaos. Every pixel matters, every action counts. Build, destroy, rebuild. The cycle of creation through demolition."
+        },
+        "drumsOfLiberation": {
+          "name": "Drums of Liberation",
+          "description": "Gear 5 energy unleashed. Yellow lightning crackles through every pixel. Freedom, joy, and absolute power. When you're not just playing — you're liberating."
+        },
+        "gear5": {
+          "name": "Gear 5",
+          "description": "The peak of transformation. Golden energy flows through your interface. Joy, freedom, and unstoppable momentum. The ultimate form, now on your screen."
+        },
+        "luck": {
+          "name": "Luck",
+          "description": "Fortune favors the bold. Green and gold dance together in perfect harmony. When opportunity knocks, this theme answers. Your lucky day starts here."
+        },
+        "jujutsuKaisen": {
+          "name": "Jujutsu Kaisen",
+          "description": "Cursed energy flows through dark corridors. Purple and blue create an atmosphere of mystery and power. Domain expansion, now in your interface."
+        },
+        "towel": {
+          "name": "Towel",
+          "description": "Soft, comforting, and absolutely essential. The most underrated tool in the universe. Simple, warm, and always there when you need it. Don't panic."
+        },
+        "shit": {
+          "name": "Shit",
+          "description": "Bold, earthy, and unapologetically honest. Sometimes you need to call things what they are. Brown, real, and absolutely no filter. When subtlety is overrated."
+        },
+        "pipBoy": {
+          "name": "Pip-Boy",
+          "description": "The iconic green terminal interface from Fallout. Vault-Tec approved. Nuclear wasteland aesthetic meets retro computing. Perfect for wandering the wasteland or debugging code."
+        },
+        "programming": {
+          "name": "Programming",
+          "description": "Modern developer workspace. Clean, focused, and optimized for long coding sessions. Where syntax highlighting meets productivity."
+        },
+        "outlast": {
+          "name": "Outlast",
+          "description": "Horror that seeps into your soul. Dark, twisted, and absolutely terrifying. Red light in the darkness. Survival is not guaranteed, but fear is."
+        },
+        "phasmophobia": {
+          "name": "Phasmophobia",
+          "description": "Eerie purple light in haunted darkness. Ghosts, mysteries, and the unknown. When fear is your constant companion. The paranormal, now on your screen."
+        },
+        "fnaf1": {
+          "name": "FNAF 1",
+          "description": "The original nightmare begins. Red and yellow in the darkness. Animatronics move, time ticks away. Five nights, endless terror. The pizzeria awaits."
+        },
+        "fnaf2": {
+          "name": "FNAF 2",
+          "description": "The sequel that upped the ante. Bright colors hide darker secrets. More animatronics, less time. The party continues, but so does the fear."
+        },
+        "fnaf3": {
+          "name": "FNAF 3",
+          "description": "Green decay in abandoned halls. Springtrap roams the shadows. The past comes back to haunt you. Thirty years later, the nightmare persists."
+        },
+        "fnaf4": {
+          "name": "FNAF 4",
+          "description": "Nightmares in a child's room. Dark purple and blue shadows. The fear is real, the monsters are closer. The bedroom becomes a prison."
+        },
+        "fnafSisterLocation": {
+          "name": "FNAF: Sister Location",
+          "description": "Futuristic blue underground. Clean surfaces hide mechanical horrors. The facility runs deep, and so do the secrets. Tech meets terror."
+        },
+        "fnafPizzeriaSimulator": {
+          "name": "FNAF: Pizzeria Simulator",
+          "description": "Orange and yellow manage chaos. Run a pizzeria, avoid the animatronics. Business meets survival. The ultimate test of multitasking under pressure."
+        },
+        "fnafUltimateCustomNight": {
+          "name": "FNAF: Ultimate Custom Night",
+          "description": "Neon chaos in a personalized hell. Every animatronic, every nightmare. Customize your own terror. When fifty animatronics are not enough."
+        },
+        "fnafHelpWanted": {
+          "name": "FNAF: Help Wanted",
+          "description": "VR nightmares in metallic silver. The terror is immersive, the fear is real. Virtual reality meets actual horror. Put on the headset, if you dare."
+        },
+        "fnafSecurityBreach": {
+          "name": "FNAF: Security Breach",
+          "description": "Neon pink and blue in a mega mall. Bright colors hide dark secrets. The animatronics are bigger, the chase is longer. The pizzaplex never sleeps."
+        },
+        "fnafRuin": {
+          "name": "FNAF: Ruin",
+          "description": "Rust and decay in the aftermath. The pizzaplex has fallen, but the horror remains. Broken, dark, and absolutely haunting. The end is only the beginning."
+        },
+        "fnafHelpWanted2": {
+          "name": "FNAF: Help Wanted 2",
+          "description": "VR terror returns with triple the intensity. Platinum and titanium in virtual nightmares. The sequel to fear. More animatronics, more horror, more everything."
+        },
+        "artisticVision": {
+          "name": "Artistic Vision",
+          "description": "Where creativity meets elegance. Purple dreams flow through gallery walls. Every pixel is a masterpiece, every moment is inspiration. Create without limits."
+        },
+        "colorfulCanvas": {
+          "name": "Colorful Canvas",
+          "description": "Explosion of colors, burst of energy. Neon dreams paint the digital canvas. When creativity knows no bounds, and every idea deserves a rainbow."
+        },
+        "designStudio": {
+          "name": "Design Studio",
+          "description": "Professional creativity in perfect balance. Clean blues meet artistic surfaces. Where design thinking meets digital perfection. Your workspace, your masterpiece."
+        },
+        "creativeSpark": {
+          "name": "Creative Spark",
+          "description": "Ignite your imagination. Magenta and violet dance in aurora light. When inspiration strikes, this theme captures it. Creative energy, unleashed."
+        },
+        "pastelDreams": {
+          "name": "Pastel Dreams",
+          "description": "Soft, gentle, absolutely dreamy. Pastel colors float on cloud surfaces. When subtlety is strength, and dreams are painted in soft hues."
+        },
+        "abstractArt": {
+          "name": "Abstract Art",
+          "description": "Bold shapes, vibrant colors, pure expression. Royal blues meet abstract surfaces. Where art breaks rules, and creativity sets them free."
+        },
+        "executiveSuite": {
+          "name": "Executive Suite",
+          "description": "Power meets elegance. Navy precision on premium surfaces. When business is serious, and success is the only option. Command respect, demand excellence."
+        },
+        "corporatePower": {
+          "name": "Corporate Power",
+          "description": "Authority in every pixel. Graphite and steel create unbreakable professionalism. When corporate means powerful, and business means results."
+        },
+        "businessClass": {
+          "name": "Business Class",
+          "description": "First-class professionalism. Royal elegance meets platinum precision. When you work at the top, your theme should match. Excellence, elevated."
+        },
+        "boardroom": {
+          "name": "Boardroom",
+          "description": "Where decisions are made. Charcoal authority on sophisticated surfaces. Serious business, serious style. When every meeting matters."
+        },
+        "prestige": {
+          "name": "Prestige",
+          "description": "Luxury defined. Gold and champagne create unparalleled elegance. When status matters, and excellence is expected. Premium by design."
+        },
+        "enterprise": {
+          "name": "Enterprise",
+          "description": "Built for scale. Cobalt strength meets urban surfaces. When business is global, and your theme should match. Enterprise-grade, always."
+        },
+        "pureMinimal": {
+          "name": "Pure Minimal",
+          "description": "Less is everything. Pure white on snow surfaces. When simplicity is perfection, and every pixel matters. Minimalism, mastered."
+        },
+        "cleanSlate": {
+          "name": "Clean Slate",
+          "description": "Fresh start, clean design. Graphite precision on ivory surfaces. When clarity is key, and distractions are eliminated. Start fresh, stay focused."
+        },
+        "essence": {
+          "name": "Essence",
+          "description": "The core of minimalism. Mono precision on ultra-clean surfaces. When nothing is everything, and less is infinitely more. Pure essence."
+        },
+        "zen": {
+          "name": "Zen",
+          "description": "Peace in every pixel. Sage tranquility on mist surfaces. When calm is power, and simplicity is wisdom. Find your center."
+        },
+        "breath": {
+          "name": "Breath",
+          "description": "Space to breathe. Silver elegance on pearl surfaces. When minimalism meets comfort, and design takes a breath. Light, airy, perfect."
+        },
+        "voidMinimal": {
+          "name": "Void Minimal",
+          "description": "Dark minimalism perfected. Pure accents on void surfaces. When darkness is clarity, and emptiness is full. Minimal, dark, absolute."
+        },
+        "neonExplosion": {
+          "name": "Neon Explosion",
+          "description": "Color bomb detonated. Neon pink, green, and blue collide in electric chaos. When vibrant isn't enough, and energy is everything. Explosive, unstoppable."
+        },
+        "electricVibe": {
+          "name": "Electric Vibe",
+          "description": "Charged with energy. Neon cyan and yellow pulse with laser precision. When electricity flows through your interface, and every click is power."
+        },
+        "rainbowBurst": {
+          "name": "Rainbow Burst",
+          "description": "Every color, all at once. Fuchsia, lime, and cyan explode in rainbow glory. When vibrant means everything, and color is king. Burst with energy."
+        },
+        "sunsetFury": {
+          "name": "Sunset Fury",
+          "description": "Fire in the sky. Vermillion, tangerine, and canary burn with sunset intensity. When warmth meets energy, and colors rage. Sunset, unleashed."
+        },
+        "plasmaCore": {
+          "name": "Plasma Core",
+          "description": "Plasma energy unleashed. Neon purple and orange pulse with futuristic power. When technology meets vibrancy, and energy is infinite. Core activated."
+        },
+        "energyRush": {
+          "name": "Energy Rush",
+          "description": "Pure energy, pure vibrancy. Chartreuse, lime, and neon green create unstoppable momentum. When life needs a boost, this theme delivers. Rush of energy."
+        }
+      },
       "defaultTypography": "Default",
       "comfortableTypography": "Comfortable",
       "compactTypography": "Compact",
-      "standardContrast": "Standard",
-      "boldContrast": "Bold",
       "flatDepth": "Flat",
       "softDepth": "Soft",
       "elevatedDepth": "Elevated",
       "animatedMotion": "Animated",
-      "reducedMotion": "Reduced",
       "default": "Default",
       "resetToDefault": "Reset to default",
       "createTheme": "Create Theme",
@@ -2142,16 +3087,10 @@
       "unsavedTheme": "Unsaved Theme",
       "themeInfo": "Info",
       "browseThemes": "Gallery",
-      "customize": "Customize",
       "noThemeSelected": "None selected",
       "random": "Random",
-      "accentColor": "Accent color",
-      "typography": "Typography",
       "contrastLabel": "Contrast",
-      "depth": "Depth",
-      "motionLabel": "Motion",
       "group": "Group",
-      "radius": "Radius",
       "radiusSmall": "Small",
       "radiusMedium": "Medium",
       "radiusLarge": "Large",
@@ -2174,952 +3113,6 @@
         "softDescription": "Gentle ambient shadows for subtle depth.",
         "elevated": "Elevated",
         "elevatedDescription": "Pronounced shadows suited for hero moments."
-      },
-      "themes": {
-        "defaultTheme": {
-          "name": "Default Theme",
-          "description": "The classic choice — pure elegance meets obsidian darkness. Timeless, refined, and effortlessly comfortable."
-        },
-        "midnightBlue": {
-          "name": "Midnight Blue",
-          "description": "Plunge into the abyss of focus. Sapphire depths meet cerulean brilliance under the nightfall sky — where productivity becomes an art form."
-        },
-        "sunsetWarm": {
-          "name": "Sunset Warm",
-          "description": "Bask in the firelight of inspiration. Tangerine flames dance with apricot embers and honeyed warmth — where every moment feels like golden hour."
-        },
-        "forestGreen": {
-          "name": "Forest Green",
-          "description": "Lost in the jungle of creativity. Jade shadows mingle with moss-green whispers and chartreuse bursts — where nature's wild heart beats in every pixel."
-        },
-        "minimalLight": {
-          "name": "Minimal Light",
-          "description": "Less is more, perfected. Ultra-clean aesthetics that strip away noise and let your content shine."
-        },
-        "cosmicDark": {
-          "name": "Cosmic Dark",
-          "description": "Wander among starlight dreams. Amethyst galaxies swirl with wisteria nebulae and lilac constellations — where the universe whispers secrets in purple hues."
-        },
-        "oceanBreeze": {
-          "name": "Ocean Breeze",
-          "description": "Drift on lake serenity. Aqua currents flow through cerulean depths and turquoise shallows — where calm waters reflect infinite peace."
-        },
-        "autumnWarmth": {
-          "name": "Autumn Warmth",
-          "description": "Embrace the valley's embrace. Vermillion leaves rustle with copper whispers and rust memories — where autumn's fire burns eternal."
-        },
-        "snowWhite": {
-          "name": "Snow White",
-          "description": "Pristine purity meets elegance. Crisp whites and subtle grays that create a canvas of infinite possibilities."
-        },
-        "deepPurple": {
-          "name": "Deep Purple",
-          "description": "Reign under eclipse majesty. Royal power meets mauve elegance and wisteria dreams — where purple passion rules supreme."
-        },
-        "cyberpunk": {
-          "name": "Cyberpunk 2077",
-          "description": "Wake up, samurai. Neon-pink streets bleed into neon-blue dreams under cyber's electric sky — where the future screams in technicolor."
-        },
-        "minecraft": {
-          "name": "Minecraft",
-          "description": "Craft your digital world. Blocky perfection meets earthy tones — where creativity knows no bounds."
-        },
-        "csgo": {
-          "name": "CS:GO",
-          "description": "Lock and load. Tangerine precision meets vermillion intensity — where every shot counts and victory tastes like fire."
-        },
-        "dota": {
-          "name": "Dota 2",
-          "description": "The ancient calls. Sapphire wisdom clashes with crimson fury and royal power — where legends are forged in eternal conflict."
-        },
-        "anime1": {
-          "name": "Studio Ghibli",
-          "description": "Whimsical wonder awaits. Soft pastels and gentle gradients that capture the magic of Miyazaki's worlds."
-        },
-        "anime2": {
-          "name": "Neon Genesis",
-          "description": "The future is now. Electric purples and cyber greens that pulse with the energy of tomorrow."
-        },
-        "anime3": {
-          "name": "One Piece",
-          "description": "Set sail for adventure. Vibrant blues and warm oranges that capture the spirit of the Grand Line."
-        },
-        "terraria": {
-          "description": "Dig deep, build high. Copper treasures gleam with honey warmth and rust memories — where adventure never ends.",
-          "name": "Terraria"
-        },
-        "geometryDash": {
-          "description": "Feel the beat. Neon-green chaos meets neon-cyan rhythm and chartreuse explosions — where every click is pure electric energy.",
-          "name": "Geometry Dash"
-        },
-        "valorant": {
-          "description": "Precision meets power. Stark red-black contrast that screams tactical excellence and lethal focus.",
-          "name": "Valorant"
-        },
-        "leagueOfLegends": {
-          "description": "Welcome to the Rift. Royal gold and blue unite in regal splendor — where champions are born.",
-          "name": "League of Legends"
-        },
-        "overwatch": {
-          "description": "Heroes never die. Cerulean courage meets tangerine power and aqua brilliance — where every play becomes legendary.",
-          "name": "Overwatch"
-        },
-        "apexLegends": {
-          "description": "Become a legend. Fiery orange-red energy that fuels your climb to the top of the arena.",
-          "name": "Apex Legends"
-        },
-        "fortnite": {
-          "description": "Victory royale vibes. Neon-pink celebrations explode with neon-cyan energy and periwinkle dreams — where every win is a party.",
-          "name": "Fortnite"
-        },
-        "amongUs": {
-          "description": "Sus vibes only. Crimson suspicion meets aqua innocence and lime chaos — where trust is dead and fun is mandatory.",
-          "name": "Among Us"
-        },
-        "pokemon": {
-          "description": "Gotta catch 'em all! Canary joy meets sapphire adventure and lemon sunshine — where friendship and adventure never end.",
-          "name": "Pokémon"
-        },
-        "zelda": {
-          "description": "Courage, wisdom, power. Honey treasures gleam with jade wisdom and chartreuse magic — where the hero's journey never ends.",
-          "name": "The Legend of Zelda"
-        },
-        "portal": {
-          "description": "The cake is a lie. Aperture Science's iconic blue-orange portals that bend reality itself.",
-          "name": "Portal"
-        },
-        "halfLife": {
-          "description": "Wake up, Mr. Freeman. Black Mesa's signature orange hazard warnings — where science meets survival.",
-          "name": "Half-Life"
-        },
-        "undertale": {
-          "description": "Determination flows through you. Warm, nostalgic earth tones that tell a story of friendship and choice.",
-          "name": "Undertale"
-        },
-        "hollowKnight": {
-          "description": "Descend into Hallownest. Dark depths pierced by pale white light — a kingdom of bugs and dreams.",
-          "name": "Hollow Knight"
-        },
-        "stardewValley": {
-          "description": "Simple life, endless joy. Warm greens and browns that capture the peaceful rhythm of farm living.",
-          "name": "Stardew Valley"
-        },
-        "balatro": {
-          "name": "Balatro",
-          "description": "All in. Butter luck meets canary fortune and honey riches — where every hand is a gamble and every win is golden."
-        },
-        "metroLastLight": {
-          "name": "Metro Last Light",
-          "description": "Survive the tunnels. Vermillion desperation burns with rust decay under eclipse darkness — where hope flickers in the void."
-        },
-        "metroExodus": {
-          "name": "Metro Exodus",
-          "description": "Escape the wasteland. Fiery orange-red tones that burn with the will to survive and find home."
-        },
-        "warThunder": {
-          "name": "War Thunder",
-          "description": "Take to the skies. Military precision in blue-gray tones — where every mission is a masterpiece."
-        },
-        "warhammer": {
-          "name": "Warhammer",
-          "description": "In the grim darkness, there is only war. Stark red-black contrast that embodies the eternal conflict."
-        },
-        "clashRoyale": {
-          "name": "Clash Royale",
-          "description": "Clash of colors! Vibrant mobile strategy that brings the arena to life with explosive energy."
-        },
-        "blockStrike": {
-          "name": "Block Strike",
-          "description": "Block by block, victory by victory. Voxel perfection meets FPS action in pixelated glory."
-        },
-        "scp": {
-          "name": "SCP Foundation",
-          "description": "[REDACTED]. Crimson warnings bleed into wine secrets and maroon containment — where knowledge is dangerous and silence is golden."
-        },
-        "backrooms": {
-          "name": "Backrooms",
-          "description": "You've nocliped out of reality. Vanilla walls stretch into beige infinity and tan liminal hell — where time is meaningless and escape is impossible."
-        },
-        "ussr": {
-          "name": "USSR",
-          "description": "Союз нерушимый. Crimson power meets honey glory and butter warmth — where history's red banner flies eternal."
-        },
-        "china": {
-          "name": "China",
-          "description": "Ancient wisdom, modern elegance. Wine traditions flow with honey prosperity and champagne luxury — where millennia of culture shine."
-        },
-        "banana": {
-          "name": "Banana",
-          "description": "Peel back the ordinary. Lemon sunshine bursts with canary joy and butter sweetness — where tropical energy goes absolutely bananas."
-        },
-        "appleInc": {
-          "name": "Apple Inc.",
-          "description": "Think different. Platinum precision meets titanium perfection and steel minimalism — where elegance is engineered, not designed."
-        },
-        "arasaka": {
-          "name": "Arasaka Inc.",
-          "description": "Corporate power, absolute control. Wine authority bleeds into maroon dominance and crimson control — where megacorp rules with iron fist."
-        },
-        "aliexpress": {
-          "name": "Aliexpress",
-          "description": "Shop the world. E-commerce orange-blue energy that brings global markets to your screen."
-        },
-        "alien": {
-          "name": "Alien",
-          "description": "In space, no one can hear you scream. Dark green-black terror that haunts your digital nightmares."
-        },
-        "predator": {
-          "name": "Predator",
-          "description": "If it bleeds, we can kill it. Red-green thermal vision aesthetics for the ultimate hunter."
-        },
-        "anime": {
-          "name": "Anime",
-          "description": "Kawaii overload! Vibrant Japanese animation energy that brings every scene to life with explosive color."
-        },
-        "demonSlayer": {
-          "name": "Demon Slayer",
-          "description": "Breath of the elements. Water and fire unite in a palette that channels the power of breathing techniques."
-        },
-        "onePiece": {
-          "name": "One Piece",
-          "description": "Set sail for adventure! Ocean blue tones that capture the spirit of the Grand Line and endless dreams."
-        },
-        "truffle": {
-          "name": "Truffle",
-          "description": "Luxury unearthed. Rich earthy browns that taste like sophistication and smell like success."
-        },
-        "calamity": {
-          "name": "Calamity",
-          "description": "Cosmic chaos unleashed. Terraria mod aesthetics where disaster meets beauty in violet cosmic splendor."
-        },
-        "berserk": {
-          "name": "Berserk",
-          "description": "Struggle, endure, contend. Dark fantasy brutality in red-black — where every panel bleeds with raw emotion and unrelenting will."
-        },
-        "vagabond": {
-          "name": "Vagabond",
-          "description": "The way of the sword, the way of the brush. Ink-wash perfection that captures the soul of a wandering samurai."
-        },
-        "chainsawMan": {
-          "name": "Chainsaw Man",
-          "description": "REV IT UP! Chaotic crimson energy that screams pure, unhinged action — where chainsaws meet demons meet madness."
-        },
-        "hunterXHunter": {
-          "name": "Hunter x Hunter",
-          "description": "Become a Hunter. Vibrant azure energy that captures the thrill of adventure, friendship, and limitless potential."
-        },
-        "manga": {
-          "name": "Manga",
-          "description": "Pure manga essence. Classic black-white perfection — where every line tells a story and every panel breathes life."
-        },
-        "madeInAbyss": {
-          "name": "Made in Abyss",
-          "description": "Descend into the unknown. Deep violet mysteries that echo the abyss's call — beautiful, terrifying, and unforgettable."
-        },
-        "rubyDawn": {
-          "name": "Ruby Dawn",
-          "description": "Bold, unapologetic crimson that bleeds intensity. This isn't just red — it's raw passion, fierce determination, and the fire that burns at the break of day."
-        },
-        "scarletFire": {
-          "name": "Scarlet Fire",
-          "description": "IGNITE! Pure electric energy that screams action. This red doesn't whisper — it roars with unstoppable momentum and demands your attention."
-        },
-        "cherryBlossom": {
-          "name": "Cherry Blossom",
-          "description": "Delicate yet defiant. Soft pink petals that bloom with confidence — where gentleness meets strength and spring never ends."
-        },
-        "burgundyWine": {
-          "name": "Burgundy Wine",
-          "description": "Refined rebellion. Deep, sophisticated elegance that whispers luxury while commanding respect. Aged to perfection, bold by nature."
-        },
-        "honeyGold": {
-          "name": "Honey Gold",
-          "description": "Liquid sunshine that drips with warmth. Sweet, golden radiance that wraps you in comfort and makes every moment feel like golden hour."
-        },
-        "butterSunshine": {
-          "name": "Butter Sunshine",
-          "description": "Pure joy, pure energy. Cheerful yellow that cuts through the gloom and reminds you that happiness is a choice — and this theme makes it easy."
-        },
-        "canaryBright": {
-          "name": "Canary Bright",
-          "description": "Optimism on steroids. Bright, unapologetic yellow that refuses to dim. This is the color of hope, energy, and unstoppable positivity."
-        },
-        "lemonFresh": {
-          "name": "Lemon Fresh",
-          "description": "Zing! Zesty citrus that wakes you up and keeps you sharp. Fresh, tangy, and impossible to ignore — like a splash of cold water on a hot day."
-        },
-        "chartreuseEnergy": {
-          "name": "Chartreuse Energy",
-          "description": "Bold? Try audacious. Yellow-green that doesn't ask permission — it takes over. Electric, vibrant, and absolutely unapologetic."
-        },
-        "jadeLuxury": {
-          "name": "Jade Luxury",
-          "description": "Ancient elegance meets modern power. Rich green gemstone that whispers wealth while screaming sophistication. Timeless, precious, unstoppable."
-        },
-        "aquaFresh": {
-          "name": "Aqua Fresh",
-          "description": "Dive in. Fresh cyan-blue that washes away the noise and leaves you with crystal clarity. Clean, crisp, and refreshingly bold."
-        },
-        "ceruleanSky": {
-          "name": "Cerulean Sky",
-          "description": "Infinite calm, infinite depth. Sky blue that stretches forever and reminds you that peace isn't passive — it's powerful."
-        },
-        "sapphirePrestige": {
-          "name": "Sapphire Prestige",
-          "description": "Premium by design, elite by nature. Blue gemstone that doesn't just look expensive — it IS expensive. Command respect, demand attention."
-        },
-        "royalElegance": {
-          "name": "Royal Elegance",
-          "description": "Regal. Majestic. Unquestionably blue. This isn't just a color — it's a statement. Rule your workspace like the monarch you are."
-        },
-        "periwinkleDream": {
-          "name": "Periwinkle Dream",
-          "description": "Gentle yet unyielding. Blue-purple that soothes the soul while sharpening the mind. Dreamy, yes — but dreams can be powerful."
-        },
-        "amethystMystic": {
-          "name": "Amethyst Mystic",
-          "description": "Mystical? Absolutely. Purple that channels ancient wisdom and modern magic. This theme doesn't just look mysterious — it IS mysterious."
-        },
-        "mauveElegance": {
-          "name": "Mauve Elegance",
-          "description": "Elegant with an edge. Purple-pink that whispers sophistication while packing a punch. Refined rebellion at its finest."
-        },
-        "lilacSpring": {
-          "name": "Lilac Spring",
-          "description": "Fresh, vibrant, unstoppable. Spring purple that blooms with confidence and refuses to fade. Renewal, rebirth, and raw energy."
-        },
-        "wisteriaCalm": {
-          "name": "Wisteria Calm",
-          "description": "Peaceful? Yes. Weak? Never. Lavender that soothes without surrendering. Calm is a superpower, and this theme proves it."
-        },
-        "wineSophisticated": {
-          "name": "Wine Sophisticated",
-          "description": "Mature, complex, intoxicating. Red-purple that's been aged to perfection. This isn't just sophisticated — it's dangerously refined."
-        },
-        "copperIndustrial": {
-          "name": "Copper Industrial",
-          "description": "Raw, unrefined power. Warm metallic that screams industrial strength. Built tough, designed bold, engineered to last."
-        },
-        "rustNatural": {
-          "name": "Rust Natural",
-          "description": "Weathered, worn, and absolutely unbreakable. Orange-brown that tells a story of endurance. Age isn't weakness — it's character."
-        },
-        "khakiOutdoor": {
-          "name": "Khaki Outdoor",
-          "description": "Military precision meets outdoor adventure. Green-brown that's ready for anything. Tactical, rugged, unstoppable."
-        },
-        "tanComfort": {
-          "name": "Tan Comfort",
-          "description": "Warm, welcoming, unapologetically cozy. Beige that wraps you in comfort without compromising on style. Soft but never weak."
-        },
-        "beigeMinimal": {
-          "name": "Beige Minimal",
-          "description": "Neutral? Yes. Boring? Never. Calm that commands attention through restraint. Minimalism is a statement, and this theme makes it loud."
-        },
-        "vanillaSweet": {
-          "name": "Vanilla Sweet",
-          "description": "Soft cream that's anything but plain. Sweet, smooth, and deceptively powerful. Sometimes the simplest things hit the hardest."
-        },
-        "champagneCelebration": {
-          "name": "Champagne Celebration",
-          "description": "Elegant gold-white that bubbles with sophistication. Every moment is a celebration, and this theme makes sure you know it."
-        },
-        "platinumModern": {
-          "name": "Platinum Modern",
-          "description": "Cool, cutting-edge, absolutely metallic. Platinum that doesn't just look modern — it defines it. Sleek, sharp, unstoppable."
-        },
-        "titaniumTech": {
-          "name": "Titanium Tech",
-          "description": "Strong? Try indestructible. Metallic that's built for the future. Tech-forward, bulletproof, and absolutely unbreakable."
-        },
-        "steelProfessional": {
-          "name": "Steel Professional",
-          "description": "Cool grey-blue that means business. Professional doesn't mean boring — it means powerful, precise, and absolutely in control."
-        },
-        "ironStrong": {
-          "name": "Iron Strong",
-          "description": "Dark, metallic, unyielding. Iron that doesn't bend, doesn't break, doesn't apologize. Strength in its purest form."
-        },
-        "eldenRing": {
-          "name": "Elden Ring",
-          "description": "Golden fantasy epic that demands greatness. This isn't just a theme — it's a legend. Majestic, powerful, and absolutely unforgiving."
-        },
-        "darkSouls": {
-          "name": "Dark Souls",
-          "description": "Dark fantasy despair that embraces the struggle. Every shadow tells a story of endurance. Hard? Yes. Worth it? Absolutely."
-        },
-        "bloodborne": {
-          "name": "Bloodborne",
-          "description": "Gothic horror nightmare that's beautiful in its brutality. Dark, elegant, and absolutely terrifying. Fear is a feature, not a bug."
-        },
-        "sekiro": {
-          "name": "Sekiro",
-          "description": "Feudal Japan precision that cuts through everything. Sharp, focused, and absolutely lethal. Perfection isn't a goal — it's a requirement."
-        },
-        "celeste": {
-          "name": "Celeste",
-          "description": "Mountain climbing adventure that reaches for the stars. Climb higher, push further, never stop. The summit is just the beginning."
-        },
-        "ori": {
-          "name": "Ori and the Blind Forest",
-          "description": "Beautiful forest adventure that blooms with life. Nature's magic meets digital perfection. Gorgeous, enchanting, and absolutely alive."
-        },
-        "cuphead": {
-          "name": "Cuphead",
-          "description": "1930s cartoon style that packs a punch. Retro charm meets modern attitude. Classic, bold, and absolutely unapologetic."
-        },
-        "animalCrossing": {
-          "name": "Animal Crossing",
-          "description": "Peaceful island life that never gets old. Calm, cozy, and absolutely delightful. Sometimes the best adventures are the quietest ones."
-        },
-        "minecraftClassic": {
-          "name": "Minecraft Classic",
-          "description": "Blocky creativity that builds worlds. Simple blocks, infinite possibilities. Classic, timeless, and absolutely limitless."
-        },
-        "teamFortress": {
-          "name": "Team Fortress 2",
-          "description": "Colorful team shooter that never takes itself too seriously. Bold, vibrant, and absolutely chaotic. Fun is mandatory."
-        },
-        "left4Dead": {
-          "name": "Left 4 Dead",
-          "description": "Zombie apocalypse that's as intense as it gets. Dark, gritty, and absolutely relentless. Survival isn't optional — it's everything."
-        },
-        "marbleElegance": {
-          "name": "Marble Elegance",
-          "description": "Classic white stone that's been polished to perfection. Timeless elegance that never goes out of style. Refined, pure, and absolutely majestic."
-        },
-        "moonlightSerenity": {
-          "name": "Moonlight Serenity",
-          "description": "Peaceful night blue that whispers calm into chaos. Serenity isn't weakness — it's power. Let the moonlight guide you."
-        },
-        "neonCyberpunk": {
-          "name": "Neon Cyberpunk",
-          "description": "Electric future that's already here. Neon-soaked streets, digital dreams, and absolutely no apologies. The future is now, and it's bold."
-        },
-        "tropicalParadise": {
-          "name": "Tropical Paradise",
-          "description": "Turquoise and coral that scream vacation vibes. Paradise isn't a place — it's a state of mind, and this theme brings it home."
-        },
-        "luxuryGold": {
-          "name": "Luxury Gold",
-          "description": "Premium elegance that doesn't just look expensive — it IS expensive. Gold that commands respect and demands attention. Elite by design."
-        },
-        "woodNatural": {
-          "name": "Wood Natural",
-          "description": "Rustic warmth that feels like home. Natural, authentic, and absolutely unpretentious. Sometimes the simplest things are the most powerful."
-        },
-        "bladeRunner": {
-          "name": "Blade Runner",
-          "description": "Neon crimson in cyberpunk city that bleeds atmosphere. Dark, moody, and absolutely cinematic. The future is neon, and it's beautiful."
-        },
-        "starWars": {
-          "name": "Star Wars",
-          "description": "Galactic blue and red that screams epic adventure. The Force is strong with this one. May the theme be with you."
-        },
-        "google": {
-          "name": "Google",
-          "description": "Colorful and playful that never takes itself too seriously. Bold, vibrant, and absolutely fun. Innovation meets joy."
-        },
-        "microsoft": {
-          "name": "Microsoft",
-          "description": "Professional blue that means business. Corporate power meets digital excellence. Built for productivity, designed for success."
-        },
-        "netflix": {
-          "name": "Netflix",
-          "description": "Bold red streaming that commands attention. Binge-worthy aesthetics for binge-worthy content. Entertainment, elevated."
-        },
-        "spotify": {
-          "name": "Spotify",
-          "description": "Green music vibes that never stop. Rhythm, energy, and absolutely infectious. Your workspace just got a soundtrack."
-        },
-        "discord": {
-          "name": "Discord",
-          "description": "Blurple community that brings people together. Social, vibrant, and absolutely connected. Where conversations come alive."
-        },
-        "github": {
-          "name": "GitHub",
-          "description": "Code green that means business. Developer-approved, productivity-driven, and absolutely essential. Code, commit, conquer."
-        },
-        "twitter": {
-          "name": "Twitter",
-          "description": "Sky blue social that's always trending. Fast, fresh, and absolutely current. Stay connected, stay informed."
-        },
-        "instagram": {
-          "name": "Instagram",
-          "description": "Gradient purple to pink that screams creativity. Visual storytelling meets digital perfection. Your feed, your story."
-        },
-        "youtube": {
-          "name": "YouTube",
-          "description": "Red video platform that's impossible to ignore. Content creation, elevated. Watch, create, dominate."
-        },
-        "amazon": {
-          "name": "Amazon",
-          "description": "Orange shopping that delivers everything. Bold, reliable, and absolutely unstoppable. Prime time, all the time."
-        },
-        "tesla": {
-          "name": "Tesla",
-          "description": "Electric red that's charged with innovation. Future-forward, sleek, and absolutely powerful. Drive the future."
-        },
-        "nasa": {
-          "name": "NASA",
-          "description": "Space blue that reaches for the stars. Infinite possibilities, endless exploration. The final frontier, now on your screen."
-        },
-        "starbucks": {
-          "name": "Starbucks",
-          "description": "Green coffee that's always brewing. Caffeinated creativity meets premium aesthetics. Fuel your hustle."
-        },
-        "cocaCola": {
-          "name": "Coca-Cola",
-          "description": "Classic red that's been refreshing the world for generations. Timeless, iconic, and absolutely unforgettable. The real thing."
-        },
-        "mcdonalds": {
-          "name": "McDonald's",
-          "description": "Golden arches that shine bright. Fast, bold, and absolutely recognizable. I'm lovin' it, and you will too."
-        },
-        "forestDawn": {
-          "name": "Forest Dawn",
-          "description": "Lost in jungle dreams. Jade shadows dance with moss-green whispers and chartreuse dawn — where nature's wild heart beats eternal."
-        },
-        "oceanDepths": {
-          "name": "Ocean Depths",
-          "description": "Dive into lake serenity. Sapphire depths flow through cerulean currents and aqua tranquility — where peace runs deep and calm never ends."
-        },
-        "sunsetBeach": {
-          "name": "Sunset Beach",
-          "description": "Bask on beach paradise. Tangerine sunsets melt into apricot waves and honeyed sands — where vacation never ends and warmth is eternal."
-        },
-        "mountainPeak": {
-          "name": "Mountain Peak",
-          "description": "Reach for mountain heights. Cerulean peaks pierce aqua skies with periwinkle majesty — where the summit calls and clarity reigns supreme."
-        },
-        "autumnLeaves": {
-          "name": "Autumn Leaves",
-          "description": "Embrace the valley's fire. Vermillion leaves burn with rust memories and copper warmth — where autumn's blaze never fades."
-        },
-        "springBloom": {
-          "name": "Spring Bloom",
-          "description": "Fresh greens and pinks that burst with life. Renewal, rebirth, and absolutely unstoppable growth. Spring never looked so good."
-        },
-        "winterFrost": {
-          "name": "Winter Frost",
-          "description": "Cool blues and silvers that sparkle with elegance. Crisp, clean, and absolutely pristine. Winter's beauty, captured forever."
-        },
-        "ibm": {
-          "name": "IBM",
-          "description": "Enterprise precision, engineered. Sapphire trust meets cerulean reliability and steel perfection — where decades of excellence shine."
-        },
-        "oracle": {
-          "name": "Oracle",
-          "description": "Corporate power, absolute authority. Crimson dominance meets wine prestige and platinum excellence — where business means everything."
-        },
-        "adobe": {
-          "name": "Adobe",
-          "description": "Creative fire, innovation's spark. Vermillion passion burns with rust intensity and titanium precision — where artistry meets excellence."
-        },
-        "salesforce": {
-          "name": "Salesforce",
-          "description": "Cloud blue that scales to infinity. Enterprise power meets cloud flexibility. The sky's the limit, and this theme proves it."
-        },
-        "paypal": {
-          "name": "PayPal",
-          "description": "Payment blue that you can trust. Secure, reliable, and absolutely essential. When money moves, this theme moves with it."
-        },
-        "visa": {
-          "name": "Visa",
-          "description": "Blue and gold that's accepted everywhere. Classic, trusted, and absolutely universal. The world's payment system, now on your screen."
-        },
-        "mastercard": {
-          "name": "Mastercard",
-          "description": "Red and orange that's impossible to miss. Bold, vibrant, and absolutely recognizable. There are things money can't buy, but this theme isn't one of them."
-        },
-        "eightiesNeon": {
-          "name": "80s Neon",
-          "description": "The 80s called — they want their aesthetic back. Neon-pink dreams bleed into neon-cyan nights and neon-blue futures — where retro never dies."
-        },
-        "vaporwave": {
-          "name": "Vaporwave",
-          "description": "A E S T H E T I C perfection. Pastel-pink dreams float through aqua waves and periwinkle skies — where nostalgia meets surreal beauty."
-        },
-        "synthwave": {
-          "name": "Synthwave",
-          "description": "The future that never was, now on your screen. Tangerine sunsets pulse with amethyst dreams and wisteria nights — where synth-driven nostalgia never ends."
-        },
-        "retroGaming": {
-          "name": "Retro Gaming",
-          "description": "Game over? Never. Game on? Always. Neon-green pixels clash with neon-pink chaos and neon-cyan glory — where arcade perfection lives forever."
-        },
-        "crimsonDawn": {
-          "name": "Crimson Dawn",
-          "description": "Deep red morning light"
-        },
-        "limeFresh": {
-          "name": "Lime Fresh",
-          "description": "Vibrant green energy"
-        },
-        "roseGarden": {
-          "name": "Rose Garden",
-          "description": "Elegant pink blooms"
-        },
-        "mintBreeze": {
-          "name": "Mint Breeze",
-          "description": "Fresh cool mint"
-        },
-        "lavenderDreams": {
-          "name": "Lavender Dreams",
-          "description": "Peaceful purple calm"
-        },
-        "turquoiseWaves": {
-          "name": "Turquoise Waves",
-          "description": "Ocean blue-green"
-        },
-        "sageWisdom": {
-          "name": "Sage Wisdom",
-          "description": "Muted green tranquility"
-        },
-        "coralReef": {
-          "name": "Coral Reef",
-          "description": "Tropical underwater"
-        },
-        "orchidElegance": {
-          "name": "Orchid Elegance",
-          "description": "Sophisticated purple"
-        },
-        "seafoamSerene": {
-          "name": "Seafoam Serene",
-          "description": "Calm mint-green"
-        },
-        "saffronGold": {
-          "name": "Saffron Gold",
-          "description": "Golden spice warmth"
-        },
-        "peachBlossom": {
-          "name": "Peach Blossom",
-          "description": "Soft spring pink"
-        },
-        "salmonSunset": {
-          "name": "Salmon Sunset",
-          "description": "Warm evening glow"
-        },
-        "oliveNature": {
-          "name": "Olive Nature",
-          "description": "Earthy green tones"
-        },
-        "navyProfessional": {
-          "name": "Navy Professional",
-          "description": "Deep blue business"
-        },
-        "skyOpen": {
-          "name": "Sky Open",
-          "description": "Bright open blue"
-        },
-        "oceanDeep": {
-          "name": "Ocean Deep",
-          "description": "Deep blue depths"
-        },
-        "bronzeVintage": {
-          "name": "Bronze Vintage",
-          "description": "Classic warm bronze"
-        },
-        "silverModern": {
-          "name": "Silver Modern",
-          "description": "Cool metallic silver"
-        },
-        "graphiteMinimal": {
-          "name": "Graphite Minimal",
-          "description": "Modern grey minimalism"
-        },
-        "crimsonAmber": {
-          "name": "Crimson Amber",
-          "description": "Bold red and gold"
-        },
-        "limeCyan": {
-          "name": "Lime Cyan",
-          "description": "Fresh green-blue"
-        },
-        "roseGold": {
-          "name": "Rose Gold",
-          "description": "Elegant pink-gold"
-        },
-        "mintTeal": {
-          "name": "Mint Teal",
-          "description": "Cool mint-blue"
-        },
-        "lavenderPlum": {
-          "name": "Lavender Plum",
-          "description": "Soft purple harmony"
-        },
-        "turquoiseAzure": {
-          "name": "Turquoise Azure",
-          "description": "Bright blue-green"
-        },
-        "coralPeach": {
-          "name": "Coral Peach",
-          "description": "Warm coral-pink"
-        },
-        "orchidViolet": {
-          "name": "Orchid Violet",
-          "description": "Rich purple elegance"
-        },
-        "seafoamEmerald": {
-          "name": "Seafoam Emerald",
-          "description": "Calm green-blue"
-        },
-        "sageForest": {
-          "name": "Sage Forest",
-          "description": "Natural green harmony"
-        },
-        "doomEternal": {
-          "name": "Doom Eternal",
-          "description": "Rip and tear, until it is done. Crimson hellfire burns with wine darkness and maroon fury — where demons fear to tread."
-        },
-        "tronLegacy": {
-          "name": "Tron Legacy",
-          "description": "Enter the grid. Neon-cyan circuits pulse with neon-blue energy and aqua brilliance — where digital dreams become reality."
-        },
-        "massEffect": {
-          "name": "Mass Effect",
-          "description": "Commander, the galaxy awaits. Royal majesty meets periwinkle stars and amethyst nebulas — where space opera dreams come true."
-        },
-        "borderlands": {
-          "name": "Borderlands",
-          "description": "Welcome to Pandora. Tangerine wastelands burn with vermillion chaos and rust decay — where cell-shaded madness never ends."
-        },
-        "bioshock": {
-          "name": "BioShock",
-          "description": "Would you kindly? Honey elegance flows with butter luxury and champagne decadence — where art deco meets underwater dreams."
-        },
-        "fallout": {
-          "name": "Fallout",
-          "description": "Post-apocalyptic wasteland"
-        },
-        "destiny": {
-          "name": "Destiny",
-          "description": "Space fantasy epic"
-        },
-        "deadSpace": {
-          "name": "Dead Space",
-          "description": "Horror in space"
-        },
-        "mirrorsEdge": {
-          "name": "Mirror's Edge",
-          "description": "Parkour white city"
-        },
-        "cyberpunk2077": {
-          "name": "Cyberpunk 2077",
-          "description": "Neon future dystopia"
-        },
-        "titanfall": {
-          "name": "Titanfall",
-          "description": "Mech combat action"
-        },
-        "overwatch2": {
-          "name": "Overwatch 2",
-          "description": "Colorful hero shooter"
-        },
-        "rainbowSix": {
-          "name": "Rainbow Six",
-          "description": "Tactical military ops"
-        },
-        "callOfDuty": {
-          "name": "Call of Duty",
-          "description": "Military action shooter"
-        },
-        "matrix": {
-          "name": "The Matrix",
-          "description": "Green code reality"
-        },
-        "muted90s": {
-          "name": "Muted 90s",
-          "description": "Dusty colors of a forgotten decade. Retro vibes that hit different. When dial-up was king and aesthetics were simpler. Throwback to the good old days."
-        },
-        "dispatch": {
-          "name": "Dispatch",
-          "description": "Terminal aesthetics meet tactical precision. Clean, functional, and absolutely no-nonsense. When you need results, not excuses."
-        },
-        "teardown": {
-          "name": "Teardown",
-          "description": "Voxel destruction meets strategic chaos. Every pixel matters, every action counts. Build, destroy, rebuild. The cycle of creation through demolition."
-        },
-        "drumsOfLiberation": {
-          "name": "Drums of Liberation",
-          "description": "Gear 5 energy unleashed. Yellow lightning crackles through every pixel. Freedom, joy, and absolute power. When you're not just playing — you're liberating."
-        },
-        "gear5": {
-          "name": "Gear 5",
-          "description": "The peak of transformation. Golden energy flows through your interface. Joy, freedom, and unstoppable momentum. The ultimate form, now on your screen."
-        },
-        "luck": {
-          "name": "Luck",
-          "description": "Fortune favors the bold. Green and gold dance together in perfect harmony. When opportunity knocks, this theme answers. Your lucky day starts here."
-        },
-        "jujutsuKaisen": {
-          "name": "Jujutsu Kaisen",
-          "description": "Cursed energy flows through dark corridors. Purple and blue create an atmosphere of mystery and power. Domain expansion, now in your interface."
-        },
-        "towel": {
-          "name": "Towel",
-          "description": "Soft, comforting, and absolutely essential. The most underrated tool in the universe. Simple, warm, and always there when you need it. Don't panic."
-        },
-        "shit": {
-          "name": "Shit",
-          "description": "Bold, earthy, and unapologetically honest. Sometimes you need to call things what they are. Brown, real, and absolutely no filter. When subtlety is overrated."
-        },
-        "pipBoy": {
-          "name": "Pip-Boy",
-          "description": "The iconic green terminal interface from Fallout. Vault-Tec approved. Nuclear wasteland aesthetic meets retro computing. Perfect for wandering the wasteland or debugging code."
-        },
-        "programming": {
-          "name": "Programming",
-          "description": "Modern developer workspace. Clean, focused, and optimized for long coding sessions. Where syntax highlighting meets productivity."
-        },
-        "outlast": {
-          "name": "Outlast",
-          "description": "Horror that seeps into your soul. Dark, twisted, and absolutely terrifying. Red light in the darkness. Survival is not guaranteed, but fear is."
-        },
-        "phasmophobia": {
-          "name": "Phasmophobia",
-          "description": "Eerie purple light in haunted darkness. Ghosts, mysteries, and the unknown. When fear is your constant companion. The paranormal, now on your screen."
-        },
-        "fnaf1": {
-          "name": "FNAF 1",
-          "description": "The original nightmare begins. Red and yellow in the darkness. Animatronics move, time ticks away. Five nights, endless terror. The pizzeria awaits."
-        },
-        "fnaf2": {
-          "name": "FNAF 2",
-          "description": "The sequel that upped the ante. Bright colors hide darker secrets. More animatronics, less time. The party continues, but so does the fear."
-        },
-        "fnaf3": {
-          "name": "FNAF 3",
-          "description": "Green decay in abandoned halls. Springtrap roams the shadows. The past comes back to haunt you. Thirty years later, the nightmare persists."
-        },
-        "fnaf4": {
-          "name": "FNAF 4",
-          "description": "Nightmares in a child's room. Dark purple and blue shadows. The fear is real, the monsters are closer. The bedroom becomes a prison."
-        },
-        "fnafSisterLocation": {
-          "name": "FNAF: Sister Location",
-          "description": "Futuristic blue underground. Clean surfaces hide mechanical horrors. The facility runs deep, and so do the secrets. Tech meets terror."
-        },
-        "fnafPizzeriaSimulator": {
-          "name": "FNAF: Pizzeria Simulator",
-          "description": "Orange and yellow manage chaos. Run a pizzeria, avoid the animatronics. Business meets survival. The ultimate test of multitasking under pressure."
-        },
-        "fnafUltimateCustomNight": {
-          "name": "FNAF: Ultimate Custom Night",
-          "description": "Neon chaos in a personalized hell. Every animatronic, every nightmare. Customize your own terror. When fifty animatronics are not enough."
-        },
-        "fnafHelpWanted": {
-          "name": "FNAF: Help Wanted",
-          "description": "VR nightmares in metallic silver. The terror is immersive, the fear is real. Virtual reality meets actual horror. Put on the headset, if you dare."
-        },
-        "fnafSecurityBreach": {
-          "name": "FNAF: Security Breach",
-          "description": "Neon pink and blue in a mega mall. Bright colors hide dark secrets. The animatronics are bigger, the chase is longer. The pizzaplex never sleeps."
-        },
-        "fnafRuin": {
-          "name": "FNAF: Ruin",
-          "description": "Rust and decay in the aftermath. The pizzaplex has fallen, but the horror remains. Broken, dark, and absolutely haunting. The end is only the beginning."
-        },
-        "fnafHelpWanted2": {
-          "name": "FNAF: Help Wanted 2",
-          "description": "VR terror returns with triple the intensity. Platinum and titanium in virtual nightmares. The sequel to fear. More animatronics, more horror, more everything."
-        },
-        "artisticVision": {
-          "name": "Artistic Vision",
-          "description": "Where creativity meets elegance. Purple dreams flow through gallery walls. Every pixel is a masterpiece, every moment is inspiration. Create without limits."
-        },
-        "colorfulCanvas": {
-          "name": "Colorful Canvas",
-          "description": "Explosion of colors, burst of energy. Neon dreams paint the digital canvas. When creativity knows no bounds, and every idea deserves a rainbow."
-        },
-        "designStudio": {
-          "name": "Design Studio",
-          "description": "Professional creativity in perfect balance. Clean blues meet artistic surfaces. Where design thinking meets digital perfection. Your workspace, your masterpiece."
-        },
-        "creativeSpark": {
-          "name": "Creative Spark",
-          "description": "Ignite your imagination. Magenta and violet dance in aurora light. When inspiration strikes, this theme captures it. Creative energy, unleashed."
-        },
-        "pastelDreams": {
-          "name": "Pastel Dreams",
-          "description": "Soft, gentle, absolutely dreamy. Pastel colors float on cloud surfaces. When subtlety is strength, and dreams are painted in soft hues."
-        },
-        "abstractArt": {
-          "name": "Abstract Art",
-          "description": "Bold shapes, vibrant colors, pure expression. Royal blues meet abstract surfaces. Where art breaks rules, and creativity sets them free."
-        },
-        "executiveSuite": {
-          "name": "Executive Suite",
-          "description": "Power meets elegance. Navy precision on premium surfaces. When business is serious, and success is the only option. Command respect, demand excellence."
-        },
-        "corporatePower": {
-          "name": "Corporate Power",
-          "description": "Authority in every pixel. Graphite and steel create unbreakable professionalism. When corporate means powerful, and business means results."
-        },
-        "businessClass": {
-          "name": "Business Class",
-          "description": "First-class professionalism. Royal elegance meets platinum precision. When you work at the top, your theme should match. Excellence, elevated."
-        },
-        "boardroom": {
-          "name": "Boardroom",
-          "description": "Where decisions are made. Charcoal authority on sophisticated surfaces. Serious business, serious style. When every meeting matters."
-        },
-        "prestige": {
-          "name": "Prestige",
-          "description": "Luxury defined. Gold and champagne create unparalleled elegance. When status matters, and excellence is expected. Premium by design."
-        },
-        "enterprise": {
-          "name": "Enterprise",
-          "description": "Built for scale. Cobalt strength meets urban surfaces. When business is global, and your theme should match. Enterprise-grade, always."
-        },
-        "pureMinimal": {
-          "name": "Pure Minimal",
-          "description": "Less is everything. Pure white on snow surfaces. When simplicity is perfection, and every pixel matters. Minimalism, mastered."
-        },
-        "cleanSlate": {
-          "name": "Clean Slate",
-          "description": "Fresh start, clean design. Graphite precision on ivory surfaces. When clarity is key, and distractions are eliminated. Start fresh, stay focused."
-        },
-        "essence": {
-          "name": "Essence",
-          "description": "The core of minimalism. Mono precision on ultra-clean surfaces. When nothing is everything, and less is infinitely more. Pure essence."
-        },
-        "zen": {
-          "name": "Zen",
-          "description": "Peace in every pixel. Sage tranquility on mist surfaces. When calm is power, and simplicity is wisdom. Find your center."
-        },
-        "breath": {
-          "name": "Breath",
-          "description": "Space to breathe. Silver elegance on pearl surfaces. When minimalism meets comfort, and design takes a breath. Light, airy, perfect."
-        },
-        "voidMinimal": {
-          "name": "Void Minimal",
-          "description": "Dark minimalism perfected. Pure accents on void surfaces. When darkness is clarity, and emptiness is full. Minimal, dark, absolute."
-        },
-        "neonExplosion": {
-          "name": "Neon Explosion",
-          "description": "Color bomb detonated. Neon pink, green, and blue collide in electric chaos. When vibrant isn't enough, and energy is everything. Explosive, unstoppable."
-        },
-        "electricVibe": {
-          "name": "Electric Vibe",
-          "description": "Charged with energy. Neon cyan and yellow pulse with laser precision. When electricity flows through your interface, and every click is power."
-        },
-        "rainbowBurst": {
-          "name": "Rainbow Burst",
-          "description": "Every color, all at once. Fuchsia, lime, and cyan explode in rainbow glory. When vibrant means everything, and color is king. Burst with energy."
-        },
-        "sunsetFury": {
-          "name": "Sunset Fury",
-          "description": "Fire in the sky. Vermillion, tangerine, and canary burn with sunset intensity. When warmth meets energy, and colors rage. Sunset, unleashed."
-        },
-        "plasmaCore": {
-          "name": "Plasma Core",
-          "description": "Plasma energy unleashed. Neon purple and orange pulse with futuristic power. When technology meets vibrancy, and energy is infinite. Core activated."
-        },
-        "energyRush": {
-          "name": "Energy Rush",
-          "description": "Pure energy, pure vibrancy. Chartreuse, lime, and neon green create unstoppable momentum. When life needs a boost, this theme delivers. Rush of energy."
-        }
       },
       "styleSettingsMoved": "Style settings have been moved to the Themes tab."
     },
@@ -3231,33 +3224,6 @@
       "comingSoon": "Coming soon",
       "languageSaved": "Interface language saved",
       "languageDescription": "Changes will take effect after page reload."
-    },
-    "hotkeys": {
-      "title": "Hotkeys",
-      "description": "Bind platform actions to keyboard shortcuts. Shortcuts work globally except when typing in text fields.",
-      "createPost": "Create post",
-      "createPostDescription": "Open the new article page",
-      "goToForum": "Go to Forum",
-      "goToForumDescription": "Navigate to the main feed",
-      "goToNotifications": "Go to Notifications",
-      "goToNotificationsDescription": "Open notifications",
-      "goToBookmarks": "Go to Bookmarks",
-      "goToBookmarksDescription": "Open bookmarks",
-      "goToSettings": "Go to Settings",
-      "goToSettingsDescription": "Open settings",
-      "goToProfile": "Go to Profile",
-      "goToProfileDescription": "Open your profile",
-      "toggleTheme": "Toggle theme",
-      "toggleThemeDescription": "Switch between light and dark mode",
-      "pressKeys": "Press keys…",
-      "notSet": "Not set",
-      "hint": "Use Ctrl, Alt, Shift or ⌘ (Cmd on Mac) as modifiers to avoid conflicts with typing.",
-      "browserNote": "Hotkeys run in the browser via keyboard events and are saved in this device's storage.",
-      "resetToDefaults": "Reset to defaults",
-      "resetDone": "Hotkeys reset",
-      "resetDoneDescription": "All shortcuts have been restored to their defaults.",
-      "reassigned": "Shortcut reassigned",
-      "reassignedDescription": "This combination was previously assigned to «{other}}». It has been reassigned."
     },
     "editor": {
       "title": "Editor Settings",
@@ -3637,7 +3603,12 @@
     "exit": "Exit",
     "support": "Support",
     "against": "Against",
-    "actions": "Actions",
+    "actions": {
+      "save": "Save to bookmarks",
+      "unsave": "Remove from bookmarks",
+      "share": "Share article",
+      "comments": "Open comments"
+    },
     "writeReply": "Reply to {username}",
     "send": "Send",
     "repliesHidden": "Replies hidden",
@@ -3647,12 +3618,6 @@
     "saveToTitle": "Save article",
     "saveToDescription": "Add to reading list or to a collection.",
     "saveToReadingList": "Reading list",
-    "actions": {
-      "save": "Save to bookmarks",
-      "unsave": "Remove from bookmarks",
-      "share": "Share article",
-      "comments": "Open comments"
-    },
     "comments": "Comments ({count})",
     "threadFocus": "Thread focus",
     "exitFocus": "Exit focus",
@@ -3781,7 +3746,8 @@
     "error": {
       "publishFailed": "Failed to publish article",
       "saveFailed": "Failed to save draft",
-      "updateFailed": "Failed to update article"
+      "updateFailed": "Failed to update article",
+      "realmRequired": "Select a section (IT, Science, Life) before publishing the article."
     },
     "loadDraftError": {
       "title": "Failed to load draft",
@@ -4060,36 +4026,126 @@
     "panelTitle": "Welcome back.",
     "panelSubtitle": "Join developers who share knowledge, discover insights, and build together.",
     "welcomeVariants": [
-      { "title": "Come in!", "subtitle": "Articles and discussions in one account!" },
-      { "title": "Hey!", "subtitle": "Sign in to Aetheris — articles, posts, discussions!" },
-      { "title": "Nice to see you!", "subtitle": "One account for everything!" },
-      { "title": "Welcome!", "subtitle": "Write, read, discuss!" },
-      { "title": "Hello!", "subtitle": "Developer community!" },
-      { "title": "Step in!", "subtitle": "Articles and discussions in one feed!" },
-      { "title": "Hi there!", "subtitle": "One account. Articles. Discussions!" },
-      { "title": "Good to see you!", "subtitle": "Sign in to Aetheris!" },
-      { "title": "Hey!", "subtitle": "Feed of articles and discussions!" },
-      { "title": "Let's go!", "subtitle": "One account for articles and discussions!" },
-      { "title": "Greetings!", "subtitle": "Everything in one account!" },
-      { "title": "Good to see you!", "subtitle": "Articles, posts, discussions!" },
-      { "title": "Join us!", "subtitle": "Developer community in one feed!" },
-      { "title": "Good day!", "subtitle": "Write and read in one place!" },
-      { "title": "Hey!", "subtitle": "Aetheris — articles and discussions!" },
-      { "title": "Make yourself at home!", "subtitle": "One account. All here!" },
-      { "title": "Hello!", "subtitle": "Articles, discussions, one account!" },
-      { "title": "Let's get started!", "subtitle": "Feed of articles and discussions!" },
-      { "title": "Here you are!", "subtitle": "Write, read, discuss!" },
-      { "title": "Hey!", "subtitle": "One account for articles and discussions!" },
-      { "title": "Good to see you!", "subtitle": "Developer community. One account!" },
-      { "title": "Hello there!", "subtitle": "Articles and discussions!" },
-      { "title": "Step in!", "subtitle": "Everything in one feed!" },
-      { "title": "Hello!", "subtitle": "Sign in to Aetheris — articles, posts, discussions!" },
-      { "title": "Welcome!", "subtitle": "One account. Articles. Discussions!" },
-      { "title": "Hey!", "subtitle": "Write and read in one account!" },
-      { "title": "Welcome in!", "subtitle": "Feed of articles and discussions!" },
-      { "title": "Make yourself at home!", "subtitle": "Developer community in one place!" },
-      { "title": "Hello!", "subtitle": "Articles, discussions, one account!" },
-      { "title": "Let's go!", "subtitle": "One account for everything!" }
+      {
+        "title": "Come in!",
+        "subtitle": "Articles and discussions in one account!"
+      },
+      {
+        "title": "Hey!",
+        "subtitle": "Sign in to Aetheris — articles, posts, discussions!"
+      },
+      {
+        "title": "Nice to see you!",
+        "subtitle": "One account for everything!"
+      },
+      {
+        "title": "Welcome!",
+        "subtitle": "Write, read, discuss!"
+      },
+      {
+        "title": "Hello!",
+        "subtitle": "Developer community!"
+      },
+      {
+        "title": "Step in!",
+        "subtitle": "Articles and discussions in one feed!"
+      },
+      {
+        "title": "Hi there!",
+        "subtitle": "One account. Articles. Discussions!"
+      },
+      {
+        "title": "Good to see you!",
+        "subtitle": "Sign in to Aetheris!"
+      },
+      {
+        "title": "Hey!",
+        "subtitle": "Feed of articles and discussions!"
+      },
+      {
+        "title": "Let's go!",
+        "subtitle": "One account for articles and discussions!"
+      },
+      {
+        "title": "Greetings!",
+        "subtitle": "Everything in one account!"
+      },
+      {
+        "title": "Good to see you!",
+        "subtitle": "Articles, posts, discussions!"
+      },
+      {
+        "title": "Join us!",
+        "subtitle": "Developer community in one feed!"
+      },
+      {
+        "title": "Good day!",
+        "subtitle": "Write and read in one place!"
+      },
+      {
+        "title": "Hey!",
+        "subtitle": "Aetheris — articles and discussions!"
+      },
+      {
+        "title": "Make yourself at home!",
+        "subtitle": "One account. All here!"
+      },
+      {
+        "title": "Hello!",
+        "subtitle": "Articles, discussions, one account!"
+      },
+      {
+        "title": "Let's get started!",
+        "subtitle": "Feed of articles and discussions!"
+      },
+      {
+        "title": "Here you are!",
+        "subtitle": "Write, read, discuss!"
+      },
+      {
+        "title": "Hey!",
+        "subtitle": "One account for articles and discussions!"
+      },
+      {
+        "title": "Good to see you!",
+        "subtitle": "Developer community. One account!"
+      },
+      {
+        "title": "Hello there!",
+        "subtitle": "Articles and discussions!"
+      },
+      {
+        "title": "Step in!",
+        "subtitle": "Everything in one feed!"
+      },
+      {
+        "title": "Hello!",
+        "subtitle": "Sign in to Aetheris — articles, posts, discussions!"
+      },
+      {
+        "title": "Welcome!",
+        "subtitle": "One account. Articles. Discussions!"
+      },
+      {
+        "title": "Hey!",
+        "subtitle": "Write and read in one account!"
+      },
+      {
+        "title": "Welcome in!",
+        "subtitle": "Feed of articles and discussions!"
+      },
+      {
+        "title": "Make yourself at home!",
+        "subtitle": "Developer community in one place!"
+      },
+      {
+        "title": "Hello!",
+        "subtitle": "Articles, discussions, one account!"
+      },
+      {
+        "title": "Let's go!",
+        "subtitle": "One account for everything!"
+      }
     ],
     "description": "Sign in to sync your reading list, publish stories, and keep track of your stats.",
     "accountTitle": "Aetheris Account",
@@ -4208,7 +4264,6 @@
     "drafts": "Drafts",
     "notifications": "Notifications",
     "bookmarks": "Bookmarks",
-    "pageTitle": "Profile",
     "signOut": "Sign out",
     "profileNotFound": "Profile not found",
     "profileNotFoundDescription": "Could not determine which profile to show. Try selecting an author from the article list.",
@@ -5003,118 +5058,25 @@
     }
   },
   "editor": {
-    "articleContentRegionLabel": "Article content",
-    "imageDescription": "Image description",
-    "tocPlaceholder": "Go to section",
-    "noMatchesFor": "No matches for \"{query}\"",
-    "slashHintKeys": "Use ↑ ↓ ↵",
-    "slashHintLabel": "Slash commands",
-    "inDevelopment": "In development",
-    "outline": "Outline",
-    "outlineHeadingDefault": "Heading {n}",
-    "linkEdit": "Edit link",
-    "linkAdd": "Add link",
-    "linkDescription": "Paste a valid URL. Leave blank to remove the link.",
-    "linkPlaceholder": "https://example.com",
-    "imageInsertTitle": "Insert image",
-    "imageDescriptionDialog": "Specify the image URL and alternative text.",
-    "imageUrl": "Image URL",
-    "imageAlt": "Alt text",
-    "imageUrlPlaceholder": "https://example.com/image.jpg",
-    "imageInsertBtn": "Insert",
-    "anchorAdd": "Add anchor",
-    "anchorLink": "Link to anchor",
-    "anchorAddDescription": "Assign a block identifier. If left empty, it will be generated automatically.",
-    "anchorLinkDescription": "Select an existing anchor and enter the link text.",
-    "anchorIdLabel": "Block identifier",
-    "anchorIdPlaceholder": "section-overview",
-    "anchorChoose": "Choose anchor",
-    "anchorNoAnchors": "No blocks with anchors yet. Mark the block first.",
-    "anchorTextLabel": "Link text",
-    "ctxAddImage": "Add image",
-    "ctxAddVideo": "Add video",
-    "ctxAddAudio": "Add audio",
-    "ctxBold": "Bold",
-    "ctxItalic": "Italic",
-    "ctxStrikethrough": "Strikethrough",
-    "underline": "Underline",
-    "ctxCode": "Code",
-    "ctxInsertLink": "Insert link",
-    "ctxClearFormat": "Clear formatting",
-    "fontSizeDefault": "Default",
-    "fontSize": "Font size",
-    "textAlignment": "Text alignment",
-    "alignLeft": "Align left",
-    "alignCenter": "Align center",
-    "alignRight": "Align right",
-    "alignJustify": "Justify",
-    "textColor": "Text color",
-    "highlight": "Highlight",
-    "clearFormat": "Clear formatting",
-    "editLink": "Edit link",
-    "addLink": "Add link",
-    "insertImage": "Insert image",
-    "insertVideo": "Insert video",
-    "insertAudio": "Insert audio",
-    "showFormatPanel": "Show format panel",
-    "collapse": "Collapse",
-    "expand": "Expand",
-    "words": "words",
-    "chars": "chars",
-    "undo": "Undo",
-    "redo": "Redo",
-    "fullscreen": "Fullscreen",
-    "exitFullscreen": "Exit fullscreen",
-    "columnLayout": "Columns",
-    "slashParagraph": "Paragraph",
-    "slashParagraphDesc": "Standard text block",
-    "slashH1": "Heading 1",
-    "slashH1Desc": "Main section heading",
-    "slashH2": "Heading 2",
-    "slashH2Desc": "Subheading",
-    "slashH3": "Heading 3",
-    "slashH3Desc": "Minor heading",
-    "slashBulletList": "Bullet list",
-    "slashBulletListDesc": "Bullet list",
-    "slashOrderedList": "Numbered list",
-    "slashOrderedListDesc": "Numbered list",
-    "slashQuote": "Quote",
-    "slashQuoteDesc": "Quote with emphasis",
-    "slashCodeBlock": "Code block",
-    "slashCodeBlockDesc": "Code block with highlighting",
-    "slashDivider": "Divider",
-    "slashDividerDesc": "Horizontal line",
-    "slashCallout": "Callout",
-    "slashCalloutDesc": "Note or highlighted block",
-    "slashColumns2": "Two columns",
-    "slashColumns2Desc": "Two-column section",
-    "slashColumns3": "Three columns",
-    "slashColumns3Desc": "Three columns for content",
-    "slashAnchor": "Anchor",
-    "slashAnchorDesc": "Add anchor to block",
-    "slashAnchorLink": "Link to anchor",
-    "slashAnchorLinkDesc": "Link to existing block",
-    "slashImage": "Image",
-    "slashImageDesc": "Insert image by URL",
-    "settings": "Editor Settings",
-    "settingsDescription": "Customize the appearance and functionality of the editor",
-    "selectFromFile": "Select from File",
-    "openFileExplorer": "Open File Explorer",
-    "hotkeys": "Hotkeys",
-    "hotkeyBold": "Bold",
-    "hotkeyItalic": "Italic",
-    "hotkeyUnderline": "Underline",
-    "hotkeyStrikethrough": "Strikethrough",
-    "hotkeyCode": "Code",
-    "hotkeyUndo": "Undo",
-    "hotkeyRedo": "Redo",
-    "hotkeyLink": "Link",
-    "hotkeyHeading1": "Heading 1",
-    "hotkeyHeading2": "Heading 2",
-    "hotkeyHeading3": "Heading 3",
-    "hotkeyBulletList": "Bullet list",
-    "hotkeyOrderedList": "Ordered list",
-    "hotkeyBlockquote": "Blockquote"
+    "title_placeholder": "Article Title",
+    "tags_placeholder": "Add tags...",
+    "difficulty": "Difficulty",
+    "excerpt_placeholder": "Short description...",
+    "publish": "Publish",
+    "save_draft": "Save Draft",
+    "uploading": "Uploading...",
+    "status": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "published": "Published"
+    },
+    "saved": "Saved",
+    "draft_created": "Draft Created",
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    }
   },
   "pricing": {
     "pageTitle": "Pricing",
@@ -5142,11 +5104,31 @@
     "comparison": {
       "title": "Compare plans",
       "featureColumn": "Feature",
-      "forum": { "label": "Forum access", "free": "Yes", "voyager": "Yes" },
-      "articles": { "label": "Article creation", "free": "Up to 5/month", "voyager": "Unlimited" },
-      "analytics": { "label": "Analytics", "free": "Basic", "voyager": "Advanced" },
-      "support": { "label": "Support", "free": "Community", "voyager": "Priority" },
-      "themes": { "label": "Custom themes", "free": "—", "voyager": "Yes" }
+      "forum": {
+        "label": "Forum access",
+        "free": "Yes",
+        "voyager": "Yes"
+      },
+      "articles": {
+        "label": "Article creation",
+        "free": "Up to 5/month",
+        "voyager": "Unlimited"
+      },
+      "analytics": {
+        "label": "Analytics",
+        "free": "Basic",
+        "voyager": "Advanced"
+      },
+      "support": {
+        "label": "Support",
+        "free": "Community",
+        "voyager": "Priority"
+      },
+      "themes": {
+        "label": "Custom themes",
+        "free": "—",
+        "voyager": "Yes"
+      }
     },
     "title": "Pricing",
     "forEveryone": "for everyone",
@@ -6786,25 +6768,11 @@
     "create_article": "Create Article",
     "my_articles": "My Articles"
   },
-  "editor": {
-    "title_placeholder": "Article Title",
-    "tags_placeholder": "Add tags...",
-    "difficulty": "Difficulty",
-    "excerpt_placeholder": "Short description...",
-    "publish": "Publish",
-    "save_draft": "Save Draft",
-    "uploading": "Uploading...",
-    "status": {
-      "draft": "Draft",
-      "pending": "Pending",
-      "published": "Published"
-    },
-    "saved": "Saved",
-    "draft_created": "Draft Created",
-    "levels": {
-      "easy": "Easy",
-      "medium": "Medium",
-      "hard": "Hard"
+  "reactions": {
+    "categories": {
+      "common": "Common",
+      "hype": "Hype",
+      "signals": "Signals"
     }
   }
 }

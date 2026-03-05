@@ -850,12 +850,20 @@ export async function createArticle(input: {
   publicationType?: 'article' | 'tutorial' | 'discuss' | 'news';
   /** Hub IDs to link article to (writes to article_hubs) */
   hubIds?: string[];
+  /** Realm UUID this article belongs to (IT / Science / Life). Required by schema (NOT NULL). */
+  realmId: string;
 }): Promise<Article> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
       throw new Error('Not authenticated');
+    }
+
+    if (!input.realmId) {
+      // Ситуация конфигурационной ошибки: фронт обязан передавать realmId.
+      // Бросаем понятную ошибку до обращения к БД, чтобы не получать cryptic NOT NULL violation.
+      throw new Error('Realm is not selected for article creation');
     }
 
     // Валидация (дублирует CHECK в БД — даёт понятные ошибки до запроса)
@@ -884,6 +892,7 @@ export async function createArticle(input: {
       category: input.category || null,
       publication_type: input.publicationType || 'article',
       author_id: user.id,
+      realm_id: input.realmId,
     };
 
     let result = await supabase

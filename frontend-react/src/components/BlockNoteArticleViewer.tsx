@@ -45,6 +45,43 @@ export function BlockNoteArticleViewer({
     }
   }, [editor, blocks]);
 
+  // В режиме просмотра «подчищаем» хвост документа: удаляем пустые параграфы в конце,
+  // чтобы не оставался невидимый блок с высотой и не появлялся лишний отступ перед тегами.
+  useEffect(() => {
+    if (!editor) return;
+
+    const doc = editor.document as Block[];
+    if (!Array.isArray(doc) || doc.length === 0) return;
+
+    const isParagraphEmpty = (block: any): boolean => {
+      if (!block || block.type !== "paragraph") return false;
+      const content = block.content;
+      if (!content || content.length === 0) return true;
+      // Если все inline-ноды не содержат текста
+      return content.every((node: any) => {
+        if (!node) return true;
+        if (typeof node.text === "string") {
+          return node.text.trim().length === 0;
+        }
+        return false;
+      });
+    };
+
+    const toRemove: Block[] = [];
+    for (let i = doc.length - 1; i >= 0; i--) {
+      const block = doc[i] as any;
+      if (isParagraphEmpty(block)) {
+        toRemove.push(block);
+      } else {
+        break;
+      }
+    }
+
+    if (toRemove.length > 0) {
+      editor.removeBlocks(toRemove);
+    }
+  }, [editor]);
+
   // Handle anchor links
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
@@ -73,7 +110,19 @@ export function BlockNoteArticleViewer({
   }, []);
 
   return (
-    <div className={cn("blocknote-viewer prose dark:prose-invert max-w-none", className)}>
+    <div
+      className={cn(
+        // Нормализуем типографику BlockNote в режиме просмотра:
+        // - базовая типографика `prose`
+        // - аккуратные отступы параграфов
+        // - скрываем полностью пустые параграфы, чтобы не было «пустой» строки в конце
+        "blocknote-viewer prose dark:prose-invert max-w-none",
+        "[&_p.bn-inline-content]:mt-0",
+        "[&_p.bn-inline-content]:mb-2",
+        "[&_p.bn-inline-content:empty]:hidden",
+        className
+      )}
+    >
       <BlockNoteView
         key={resolvedTheme}
         editor={editor}

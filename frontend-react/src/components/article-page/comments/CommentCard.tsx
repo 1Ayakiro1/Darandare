@@ -364,7 +364,7 @@ export function CommentCard({
 
             {/* Reactions: when there are pills, they're on first row; add reaction + Reply on second row */}
             {!isEditing && (
-              <div className="mt-2.5 -ml-2">
+              <div className="mt-2.5">
                 <ReactionBar
                   userReaction={comment.userReaction ?? null}
                   reactionCounts={comment.reactionCounts ?? {}}

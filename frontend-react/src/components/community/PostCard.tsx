@@ -220,7 +220,7 @@ export function PostCard({
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   return (
-    <Card className="group border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
+    <Card className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2" style={{ borderRadius: 'var(--radius-md)' }}>
       <CardContent className="p-4">
         {/* Telegram-style: blog name (no time), then image, then content */}
         <div className="mb-3 flex items-start gap-3">

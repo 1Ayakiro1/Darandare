@@ -8,17 +8,39 @@ export const THEME_SCRIPT = `(function () {
     var r = document.documentElement;
     var raw = localStorage.getItem('aetheris:appearance');
     var pref = null;
-    // Новый продуктовый дефолт: тёмная тема по умолчанию для всех,
-    // если пользователь ещё не сохранял свои настройки.
-    var resolved = 'dark';
+    var theme = null;
+    var trustPreloaderCache = false;
+
     if (raw) {
-      pref = JSON.parse(raw);
-      var theme = pref.theme;
-      resolved = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    } else {
-      var legacy = localStorage.getItem('theme');
-      if (legacy === 'dark') resolved = 'dark';
+      try {
+        pref = JSON.parse(raw);
+      } catch (_) {
+        pref = null;
+      }
     }
+
+    if (pref && (pref.theme === 'dark' || pref.theme === 'light')) {
+      theme = pref.theme;
+      trustPreloaderCache = true;
+    } else {
+      // Normalize any legacy or unknown theme (including "system") to the product default (dark).
+      var legacyTheme = localStorage.getItem('theme');
+      if (legacyTheme === 'dark' || legacyTheme === 'light') {
+        theme = legacyTheme;
+        trustPreloaderCache = true;
+      } else {
+        theme = 'dark';
+      }
+      if (pref) {
+        pref.theme = theme;
+        try {
+          localStorage.setItem('aetheris:appearance', JSON.stringify(pref));
+        } catch (_) { }
+      }
+    }
+
+    var resolved = theme;
+
     if (resolved === 'dark') {
       r.classList.add('dark');
       r.style.setProperty('--background', '0 0% 8%');
@@ -30,6 +52,7 @@ export const THEME_SCRIPT = `(function () {
       r.classList.remove('dark');
     }
     r.setAttribute('data-theme', resolved);
+
     if (pref) {
       if (typeof pref.radius === 'number' && pref.radius >= 0 && pref.radius <= 2) {
         var rad = pref.radius;
@@ -44,15 +67,26 @@ export const THEME_SCRIPT = `(function () {
       if (ts) r.style.setProperty('--aetheris-font-scale', '' + ts);
       if (typeof pref.density === 'number') r.style.setProperty('--aetheris-density', '' + pref.density);
     }
-    var preloaderBg = localStorage.getItem('aetheris:preloader-bg');
-    r.style.setProperty('--preloader-bg', preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 96%'));
+
+    // Only trust cached preloader colors when the theme was explicitly light/dark.
+    var preloaderBg = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-bg') : null;
+    if (!preloaderBg) {
+      preloaderBg = resolved === 'dark' ? '0 0% 8%' : '0 0% 96%';
+    }
+    r.style.setProperty('--preloader-bg', preloaderBg);
+
     var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
     if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
-    var preloaderColor = localStorage.getItem('aetheris:preloader-color');
-    r.style.setProperty('--preloader-color', preloaderColor || (resolved === 'dark' ? '0 0% 98%' : '0 0% 10%'));
+
+    var preloaderColor = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-color') : null;
+    if (!preloaderColor) {
+      preloaderColor = resolved === 'dark' ? '0 0% 98%' : '0 0% 10%';
+    }
+    r.style.setProperty('--preloader-color', preloaderColor);
+
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var bgHsl = preloaderBg || (resolved === 'dark' ? '0 0% 8%' : '0 0% 96%');
+      var bgHsl = preloaderBg;
       var hp = bgHsl.trim().split(/\\s+/);
       if (hp.length === 3) {
         var hh = parseFloat(hp[0]), ss = parseFloat(hp[1]) / 100, ll = parseFloat(hp[2]) / 100;

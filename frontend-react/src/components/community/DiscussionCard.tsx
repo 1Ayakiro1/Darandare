@@ -59,7 +59,6 @@ export function DiscussionCard({
   };
 
   const status = statusConfig[discussion.status] || statusConfig.open;
-  // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
   const authorName =
     discussion.author.username || discussion.author.nickname || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
@@ -71,48 +70,56 @@ export function DiscussionCard({
 
   return (
     <Card
-      className="group cursor-pointer border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+      className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+      style={{ borderRadius: 'var(--radius-md)' }}
+      tabIndex={0}
+      role="article"
+      aria-label={discussion.title}
       onClick={() => navigate(`${communityBase}/discussions/${discussion.id}`)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          navigate(`${communityBase}/discussions/${discussion.id}`);
+        }
+      }}
     >
-      <CardContent className="p-4">
-        <div className="flex gap-3">
+      <CardContent className="p-3 sm:p-4">
+        <div className="flex gap-3 sm:gap-4">
           {/* Author avatar */}
-          <div className="flex flex-col items-center gap-1 pt-0.5 shrink-0">
-            <Avatar className="h-9 w-9">
+          <div className="flex flex-col items-center shrink-0 pt-0.5">
+            <Avatar className="h-8 w-8 sm:h-9 sm:w-9 rounded-[var(--radius-md)]">
               <AvatarImage
                 src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
                 alt={authorName}
               />
-              <AvatarFallback className="text-xs bg-surface-hover">
+              <AvatarFallback className="text-xs bg-surface-hover rounded-[var(--radius-md)]">
                 {authorInitial}
               </AvatarFallback>
             </Avatar>
           </div>
 
           {/* Content */}
-          <div className="min-w-0 flex-1">
-            {/* Author name · time */}
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="text-xs font-medium text-foreground truncate">
+          <div className="min-w-0 flex-1 space-y-2 sm:space-y-2.5">
+            {/* Author block: nickname on first line, time under it */}
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-foreground truncate leading-tight">
                 {authorName}
               </span>
-              <span className="text-[11px] text-muted-foreground shrink-0">·</span>
-              <span className="text-[11px] text-muted-foreground shrink-0">
+              <span className="text-xs text-muted-foreground leading-tight">
                 {timeAgo(discussion.created_at, t)}
               </span>
+              {discussion.author.tag && (
+                <span className="text-[11px] text-muted-foreground/90 truncate">
+                  @{discussion.author.tag}
+                </span>
+              )}
             </div>
-            {/* @tag */}
-            {discussion.author.tag && (
-              <div className="mb-1">
-                <span className="text-[11px] text-muted-foreground">@{discussion.author.tag}</span>
-              </div>
-            )}
 
-            {/* Title + status (only non-open statuses get a badge) */}
-            <div className="mb-1 flex items-start gap-2">
-              <h3 className="flex-1 text-sm font-semibold leading-snug group-hover:underline">
+            {/* Title + status */}
+            <div className="flex items-start gap-2 min-w-0">
+              <h3 className="flex-1 text-sm sm:text-base font-semibold leading-snug line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere">
                 {discussion.is_pinned && (
-                  <Pin className="mr-1 inline h-3.5 w-3.5 text-primary" />
+                  <Pin className="mr-1.5 inline h-3.5 w-3.5 text-primary shrink-0" />
                 )}
                 {discussion.title}
               </h3>
@@ -133,13 +140,13 @@ export function DiscussionCard({
             </div>
 
             {/* Content preview */}
-            <p className="mb-2 text-xs leading-relaxed text-muted-foreground line-clamp-2">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-2 break-words overflow-wrap-anywhere">
               {contentPreview}
             </p>
 
-            {/* Tags — matching ArticleCard style but scaled down */}
+            {/* Tags */}
             {discussion.tags.length > 0 && (
-              <div className="mb-2 flex items-start gap-1.5 flex-wrap">
+              <div className="flex items-start gap-1.5 flex-wrap">
                 {discussion.tags.slice(0, 4).map((tag) => (
                   <Badge
                     key={tag}
@@ -169,26 +176,26 @@ export function DiscussionCard({
               </div>
             )}
 
-            {/* Reactions */}
-            <div className="mb-2" onClick={(e) => e.stopPropagation()}>
-              <ReactionBar
-                userReaction={discussion.user_reaction ?? null}
-                reactionCounts={discussion.reaction_counts}
-                onReact={handleReact}
-                disabled={reactionsDisabled}
-              />
-            </div>
-
-            {/* Meta row */}
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-0.5">
-                <MessageSquare className="h-3 w-3" />
-                {discussion.replies_count}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <Eye className="h-3 w-3" />
-                {discussion.views}
-              </span>
+            {/* Reactions + meta in one row (ReactionBar left, stats right) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
+              <div onClick={(e) => e.stopPropagation()} className="min-w-0 flex-1">
+                <ReactionBar
+                  userReaction={discussion.user_reaction ?? null}
+                  reactionCounts={discussion.reaction_counts}
+                  onReact={handleReact}
+                  disabled={reactionsDisabled}
+                />
+              </div>
+              <div className="flex items-center gap-3 text-[11px] sm:text-xs text-muted-foreground/90 whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                  <span>{discussion.replies_count}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Eye className="h-3.5 w-3.5 shrink-0" />
+                  <span className="font-medium">{discussion.views}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

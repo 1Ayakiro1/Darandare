@@ -16,6 +16,7 @@ import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SmilePlus } from 'lucide-react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
+import { ReactionIcon } from '@/components/ReactionIcon';
 import type { ReactionType } from '@/types/reactions';
 import {
   Popover,
@@ -46,20 +47,47 @@ export interface ReactionBarProps {
   actions?: ReactNode;
 }
 
-/**
- * Emoji font stack for consistent cross-platform rendering.
- * Matches the font stack used in the legacy CommentCard reaction system.
- */
-const EMOJI_FONT =
-  "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif";
+/** Fallback emoji when reaction_types not yet loaded — ensures pills show immediately after API returns */
+const FALLBACK_EMOJI: Record<string, string> = {
+  like: '👍',
+  dislike: '👎',
+  heart: '❤️',
+  fire: '🔥',
+  think: '🤔',
+  celebrate: '🎉',
+  clap: '👏',
+  wow: '😮',
+  laugh: '😂',
+  sad: '😢',
+  mindblown: '🤯',
+  eyes: '👀',
+  star: '⭐',
+  idea: '💡',
+  check: '✅',
+  question: '❓',
+  rocket: '🚀',
+  nerd: '🤓',
+  coffee: '☕',
+  warning: '⚠️',
+};
 
 /**
  * Frontend category groups for the reaction picker.
  * Grouped by feel rather than a DB column to avoid schema churn.
  */
-const PICKER_CATEGORIES: { label: string; codes: string[] }[] = [
-  { label: 'Common', codes: ['like', 'dislike', 'heart', 'think'] },
-  { label: 'Hype', codes: ['fire', 'celebrate'] },
+const PICKER_CATEGORIES: { labelKey: string; codes: string[] }[] = [
+  {
+    labelKey: 'reactions.categories.common',
+    codes: ['like', 'dislike', 'heart', 'clap', 'laugh', 'wow', 'think', 'sad'],
+  },
+  {
+    labelKey: 'reactions.categories.hype',
+    codes: ['fire', 'celebrate', 'rocket', 'star', 'mindblown'],
+  },
+  {
+    labelKey: 'reactions.categories.signals',
+    codes: ['eyes', 'check', 'question', 'idea', 'warning', 'nerd', 'coffee'],
+  },
 ];
 
 function ReactionPicker({
@@ -71,6 +99,7 @@ function ReactionPicker({
   onSelect: (code: string) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const byCode = Object.fromEntries(types.map((r) => [r.code, r]));
 
   return (
@@ -79,9 +108,9 @@ function ReactionPicker({
         const catTypes = cat.codes.map((c) => byCode[c]).filter(Boolean);
         if (!catTypes.length) return null;
         return (
-          <div key={cat.label}>
+          <div key={cat.labelKey}>
             <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60 px-1 mb-1">
-              {cat.label}
+              {t(cat.labelKey)}
             </p>
             <div className="grid grid-cols-6 gap-px">
               {catTypes.map((r) => (
@@ -94,14 +123,7 @@ function ReactionPicker({
                   aria-label={`React with ${r.label}`}
                   title={r.label}
                 >
-                  <span
-                    className="text-[22px] leading-[0] pt-[2px] select-none"
-                    role="img"
-                    aria-label={r.label}
-                    style={{ fontFamily: EMOJI_FONT }}
-                  >
-                    {r.emoji}
-                  </span>
+                  <ReactionIcon code={r.code} size={22} decorative fallbackEmoji={r.emoji} />
                 </button>
               ))}
             </div>
@@ -130,6 +152,10 @@ export function ReactionBar({
     queryKey: ['global-reaction-types'],
     queryFn: getGlobalReactionTypes,
     ...reactionTypesQueryOptions,
+    // Reaction types change rarely, but when they do (like now with new emojis),
+    // we want the UI to pick them up immediately even if there is cached data.
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
   });
 
   // Build emoji→code map for legacy data normalisation
@@ -162,12 +188,35 @@ export function ReactionBar({
       })()
     : filtered;
 
-  // Pills: show types with count > 0, or the primary type (always visible)
-  const pills = displayTypes.filter(
-    (r) =>
-      (normalisedCounts[r.code] ?? 0) > 0 ||
-      (primaryReactionCode != null && r.code === primaryReactionCode)
-  );
+  // Pills: show types with count > 0, or the primary type (always visible).
+  // Also include codes from reactionCounts that have count > 0 but aren't in displayTypes yet
+  // (e.g. when reaction_types still loading) — use fallback emoji so UI updates immediately.
+  const pillsFromTypes = displayTypes.filter((r) => {
+    const count = normalisedCounts[r.code] ?? 0;
+    return (
+      count > 0 ||
+      (primaryReactionCode != null && r.code === primaryReactionCode) ||
+      (normalisedUserReaction != null && r.code === normalisedUserReaction)
+    );
+  });
+
+  const codesWithCount = Object.keys(normalisedCounts).filter((code) => (normalisedCounts[code] ?? 0) > 0);
+  // Ensure the current user's reaction is always visible as a pill, even if its count is 0
+  if (normalisedUserReaction && !codesWithCount.includes(normalisedUserReaction)) {
+    codesWithCount.push(normalisedUserReaction);
+  }
+  const codesInPills = new Set(pillsFromTypes.map((r) => r.code));
+  const extraPills: ReactionType[] = codesWithCount
+    .filter((code) => !codesInPills.has(code))
+    .map((code) => ({
+      id: `fallback-${code}`,
+      code,
+      emoji: FALLBACK_EMOJI[code] ?? '❓',
+      label: code,
+      scope: 'global' as const,
+      sort_order: 0,
+    }));
+  const pills = [...pillsFromTypes, ...extraPills];
 
   const handlePickerSelect = (code: string) => {
     onReact(code);
@@ -197,14 +246,7 @@ export function ReactionBar({
             aria-label={isActive ? `Remove ${r.label} reaction` : `Add ${r.label} reaction`}
             aria-pressed={isActive}
           >
-            <span
-              className="text-[17px] leading-[0] pt-[2px]"
-              role="img"
-              aria-label={r.label}
-              style={{ fontFamily: EMOJI_FONT }}
-            >
-              {r.emoji}
-            </span>
+            <ReactionIcon code={r.code} size={17} decorative fallbackEmoji={r.emoji} />
             {count > 0 && (
               <span className="tabular-nums text-xs font-medium leading-none">{count}</span>
             )}
@@ -217,24 +259,13 @@ export function ReactionBar({
   const addButton = showAddButton && !disabled && (
     <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
       <PopoverTrigger asChild>
-        {hasPills ? (
-          <button
-            type="button"
-            className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={t('common.addReaction')}
-          >
-            <SmilePlus className="size-3.5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] sm:text-xs text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={t('common.addReaction')}
-          >
-            <SmilePlus className="size-3.5" aria-hidden />
-            <span className="hidden sm:inline">{t('article.react')}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={t('common.addReaction')}
+        >
+          <SmilePlus className="size-3.5" aria-hidden />
+        </button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -284,7 +315,7 @@ export function ReactionBar({
       role="group"
       aria-label="Reactions"
     >
-      {pillsRow}
+      {hasPills && pillsRow}
       {addButton}
     </div>
   );
