@@ -139,17 +139,26 @@ export default function DiscussionDetailPage() {
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
 
-  // Right panel: author card, stats, report (same pattern as BlogPage / ProfilePage)
+  // Refs to avoid rightPanelNode changing every render (navigate/t are new refs each render)
+  const navigateRef = useRef(navigate);
+  const tRef = useRef(t);
+  navigateRef.current = navigate;
+  tRef.current = t;
+
+  // Right panel: author card, stats, report. Depend only on primitives so the node reference
+  // is stable and we don't trigger setRightPanelContent every render (avoids Maximum update depth in Sheet).
   const rightPanelNode = useMemo(() => {
     if (!discussion) return null;
     const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
+    const nav = () => navigateRef.current(getProfilePath(realmSlug, String(discussion.author.id)));
+    const tr = (key: string) => tRef.current(key);
     return (
       <div className="space-y-3 p-3 pt-4">
         <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden p-4">
           <div className="flex flex-col items-center text-center">
             <Avatar
               className="h-16 w-16 cursor-pointer rounded-[var(--radius-md)] border-2 border-background shrink-0"
-              onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
+              onClick={nav}
             >
               <AvatarImage
                 src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
@@ -157,14 +166,10 @@ export default function DiscussionDetailPage() {
               />
               <AvatarFallback className="rounded-[var(--radius-md)] text-lg">{authorInitial}</AvatarFallback>
             </Avatar>
-            <button
-              type="button"
-              className="mt-2 text-sm font-medium hover:underline text-foreground"
-              onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
-            >
+            <button type="button" className="mt-2 text-sm font-medium hover:underline text-foreground" onClick={nav}>
               {discussion.author.nickname || discussion.author.tag || 'User'}
             </button>
-            <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(discussion.published_at, t)}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(discussion.published_at, tr)}</p>
           </div>
           <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground border-t border-border/50 pt-3">
             <span className="flex items-center gap-1">
@@ -173,7 +178,7 @@ export default function DiscussionDetailPage() {
             </span>
             <span className="flex items-center gap-1">
               <MessageSquare className="h-3.5 w-3.5" />
-              {discussion.replies_count} {t('community.replies')}
+              {discussion.replies_count} {tr('community.replies')}
             </span>
           </div>
           {user && String((user as unknown as Record<string, unknown>).id) !== discussion.author_id && (
@@ -191,13 +196,25 @@ export default function DiscussionDetailPage() {
               }}
             >
               <Flag className="h-4 w-4" />
-              {t('report.title')}
+              {tr('report.title')}
             </Button>
           )}
         </div>
       </div>
     );
-  }, [discussion, realmSlug, navigate, t, user]);
+  }, [
+    discussion?.id,
+    discussion?.views,
+    discussion?.replies_count,
+    discussion?.published_at,
+    discussion?.author?.id,
+    discussion?.author?.nickname,
+    discussion?.author?.avatar_url,
+    discussion?.author_id,
+    discussion?.title,
+    realmSlug,
+    user?.id,
+  ]);
 
   useEffect(() => {
     if (!rightPanelNode) {

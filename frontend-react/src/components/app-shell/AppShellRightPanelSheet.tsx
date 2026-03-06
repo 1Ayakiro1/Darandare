@@ -2,7 +2,7 @@
  * Mobile Sheet for right panel content. Renders rightPanelContent from context.
  * Used when TABLET_BREAKPOINT matches (mobile); desktop/medium use AppShellRightPanel (column/overlay).
  */
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAppShell } from './AppShellContext'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -33,6 +33,10 @@ export function AppShellRightPanelSheet({ open, onOpenChange }: AppShellRightPan
         onEscapeKeyDown={() => onOpenChange(false)}
         onCloseAutoFocus={handleCloseAutoFocus}
       >
+        {/* A11y: provide an offscreen title so Radix DialogContent has a DialogTitle ancestor */}
+        <SheetTitle className="sr-only">
+          {t('appShell.rightPanel.detailsTitle') || t('appShell.rightPanel.details') || 'Подробнее'}
+        </SheetTitle>
         <div className="flex flex-1 min-h-0 flex-col overflow-auto p-4 pt-14" role="complementary" aria-label={t('appShell.rightPanel.details')}>
           {rightPanelContent}
         </div>
