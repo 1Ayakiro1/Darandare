@@ -2,8 +2,8 @@
  * Appearance options and option groups for AppearanceSettings and ThemeBuilderModal.
  * Centralizes getAccentGroups, getSurfaceGroups, typographyOptions, contrastOptions, motionOptions, depthOptions, viewModeOptions.
  */
-import type { LucideIcon } from 'lucide-react'
-import { Rows, LayoutGrid, Monitor, Smartphone, Eye, AlertTriangle, RefreshCw, EyeOff, Shield, ShieldCheck, Crown } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
+import { Rows, SquaresFour, Monitor, DeviceMobile, Eye, Warning, ArrowClockwise, EyeSlash, Shield, ShieldCheck, Crown } from '@phosphor-icons/react'
 import type { AccentColor, SurfaceStyle, TypographyScale, ContrastMode, MotionPreference, DepthStyle } from '@/types/theme'
 import { TYPOGRAPHY_SCALES } from '@/stores/themeStore'
 
@@ -34,33 +34,33 @@ export function getSurfaceGroups(t: (key: string) => string): Array<{ id: string
 export function viewModeOptions(t: (key: string) => string): Array<{ value: 'default' | 'square'; label: string; description: string; icon: typeof Rows }> {
   return [
     { value: 'default', label: t('settings.appearance.standardCards') || 'Standard cards', description: t('settings.appearance.standardCardsDescription') || 'Balanced layout with imagery', icon: Rows },
-    { value: 'square', label: t('settings.appearance.gridView') || 'Grid view', description: t('settings.appearance.gridViewDescription') || 'Visual tiles for inspiration', icon: LayoutGrid },
+    { value: 'square', label: t('settings.appearance.gridView') || 'Grid view', description: t('settings.appearance.gridViewDescription') || 'Visual tiles for inspiration', icon: SquaresFour },
   ]
 }
 
-export function typographyOptions(t: (key: string) => string): Array<{ value: TypographyScale; label: string; description: string; icon: LucideIcon }> {
+export function typographyOptions(t: (key: string) => string): Array<{ value: TypographyScale; label: string; description: string; icon: Icon }> {
   return [
     { value: 'default' as TypographyScale, label: t('settings.appearance.typographyScales.default.label') || TYPOGRAPHY_SCALES.default.label, description: t('settings.appearance.typographyScales.default.description') || TYPOGRAPHY_SCALES.default.description, icon: Rows },
     { value: 'comfortable' as TypographyScale, label: t('settings.appearance.typographyScales.comfortable.label') || TYPOGRAPHY_SCALES.comfortable.label, description: t('settings.appearance.typographyScales.comfortable.description') || TYPOGRAPHY_SCALES.comfortable.description, icon: Monitor },
-    { value: 'compact' as TypographyScale, label: t('settings.appearance.typographyScales.compact.label') || TYPOGRAPHY_SCALES.compact.label, description: t('settings.appearance.typographyScales.compact.description') || TYPOGRAPHY_SCALES.compact.description, icon: Smartphone },
+    { value: 'compact' as TypographyScale, label: t('settings.appearance.typographyScales.compact.label') || TYPOGRAPHY_SCALES.compact.label, description: t('settings.appearance.typographyScales.compact.description') || TYPOGRAPHY_SCALES.compact.description, icon: DeviceMobile },
   ]
 }
 
-export function contrastOptions(t: (key: string) => string): Array<{ value: ContrastMode; label: string; description: string; icon: LucideIcon }> {
+export function contrastOptions(t: (key: string) => string): Array<{ value: ContrastMode; label: string; description: string; icon: Icon }> {
   return [
     { value: 'standard' as ContrastMode, label: t('settings.appearance.contrast.standard'), description: t('settings.appearance.contrast.standardDescription'), icon: Eye },
-    { value: 'bold' as ContrastMode, label: t('settings.appearance.contrast.bold'), description: t('settings.appearance.contrast.boldDescription'), icon: AlertTriangle },
+    { value: 'bold' as ContrastMode, label: t('settings.appearance.contrast.bold'), description: t('settings.appearance.contrast.boldDescription'), icon: Warning },
   ]
 }
 
-export function motionOptions(t: (key: string) => string): Array<{ value: MotionPreference; label: string; description: string; icon: LucideIcon }> {
+export function motionOptions(t: (key: string) => string): Array<{ value: MotionPreference; label: string; description: string; icon: Icon }> {
   return [
-    { value: 'default' as MotionPreference, label: t('settings.appearance.motion.animated'), description: t('settings.appearance.motion.animatedDescription'), icon: RefreshCw },
-    { value: 'reduced' as MotionPreference, label: t('settings.appearance.motion.reduced'), description: t('settings.appearance.motion.reducedDescription'), icon: EyeOff },
+    { value: 'default' as MotionPreference, label: t('settings.appearance.motion.animated'), description: t('settings.appearance.motion.animatedDescription'), icon: ArrowClockwise },
+    { value: 'reduced' as MotionPreference, label: t('settings.appearance.motion.reduced'), description: t('settings.appearance.motion.reducedDescription'), icon: EyeSlash },
   ]
 }
 
-export function depthOptions(t: (key: string) => string): Array<{ value: DepthStyle; label: string; description: string; icon: LucideIcon }> {
+export function depthOptions(t: (key: string) => string): Array<{ value: DepthStyle; label: string; description: string; icon: Icon }> {
   return [
     { value: 'flat' as DepthStyle, label: t('settings.appearance.depthOptions.flat'), description: t('settings.appearance.depthOptions.flatDescription'), icon: Shield },
     { value: 'soft' as DepthStyle, label: t('settings.appearance.depthOptions.soft'), description: t('settings.appearance.depthOptions.softDescription'), icon: ShieldCheck },

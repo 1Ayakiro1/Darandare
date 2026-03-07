@@ -59,11 +59,13 @@ export interface AccountSheetProps {
   renderNotificationPopover?: boolean
   /** When false, do not render the trigger button (avatar). Useful when controlled externally via store. Default true. */
   renderTrigger?: boolean
+  /** Custom trigger element (e.g. avatar + nickname). When provided, used instead of the default avatar button. Must be a single focusable element for SheetTrigger asChild. */
+  customTrigger?: ReactNode
   /** Когда задан 'sidebar', кнопка «Войти» рисуется под слот в футере сайдбара: иконка, outline, h-11. */
   signInVariant?: 'default' | 'sidebar'
 }
 
-export function AccountSheet({ renderNotificationPopover = true, renderTrigger = true, signInVariant = 'default' }: AccountSheetProps = {}) {
+export function AccountSheet({ renderNotificationPopover = true, renderTrigger = true, customTrigger, signInVariant = 'default' }: AccountSheetProps = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -338,23 +340,6 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               )}
             </div>
 
-            {/* CTA: Подробнее о Premium */}
-            {isMobile ? (
-              <Drawer.Close asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate(`${communityBase}/settings/billing`)}>
-                  <Crown className="mr-2 h-4 w-4" />
-                  {t('accountSheet.moreAboutPremium')}
-                </Button>
-              </Drawer.Close>
-            ) : (
-              <SheetClose asChild>
-                <Button variant="default" size="sm" className="w-full" onClick={() => navigate(`${communityBase}/settings/billing`)}>
-                  <Crown className="mr-2 h-4 w-4" />
-                  {t('accountSheet.moreAboutPremium')}
-                </Button>
-              </SheetClose>
-            )}
-
             <Accordion type="single" collapsible defaultValue="profile" className="w-full text-left">
               <AccordionItem value="profile" className="border-b border-border/60">
                 <AccordionTrigger className="py-3 text-sm font-medium hover:no-underline">
@@ -461,28 +446,30 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
         <Drawer open={open} onOpenChange={setOpen} direction="bottom">
           {renderTrigger && (
             <Drawer.Trigger asChild>
-              <button
-                className={cn(
-                  'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
-                )}
-                aria-label={t('accountSheet.openMenu')}
-              >
-                {user.avatar ? (
-                  <img
-                    loading="lazy"
-                    key={user.avatar}
-                    src={(() => {
-                      const u = normalizeR2Url(user.avatar) || user.avatar
-                      const sep = u?.includes('?') ? '&' : '?'
-                      return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                    })()}
-                    alt={user.nickname}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
-                )}
-              </button>
+              {customTrigger ?? (
+                <button
+                  className={cn(
+                    'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+                  )}
+                  aria-label={t('accountSheet.openMenu')}
+                >
+                  {user.avatar ? (
+                    <img
+                      loading="lazy"
+                      key={user.avatar}
+                      src={(() => {
+                        const u = normalizeR2Url(user.avatar) || user.avatar
+                        const sep = u?.includes('?') ? '&' : '?'
+                        return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                      })()}
+                      alt={user.nickname}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
+                  )}
+                </button>
+              )}
             </Drawer.Trigger>
           )}
           <Drawer.Content className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
@@ -493,30 +480,32 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
         <Sheet open={open} onOpenChange={setOpen}>
           {renderTrigger && (
             <SheetTrigger asChild>
-              <button
-                type="button"
-                data-account-sheet-trigger
-                className={cn(
-                  'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
-                )}
-                aria-label={t('accountSheet.openMenu')}
-              >
-                {user.avatar ? (
-                  <img
-                    loading="lazy"
-                    key={user.avatar}
-                    src={(() => {
-                      const u = normalizeR2Url(user.avatar) || user.avatar
-                      const sep = u?.includes('?') ? '&' : '?'
-                      return `${u || ''}${sep}v=${user.updatedAt || ''}`
-                    })()}
-                    alt={user.nickname}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
-                )}
-              </button>
+              {customTrigger ?? (
+                <button
+                  type="button"
+                  data-account-sheet-trigger
+                  className={cn(
+                    'relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted transition-colors hover:border-primary/40 hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+                  )}
+                  aria-label={t('accountSheet.openMenu')}
+                >
+                  {user.avatar ? (
+                    <img
+                      loading="lazy"
+                      key={user.avatar}
+                      src={(() => {
+                        const u = normalizeR2Url(user.avatar) || user.avatar
+                        const sep = u?.includes('?') ? '&' : '?'
+                        return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                      })()}
+                      alt={user.nickname}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs sm:text-sm font-semibold text-primary">{initials}</span>
+                  )}
+                </button>
+              )}
             </SheetTrigger>
           )}
           <SheetContent

@@ -33,7 +33,7 @@ import {
 // by UI components that need them. This avoids pulling ~8KB of preset data through themeStore
 // into every consumer and gives Vite better code-splitting opportunities.
 export { buildCustomAccentOption } from '@/theme/accentPresets'
-export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES, MAX_PRESETS } from '@/theme/themeStoreUtils'
+export { DEFAULT_RADIUS, DEFAULT_CUSTOM_ACCENT_COLORS, TYPOGRAPHY_SCALES, DEFAULT_PREFERENCES, MAX_PRESETS, getThemeCSSVars, getResolvedThemeFromDOM } from '@/theme/themeStoreUtils'
 
 // Re-export types for consumers that import from themeStore
 export type { ThemeMode, ThemeState, ResolvedTheme, TypographyScale, ContrastMode, DepthStyle, MotionPreference, SurfaceStyle, AccentColor, CustomAccentColors, AppearancePreset } from '@/types/theme'

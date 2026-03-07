@@ -896,6 +896,11 @@
   transition: all 0.1s;
 }
 
+/* BlockNote viewer: hide trailing empty block (last block with only empty paragraph). */
+.blocknote-viewer .bn-block-outer:last-child:has(.bn-inline-content:empty) {
+  display: none;
+}
+
 /* BlockNote: отступы между блоками в стиле Notion (комфортная воздушность) */
 .blocknote-viewer .bn-block-outer + .bn-block-outer {
   margin-top: 0.875rem; /* ~14px между блоками */

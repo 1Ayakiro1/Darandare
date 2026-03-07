@@ -3,7 +3,7 @@
  */
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { TrendingUp } from 'lucide-react';
+import { ChartLineUp } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { getTrendingArticles } from '@/api/articles';
@@ -76,7 +76,7 @@ export function HubTrendingArticles() {
             to={`${communityBase}/articles/trending`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
-            <TrendingUp className="h-3.5 w-3.5" aria-hidden />
+            <ChartLineUp size={14} aria-hidden />
             {t('communityHub.widgets.viewAllTrending')}
           </Link>
         </>

@@ -22,7 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
 import { NICKNAME_MIN_LENGTH, NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '@phosphor-icons/react'
 const uuidToNumber = (uuid: string): number => {
   let hash = 0
   for (let i = 0; i < uuid.length; i++) {

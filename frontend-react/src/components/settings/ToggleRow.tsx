@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 
 export interface ToggleRowProps {
   label: string
   description: string
-  icon?: LucideIcon
+  icon?: Icon
   value: boolean
   onChange: (next: boolean) => void
   meta?: ReactNode
@@ -17,7 +17,7 @@ export function ToggleRow({ label, description, icon: Icon, value, onChange, met
     <div className="flex items-start justify-between gap-3 sm:gap-4 rounded-lg border border-border/60 bg-background p-3 sm:p-4 shadow-sm">
       <div className="space-y-1 min-w-0 flex-1">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-foreground">
-          {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />}
+          {Icon && <Icon size={16} className="text-muted-foreground shrink-0" />}
           <span className="break-words">{label}</span>
         </div>
         <p className="text-[10px] sm:text-xs text-muted-foreground break-words">{description}</p>

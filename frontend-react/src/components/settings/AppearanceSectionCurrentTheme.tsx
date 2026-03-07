@@ -7,7 +7,7 @@ import { TYPOGRAPHY_SCALES } from '@/stores/themeStore'
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
 import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { Label } from '@/components/ui/label'
-import { Palette, Sliders } from 'lucide-react'
+import { Palette, Sliders } from '@phosphor-icons/react'
 
 export interface AppearanceSectionCurrentThemeProps {
   activeThemeName: string
@@ -74,24 +74,20 @@ export function AppearanceSectionCurrentTheme({
             border: `1px solid hsl(${previewMuted})`,
           }}
         >
-          <div className="absolute inset-0">
-            {accentTones.map((hsl, i) => (
-              <div
-                key={i}
-                className="absolute"
-                style={{
-                  background: `hsl(${hsl})`,
-                  width: '150%',
-                  height: `${100 / accentTones.length}%`,
-                  top: `${(i * 100) / accentTones.length}%`,
-                  left: '-25%',
-                  transform: 'skewY(-12deg)',
-                  transformOrigin: 'top left',
-                  opacity: 0.85 - i * 0.15,
-                }}
-              />
-            ))}
-          </div>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                accentTones.length === 1
+                  ? `hsl(${accentTones[0]} / 0.9)`
+                  : `linear-gradient(102deg, ${accentTones.flatMap((hsl, i) => {
+                      const start = (i * 100) / accentTones.length
+                      const end = ((i + 1) * 100) / accentTones.length
+                      const opacity = 0.9 - i * 0.15
+                      return [`hsl(${hsl} / ${opacity}) ${start}%`, `hsl(${hsl} / ${opacity}) ${end}%`]
+                    }).join(', ')})`,
+            }}
+          />
           <div className="absolute bottom-1 right-1 flex gap-0.5">
             {accentTones.slice(0, 3).map((hsl, i) => (
               <div key={i} className="rounded-full" style={{ width: 4, height: 4, backgroundColor: `hsl(${hsl})`, border: '1px solid rgba(255,255,255,0.3)' }} />

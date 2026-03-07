@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 import { useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -73,7 +73,7 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
               className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
               onClick={() => navigate('/trending')}
             >
-              <ChevronRight className="h-4 w-4" />
+              <CaretRight size={16} />
             </Button>
           )
         }
@@ -131,7 +131,7 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
                         {score.toLocaleString()} {t('trending.topAuthors.points')}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+                    <CaretRight size={16} className="shrink-0 text-muted-foreground/40 group-hover:text-primary transition-colors" />
                   </span>
                 </button>
               </li>

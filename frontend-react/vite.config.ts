@@ -239,10 +239,7 @@ export default defineConfig(({ command, mode }) => {
                   id.includes('/node_modules/vaul/') ||
                   id.includes('/node_modules/cmdk/')
                 ) return 'vendor-radix'
-                if (
-                  id.includes('/node_modules/lucide-react/') ||
-                  id.includes('/@phosphor-icons/')
-                ) return 'vendor-icons'
+                if (id.includes('/@phosphor-icons/')) return 'vendor-icons'
                 if (
                   id.includes('/node_modules/motion/') ||
                   id.includes('/node_modules/framer-motion/')

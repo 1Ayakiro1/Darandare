@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldWarning } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -79,7 +79,7 @@ export default function BannedPage() {
         <CardContent className="pt-8 pb-8 text-center space-y-6">
           <div className="flex justify-center">
             <div className="rounded-full bg-destructive/10 p-4">
-              <ShieldAlert className="h-10 w-10 text-destructive" />
+              <ShieldWarning size={40} className="text-destructive" />
             </div>
           </div>
 

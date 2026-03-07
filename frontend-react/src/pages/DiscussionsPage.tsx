@@ -6,7 +6,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, SlidersHorizontal, Rows, HelpCircle, Flame } from 'lucide-react';
+import { MagnifyingGlass, SlidersHorizontal, ListBullets, Question, Flame } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,7 @@ import { useAppShell } from '@/components/app-shell';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
-import { getDiscussions, reactToDiscussion } from '@/api/discussions';
+import { getDiscussions } from '@/api/discussions';
 import { getDiscussionCategories } from '@/api/discussionCategories';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
@@ -136,47 +136,6 @@ export default function DiscussionsPage() {
       .map(([tag]) => tag);
   }, [discussions]);
 
-  // Handlers
-  const handleDiscussionReact = async (discussionId: string, code: string) => {
-    try {
-      const result = await reactToDiscussion(discussionId, code);
-      queryClient.setQueryData(
-        [
-          'discussions',
-          page,
-          PAGE_SIZE,
-          sort,
-          typeFilter,
-          statusFilter,
-          searchQuery,
-          tagFilter,
-          categorySlug,
-          user?.id,
-          realmId ?? '',
-        ],
-        (old: { discussions: typeof discussions; total: number } | undefined) => {
-          if (!old) return old;
-          return {
-            ...old,
-            discussions: old.discussions.map((d) =>
-              d.id === discussionId
-                ? {
-                    ...d,
-                    likes_count: result.likes_count,
-                    dislikes_count: result.dislikes_count,
-                    reaction_counts: result.reaction_counts,
-                    user_reaction: result.user_reaction ?? null,
-                  }
-                : d
-            ),
-          };
-        }
-      );
-    } catch {
-      // ignore
-    }
-  };
-
   const handleTypeChange = (newType: DiscussionType | 'all') => {
     setTypeFilter(newType);
     setSearchParams((prev) => {
@@ -272,7 +231,7 @@ export default function DiscussionsPage() {
         {unansweredList.length === 0 ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
-              <HelpCircle className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+              <Question size={20} className="mx-auto text-muted-foreground/40 mb-1" />
               <p className="text-xs text-muted-foreground">{t('discussions.sidebar.allAnswered')}</p>
             </div>
           </div>
@@ -371,7 +330,7 @@ export default function DiscussionsPage() {
             {unansweredList.length === 0 ? (
               <div className="flex items-center justify-center py-4">
                 <div className="text-center">
-                  <HelpCircle className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+                  <Question size={20} className="mx-auto text-muted-foreground/40 mb-1" />
                   <p className="text-xs text-muted-foreground">{t('discussions.sidebar.allAnswered')}</p>
                 </div>
               </div>
@@ -485,7 +444,7 @@ export default function DiscussionsPage() {
           aria-label={searchButtonTitle}
           title={searchButtonTitle}
         >
-          <Search className="h-5 w-5" />
+          <MagnifyingGlass size={20} />
           <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
             {searchShortcut}
           </span>
@@ -496,7 +455,7 @@ export default function DiscussionsPage() {
           aria-label={t('home.viewModes.selectViewMode')}
           title={t('home.viewModes.selectViewMode')}
         >
-          <Rows className="h-5 w-5" />
+          <ListBullets size={20} />
         </button>
         <button
           type="button"
@@ -640,7 +599,6 @@ export default function DiscussionsPage() {
               <DiscussionCard
                 key={discussion.id}
                 discussion={discussion}
-                onReact={handleDiscussionReact}
                 reactionsDisabled={!user}
               />
             ))}

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Card } from '@/components/ui/card'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '@phosphor-icons/react'
 
 export default function RealmPickerPage() {
   const navigate = useNavigate()

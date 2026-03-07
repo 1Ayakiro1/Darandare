@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback, startTransition, useRef, useEffect } from 'react'
-import { Search, X, Filter, Star, Sparkles, Palette, RotateCcw, Shuffle, ChevronDown, Sliders, User, Trash2 } from 'lucide-react'
+import { MagnifyingGlass, X, Funnel, Star, Sparkle, Palette, ArrowCounterClockwise, Shuffle, CaretDown, Sliders, User, Trash } from '@phosphor-icons/react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { Drawer } from '@/components/ui/drawer'
@@ -474,7 +474,7 @@ export function ThemesGallery({
       {/* Search bar with filters button */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t('settings.appearance.searchThemes') || 'Search themes...'}
             value={searchQuery}
@@ -623,7 +623,7 @@ export function ThemesGallery({
             type="button"
             onClick={() => setSelectedGroup(null)}
             className={cn(
-              "shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-all",
+              "shrink-0 px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium transition-all",
               selectedGroup === null
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -637,7 +637,7 @@ export function ThemesGallery({
               type="button"
               onClick={() => setSelectedGroup(group)}
               className={cn(
-                "shrink-0 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all",
+                "shrink-0 px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium whitespace-nowrap transition-all",
                 selectedGroup === group
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -744,7 +744,7 @@ export function ThemesGallery({
             {showSections && recommendedThemes.length > 0 && (
               <section className="px-1">
                 <SectionHeader 
-                  icon={Sparkles} 
+                  icon={Sparkle} 
                   title={t('settings.appearance.recommended') || 'Recommended'} 
                 />
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-1 -m-1">
@@ -781,7 +781,7 @@ export function ThemesGallery({
               {filteredThemes.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <div className="w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center mb-4">
-                    <Filter className="h-7 w-7 text-muted-foreground/50" />
+                    <Funnel size={28} className="text-muted-foreground/50" />
                   </div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">
                     {t('settings.appearance.noThemesFound') || 'No themes found'}
@@ -848,7 +848,7 @@ export function ThemesGallery({
             disabled={activeThemeId === defaultTheme?.id}
             className="gap-1.5"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <ArrowCounterClockwise size={14} />
             <span className="hidden sm:inline">{t('common.reset') || 'Reset'}</span>
           </Button>
           <Button

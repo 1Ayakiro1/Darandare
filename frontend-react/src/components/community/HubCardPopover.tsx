@@ -4,7 +4,7 @@
  */
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, Folder } from 'lucide-react';
+import { Bell, Folder } from '@phosphor-icons/react';
 import {
   HoverCard,
   HoverCardContent,
@@ -78,7 +78,7 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
         <Avatar className="h-12 w-12 shrink-0 rounded-lg">
           <AvatarImage src={avatarUrl} alt={displayName} className="rounded-lg" />
           <AvatarFallback className="rounded-lg bg-muted text-sm">
-            {avatarUrl ? initials : <Folder className="h-5 w-5 text-muted-foreground" />}
+            {avatarUrl ? initials : <Folder size={20} className="text-muted-foreground" />}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
             : t('feedSettings.subscribeTo', { name: displayName })
         }
       >
-        <Bell className="h-4 w-4" />
+        <Bell size={16} />
         {isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribe')}
       </Button>
     </div>

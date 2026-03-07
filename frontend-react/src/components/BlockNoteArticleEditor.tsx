@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EDITOR_MOBILE_BREAKPOINT } from "@/lib/constants";
 import "@blocknote/shadcn/style.css";
@@ -107,6 +107,29 @@ export function BlockNoteArticleEditor({
       onChange(editor.document);
     }
   };
+
+  // Workaround: blocks sometimes become invisible after drag & drop until the user clicks inside.
+  // Setting cursor position on the moved block forces a re-render that restores visibility.
+  // See: BlockNote PR #2128 (Firefox invisible caret), #1413 (selection on drop).
+  useEffect(() => {
+    if (typeof editor.onChange !== "function") return;
+    const cleanup = editor.onChange((_, { getChanges }) => {
+      const changes = getChanges();
+      const dropMove = changes.find(
+        (c) => c.type === "move" && c.source?.type === "drop"
+      );
+      if (dropMove && "block" in dropMove) {
+        requestAnimationFrame(() => {
+          try {
+            editor.setTextCursorPosition(dropMove.block.id, "start");
+          } catch {
+            // Block may not exist if change was reverted
+          }
+        });
+      }
+    });
+    return cleanup;
+  }, [editor]);
 
   // Slash menu with all heading levels (2–6)
   const slashMenuGetItems = useCallback(

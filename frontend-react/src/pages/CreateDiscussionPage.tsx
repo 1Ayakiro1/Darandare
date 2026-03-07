@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import {
-  MessageSquare,
-  BarChart3,
+  ChatCircle,
+  ChartBar,
   Plus,
   X,
-  Loader2,
-} from 'lucide-react';
+  CircleNotch,
+} from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -44,9 +44,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const typeOptions: { value: DiscussionType; icon: typeof MessageSquare; labelKey: string }[] = [
-  { value: 'discussion', icon: MessageSquare, labelKey: 'discussion.typeDiscussion' },
-  { value: 'poll', icon: BarChart3, labelKey: 'discussion.typePoll' },
+const typeOptions: { value: DiscussionType; icon: typeof ChatCircle; labelKey: string }[] = [
+  { value: 'discussion', icon: ChatCircle, labelKey: 'discussion.typeDiscussion' },
+  { value: 'poll', icon: ChartBar, labelKey: 'discussion.typePoll' },
 ];
 
 export default function CreateDiscussionPage() {
@@ -485,7 +485,7 @@ export default function CreateDiscussionPage() {
               disabled={!isValid || isSubmitting}
               onClick={handleSubmit}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting && <CircleNotch size={16} className="animate-spin" />}
               {t('community.publish')}
             </Button>
           </div>

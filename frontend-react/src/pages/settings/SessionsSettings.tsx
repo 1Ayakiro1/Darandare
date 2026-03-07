@@ -2,14 +2,14 @@ import { useCallback } from 'react'
 import {
   ArrowDown,
   Laptop,
-  Loader2,
-  LogOut,
+  CircleNotch,
+  SignOut,
   Monitor,
-  RefreshCw,
+  ArrowClockwise,
   Shield,
-  Smartphone,
-  Tablet,
-} from 'lucide-react'
+  DeviceMobile,
+  DeviceTablet,
+} from '@phosphor-icons/react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -55,8 +55,8 @@ function formatRelativeTime(
 }
 
 function PlatformIcon({ platform }: { platform: SessionInfo['platform'] }) {
-  if (platform === 'mobile') return <Smartphone className="h-4 w-4 text-muted-foreground shrink-0" />
-  if (platform === 'tablet') return <Tablet className="h-4 w-4 text-muted-foreground shrink-0" />
+  if (platform === 'mobile') return <DeviceMobile size={16} className="text-muted-foreground shrink-0" />
+  if (platform === 'tablet') return <DeviceTablet size={16} className="text-muted-foreground shrink-0" />
   return <Laptop className="h-4 w-4 text-muted-foreground shrink-0" />
 }
 
@@ -281,7 +281,7 @@ export function SessionsSettings() {
                 )}
               </svg>
               {isPtrRefreshing ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
+                <CircleNotch size={16} className="animate-spin text-primary" aria-hidden />
               ) : (
                 <ArrowDown
                   className="h-3.5 w-3.5 text-primary/80 transition-transform duration-200 ease-out"
@@ -301,7 +301,7 @@ export function SessionsSettings() {
             <Monitor className="h-6 w-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{t('settings.sessions.loadError')}</p>
             <Button variant="outline" size="sm" className="gap-2" onClick={() => refetch()}>
-              <RefreshCw className="h-3.5 w-3.5" />
+              <ArrowClockwise size={14} />
               {t('settings.sessions.retry')}
             </Button>
           </div>
@@ -350,9 +350,9 @@ export function SessionsSettings() {
                     disabled={isRevoking}
                   >
                     {revokeMutation.isPending && revokeMutation.variables === session.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <CircleNotch size={14} className="animate-spin" />
                     ) : (
-                      <LogOut className="h-3.5 w-3.5" />
+                      <SignOut size={14} />
                     )}
                     <span className="hidden sm:inline text-xs">
                       {revokeMutation.isPending && revokeMutation.variables === session.id
@@ -377,7 +377,7 @@ export function SessionsSettings() {
         >
           {revokeOthersMutation.isPending ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <CircleNotch size={14} className="animate-spin" />
               {t('settings.sessions.signingOut')}
             </>
           ) : (

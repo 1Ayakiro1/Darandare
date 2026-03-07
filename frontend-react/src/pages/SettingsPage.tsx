@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { ChevronRight } from 'lucide-react'
+import { CaretRight } from '@phosphor-icons/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { useTranslation } from '@/hooks/useTranslation'
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                   <Icon className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <span className="flex-1 text-sm font-medium">{item.label}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+                <CaretRight size={16} className="text-muted-foreground/60" />
               </button>
             )
           })}

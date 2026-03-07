@@ -3,7 +3,7 @@
  * Shows a mini stats view: posts today, comments, etc.
  */
 import { useQuery } from '@tanstack/react-query';
-import { Users, MessageSquare, FileText } from 'lucide-react';
+import { Users, ChatCircle, FileText } from '@phosphor-icons/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { supabase } from '@/lib/supabase';
@@ -74,7 +74,7 @@ export function SidebarCommunityStats() {
           </div>
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/5 flex items-center justify-center">
-              <MessageSquare className="h-4 w-4 text-primary" />
+              <ChatCircle size={16} className="text-primary" />
             </div>
             <div>
               <p className="text-sm font-semibold text-foreground">{data?.commentsToday ?? 0}</p>

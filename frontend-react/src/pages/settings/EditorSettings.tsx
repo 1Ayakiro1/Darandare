@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react'
+import { ArrowCounterClockwise } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingsRow } from '@/components/settings/SettingsRow'
@@ -44,7 +44,7 @@ export function EditorSettings() {
       </SettingsSection>
 
       <Button variant="outline" size="sm" onClick={() => resetSettings()} className="gap-2">
-        <RotateCcw className="h-3.5 w-3.5" />
+        <ArrowCounterClockwise size={14} />
         {t('settings.editor.resetToDefaults')}
       </Button>
     </div>

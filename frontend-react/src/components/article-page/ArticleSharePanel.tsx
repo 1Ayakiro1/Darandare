@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { LucideIcon, LucideProps } from 'lucide-react'
+import type { Icon, IconProps } from '@phosphor-icons/react'
 import {
-  Share2,
+  Share,
   Copy,
   Check,
-  Twitter,
-  Facebook,
-  Send,
-  Linkedin,
-  ChevronLeft,
-  ChevronRight,
-  MessageCircle,
-  Mail,
-  Link2,
-} from 'lucide-react'
+  TwitterLogo,
+  FacebookLogo,
+  PaperPlaneTilt,
+  LinkedinLogo,
+  CaretLeft,
+  CaretRight,
+  ChatCircle,
+  Envelope,
+  Link,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 
-function DiscordIcon(props: LucideProps) {
+function DiscordIcon(props: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -98,7 +98,7 @@ export function ArticleSharePanel({
     Array<{
       label: string
       description: string
-      icon: LucideIcon | React.ComponentType<{ className?: string }>
+      icon: Icon | React.ComponentType<{ className?: string }>
       href: string
     }>
   >(() => {
@@ -109,37 +109,37 @@ export function ArticleSharePanel({
       {
         label: t('article.shareOnX'),
         description: t('article.shareOnXDescription'),
-        icon: Twitter,
+        icon: TwitterLogo,
         href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
       },
       {
         label: t('article.shareOnFacebook'),
         description: t('article.shareOnFacebookDescription'),
-        icon: Facebook,
+        icon: FacebookLogo,
         href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
       },
       {
         label: t('article.shareOnLinkedIn'),
         description: t('article.shareOnLinkedInDescription'),
-        icon: Linkedin,
+        icon: LinkedinLogo,
         href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
       },
       {
         label: t('article.sendViaTelegram'),
         description: t('article.sendViaTelegramDescription'),
-        icon: Send,
+        icon: PaperPlaneTilt,
         href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`,
       },
       {
         label: t('article.shareViaWhatsApp'),
         description: t('article.shareViaWhatsAppDescription'),
-        icon: MessageCircle,
+        icon: ChatCircle,
         href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
       },
       {
         label: t('article.shareViaEmail'),
         description: t('article.shareViaEmailDescription'),
-        icon: Mail,
+        icon: Envelope,
         href: `mailto:?subject=${encodedTitle}&body=${encodedTitle}%20${encodedUrl}`,
       },
       {
@@ -175,7 +175,7 @@ export function ArticleSharePanel({
       {
         label: t('article.copyLink'),
         description: t('article.copyLinkDescription'),
-        icon: Link2,
+        icon: Link,
         href: url,
       },
     ]
@@ -318,7 +318,7 @@ export function ArticleSharePanel({
                         onClick={() => setSharePage((prev) => Math.max(0, prev - 1))}
                         disabled={sharePage === 0}
                       >
-                        <ChevronLeft className="h-4 w-4" />
+                        <CaretLeft size={16} />
                       </Button>
                       <Button
                         variant="ghost"
@@ -329,7 +329,7 @@ export function ArticleSharePanel({
                         }
                         disabled={sharePage === totalPages - 1}
                       >
-                        <ChevronRight className="h-4 w-4" />
+                        <CaretRight size={16} />
                       </Button>
                     </div>
                   </div>
@@ -374,7 +374,7 @@ export function ArticleSharePanel({
                 onClick={handleNativeShare}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-muted">
-                  <Share2 className="h-4 w-4" />
+                  <Share size={16} />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left overflow-hidden">
                   <span className="text-sm font-medium leading-tight truncate w-full">

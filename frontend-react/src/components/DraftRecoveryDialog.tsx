@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
-import { FileText, Trash2, Edit, Save, AlertCircle } from 'lucide-react'
+import { FileText, Trash, PencilSimple, FloppyDisk, WarningCircle } from '@phosphor-icons/react'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
+import { isBlobUrl } from '@/lib/r2-url-helper'
 import { logger } from '@/lib/logger'
 import { createDraft } from '@/api/drafts'
 import { toast } from 'sonner'
@@ -150,10 +151,11 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
         difficulty: mapDifficultyToBackend(draftData.difficulty || 'intermediate'),
       }
 
-      if (draftData.previewImage) {
-        draftPayload.previewImage = draftData.previewImage
-        draftPayload.preview_image = draftData.previewImage
-        draftPayload.cover_url = draftData.previewImage
+      const previewImage = draftData.previewImage
+      if (previewImage && !isBlobUrl(previewImage)) {
+        draftPayload.previewImage = previewImage
+        draftPayload.preview_image = previewImage
+        draftPayload.cover_url = previewImage
       }
 
       // Проверяем, есть ли уже черновик с таким ID
@@ -242,7 +244,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
         aria-describedby="draft-recovery-description"
       >
         <ResponsiveModal.Header className="flex flex-row items-start sm:items-center justify-start gap-2 sm:gap-3 pb-3 sm:pb-4 border-b border-border/60">
-          <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500 shrink-0 mt-0.5 sm:mt-0" aria-hidden />
+          <WarningCircle size={20} className="sm:w-6 sm:h-6 text-amber-500 shrink-0 mt-0.5 sm:mt-0" aria-hidden />
           <ResponsiveModal.Title className="text-base sm:text-lg leading-tight text-left pr-10">
             {t('draftRecovery.title')}
           </ResponsiveModal.Title>
@@ -269,7 +271,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
             disabled={isDeleting || isSaving}
             className="w-full sm:w-auto min-h-11 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive focus-visible:ring-destructive/30"
           >
-            <Trash2 className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+            <Trash size={16} className="mr-2 shrink-0" aria-hidden />
             {isDeleting ? t('common.loading') : t('draftRecovery.delete')}
           </Button>
           <Button
@@ -278,7 +280,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
             disabled={isDeleting || isSaving}
             className="w-full sm:w-auto min-h-11"
           >
-            <Edit className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+            <PencilSimple size={16} className="mr-2 shrink-0" aria-hidden />
             {t('draftRecovery.continue')}
           </Button>
           <Button

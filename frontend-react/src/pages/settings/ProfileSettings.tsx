@@ -4,11 +4,11 @@ import {
   User,
   Users,
   Briefcase,
-  Mail,
+  Envelope,
   Globe,
   Sliders,
-  Loader2,
-} from 'lucide-react'
+  CircleNotch,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
@@ -599,7 +599,7 @@ export function ProfileSettings() {
         <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
           {/* Icon */}
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/30 shrink-0">
-            <Mail className="h-5 w-5 text-foreground/70" />
+            <Envelope size={20} className="text-foreground/70" />
                 </div>
           
           {/* Info */}

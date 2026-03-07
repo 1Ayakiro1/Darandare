@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router'
-import { LogIn, UserPlus, X, Lock } from 'lucide-react'
+import { SignIn, X } from '@phosphor-icons/react'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -8,85 +8,72 @@ interface AuthRequiredDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title?: string
-  description?: string
 }
 
-export function AuthRequiredDialog({ 
-  open, 
+export function AuthRequiredDialog({
+  open,
   onOpenChange,
   title,
-  description 
 }: AuthRequiredDialogProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
 
-  const handleSignIn = () => {
+  const handleAuth = () => {
     const currentPath = location.pathname + location.search
-    const redirectUrl = currentPath !== '/auth' && currentPath !== '/auth?' 
-      ? `/auth?redirect=${encodeURIComponent(currentPath)}`
-      : '/auth'
+    const redirectUrl =
+      currentPath !== '/auth' && currentPath !== '/auth?'
+        ? `/auth?redirect=${encodeURIComponent(currentPath)}`
+        : '/auth'
     navigate(redirectUrl)
     onOpenChange(false)
   }
 
-  const handleSignUp = () => {
-    const currentPath = location.pathname + location.search
-    const redirectUrl = currentPath !== '/auth' && currentPath !== '/auth?' 
-      ? `/auth?redirect=${encodeURIComponent(currentPath)}`
-      : '/auth'
-    navigate(redirectUrl)
-    onOpenChange(false)
-  }
-
-  // Получаем переводы с проверкой
   const dialogTitle = title || (t('authRequired.title') || 'Требуется авторизация')
-  const dialogDescription = description || (t('authRequired.description') || 'Для выполнения этого действия необходимо войти в аккаунт')
-  const cancelText = t('common.cancel') || 'Отмена'
-  const signInText = t('authRequired.signIn') || 'Войти'
-  const signUpText = t('authRequired.signUp') || 'Зарегистрироваться'
+  const actionText = t('authRequired.action') || 'Авторизоваться'
+
+  const content = (
+    <div className="flex flex-col h-full overflow-hidden flex-1 min-h-0">
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+        <h2
+          className="text-lg font-semibold truncate min-w-0 pr-2"
+          id="auth-required-title"
+        >
+          {dialogTitle}
+        </h2>
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+          aria-label={t('common.close')}
+        >
+          <X size={16} />
+        </button>
+      </div>
+      <div className="flex flex-row gap-2 px-6 py-4 border-t shrink-0 min-w-0 overflow-hidden w-full [&>button]:min-h-10 [&>button]:min-w-0 [&>button]:justify-center">
+        <Button onClick={handleAuth} className="w-full min-w-0">
+          <SignIn size={16} className="mr-2 shrink-0" aria-hidden />
+          <span className="truncate min-w-0 max-w-full">{actionText}</span>
+        </Button>
+      </div>
+    </div>
+  )
 
   return (
     <ResponsiveModal open={open} onOpenChange={onOpenChange}>
-      <ResponsiveModal.Content className="w-[calc(100vw-2rem)] max-w-[425px] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] gap-4">
-        <ResponsiveModal.Header className="gap-3 text-center sm:text-left">
-          <div className="mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 sm:mx-0 sm:h-12 sm:w-12">
-            <Lock className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
-          </div>
-          <ResponsiveModal.Title id="auth-required-title" className="text-lg font-semibold leading-tight sm:text-xl">
-            {dialogTitle}
-          </ResponsiveModal.Title>
-          <ResponsiveModal.Description id="auth-required-desc" className="text-sm text-muted-foreground mt-0">
-            {dialogDescription}
-          </ResponsiveModal.Description>
-        </ResponsiveModal.Header>
-        <ResponsiveModal.Footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2">
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto"
-          >
-            <X className="mr-2 h-4 w-4 shrink-0" />
-            {cancelText}
-          </Button>
-          <div className="flex flex-col gap-2 sm:flex-row sm:gap-2">
-            <Button
-              variant="outline"
-              onClick={handleSignIn}
-              className="w-full sm:w-auto"
-            >
-              <LogIn className="mr-2 h-4 w-4 shrink-0" />
-              {signInText}
-            </Button>
-            <Button
-              onClick={handleSignUp}
-              className="w-full sm:w-auto"
-            >
-              <UserPlus className="mr-2 h-4 w-4 shrink-0" />
-              {signUpText}
-            </Button>
-          </div>
-        </ResponsiveModal.Footer>
+      <ResponsiveModal.Content
+        className="max-w-[min(480px,calc(100vw-2rem))] w-[min(100%,calc(100vw-2rem))] p-0 gap-0 overflow-hidden flex flex-col max-h-[90vh] rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)]"
+        aria-describedby="auth-required-desc"
+        aria-labelledby="auth-required-title"
+        hideCloseButton
+      >
+        <ResponsiveModal.Description
+          id="auth-required-desc"
+          className="sr-only"
+        >
+          {t('authRequired.description')}
+        </ResponsiveModal.Description>
+        {content}
       </ResponsiveModal.Content>
     </ResponsiveModal>
   )

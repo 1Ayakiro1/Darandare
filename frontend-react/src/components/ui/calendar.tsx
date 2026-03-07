@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { CaretLeft, CaretRight } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
@@ -76,10 +76,10 @@ export function Calendar({
         </span>
         <div className="flex items-center space-x-1">
           <Button variant="outline" size="icon" className="h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100" onClick={prevMonth}>
-            <ChevronLeft className="h-4 w-4" />
+            <CaretLeft size={16} />
           </Button>
           <Button variant="outline" size="icon" className="h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100" onClick={nextMonth}>
-            <ChevronRight className="h-4 w-4" />
+            <CaretRight size={16} />
           </Button>
         </div>
       </div>

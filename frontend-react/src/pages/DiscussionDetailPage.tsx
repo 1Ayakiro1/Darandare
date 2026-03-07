@@ -5,14 +5,14 @@ import { getProfilePath } from '@/lib/realms';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
-  MessageSquare,
-  HelpCircle,
-  BarChart3,
-  Share2,
+  ChatCircle,
+  Question,
+  ChartBar,
+  Share,
   Eye,
   Flag,
-  MoreHorizontal,
-} from 'lucide-react';
+  DotsThree,
+} from '@phosphor-icons/react';
 import { ReactionBar } from '@/components/ReactionBar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -26,12 +26,8 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
-import {
-  getDiscussion,
-  getDiscussionPoll,
-  incrementDiscussionViews,
-  reactToDiscussion,
-} from '@/api/discussions';
+import { getDiscussion, getDiscussionPoll, incrementDiscussionViews } from '@/api/discussions';
+import { useDiscussionReactionMutation } from '@/hooks/useDiscussionReactionMutation';
 import { ArticleComments } from '@/components/article-page';
 import { PollWidget } from '@/components/community/PollWidget';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
@@ -84,6 +80,15 @@ export default function DiscussionDetailPage() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const { setRightPanelContent, setRightPanelOpen } = useAppShell();
+  // Do not show right panel (author card) on discussion page — clear on enter, cleanup on leave
+  useEffect(() => {
+    setRightPanelContent(null);
+    setRightPanelOpen(false);
+    return () => {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+    };
+  }, [setRightPanelContent, setRightPanelOpen]);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
@@ -91,43 +96,44 @@ export default function DiscussionDetailPage() {
     id: string;
     label?: string;
   } | null>(null);
-  /** Bump to force useMemo to re-read list cache after we update reaction (cache update doesn't change queryClient ref) */
-  const [reactionUpdateVersion, setReactionUpdateVersion] = useState(0);
-  /** Local overlay for reaction data — ensures immediate UI update when API succeeds (cache update may not trigger re-render in some navigation paths) */
-  const [reactionOverlay, setReactionOverlay] = useState<{
-    likes_count: number;
-    dislikes_count: number;
-    reaction_counts: Record<string, number>;
-    user_reaction: string | null;
-  } | null>(null);
-
   const cachedDiscussion = useMemo(
     () => (id ? getDiscussionFromListCache(queryClient, id) : null),
-    [queryClient, id, reactionUpdateVersion]
+    [queryClient, id]
   );
 
   const discussionQuery = useQuery({
     queryKey: ['discussion', id, realmId ?? ''],
     queryFn: () => getDiscussion(id!, { realmId: realmId ?? undefined }),
-    enabled: !!id && !cachedDiscussion,
+    enabled: !!id,
+    placeholderData: cachedDiscussion ?? undefined,
   });
 
   const pollQuery = useQuery({
     queryKey: ['discussion-poll', id],
     queryFn: () => getDiscussionPoll(id!, user?.id),
-    enabled: !!id && !!cachedDiscussion && (cachedDiscussion?.type === 'poll'),
+    enabled: !!id && discussionQuery.data?.type === 'poll',
   });
 
-  const baseDiscussion = cachedDiscussion ?? discussionQuery.data;
-  const discussion =
-    baseDiscussion && reactionOverlay
-      ? { ...baseDiscussion, ...reactionOverlay }
-      : baseDiscussion;
+  const discussion = discussionQuery.data;
   const effectivePoll = discussion?.type === 'poll' ? (pollQuery.data ?? discussion.poll) : discussion?.poll;
 
-  useEffect(() => {
-    setReactionOverlay(null);
-  }, [id]);
+  const reactMutation = useDiscussionReactionMutation(id!, {
+    currentDiscussion: discussion ?? undefined,
+    realmId,
+  });
+
+  const handleReactToDiscussion = (code: string) => {
+    if (!user || !id) return;
+    reactMutation.mutate(
+      { reaction: code },
+      {
+        onError: (err) => {
+          logger.error('[DiscussionDetailPage] react failed', err);
+          toast.error(t('article.reactionError'));
+        },
+      }
+    );
+  };
 
   const viewedFromCacheRef = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -139,131 +145,7 @@ export default function DiscussionDetailPage() {
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
 
-  // Refs to avoid rightPanelNode changing every render (navigate/t are new refs each render)
-  const navigateRef = useRef(navigate);
-  const tRef = useRef(t);
-  navigateRef.current = navigate;
-  tRef.current = t;
-
-  // Right panel: author card, stats, report. Depend only on primitives so the node reference
-  // is stable and we don't trigger setRightPanelContent every render (avoids Maximum update depth in Sheet).
-  const rightPanelNode = useMemo(() => {
-    if (!discussion) return null;
-    const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
-    const nav = () => navigateRef.current(getProfilePath(realmSlug, String(discussion.author.id)));
-    const tr = (key: string) => tRef.current(key);
-    return (
-      <div className="space-y-3 p-3 pt-4">
-        <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border-0 bg-surface-subtle overflow-hidden p-4">
-          <div className="flex flex-col items-center text-center">
-            <Avatar
-              className="h-16 w-16 cursor-pointer rounded-[var(--radius-md)] border-2 border-background shrink-0"
-              onClick={nav}
-            >
-              <AvatarImage
-                src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
-                alt={discussion.author.nickname}
-              />
-              <AvatarFallback className="rounded-[var(--radius-md)] text-lg">{authorInitial}</AvatarFallback>
-            </Avatar>
-            <button type="button" className="mt-2 text-sm font-medium hover:underline text-foreground" onClick={nav}>
-              {discussion.author.nickname || discussion.author.tag || 'User'}
-            </button>
-            <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(discussion.published_at, tr)}</p>
-          </div>
-          <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground border-t border-border/50 pt-3">
-            <span className="flex items-center gap-1">
-              <Eye className="h-3.5 w-3.5" />
-              {discussion.views}
-            </span>
-            <span className="flex items-center gap-1">
-              <MessageSquare className="h-3.5 w-3.5" />
-              {discussion.replies_count} {tr('community.replies')}
-            </span>
-          </div>
-          {user && String((user as unknown as Record<string, unknown>).id) !== discussion.author_id && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full gap-1.5 text-destructive hover:text-destructive"
-              onClick={() => {
-                setReportTarget({
-                  type: 'discussion',
-                  id: discussion.id,
-                  label: discussion.title,
-                });
-                setReportOpen(true);
-              }}
-            >
-              <Flag className="h-4 w-4" />
-              {tr('report.title')}
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }, [
-    discussion?.id,
-    discussion?.views,
-    discussion?.replies_count,
-    discussion?.published_at,
-    discussion?.author?.id,
-    discussion?.author?.nickname,
-    discussion?.author?.avatar_url,
-    discussion?.author_id,
-    discussion?.title,
-    realmSlug,
-    user?.id,
-  ]);
-
-  useEffect(() => {
-    if (!rightPanelNode) {
-      setRightPanelContent(null);
-      setRightPanelOpen(false);
-      return;
-    }
-    setRightPanelContent(rightPanelNode);
-    setRightPanelOpen(true);
-    return () => {
-      setRightPanelContent(null);
-      setRightPanelOpen(false);
-    };
-  }, [rightPanelNode, setRightPanelContent, setRightPanelOpen]);
-
-  const handleReactToDiscussion = async (code: string) => {
-    if (!user || !id) return;
-    try {
-      const result = await reactToDiscussion(id, code);
-      const overlay = {
-        likes_count: result.likes_count,
-        dislikes_count: result.dislikes_count,
-        reaction_counts: result.reaction_counts,
-        user_reaction: result.user_reaction ?? null,
-      };
-      setReactionOverlay(overlay);
-      const updated = {
-        ...baseDiscussion!,
-        ...overlay,
-      };
-      queryClient.setQueryData(['discussion', id, realmId ?? ''], updated);
-      queryClient.setQueriesData<{ discussions: Discussion[]; total: number }>(
-        { queryKey: ['discussions'], exact: false },
-        (old) => {
-          if (!old?.discussions?.some((d) => d.id === id)) return old;
-          return {
-            ...old,
-            discussions: old.discussions.map((d) => (d.id === id ? updated : d)),
-          };
-        }
-      );
-      setReactionUpdateVersion((v) => v + 1);
-    } catch (err) {
-      logger.error('[DiscussionDetailPage] reactToDiscussion failed', err);
-      toast.error(t('article.reactionError'));
-    }
-  };
-
-  if (discussionQuery.isLoading) {
+  if (discussionQuery.isLoading && !cachedDiscussion) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <Skeleton className="mb-4 h-8 w-48" />
@@ -285,7 +167,7 @@ export default function DiscussionDetailPage() {
     );
   }
 
-  const TypeIcon = discussion.type === 'poll' ? BarChart3 : MessageSquare;
+  const TypeIcon = discussion.type === 'poll' ? ChartBar : ChatCircle;
   const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
   const isAuthor =
     user && discussion && String((user as unknown as Record<string, unknown>).id) === discussion.author_id;
@@ -331,11 +213,11 @@ export default function DiscussionDetailPage() {
           style={{ borderRadius: 'var(--radius-md)' }}
         >
           <CardContent className="p-4 sm:p-5">
-            <div className="flex gap-3 sm:gap-4">
-              {/* Avatar */}
-              <div className="flex flex-col items-center shrink-0 pt-0.5">
+            <div className="flex flex-col gap-3 sm:gap-4">
+              {/* Author row: avatar + name + time, menu on the right */}
+              <div className="flex items-center gap-3 min-w-0">
                 <Avatar
-                  className="h-9 w-9 cursor-pointer rounded-[var(--radius-md)]"
+                  className="h-9 w-9 shrink-0 cursor-pointer rounded-[var(--radius-md)]"
                   onClick={() => navigate(getProfilePath(realmSlug, String(discussion.author.id)))}
                 >
                   <AvatarImage
@@ -346,24 +228,18 @@ export default function DiscussionDetailPage() {
                     {authorInitial}
                   </AvatarFallback>
                 </Avatar>
-              </div>
-
-              {/* Main content */}
-              <div className="min-w-0 flex-1 space-y-2 sm:space-y-2.5">
-                {/* Top row: author, time, status, menu */}
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-sm font-semibold text-foreground truncate leading-tight">
-                        {discussion.author.nickname || discussion.author.tag || 'User'}
-                      </span>
-                      <span className="text-xs text-muted-foreground leading-tight">
-                        {timeAgo(discussion.published_at, t)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <DropdownMenu>
+                <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-foreground truncate leading-tight">
+                    {discussion.author.nickname || discussion.author.tag || 'User'}
+                  </span>
+                  <span className="text-xs text-muted-foreground leading-tight">
+                    {timeAgo(discussion.published_at, t)}
+                    {discussion.author.tag && (
+                      <> · @{discussion.author.tag}</>
+                    )}
+                  </span>
+                </div>
+                <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
                           variant="ghost"
@@ -371,12 +247,12 @@ export default function DiscussionDetailPage() {
                           className="h-8 w-8 rounded-[var(--radius-md)] text-muted-foreground/60 hover:text-foreground hover:bg-muted/60"
                           aria-label={t('common.moreOptions') || 'More options'}
                         >
-                          <MoreHorizontal className="h-4 w-4" />
+                          <DotsThree size={16} />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={handleShareDiscussion}>
-                          <Share2 className="mr-2 h-4 w-4" />
+                          <Share size={16} className="mr-2" />
                           {t('article.actions.share')}
                         </DropdownMenuItem>
                         {user && !isAuthor && (
@@ -407,63 +283,61 @@ export default function DiscussionDetailPage() {
                         )}
                       </DropdownMenuContent>
                     </DropdownMenu>
-                  </div>
-                </div>
-
-                {/* Title */}
-                <h1 className="text-lg sm:text-xl font-semibold leading-snug break-words">
-                  {discussion.title}
-                </h1>
-
-                {/* Content */}
-                <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                  {discussion.content}
-                </div>
-
-            {/* Poll */}
-            {effectivePoll && (
-              <div className="mb-4">
-                <PollWidget poll={effectivePoll} />
               </div>
-            )}
 
-            {/* Tags */}
-            {discussion.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {discussion.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="secondary"
-                    className="cursor-pointer rounded-[var(--radius-xs)] text-[11px] sm:text-xs px-2 py-0.5 font-semibold bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
-                    onClick={() =>
-                      navigate(`${communityBase}/discussions?tag=${encodeURIComponent(tag)}`)
-                    }
-                  >
-                    #{tag}
-                  </Badge>
-                ))}
+              {/* Title */}
+              <h1 className="text-lg sm:text-xl font-semibold leading-snug break-words">
+                {discussion.title}
+              </h1>
+
+              {/* Content */}
+              <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                {discussion.content}
               </div>
-            )}
 
-                {/* Reactions + meta row, aligned with list cards */}
-                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
-                  <div className="min-w-0 flex-1">
-                    <ReactionBar
-                      userReaction={discussion.user_reaction ?? null}
-                      reactionCounts={discussion.reaction_counts}
-                      onReact={handleReactToDiscussion}
-                      disabled={!user}
-                    />
+              {/* Poll */}
+              {effectivePoll && (
+                <div className="mb-4">
+                  <PollWidget poll={effectivePoll} />
+                </div>
+              )}
+
+              {/* Tags */}
+              {discussion.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {discussion.tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="cursor-pointer rounded-[var(--radius-xs)] text-[11px] sm:text-xs px-2 py-0.5 font-semibold bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
+                      onClick={() =>
+                        navigate(`${communityBase}/discussions?tag=${encodeURIComponent(tag)}`)
+                      }
+                    >
+                      #{tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {/* Reactions + meta row, aligned with list cards */}
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
+                <div className="min-w-0 flex-1">
+                  <ReactionBar
+                    userReaction={discussion.user_reaction ?? null}
+                    reactionCounts={discussion.reaction_counts}
+                    onReact={handleReactToDiscussion}
+                    disabled={!user || reactMutation.isPending}
+                  />
+                </div>
+                <div className="flex items-center gap-3 text-[11px] sm:text-xs text-muted-foreground/90 whitespace-nowrap">
+                  <div className="flex items-center gap-1.5">
+                    <ChatCircle size={16} className="shrink-0" />
+                    <span>{discussion.replies_count}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] sm:text-xs text-muted-foreground/90 whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <MessageSquare className="h-4 w-4 shrink-0" />
-                      <span>{discussion.replies_count}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Eye className="h-4 w-4 shrink-0" />
-                      <span className="font-medium">{discussion.views}</span>
-                    </div>
+                  <div className="flex items-center gap-1.5">
+                    <Eye className="h-4 w-4 shrink-0" />
+                    <span className="font-medium">{discussion.views}</span>
                   </div>
                 </div>
               </div>

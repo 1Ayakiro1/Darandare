@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react'
-import { X, Wrench } from 'lucide-react'
+import { X, Wrench } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
 

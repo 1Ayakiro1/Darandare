@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Users, Briefcase, Sparkles, X } from 'lucide-react'
+import { CircleNotch, Users, Briefcase, Sparkle, X } from '@phosphor-icons/react'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
@@ -399,7 +399,7 @@ export function ProfessionalDetailsModal({
                   className="h-8 gap-1.5"
                   onClick={() => onOpenToSpeakingChange(!openToSpeaking)}
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkle size={14} />
                   <span>{t('settings.profile.speaking')}</span>
                 </Button>
               </div>
@@ -546,7 +546,7 @@ export function ProfessionalDetailsModal({
         <Button onClick={onSave} disabled={!hasChanges || isSaving} className="flex-1 gap-2">
           {isSaving ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <CircleNotch size={16} className="animate-spin" />
               {t('settings.profile.saving')}
             </>
           ) : (

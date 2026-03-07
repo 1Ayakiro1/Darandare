@@ -1,4 +1,4 @@
-import { NotebookPen, Heart, MessageSquare } from 'lucide-react'
+import { NotePencil, Heart, ChatCircle } from '@phosphor-icons/react'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -15,9 +15,9 @@ export interface ProfileStatsCardProps {
 export function ProfileStatsCard({ articles, likes, comments, fillHeight }: ProfileStatsCardProps) {
   const { t } = useTranslation()
   const items = [
-    { icon: NotebookPen, value: articles, label: t('profile.articlesCount') },
+    { icon: NotePencil, value: articles, label: t('profile.articlesCount') },
     { icon: Heart, value: likes, label: t('profile.likesCount') },
-    { icon: MessageSquare, value: comments, label: t('profile.commentsCount') },
+    { icon: ChatCircle, value: comments, label: t('profile.commentsCount') },
   ]
   return (
     <div className={cn(SIDEBAR_CARD, fillHeight && 'flex flex-1 flex-col min-h-0')}>

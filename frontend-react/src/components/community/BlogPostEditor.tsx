@@ -3,7 +3,7 @@
  * Uses blog-constants for validation.
  */
 import { useState, useRef, useCallback } from 'react';
-import { Loader2, Send, X } from 'lucide-react';
+import { CircleNotch, PaperPlaneTilt, X } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -181,9 +181,9 @@ export function BlogPostEditor({ blogId, onSuccess, onCancel }: BlogPostEditorPr
             </Button>
             <Button size="sm" disabled={!isValid || isSubmitting} onClick={handleSubmit} className="min-w-[44px]">
               {isSubmitting ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <CircleNotch size={14} className="animate-spin" />
               ) : (
-                <Send className="h-3.5 w-3.5" />
+                <PaperPlaneTilt size={14} />
               )}
               {t('community.publish')}
             </Button>

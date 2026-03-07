@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Column } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, CaretUpDown } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -30,11 +30,11 @@ export function DataTableColumnHeader<TData, TValue>({
     >
       <span>{title}</span>
       {column.getIsSorted() === 'desc' ? (
-        <ArrowDown className="ml-2 h-4 w-4" />
+        <ArrowDown size={16} className="ml-2" />
       ) : column.getIsSorted() === 'asc' ? (
-        <ArrowUp className="ml-2 h-4 w-4" />
+        <ArrowUp size={16} className="ml-2" />
       ) : (
-        <ChevronsUpDown className="ml-2 h-4 w-4" />
+        <CaretUpDown size={16} className="ml-2" />
       )}
     </Button>
   );

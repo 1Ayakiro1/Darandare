@@ -14,7 +14,7 @@ import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search } from 'lucide-react';
+import { MagnifyingGlass } from '@phosphor-icons/react';
 import { useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 
 export default function FeedSettingsPage() {

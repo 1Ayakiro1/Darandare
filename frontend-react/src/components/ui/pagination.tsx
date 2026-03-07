@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
+import { CaretLeft, CaretRight, DotsThree } from '@phosphor-icons/react'
 
 import { cn } from '@/lib/utils'
 
@@ -71,7 +71,7 @@ const PaginationPrevious = ({
     )}
     {...props}
   >
-    <ChevronLeft className="h-4 w-4" />
+    <CaretLeft size={16} />
     {children}
   </PaginationLink>
 )
@@ -93,7 +93,7 @@ const PaginationNext = ({
     {...props}
   >
     {children}
-    <ChevronRight className="h-4 w-4" />
+    <CaretRight size={16} />
   </PaginationLink>
 )
 PaginationNext.displayName = 'PaginationNext'
@@ -107,7 +107,7 @@ const PaginationEllipsis = ({
     className={cn('flex h-9 w-9 items-center justify-center text-muted-foreground', className)}
     {...props}
   >
-    <MoreHorizontal className="h-4 w-4" />
+    <DotsThree size={16} />
     <span className="sr-only">More pages</span>
   </span>
 )

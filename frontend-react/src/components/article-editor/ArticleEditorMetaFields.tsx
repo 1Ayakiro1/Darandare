@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { CaretDown, CaretRight } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
@@ -167,9 +167,9 @@ export function ArticleEditorMetaFields({
                       aria-expanded={isOpen}
                     >
                       {isOpen ? (
-                        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <CaretDown size={16} className="shrink-0 text-muted-foreground" aria-hidden />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <CaretRight size={16} className="shrink-0 text-muted-foreground" aria-hidden />
                       )}
                       <span className="flex-1 truncate uppercase tracking-wider text-muted-foreground">
                         {getHubGroupDisplayName(group, t)}

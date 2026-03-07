@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden"
-import { X } from "lucide-react"
+import { X } from "@phosphor-icons/react"
 
 import { cn } from "@/lib/utils"
 
@@ -28,22 +28,56 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+const DialogTitle = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Title>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Title
+    ref={ref}
+    className={cn(
+      "text-lg font-semibold leading-none tracking-tight",
+      className
+    )}
+    {...props}
+  />
+))
+DialogTitle.displayName = DialogPrimitive.Title.displayName
+
+const DialogDescription = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Description>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Description
+    ref={ref}
+    className={cn("text-sm text-muted-foreground", className)}
+    {...props}
+  />
+))
+DialogDescription.displayName = DialogPrimitive.Description.displayName
+
+function hasInTree(node: React.ReactNode, ...types: unknown[]): boolean {
+  return React.Children.toArray(node).some((child) => {
+    if (!React.isValidElement(child)) return false
+    if (types.includes(child.type)) return true
+    if (child.props?.children) return hasInTree(child.props.children, ...types)
+    return false
+  })
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     container?: HTMLElement | null
     hideCloseButton?: boolean
   }
->(({ className, children, container, hideCloseButton, 'aria-describedby': ariaDescribedBy, onPointerDownOutside, ...props }, ref) => {
-  const titleId = React.useId()
-  const descId = React.useId()
+>(({ className, children, container, hideCloseButton, onPointerDownOutside, ...props }, ref) => {
+  const hasTitle = hasInTree(children, DialogTitle, DialogPrimitive.Title)
+  const hasDescription = hasInTree(children, DialogDescription, DialogPrimitive.Description)
   return (
   <DialogPortal container={container || undefined}>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
-      aria-labelledby={titleId}
-      aria-describedby={ariaDescribedBy ?? descId}
       onPointerDownOutside={(e) => {
         if (e.target instanceof Element && e.target.closest('[data-sonner-toast]')) {
           e.preventDefault()
@@ -56,20 +90,22 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      {/* Fallback hidden title for a11y — consumers can add their own DialogTitle */}
-      <VisuallyHidden asChild>
-        <DialogPrimitive.Title id={titleId}>Dialog</DialogPrimitive.Title>
-      </VisuallyHidden>
-      {/* Fallback hidden description so aria-describedby is never undefined (Radix a11y) */}
-      <VisuallyHidden asChild>
-        <DialogPrimitive.Description id={descId}>Dialog content</DialogPrimitive.Description>
-      </VisuallyHidden>
+      {!hasTitle && (
+        <VisuallyHidden asChild>
+          <DialogPrimitive.Title>Dialog</DialogPrimitive.Title>
+        </VisuallyHidden>
+      )}
+      {!hasDescription && (
+        <VisuallyHidden asChild>
+          <DialogPrimitive.Description>Dialog content</DialogPrimitive.Description>
+        </VisuallyHidden>
+      )}
       {children}
       {!hideCloseButton && (
         <DialogPrimitive.Close 
           className="absolute right-4 top-3 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground rounded-[var(--radius-xs)]"
         >
-          <X className="h-4 w-4" />
+          <X size={16} />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       )}
@@ -106,33 +142,6 @@ const DialogFooter = ({
   />
 )
 DialogFooter.displayName = "DialogFooter"
-
-const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-))
-DialogTitle.displayName = DialogPrimitive.Title.displayName
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-  />
-))
-DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 export {
   Dialog,

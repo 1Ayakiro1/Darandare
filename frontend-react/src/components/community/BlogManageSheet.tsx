@@ -26,7 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { queryKeys } from '@/lib/queryConstants';
 import { toast } from 'sonner';
-import { Loader2, UserPlus, Ban, Trash2, AlertTriangle } from 'lucide-react';
+import { CircleNotch, UserPlus, Prohibit, Trash, Warning } from '@phosphor-icons/react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -189,7 +189,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
             <div>
               <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.editorsList')}</p>
               {editorsQuery.isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <CircleNotch size={20} className="animate-spin text-muted-foreground" />
               ) : editors.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('blog.noEditors')}</p>
               ) : (
@@ -204,7 +204,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
                         <span className="text-sm truncate">{e.user?.nickname || e.user?.username || e.user_id}</span>
                       </div>
                       <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" onClick={() => handleRemoveEditor(e.user_id)}>
-                        <Trash2 className="h-4 w-4" />
+                        <Trash size={16} />
                       </Button>
                     </li>
                   ))}
@@ -237,7 +237,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
                   <li key={u.id} className="flex items-center justify-between gap-2 py-1">
                     <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
                     <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
-                      <Ban className="h-3.5 w-3.5" />
+                      <Prohibit size={14} />
                       {t('blog.ban')}
                     </Button>
                   </li>
@@ -247,7 +247,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
             <div>
               <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.bannedList')}</p>
               {bansQuery.isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <CircleNotch size={20} className="animate-spin text-muted-foreground" />
               ) : bans.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('blog.noBans')}</p>
               ) : (
@@ -280,7 +280,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
           <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
-                <AlertTriangle className="h-4 w-4" aria-hidden />
+                <Warning size={16} aria-hidden />
                 {t('blog.deleteBlog')}
               </Button>
             </AlertDialogTrigger>

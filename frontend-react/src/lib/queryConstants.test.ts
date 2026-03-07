@@ -83,8 +83,8 @@ describe('queryConstants', () => {
       expect(queryKeys.trendingAuthorsSnapshotPrefix()).toEqual(['trending-authors-snapshot', ''])
     })
     it('blogsCatalog returns key with realm and catalog params', () => {
-      expect(queryKeys.blogsCatalog('it', '', '', 'newest', 1)).toEqual(['blogs', 'catalog', 'it', '', '', 'newest', 1])
-      expect(queryKeys.blogsCatalog(undefined, 'q', 'hub-1', 'subscribers', 2)).toEqual(['blogs', 'catalog', '', 'q', 'hub-1', 'subscribers', 2])
+      expect(queryKeys.blogsCatalog('it', '', [], 'newest', 1)).toEqual(['blogs', 'catalog', 'it', '', '', 'newest', 1])
+      expect(queryKeys.blogsCatalog(undefined, 'q', ['hub-1'], 'subscribers', 2)).toEqual(['blogs', 'catalog', '', 'q', 'hub-1', 'subscribers', 2])
     })
     it('blogsPrefix returns prefix for invalidation', () => {
       expect(queryKeys.blogsPrefix()).toEqual(['blogs'])

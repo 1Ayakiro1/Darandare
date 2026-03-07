@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog';
 import { createCroppedImageBlob } from '@/pages/create-edit/utils';
-import { Crop, RefreshCw, XCircle, ImagePlus } from 'lucide-react';
+import { Crop, ArrowClockwise, XCircle, Plus } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { queryKeys } from '@/lib/queryConstants';
 import { useQueryClient } from '@tanstack/react-query';
@@ -423,7 +423,7 @@ export default function CreateBlogPage() {
                       size="sm"
                       onClick={() => bannerFileInputRef.current?.click()}
                     >
-                      <RefreshCw className="h-3 w-3 mr-1" />
+                      <ArrowClockwise size={12} className="mr-1" />
                       {t('createArticle.replaceImage')}
                     </Button>
                     <Button
@@ -433,7 +433,7 @@ export default function CreateBlogPage() {
                       className="text-destructive"
                       onClick={handleBannerRemove}
                     >
-                      <XCircle className="h-3 w-3 mr-1" />
+                      <XCircle size={12} className="mr-1" />
                       {t('createArticle.removeImage')}
                     </Button>
                   </div>
@@ -446,7 +446,7 @@ export default function CreateBlogPage() {
                   onClick={() => bannerFileInputRef.current?.click()}
                   onKeyDown={(e) => e.key === 'Enter' && bannerFileInputRef.current?.click()}
                 >
-                  <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
+                  <Plus size={32} className="text-muted-foreground mb-2" />
                   <p className="text-sm font-medium">{t('createBlog.addBannerImage')}</p>
                   <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">21:9</p>
                 </div>

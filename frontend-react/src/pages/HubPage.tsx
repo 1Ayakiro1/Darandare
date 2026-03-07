@@ -28,7 +28,7 @@ import { PostCard } from '@/components/community/PostCard';
 import { useAuthStore } from '@/stores/authStore';
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
-import { Bell, BellOff, Folder } from 'lucide-react';
+import { Bell, BellSlash, Folder } from '@phosphor-icons/react';
 
 export type HubFeedSort = 'newest' | 'popular';
 
@@ -130,7 +130,7 @@ export default function HubPage() {
                 disabled={toggleMutation.isPending}
                 aria-label={isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribeTo', { name: getHubDisplayName(hub, t) })}
               >
-                {isSubscribed ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+                {isSubscribed ? <BellSlash size={16} /> : <Bell size={16} />}
                 {isSubscribed ? t('feedSettings.unsubscribe') : t('feedSettings.subscribe')}
               </Button>
             )}

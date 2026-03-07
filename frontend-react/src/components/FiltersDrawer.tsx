@@ -10,14 +10,14 @@
  */
 import { useCallback, useEffect, useState, useMemo } from 'react'
 import {
-  BarChart3,
+  ChartBar,
   Calendar as CalendarIcon,
-  Filter,
+  Funnel,
   Globe,
   User,
   X,
   Tag,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
@@ -334,7 +334,7 @@ export function FiltersDrawer({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
+          <Funnel size={20} className="text-muted-foreground shrink-0" />
           <h2 className="text-lg font-semibold truncate">
             {t('home.filtersDrawer.filters')} {activeFiltersCount > 0 && `(${activeFiltersCount})`}
           </h2>
@@ -458,7 +458,7 @@ export function FiltersDrawer({
             <AccordionItem value="date" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
-                  <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+                  <CalendarIcon size={16} className="text-muted-foreground" />
                   <span className="text-sm font-medium">{t('home.filtersDrawer.publishedDate')}</span>
                   {(localPublishedFrom || localPublishedTo) && (
                     <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">1</Badge>
@@ -478,7 +478,7 @@ export function FiltersDrawer({
                             !localPublishedFrom && "text-muted-foreground"
                           )}
                         >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          <CalendarIcon size={16} className="mr-2" />
                           {localPublishedFrom ? formatDateDisplay(localPublishedFrom) : <span>Pick a date</span>}
                         </Button>
                       </PopoverTrigger>
@@ -502,7 +502,7 @@ export function FiltersDrawer({
                             !localPublishedTo && "text-muted-foreground"
                           )}
                         >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          <CalendarIcon size={16} className="mr-2" />
                           {localPublishedTo ? formatDateDisplay(localPublishedTo) : <span>Pick a date</span>}
                         </Button>
                       </PopoverTrigger>
@@ -523,7 +523,7 @@ export function FiltersDrawer({
             <AccordionItem value="metrics" className="border border-border/60 rounded-[var(--radius-md)] px-4 bg-surface-subtle">
               <AccordionTrigger className="py-3 hover:no-underline">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-muted-foreground" />
+                  <ChartBar size={16} className="text-muted-foreground" />
                   <span className="text-sm font-medium">{t('home.filtersDrawer.metrics')}</span>
                   {(localMinReadMinutes !== '' || localMinReactions !== '' || localMinViews !== '') && (
                     <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">

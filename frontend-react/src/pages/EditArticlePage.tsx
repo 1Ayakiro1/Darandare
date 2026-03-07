@@ -8,7 +8,7 @@ import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { Save, Eye, ImagePlus, RefreshCw, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Tag, Image as ImageIcon, Type, User, Clock, AlertCircle, CheckCircle2, Link2, X } from 'lucide-react'
+import { FloppyDisk, Eye, Plus, ArrowClockwise, XCircle, Crop, CaretRight, CaretLeft, FileText, Tag, Image, TextT, User, Clock, WarningCircle, CheckCircle, Link as LinkIcon, X } from '@phosphor-icons/react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -2010,7 +2010,7 @@ export default function EditArticlePage() {
     {
       id: 3,
       label: t('createArticle.steps.preview'),
-      icon: ImageIcon,
+      icon: Image,
       description: t('createArticle.steps.previewDescription'),
     },
     {
@@ -2080,7 +2080,7 @@ export default function EditArticlePage() {
               className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-primary/40 bg-background text-primary hover:bg-primary/10 hover:border-primary cursor-pointer transition-all duration-200"
               aria-label={t('common.previous')}
             >
-              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+              <CaretLeft size={20} className="sm:w-6 sm:h-6" />
             </button>
 
             {/* Progress Bar Container */}
@@ -2100,7 +2100,7 @@ export default function EditArticlePage() {
               className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-primary/40 bg-background text-primary hover:bg-primary/10 hover:border-primary cursor-pointer transition-all duration-200"
               aria-label={t('common.next')}
             >
-              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+              <CaretRight size={20} className="sm:w-6 sm:h-6" />
             </button>
           </div>
 
@@ -2169,7 +2169,7 @@ export default function EditArticlePage() {
           <Card>
             <CardHeader className="p-4 sm:p-6">
                     <CardTitle className="text-base sm:text-lg flex items-center gap-1.5 sm:gap-2">
-                      <ImageIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <Image size={16} className="sm:w-5 sm:h-5" />
                       {t('createArticle.previewImageTitle')}
                     </CardTitle>
                     <p className="text-xs sm:text-sm text-muted-foreground">
@@ -2209,7 +2209,7 @@ export default function EditArticlePage() {
                       onClick={() => fileInputRef.current?.click()}
                       disabled={!UPLOAD_PREVIEW_ENABLED}
                     >
-                      <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <ArrowClockwise size={14} className="sm:w-4 sm:h-4" />
                       {t('createArticle.replaceImage')}
                     </Button>
                     <Button
@@ -2217,7 +2217,7 @@ export default function EditArticlePage() {
                       className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm"
                       onClick={() => setIsExternalImageDialogOpen(true)}
                     >
-                      <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <LinkIcon size={14} className="sm:w-4 sm:h-4" />
                       {t('createArticle.useExternalImage') || 'Use external URL'}
                     </Button>
                     <Button
@@ -2236,7 +2236,7 @@ export default function EditArticlePage() {
               ) : (
                       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/40 bg-surface-subtle px-4 sm:px-6 py-12 sm:py-16 text-center">
                         <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-muted/40">
-                          <ImagePlus className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
+                          <Plus size={32} className="sm:w-10 sm:h-10 text-muted-foreground" />
                   </div>
                         <h4 className="mt-4 sm:mt-6 text-base sm:text-lg font-semibold">{t('createArticle.addHeroImage')}</h4>
                         <p className="mt-2 max-w-md text-xs sm:text-sm text-muted-foreground">
@@ -2248,7 +2248,7 @@ export default function EditArticlePage() {
                     onClick={() => fileInputRef.current?.click()}
                     disabled={!UPLOAD_PREVIEW_ENABLED}
                   >
-                    <ImagePlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <Plus size={14} className="sm:w-4 sm:h-4" />
                     {t('createArticle.uploadImage')}
                   </Button>
                   <Button
@@ -2256,7 +2256,7 @@ export default function EditArticlePage() {
                     variant="ghost"
                     onClick={() => setIsExternalImageDialogOpen(true)}
                   >
-                    <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <LinkIcon size={14} className="sm:w-4 sm:h-4" />
                     {t('createArticle.useExternalImage') || 'Use external URL'}
                   </Button>
                 </div>
@@ -2424,12 +2424,12 @@ export default function EditArticlePage() {
                       >
                         {isContentExpanded ? (
                           <>
-                            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 rotate-90" />
+                            <CaretRight size={14} className="sm:w-4 sm:h-4 rotate-90" />
                             {t('createArticle.showLess')}
                           </>
                         ) : (
                           <>
-                            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 -rotate-90" />
+                            <CaretRight size={14} className="sm:w-4 sm:h-4 -rotate-90" />
                             {t('createArticle.showMore')}
                           </>
                         )}
@@ -2503,7 +2503,7 @@ export default function EditArticlePage() {
                     <p className="text-sm text-foreground">{t('createArticle.readRulesBeforePublish')}</p>
                     <Button variant="outline" size="sm" className="shrink-0 gap-1.5" asChild>
                       <Link to="/rules">
-                        <Link2 className="h-3.5 w-3.5" />
+                        <LinkIcon size={14} />
                         {t('createArticle.goToRules')}
                       </Link>
                     </Button>
@@ -2512,7 +2512,7 @@ export default function EditArticlePage() {
 
                 <div className="space-y-1.5 sm:space-y-2">
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
+                    <WarningCircle size={16} className="sm:w-5 sm:h-5 text-muted-foreground" />
                     <h3 className="text-base sm:text-lg font-semibold">{t('createArticle.important')}</h3>
                   </div>
                   <p className="text-xs sm:text-sm text-foreground pl-5 sm:pl-7 break-words" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
@@ -2555,7 +2555,7 @@ export default function EditArticlePage() {
               onClick={handlePrevious}
               className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
             >
-              <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <CaretLeft size={14} className="sm:w-4 sm:h-4" />
               {t('createArticle.previous')}
             </Button>
             <Button
@@ -2564,7 +2564,7 @@ export default function EditArticlePage() {
               className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               disabled={isSavingDraft || isPublishing || isLoadingDraft}
             >
-              <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <FloppyDisk size={14} className="sm:w-4 sm:h-4" />
               {isSavingDraft ? t('settings.profile.saving') : t('createArticle.saveDraft')}
             </Button>
             {currentStep === steps.length - 1 ? (
@@ -2582,7 +2582,7 @@ export default function EditArticlePage() {
                 disabled={currentStep === 1 && getPlainTextFromBlocks(blocks).length > CONTENT_MAX_LENGTH}
                 className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <CheckCircle size={14} className="sm:w-4 sm:h-4" />
                 {t('createArticle.complete')}
               </Button>
             ) : (
@@ -2592,7 +2592,7 @@ export default function EditArticlePage() {
                 className="gap-1.5 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm w-full sm:w-auto"
               >
                 {t('createArticle.next')}
-                <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <CaretRight size={14} className="sm:w-4 sm:h-4" />
               </Button>
             )}
           </div>

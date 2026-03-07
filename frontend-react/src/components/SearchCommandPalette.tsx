@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useCommunityBasePath, useRealmId, useRealmsQuery } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
-import { Rows, LayoutGrid, MessageSquare } from 'lucide-react'
+import { ListBullets, SquaresFour, ChatCircle } from '@phosphor-icons/react'
 import { searchArticles } from '@/api/articles'
 import { getPosts } from '@/api/posts'
 import { getDiscussions } from '@/api/discussions'
@@ -261,21 +261,21 @@ export function SearchSurface({ open, onClose, autoFocus = true, variant = 'over
             value="articles"
             className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
           >
-            <Rows className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            <ListBullets size={16} className="mr-1.5 shrink-0" aria-hidden />
             {t('home.sections.articles')}
           </TabsTrigger>
           <TabsTrigger
             value="posts"
             className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
           >
-            <LayoutGrid className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            <SquaresFour size={16} className="mr-1.5 shrink-0" aria-hidden />
             {t('home.sections.posts')}
           </TabsTrigger>
           <TabsTrigger
             value="discussions"
             className="min-h-[44px] min-w-[44px] rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
           >
-            <MessageSquare className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
+            <ChatCircle size={16} className="mr-1.5 shrink-0" aria-hidden />
             {t('home.sections.discussions')}
           </TabsTrigger>
         </TabsList>

@@ -1,6 +1,6 @@
 import type { Area } from 'react-easy-crop'
 import Cropper from 'react-easy-crop'
-import { Check, ImageIcon, RefreshCw, X } from 'lucide-react'
+import { Check, Image, ArrowClockwise, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
@@ -55,7 +55,7 @@ export function CropPreviewDialog({
     <div className={cn('flex flex-col overflow-hidden', !isMobile && 'h-full max-h-full')}>
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <ImageIcon className="w-5 h-5 text-muted-foreground shrink-0" />
+          <Image size={20} className="text-muted-foreground shrink-0" />
           <h2 className="text-lg font-semibold truncate">{t(titleKey)}</h2>
         </div>
         <button
@@ -128,7 +128,7 @@ export function CropPreviewDialog({
         >
           {isProcessing ? (
             <>
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
+              <ArrowClockwise size={14} className="sm:w-4 sm:h-4 animate-spin" />
               {t('createArticle.processing')}
             </>
           ) : (

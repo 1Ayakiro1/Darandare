@@ -14,7 +14,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { SmilePlus } from 'lucide-react';
+import { Smiley } from '@phosphor-icons/react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
 import { ReactionIcon } from '@/components/ReactionIcon';
 import type { ReactionType } from '@/types/reactions';
@@ -264,7 +264,7 @@ export function ReactionBar({
           className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={t('common.addReaction')}
         >
-          <SmilePlus className="size-3.5" aria-hidden />
+          <Smiley size={14} aria-hidden />
         </button>
       </PopoverTrigger>
       <PopoverContent

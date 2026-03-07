@@ -1,10 +1,12 @@
 /**
  * User hover card: shows profile preview (avatar, name, @tag, bio, followers/following, Follow, Profile link) on hover.
- * Desktop only; on mobile renders plain link. Only one user popover open at a time (global store).
+ * Desktop only; on mobile renders plain link. Only one user popover open at a time (global store); when the same user
+ * appears in multiple places (e.g. list of posts), only the hovered trigger instance shows the card (openTriggerId).
  */
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { UserPlus, User } from 'lucide-react';
+import { UserPlus, User } from '@phosphor-icons/react';
 import {
   HoverCard,
   HoverCardContent,
@@ -144,7 +146,7 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
             disabled={followMutation.isPending || unfollowMutation.isPending}
             aria-label={isFollowing ? t('profile.unsubscribe') : t('profile.subscribe')}
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus size={16} />
             {isFollowing ? t('profile.unsubscribe') : t('profile.subscribe')}
           </Button>
         )}
@@ -155,7 +157,7 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
           asChild
         >
           <Link to={profilePath} onClick={(e) => e.stopPropagation()}>
-            <User className="h-4 w-4" />
+            <User size={16} />
             {t('accountSheet.viewProfile')}
           </Link>
         </Button>
@@ -167,10 +169,13 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
 export function UserCardPopover({ user, children, className }: UserCardPopoverProps) {
   const realmSlug = useRealmSlugOrDefault();
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
+  const triggerId = useId();
   const openUserId = useUserPopoverStore((s) => s.openUserId);
-  const setOpenUserId = useUserPopoverStore((s) => s.setOpenUserId);
+  const openTriggerId = useUserPopoverStore((s) => s.openTriggerId);
+  const setOpen = useUserPopoverStore((s) => s.setOpen);
+  const setClose = useUserPopoverStore((s) => s.setClose);
   const userId = getUserProfileId(user);
-  const open = openUserId === userId;
+  const open = openUserId === userId && openTriggerId === triggerId;
 
   const displayName = user.nickname?.trim() || user.username?.trim() || '';
 
@@ -192,7 +197,7 @@ export function UserCardPopover({ user, children, className }: UserCardPopoverPr
   return (
     <HoverCard
       open={open}
-      onOpenChange={(next) => setOpenUserId(next ? userId : null)}
+      onOpenChange={(next) => (next ? setOpen(userId, triggerId) : setClose())}
       openDelay={300}
       closeDelay={150}
     >

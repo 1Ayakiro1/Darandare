@@ -5,7 +5,7 @@
 import { useNavigate } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
-import { HelpCircle } from 'lucide-react';
+import { Question } from '@phosphor-icons/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDiscussions } from '@/api/discussions';
@@ -46,7 +46,7 @@ export function SidebarUnanswered() {
         </div>
       ) : questions.length === 0 ? (
         <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 py-6 text-center">
-          <HelpCircle className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+          <Question size={20} className="mx-auto text-muted-foreground/40 mb-1" />
           <p className="text-xs text-muted-foreground">{t('discussions.sidebar.allAnswered')}</p>
         </div>
       ) : (

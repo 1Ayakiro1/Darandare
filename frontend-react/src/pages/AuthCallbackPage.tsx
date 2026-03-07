@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { CircleNotch, WarningCircle } from '@phosphor-icons/react'
 import { getCurrentUser } from '@/api/auth'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
@@ -141,7 +141,7 @@ export default function AuthCallbackPage() {
         {errorMessage ? (
           <>
             <div className="flex items-center gap-2 text-destructive">
-              <AlertCircle className="h-10 w-10" />
+              <WarningCircle size={40} />
               <h2 className="text-xl font-semibold">Ошибка авторизации</h2>
             </div>
             <p className="text-sm text-muted-foreground max-w-sm">{errorMessage}</p>
@@ -149,7 +149,7 @@ export default function AuthCallbackPage() {
           </>
         ) : (
           <>
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <CircleNotch size={40} className="animate-spin text-primary" />
             <h2 className="text-xl font-semibold">Завершаем вход…</h2>
             <p className="text-sm text-muted-foreground">Получаем данные вашего профиля</p>
           </>

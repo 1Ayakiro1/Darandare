@@ -3,7 +3,7 @@
  */
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { MessageSquare } from 'lucide-react';
+import { ChatCircle } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { getDiscussions } from '@/api/discussions';
@@ -77,7 +77,7 @@ export function HubRecentDiscussions() {
             to={`${communityBase}/discussions`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
           >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+            <ChatCircle size={14} aria-hidden />
             {t('communityHub.widgets.viewAllDiscussions')}
           </Link>
         </>

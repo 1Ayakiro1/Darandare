@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
 import { logger } from '@/lib/logger'
+import { isBlobUrl } from '@/lib/r2-url-helper'
 import { slateToBlockNote } from '@/lib/slate-to-blocknote'
 import { DRAFT_SAVE_COOLDOWN } from '@/pages/create-edit/constants'
 
@@ -112,13 +113,14 @@ export function useDraftSync(params: UseDraftSyncParams) {
             ? (draft.difficulty as DraftFormData['difficulty'])
             : 'intermediate'
 
+        const previewImage = draft.previewImage ?? null
         return {
           title: draft.title ?? '',
           blocks: parsedBlocks,
           excerpt: draft.excerpt ?? '',
           tags: draft.tags ?? [],
           difficulty: nextDifficulty,
-          previewImage: draft.previewImage ?? null,
+          previewImage: isBlobUrl(previewImage) ? null : previewImage,
         }
       } catch (error) {
         logger.error('[useDraftSync] Failed to load draft:', error)
@@ -134,7 +136,8 @@ export function useDraftSync(params: UseDraftSyncParams) {
   const performSave = useCallback(
     async (options: { previewImageUrl?: string | null } = {}): Promise<Article | null> => {
       if (!user) return null
-      const previewImage = options.previewImageUrl ?? resolvePreviewUrl()
+      let previewImage = options.previewImageUrl ?? resolvePreviewUrl()
+      if (isBlobUrl(previewImage)) previewImage = null
       const draftTitle = (title || t('createArticle.untitledDraft')).trim()
       const finalDraftTitle = draftTitle.length < 10 ? draftTitle.padEnd(10, ' ') : draftTitle
       const contentPayload = { format: 'blocknote' as const, blocks }
@@ -254,12 +257,14 @@ export function useDraftSync(params: UseDraftSyncParams) {
     const saveToLocalStorage = () => {
       try {
         const key = `draft_${draftId || 'new'}`
+        const rawPreview = resolvePreviewUrl()
+        const previewImage = isBlobUrl(rawPreview) ? undefined : (rawPreview || undefined)
         const data = {
           title,
           excerpt,
           tags,
           difficulty,
-          previewImage: resolvePreviewUrl() || undefined,
+          previewImage,
           contentBlocks: blocks,
           format: 'blocknote',
           draftId,

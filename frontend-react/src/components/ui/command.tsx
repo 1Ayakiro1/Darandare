@@ -10,7 +10,7 @@ import {
   CommandItem as CmdkItem,
   CommandSeparator as CmdkSeparator,
 } from "cmdk"
-import { Search } from "lucide-react"
+import { MagnifyingGlass } from "@phosphor-icons/react"
 
 import { cn } from "@/lib/utils"
 
@@ -34,7 +34,7 @@ const CommandInput = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof CmdkInput>
 >(({ className, ...props }, ref) => (
   <div className="flex items-center border-b border-border px-3" cmdk-input-wrapper="">
-    <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" aria-hidden />
+    <MagnifyingGlass size={16} className="mr-2 shrink-0 opacity-50" aria-hidden />
     <CmdkInput
       ref={ref}
       className={cn(

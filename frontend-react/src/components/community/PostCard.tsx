@@ -3,18 +3,18 @@ import { useNavigate, Link } from 'react-router';
 import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
 import {
-  MessageCircle,
-  Share2,
-  MoreHorizontal,
-  Pin,
+  ChatCircle,
+  Share,
+  DotsThree,
+  PushPin,
   Bell,
-  ImageIcon,
-  Pencil,
-  Trash2,
+  Image,
+  PencilSimple,
+  Trash,
   Flag,
   Copy,
-  ExternalLink,
-} from 'lucide-react';
+  ArrowSquareOut,
+} from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +42,8 @@ import { UserCardPopover } from '@/components/community/UserCardPopover';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
-import { reactToPost, deletePost } from '@/api/posts';
+import { deletePost } from '@/api/posts';
+import { usePostReactionMutation } from '@/hooks/usePostReactionMutation';
 import { getR2ImageSrc } from '@/lib/r2-url-helper';
 import { toast } from 'sonner';
 import type { Post } from '@/types/post';
@@ -97,11 +98,20 @@ export function PostCard({
   const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
   const user = useAuthStore((s) => s.user);
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const [isReacting, setIsReacting] = useState(false);
   const [localPost, setLocalPost] = useState(post);
   const [postImageError, setPostImageError] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const reactMutation = usePostReactionMutation(localPost.id, {
+    currentPost: localPost,
+    realmSlug,
+  });
+
+  // Sync from parent when query cache updates (e.g. after reaction mutation)
+  useEffect(() => {
+    setLocalPost(post);
+  }, [post]);
 
   const isBlogOwner =
     isBlogOwnerOverride ??
@@ -195,25 +205,16 @@ export function PostCard({
     });
   };
 
-  const handleReaction = async (code: string) => {
-    if (!user || isReacting) return;
-    setIsReacting(true);
-    try {
-      const result = await reactToPost(localPost.id, code);
-      const updated: Post = {
-        ...localPost,
-        likes_count: result.likes_count,
-        dislikes_count: result.dislikes_count,
-        reaction_counts: result.reaction_counts,
-        user_reaction: result.user_reaction ?? null,
-      };
-      setLocalPost(updated);
-      onUpdate?.(updated);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('common.error'));
-    } finally {
-      setIsReacting(false);
-    }
+  const handleReaction = (code: string) => {
+    if (!user) return;
+    reactMutation.mutate(
+      { reaction: code },
+      {
+        onError: (e) => {
+          toast.error(e instanceof Error ? e.message : t('common.error'));
+        },
+      }
+    );
   };
 
   // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
@@ -310,7 +311,7 @@ export function PostCard({
             </UserCardPopover>
           )}
           {localPost.is_pinned && (
-            <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
+            <PushPin size={14} className="text-primary shrink-0" />
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -321,12 +322,12 @@ export function PostCard({
                 onClick={(e) => e.stopPropagation()}
                 aria-label={t('post.actions')}
               >
-                <MoreHorizontal className="h-4 w-4" />
+                <DotsThree size={16} />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuItem onSelect={handleShare}>
-                <Share2 className="mr-2 h-4 w-4" />
+                <Share size={16} className="mr-2" />
                 {t('common.share')}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={handleCopyLink}>
@@ -335,7 +336,7 @@ export function PostCard({
               </DropdownMenuItem>
               {!detailView && (
                 <DropdownMenuItem onSelect={() => goToPost()}>
-                  <ExternalLink className="mr-2 h-4 w-4" />
+                  <ArrowSquareOut size={16} className="mr-2" />
                   {t('post.openPost')}
                 </DropdownMenuItem>
               )}
@@ -343,7 +344,7 @@ export function PostCard({
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleEdit}>
-                    <Pencil className="mr-2 h-4 w-4" />
+                    <PencilSimple size={16} className="mr-2" />
                     {t('post.edit')}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -353,7 +354,7 @@ export function PostCard({
                     }}
                     className="text-destructive focus:text-destructive"
                   >
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash size={16} className="mr-2" />
                     {t('post.delete')}
                   </DropdownMenuItem>
                 </>
@@ -379,7 +380,7 @@ export function PostCard({
           >
             {postImageError ? (
               <span className="flex flex-col items-center gap-1.5 text-muted-foreground py-8" aria-hidden>
-                <ImageIcon className="h-10 w-10 opacity-60" />
+                <Image size={40} className="opacity-60" />
                 <span className="text-xs">{t('common.imageUnavailable')}</span>
               </span>
             ) : (
@@ -487,7 +488,7 @@ export function PostCard({
             userReaction={localPost.user_reaction ?? null}
             reactionCounts={localPost.reaction_counts}
             onReact={handleReaction}
-            disabled={!user || isReacting}
+            disabled={!user || reactMutation.isPending}
           />
           <Button
             variant="ghost"
@@ -496,7 +497,7 @@ export function PostCard({
             onClick={detailView ? () => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' }) : goToPost}
             aria-label={t('post.commentsCount', { count: localPost.comments_count ?? 0 })}
           >
-            <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <ChatCircle size={14} className="shrink-0" aria-hidden />
             <span>{localPost.comments_count ?? 0}</span>
           </Button>
         </div>

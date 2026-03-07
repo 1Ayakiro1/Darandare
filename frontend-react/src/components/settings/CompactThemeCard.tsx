@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Info, Star, Download, Check, Trash2 } from 'lucide-react'
+import { Info, Star, Download, Check, Trash } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import type { AccentColor, SurfaceStyle, TypographyScale, ContrastMode, DepthStyle, MotionPreference } from '@/types/theme'
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
@@ -125,25 +125,21 @@ export const CompactThemeCard = memo(function CompactThemeCard({
           className="relative h-16 sm:h-20 w-full cursor-pointer overflow-hidden"
           style={{ backgroundColor: `hsl(${surfaceColors.background})` }}
         >
-          {/* Diagonal gradient bands */}
-          <div className="absolute inset-0">
-            {accents.map((hsl, i) => (
-              <div
-                key={i}
-                className="absolute"
-                style={{
-                  background: `hsl(${hsl})`,
-                  width: '150%',
-                  height: `${100 / accents.length}%`,
-                  top: `${(i * 100) / accents.length}%`,
-                  left: '-25%',
-                  transform: 'skewY(-12deg)',
-                  transformOrigin: 'top left',
-                  opacity: 0.85 - i * 0.15,
-                }}
-              />
-            ))}
-          </div>
+          {/* Diagonal stripes — one gradient, sharp stops, no skew/gaps */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                accents.length === 1
+                  ? `hsl(${accents[0]} / 0.9)`
+                  : `linear-gradient(102deg, ${accents.flatMap((hsl, i) => {
+                      const start = (i * 100) / accents.length
+                      const end = ((i + 1) * 100) / accents.length
+                      const opacity = 0.9 - i * 0.15
+                      return [`hsl(${hsl} / ${opacity}) ${start}%`, `hsl(${hsl} / ${opacity}) ${end}%`]
+                    }).join(', ')})`,
+            }}
+          />
 
           {/* Subtle noise/texture overlay */}
           <div 
@@ -219,7 +215,7 @@ export const CompactThemeCard = memo(function CompactThemeCard({
                 onDelete()
               }}
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash size={12} />
             </Button>
           ) : (
             <Button

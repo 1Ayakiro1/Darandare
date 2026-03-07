@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, LayoutList } from 'lucide-react';
+import { CaretDown, CaretRight, ListBullets } from '@phosphor-icons/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useRealmId } from '@/hooks/useRealm';
@@ -102,9 +102,9 @@ export function DiscussionChannels({
                 {getDiscussionCategoryGroupDisplayName(group.group_name, t)}
               </span>
               {isCollapsed ? (
-                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+                <CaretRight size={12} className="shrink-0 text-muted-foreground/60" />
               ) : (
-                <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+                <CaretDown size={12} className="shrink-0 text-muted-foreground/60" />
               )}
             </button>
 

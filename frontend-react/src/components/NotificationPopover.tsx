@@ -4,7 +4,7 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, CircleNotch } from '@phosphor-icons/react'
 import { Bell } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getNotifications, getUnreadCount, markAsRead } from '@/api/notifications'
@@ -45,6 +45,8 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
 
   const [isOpen, setIsOpen] = useState(false)
   const [bellPressed, setBellPressed] = useState(false)
+  const [triggerPressed, setTriggerPressed] = useState(false)
+  const triggerPressTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const bellRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [panelPos, setPanelPos] = useState<{
@@ -186,6 +188,10 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     return () => document.removeEventListener('keydown', handleEscape)
   }, [isOpen])
 
+  useEffect(() => () => {
+    if (triggerPressTimeoutRef.current) clearTimeout(triggerPressTimeoutRef.current)
+  }, [])
+
   // ── handlers ──
   const handleBellClick = () => {
     setBellPressed(true)
@@ -220,13 +226,29 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
         ref={bellRef}
         onClick={handleBellClick}
         className={cn(
-          'relative hidden lg:inline-flex items-center justify-center rounded-[var(--radius-md)] transition-colors',
+          'relative hidden lg:inline-flex items-center justify-center rounded-[var(--radius-md)] transition-transform duration-150',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           triggerVariant === 'sidebar'
             ? 'h-11 w-11 shrink-0 hover:bg-surface-hover active:bg-muted/80'
             : 'h-9 w-9 rounded-[var(--radius-sm)] hover:bg-accent hover:text-accent-foreground',
           isOpen && (triggerVariant === 'sidebar' ? 'bg-surface-hover' : 'bg-accent text-accent-foreground'),
         )}
+        style={triggerVariant === 'sidebar' && triggerPressed ? { transform: 'scale(0.98)' } : undefined}
+        onPointerDown={() => triggerVariant === 'sidebar' && setTriggerPressed(true)}
+        onPointerUp={() => {
+          if (triggerVariant !== 'sidebar') return
+          if (triggerPressTimeoutRef.current) clearTimeout(triggerPressTimeoutRef.current)
+          triggerPressTimeoutRef.current = setTimeout(() => setTriggerPressed(false), 120)
+        }}
+        onPointerLeave={() => {
+          if (triggerVariant === 'sidebar') {
+            if (triggerPressTimeoutRef.current) {
+              clearTimeout(triggerPressTimeoutRef.current)
+              triggerPressTimeoutRef.current = null
+            }
+            setTriggerPressed(false)
+          }
+        }}
         aria-label={t('accountSheet.notifications')}
         aria-expanded={isOpen}
       >
@@ -308,7 +330,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
               <div className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain">
                 {isLoading ? (
                   <div className="flex items-center justify-center py-10">
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    <CircleNotch size={20} className="animate-spin text-muted-foreground" />
                   </div>
                 ) : unreadNotifications.length === 0 ? (
                   <p className="px-2 py-4 text-center text-sm text-muted-foreground">

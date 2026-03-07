@@ -5,7 +5,7 @@
 import { useNavigate } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
-import { TrendingUp, ThumbsUp } from 'lucide-react';
+import { ChartLineUp, ThumbsUp } from '@phosphor-icons/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getPosts } from '@/api/posts';
@@ -47,7 +47,7 @@ export function SidebarPopularPosts() {
         </div>
       ) : posts.length === 0 ? (
         <div className="rounded-[var(--radius-md)] border border-dashed border-border/50 py-6 text-center">
-          <TrendingUp className="h-5 w-5 mx-auto text-muted-foreground/40 mb-1" />
+          <ChartLineUp size={20} className="mx-auto text-muted-foreground/40 mb-1" />
           <p className="text-xs text-muted-foreground">{t('posts.sidebar.noPopular')}</p>
         </div>
       ) : (

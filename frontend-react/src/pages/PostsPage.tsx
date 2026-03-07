@@ -6,7 +6,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, SlidersHorizontal, ThumbsUp } from 'lucide-react';
+import { MagnifyingGlass, SlidersHorizontal, ThumbsUp } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -306,7 +306,7 @@ export default function PostsPage() {
           aria-label={searchButtonTitle}
           title={searchButtonTitle}
         >
-          <Search className="h-5 w-5" />
+          <MagnifyingGlass size={20} />
           <span
             className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
             aria-hidden

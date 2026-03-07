@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useThemeStore } from '@/stores/themeStore'
-import { RotateCcw } from 'lucide-react'
+import { ArrowCounterClockwise } from '@phosphor-icons/react'
 
 export function AppearanceSectionDensity() {
   const { t } = useTranslation()
@@ -33,7 +33,7 @@ export function AppearanceSectionDensity() {
           aria-label={t('settings.appearance.contentDensity.resetLabel')}
           className="h-8 w-8"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <ArrowCounterClockwise size={14} />
         </Button>
       </div>
       <Slider

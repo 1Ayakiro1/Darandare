@@ -6,14 +6,18 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, MoreVertical } from 'lucide-react';
+import { MagnifyingGlass, DotsThreeVertical } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useHideBarOnScrollDown } from '@/hooks/useHideBarOnScrollDown';
+import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
 import { getPosts } from '@/api/posts';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -97,6 +101,9 @@ export default function BlogPage() {
     enabled: !!blog && !!user,
     staleTime: 60 * 1000,
   });
+
+  const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT);
+  const stickyBarVisible = useHideBarOnScrollDown({ enabled: isMobile, respectReducedMotion: true });
 
   const isSubscribed = subscribedQuery.data ?? false;
 
@@ -193,7 +200,7 @@ export default function BlogPage() {
           aria-label={t('common.search')}
           title={t('common.search')}
         >
-          <Search className="h-5 w-5" aria-hidden />
+          <MagnifyingGlass size={20} aria-hidden />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -203,7 +210,7 @@ export default function BlogPage() {
               aria-label={t('common.moreOptions')}
               title={t('common.moreOptions')}
             >
-              <MoreVertical className="h-5 w-5" aria-hidden />
+              <DotsThreeVertical size={20} aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -268,8 +275,8 @@ export default function BlogPage() {
   }
 
   return (
-    <main id="main" className="container flex min-h-full flex-col py-6 px-4 sm:px-6">
-      <div className="min-h-0 flex-1 space-y-6">
+    <main id="main" className="flex min-h-full flex-col">
+      <div className="container min-h-0 flex-1 space-y-6 py-6 px-4 sm:px-6">
         {/* Manage blog (owner only); Publish via TopBar menu */}
         {isOwner && blog && (
           <BlogManageSheet
@@ -363,16 +370,21 @@ export default function BlogPage() {
         )}
       </div>
 
-      {/* Sticky bar full width of main (-mx breaks out of container padding); -mb compensates for extra scroll space at end */}
+      {/* Sticky bar: вынесена из контейнера с padding, чтобы не обрезаться в #app-shell-scroll; на мобилках — hide-on-scroll как на CreateArticlePage */}
       {user && !isOwner && !isSubscribed && (
         <div
-          className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-shrink-0 items-center justify-center border-t border-border/50 bg-background/95 backdrop-blur -mb-16 sm:-mb-8 sm:-mx-6 px-4 sm:px-6"
+          aria-hidden={isMobile && !stickyBarVisible}
+          className={cn(
+            'sticky bottom-0 z-10 w-full shrink-0 mt-6 border-t border-border/50 bg-background/95 backdrop-blur shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]',
+            'transition-transform duration-200 ease-out motion-reduce:transition-none',
+            isMobile && !stickyBarVisible && 'translate-y-full'
+          )}
         >
-          <div className="flex w-full items-center justify-center py-3">
+          <div className="container flex justify-center py-3 px-4 sm:px-6">
             <Button
-              variant={isSubscribed ? 'outline' : 'default'}
+              variant="ghost"
               size="sm"
-              className="min-h-[44px] min-w-[44px] uppercase tracking-wide font-medium"
+              className="min-h-[44px] min-w-[44px] gap-2 rounded-[var(--radius-sm)] bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40 uppercase tracking-wide"
               onClick={isSubscribed ? handleUnsubscribe : handleSubscribe}
               disabled={subscribedQuery.isFetching}
             >

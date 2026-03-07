@@ -1,7 +1,7 @@
 import {
   User,
   Palette,
-  Languages,
+  Translate,
   Keyboard,
   Sliders,
   Bell,
@@ -9,18 +9,18 @@ import {
   CreditCard,
   Sun,
   Moon,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
 import type { ThemeMode } from '@/stores/themeStore'
 
 export const settingsNavItems: Array<{
   id: string
-  icon: LucideIcon
+  icon: Icon
   inDevelopment?: boolean
 }> = [
   { id: 'profile', icon: User },
   { id: 'appearance', icon: Palette },
-  { id: 'language', icon: Languages },
+  { id: 'language', icon: Translate },
   { id: 'hotkeys', icon: Keyboard },
   { id: 'editor', icon: Sliders },
   { id: 'notifications', icon: Bell },

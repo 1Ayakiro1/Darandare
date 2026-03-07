@@ -20,8 +20,8 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
 import { useAuthStore } from '@/stores/authStore'
-import { reactToArticle } from '@/api/articles'
 import { toggleBookmark as toggleBookmarkApi } from '@/api/bookmarks'
+import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
@@ -47,24 +47,24 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
   const user = useAuthStore((s) => s.user)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
-  const [isReacting, setIsReacting] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
   const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
+  const reactMutation = useArticleReactionMutation(article.id, { currentArticle: article })
   const handleReaction = useCallback(
-    async (code: string) => {
-      if (!user || isReacting) return
-      setIsReacting(true)
-      try {
-        await reactToArticle(article.id, code)
-        queryClient.invalidateQueries({ queryKey: ['articles'] })
-        queryClient.invalidateQueries({ queryKey: ['article', article.id] })
-      } finally {
-        setIsReacting(false)
-      }
+    (code: string) => {
+      if (!user) return
+      reactMutation.mutate(
+        { reaction: code },
+        {
+          onError: () => {
+            toast.error(t('article.reactionError'))
+          },
+        }
+      )
     },
-    [article.id, queryClient, user, isReacting]
+    [user, reactMutation, t]
   )
 
   useEffect(() => {
@@ -331,7 +331,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           userReaction={article.userReaction ?? null}
           reactionCounts={article.reaction_counts}
           onReact={handleReaction}
-          disabled={!user || isReacting}
+          disabled={!user || reactMutation.isPending}
         />
       </footer>
     </Card>

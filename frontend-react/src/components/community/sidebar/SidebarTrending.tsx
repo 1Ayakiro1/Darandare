@@ -5,7 +5,7 @@
 import { useNavigate } from 'react-router';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -43,7 +43,7 @@ export function SidebarTrending() {
             className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
             onClick={() => navigate('/trending')}
           >
-            <ChevronRight className="h-4 w-4" />
+            <CaretRight size={16} />
           </Button>
         }
       />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarChart3, Clock, Check } from 'lucide-react';
+import { ChartBar, Clock, Check } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -89,7 +89,7 @@ export function PollWidget({ poll, onVote }: PollWidgetProps) {
   return (
     <div className="rounded-[var(--radius-lg)] border bg-card p-4">
       <div className="mb-3 flex items-center gap-2 text-sm font-medium">
-        <BarChart3 className="h-4 w-4 text-primary" />
+        <ChartBar size={16} className="text-primary" />
         {t('poll.title')}
         {localPoll.multiple_choice && (
           <span className="text-xs text-muted-foreground">({t('poll.multipleChoice')})</span>

@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react'
+import { Flame } from '@phosphor-icons/react'
 import { Progress } from '@/components/ui/progress'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
 import { useTranslation } from '@/hooks/useTranslation'

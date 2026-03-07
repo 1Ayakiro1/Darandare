@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Column } from '@tanstack/react-table';
-import { Check, PlusCircle } from 'lucide-react';
+import { Check, PlusCircle } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ export function DataTableFacetedFilter<TData, TValue>({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 border-dashed">
-          <PlusCircle className="mr-2 h-4 w-4" />
+          <PlusCircle size={16} className="mr-2" />
           {title}
           {selectedValues.size > 0 && (
             <>
@@ -87,7 +87,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                     isSelected ? 'bg-primary text-primary-foreground' : 'opacity-50'
                   )}
                 >
-                  {isSelected && <Check className="h-3 w-3" />}
+                  {isSelected && <Check size={12} />}
                 </div>
                 {option.icon && <option.icon className="h-4 w-4 text-muted-foreground" />}
                 <span>{option.label}</span>

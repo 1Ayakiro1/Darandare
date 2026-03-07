@@ -21,13 +21,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   Flag,
-  MessageSquare,
-  MoreHorizontal,
-  Pencil,
+  ChatCircle,
+  DotsThree,
+  PencilSimple,
   Plus,
-  Trash2,
+  Trash,
   User,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -282,10 +282,10 @@ export function CommentCard({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="size-6 p-0 text-muted-foreground/50 hover:text-foreground sm:opacity-0 sm:group-hover/comment:opacity-100 sm:focus-within:opacity-100 transition-opacity"
+                      className="size-6 p-0 rounded-[var(--radius-sm)] text-muted-foreground/50 hover:text-foreground sm:opacity-0 sm:group-hover/comment:opacity-100 sm:focus-within:opacity-100 transition-opacity"
                       aria-label={t('article.actions')}
                     >
-                      <MoreHorizontal className="size-3.5" />
+                      <DotsThree size={14} />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-44">
@@ -302,7 +302,7 @@ export function CommentCard({
                     {isOwnComment && <DropdownMenuSeparator className="my-1" />}
                     {isOwnComment && (
                       <DropdownMenuItem onClick={() => setIsEditing(true)}>
-                        <Pencil className="size-3.5" />
+                        <PencilSimple size={14} />
                         {t('common.edit')}
                       </DropdownMenuItem>
                     )}
@@ -312,7 +312,7 @@ export function CommentCard({
                         variant="destructive"
                         onClick={() => onDelete(comment.id)}
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash size={14} />
                         {t('common.delete')}
                       </DropdownMenuItem>
                     )}
@@ -391,11 +391,11 @@ export function CommentCard({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 gap-1 px-2 rounded-md text-[11px] sm:text-xs font-normal text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors shrink-0"
+                        className="h-7 gap-1 px-2 rounded-[var(--radius-sm)] text-[11px] sm:text-xs font-normal text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors shrink-0"
                         onClick={() => setIsReplying(!isReplying)}
                         aria-label={t('article.reply')}
                       >
-                        <MessageSquare className="size-3.5" />
+                        <ChatCircle size={14} />
                         <span className="hidden sm:inline">{t('article.reply')}</span>
                       </Button>
                     ) : undefined

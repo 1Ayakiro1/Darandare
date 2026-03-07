@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Flag, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Flag, CircleNotch, EnvelopeSimple, ProhibitInset, Warning, Newspaper, DotsThree } from '@phosphor-icons/react';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,14 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 export type ReportTargetType = 'article' | 'post' | 'discussion' | 'comment' | 'post_comment' | 'discussion_reply' | 'user' | 'blog';
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'misinformation' | 'other';
+
+const REPORT_REASON_ICONS: Record<ReportReason, React.ComponentType<{ className?: string; size?: number }>> = {
+  spam: EnvelopeSimple,
+  harassment: ProhibitInset,
+  inappropriate: Warning,
+  misinformation: Newspaper,
+  other: DotsThree,
+};
 
 interface ReportDialogProps {
   open: boolean;
@@ -95,7 +103,7 @@ export function ReportDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Flag className="h-4 w-4 text-destructive" />
+            <Flag size={16} className="text-destructive" />
             {t('report.title')}
           </DialogTitle>
           <DialogDescription>
@@ -113,11 +121,17 @@ export function ReportDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="spam">{t('report.reasons.spam')}</SelectItem>
-                <SelectItem value="harassment">{t('report.reasons.harassment')}</SelectItem>
-                <SelectItem value="inappropriate">{t('report.reasons.inappropriate')}</SelectItem>
-                <SelectItem value="misinformation">{t('report.reasons.misinformation')}</SelectItem>
-                <SelectItem value="other">{t('report.reasons.other')}</SelectItem>
+                {(['spam', 'harassment', 'inappropriate', 'misinformation', 'other'] as const).map((r) => {
+                  const Icon = REPORT_REASON_ICONS[r];
+                  return (
+                    <SelectItem key={r} value={r}>
+                      <span className="flex items-center gap-2">
+                        <Icon size={16} className="shrink-0 text-muted-foreground" />
+                        {t(`report.reasons.${r}`)}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>
@@ -140,7 +154,7 @@ export function ReportDialog({
           <Button variant="destructive" onClick={handleSubmit} disabled={submitting}>
             {submitting ? (
               <>
-                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                <CircleNotch size={16} className="mr-1.5 animate-spin" />
                 {t('common.processing')}
               </>
             ) : (

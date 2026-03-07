@@ -29,46 +29,45 @@ import { TextStyle } from '@tiptap/extension-text-style'
 import { FontSize } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
 import {
-  Bold,
-  Italic,
-  Strikethrough,
+  TextB,
+  TextItalic,
+  TextStrikethrough,
   Code,
-  List,
-  ListOrdered,
-  Quote,
-  Undo,
-  Redo,
-  Heading1,
-  Heading2,
-  Heading3,
-  Text,
+  ListBullets,
+  ListNumbers,
+  Quotes,
+  ArrowCounterClockwise,
+  ArrowClockwise,
+  TextHOne,
+  TextHTwo,
+  TextHThree,
+  TextT,
   Image as ImageIcon,
   Link as LinkIcon,
-  RemoveFormatting,
+  Eraser,
   Highlighter,
-  Braces,
+  BracketsCurly,
   Minus,
-  StickyNote,
-  Columns3,
-  Link2,
+  NoteBlank,
+  Columns,
   Hash,
-  Type,
-  Video,
-  Music,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  ChevronDown,
-  Maximize2,
-  Minimize2,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  Underline as UnderlineIcon,
-  CaseSensitive,
+  TextT as TypeIcon,
+  VideoCamera,
+  MusicNote,
+  CaretLeft,
+  CaretRight,
+  CaretUp,
+  CaretDown,
+  ArrowsOut,
+  ArrowsIn,
+  TextAlignLeft,
+  TextAlignCenter,
+  TextAlignRight,
+  TextAlignJustify,
+  TextUnderline,
+  TextAa,
   X,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -128,7 +127,7 @@ import { Separator } from '@/components/ui/separator'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MOBILE_BREAKPOINT } from '@/lib/constants'
-import { Settings, FolderOpen } from 'lucide-react'
+import { Gear, FolderOpen } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { formatKeyCombo, keyEventToCombo } from '@/stores/hotkeysStore'
 
@@ -1409,30 +1408,30 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   useEffect(() => {
     if (!editor) return
     setSlashCommandItemsResolver(() => [
-      { id: 'text', title: t('editor.slashParagraph'), description: t('editor.slashParagraphDesc'), icon: <Text className="h-4 w-4" />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).setParagraph().run() } },
-      { id: 'heading-1', title: t('editor.slashH1'), description: t('editor.slashH1Desc'), icon: <Heading1 className="h-4 w-4" />, keywords: ['title', 'h1'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 1 }).run() } },
-      { id: 'heading-2', title: t('editor.slashH2'), description: t('editor.slashH2Desc'), icon: <Heading2 className="h-4 w-4" />, keywords: ['h2'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 2 }).run() } },
-      { id: 'heading-3', title: t('editor.slashH3'), description: t('editor.slashH3Desc'), icon: <Heading3 className="h-4 w-4" />, keywords: ['h3'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 3 }).run() } },
-      { id: 'bullet-list', title: t('editor.slashBulletList'), description: t('editor.slashBulletListDesc'), icon: <List className="h-4 w-4" />, keywords: ['list'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleBulletList().run() } },
-      { id: 'ordered-list', title: t('editor.slashOrderedList'), description: t('editor.slashOrderedListDesc'), icon: <ListOrdered className="h-4 w-4" />, keywords: ['list', 'numbers'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleOrderedList().run() } },
-      { id: 'quote', title: t('editor.slashQuote'), description: t('editor.slashQuoteDesc'), icon: <Quote className="h-4 w-4" />, keywords: ['blockquote'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleBlockquote().run() } },
-      { id: 'code-block', title: t('editor.slashCodeBlock'), description: t('editor.slashCodeBlockDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <Braces className="h-4 w-4" />, keywords: ['code', 'snippet'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleCodeBlock().run() } },
-      { id: 'divider', title: t('editor.slashDivider'), description: t('editor.slashDividerDesc'), icon: <Minus className="h-4 w-4" />, keywords: ['line', 'hr'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).setHorizontalRule().run() } },
-      { id: 'callout', title: t('editor.slashCallout'), description: t('editor.slashCalloutDesc'), icon: <StickyNote className="h-4 w-4" />, keywords: ['note', 'info'], command: ({ editor, range }) => {
+      { id: 'text', title: t('editor.slashParagraph'), description: t('editor.slashParagraphDesc'), icon: <TextT size={16} />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).setParagraph().run() } },
+      { id: 'heading-1', title: t('editor.slashH1'), description: t('editor.slashH1Desc'), icon: <TextHOne size={16} />, keywords: ['title', 'h1'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 1 }).run() } },
+      { id: 'heading-2', title: t('editor.slashH2'), description: t('editor.slashH2Desc'), icon: <TextHTwo size={16} />, keywords: ['h2'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 2 }).run() } },
+      { id: 'heading-3', title: t('editor.slashH3'), description: t('editor.slashH3Desc'), icon: <TextHThree size={16} />, keywords: ['h3'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleHeading({ level: 3 }).run() } },
+      { id: 'bullet-list', title: t('editor.slashBulletList'), description: t('editor.slashBulletListDesc'), icon: <ListBullets size={16} />, keywords: ['list'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleBulletList().run() } },
+      { id: 'ordered-list', title: t('editor.slashOrderedList'), description: t('editor.slashOrderedListDesc'), icon: <ListNumbers size={16} />, keywords: ['list', 'numbers'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleOrderedList().run() } },
+      { id: 'quote', title: t('editor.slashQuote'), description: t('editor.slashQuoteDesc'), icon: <Quotes size={16} />, keywords: ['blockquote'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleBlockquote().run() } },
+      { id: 'code-block', title: t('editor.slashCodeBlock'), description: t('editor.slashCodeBlockDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <BracketsCurly size={16} />, keywords: ['code', 'snippet'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).toggleCodeBlock().run() } },
+      { id: 'divider', title: t('editor.slashDivider'), description: t('editor.slashDividerDesc'), icon: <Minus size={16} />, keywords: ['line', 'hr'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).setHorizontalRule().run() } },
+      { id: 'callout', title: t('editor.slashCallout'), description: t('editor.slashCalloutDesc'), icon: <NoteBlank size={16} />, keywords: ['note', 'info'], command: ({ editor, range }) => {
         // @ts-expect-error — insertCallout from Callout extension, не в типах ChainedCommands
         editor.chain().focus().deleteRange(range).insertCallout('info').run()
       } },
-      { id: 'columns-two', title: t('editor.slashColumns2'), description: t('editor.slashColumns2Desc'), icon: <Columns3 className="h-4 w-4" />, keywords: ['layout', 'grid'], command: ({ editor, range }) => {
+      { id: 'columns-two', title: t('editor.slashColumns2'), description: t('editor.slashColumns2Desc'), icon: <Columns size={16} />, keywords: ['layout', 'grid'], command: ({ editor, range }) => {
         // @ts-expect-error — insertColumns из расширения Columns, не в типах ChainedCommands
         editor.chain().focus().deleteRange(range).insertColumns('twoEqual').run()
       } },
-      { id: 'columns-three', title: t('editor.slashColumns3'), description: t('editor.slashColumns3Desc'), icon: <Columns3 className="h-4 w-4" />, keywords: ['layout', 'grid', 'three'], command: ({ editor, range }) => {
+      { id: 'columns-three', title: t('editor.slashColumns3'), description: t('editor.slashColumns3Desc'), icon: <Columns size={16} />, keywords: ['layout', 'grid', 'three'], command: ({ editor, range }) => {
         // @ts-expect-error — insertColumns из расширения Columns, не в типах ChainedCommands
         editor.chain().focus().deleteRange(range).insertColumns('threeEqual').run()
       } },
-      { id: 'anchor', title: t('editor.slashAnchor'), description: t('editor.slashAnchorDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <Hash className="h-4 w-4" />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openAnchorDialog('create') } },
-      { id: 'anchor-link', title: t('editor.slashAnchorLink'), description: t('editor.slashAnchorLinkDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <Link2 className="h-4 w-4" />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openAnchorDialog('link') } },
-      { id: 'image', title: t('editor.slashImage'), description: t('editor.slashImageDesc'), icon: <ImageIcon className="h-4 w-4" />, keywords: ['picture', 'media'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openImageDialog() } },
+      { id: 'anchor', title: t('editor.slashAnchor'), description: t('editor.slashAnchorDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <Hash size={16} />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openAnchorDialog('create') } },
+      { id: 'anchor-link', title: t('editor.slashAnchorLink'), description: t('editor.slashAnchorLinkDesc'), hint: t('editor.inDevelopment'), disabled: true, icon: <LinkIcon size={16} />, command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openAnchorDialog('link') } },
+      { id: 'image', title: t('editor.slashImage'), description: t('editor.slashImageDesc'), icon: <ImageIcon size={16} />, keywords: ['picture', 'media'], command: ({ editor, range }) => { editor.chain().focus().deleteRange(range).run(); openImageDialog() } },
     ])
   }, [editor, openAnchorDialog, openImageDialog, t])
 
@@ -1440,19 +1439,19 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
   const activeColumnsPreset = findPresetByLayout(activeColumnsLayout)
 
   const formatButtons = editor ? [
-    { label: t('editor.ctxBold'), aria: t('editor.ctxBold'), icon: Bold, action: () => editor.chain().focus().toggleBold().run(), isActive: editor.isActive('bold'), disabled: !editor.can().chain().focus().toggleBold().run() },
-    { label: t('editor.ctxItalic'), aria: t('editor.ctxItalic'), icon: Italic, action: () => editor.chain().focus().toggleItalic().run(), isActive: editor.isActive('italic'), disabled: !editor.can().chain().focus().toggleItalic().run() },
-    { label: t('editor.ctxStrikethrough'), aria: t('editor.ctxStrikethrough'), icon: Strikethrough, action: () => editor.chain().focus().toggleStrike().run(), isActive: editor.isActive('strike'), disabled: !editor.can().chain().focus().toggleStrike().run() },
-    { label: t('editor.underline'), aria: t('editor.underline'), icon: UnderlineIcon, action: () => editor.chain().focus().toggleUnderline().run(), isActive: editor.isActive('underline'), disabled: !editor.can().chain().focus().toggleUnderline().run() },
+    { label: t('editor.ctxBold'), aria: t('editor.ctxBold'), icon: TextB, action: () => editor.chain().focus().toggleBold().run(), isActive: editor.isActive('bold'), disabled: !editor.can().chain().focus().toggleBold().run() },
+    { label: t('editor.ctxItalic'), aria: t('editor.ctxItalic'), icon: TextItalic, action: () => editor.chain().focus().toggleItalic().run(), isActive: editor.isActive('italic'), disabled: !editor.can().chain().focus().toggleItalic().run() },
+    { label: t('editor.ctxStrikethrough'), aria: t('editor.ctxStrikethrough'), icon: TextStrikethrough, action: () => editor.chain().focus().toggleStrike().run(), isActive: editor.isActive('strike'), disabled: !editor.can().chain().focus().toggleStrike().run() },
+    { label: t('editor.underline'), aria: t('editor.underline'), icon: TextUnderline, action: () => editor.chain().focus().toggleUnderline().run(), isActive: editor.isActive('underline'), disabled: !editor.can().chain().focus().toggleUnderline().run() },
     { label: t('editor.ctxCode'), aria: t('editor.ctxCode'), icon: Code, action: () => editor.chain().focus().toggleCode().run(), isActive: editor.isActive('code'), disabled: !editor.can().chain().focus().toggleCode().run() },
   ] : []
 
   const fontSizeOptions = ['12px', '14px', '16px', '18px', '20px', '24px', '32px'] as const
   const alignOptions = [
-    { id: 'left', icon: AlignLeft, cmd: 'left' as const },
-    { id: 'center', icon: AlignCenter, cmd: 'center' as const },
-    { id: 'right', icon: AlignRight, cmd: 'right' as const },
-    { id: 'justify', icon: AlignJustify, cmd: 'justify' as const },
+    { id: 'left', icon: TextAlignLeft, cmd: 'left' as const },
+    { id: 'center', icon: TextAlignCenter, cmd: 'center' as const },
+    { id: 'right', icon: TextAlignRight, cmd: 'right' as const },
+    { id: 'justify', icon: TextAlignJustify, cmd: 'justify' as const },
   ]
 
   // Получаем стили для тулбара на основе настроек расположения
@@ -2009,10 +2008,10 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               title={t('editor.showFormatPanel')}
               onClick={() => setFormatPanelOpen(true)}
             >
-              {editorSettings.toolbarPosition === 'left' && <ChevronRight className="h-5 w-5 text-muted-foreground" />}
-              {editorSettings.toolbarPosition === 'right' && <ChevronLeft className="h-5 w-5 text-muted-foreground" />}
-              {editorSettings.toolbarPosition === 'top' && <ChevronDown className="h-5 w-5 text-muted-foreground" />}
-              {editorSettings.toolbarPosition === 'bottom' && <ChevronUp className="h-5 w-5 text-muted-foreground" />}
+              {editorSettings.toolbarPosition === 'left' && <CaretRight size={20} className="text-muted-foreground" />}
+              {editorSettings.toolbarPosition === 'right' && <CaretLeft size={20} className="text-muted-foreground" />}
+              {editorSettings.toolbarPosition === 'top' && <CaretDown size={20} className="text-muted-foreground" />}
+              {editorSettings.toolbarPosition === 'bottom' && <CaretUp size={20} className="text-muted-foreground" />}
             </button>
           )}
           {/* Панель: при закрытии уезжает полностью за край */}
@@ -2113,17 +2112,17 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               )}
               {editorSettings.toolbarButtons.strikethrough && formatButtons.find(b => b.label === t('editor.ctxStrikethrough')) && (
                 <button type="button" aria-label={t('editor.ctxStrikethrough')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('strike') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleStrike().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleStrike().run() }} title={t('editor.ctxStrikethrough')}>
-                  <Strikethrough className="h-4 w-4" />
+                  <TextStrikethrough size={16} />
                 </button>
               )}
               {editorSettings.toolbarButtons.underline && formatButtons.find(b => b.label === t('editor.underline')) && (
                 <button type="button" aria-label={t('editor.underline')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('underline') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleUnderline().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleUnderline().run() }} title={t('editor.underline')}>
-                  <UnderlineIcon className="h-4 w-4" />
+                  <TextUnderline size={16} />
                 </button>
               )}
               {editorSettings.toolbarButtons.code && formatButtons.find(b => b.label === t('editor.ctxCode')) && (
                 <button type="button" aria-label={t('editor.ctxCode')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('code') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleCode().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleCode().run() }} title={t('editor.ctxCode')}>
-                  <Code className="h-4 w-4" />
+                  <Code size={16} />
                 </button>
               )}
               {editorSettings.toolbarButtons.textColor && (
@@ -2166,7 +2165,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')} title={t('editor.fontSize')}>
-                      <CaseSensitive className="h-4 w-4" />
+                      <TextAa size={16} />
                     </button>
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-36 p-2">
@@ -2183,7 +2182,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button type="button" aria-label={t('editor.textAlignment')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground')} title={t('editor.textAlignment')}>
-                      <AlignLeft className="h-4 w-4" />
+                      <TextAlignLeft size={16} />
                     </button>
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-36 p-2">
@@ -2202,12 +2201,12 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               )}
               {editorSettings.toolbarButtons.link && (
                 <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/5 text-primary')} title={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
-                  <LinkIcon className="h-4 w-4" />
+                  <LinkIcon size={16} />
                 </button>
               )}
               {editorSettings.toolbarButtons.image && (
                 <button type="button" aria-label={t('editor.insertImage')} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title={t('editor.insertImage')} onClick={(e) => { e.preventDefault(); openImageDialog() }}>
-                  <ImageIcon className="h-4 w-4" />
+                  <ImageIcon size={16} />
                 </button>
               )}
               {editorSettings.toolbarButtons.video && (
@@ -2233,10 +2232,10 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                   ? 'h-10 w-10 ml-2' 
                   : 'h-10 w-10 mt-2'
               )} title={t('editor.collapse')} onClick={() => setFormatPanelOpen(false)}>
-                {editorSettings.toolbarPosition === 'left' && <ChevronLeft className="h-5 w-5" />}
-                {editorSettings.toolbarPosition === 'right' && <ChevronRight className="h-5 w-5" />}
-                {editorSettings.toolbarPosition === 'top' && <ChevronUp className="h-5 w-5" />}
-                {editorSettings.toolbarPosition === 'bottom' && <ChevronDown className="h-5 w-5" />}
+                {editorSettings.toolbarPosition === 'left' && <CaretLeft size={20} />}
+                {editorSettings.toolbarPosition === 'right' && <CaretRight size={20} />}
+                {editorSettings.toolbarPosition === 'top' && <CaretUp size={20} />}
+                {editorSettings.toolbarPosition === 'bottom' && <CaretDown size={20} />}
               </button>
             )}
           </div>
@@ -2302,12 +2301,12 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/5 text-primary')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
-                    <LinkIcon className="h-4 w-4" />
+                    <LinkIcon size={16} />
                   </button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')} title={t('editor.fontSize')}>
-                        <CaseSensitive className="h-4 w-4" />
+                        <TextAa size={16} />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="center" className="w-36 p-2">
@@ -2320,7 +2319,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button type="button" aria-label={t('editor.textAlignment')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title={t('editor.textAlignment')}>
-                        <AlignLeft className="h-4 w-4" />
+                        <TextAlignLeft size={16} />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="center" className="w-36 p-2">
@@ -2337,7 +2336,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <button type="button" aria-label={t('editor.insertImage')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title={t('editor.insertImage')} onClick={(e) => { e.preventDefault(); openImageDialog() }}>
-                    <ImageIcon className="h-4 w-4" />
+                    <ImageIcon size={16} />
                   </button>
                   <button type="button" aria-label={t('editor.insertVideo')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title={t('editor.insertVideo')} onClick={(e) => { e.preventDefault(); handleInsertMedia('video') }}>
                     <Video className="h-4 w-4" />
@@ -2350,12 +2349,12 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                   </button>
                 </div>
                 <button type="button" aria-label={t('editor.collapse')} className="flex h-9 items-center justify-center border-t border-border/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setFormatPanelOpen(false)}>
-                  <ChevronDown className="h-4 w-4" />
+                  <CaretDown size={16} />
                 </button>
               </>
             ) : (
               <button type="button" aria-label={t('editor.expand')} className="flex h-14 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" onClick={() => setFormatPanelOpen(true)}>
-                <ChevronUp className="h-4 w-4" />
+                <CaretUp size={16} />
               </button>
             )}
           </div>
@@ -2378,10 +2377,10 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
           )}>
             <div className="flex items-center gap-3">
               <Button type="button" variant="ghost" size="icon" aria-label={t('editor.undo')} className="h-7 w-7 text-muted-foreground hover:text-foreground" disabled={!editor?.can().chain().focus().undo().run()} onClick={() => editor?.chain().focus().undo().run()} title={t('editor.undo')}>
-                <Undo className="h-3.5 w-3.5" />
+                <ArrowCounterClockwise size={14} />
               </Button>
               <Button type="button" variant="ghost" size="icon" aria-label={t('editor.redo')} className="h-7 w-7 text-muted-foreground hover:text-foreground" disabled={!editor?.can().chain().focus().redo().run()} onClick={() => editor?.chain().focus().redo().run()} title={t('editor.redo')}>
-                <Redo className="h-3.5 w-3.5" />
+                <ArrowClockwise size={14} />
               </Button>
               {editor && activeColumnsLayout && (
                 <DropdownMenu>
@@ -2419,7 +2418,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 <Settings className="h-3.5 w-3.5" />
               </Button>
               <Button type="button" variant="ghost" size="icon" aria-label={isFullscreen ? t('editor.exitFullscreen') : t('editor.fullscreen')} className="h-7 w-7 text-muted-foreground hover:text-foreground" title={isFullscreen ? t('editor.exitFullscreen') : t('editor.fullscreen')} onClick={toggleFullscreen}>
-                {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                {isFullscreen ? <ArrowsIn size={14} /> : <ArrowsOut size={14} />}
               </Button>
             </div>
           </div>
@@ -2662,7 +2661,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <AlignLeft className="h-4 w-4" />
+                <TextAlignLeft size={16} />
                 {t('editor.alignLeft')}
               </button>
               <button
@@ -2683,7 +2682,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <AlignCenter className="h-4 w-4" />
+                <TextAlignCenter size={16} />
                 {t('editor.alignCenter')}
               </button>
               <button
@@ -2704,7 +2703,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <AlignRight className="h-4 w-4" />
+                <TextAlignRight size={16} />
                 {t('editor.alignRight')}
               </button>
             </>
@@ -2719,7 +2718,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <ImageIcon className="h-4 w-4" />
+                <ImageIcon size={16} />
                 <span>{t('editor.ctxAddImage')}</span>
               </button>
               <button
@@ -2778,7 +2777,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <Strikethrough className="h-4 w-4" />
+                <TextStrikethrough size={16} />
                 <span>{t('editor.ctxStrikethrough')}</span>
               </button>
               <button
@@ -2789,7 +2788,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <Code className="h-4 w-4" />
+                <Code size={16} />
                 <span>{t('editor.ctxCode')}</span>
               </button>
               <div className="my-1 h-px bg-muted" />
@@ -2801,7 +2800,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
               >
-                <LinkIcon className="h-4 w-4" />
+                <LinkIcon size={16} />
                 <span>{t('editor.ctxInsertLink')}</span>
               </button>
               <button
@@ -2857,10 +2856,10 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                           value: pos,
                           label: (
                             <span className="inline-flex items-center gap-1.5">
-                              {pos === 'left' && <ChevronLeft className="h-3.5 w-3.5" />}
-                              {pos === 'right' && <ChevronRight className="h-3.5 w-3.5" />}
-                              {pos === 'top' && <ChevronUp className="h-3.5 w-3.5" />}
-                              {pos === 'bottom' && <ChevronDown className="h-3.5 w-3.5" />}
+                              {pos === 'left' && <CaretLeft size={14} />}
+                              {pos === 'right' && <CaretRight size={14} />}
+                              {pos === 'top' && <CaretUp size={14} />}
+                              {pos === 'bottom' && <CaretDown size={14} />}
                               {pos === 'floating' && <Settings className="h-3.5 w-3.5" />}
                               {t(`editor.toolbarPosition${pos.charAt(0).toUpperCase() + pos.slice(1)}`)}
                             </span>

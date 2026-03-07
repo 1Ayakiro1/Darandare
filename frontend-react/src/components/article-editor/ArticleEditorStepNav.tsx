@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -8,7 +8,7 @@ import type { NavDisplayStyle, NavSettings } from '@/pages/create-edit/constants
 export interface ArticleEditorStep {
   id: number
   label: string
-  icon?: LucideIcon
+  icon?: Icon
   description?: string
 }
 
@@ -48,7 +48,7 @@ export function ArticleEditorStepNav({
               <div className="flex items-center gap-2">
                 {currentSettings.showArrows && (
                   <Button variant="ghost" size="sm" onClick={onPrev} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
-                    <ChevronLeft className="h-4 w-4" />
+                    <CaretLeft size={16} />
                   </Button>
                 )}
                 {currentSettings.showStepLabel && (
@@ -61,7 +61,7 @@ export function ArticleEditorStepNav({
                 )}
                 {currentSettings.showArrows && (
                   <Button variant="ghost" size="sm" onClick={onNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
-                    <ChevronRight className="h-4 w-4" />
+                    <CaretRight size={16} />
                   </Button>
                 )}
               </div>
@@ -131,7 +131,7 @@ export function ArticleEditorStepNav({
                 >
                   {i + 1}. {step.label}
                 </button>
-                {i < steps.length - 1 && <ChevronRight className="h-3 w-3 text-muted-foreground" />}
+                {i < steps.length - 1 && <CaretRight size={12} className="text-muted-foreground" />}
               </div>
             ))}
           </div>
@@ -181,7 +181,7 @@ export function ArticleEditorStepNav({
           <div className={cn('flex items-center justify-center gap-3', currentSettings.compactSpacing && 'gap-2')}>
             {currentSettings.showArrows && (
               <Button variant="ghost" size="sm" onClick={onPrev} className="h-8 w-8 p-0" aria-label={t('common.previous')}>
-                <ChevronLeft className="h-4 w-4" />
+                <CaretLeft size={16} />
               </Button>
             )}
             {currentSettings.showStepLabel && (
@@ -190,7 +190,7 @@ export function ArticleEditorStepNav({
             <span className="text-sm text-muted-foreground tabular-nums">{currentStep + 1} / {steps.length}</span>
             {currentSettings.showArrows && (
               <Button variant="ghost" size="sm" onClick={onNext} className="h-8 w-8 p-0" aria-label={t('common.next')}>
-                <ChevronRight className="h-4 w-4" />
+                <CaretRight size={16} />
               </Button>
             )}
           </div>
@@ -224,7 +224,7 @@ export function ArticleEditorStepNav({
               <div className="flex items-center gap-2">
                 {currentSettings.showArrows && (
                   <Button variant="ghost" size="sm" onClick={onPrev} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
-                    <ChevronLeft className="h-4 w-4" />
+                    <CaretLeft size={16} />
                   </Button>
                 )}
                 {currentSettings.showStepLabel && (
@@ -235,7 +235,7 @@ export function ArticleEditorStepNav({
                 )}
                 {currentSettings.showArrows && (
                   <Button variant="ghost" size="sm" onClick={onNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
-                    <ChevronRight className="h-4 w-4" />
+                    <CaretRight size={16} />
                   </Button>
                 )}
               </div>
@@ -271,7 +271,7 @@ export function ArticleEditorStepNav({
           <div className={cn('flex items-center gap-2', currentSettings.compactSpacing ? 'py-0' : 'py-1', currentSettings.navWidth === 'limited' && 'justify-center max-w-fit mx-auto')}>
             {currentSettings.showArrows && (
               <Button variant="ghost" size="sm" onClick={onPrev} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.previous')}>
-                <ChevronLeft className="h-4 w-4" />
+                <CaretLeft size={16} />
               </Button>
             )}
             {currentSettings.showStepIcons && (() => {
@@ -284,14 +284,14 @@ export function ArticleEditorStepNav({
             {currentSettings.showProgress && <span className="text-xs text-muted-foreground tabular-nums shrink-0">{currentStep + 1}/{steps.length}</span>}
             {currentSettings.showArrows && (
               <Button variant="ghost" size="sm" onClick={onNext} className="h-7 w-7 p-0 shrink-0" aria-label={t('common.next')}>
-                <ChevronRight className="h-4 w-4" />
+                <CaretRight size={16} />
               </Button>
             )}
           </div>
         ) : navDisplayStyle === 'slider' ? (
           <div className="relative">
             <div className={cn('flex items-center justify-between gap-2 mb-2', currentSettings.compactSpacing && 'mb-1')}>
-              {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={onPrev} className="h-8 w-8 p-0 shrink-0"><ChevronLeft className="h-4 w-4" /></Button>}
+              {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={onPrev} className="h-8 w-8 p-0 shrink-0"><CaretLeft size={16} /></Button>}
               <div className="flex-1 min-w-0 overflow-hidden">
                 <div className={cn('flex', currentSettings.animateTransitions && 'transition-transform duration-300')} style={{ transform: `translateX(-${currentStep * 100}%)` }}>
                   {steps.map((s, i) => (
@@ -303,7 +303,7 @@ export function ArticleEditorStepNav({
                   ))}
                 </div>
               </div>
-              {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={onNext} className="h-8 w-8 p-0 shrink-0"><ChevronRight className="h-4 w-4" /></Button>}
+              {currentSettings.showArrows && <Button variant="ghost" size="sm" onClick={onNext} className="h-8 w-8 p-0 shrink-0"><CaretRight size={16} /></Button>}
             </div>
             <div className="flex gap-1 justify-center">
               {steps.map((s, i) => (

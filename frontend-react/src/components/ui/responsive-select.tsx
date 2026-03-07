@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { CaretDown } from '@phosphor-icons/react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   Select,
@@ -60,7 +60,7 @@ export function ResponsiveSelect({
           <span className={cn(!selectedLabel && 'text-muted-foreground')}>
             {selectedLabel || placeholder}
           </span>
-          <ChevronDown className="h-4 w-4 opacity-50" />
+          <CaretDown size={16} className="opacity-50" />
         </button>
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetContent side="bottom" className="max-h-[85dvh] flex flex-col">

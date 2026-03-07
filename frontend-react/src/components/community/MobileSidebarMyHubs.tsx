@@ -6,7 +6,7 @@ import { useNavigate, Link } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryConstants';
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -49,7 +49,7 @@ export function MobileSidebarMyHubs() {
           onClick={() => navigate(`${communityBase}/feed-settings`)}
           aria-label={t('feedSettings.manage')}
         >
-          <ChevronRight className="h-4 w-4" />
+          <CaretRight size={16} />
         </Button>
       </div>
       {isLoading ? (

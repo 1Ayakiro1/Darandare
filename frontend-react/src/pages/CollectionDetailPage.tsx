@@ -7,10 +7,10 @@ import {
   Bookmark,
   Calendar,
   Clock,
-  MoreVertical,
-  Pencil,
-  Trash2,
-} from 'lucide-react'
+  DotsThreeVertical,
+  PencilSimple,
+  Trash,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -172,19 +172,19 @@ export default function CollectionDetailPage() {
           className="h-8 w-8 sm:h-9 sm:w-9 min-w-[44px] min-h-[44px]"
           aria-label={t('collections.actions')}
         >
-          <MoreVertical className="h-4 w-4" />
+          <DotsThreeVertical size={16} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={handleOpenEdit}>
-          <Pencil className="h-4 w-4 mr-2" />
+          <PencilSimple size={16} className="mr-2" />
           {t('collections.edit')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
           onClick={() => setDeleteOpen(true)}
         >
-          <Trash2 className="h-4 w-4 mr-2" />
+          <Trash size={16} className="mr-2" />
           {t('collections.delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -363,7 +363,7 @@ export default function CollectionDetailPage() {
                         onClick={() => removeMutation.mutate({ articleId: article.id })}
                         disabled={removeMutation.isPending}
                       >
-                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <Trash size={14} className="sm:w-4 sm:h-4" />
                         {t('collections.removeFromCollection')}
                       </Button>
                     </div>

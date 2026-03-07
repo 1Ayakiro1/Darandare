@@ -41,6 +41,13 @@ export function getR2ProxyPathForValidation(proxyPath: string): string | null {
 }
 
 /**
+ * Returns true if the URL is a blob URL. Blob URLs are session-bound and must never be persisted.
+ */
+export function isBlobUrl(url: string | null | undefined): boolean {
+  return typeof url === 'string' && url.startsWith('blob:');
+}
+
+/**
  * Blob URLs are origin-bound. Never persist them (another origin cannot load blob:...).
  * Use when saving cover/preview/avatar to API; returns null for blob URLs.
  */

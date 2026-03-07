@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/SettingsSection'
@@ -150,7 +150,7 @@ export function NotificationsSettings() {
           disabled={!hasChanges || disabled}
           className="gap-2"
         >
-          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {saving && <CircleNotch size={14} className="animate-spin" />}
           {t('common.save')}
         </Button>
       </div>

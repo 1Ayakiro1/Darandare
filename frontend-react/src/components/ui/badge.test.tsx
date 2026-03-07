@@ -10,6 +10,6 @@ describe('Badge', () => {
 
   it('applies variant class when variant is destructive', () => {
     const { container } = render(<Badge variant="destructive">Error</Badge>)
-    expect(container.firstChild).toHaveClass('bg-destructive')
+    expect(container.firstChild?.className).toMatch(/bg-destructive/)
   })
 })

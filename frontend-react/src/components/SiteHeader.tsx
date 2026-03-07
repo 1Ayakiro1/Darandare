@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useState, useEffect } from 'react'
-import { Compass, MessagesSquare, UsersRound, GraduationCap, Code2, Swords, ArrowLeft, ShieldCheck, Rows, LayoutGrid } from 'lucide-react'
+import { Compass, ChatsCircle, Users, GraduationCap, Code, Sword, ArrowLeft, ShieldCheck, ListBullets, SquaresFour } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
@@ -24,13 +24,13 @@ import { cn } from '@/lib/utils'
 const destinationKeys = [
   {
     key: 'community',
-    icon: MessagesSquare,
+    icon: ChatsCircle,
     path: '/community/articles',
     extraPaths: ['/community/articles', '/community/posts', '/community/discussions'],
   },
-  { key: 'networking', icon: UsersRound, path: '/networking', extraPaths: [] as string[] },
+  { key: 'networking', icon: Users, path: '/networking', extraPaths: [] as string[] },
   { key: 'courses', icon: GraduationCap, path: '/courses', extraPaths: [] as string[] },
-  { key: 'developers', icon: Code2, path: '/developers', extraPaths: [] as string[] },
+  { key: 'developers', icon: Code, path: '/developers', extraPaths: [] as string[] },
 ]
 
 interface SiteHeaderProps {
@@ -145,7 +145,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                   return (
                     <DropdownMenuSub key={item.key}>
                       <DropdownMenuSubTrigger className="flex items-center gap-3 rounded-[var(--radius-md)]">
-                        <MessagesSquare className="h-4 w-4 text-foreground" />
+                        <ChatsCircle size={16} className="text-foreground" />
                         <span className="text-sm font-medium text-foreground">{item.label}</span>
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
@@ -153,14 +153,14 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                           className="flex items-center gap-3 rounded-[var(--radius-md)]"
                           onSelect={() => navigate(`${communityBase}/articles`)}
                         >
-                          <Rows className="h-4 w-4 text-foreground" />
+                          <ListBullets size={16} className="text-foreground" />
                           <span className="text-sm font-medium">{t('home.sections.articles')}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="flex items-center gap-3 rounded-[var(--radius-md)]"
                           onSelect={() => navigate(`${communityBase}/posts`)}
                         >
-                          <LayoutGrid className="h-4 w-4 text-foreground" />
+                          <SquaresFour size={16} className="text-foreground" />
                           <span className="text-sm font-medium">{t('home.sections.posts')}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem

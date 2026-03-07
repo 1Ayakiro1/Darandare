@@ -1,7 +1,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import type { LucideIcon, LucideProps } from 'lucide-react'
+import type { Icon, IconProps } from '@phosphor-icons/react'
 import { useParams, useNavigate } from 'react-router'
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
@@ -11,44 +11,44 @@ import {
   Calendar,
   Clock,
   User,
-  Share2,
+  Share,
   Bookmark,
   Copy,
   Check,
-  Twitter,
-  Send,
-  Linkedin,
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-  CornerUpLeft,
-  CornerDownRight,
-  Minimize2,
-  MoreHorizontal,
+  TwitterLogo,
+  PaperPlaneTilt,
+  LinkedinLogo,
+  CaretDown,
+  CaretRight,
+  CaretLeft,
+  ArrowUpLeft,
+  ArrowDownRight,
+  ArrowsIn,
+  DotsThree,
   Plus,
   Info,
   Flag,
-  Pencil,
-  Trash2,
-  Facebook,
-  MessageCircle,
-  Mail,
-  Link2,
+  PencilSimple,
+  Trash,
+  FacebookLogo,
+  ChatCircle,
+  Envelope,
+  Link as LinkIcon,
   Eye,
-  ZoomIn,
-  Settings,
-  Maximize2,
-  ScanLine,
+  MagnifyingGlassPlus,
+  Gear,
+  ArrowsOut,
   Crop,
-  Layers,
-  RotateCcw,
+  SquaresFour,
+  ArrowCounterClockwise,
   X,
   FolderPlus,
-} from 'lucide-react'
-import { getArticle, reactToArticle, deleteArticle, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+} from '@phosphor-icons/react'
+import { getArticle, deleteArticle, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { queryKeys } from '@/lib/queryConstants'
-import type { Article, ArticlesResponse } from '@/types/article'
+import type { Article } from '@/types/article'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { Button } from '@/components/ui/button'
@@ -61,6 +61,8 @@ import { getHttpStatus } from '@/lib/errors'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useScrollToComment } from '@/hooks/useScrollToComment'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MOBILE_BREAKPOINT } from '@/lib/constants'
 import { sanitizeHtml } from '@/lib/sanitize'
 
 import { AccountSheet } from '@/components/AccountSheet'
@@ -173,9 +175,9 @@ export default function ArticlePage() {
   // Preview display style: 'original' | 'contain' | 'cover' | 'fade'
   const [previewStyle, setPreviewStyle] = useState<'original' | 'contain' | 'cover' | 'fade'>(() => {
     if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articlePreviewStyle') as 'original' | 'contain' | 'cover' | 'fade') || 'original'
+      return (localStorage.getItem('articlePreviewStyle') as 'original' | 'contain' | 'cover' | 'fade') || 'contain'
     }
-    return 'original'
+    return 'contain'
   })
   // Date display: 'relative' (1 min ago) | 'absolute' (Jan 27, 2026)
   const [dateDisplay, setDateDisplay] = useState<'relative' | 'absolute'>(() => {
@@ -195,12 +197,16 @@ export default function ArticlePage() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
+  // На мобилках всегда «Под картинкой»; на десктопе — выбор пользователя
+  const effectiveHeaderStyle = isMobile ? 'classic' : headerStyle
+
   const handleResetDisplaySettings = useCallback(() => {
     setHeaderStyle('overlay')
     setContentWidth('standard')
     setEditedStyle('underline')
     setDateDisplay('relative')
-    setPreviewStyle('original')
+    setPreviewStyle('contain')
   }, [])
 
   // Save preferences
@@ -272,26 +278,14 @@ export default function ArticlePage() {
 
   useDocumentTitle(effectiveArticle?.title)
 
-  // Drive TopBar title + back button (page is always inside AppShell)
+  // Drive TopBar title (back button is shown by AppShellTopBar by default when !leftActions)
   useEffect(() => {
     setPageTitle(article?.title ?? t('article.pageTitle'))
-    setLeftActions(
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigate(-1)}
-        className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3"
-        aria-label={t('common.back')}
-      >
-        <ArrowLeft className="h-4 w-4 shrink-0" />
-        <span className="hidden sm:inline">{t('common.back')}</span>
-      </Button>
-    )
     return () => {
       setPageTitle(null)
       setLeftActions(null)
     }
-  }, [article?.title, t, navigate, setPageTitle, setLeftActions])
+  }, [article?.title, t, setPageTitle, setLeftActions])
 
   const viewedArticleIdRef = useRef<Set<string>>(new Set())
   useEffect(() => {
@@ -472,92 +466,7 @@ export default function ArticlePage() {
     return () => observer.disconnect()
   }, [id, contentLoading])
 
-  // React to article (Phase 1: global reaction codes) с оптимистичными обновлениями
-  const reactMutation = useMutation({
-    mutationFn: ({ reaction }: { reaction: string }) => {
-      if (!article) {
-        throw new Error('Статья ещё не загружена')
-      }
-      return reactToArticle(article.id, reaction)
-    },
-    onMutate: async ({ reaction }) => {
-      if (!article || !user) return
-
-      const currentArticle = queryClient.getQueryData<Article>(['article', id, user.id])
-      if (!currentArticle) return
-
-      const previousReaction = currentArticle.userReaction ?? null
-      const newUserReaction = previousReaction === reaction ? null : reaction
-
-      const counts = { ...(currentArticle.reaction_counts || {}) }
-      if (previousReaction && counts[previousReaction] != null) {
-        counts[previousReaction] = Math.max(0, (counts[previousReaction] ?? 0) - 1)
-      }
-      if (newUserReaction) {
-        counts[newUserReaction] = (counts[newUserReaction] ?? 0) + 1
-      }
-
-      const positiveCodes = ['like', 'fire', 'heart', 'think', 'celebrate']
-      const likes = positiveCodes.reduce((sum, code) => sum + (counts[code] ?? 0), 0)
-      const optimisticArticle = {
-        ...currentArticle,
-        userReaction: newUserReaction,
-        reaction_counts: counts,
-        likes,
-        dislikes: counts['dislike'] ?? 0,
-      }
-
-      queryClient.setQueryData(['article', id, user.id], optimisticArticle)
-      return { previousArticle: currentArticle }
-    },
-    onSuccess: (updatedArticle, _variables) => {
-      const currentArticle = queryClient.getQueryData<Article>(['article', id, user?.id])
-      const articleWithPreservedFields = {
-        ...updatedArticle,
-        author: currentArticle?.author || updatedArticle.author,
-        content: currentArticle?.content || updatedArticle.content || '',
-        contentJSON: currentArticle?.contentJSON || updatedArticle.contentJSON,
-        userReaction: updatedArticle.userReaction ?? null,
-        reaction_counts: updatedArticle.reaction_counts,
-        likes: updatedArticle.likes ?? currentArticle?.likes ?? 0,
-        dislikes: updatedArticle.dislikes ?? currentArticle?.dislikes ?? 0,
-      }
-      queryClient.setQueryData(['article', id, user?.id], articleWithPreservedFields)
-
-      queryClient.setQueriesData<ArticlesResponse>(
-        { queryKey: queryKeys.articlesPrefix(), exact: false },
-        (oldData) => {
-          if (!oldData?.data) return oldData
-          const idx = oldData.data.findIndex((a) => a.id === id)
-          if (idx === -1) return oldData
-          const list = [...oldData.data]
-          list[idx] = {
-            ...list[idx],
-            userReaction: updatedArticle.userReaction ?? null,
-            reaction_counts: updatedArticle.reaction_counts,
-            likes: updatedArticle.likes ?? 0,
-            dislikes: updatedArticle.dislikes ?? 0,
-          }
-          return { ...oldData, data: list }
-        }
-      )
-    },
-    gcTime: 0,
-    onError: (error: any, _variables, context) => {
-      // Откатываем оптимистичное обновление при ошибке
-      if (context?.previousArticle && user?.id) {
-        queryClient.setQueryData(['article', id, user.id], context.previousArticle)
-      }
-      if (handleRateLimitError(error)) {
-        return
-      }
-      logger.error('Failed to react to article:', error)
-      toast.error(t('article.reactionError') || 'Ошибка', {
-        description: getErrorMessage(error, t),
-      })
-    },
-  })
-
+  const reactMutation = useArticleReactionMutation(id!, { currentArticle: article ?? undefined })
 
   const handleReaction = (reaction: string) => {
     if (!user) {
@@ -570,7 +479,17 @@ export default function ArticlePage() {
       })
       return
     }
-    reactMutation.mutate({ reaction })
+    reactMutation.mutate(
+      { reaction },
+      {
+        onError: (error: unknown) => {
+          if (handleRateLimitError(error)) return
+          toast.error(t('article.reactionError') || 'Ошибка', {
+            description: getErrorMessage(error, t),
+          })
+        },
+      }
+    )
   }
 
   // Check if article is bookmarked
@@ -1031,11 +950,11 @@ export default function ArticlePage() {
                 className="absolute bottom-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border/60 bg-background/80 text-muted-foreground backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 aria-label={t('article.viewPreview')}
               >
-                <ZoomIn className="h-4 w-4" />
+                <MagnifyingGlassPlus size={16} />
               </button>
 
-              {/* Overlay mode: info on image */}
-              {headerStyle === 'overlay' && (
+              {/* Overlay mode: info on image (only on desktop; mobile always classic) */}
+              {effectiveHeaderStyle === 'overlay' && (
                 <div className="absolute inset-x-0 bottom-0">
                   {/* Gradient background */}
                   <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-background/95 via-background/70 to-transparent pointer-events-none" />
@@ -1120,7 +1039,7 @@ export default function ArticlePage() {
                             <Tooltip>
                               <TooltipTrigger>
                                 <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
-                                  <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                                  <PencilSimple size={14} className="sm:w-4 sm:h-4 shrink-0 text-muted-foreground" />
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
@@ -1206,7 +1125,7 @@ export default function ArticlePage() {
                   <h2 className="text-lg font-semibold truncate min-w-0">{t('article.displaySettings')}</h2>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button variant="outline" size="sm" onClick={handleResetDisplaySettings} className="gap-1.5 h-8 shrink-0">
-                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                      <ArrowCounterClockwise size={14} className="shrink-0" />
                       <span className="hidden sm:inline">{t('article.displaySettingsReset')}</span>
                     </Button>
                     <button
@@ -1240,15 +1159,17 @@ export default function ArticlePage() {
                         </AccordionTrigger>
                         <AccordionContent className="pb-3 pt-0">
                           <div className="space-y-0 min-w-0">
-                            <SettingRow label={t('article.headerStyle')}>
-                              <Select value={headerStyle} onValueChange={(v) => setHeaderStyle(v as 'overlay' | 'classic')}>
-                                <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="overlay">{t('article.headerOverlay')}</SelectItem>
-                                  <SelectItem value="classic">{t('article.headerClassic')}</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </SettingRow>
+                            {!isMobile && (
+                              <SettingRow label={t('article.headerStyle')}>
+                                <Select value={headerStyle} onValueChange={(v) => setHeaderStyle(v as 'overlay' | 'classic')}>
+                                  <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="overlay">{t('article.headerOverlay')}</SelectItem>
+                                    <SelectItem value="classic">{t('article.headerClassic')}</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </SettingRow>
+                            )}
                             <SettingRow label={t('article.contentWidth')}>
                               <Select value={contentWidth} onValueChange={(v) => setContentWidth(v as 'narrow' | 'standard' | 'wide')}>
                                 <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
@@ -1436,8 +1357,8 @@ export default function ArticlePage() {
             </ResponsiveModal.Content>
           </ResponsiveModal>
 
-          {/* Classic mode OR no cover image: header below image */}
-          {(headerStyle === 'classic' || !previewSrc) && (
+          {/* Classic mode OR no cover image: header below image (on mobile always classic) */}
+          {(effectiveHeaderStyle === 'classic' || !previewSrc) && (
             <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
               {/* Title */}
               <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
@@ -1517,7 +1438,7 @@ export default function ArticlePage() {
                       <Tooltip>
                         <TooltipTrigger>
                           <span className="inline-flex items-center cursor-default opacity-70" aria-label={t('article.edited')}>
-                            <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted-foreground" />
+                            <PencilSimple size={14} className="sm:w-4 sm:h-4 shrink-0 text-muted-foreground" />
                           </span>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -1595,7 +1516,7 @@ export default function ArticlePage() {
                     className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground"
                     aria-label={t('common.moreOptions') || 'More options'}
                   >
-                    <MoreHorizontal className="h-4 w-4" />
+                    <DotsThree size={16} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -1607,7 +1528,7 @@ export default function ArticlePage() {
                     }}
                     className="gap-2"
                   >
-                    <Share2 className="h-4 w-4" />
+                    <Share size={16} />
                     <span className="flex-1 truncate">{t('article.share')}</span>
                   </DropdownMenuItem>
 
@@ -1619,7 +1540,7 @@ export default function ArticlePage() {
                     }}
                     className="gap-2"
                   >
-                    <Settings className="h-4 w-4" />
+                    <Gear size={16} />
                     <span className="flex-1 truncate">{t('article.displaySettings')}</span>
                   </DropdownMenuItem>
 
@@ -1646,7 +1567,7 @@ export default function ArticlePage() {
                           }}
                           className="gap-2"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <PencilSimple size={16} />
                           <span className="flex-1 truncate">{t('article.edit') || 'Редактировать'}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -1656,7 +1577,7 @@ export default function ArticlePage() {
                           }}
                           className="gap-2 text-destructive focus:text-destructive"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash size={16} />
                           <span className="flex-1 truncate">{t('article.deleteArticle') || 'Удалить'}</span>
                         </DropdownMenuItem>
                       </>

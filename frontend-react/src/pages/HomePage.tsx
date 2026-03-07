@@ -2,14 +2,16 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Search,
+  MagnifyingGlass,
   SlidersHorizontal,
-  LayoutGrid,
-  Rows,
+  SquaresFour,
+  ListBullets,
   ArrowDown,
-  Loader2,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+  CircleNotch,
+  Sparkle,
+  X,
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
 import { getArticles, getTrendingArticles, getTrendingAuthors, searchArticles, type ArticleSortOption, type ArticleDifficulty } from '@/api/articles'
 import { useHubSubscription } from '@/hooks/useHubSubscription'
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants'
@@ -69,8 +71,8 @@ export default function HomePage() {
     Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
   >(
     () => [
-      { id: 'default', label: t('home.viewModes.standardCards'), icon: Rows },
-      { id: 'square', label: t('home.viewModes.gridView'), icon: LayoutGrid },
+      { id: 'default', label: t('home.viewModes.standardCards'), icon: ListBullets },
+      { id: 'square', label: t('home.viewModes.gridView'), icon: SquaresFour },
     ],
     [t]
   )
@@ -498,7 +500,7 @@ export default function HomePage() {
   // Telegram-style: icon-only buttons, no borders/outlines.
   // Use tRef and viewMode only (no t/viewModeOptions in deps) to avoid "Maximum update depth" when t identity changes every render.
   useEffect(() => {
-    const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? Rows
+    const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? ListBullets
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
     const searchShortcut = isMac ? tRef.current('home.search.shortcutMac') : tRef.current('home.search.shortcutWin')
@@ -514,7 +516,7 @@ export default function HomePage() {
           aria-label={searchButtonTitle}
           title={searchButtonTitle}
         >
-          <Search className="h-5 w-5" />
+          <MagnifyingGlass size={20} />
           {!hasBottomBar && (
             <span
               className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -616,7 +618,7 @@ export default function HomePage() {
                 )}
               </svg>
               {isRefreshing ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
+                <CircleNotch size={16} className="animate-spin text-primary" aria-hidden />
               ) : (
                 <ArrowDown
                   className="h-3.5 w-3.5 text-primary/80 transition-transform duration-200 ease-out"
@@ -642,12 +644,12 @@ export default function HomePage() {
             onClick={handleDismissSpotlight}
             aria-label={t('home.spotlight.dismiss')}
           >
-            <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+            <X size={16} className="sm:w-3.5 sm:h-3.5" />
           </Button>
           <div className="flex flex-col gap-6 sm:gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-6 sm:space-y-6 lg:max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-background px-3 sm:px-3 py-1 text-xs sm:text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
-                <Sparkles className="h-3 w-3 sm:h-3 sm:w-3" />
+                <Sparkle size={12} />
                 {t('home.spotlight.title')}
               </div>
               <div className="space-y-3 sm:space-y-3">

@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { Node, mergeAttributes } from '@tiptap/core'
 import { NodeViewWrapper, NodeViewContent, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react'
-import { AlertTriangle, CheckCircle2, Info, Lightbulb, StickyNote } from 'lucide-react'
+import { Warning, CheckCircle, Info, Lightbulb, NoteBlank } from '@phosphor-icons/react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -21,14 +21,14 @@ const CALLOUT_VARIANTS: Record<
   },
   success: {
     label: 'Успех',
-    icon: CheckCircle2,
+    icon: CheckCircle,
     borderColor: 'border-l-emerald-500',
     iconColor: 'text-emerald-500 dark:text-emerald-400',
     labelColor: 'text-emerald-600 dark:text-emerald-400',
   },
   warning: {
     label: 'Внимание',
-    icon: AlertTriangle,
+    icon: Warning,
     borderColor: 'border-l-amber-500',
     iconColor: 'text-amber-500 dark:text-amber-400',
     labelColor: 'text-amber-600 dark:text-amber-400',
@@ -42,7 +42,7 @@ const CALLOUT_VARIANTS: Record<
   },
   note: {
     label: 'Заметка',
-    icon: StickyNote,
+    icon: NoteBlank,
     borderColor: 'border-l-pink-500',
     iconColor: 'text-pink-500 dark:text-pink-400',
     labelColor: 'text-pink-600 dark:text-pink-400',
@@ -134,18 +134,18 @@ export const Callout = Node.create({
     const variant: CalloutVariant = (node.attrs?.variant || 'info') as CalloutVariant
     const variantConfig = CALLOUT_VARIANTS[variant]
     
-    // SVG иконки из lucide-react (совпадают с редактором)
+    // SVG иконки (совпадают с редактором)
     const getCalloutIconSVG = (variant: CalloutVariant): string => {
       const icons: Record<CalloutVariant, string> = {
-        // Info icon (lucide-react Info)
+        // Info icon
         info: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
-        // CheckCircle2 icon (lucide-react CheckCircle2)
+        // CheckCircle icon
         success: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle-2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>',
-        // AlertTriangle icon (lucide-react AlertTriangle)
+        // Warning icon
         warning: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>',
-        // Lightbulb icon (lucide-react Lightbulb)
+        // Lightbulb icon
         idea: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb"><path d="M9 21h6"></path><path d="M12 3a6 6 0 0 0 0 12c1.657 0 3-4.03 3-9s-1.343-9-3-9Z"></path><path d="M12 3c-1.657 0-3 4.03-3 9s1.343 9 3 9"></path><path d="M12 3v18"></path></svg>',
-        // StickyNote icon (lucide-react StickyNote)
+        // StickyNote icon
         note: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sticky-note"><path d="M16 3h5v5"></path><path d="M8 3H3v5"></path><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"></path><path d="m15 9 6-6"></path><path d="M21 3v5h-5"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path></svg>',
       }
       return icons[variant] || icons.info
@@ -198,18 +198,18 @@ export const Callout = Node.create({
     const variant: CalloutVariant = (HTMLAttributes.variant || node?.attrs?.variant || 'info') as CalloutVariant
     const variantConfig = CALLOUT_VARIANTS[variant]
     
-    // SVG иконки из lucide-react (совпадают с редактором)
+    // SVG иконки (совпадают с редактором)
     const getCalloutIconSVG = (variant: CalloutVariant): string => {
       const icons: Record<CalloutVariant, string> = {
-        // Info icon (lucide-react Info)
+        // Info icon
         info: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
-        // CheckCircle2 icon (lucide-react CheckCircle2)
+        // CheckCircle icon
         success: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle-2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>',
-        // AlertTriangle icon (lucide-react AlertTriangle)
+        // Warning icon
         warning: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>',
-        // Lightbulb icon (lucide-react Lightbulb)
+        // Lightbulb icon
         idea: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb"><path d="M9 21h6"></path><path d="M12 3a6 6 0 0 0 0 12c1.657 0 3-4.03 3-9s-1.343-9-3-9Z"></path><path d="M12 3c-1.657 0-3 4.03-3 9s1.343 9 3 9"></path><path d="M12 3v18"></path></svg>',
-        // StickyNote icon (lucide-react StickyNote)
+        // StickyNote icon
         note: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sticky-note"><path d="M16 3h5v5"></path><path d="M8 3H3v5"></path><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"></path><path d="m15 9 6-6"></path><path d="M21 3v5h-5"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path></svg>',
       }
       return icons[variant] || icons.info

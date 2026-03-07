@@ -93,7 +93,6 @@ export default function CreatePostPage() {
       <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
         <CardContent className="p-6">
           <h1 className="text-lg font-semibold mb-1">{t('createPost.chooseBlog')}</h1>
-          <p className="text-sm text-muted-foreground mb-4">{t('createPost.hint')}</p>
           <ul className="flex flex-col gap-0.5">
             {blogs.map((blog) => (
               <li key={blog.id}>

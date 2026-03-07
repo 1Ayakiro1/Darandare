@@ -3,7 +3,7 @@
  */
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark } from 'lucide-react';
+import { Bookmark } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useCommunityBasePath } from '@/hooks/useRealm';
 import { getBookmarks } from '@/api/bookmarks';

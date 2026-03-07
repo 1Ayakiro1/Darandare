@@ -114,7 +114,7 @@ function AppShellSecondPanelInner({
       <Link
         key={item.path}
         to={to}
-        className={cn(linkBase, isActive && 'bg-surface-hover')}
+        className={cn(linkBase, isActive && 'bg-surface-subtle')}
         aria-current={isActive ? 'page' : undefined}
         onClick={onNavigate}
       >
@@ -142,7 +142,7 @@ function AppShellSecondPanelInner({
       <Link
         key={item.path}
         to={item.path}
-        className={cn(linkBase, isActive && 'bg-surface-hover')}
+        className={cn(linkBase, isActive && 'bg-surface-subtle')}
         aria-current={isActive ? 'page' : undefined}
         onClick={onNavigate}
       >
@@ -280,7 +280,7 @@ function AppShellSecondPanelInner({
                               className={cn(
                                 linkBase,
                                 'py-2 min-h-[40px]',
-                                isActive && 'bg-surface-hover'
+                                isActive && 'bg-surface-subtle'
                               )}
                               aria-current={isActive ? 'page' : undefined}
                               title={cat.description ?? undefined}
@@ -329,7 +329,7 @@ function AppShellSecondPanelInner({
                   <Link
                     key={blog.id}
                     to={to}
-                    className={cn(linkBase, 'py-2 min-h-[40px]', isActive && 'bg-surface-hover')}
+                    className={cn(linkBase, 'py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
                     aria-current={isActive ? 'page' : undefined}
                     title={blog.name}
                     onClick={onNavigate}

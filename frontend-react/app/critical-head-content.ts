@@ -41,6 +41,13 @@ export const THEME_SCRIPT = `(function () {
 
     var resolved = theme;
 
+    // Defaults for accent "pure" (product default) when no cache — avoids FOUC on first load.
+    var DEFAULT_PRIMARY_LIGHT = '0 0% 0%';
+    var DEFAULT_PRIMARY_DARK = '0 0% 100%';
+    var DEFAULT_DESTRUCTIVE_LIGHT = '0 72% 48%';
+    var DEFAULT_DESTRUCTIVE_DARK = '0 72% 42%';
+    var DEFAULT_DESTRUCTIVE_FG = '210 40% 98%';
+
     if (resolved === 'dark') {
       r.classList.add('dark');
       r.style.setProperty('--background', '0 0% 8%');
@@ -75,8 +82,18 @@ export const THEME_SCRIPT = `(function () {
     }
     r.style.setProperty('--preloader-bg', preloaderBg);
 
-    var preloaderPrimary = localStorage.getItem('aetheris:preloader-primary');
-    if (preloaderPrimary) r.style.setProperty('--primary', preloaderPrimary);
+    var preloaderPrimary = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-primary') : null;
+    if (preloaderPrimary) {
+      r.style.setProperty('--primary', preloaderPrimary);
+    } else {
+      r.style.setProperty('--primary', resolved === 'dark' ? DEFAULT_PRIMARY_DARK : DEFAULT_PRIMARY_LIGHT);
+    }
+    var preloaderDestructive = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-destructive') : null;
+    var preloaderDestructiveFg = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-destructive-foreground') : null;
+    if (preloaderDestructive) r.style.setProperty('--destructive', preloaderDestructive);
+    else r.style.setProperty('--destructive', resolved === 'dark' ? DEFAULT_DESTRUCTIVE_DARK : DEFAULT_DESTRUCTIVE_LIGHT);
+    if (preloaderDestructiveFg) r.style.setProperty('--destructive-foreground', preloaderDestructiveFg);
+    else r.style.setProperty('--destructive-foreground', DEFAULT_DESTRUCTIVE_FG);
 
     var preloaderColor = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-color') : null;
     if (!preloaderColor) {

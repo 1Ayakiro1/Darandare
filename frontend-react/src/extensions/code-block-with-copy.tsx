@@ -1,6 +1,6 @@
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { createLowlight, common } from 'lowlight'
-import { Copy, Check } from 'lucide-react'
+import { Copy, Check } from '@phosphor-icons/react'
 
 // Стили подсветки кода подгружаются при первом использовании расширения (редактор Create/Edit)
 void import('highlight.js/styles/github-dark.css').catch(() => {})

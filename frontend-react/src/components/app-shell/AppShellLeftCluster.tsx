@@ -6,7 +6,7 @@
 import { useState, useRef, useCallback, useEffect, memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Gear, Confetti } from '@phosphor-icons/react'
-import { LogIn } from 'lucide-react'
+import { SignIn } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
@@ -19,6 +19,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
@@ -56,8 +57,25 @@ function AppShellLeftClusterInner({
     setLeftPanelOverride,
   } = useAppShell()
   const [panelWidth, setPanelWidth] = useState(effectiveLeftPanelWidth)
+  const [accountTriggerPressed, setAccountTriggerPressed] = useState(false)
+  const [gearPressed, setGearPressed] = useState(false)
+  const gearPressTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Animation runs in a root-level portal so it survives layout unmount (e.g. admin → settings, for-you → settings).
   const prefersReducedMotion = useReducedMotion()
+
+  const clearGearPress = useCallback(() => {
+    if (gearPressTimeoutRef.current) {
+      clearTimeout(gearPressTimeoutRef.current)
+      gearPressTimeoutRef.current = null
+    }
+    setGearPressed(false)
+  }, [])
+
+  const handleGearPointerDown = useCallback(() => setGearPressed(true), [])
+  const handleGearPointerUp = useCallback(() => {
+    gearPressTimeoutRef.current = setTimeout(clearGearPress, 120)
+  }, [clearGearPress])
+  const handleGearPointerLeave = useCallback(() => clearGearPress(), [clearGearPress])
   const gearRef = useRef<HTMLDivElement>(null)
   const isGearAnimatingRef = useRef(false)
   const playGearAt = useGearAnimationStore((s) => s.playAt)
@@ -112,6 +130,10 @@ function AppShellLeftClusterInner({
     },
     [handleResizeMove, handleResizeEnd]
   )
+
+  useEffect(() => () => {
+    if (gearPressTimeoutRef.current) clearTimeout(gearPressTimeoutRef.current)
+  }, [])
 
   useEffect(() => {
     if (!isDraggingRef.current) setPanelWidth(effectiveLeftPanelWidth)
@@ -184,35 +206,70 @@ function AppShellLeftClusterInner({
               'bg-surface-subtle shadow-sm transition-all duration-300'
             )}
           >
-            {user && (
-              <div
-                className="flex shrink-0 items-center justify-center px-2 py-2"
-                style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
-              >
-                <div className="[&_button]:h-11 [&_button]:w-11 [&_button]:shrink-0 [&_button]:rounded-[var(--radius-md)]">
-                  <AccountSheet renderNotificationPopover={false} />
-                </div>
-              </div>
-            )}
-            <div
-              className={cn('flex min-w-0 flex-1 items-center gap-2.5 pl-2.5 pr-2.5', user && 'justify-between')}
-              style={{ width: user ? panelWidth : undefined }}
-            >
-              {user ? (
-                <>
-                  <div className="flex min-w-0 flex-1 items-center py-1">
-                    <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden text-left">
-                      <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
-                        {user.nickname}
-                      </span>
-                      {user.tag != null && user.tag !== '' && (
-                        <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
-                          @{user.tag}
-                        </span>
+            {user ? (
+              <>
+                <AccountSheet
+                  renderNotificationPopover={false}
+                  customTrigger={
+                    <button
+                      type="button"
+                      data-account-sheet-trigger
+                      className={cn(
+                        'group relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-0.5">
+                      style={{ transform: accountTriggerPressed ? 'scale(0.98)' : undefined }}
+                      onPointerDown={() => setAccountTriggerPressed(true)}
+                      onPointerUp={() => setTimeout(() => setAccountTriggerPressed(false), 120)}
+                      onPointerLeave={() => setAccountTriggerPressed(false)}
+                      aria-label={t('accountSheet.openMenu')}
+                    >
+                      <span
+                        className="pointer-events-none absolute inset-y-0 right-0 left-1 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80"
+                        aria-hidden
+                      />
+                      <div
+                        className="relative z-10 flex shrink-0 items-center justify-center px-2 py-2"
+                        style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
+                      >
+                        <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted">
+                          {user.avatar ? (
+                            <img
+                              loading="lazy"
+                              key={user.avatar}
+                              src={(() => {
+                                const u = normalizeR2Url(user.avatar) || user.avatar
+                                const sep = u?.includes('?') ? '&' : '?'
+                                return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                              })()}
+                              alt={user.nickname}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-xs sm:text-sm font-semibold text-primary">
+                              {user.nickname
+                                ?.split(' ')
+                                .map((part) => part.charAt(0).toUpperCase())
+                                .slice(0, 2)
+                                .join('') || 'AU'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden py-1 pr-2.5 text-left">
+                        <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
+                          {user.nickname}
+                        </span>
+                        {user.tag != null && user.tag !== '' && (
+                          <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
+                            @{user.tag}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  }
+                />
+                <div className="flex shrink-0 items-center gap-0.5 pl-0.5 pr-2.5">
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <button
                       type="button"
@@ -226,12 +283,16 @@ function AppShellLeftClusterInner({
                         }
                       }}
                       className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-colors',
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-transform duration-150',
                         isSettingsPage
                           ? 'bg-surface-hover text-foreground'
                           : 'text-foreground hover:bg-surface-hover active:bg-muted/80',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
+                      style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
+                      onPointerDown={handleGearPointerDown}
+                      onPointerUp={handleGearPointerUp}
+                      onPointerLeave={handleGearPointerLeave}
                       aria-label={t('accountSheet.settings')}
                       aria-current={isSettingsPage ? 'page' : undefined}
                     >
@@ -250,7 +311,7 @@ function AppShellLeftClusterInner({
                   </div>
                 </>
               ) : (
-                <>
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-2.5 pr-2.5">
                   <Button
                     variant={pathname === '/auth' ? 'outline' : 'default'}
                     disabled={pathname === '/auth'}
@@ -278,7 +339,7 @@ function AppShellLeftClusterInner({
                         <Confetti size={20} weight="duotone" aria-hidden />
                       </motion.span>
                     ) : (
-                      <LogIn className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+                      <SignIn size={16} className="shrink-0" aria-hidden />
                     )}
                     {pathname === '/auth' ? (
                       <motion.span
@@ -294,17 +355,20 @@ function AppShellLeftClusterInner({
                   <Link
                     to={`${communityBase}/settings`}
                     className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground',
+                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground transition-transform duration-150',
                       'hover:bg-surface-hover active:bg-muted/80',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                     )}
+                    style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
+                    onPointerDown={handleGearPointerDown}
+                    onPointerUp={handleGearPointerUp}
+                    onPointerLeave={handleGearPointerLeave}
                     aria-label={t('accountSheet.settings')}
                   >
                     <Gear className="h-6 w-6 shrink-0" aria-hidden />
                   </Link>
-                </>
+                </div>
               )}
-            </div>
           </div>
         </div>
       )}

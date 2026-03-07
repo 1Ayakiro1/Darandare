@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
-  Award,
+  Medal,
   Flame,
   Lock,
   Target,
   Trophy,
-  PenSquare,
+  PencilSimple,
   Users,
-  type LucideIcon,
-} from 'lucide-react'
+  type Icon,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useGamificationStore, type GamificationAchievement } from '@/stores/gamificationStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -152,17 +152,17 @@ const getAchievementMetadata = (id: GamificationAchievement['id']) => {
   return { category: 'activity' as const, rarity: 'common' as const, xpReward: 50 }
 }
 
-const categoryIcons: Record<string, LucideIcon> = {
+const categoryIcons: Record<string, Icon> = {
   level: Target,
   streak: Flame,
-  activity: PenSquare,
-  milestone: Award,
+  activity: PencilSimple,
+  milestone: Medal,
   social: Users,
 }
 
 type FilterValue = 'all' | 'unlocked' | 'inProgress' | 'locked'
 
-function AchievementMedallion({ Icon, unlocked }: { Icon: LucideIcon; unlocked: boolean }) {
+function AchievementMedallion({ Icon, unlocked }: { Icon: Icon; unlocked: boolean }) {
   return (
     <div
       className={cn(

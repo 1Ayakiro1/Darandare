@@ -5,9 +5,10 @@ import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
+import { isBlobUrl } from '@/lib/r2-url-helper'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 // sanitizeHtml no longer needed with BlockNote
-import { Save, Eye, ImagePlus, RefreshCw, X, XCircle, Crop, ChevronRight, ChevronLeft, FileText, Image as ImageIcon, AlertCircle, CheckCircle2, Link2 } from 'lucide-react'
+import { FloppyDisk, Eye, Plus, ArrowClockwise, X, XCircle, Crop, CaretRight, CaretLeft, FileText, Image, WarningCircle, CheckCircle, Link as LinkIcon } from '@phosphor-icons/react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -233,14 +234,32 @@ export default function CreateArticlePage() {
     )
   }, [title, blocks, excerpt, tags, croppedImageUrl, selectedImageUrl, originalImageUrl])
 
+  // Не блокируем при переключении только шага (Содержание / Превью и описание / Теги и правила) — это та же страница
+  const isOnlyStepChange = useCallback(
+    (current: { pathname: string; search: string }, next: { pathname: string; search: string }) => {
+      if (current.pathname !== next.pathname) return false
+      const cur = new URLSearchParams(current.search)
+      const nxt = new URLSearchParams(next.search)
+      const allKeys = new Set([...cur.keys(), ...nxt.keys()])
+      for (const key of allKeys) {
+        if (key === 'step') continue
+        if (cur.get(key) !== nxt.get(key)) return false
+      }
+      return true
+    },
+    [],
+  )
+
   const blocker = useBlocker(
     useCallback(
-      ({ currentLocation, nextLocation }) =>
-        hasUnsavedChanges() &&
-        (currentLocation.pathname !== nextLocation.pathname ||
-          currentLocation.search !== nextLocation.search ||
-          currentLocation.hash !== nextLocation.hash),
-      [hasUnsavedChanges],
+      ({ currentLocation, nextLocation }) => {
+        if (!hasUnsavedChanges()) return false
+        if (currentLocation.pathname !== nextLocation.pathname) return true
+        if (currentLocation.hash !== nextLocation.hash) return true
+        if (currentLocation.search === nextLocation.search) return false
+        return !isOnlyStepChange(currentLocation, nextLocation)
+      },
+      [hasUnsavedChanges, isOnlyStepChange],
     ),
   )
 
@@ -632,7 +651,8 @@ export default function CreateArticlePage() {
       logger.debug('[CreateArticlePage] Preview image uploaded for draft:', { previewImageUrl })
     } catch (error) {
       logger.error('[CreateArticlePage] Preview upload failed, continuing without image:', error)
-      previewImageUrl = resolvePreviewUrl()
+      const fallback = resolvePreviewUrl()
+      previewImageUrl = isBlobUrl(fallback) ? null : fallback
       toast.error(t('createArticle.imageUploadFailed'))
     }
     await saveDraft({ previewImageUrl: previewImageUrl ?? undefined })
@@ -796,14 +816,15 @@ export default function CreateArticlePage() {
       setExcerpt(data.excerpt)
       setTags(data.tags)
       setDifficulty(data.difficulty)
-      setExistingPreviewImageId(data.previewImage || null)
+      const safePreview = data.previewImage && !isBlobUrl(data.previewImage) ? data.previewImage : null
+      setExistingPreviewImageId(safePreview || null)
       setCroppedImageBlob(null)
       setCroppedAreaPixels(null)
-      if (data.previewImage) {
-        setOriginalImageUrl(data.previewImage)
-        setSelectedImageUrl(data.previewImage)
-        setCroppedImageUrl(data.previewImage)
-        croppedImageUrlRef.current = data.previewImage
+      if (safePreview) {
+        setOriginalImageUrl(safePreview)
+        setSelectedImageUrl(safePreview)
+        setCroppedImageUrl(safePreview)
+        croppedImageUrlRef.current = safePreview
       } else {
         setOriginalImageUrl(null)
         setSelectedImageUrl(null)
@@ -905,7 +926,7 @@ export default function CreateArticlePage() {
         if (latestDraft.excerpt) setExcerpt(latestDraft.excerpt)
         if (latestDraft.tags && Array.isArray(latestDraft.tags)) setTags(latestDraft.tags)
         if (latestDraft.difficulty) setDifficulty(latestDraft.difficulty)
-        if (latestDraft.previewImage) {
+        if (latestDraft.previewImage && !isBlobUrl(latestDraft.previewImage)) {
           setExistingPreviewImageId(latestDraft.previewImage)
           setCroppedImageUrl(latestDraft.previewImage)
         }
@@ -955,14 +976,15 @@ export default function CreateArticlePage() {
         return
       }
 
-      const previewImage = resolvePreviewUrl()
+      const rawPreview = resolvePreviewUrl()
+      const previewImage = isBlobUrl(rawPreview) ? undefined : (rawPreview || undefined)
       
       const draftData = {
         title: currentTitle,
         excerpt: currentExcerpt,
         tags: currentTags,
         difficulty: currentDifficulty,
-        previewImage: previewImage || undefined,
+        previewImage,
         contentBlocks: currentBlocks,
         format: 'blocknote',
         draftId: currentDraftId,
@@ -1113,14 +1135,15 @@ export default function CreateArticlePage() {
         const hasBlockContent = currentBlocks.length > 0
         const hasContent = currentTitle.trim() || hasBlockContent || currentExcerpt.trim()
         if (hasContent) {
-          const previewImage = resolvePreviewUrl()
+          const rawPreview = resolvePreviewUrl()
+          const previewImage = isBlobUrl(rawPreview) ? undefined : (rawPreview || undefined)
           const localStorageKey = `draft_${currentDraftId || 'new'}`
           const draftData = {
             title: currentTitle,
             excerpt: currentExcerpt,
             tags: currentTags,
             difficulty: currentDifficulty,
-            previewImage: previewImage || undefined,
+            previewImage,
             contentBlocks: currentBlocks,
             format: 'blocknote',
             draftId: currentDraftId,
@@ -1201,11 +1224,11 @@ export default function CreateArticlePage() {
             difficulty: mapDifficultyToBackend(currentDifficulty),
           }
 
-          const previewImage = resolvePreviewUrl()
-          if (previewImage) {
-            draftData.previewImage = previewImage
-            draftData.preview_image = previewImage
-            draftData.cover_url = previewImage
+          const rawPreview = resolvePreviewUrl()
+          if (rawPreview && !isBlobUrl(rawPreview)) {
+            draftData.previewImage = rawPreview
+            draftData.preview_image = rawPreview
+            draftData.cover_url = rawPreview
           }
 
           // Пытаемся сохранить на бэкенд (не блокируем размонтирование)
@@ -1379,8 +1402,8 @@ export default function CreateArticlePage() {
 
   const steps = [
     { id: 0, label: t('createArticle.steps.content'), icon: FileText, description: t('createArticle.steps.contentDescription') },
-    { id: 1, label: t('createArticle.steps.previewAndDescription'), icon: ImageIcon, description: t('createArticle.steps.previewAndDescriptionDescription') },
-    { id: 2, label: t('createArticle.steps.tagsAndRules'), icon: ImageIcon, description: t('createArticle.steps.tagsAndRulesDescription') },
+    { id: 1, label: t('createArticle.steps.previewAndDescription'), icon: Image, description: t('createArticle.steps.previewAndDescriptionDescription') },
+    { id: 2, label: t('createArticle.steps.tagsAndRules'), icon: Image, description: t('createArticle.steps.tagsAndRulesDescription') },
   ]
 
   const handleNext = () => {
@@ -1518,7 +1541,7 @@ export default function CreateArticlePage() {
                 className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
               disabled={isSavingDraft || isPublishing || isLoadingDraft || bodyCharCount > CONTENT_MAX_LENGTH}
               >
-                <Save className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <FloppyDisk size={14} className="shrink-0 sm:w-4 sm:h-4" />
                 <span className="min-w-0 truncate">
                   {isSavingDraft ? t('settings.profile.saving') : t('draftRecovery.saveToDraft')}
                 </span>
@@ -1531,7 +1554,7 @@ export default function CreateArticlePage() {
                     aria-label={t('createArticle.previous')}
                     className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                   >
-                    <ChevronLeft className="h-4 w-4 shrink-0" />
+                    <CaretLeft size={16} className="shrink-0" />
                     <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.previous')}</span>
                   </Button>
                   {currentStep === steps.length - 1 ? (
@@ -1541,7 +1564,7 @@ export default function CreateArticlePage() {
                       aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
                       className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                     >
-                      <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                      <Eye size={14} className="shrink-0 sm:w-4 sm:h-4" />
                       <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
                     </Button>
                   ) : (
@@ -1552,7 +1575,7 @@ export default function CreateArticlePage() {
                       className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                     >
                       <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                      <CaretRight size={14} className="shrink-0 sm:w-4 sm:h-4" />
                     </Button>
                   )}
                 </div>
@@ -1563,7 +1586,7 @@ export default function CreateArticlePage() {
                   aria-label={isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}
                   className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                 >
-                  <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <Eye size={14} className="shrink-0 sm:w-4 sm:h-4" />
                   <span className="hidden min-w-0 truncate sm:inline">{isPublishing ? t('createArticle.publishing') : t('createArticle.publish')}</span>
                 </Button>
               ) : (
@@ -1574,7 +1597,7 @@ export default function CreateArticlePage() {
                   className="min-h-[44px] min-w-0 flex-1 justify-center gap-1.5 text-sm sm:gap-2 sm:h-10"
                 >
                   <span className="hidden min-w-0 truncate sm:inline">{t('createArticle.next')}</span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <CaretRight size={14} className="shrink-0 sm:w-4 sm:h-4" />
                 </Button>
               )}
         </div>
@@ -1596,7 +1619,7 @@ export default function CreateArticlePage() {
                 className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
                 aria-label={t('common.close')}
               >
-                <X className="h-4 w-4" />
+                <X size={16} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
@@ -1607,7 +1630,7 @@ export default function CreateArticlePage() {
                   <p>{t('createArticle.unsavedChangesWarning')}</p>
                   {title && (
                     <div className="flex items-center gap-2 sm:gap-3 text-sm bg-muted/30 p-3 rounded-lg border border-border/50 min-w-0">
-                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      <FileText size={16} className="shrink-0 text-muted-foreground" aria-hidden />
                       <p className="font-medium text-foreground truncate min-w-0">{title || t('createArticle.untitledDraft')}</p>
                     </div>
                   )}
@@ -1624,7 +1647,7 @@ export default function CreateArticlePage() {
                 <>
                   <Button variant="destructive" onClick={() => setShowExitDeleteConfirm(true)}><span className="truncate min-w-0 max-w-full block">{t('draftRecovery.delete')}</span></Button>
                   <Button onClick={handleExitSaveDraft}>
-                    <Save className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+                    <FloppyDisk size={16} className="mr-2 shrink-0" aria-hidden />
                     <span className="truncate min-w-0 max-w-full">{t('draftRecovery.saveToDraft')}</span>
                   </Button>
                 </>

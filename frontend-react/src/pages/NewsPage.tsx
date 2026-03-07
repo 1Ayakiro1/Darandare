@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
-import { PenSquare } from 'lucide-react'
+import { PencilSimple } from '@phosphor-icons/react'
 import { getArticles, type ArticleSortOption } from '@/api/articles'
 import { useAuthStore } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
@@ -109,7 +109,7 @@ export default function NewsPage() {
         {isAdmin && (
           <div className="flex items-center justify-end">
             <Button onClick={handleCreateArticle} size="sm" className="gap-2">
-              <PenSquare className="h-4 w-4" />
+              <PencilSimple size={16} />
               <span className="hidden sm:inline">{t('news.createArticle') || 'Create Article'}</span>
             </Button>
           </div>

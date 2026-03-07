@@ -6,7 +6,7 @@
  * - Accordion for tags
  */
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Filter, Tag, X } from 'lucide-react';
+import { Funnel, Tag, X } from '@phosphor-icons/react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Drawer } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -181,7 +181,7 @@ export function PostsFiltersDrawer({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Filter className="w-5 h-5 text-muted-foreground shrink-0" />
+          <Funnel size={20} className="text-muted-foreground shrink-0" />
           <h2 className="text-lg font-semibold truncate">
             {t('common.filters')}{' '}
             {activeFiltersCount > 0 && `(${activeFiltersCount})`}

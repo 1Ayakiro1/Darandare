@@ -420,6 +420,11 @@
     "title": "Choose a realm",
     "subtitle": "Don't worry, you can change this later"
   },
+  "authRequired": {
+    "title": "Authentication required",
+    "description": "You need to sign in to perform this action",
+    "action": "Sign in"
+  },
   "bottomBar": {
     "home": "Home",
     "explore": "Explore",
@@ -564,7 +569,7 @@
       "addCover": "Add a banner to personalize your profile",
       "changeCover": "Change cover",
       "uploadCover": "Upload cover",
-      "adjustCrop": "Adjust crop",
+      "adjustCrop": "Crop",
       "adjustProfileCover": "Adjust profile cover",
       "adjustProfileCoverDescription": "Drag to frame the banner. The cover displays on your profile and author highlights.",
       "adjustAvatar": "Adjust avatar",
@@ -3829,9 +3834,10 @@
     "previewImageTitle": "Preview Image",
     "previewImageDescription": "Upload a hero image that appears on article cards, homepage, and social shares. Recommended size 1200×630px.",
     "perfectForSocial": "Perfect for social previews",
-    "adjustCrop": "Adjust crop",
-    "replaceImage": "Replace image",
+    "adjustCrop": "Crop",
+    "replaceImage": "Replace",
     "removeImage": "Remove",
+    "useExternalImage": "Use external URL",
     "imageUploadHint": "Upload JPG, PNG, or WEBP up to 5MB. You can always readjust the crop later.",
     "addHeroImage": "Add a hero image",
     "addCoverImage": "Add cover",
@@ -6028,6 +6034,7 @@
     "catalogComingSoon": "Coming soon",
     "catalogHubFilter": "Hub",
     "catalogAllHubs": "All hubs",
+    "catalogHubsCount": "{count} hubs",
     "catalogSortNewest": "Newest",
     "catalogSortActivity": "Activity",
     "catalogNoResults": "No channels match your filters.",
@@ -6072,8 +6079,7 @@
     "title": "New post",
     "noBlogs": "No blogs to publish to",
     "createBlogFirst": "Create a blog first — posts are published in blogs.",
-    "chooseBlog": "Choose a blog to publish to",
-    "hint": "Blogs where you are owner or editor."
+    "chooseBlog": "Choose a blog to publish to"
   },
   "createBlog": {
     "title": "Create blog",

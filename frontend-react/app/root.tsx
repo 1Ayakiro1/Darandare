@@ -68,7 +68,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body suppressHydrationWarning>
+        {'\n  '}
         <script
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){var hasActive=false;for(var i=0;i<regs.length;i++){regs[i].unregister();hasActive=true}if(hasActive&&(location.hostname==='localhost'||location.hostname.startsWith('192.168.'))&&location.port==='5173'){window.location.reload()}})}`,
           }}

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Camera, Trash2, X, ImagePlus, Loader2, Check, Link as LinkIcon } from 'lucide-react'
+import { Camera, Trash, X, Plus, CircleNotch, Check, Link as LinkIcon } from '@phosphor-icons/react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -106,7 +106,7 @@ export function EditProfileModal({
       'bg-purple-500',
       'bg-rose-500',
       'bg-indigo-500',
-      'bg-red-500',
+      'bg-destructive',
       'bg-amber-500',
       'bg-teal-500',
       'bg-orange-500',
@@ -288,7 +288,7 @@ export function EditProfileModal({
                         {localCoverPreview || coverPreview ? (
                           <img src={localCoverPreview || coverPreview || ''} alt="Cover" className="h-full w-full object-cover" />
                         ) : (
-                          <ImagePlus className="h-6 w-6 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground/60" />
+                          <Plus size={24} className="text-muted-foreground/40 transition-colors group-hover:text-muted-foreground/60" />
                         )}
                       </div>
                     </div>
@@ -326,7 +326,7 @@ export function EditProfileModal({
                           )}
                         </div>
                         <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleCoverUrlSubmit} disabled={!coverUrlInput.trim()}>
-                          <Check className="h-4 w-4" />
+                          <Check size={16} />
                           <span className="hidden sm:inline">{t('common.apply')}</span>
                         </Button>
                         <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowCoverUrlInput(false); setCoverUrlInput(''); }}>
@@ -336,7 +336,7 @@ export function EditProfileModal({
                     ) : (
                       <div className="flex gap-2">
                         <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => coverInputRef.current?.click()}>
-                          <Camera className="h-4 w-4 shrink-0" />
+                          <Camera size={16} className="shrink-0" />
                           <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadCover')}</span>
                         </Button>
                         <Button variant="outline" className="h-10 min-[460px]:gap-2 min-[460px]:px-4 px-0 w-10 min-[460px]:w-auto justify-center" onClick={() => setShowCoverUrlInput(true)}>
@@ -395,7 +395,7 @@ export function EditProfileModal({
                             )}
                           </div>
                           <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleAvatarUrlSubmit} disabled={!avatarUrlInput.trim()}>
-                            <Check className="h-4 w-4" />
+                            <Check size={16} />
                             <span className="hidden sm:inline">{t('common.apply')}</span>
                           </Button>
                           <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowAvatarUrlInput(false); setAvatarUrlInput(''); }}>
@@ -405,7 +405,7 @@ export function EditProfileModal({
                       ) : (
                         <div className="flex gap-2">
                           <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => avatarInputRef.current?.click()}>
-                            <Camera className="h-4 w-4 shrink-0" />
+                            <Camera size={16} className="shrink-0" />
                             <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadAvatar')}</span>
                           </Button>
                           <Button variant="outline" className="h-10 min-[380px]:gap-2 min-[380px]:px-4 px-0 w-10 min-[380px]:w-auto justify-center" onClick={() => setShowAvatarUrlInput(true)}>
@@ -525,7 +525,7 @@ export function EditProfileModal({
         <Button onClick={onSave} disabled={isSaving || bioRemaining < 0} className="flex-1 gap-2">
           {isSaving ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <CircleNotch size={16} className="animate-spin" />
               {t('settings.profile.saving')}
             </>
           ) : (
@@ -600,7 +600,7 @@ export function EditProfileModal({
                 {t('common.cancel')}
               </Button>
               <Button onClick={handleConfirmAvatarCrop} disabled={isAvatarProcessing} className="flex-1 gap-2">
-                {isAvatarProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {isAvatarProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {t('settings.profile.useImage')}
               </Button>
             </div>
@@ -646,7 +646,7 @@ export function EditProfileModal({
                 {t('common.cancel')}
               </Button>
               <Button onClick={handleConfirmCoverCrop} disabled={isCoverProcessing} className="flex-1 gap-2">
-                {isCoverProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {isCoverProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {t('settings.profile.useImage')}
               </Button>
             </div>
@@ -700,7 +700,7 @@ export function EditProfileModal({
                 {t('common.cancel')}
               </Button>
               <Button onClick={handleConfirmAvatarCrop} disabled={isAvatarProcessing} className="flex-1 gap-2">
-                {isAvatarProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {isAvatarProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {t('settings.profile.useImage')}
               </Button>
             </div>
@@ -746,7 +746,7 @@ export function EditProfileModal({
                 {t('common.cancel')}
               </Button>
               <Button onClick={handleConfirmCoverCrop} disabled={isCoverProcessing} className="flex-1 gap-2">
-                {isCoverProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {isCoverProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {t('settings.profile.useImage')}
               </Button>
             </div>

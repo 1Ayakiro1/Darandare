@@ -4,21 +4,21 @@
  */
 import {
   Bell,
-  MessageCircle,
+  ChatCircle,
   Heart,
   Users,
   FileText,
   Megaphone,
   FolderPlus,
-  type LucideIcon,
-} from 'lucide-react'
+  type Icon,
+} from '@phosphor-icons/react'
 import type { Notification, NotificationType } from '@/types/notification'
 
-export function getNotificationIcon(type: NotificationType): LucideIcon {
+export function getNotificationIcon(type: NotificationType): Icon {
   switch (type) {
     case 'comment':
     case 'comment_reply':
-      return MessageCircle
+      return ChatCircle
     case 'article_like':
     case 'comment_like':
       return Heart
@@ -32,7 +32,7 @@ export function getNotificationIcon(type: NotificationType): LucideIcon {
       return Megaphone
     case 'post_comment':
     case 'post_reaction':
-      return MessageCircle
+      return ChatCircle
     case 'blog_new_post':
       return FileText
     case 'discussion_reply':

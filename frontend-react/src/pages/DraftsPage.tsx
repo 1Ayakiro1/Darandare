@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { cn } from '@/lib/utils'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FileText, Clock, PencilLine, Trash2 } from 'lucide-react'
+import { FileText, Clock, PencilSimple, Trash } from '@phosphor-icons/react'
 import { logger } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -213,7 +213,7 @@ export default function DraftsPage() {
       <main id="main" className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         <div className="flex justify-end mb-4">
           <Button size="sm" onClick={handleCreateDraft} className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm">
-            <PencilLine className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <PencilSimple size={14} className="sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">{t('drafts.newDraft')}</span>
           </Button>
         </div>
@@ -301,7 +301,7 @@ export default function DraftsPage() {
                         className="gap-1.5 sm:gap-2 h-8 sm:h-9 text-xs sm:text-sm w-full sm:w-auto"
                         onClick={() => handleContinueDraft(draft.id)}
                       >
-                        <PencilLine className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <PencilSimple size={14} className="sm:w-4 sm:h-4" />
                         {t('drafts.continueWriting')}
                       </Button>
                       <Button
@@ -311,7 +311,7 @@ export default function DraftsPage() {
                         onClick={() => handleDeleteDraft(draft.id)}
                         disabled={deleteDraftMutation.isPending}
                       >
-                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <Trash size={14} className="sm:w-4 sm:h-4" />
                         {t('drafts.delete')}
                       </Button>
                     </div>

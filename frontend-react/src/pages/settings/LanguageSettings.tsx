@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore, type Language } from '@/stores/i18nStore'

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Block, BlockNoteSchema, createCodeBlockSpec } from "@blocknote/core";
 import { codeBlockOptions } from "@blocknote/code-block";
 import { useCreateBlockNote } from "@blocknote/react";
@@ -13,6 +13,33 @@ const schemaWithCodeHighlight = BlockNoteSchema.create().extend({
   },
 });
 
+/** Returns true if block is a paragraph with no text content. */
+function isParagraphEmpty(block: Block | undefined): boolean {
+  if (!block || block.type !== "paragraph") return false;
+  const content = (block as any).content;
+  if (!content || content.length === 0) return true;
+  return content.every((node: any) => {
+    if (!node) return true;
+    if (typeof node.text === "string") return node.text.trim().length === 0;
+    return false;
+  });
+}
+
+/**
+ * Removes trailing empty paragraph blocks for display. Avoids rendering
+ * invisible blocks at the end of articles (no DOM/effect ordering issues).
+ */
+function stripTrailingEmptyParagraphBlocks(blocks: Block[]): Block[] {
+  if (!Array.isArray(blocks) || blocks.length === 0) return blocks;
+  let end = blocks.length;
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    if (!isParagraphEmpty(blocks[i])) break;
+    end = i;
+  }
+  if (end === blocks.length) return blocks;
+  return blocks.slice(0, end);
+}
+
 interface BlockNoteArticleViewerProps {
   blocks: Block[];
   className?: string;
@@ -24,63 +51,28 @@ export function BlockNoteArticleViewer({
 }: BlockNoteArticleViewerProps) {
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
-  // Initialize editor with content. Include resolvedTheme in deps so Shiki re-highlights on theme change.
+  // Normalize once at input: no trailing empty paragraphs in the document.
+  const displayBlocks = useMemo(
+    () => stripTrailingEmptyParagraphBlocks(blocks),
+    [blocks]
+  );
+
   const editor = useCreateBlockNote(
     {
       schema: schemaWithCodeHighlight,
-      initialContent: blocks.length > 0 ? blocks : undefined,
+      initialContent: displayBlocks.length > 0 ? displayBlocks : undefined,
     },
     [resolvedTheme]
   );
 
-  // Sync blocks when prop changes
+  // Sync when normalized blocks change (same source of truth as initialContent).
   useEffect(() => {
-    if (editor && blocks && blocks.length > 0) {
-      // Check if content is different to avoid unnecessary updates
-      // JSON.stringify is a simple check, could be optimized
-      const currentBlocks = editor.document;
-      if (JSON.stringify(currentBlocks) !== JSON.stringify(blocks)) {
-        editor.replaceBlocks(editor.document, blocks);
-      }
+    if (!editor || !displayBlocks.length) return;
+    const current = editor.document;
+    if (JSON.stringify(current) !== JSON.stringify(displayBlocks)) {
+      editor.replaceBlocks(editor.document, displayBlocks);
     }
-  }, [editor, blocks]);
-
-  // В режиме просмотра «подчищаем» хвост документа: удаляем пустые параграфы в конце,
-  // чтобы не оставался невидимый блок с высотой и не появлялся лишний отступ перед тегами.
-  useEffect(() => {
-    if (!editor) return;
-
-    const doc = editor.document as Block[];
-    if (!Array.isArray(doc) || doc.length === 0) return;
-
-    const isParagraphEmpty = (block: any): boolean => {
-      if (!block || block.type !== "paragraph") return false;
-      const content = block.content;
-      if (!content || content.length === 0) return true;
-      // Если все inline-ноды не содержат текста
-      return content.every((node: any) => {
-        if (!node) return true;
-        if (typeof node.text === "string") {
-          return node.text.trim().length === 0;
-        }
-        return false;
-      });
-    };
-
-    const toRemove: Block[] = [];
-    for (let i = doc.length - 1; i >= 0; i--) {
-      const block = doc[i] as any;
-      if (isParagraphEmpty(block)) {
-        toRemove.push(block);
-      } else {
-        break;
-      }
-    }
-
-    if (toRemove.length > 0) {
-      editor.removeBlocks(toRemove);
-    }
-  }, [editor]);
+  }, [editor, displayBlocks]);
 
   // Handle anchor links
   useEffect(() => {

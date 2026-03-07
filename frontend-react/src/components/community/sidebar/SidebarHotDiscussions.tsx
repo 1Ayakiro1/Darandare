@@ -5,7 +5,7 @@
 import { useNavigate } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery } from '@tanstack/react-query';
-import { Flame, MessageSquare } from 'lucide-react';
+import { Flame, ChatCircle } from '@phosphor-icons/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDiscussions } from '@/api/discussions';
@@ -62,7 +62,7 @@ export function SidebarHotDiscussions() {
               </p>
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                 <span className="flex items-center gap-0.5">
-                  <MessageSquare className="h-3 w-3" />
+                  <ChatCircle size={12} />
                   {d.replies_count}
                 </span>
               </div>

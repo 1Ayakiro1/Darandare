@@ -1,6 +1,6 @@
 import { useCallback, memo } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
-import { Megaphone } from 'lucide-react'
+import { Megaphone } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'

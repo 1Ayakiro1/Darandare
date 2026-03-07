@@ -6,14 +6,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import {
-  Rows,
-  LayoutGrid,
-  MessageSquare,
+  ListBullets,
+  SquaresFour,
+  ChatCircle,
   PlusCircle,
   FileText,
   Heart,
-  ChevronRight,
-} from 'lucide-react'
+  CaretRight,
+} from '@phosphor-icons/react'
 import { SplittingText } from '@/components/SplittingText'
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions'
 import { HubTrendingArticles } from '@/components/community/HubTrendingArticles'
@@ -25,9 +25,9 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { cn } from '@/lib/utils'
 
 const sections = [
-  { id: 'articles' as const, icon: Rows, path: '/community/articles', titleKey: 'communityHub.articles.title', descKey: 'communityHub.articles.description' },
-  { id: 'posts' as const, icon: LayoutGrid, path: '/community/posts', titleKey: 'communityHub.posts.title', descKey: 'communityHub.posts.description' },
-  { id: 'discussions' as const, icon: MessageSquare, path: '/community/discussions', titleKey: 'communityHub.discussions.title', descKey: 'communityHub.discussions.description' },
+  { id: 'articles' as const, icon: ListBullets, path: '/community/articles', titleKey: 'communityHub.articles.title', descKey: 'communityHub.articles.description' },
+  { id: 'posts' as const, icon: SquaresFour, path: '/community/posts', titleKey: 'communityHub.posts.title', descKey: 'communityHub.posts.description' },
+  { id: 'discussions' as const, icon: ChatCircle, path: '/community/discussions', titleKey: 'communityHub.discussions.title', descKey: 'communityHub.discussions.description' },
 ];
 
 const HUB_WELCOME_VARIANT_COUNT = 10;
@@ -95,7 +95,7 @@ export default function CommunityHubPage() {
                     {t('forYou.description')}
                   </span>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                <CaretRight size={16} className="shrink-0 text-primary" aria-hidden />
               </Link>
             </div>
           </section>

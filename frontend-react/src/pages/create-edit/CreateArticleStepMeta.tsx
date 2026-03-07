@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { Crop, RefreshCw, Link2, XCircle, ImagePlus } from 'lucide-react'
+import { Crop, ArrowClockwise, Link, XCircle, Plus } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { EXCERPT_MAX_LENGTH, TITLE_MAX_LENGTH } from './constants'
 import type { RefObject } from 'react'
@@ -125,19 +125,19 @@ export function CreateArticleStepMeta({
             <p className="text-[10px] sm:text-xs text-muted-foreground">16:9</p>
             <div className="flex flex-wrap gap-1.5">
               <Button variant="outline" size="sm" onClick={onAdjustCrop} disabled={!originalImageUrl || !uploadPreviewEnabled}>
-                <Crop className="h-3 w-3 mr-1" />
+                <Crop size={12} className="mr-1" />
                 {t('createArticle.adjustCrop')}
               </Button>
               <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={!uploadPreviewEnabled}>
-                <RefreshCw className="h-3 w-3 mr-1" />
+                <ArrowClockwise size={12} className="mr-1" />
                 {t('createArticle.replaceImage')}
               </Button>
               <Button variant="outline" size="sm" onClick={onOpenExternalImageDialog}>
-                <Link2 className="h-3 w-3 mr-1" />
+                <Link size={12} className="mr-1" />
                 {t('createArticle.useExternalImage')}
               </Button>
-              <Button variant="ghost" size="sm" className="text-destructive" onClick={onResetPreviewImage}>
-                <XCircle className="h-3 w-3 mr-1" />
+              <Button variant="destructive" size="sm" onClick={onResetPreviewImage}>
+                <XCircle size={12} className="mr-1" />
                 {t('createArticle.removeImage')}
               </Button>
             </div>
@@ -150,7 +150,7 @@ export function CreateArticleStepMeta({
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
           >
-            <ImagePlus className="h-8 w-8 text-muted-foreground mb-2" />
+            <Plus size={32} className="text-muted-foreground mb-2" />
             <p className="text-sm font-medium">{t('createArticle.addCoverImage')}</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">16:9</p>
           </div>

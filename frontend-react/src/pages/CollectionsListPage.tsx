@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { FolderPlus, DotsThreeVertical, PencilSimple, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -267,19 +267,19 @@ export default function CollectionsListPage() {
                             className="h-8 w-8 sm:h-9 sm:w-9 min-w-[44px] min-h-[44px]"
                             aria-label={t('collections.actions')}
                           >
-                            <MoreVertical className="h-4 w-4" />
+                            <DotsThreeVertical size={16} />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleOpenEdit(c)}>
-                            <Pencil className="h-4 w-4 mr-2" />
+                            <PencilSimple size={16} className="mr-2" />
                             {t('collections.edit')}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
                             onClick={() => handleDelete(c)}
                           >
-                            <Trash2 className="h-4 w-4 mr-2" />
+                            <Trash size={16} className="mr-2" />
                             {t('collections.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>

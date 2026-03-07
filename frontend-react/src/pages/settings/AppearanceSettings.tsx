@@ -1,39 +1,39 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AlertTriangle,
+  Warning,
   Bell,
   Check,
-  CheckCircle2,
+  CheckCircle,
   Clock,
   Copy,
-  CornerDownRight,
-  ChevronDown,
-  ChevronUp,
+  ArrowDownRight,
+  CaretDown,
+  CaretUp,
   Crown,
   Download,
   Eye,
-  EyeOff,
+  EyeSlash,
   Flame,
   Info,
-  LayoutGrid,
+  SquaresFour,
   Monitor,
   Palette,
-  RefreshCw,
-  RotateCcw,
-  Rows,
-  Search,
-  Settings,
+  ArrowClockwise,
+  ArrowCounterClockwise,
+  ListBullets,
+  MagnifyingGlass,
+  Gear,
   Shield,
   ShieldCheck,
   Sliders,
-  Smartphone,
-  Sparkles,
+  DeviceMobile,
+  Sparkle,
   Star,
-  Trash2,
+  Trash,
   X,
-  Navigation,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+  NavigationArrow,
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -4343,8 +4343,6 @@ export function AppearanceSettings() {
       <Separator />
 
       <AppearanceSectionBottomBar />
-
-      <Separator />
 
       {/* Theme Description Dialog - kept for compatibility */}
       <Dialog open={themeDescriptionDialog.open} onOpenChange={(open) => setThemeDescriptionDialog({ open, theme: open ? themeDescriptionDialog.theme : null })}>

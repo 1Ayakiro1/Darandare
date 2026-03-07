@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { motion } from 'motion/react'
-import { Loader2 } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react'
 import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
@@ -264,7 +264,7 @@ export default function AuthPage() {
                 )}
               >
                 {loadingProvider === id ? (
-                  <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
+                  <CircleNotch size={20} className="shrink-0 animate-spin" aria-hidden />
                 ) : (
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
                     <Icon />

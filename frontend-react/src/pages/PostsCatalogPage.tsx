@@ -1,12 +1,15 @@
 /**
  * Catalog of blogs (Phase 2: search, hub filter, sort).
+ * Hub and sort filters live in a drawer (same pattern as Filters on Home / Posts).
  */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
+import { SlidersHorizontal } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
+import { useAppShell } from '@/components/app-shell';
 import { getBlogs } from '@/api/blogs';
 import { getHubGroupsWithHubs } from '@/api/hubs';
 import { getHubDisplayName } from '@/lib/hub-i18n';
@@ -16,13 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { PostsCatalogFiltersDrawer } from '@/components/community/PostsCatalogFiltersDrawer';
 import type { BlogsQueryParams } from '@/types/blog';
 import { useRealmSlugOrDefault, useRealmId, useCommunityBasePath } from '@/hooks/useRealm';
 
@@ -30,22 +27,46 @@ const CATALOG_PAGE_SIZE = 24;
 
 export default function PostsCatalogPage() {
   const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const realmSlug = useRealmSlugOrDefault();
   const realmId = useRealmId();
   const communityBase = useCommunityBasePath();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
+  const { setRightActions } = useAppShell();
 
   const searchQuery = searchParams.get('q') ?? '';
-  const hubId = searchParams.get('hub') ?? '';
+  const hubIds = useMemo(
+    () => searchParams.getAll('hub').filter(Boolean),
+    [searchParams]
+  );
   const sort = (searchParams.get('sort') as BlogsQueryParams['sort']) ?? 'newest';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '');
+  const [showFilters, setShowFilters] = useState(false);
+
   useEffect(() => {
     setSearchInput(searchParams.get('q') ?? '');
   }, [searchParams]);
+
+  // TopBar: filter button (same pattern as HomePage / PostsPage)
+  useEffect(() => {
+    const rightNode = (
+      <button
+        type="button"
+        onClick={() => setShowFilters(true)}
+        className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+        aria-label={tRef.current('home.filters.title')}
+      >
+        <SlidersHorizontal className="h-5 w-5" />
+      </button>
+    );
+    setRightActions(rightNode);
+    return () => setRightActions(null);
+  }, [setRightActions]);
 
   useDocumentTitle(t('appShell.secondPanel.posts.catalog'));
 
@@ -59,11 +80,11 @@ export default function PostsCatalogPage() {
   const allHubs = useMemo(() => hubGroups.flatMap((g) => g.hubs ?? []), [hubGroups]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: queryKeys.blogsCatalog(realmSlug, searchQuery, hubId, sort, page),
+    queryKey: queryKeys.blogsCatalog(realmSlug, searchQuery, hubIds, sort, page),
     queryFn: () =>
       getBlogs({
         search: searchQuery || undefined,
-        hubIds: hubId ? [hubId] : undefined,
+        hubIds: hubIds.length > 0 ? hubIds : undefined,
         realmId: realmId ?? undefined,
         sort,
         page,
@@ -79,16 +100,16 @@ export default function PostsCatalogPage() {
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / CATALOG_PAGE_SIZE);
 
-  const setFilter = (updates: { q?: string; hub?: string; sort?: string; page?: number }) => {
+  const setFilter = (updates: { q?: string; hubIds?: string[]; sort?: string; page?: number }) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       if (updates.q !== undefined) {
         if (updates.q) next.set('q', updates.q);
         else next.delete('q');
       }
-      if (updates.hub !== undefined) {
-        if (updates.hub) next.set('hub', updates.hub);
-        else next.delete('hub');
+      if (updates.hubIds !== undefined) {
+        next.delete('hub');
+        updates.hubIds.forEach((id) => next.append('hub', id));
       }
       if (updates.sort !== undefined) {
         if (updates.sort) next.set('sort', updates.sort);
@@ -159,35 +180,37 @@ export default function PostsCatalogPage() {
           onChange={(e) => setSearchInput(e.target.value)}
           className="max-w-xs border-border/60 rounded-[var(--radius-md)]"
         />
-        <Select value={hubId || 'all'} onValueChange={(v) => setFilter({ hub: v === 'all' ? '' : v, page: 1 })}>
-          <SelectTrigger className="w-[200px] border-border/60 rounded-[var(--radius-md)]">
-            <SelectValue placeholder={t('posts.catalogHubFilter')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('posts.catalogAllHubs')}</SelectItem>
-            {allHubs.map((hub) => (
-              <SelectItem key={hub.id} value={hub.id}>
-                {getHubDisplayName(hub, t)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={sort} onValueChange={(v) => setFilter({ sort: v as BlogsQueryParams['sort'], page: 1 })}>
-          <SelectTrigger className="w-[160px] border-border/60 rounded-[var(--radius-md)]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">{t('posts.catalogSortNewest')}</SelectItem>
-            <SelectItem value="activity">{t('posts.catalogSortActivity')}</SelectItem>
-          </SelectContent>
-        </Select>
+        <Button
+          variant="outline"
+          onClick={() => setShowFilters(true)}
+          className="h-10 min-w-[44px] border-border/60 rounded-[var(--radius-md)] justify-between gap-2 px-3 w-[200px] sm:w-[220px]"
+        >
+          <span className="truncate text-left">
+            {hubIds.length === 0
+              ? t('posts.catalogAllHubs')
+              : hubIds.length === 1
+                ? getHubDisplayName(allHubs.find((h) => h.id === hubIds[0]) ?? { id: hubIds[0], name: hubIds[0], slug: '' }, t)
+                : t('posts.catalogHubsCount', { count: hubIds.length })}
+          </span>
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Button>
       </div>
+
+      <PostsCatalogFiltersDrawer
+        open={showFilters}
+        onOpenChange={setShowFilters}
+        hubIds={hubIds}
+        sort={sort}
+        hubGroups={hubGroups}
+        onApply={({ hubIds: nextHubIds, sort: newSort }) => setFilter({ hubIds: nextHubIds, sort: newSort, page: 1 })}
+        onClear={() => setFilter({ hubIds: [], sort: 'newest', page: 1 })}
+      />
 
       {blogs.length === 0 ? (
         <Card className="border-0 shadow-none bg-surface-subtle">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">
-              {searchQuery || hubId ? t('posts.catalogNoResults') : t('posts.catalogComingSoon')}
+              {searchQuery || hubIds.length > 0 ? t('posts.catalogNoResults') : t('posts.catalogComingSoon')}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{t('posts.catalogEmptyDescription')}</p>
           </CardContent>

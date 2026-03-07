@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useThemeStore } from '@/stores/themeStore'
 import type { ThemeMode } from '@/types/theme'
@@ -36,11 +36,11 @@ export function ThemeToggle() {
       title={nextLabel}
     >
       {theme === 'light' ? (
-        <Sun className="h-4 w-4" />
+        <Sun size={16} />
       ) : theme === 'dark' ? (
-        <Moon className="h-4 w-4" />
+        <Moon size={16} />
       ) : (
-        <Monitor className="h-4 w-4" />
+        <Monitor size={16} />
       )}
     </Button>
   )

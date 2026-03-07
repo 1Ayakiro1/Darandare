@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { User } from 'lucide-react'
+import { User } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -31,7 +31,7 @@ export const ProfilePreviewCard = memo(function ProfilePreviewCard({
       'bg-purple-500',
       'bg-rose-500',
       'bg-indigo-500',
-      'bg-red-500',
+      'bg-destructive',
       'bg-amber-500',
       'bg-teal-500',
       'bg-orange-500',

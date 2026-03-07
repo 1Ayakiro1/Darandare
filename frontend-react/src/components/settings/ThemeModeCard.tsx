@@ -1,11 +1,11 @@
-import type { LucideIcon } from 'lucide-react'
-import { Check } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
+import { Check } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 
 export interface ThemeModeCardProps {
   value: string
   label: string
-  icon: LucideIcon
+  icon: Icon
   active: boolean
   onSelect: () => void
   preview: 'light' | 'dark' | 'system'
@@ -96,7 +96,7 @@ export function ThemeModeCard({
         {/* Active checkmark */}
         {active && (
           <div className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
-            <Check className="h-3 w-3" />
+            <Check size={12} />
           </div>
         )}
       </div>

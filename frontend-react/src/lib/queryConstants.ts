@@ -56,14 +56,14 @@ export const queryKeys = {
   /** Popular posts for sidebar (same key in PostsPage and SidebarPopularPosts). */
   sidebarPopularPosts: (realmKey?: RealmKey) => ['sidebar-popular-posts', R(realmKey)] as const,
   blogBySlug: (realmKey: RealmKey | undefined, slug: string) => ['blog-by-slug', R(realmKey), slug] as const,
-  /** Catalog of blogs (list with search, hub, sort, page). Invalidate via blogsPrefix() after create/update/delete. */
+  /** Catalog of blogs (list with search, hubIds, sort, page). Invalidate via blogsPrefix() after create/update/delete. */
   blogsCatalog: (
     realmKey: RealmKey | undefined,
     searchQuery: string,
-    hubId: string,
+    hubIds: string[],
     sort: string,
     page: number
-  ) => ['blogs', 'catalog', R(realmKey), searchQuery, hubId, sort, page] as const,
+  ) => ['blogs', 'catalog', R(realmKey), searchQuery, [...hubIds].sort().join(','), sort, page] as const,
   /** Prefix for invalidation (catalog and any other blog list). */
   blogsPrefix: () => ['blogs'] as const,
   subscribedBlogs: (realmKey?: RealmKey) => ['subscribed-blogs', R(realmKey)] as const,

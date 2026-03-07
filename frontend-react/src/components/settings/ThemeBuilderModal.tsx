@@ -1,23 +1,23 @@
 import { useRef, useState, useMemo, useEffect } from 'react'
 import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  CheckCircle,
+  CaretDown,
+  CaretUp,
   Copy,
   Download,
-  RotateCcw,
-  Trash2,
+  ArrowCounterClockwise,
+  Trash,
   X,
   Palette,
   Sliders,
-  Sparkles,
-  Type,
-  Contrast,
-  Layers,
-  Zap,
+  Sparkle,
+  TextT,
+  CircleHalf,
+  SquaresFour,
+  Lightning,
   Circle,
   Minus,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -38,7 +38,9 @@ import {
   DEFAULT_RADIUS,
   DEFAULT_PREFERENCES,
   TYPOGRAPHY_SCALES,
+  getThemeCSSVars,
 } from '@/stores/themeStore'
+import { useResolvedThemeForSwatches } from '@/hooks/useResolvedThemeForSwatches'
 import type {
   TypographyScale,
   ContrastMode,
@@ -193,7 +195,8 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   const setDepth = useThemeStore((s) => s.setDepth)
   const motion = useThemeStore((s) => s.motion)
   const setMotion = useThemeStore((s) => s.setMotion)
-  const resolvedTheme = useThemeStore((s) => s.resolvedTheme)
+  // useSyncExternalStore: subscribes to store + DOM classList so swatches always match applied theme.
+  const resolvedTheme = useResolvedThemeForSwatches()
 
   // Local state
   const [isAccentDropdownOpen, setIsAccentDropdownOpen] = useState(false)
@@ -251,8 +254,9 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   }, [accentOptions])
 
   const customAccentOption = useMemo(() => {
-    return buildCustomAccentOption(customAccent, resolvedTheme, t)
-  }, [customAccent, resolvedTheme, t])
+    const opt = buildCustomAccentOption(customAccent)
+    return { ...opt, tone: opt.values[resolvedTheme].primary }
+  }, [customAccent, resolvedTheme])
 
   const surfaceOptions = useMemo(() => {
     return Object.entries(SURFACE_PRESETS)
@@ -398,14 +402,17 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
     }
   }
 
+  const themeState = useThemeStore((s) => s)
+  const themeVarsStyle = getThemeCSSVars(themeState)
+
   const content = (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden" style={themeVarsStyle}>
       {/* Header */}
       <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.appearance.themeBuilder') || 'Theme Builder'}</h2>
         <div className="flex items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={handleResetToDefault} className="gap-1.5 h-8 shrink-0">
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+            <ArrowCounterClockwise size={14} className="shrink-0" />
             <span className="hidden sm:inline">{t('settings.appearance.resetToDefault') || 'Reset'}</span>
           </Button>
           <button
@@ -437,21 +444,21 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                   <span className="text-xs text-muted-foreground truncate">{t('settings.appearance.clickToChangeAccent') || 'Click to change'}</span>
                 </div>
               </div>
-              {isAccentDropdownOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
+              {isAccentDropdownOpen ? <CaretUp size={16} className="text-muted-foreground shrink-0" /> : <CaretDown size={16} className="text-muted-foreground shrink-0" />}
             </button>
             {isAccentDropdownOpen && (
-              <div className="absolute top-full left-0 right-0 mt-2 p-4 border border-border/60 bg-background shadow-lg z-50 max-h-[50vh] overflow-y-auto rounded-lg animate-in fade-in-0 zoom-in-95 duration-200">
+              <div key={`accent-list-${resolvedTheme}`} className="absolute top-full left-0 right-0 mt-2 p-4 border border-border/60 bg-popover text-popover-foreground shadow-lg z-50 max-h-[50vh] overflow-y-auto rounded-lg animate-in fade-in-0 zoom-in-95 duration-200">
                 <div className="space-y-4">
                   {getAccentGroups(t).map((group) => {
                     const groupAccents = group.accents.map((value) => accentOptionsByValue[value]).filter(Boolean)
                     if (groupAccents.length === 0) return null
                     return (
                       <div key={group.id} className="space-y-2">
-                        <p className="text-xs font-semibold">{group.label}</p>
+                        <p className="text-xs font-semibold text-foreground">{group.label}</p>
                         <div className="flex flex-wrap gap-2">
                           {groupAccents.map((option) => (
                             <Tooltip key={option.value} delayDuration={50}>
-                              <TooltipTrigger>
+                              <TooltipTrigger asChild>
                                 <button
                                   type="button"
                                   onClick={() => { setAccent(option.value); setIsAccentDropdownOpen(false) }}
@@ -493,21 +500,21 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                   <span className="text-xs text-muted-foreground truncate">{t('settings.appearance.clickToChangeSurface') || 'Click to change'}</span>
                 </div>
               </div>
-              {isSurfaceDropdownOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
+              {isSurfaceDropdownOpen ? <CaretUp size={16} className="text-muted-foreground shrink-0" /> : <CaretDown size={16} className="text-muted-foreground shrink-0" />}
             </button>
             {isSurfaceDropdownOpen && (
-              <div className="absolute top-full left-0 right-0 mt-2 p-4 border border-border/60 bg-background shadow-lg z-50 max-h-[50vh] overflow-y-auto rounded-lg animate-in fade-in-0 zoom-in-95 duration-200">
+              <div className="absolute top-full left-0 right-0 mt-2 p-4 border border-border/60 bg-popover text-popover-foreground shadow-lg z-50 max-h-[50vh] overflow-y-auto rounded-lg animate-in fade-in-0 zoom-in-95 duration-200">
                 <div className="space-y-4">
                   {getSurfaceGroups(t).map((group) => {
                     const palettes = group.palettes.map((value) => surfaceOptionsByValue[value]).filter(Boolean)
                     if (palettes.length === 0) return null
                     return (
                       <div key={group.id} className="space-y-2">
-                        <p className="text-xs font-semibold">{group.label}</p>
+                        <p className="text-xs font-semibold text-foreground">{group.label}</p>
                         <div className="flex flex-wrap gap-2">
                           {palettes.map((option) => (
                             <Tooltip key={option.value} delayDuration={50}>
-                              <TooltipTrigger>
+                              <TooltipTrigger asChild>
                                 <button
                                   type="button"
                                   onClick={() => { setSurface(option.value); setIsSurfaceDropdownOpen(false) }}
@@ -540,7 +547,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
               {t('settings.appearance.cornerSharpness') || 'Corner Sharpness'} <span className="font-normal text-muted-foreground">({Math.round(radius * 16)}px)</span>
             </Label>
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setRadius(DEFAULT_RADIUS)} disabled={radiusIsDefault}>
-              <RotateCcw className="h-3.5 w-3.5" />
+              <ArrowCounterClockwise size={14} />
             </Button>
           </div>
           <Slider value={[radius]} min={0} max={2} step={0.05} onValueChange={(value) => setRadius(value[0] ?? radius)} />
@@ -620,7 +627,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
           <div className="flex items-center justify-between">
             <Label className="text-sm font-semibold">{t('settings.appearance.density') || 'Density'} <span className="font-normal text-muted-foreground">({densityLabel})</span></Label>
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDensity(1)} disabled={density === 1}>
-              <RotateCcw className="h-3.5 w-3.5" />
+              <ArrowCounterClockwise size={14} />
             </Button>
           </div>
           <Slider value={[density]} min={0.85} max={1.15} step={0.01} onValueChange={(value) => setDensity(value[0] ?? density)} />
@@ -643,7 +650,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{themeName.length}/40</span>
             </div>
             <Button onClick={handleCreateTheme} className="h-10">
-              <CheckCircle2 className="mr-2 h-4 w-4" />
+              <CheckCircle size={16} className="mr-2" />
               {t('settings.appearance.create') || 'Create'}
             </Button>
           </div>
@@ -699,38 +706,23 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                         border: `1px solid ${themeSurface ? `hsl(${themeSurface.tone.muted})` : 'hsl(var(--border))'}`,
                       }}
                     >
-                      {/* Diagonal gradient bands */}
-                      <div className="absolute inset-0">
-                        {allAccents.length > 0 ? allAccents.map((acc, i) => (
-                          <div
-                            key={i}
-                            className="absolute"
-                            style={{
-                              background: `hsl(${acc.tone})`,
-                              width: '150%',
-                              height: `${100 / allAccents.length}%`,
-                              top: `${(i * 100) / allAccents.length}%`,
-                              left: '-25%',
-                              transform: 'skewY(-12deg)',
-                              transformOrigin: 'top left',
-                              opacity: 0.85 - i * 0.15,
-                            }}
-                          />
-                        )) : (
-                          <div
-                            className="absolute"
-                            style={{
-                              background: 'hsl(221.2 83.2% 53.3%)',
-                              width: '150%',
-                              height: '100%',
-                              left: '-25%',
-                              transform: 'skewY(-12deg)',
-                              transformOrigin: 'top left',
-                              opacity: 0.85,
-                            }}
-                          />
-                        )}
-                      </div>
+                      {/* Diagonal stripes — one gradient, sharp stops, no skew/gaps */}
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            allAccents.length === 0
+                              ? 'hsl(221.2 83.2% 53.3% / 0.9)'
+                              : allAccents.length === 1
+                                ? `hsl(${allAccents[0].tone} / 0.9)`
+                                : `linear-gradient(102deg, ${allAccents.flatMap((acc, i) => {
+                                    const start = (i * 100) / allAccents.length
+                                    const end = ((i + 1) * 100) / allAccents.length
+                                    const opacity = 0.9 - i * 0.15
+                                    return [`hsl(${acc.tone} / ${opacity}) ${start}%`, `hsl(${acc.tone} / ${opacity}) ${end}%`]
+                                  }).join(', ')})`,
+                        }}
+                      />
                       {/* Corner dots */}
                       <div className="absolute bottom-1 right-1 flex gap-0.5">
                         {allAccents.slice(0, 3).map((acc, i) => (
@@ -755,10 +747,10 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                     </div>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleApplyCustomTheme(theme)}>
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle size={16} />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDeleteTheme(theme.id)}>
-                        <Trash2 className="h-4 w-4" />
+                        <Trash size={16} />
                       </Button>
                     </div>
                   </div>

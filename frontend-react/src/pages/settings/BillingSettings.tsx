@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import {
-  AlertCircle,
+  WarningCircle,
   Crown,
-  CalendarClock,
-  Loader2,
-  RefreshCw,
+  Calendar,
+  CircleNotch,
+  ArrowClockwise,
   Rocket,
-  Sparkles,
+  Sparkle,
   XCircle,
-  RotateCcw,
-} from 'lucide-react'
+  ArrowCounterClockwise,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -165,7 +165,7 @@ export function BillingSettings() {
   if (error) {
     return (
       <div className="flex flex-col items-center gap-3 py-8 text-center">
-        <AlertCircle className="h-6 w-6 text-muted-foreground" />
+        <WarningCircle size={24} className="text-muted-foreground" />
         <p className="text-sm text-muted-foreground">{t('settings.billing.loadError')}</p>
         <Button
           variant="outline"
@@ -173,7 +173,7 @@ export function BillingSettings() {
           className="gap-2"
           onClick={() => fetchSubscription(undefined, true)}
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <ArrowClockwise size={14} />
           {t('settings.billing.retry')}
         </Button>
       </div>
@@ -192,7 +192,7 @@ export function BillingSettings() {
                   {isVoyager ? (
                     <Rocket className="h-4 w-4 text-primary shrink-0" />
                   ) : (
-                    <Sparkles className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Sparkle size={16} className="text-muted-foreground shrink-0" />
                   )}
                   <span className="text-sm font-semibold">
                     {isVoyager
@@ -212,7 +212,7 @@ export function BillingSettings() {
             {isVoyager && subscription && (
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <CalendarClock className="h-3 w-3 shrink-0" />
+                  <Calendar size={12} className="shrink-0" />
                   {t('settings.billing.expiresOn', {
                     date: formatDate(subscription.current_period_end),
                   })}
@@ -248,12 +248,12 @@ export function BillingSettings() {
                     >
                       {processingAction === 'reactivate' ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <CircleNotch size={14} className="animate-spin" />
                           {t('settings.billing.processing')}
                         </>
                       ) : (
                         <>
-                          <RotateCcw className="h-3.5 w-3.5" />
+                          <ArrowCounterClockwise size={14} />
                           {t('settings.billing.reactivate')}
                         </>
                       )}
@@ -268,7 +268,7 @@ export function BillingSettings() {
                     >
                       {processingAction === 'cancel' ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <CircleNotch size={14} className="animate-spin" />
                           {t('settings.billing.processing')}
                         </>
                       ) : (
@@ -350,7 +350,7 @@ export function BillingSettings() {
             >
               {processingAction === 'cancel' ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <CircleNotch size={14} className="animate-spin" />
                   {t('settings.billing.processing')}
                 </>
               ) : (

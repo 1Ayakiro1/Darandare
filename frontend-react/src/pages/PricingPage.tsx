@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
-import { Sparkles, Rocket, Check, Loader2 } from 'lucide-react'
+import { Sparkle, Rocket, Check, CircleNotch } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SplittingText } from '@/components/SplittingText'
@@ -29,14 +29,14 @@ type PlanId = 'free' | 'voyager'
 
 const PLANS: Array<{
   id: PlanId
-  icon: typeof Sparkles
+  icon: typeof Sparkle
   mainFeatureKeys: string[]
   popular?: boolean
   badgeKey?: string
 }> = [
   {
     id: 'free',
-    icon: Sparkles,
+    icon: Sparkle,
     mainFeatureKeys: [
       'forum',
       'achievements',
@@ -268,7 +268,7 @@ export default function PricingPage() {
               role="status"
               aria-live="polite"
             >
-              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden />
+              <CircleNotch size={20} className="shrink-0 animate-spin text-primary" aria-hidden />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{t('pricing.awaitingPayment')}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t('pricing.awaitingPaymentDescription')}</p>
@@ -484,7 +484,7 @@ export default function PricingPage() {
                         >
                           {purchasing && plan.id === 'voyager' ? (
                             <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              <CircleNotch size={16} className="mr-2 animate-spin" />
                               {t('pricing.processing')}
                             </>
                           ) : isCurrentPlan ? (
@@ -497,7 +497,7 @@ export default function PricingPage() {
                           )}
                         </Button>
                       )}
-                      <Separator className="mb-4" />
+                      <Separator className="mt-4 mb-4" />
 
                       {/* Features list */}
                       <div className="relative flex flex-1 flex-col">

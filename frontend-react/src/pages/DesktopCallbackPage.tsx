@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ExternalLink, AlertCircle, Globe } from 'lucide-react'
+import { ArrowSquareOut, WarningCircle, Globe } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 const DEEP_LINK_SCHEME = 'com.aetheris.forum://auth/callback'
 
@@ -47,7 +47,7 @@ export default function DesktopCallbackPage() {
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
           <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle className="h-10 w-10" />
+            <WarningCircle size={40} />
             <h2 className="text-xl font-semibold">Ошибка входа</h2>
           </div>
           <p className="text-sm text-muted-foreground">{error}</p>
@@ -76,7 +76,7 @@ export default function DesktopCallbackPage() {
               </p>
               <Button asChild size="lg" className="w-full">
                 <a href={deepLinkUrl} className="inline-flex items-center justify-center gap-2">
-                  <ExternalLink className="h-4 w-4" />
+                  <ArrowSquareOut size={16} />
                   Открыть в приложении
                 </a>
               </Button>

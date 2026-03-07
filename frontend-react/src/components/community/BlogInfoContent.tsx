@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getR2ImageSrc } from '@/lib/r2-url-helper'
 import type { Blog } from '@/types/blog'
-import { Copy, Flag, LogOut } from 'lucide-react'
+import { Copy, Flag, SignOut } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 
@@ -92,9 +92,9 @@ export function BlogInfoContent({
       <div className="flex flex-wrap gap-2">
         {(onSubscribe != null || onUnsubscribe != null) && (
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="min-h-[44px] flex-1 min-w-0"
+            className="min-h-[44px] flex-1 min-w-0 gap-2 rounded-[var(--radius-sm)] bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40"
             onClick={isSubscribed ? onUnsubscribe : onSubscribe}
           >
             {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
@@ -182,7 +182,7 @@ export function BlogInfoContent({
             className="flex items-center gap-2 w-full min-h-[44px] px-2 py-2 rounded-md text-sm text-foreground hover:bg-muted/60 transition-colors text-left"
             onClick={onUnsubscribe}
           >
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+            <SignOut size={16} className="shrink-0" aria-hidden />
             <span>{t('blog.leaveBlog')}</span>
           </button>
         )}

@@ -2,7 +2,7 @@
  * Shared article preview block: image, loading state, error, or placeholder.
  * Used by ArticleCard and ArticleCardSquare.
  */
-import { XCircle, ImageOff } from 'lucide-react'
+import { XCircle, ImageBroken } from '@phosphor-icons/react'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
 
 export interface ArticleCardPreviewProps {
@@ -74,7 +74,7 @@ export function ArticleCardPreview({
 
   return (
     <div className={placeholderClass}>
-      <ImageOff className={`${iconSize} shrink-0 opacity-60`} aria-hidden />
+      <ImageBroken size={compact ? 32 : 40} className="shrink-0 opacity-60" aria-hidden />
       <span className={textSize}>{noPreviewLabel}</span>
     </div>
   )

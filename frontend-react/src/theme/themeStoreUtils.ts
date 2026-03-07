@@ -64,6 +64,16 @@ export function resolveTheme(mode: ThemeMode): ResolvedTheme {
   return mode === 'dark' ? 'dark' : 'light'
 }
 
+/**
+ * Read the currently applied theme from the document (source of truth for UI).
+ * Use this for components that must show theme-adapted colors (e.g. accent swatches)
+ * so they stay in sync with what's actually rendered, not just store state.
+ */
+export function getResolvedThemeFromDOM(): ResolvedTheme {
+  if (typeof document === 'undefined') return 'light'
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+}
+
 export function clampRadius(value: number) {
   const min = 0
   const max = 2
@@ -199,6 +209,12 @@ export function savePreferencesImmediate(preferences: StoredPreferences) {
     const vals = surfacePreset.values[resolved]
     window.localStorage.setItem('aetheris:preloader-bg', vals.background)
     window.localStorage.setItem('aetheris:preloader-color', vals.foreground)
+  }
+  const accentVars = getPreloaderAccentVars(preferences)
+  if (accentVars) {
+    window.localStorage.setItem('aetheris:preloader-primary', accentVars.primary)
+    window.localStorage.setItem('aetheris:preloader-destructive', accentVars.destructive)
+    window.localStorage.setItem('aetheris:preloader-destructive-foreground', accentVars.destructiveForeground)
   }
 }
 
@@ -360,6 +376,35 @@ function resolveAccentValues(
     : ACCENT_COLORS[accentKey as Exclude<AccentColor, 'custom'>].values[resolved]
 }
 
+/**
+ * Compute --primary, --destructive, --destructive-foreground for the given preferences.
+ * Used to cache these values for the critical head script (avoids FOUC on next load).
+ * Returns null if accent cannot be resolved (e.g. invalid key).
+ */
+export function getPreloaderAccentVars(preferences: StoredPreferences): {
+  primary: string
+  destructive: string
+  destructiveForeground: string
+} | null {
+  if (!validateAccent(preferences.accent)) return null
+  const resolved: ResolvedTheme =
+    preferences.theme === 'dark' || preferences.theme === 'light'
+      ? preferences.theme
+      : resolveTheme(preferences.theme)
+  const accentValues = resolveAccentValues(
+    preferences.accent,
+    preferences.customAccent,
+    resolved
+  )
+  if (!accentValues) return null
+  const destructiveColors = generateDestructiveColor(accentValues, resolved)
+  return {
+    primary: accentValues.primary,
+    destructive: destructiveColors.destructive,
+    destructiveForeground: destructiveColors.destructiveForeground,
+  }
+}
+
 // ─── Public entry point ───────────────────────────────────────────────────────
 // Must run synchronously so DOM (dark class) is updated before React re-renders
 // and Shiki parser calls getShikiTheme(). RAF previously caused a race where
@@ -380,67 +425,48 @@ export function applyThemePreferences(state: ThemeState) {
   applyThemePreferencesSync(state)
 }
 
-function applyThemePreferencesSync(state: ThemeState) {
-  const root = document.documentElement
+/**
+ * Build the same CSS variables map that applyThemePreferencesSync applies to document.
+ * Used so portaled content (e.g. Dialog/Drawer) can re-apply theme vars on a wrapper
+ * and always show correct light/dark colors regardless of inheritance quirks.
+ */
+export function getThemeCSSVars(state: ThemeState): Record<string, string> {
+  const vars = buildThemeVarsMap(state)
+  if (!vars) return {}
+  const resolved = state.resolvedTheme === 'dark' ? 'dark' : 'light'
+  return { ...Object.fromEntries(vars), colorScheme: resolved }
+}
+
+function buildThemeVarsMap(state: ThemeState): Map<string, string> | null {
   let actualResolved: ResolvedTheme = state.resolvedTheme
   if (!actualResolved || (actualResolved !== 'light' && actualResolved !== 'dark')) {
-    logger.error('❌ Invalid resolvedTheme:', actualResolved, 'Falling back to light')
     actualResolved = 'light'
   }
 
-  // Note: smooth transitions are handled by View Transitions API in applyThemePreferences().
-  // The legacy [data-theme-transitioning] fallback is also applied there, not here.
+  const accentValues = resolveAccentValues(state.accent, state.customAccent, actualResolved)
+  if (!accentValues) return null
 
-  // ── Data attributes & dark class ──────────────────────────────────────────
-  root.classList.toggle('dark', actualResolved === 'dark')
-  root.dataset.theme = state.theme
-  root.dataset.surface = state.surface
-  root.dataset.contrast = state.contrast
-  root.dataset.depth = state.depth
-  root.dataset.motion = state.motion
-  root.dataset.typography = state.typography
-
-  logger.debug('🎨 Setting dataset attributes:', {
-    theme: state.theme, surface: state.surface, contrast: state.contrast,
-    depth: state.depth, motion: state.motion, typography: state.typography,
-    resolved: actualResolved, hasDarkClass: root.classList.contains('dark'),
-  })
-
-  // ── Resolve accent values ─────────────────────────────────────────────────
-  const accentValues = resolveAccentValues(state.accent, state.customAccent, actualResolved)!
   const secondaryAccentValues = resolveAccentValues(state.secondaryAccent, state.customAccent, actualResolved)
   const tertiaryAccentValues = resolveAccentValues(state.tertiaryAccent, state.customAccent, actualResolved)
 
-  // ── Resolve surface values ────────────────────────────────────────────────
   const surfacePreset = SURFACE_PRESETS[state.surface]
-  if (!surfacePreset) {
-    logger.error('❌ Surface "' + state.surface + '" not found in SURFACE_PRESETS')
-    return
-  }
+  if (!surfacePreset) return null
 
-  // If this surface preset doesn't have values for the current resolved mode,
-  // fall back gracefully: prefer the default preset's matching mode rather
-  // than blindly using the other mode (e.g. showing dark-preset colors on a
-  // light background, which causes illegible text and invisible UI elements).
   let effectiveSurface = surfacePreset
   if (!surfacePreset.values?.[actualResolved]) {
     if (surfacePreset.values?.[actualResolved === 'light' ? 'dark' : 'light']) {
-      // This preset is mode-specific (e.g. dark-only). Fall back to default preset
-      // for the requested mode so colors are always appropriate for light/dark bg.
       const defaultPreset = SURFACE_PRESETS['default']
       if (defaultPreset?.values?.[actualResolved]) {
-        logger.warn('⚠️ Surface "' + state.surface + '" has no ' + actualResolved + ' values — using default preset')
         effectiveSurface = defaultPreset
       } else {
-        // Last resort: use whatever mode the preset has
         const fallbackMode = surfacePreset.values?.light ? 'light' : 'dark'
-        logger.warn('⚠️ Falling back to "' + fallbackMode + '" for surface "' + state.surface + '"')
         actualResolved = fallbackMode as ResolvedTheme
       }
     }
   }
 
   let surfaceValues = effectiveSurface.values[actualResolved]
+  if (!surfaceValues) return null
   if (state.contrast === 'bold') {
     surfaceValues = applyBoldContrast(surfaceValues, actualResolved)
   }
@@ -449,28 +475,12 @@ function applyThemePreferencesSync(state: ThemeState) {
   const destructiveColors = generateDestructiveColor(accentValues, actualResolved)
   const typographyScale = TYPOGRAPHY_SCALES[state.typography]?.scale ?? 1
 
-  // ── tweakHSL shorthand aliases for readability ────────────────────────────
-  // Design principle (shadcn/ui / Material Design):
-  //   LIGHT mode  — depth hierarchy through DARKENING: muted/secondary/border
-  //                 must be DARKER than background so they don't dissolve.
-  //   DARK mode   — depth hierarchy through LIFTING: muted/card/secondary
-  //                 must be LIGHTER than the dark background.
-  //
-  // Previous bug: all light-mode shifts were positive (+L), pushing already
-  // near-100% values to 100%, making muted == background (zero contrast).
-  //
-  // fixedSurface:   S×1.0,  L  0 light / +7 dark   — cards stay white, dark cards lifted
-  // deepenMuted:    S×1.0,  L −3 light / +6 dark   — muted darker in light, lighter in dark
-  // sharpBorder:    S×0.85, L −5 light / −3 dark   — visible borders in both modes
-  // deepenSurface:  S×1.0,  L −2 light / +5 dark   — secondary/input slightly deeper in light
-  // enhanceFg:      S×1.08, L −2 light / +2 dark   — higher-contrast text (unchanged)
   const mS  = (v: string) => tweakHSL(v, 1.0,  isLight ? 0 : 7)
   const lM  = (v: string) => tweakHSL(v, 1.0,  isLight ? -3 : 6)
   const dB  = (v: string) => tweakHSL(v, 0.85, isLight ? -5 : -3)
   const lS  = (v: string) => tweakHSL(v, 1.0,  isLight ? -2 : 5)
   const eFg = (v: string) => tweakHSL(v, 1.08, isLight ? -2 : 2)
 
-  // ── Build all CSS variables in a single Map, then apply in one pass ───────
   const vars = new Map<string, string>()
 
   // Accent (primary)
@@ -539,34 +549,57 @@ function applyThemePreferencesSync(state: ThemeState) {
   vars.set('--destructive', destructiveColors.destructive)
   vars.set('--destructive-foreground', destructiveColors.destructiveForeground)
 
-  // ── Single-pass DOM write ─────────────────────────────────────────────────
-  // Remove stale optional accent layers first
+  return vars
+}
+
+function applyThemePreferencesSync(state: ThemeState) {
+  const root = document.documentElement
+  let actualResolved: ResolvedTheme = state.resolvedTheme
+  if (!actualResolved || (actualResolved !== 'light' && actualResolved !== 'dark')) {
+    logger.error('❌ Invalid resolvedTheme:', actualResolved, 'Falling back to light')
+    actualResolved = 'light'
+  }
+
+  root.classList.toggle('dark', actualResolved === 'dark')
+  root.dataset.theme = state.theme
+  root.dataset.surface = state.surface
+  root.dataset.contrast = state.contrast
+  root.dataset.depth = state.depth
+  root.dataset.motion = state.motion
+  root.dataset.typography = state.typography
+
+  logger.debug('🎨 Setting dataset attributes:', {
+    theme: state.theme, surface: state.surface, contrast: state.contrast,
+    depth: state.depth, motion: state.motion, typography: state.typography,
+    resolved: actualResolved, hasDarkClass: root.classList.contains('dark'),
+  })
+
+  const vars = buildThemeVarsMap(state)
+  if (!vars) {
+    logger.error('❌ buildThemeVarsMap returned null')
+    return
+  }
+
   const optionalSecondary = ['--primary-secondary', '--primary-secondary-foreground', '--accent-secondary', '--accent-secondary-foreground', '--ring-secondary']
   const optionalTertiary = ['--primary-tertiary', '--primary-tertiary-foreground', '--accent-tertiary', '--accent-tertiary-foreground', '--ring-tertiary']
-  if (!secondaryAccentValues) optionalSecondary.forEach((k) => root.style.removeProperty(k))
-  if (!tertiaryAccentValues) optionalTertiary.forEach((k) => root.style.removeProperty(k))
+  if (!state.secondaryAccent) optionalSecondary.forEach((k) => root.style.removeProperty(k))
+  if (!state.tertiaryAccent) optionalTertiary.forEach((k) => root.style.removeProperty(k))
 
-  // Remove legacy surface properties
   root.style.removeProperty('--aetheris-surface')
   root.style.removeProperty('--aetheris-surface-flat')
   root.style.removeProperty('--aetheris-surface-gradient')
 
-  // Apply all variables in one batch
   vars.forEach((value, key) => {
     root.style.setProperty(key, value)
   })
 
-  // Body background (needed for overscroll areas)
-  if (document.body) {
-    document.body.style.backgroundColor = `hsl(${surfaceValues.background})`
+  const backgroundValue = vars.get('--background')
+  if (document.body && backgroundValue) {
+    document.body.style.backgroundColor = `hsl(${backgroundValue})`
   }
 
-  // ── Meta theme-color from actual surface background (M5) ──────────────────
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', hslStringToHex(surfaceValues.background))
+  if (themeColorMeta && backgroundValue) {
+    themeColorMeta.setAttribute('content', hslStringToHex(backgroundValue))
   }
-
-  // Preloader bg/color are intentionally NOT written here — they are only needed
-  // during the initial page load (FOUC script) and are set once during initialize().
 }

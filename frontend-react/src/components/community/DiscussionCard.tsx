@@ -1,14 +1,15 @@
 import { Link, useNavigate } from 'react-router';
-import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
+import { useDiscussionReactionMutation } from '@/hooks/useDiscussionReactionMutation';
 import { UserCardPopover } from '@/components/community/UserCardPopover';
 import {
-  MessageSquare,
-  CheckCircle2,
+  ChatCircle,
+  CheckCircle,
   Lock,
   Eye,
-  Pin,
-} from 'lucide-react';
+  PushPin,
+} from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -55,10 +56,23 @@ export function DiscussionCard({
   const navigate = useNavigate();
   const routeCommunityBase = useCommunityBasePath();
   const realmSlug = useRealmSlugOrDefault();
+  const realmId = useRealmId();
   const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
 
+  const reactMutation = useDiscussionReactionMutation(discussion.id, {
+    currentDiscussion: discussion,
+    realmId,
+  });
+
   const handleReact = (code: string) => {
-    onReact?.(discussion.id, code);
+    reactMutation.mutate(
+      { reaction: code },
+      {
+        onSuccess: () => {
+          onReact?.(discussion.id, code);
+        },
+      }
+    );
   };
 
   const status = statusConfig[discussion.status] || statusConfig.open;
@@ -87,7 +101,8 @@ export function DiscussionCard({
       }}
     >
       <CardContent className="p-3 sm:p-4">
-        <div className="flex gap-3 sm:gap-4">
+        <div className="flex flex-col gap-3 sm:gap-4">
+          {/* Author row */}
           <UserCardPopover
             user={{
               id: discussion.author.id,
@@ -97,18 +112,18 @@ export function DiscussionCard({
               avatar: discussion.author.avatar_url ?? undefined,
             }}
           >
-            <div className="flex flex-1 gap-3 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <Link
                 to={getProfilePath(realmSlug, discussion.author.id)}
                 onClick={(e) => e.stopPropagation()}
-                className="flex flex-col items-center shrink-0 pt-0.5"
+                className="shrink-0 rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
               >
-                <Avatar className="h-8 w-8 sm:h-9 sm:w-9 rounded-[var(--radius-md)]">
+                <Avatar className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] border border-border/60 bg-muted overflow-hidden">
                   <AvatarImage
                     src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
                     alt={authorName}
                   />
-                  <AvatarFallback className="text-xs bg-surface-hover rounded-[var(--radius-md)]">
+                  <AvatarFallback className="text-xs rounded-[var(--radius-md)]">
                     {authorInitial}
                   </AvatarFallback>
                 </Avatar>
@@ -116,7 +131,7 @@ export function DiscussionCard({
               <Link
                 to={getProfilePath(realmSlug, discussion.author.id)}
                 onClick={(e) => e.stopPropagation()}
-                className="min-w-0 flex-1 space-y-2 sm:space-y-2.5 no-underline text-inherit"
+                className="min-w-0 flex-1 no-underline text-inherit"
               >
                 <div className="flex flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground truncate leading-tight">
@@ -124,25 +139,23 @@ export function DiscussionCard({
                   </span>
                   <span className="text-xs text-muted-foreground leading-tight">
                     {timeAgo(discussion.created_at, t)}
+                    {discussion.author.tag && (
+                      <> · @{discussion.author.tag}</>
+                    )}
                   </span>
-                  {discussion.author.tag && (
-                    <span className="text-[11px] text-muted-foreground/90 truncate">
-                      @{discussion.author.tag}
-                    </span>
-                  )}
                 </div>
               </Link>
             </div>
           </UserCardPopover>
 
           {/* Content */}
-          <div className="min-w-0 flex-1 space-y-2 sm:space-y-2.5">
+          <div className="min-w-0 space-y-2 sm:space-y-2.5">
 
             {/* Title + status */}
             <div className="flex items-start gap-2 min-w-0">
               <h3 className="flex-1 text-sm sm:text-base font-semibold leading-snug line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere">
                 {discussion.is_pinned && (
-                  <Pin className="mr-1.5 inline h-3.5 w-3.5 text-primary shrink-0" />
+                  <PushPin size={14} className="mr-1.5 inline text-primary shrink-0" />
                 )}
                 {discussion.title}
               </h3>
@@ -152,7 +165,7 @@ export function DiscussionCard({
                   className={cn('shrink-0 text-[10px] font-medium', status.color)}
                 >
                   {discussion.status === 'resolved' && (
-                    <CheckCircle2 className="mr-0.5 h-3 w-3" />
+                    <CheckCircle size={12} className="mr-0.5" />
                   )}
                   {discussion.status === 'closed' && (
                     <Lock className="mr-0.5 h-3 w-3" />
@@ -206,12 +219,12 @@ export function DiscussionCard({
                   userReaction={discussion.user_reaction ?? null}
                   reactionCounts={discussion.reaction_counts}
                   onReact={handleReact}
-                  disabled={reactionsDisabled}
+                  disabled={reactionsDisabled || reactMutation.isPending}
                 />
               </div>
               <div className="flex items-center gap-3 text-[11px] sm:text-xs text-muted-foreground/90 whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                  <ChatCircle size={14} className="shrink-0" />
                   <span>{discussion.replies_count}</span>
                 </div>
                 <div className="flex items-center gap-1.5">

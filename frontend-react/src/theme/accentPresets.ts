@@ -2849,15 +2849,18 @@ function computeDestructiveHue(accentPrimary: string): { hue: number; blendedSat
  * Generate the destructive colour pair for any accent tone.
  *
  * Priority:
- *   1. Explicit per-tone override (`accentTone.destructive`)
+ *   1. Explicit per-tone override (`accentTone.destructive` and `accentTone.destructiveForeground`)
  *   2. Continuous per-accent computation via `computeDestructiveHue`
+ *
+ * Explicit override is applied only when **both** destructive and destructiveForeground
+ * are set; partial override (only one of the two) is not supported and falls through to computed.
  *
  * Lightness is subtly adjusted by the accent's own saturation so that
  * even two accents sharing a similar hue (e.g. "red" 84 % sat vs
  * "maroon" 60 % sat) receive slightly different destructive colours.
  */
 function generateDestructiveColor(accentTone: AccentTone, mode: ResolvedTheme): { destructive: string; destructiveForeground: string } {
-  // Explicit per-accent override takes precedence
+  // Explicit per-accent override takes precedence (both fields required)
   if (accentTone.destructive && accentTone.destructiveForeground) {
     return {
       destructive: accentTone.destructive,

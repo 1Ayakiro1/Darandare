@@ -11,26 +11,25 @@ import { getProfilePath, REALMS, isValidRealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Calendar,
-  Github,
+  GithubLogo,
   Globe,
-  LayoutGrid,
-  Link2,
+  SquaresFour,
   MapPin,
-  MessageCircle,
-  MessageSquare,
-  MoreHorizontal,
-  NotebookPen,
-  PenSquare,
-  Send,
-  Settings,
+  ChatCircle,
+  DotsThree,
+  NotePencil,
+  PencilSimple,
+  PaperPlaneTilt,
+  Gear,
   Trophy,
-  Twitter,
+  TwitterLogo,
   Users,
   Copy,
   Check,
   Flag,
-  Share2,
-} from 'lucide-react'
+  Share,
+  Link as LinkIcon,
+} from '@phosphor-icons/react'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
 import {
@@ -151,7 +150,7 @@ function CommentsTab({
   if (comments.length === 0) {
     return (
       <div className={EMPTY_STATE}>
-        <MessageSquare className="h-12 w-12 text-muted-foreground/40" />
+        <ChatCircle size={48} className="text-muted-foreground/40" />
         <p className="mt-3 text-sm font-medium text-muted-foreground">{t('profile.noComments')}</p>
       </div>
     )
@@ -688,7 +687,7 @@ export default function ProfilePage() {
       value: 'articles',
       label: (
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
-          <NotebookPen className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <NotePencil size={14} className="sm:w-4 sm:h-4" />
           {t('profile.articlesTab')}
           {articlesCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
@@ -702,7 +701,7 @@ export default function ProfilePage() {
       value: 'posts',
       label: (
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
-          <LayoutGrid className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <SquaresFour size={14} className="sm:w-4 sm:h-4" />
           {t('profile.postsTab')}
           {postsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
@@ -716,7 +715,7 @@ export default function ProfilePage() {
       value: 'discussions',
       label: (
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
-          <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <ChatCircle size={14} className="sm:w-4 sm:h-4" />
           {t('profile.discussionsTab')}
           {discussionsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
@@ -730,7 +729,7 @@ export default function ProfilePage() {
       value: 'comments',
       label: (
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
-          <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <ChatCircle size={14} className="sm:w-4 sm:h-4" />
           {t('profile.commentsTab')}
           {commentsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
@@ -848,12 +847,12 @@ export default function ProfilePage() {
                       className="h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:min-h-10 sm:w-10 sm:min-w-10 md:h-11 md:min-h-[44px] md:w-11 md:min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={t('profile.additionalActions')}
                     >
-                      <MoreHorizontal className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" />
+                      <DotsThree size={16} className="sm:w-4 sm:h-4 md:w-5 md:h-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
                     <DropdownMenuItem onClick={handleShareProfile}>
-                      <Share2 className="mr-2 h-4 w-4" />
+                      <Share size={16} className="mr-2" />
                       {t('profile.shareProfile')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleCopyProfileLink}>
@@ -905,7 +904,7 @@ export default function ProfilePage() {
                     onClick={() => navigate(`${communityBase}/settings/profile`, { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
-                    <Settings className="h-4 w-4 mr-0 sm:mr-2 shrink-0" />
+                    <Gear size={16} className="mr-0 sm:mr-2 shrink-0" />
                     <span className="hidden sm:inline">{t('profile.settings')}</span>
                   </Button>
                 ) : (
@@ -964,7 +963,7 @@ export default function ProfilePage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-primary hover:underline focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <LinkIcon size={14} className="shrink-0" aria-hidden />
                   <span className="truncate max-w-[180px] sm:max-w-[240px]">{displayWebsite}</span>
                 </a>
               )}
@@ -1002,13 +1001,13 @@ export default function ProfilePage() {
                       </div>
                     ) : displayedArticles.length === 0 ? (
                       <div className={EMPTY_STATE}>
-                        <NotebookPen className="h-12 w-12 text-muted-foreground/40" />
+                        <NotePencil size={48} className="text-muted-foreground/40" />
                         <p className="mt-3 text-sm font-medium text-muted-foreground">
                           {isOwnProfile ? t('profile.noArticlesOwn') : t('profile.noArticlesOther')}
                         </p>
                         {isOwnProfile && (
                           <Button className="mt-4 gap-2 h-11" onClick={() => navigate(`${communityBase}/articles/create`)}>
-                            <PenSquare className="h-4 w-4" />
+                            <PencilSimple size={16} />
                             {t('profile.createArticle')}
                           </Button>
                         )}
@@ -1033,7 +1032,7 @@ export default function ProfilePage() {
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
                     ) : displayedPosts.length === 0 ? (
                       <div className={EMPTY_STATE}>
-                        <LayoutGrid className="h-12 w-12 text-muted-foreground/40" />
+                        <SquaresFour size={48} className="text-muted-foreground/40" />
                         <p className="mt-3 text-sm font-medium text-muted-foreground">
                           {isOwnProfile ? t('profile.noPostsOwn') : t('profile.noPostsOther')}
                         </p>
@@ -1053,7 +1052,7 @@ export default function ProfilePage() {
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
                     ) : displayedDiscussions.length === 0 ? (
                       <div className={EMPTY_STATE}>
-                        <MessageCircle className="h-12 w-12 text-muted-foreground/40" />
+                        <ChatCircle size={48} className="text-muted-foreground/40" />
                         <p className="mt-3 text-sm font-medium text-muted-foreground">
                           {isOwnProfile ? t('profile.noDiscussionsOwn') : t('profile.noDiscussionsOther')}
                         </p>

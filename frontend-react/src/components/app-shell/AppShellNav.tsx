@@ -119,7 +119,7 @@ function AppShellNavInner({
               'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
               isDrawer
                 ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-                : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-subtle text-primary hover:bg-surface-hover active:scale-[0.98] border border-border/60'
+                : 'h-11 w-11 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-subtle text-primary hover:bg-surface-hover active:scale-[0.98]'
             )}
           >
             <button type="button" aria-label={t('realms.switchRealm')}>
@@ -198,7 +198,7 @@ function AppShellNavInner({
               className={cn(
                 navLinkClass,
                 'justify-start px-4',
-                isActive && 'bg-surface-hover'
+                isActive && 'bg-surface-subtle'
               )}
               aria-current={isActive ? 'page' : undefined}
               aria-label={t(item.labelKey)}
@@ -219,7 +219,7 @@ function AppShellNavInner({
             type="button"
             onClick={() => handleRailClick(item.path)}
             onDoubleClick={() => handleRailDoubleClick(sectionForItem)}
-            className={cn(railItemClass, isActive && 'relative', index === 0 && 'mt-2')}
+            className={cn(railItemClass, isActive && 'relative')}
             aria-current={isActive ? 'page' : undefined}
             aria-label={t(item.labelKey)}
           >
@@ -234,7 +234,7 @@ function AppShellNavInner({
               className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                 'group-hover:scale-[1.06] group-active:scale-[0.88]',
-                isActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
+                isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
               )}
             >
               <Icon
@@ -277,7 +277,7 @@ function AppShellNavInner({
                 className={cn(
                   navLinkClass,
                   'justify-start px-4',
-                  isAdminActive && 'bg-surface-hover'
+                  isAdminActive && 'bg-surface-subtle'
                 )}
                 aria-current={isAdminActive ? 'page' : undefined}
                 aria-label={adminLabel}
@@ -318,7 +318,7 @@ function AppShellNavInner({
                   className={cn(
                     'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                     'group-hover:scale-[1.06] group-active:scale-[0.88]',
-                    isAdminActive ? 'bg-surface-hover' : 'group-hover:bg-surface-hover'
+                    isAdminActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
                   )}
                 >
                   <ShieldCheck

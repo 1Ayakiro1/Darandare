@@ -4,7 +4,7 @@
  */
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { MessageSquare } from 'lucide-react'
+import { ChatCircle } from '@phosphor-icons/react'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath, type RealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -404,6 +404,35 @@ export function ArticleComments({
       }
       throw new Error('Unsupported entityType')
     },
+    onMutate: async ({ commentId, reaction }) => {
+      const previous = queryClient.getQueryData<ArticleCommentsQueryData>(queryKey)
+      if (!previous?.comments) return { previous }
+
+      const updateOne = (comments: RemoteComment[]): RemoteComment[] =>
+        comments.map((c) => {
+          if (c.id !== commentId) return c
+          const prevReaction = c.userReaction ?? null
+          const newReaction = prevReaction === reaction ? null : reaction
+          const counts = { ...(c.reactionCounts ?? {}) }
+          if (prevReaction && counts[prevReaction] != null) {
+            counts[prevReaction] = Math.max(0, (counts[prevReaction] ?? 0) - 1)
+          }
+          if (newReaction) {
+            counts[newReaction] = (counts[newReaction] ?? 0) + 1
+          }
+          return {
+            ...c,
+            userReaction: newReaction,
+            reactionCounts: counts,
+          }
+        })
+
+      queryClient.setQueryData<ArticleCommentsQueryData>(queryKey, {
+        ...previous,
+        comments: updateOne(previous.comments),
+      })
+      return { previous }
+    },
     onSuccess: (updatedComment) => {
       if ((isArticle || isPost) && updatedComment) {
         queryClient.setQueryData(
@@ -427,7 +456,10 @@ export function ArticleComments({
       }
       if (isDiscussion) queryClient.invalidateQueries({ queryKey })
     },
-    onError: (error: unknown) => {
+    onError: (error: unknown, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(queryKey, context.previous)
+      }
       if (handleRateLimitError(error)) return
       toast.error(getErrorMessage(error, t) || t('article.reactionError'))
     },
@@ -490,7 +522,7 @@ export function ArticleComments({
                       </div>
   ) : combinedComments.length === 0 ? (
     <div className="rounded-lg border border-dashed border-border py-10 sm:py-12 text-center px-4">
-      <MessageSquare className="mx-auto mb-2.5 size-6 sm:size-7 text-muted-foreground/30" aria-hidden />
+      <ChatCircle size={24} className="mx-auto mb-2.5 text-muted-foreground/30 sm:w-7 sm:h-7" aria-hidden />
       <p className="text-[13px] sm:text-sm text-muted-foreground/60 leading-relaxed">
         {t('article.noComments')} {t('article.beFirst')}
       </p>

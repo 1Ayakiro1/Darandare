@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { X, Mail, Globe, MapPin, MessageCircle, Send, Twitter, Github, Loader2, Plus } from 'lucide-react'
+import { X, Envelope, Globe, MapPin, CircleNotch, Plus, LinkedinLogo } from '@phosphor-icons/react'
+import { siDiscord, siTelegram, siX, siGithub, siYoutube, siReddit, siMastodon, siVk, siFacebook } from 'simple-icons'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
@@ -53,6 +54,32 @@ type SocialPlatform = 'discord' | 'telegram' | 'twitter' | 'github' | 'linkedin'
 interface SocialField {
   platform: SocialPlatform
   value: string
+}
+
+const simpleIconByPlatform: Partial<Record<SocialPlatform, { path: string; title: string }>> = {
+  discord: siDiscord,
+  telegram: siTelegram,
+  twitter: siX,
+  github: siGithub,
+  youtube: siYoutube,
+  reddit: siReddit,
+  mastodon: siMastodon,
+  vk: siVk,
+  facebook: siFacebook,
+}
+
+function SocialPlatformIcon({ platform, className = 'h-4 w-4 shrink-0' }: { platform: SocialPlatform; className?: string }) {
+  const icon = simpleIconByPlatform[platform]
+  if (platform === 'linkedin') {
+    return <LinkedinLogo className={className} aria-hidden />
+  }
+  if (!icon) return null
+  return (
+    <svg role="img" viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <title>{icon.title}</title>
+      <path d={icon.path} />
+    </svg>
+  )
 }
 
 export function SocialLinksModal({
@@ -121,22 +148,9 @@ export function SocialLinksModal({
     return labels[platform]
   }
 
-  const getPlatformIcon = (platform: SocialPlatform) => {
-    const icons: Record<SocialPlatform, any> = {
-      discord: MessageCircle,
-      telegram: Send,
-      twitter: Twitter,
-      github: Github,
-      linkedin: Globe,
-      youtube: Globe,
-      reddit: Globe,
-      mastodon: Globe,
-      vk: Globe,
-      facebook: Globe,
-    }
-    const Icon = icons[platform]
-    return <Icon className="h-4 w-4" />
-  }
+  const getPlatformIcon = (platform: SocialPlatform) => (
+    <SocialPlatformIcon platform={platform} className="h-4 w-4" />
+  )
 
   const getPlatformPlaceholder = (platform: SocialPlatform) => {
     const placeholders: Record<SocialPlatform, string> = {
@@ -255,7 +269,7 @@ export function SocialLinksModal({
               <section className="space-y-2">
                 <Label htmlFor="social-email" className="text-xs text-muted-foreground">{t('settings.profile.contactEmail')}</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Envelope size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="social-email"
                     value={contactEmail}
@@ -335,7 +349,10 @@ export function SocialLinksModal({
                 {selectedSocials.map((social, index) => (
                   <section key={index} className="flex gap-2 items-end">
                     <div className="flex-1 space-y-2">
-                      <Label className="text-xs text-muted-foreground">{getPlatformLabel(social.platform)}</Label>
+                      <Label className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <SocialPlatformIcon platform={social.platform} className="h-3.5 w-3.5 shrink-0" />
+                        {getPlatformLabel(social.platform)}
+                      </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                           {getPlatformIcon(social.platform)}
@@ -382,7 +399,10 @@ export function SocialLinksModal({
                 <SelectContent>
                   {availableToAdd.map((platform) => (
                     <SelectItem key={platform} value={platform}>
-                      {getPlatformLabel(platform)}
+                      <span className="flex items-center gap-2">
+                        <SocialPlatformIcon platform={platform} />
+                        {getPlatformLabel(platform)}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -402,7 +422,7 @@ export function SocialLinksModal({
         <Button onClick={onSave} disabled={!hasChanges || isSaving} className="flex-1 gap-2">
           {isSaving ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <CircleNotch size={16} className="animate-spin" />
               {t('settings.profile.saving')}
             </>
           ) : (

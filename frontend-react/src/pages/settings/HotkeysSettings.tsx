@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RotateCcw, Info } from 'lucide-react'
+import { ArrowCounterClockwise, Info } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
@@ -98,7 +98,7 @@ export function HotkeysSettings() {
 
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={handleReset} className="gap-2">
-          <RotateCcw className="h-3.5 w-3.5" />
+          <ArrowCounterClockwise size={14} />
           {t('settings.hotkeys.resetToDefaults')}
         </Button>
         <Tooltip delayDuration={200}>

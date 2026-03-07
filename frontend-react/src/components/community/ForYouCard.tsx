@@ -3,7 +3,7 @@
  * Shows type badge, realm badge, title, snippet, author, stats; links to detail page.
  */
 import { useNavigate } from 'react-router';
-import { FileText, MessageSquare, MessageCircle } from 'lucide-react';
+import { FileText, ChatCircle, ChatCircle } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +20,8 @@ interface ForYouCardProps {
 
 const typeConfig: Record<ForYouItemType, { icon: typeof FileText; labelKey: string }> = {
   article: { icon: FileText, labelKey: 'forYou.typeArticle' },
-  post: { icon: MessageSquare, labelKey: 'forYou.typePost' },
-  discussion: { icon: MessageCircle, labelKey: 'forYou.typeDiscussion' },
+  post: { icon: ChatCircle, labelKey: 'forYou.typePost' },
+  discussion: { icon: ChatCircle, labelKey: 'forYou.typeDiscussion' },
 };
 
 function getDetailPath(realmSlug: string, type: ForYouItemType, id: string): string {
