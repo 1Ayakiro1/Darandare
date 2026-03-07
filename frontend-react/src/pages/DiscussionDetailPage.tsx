@@ -434,7 +434,7 @@ export default function DiscussionDetailPage() {
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="cursor-pointer rounded-[var(--radius-xs)] text-[11px] sm:text-xs px-2 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    className="cursor-pointer rounded-[var(--radius-xs)] text-[11px] sm:text-xs px-2 py-0.5 font-semibold bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
                     onClick={() =>
                       navigate(`${communityBase}/discussions?tag=${encodeURIComponent(tag)}`)
                     }

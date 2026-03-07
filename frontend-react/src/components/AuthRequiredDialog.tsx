@@ -50,7 +50,7 @@ export function AuthRequiredDialog({
     <ResponsiveModal open={open} onOpenChange={onOpenChange}>
       <ResponsiveModal.Content className="w-[calc(100vw-2rem)] max-w-[425px] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] gap-4">
         <ResponsiveModal.Header className="gap-3 text-center sm:text-left">
-          <div className="mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0 sm:h-12 sm:w-12">
+          <div className="mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 sm:mx-0 sm:h-12 sm:w-12">
             <Lock className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
           </div>
           <ResponsiveModal.Title id="auth-required-title" className="text-lg font-semibold leading-tight sm:text-xl">

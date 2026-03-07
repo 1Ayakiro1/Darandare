@@ -185,7 +185,7 @@ export function BillingSettings() {
       {/* Current Plan */}
       <SettingsSection>
         <div className="space-y-4">
-          <div className="rounded-lg border border-border/60 bg-surface-subtle p-4 sm:p-5 space-y-3">
+          <div className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle p-4 sm:p-5 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -240,9 +240,9 @@ export function BillingSettings() {
                 <>
                   {subscription?.cancel_at_period_end ? (
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
-                      className="gap-2"
+                      className="gap-2 rounded-[var(--radius-sm)] bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40"
                       onClick={handleReactivate}
                       disabled={processingAction !== null}
                     >
@@ -298,7 +298,7 @@ export function BillingSettings() {
       {/* Payment History — always visible */}
       <SettingsSection title={t('settings.billing.paymentHistory')}>
         {payments.length === 0 ? (
-          <div className="rounded-lg border border-border/60 bg-surface-subtle p-4 sm:p-5 text-center space-y-1.5">
+          <div className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle p-4 sm:p-5 text-center space-y-1.5">
             <p className="text-sm text-muted-foreground">{t('settings.billing.noPaymentsYet')}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {t('settings.billing.noPaymentsHint')}
@@ -309,7 +309,7 @@ export function BillingSettings() {
             {payments.map((payment) => (
               <div
                 key={payment.id}
-                className="rounded-lg border border-border/60 bg-surface-subtle p-3 sm:p-4"
+                className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle p-3 sm:p-4"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">

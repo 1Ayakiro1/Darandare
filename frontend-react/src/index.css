@@ -92,12 +92,9 @@
     --feed-max-width: 48rem;
 
     /* R3: surface-subtle and surface-hover are derived via CSS color-mix()
-       from --background and --muted. No more JS HSL math for these.
-       Fallback values below are used by Safari 16.0–16.1 (no color-mix(in oklch)).
-       In light mode the @property initial-values (near-white grays) are acceptable.
-       @supports block below overrides with precise color-mix for modern browsers. */
-    --surface-subtle: color-mix(in oklch, hsl(var(--background)) 88%, hsl(var(--muted)));
-    --surface-hover: color-mix(in oklch, hsl(var(--background)) 78%, hsl(var(--muted)));
+       from --background and --muted. Light: muted-heavy mix so cards stand out. */
+    --surface-subtle: color-mix(in oklch, hsl(var(--background)) 40%, hsl(var(--muted)));
+    --surface-hover: color-mix(in oklch, hsl(var(--background)) 25%, hsl(var(--muted)));
 
     /* Code block — слегка темнее рамки для читаемости */
     --code-block-bg: color-mix(in oklch, hsl(var(--border)) 92%, hsl(var(--muted-foreground)) 8%);

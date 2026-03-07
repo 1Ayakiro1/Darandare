@@ -94,18 +94,20 @@ function AppShellTopBarInner({
 
       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
         {showAdminBreadcrumbs ? (
-          <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('admin.title')}>
-            <BreadcrumbList className="text-base sm:text-lg font-semibold">
+          <Breadcrumb className="min-w-0 flex-1 overflow-hidden" id="app-shell-page-title" aria-label={t('admin.title')}>
+            <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden text-base sm:text-lg font-semibold">
               {adminCrumbs.map((crumb, i) => (
                 <span key={crumb.path} className="contents">
                   {i > 0 && <BreadcrumbSeparator />}
-                  <BreadcrumbItem>
+                  <BreadcrumbItem className={i === adminCrumbs.length - 1 ? 'min-w-0 shrink' : 'shrink-0'}>
                     {i < adminCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
-                        <Link to={crumb.path}>{t(crumb.labelKey)}</Link>
+                        <Link to={crumb.path} className="truncate">
+                          {t(crumb.labelKey)}
+                        </Link>
                       </BreadcrumbLink>
                     ) : (
-                      <BreadcrumbPage className="font-semibold text-foreground">
+                      <BreadcrumbPage className="truncate font-semibold text-foreground">
                         {pageTitle !== null ? pageTitle : t(crumb.labelKey)}
                       </BreadcrumbPage>
                     )}
@@ -115,18 +117,20 @@ function AppShellTopBarInner({
             </BreadcrumbList>
           </Breadcrumb>
         ) : showSettingsBreadcrumbs ? (
-          <Breadcrumb className="min-w-0 flex-1" id="app-shell-page-title" aria-label={t('settings.title')}>
-            <BreadcrumbList className="text-base sm:text-lg font-semibold">
+          <Breadcrumb className="min-w-0 flex-1 overflow-hidden" id="app-shell-page-title" aria-label={t('settings.title')}>
+            <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden text-base sm:text-lg font-semibold">
               {settingsCrumbs.map((crumb, i) => (
                 <span key={crumb.path} className="contents">
                   {i > 0 && <BreadcrumbSeparator />}
-                  <BreadcrumbItem>
+                  <BreadcrumbItem className={i === settingsCrumbs.length - 1 ? 'min-w-0 shrink' : 'shrink-0'}>
                     {i < settingsCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
-                        <Link to={toCommunityFullPath(crumb.path)}>{t(crumb.labelKey)}</Link>
+                        <Link to={toCommunityFullPath(crumb.path)} className="truncate">
+                          {t(crumb.labelKey)}
+                        </Link>
                       </BreadcrumbLink>
                     ) : (
-                      <BreadcrumbPage className="font-semibold text-foreground">
+                      <BreadcrumbPage className="truncate font-semibold text-foreground">
                         {pageTitle !== null ? pageTitle : t(crumb.labelKey)}
                       </BreadcrumbPage>
                     )}

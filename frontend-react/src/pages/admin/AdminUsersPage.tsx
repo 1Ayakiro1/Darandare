@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import { Search, Ban, ShieldOff, Filter } from 'lucide-react';
+import { MagnifyingGlass, Prohibit, ShieldSlash, Funnel } from '@phosphor-icons/react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,8 +34,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
+import { useEffect } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAppShell } from '@/components/app-shell';
 import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
+import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal';
 import type { AdminUser } from '@/types/admin';
 
 type StatusFilter = 'all' | 'active' | 'banned';
@@ -43,6 +46,7 @@ type StatusFilter = 'all' | 'active' | 'banned';
 export default function AdminUsersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { setRightActions } = useAppShell();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -101,6 +105,11 @@ export default function AdminUsersPage() {
     fetchUsers();
   }, [fetchUsers]);
 
+  useEffect(() => {
+    setRightActions(<AdminHeaderTotal total={total} />);
+    return () => setRightActions(null);
+  }, [total, setRightActions]);
+
   const handleSearch = (value: string) => {
     setSearch(value);
     setPage(1);
@@ -153,13 +162,13 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
+      <div className="flex flex-row flex-nowrap items-center gap-3">
         <AdminRealmFilter
           value={realmId}
           onChange={(id) => { setRealmId(id); setPage(1); }}
         />
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('admin.users.searchPlaceholder')}
             className="pl-9"
@@ -170,7 +179,7 @@ export default function AdminUsersPage() {
         <div className="flex items-center gap-2">
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v as StatusFilter); setPage(1); }}>
             <SelectTrigger className="w-[140px] h-9">
-              <Filter className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+              <Funnel className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -179,14 +188,11 @@ export default function AdminUsersPage() {
               <SelectItem value="banned">{t('admin.users.filterBanned')}</SelectItem>
             </SelectContent>
           </Select>
-          <span className="text-sm text-muted-foreground whitespace-nowrap">
-            {t('admin.common.total')}: {total}
-          </span>
         </div>
       </div>
 
       {selectedUsers.size > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2">
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-4 py-2">
           <span className="text-sm font-medium">{t('common.selected', { count: selectedUsers.size })}</span>
           <Button
             variant="outline"
@@ -297,12 +303,12 @@ export default function AdminUsersPage() {
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       {user.blocked ? (
                         <Button size="sm" variant="outline" onClick={() => handleUnban(user.id)}>
-                          <ShieldOff className="h-3.5 w-3.5 mr-1" />
+                          <ShieldSlash className="h-3.5 w-3.5 mr-1" />
                           {t('admin.users.unban')}
                         </Button>
                       ) : (
                         <Button size="sm" variant="destructive" onClick={() => openBanDialog(user)}>
-                          <Ban className="h-3.5 w-3.5 mr-1" />
+                          <Prohibit className="h-3.5 w-3.5 mr-1" />
                           {t('admin.users.ban')}
                         </Button>
                       )}

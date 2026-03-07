@@ -14,7 +14,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
+const cardStyle = 'border-0 shadow-none bg-surface-subtle';
 const blogItemClass =
   'flex min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 min-h-[40px] text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-foreground';
 
@@ -48,7 +50,7 @@ export default function CreatePostPage() {
   if (blogsQuery.isLoading) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
-        <Card className="border-border/60 rounded-[var(--radius-md)]">
+        <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
           <CardContent className="p-6">
             <Skeleton className="h-8 w-48 mb-4" />
             <div className="space-y-2">
@@ -65,7 +67,7 @@ export default function CreatePostPage() {
   if (blogs.length === 0) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
-        <Card className="border-dashed">
+        <Card className={cardStyle}>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('createPost.noBlogs')}</p>
             <p className="mt-2 text-sm text-muted-foreground">{t('createPost.createBlogFirst')}</p>
@@ -88,7 +90,7 @@ export default function CreatePostPage() {
 
   return (
     <main id="main" className="container py-6 px-4 sm:px-6">
-      <Card className="border-border/60 rounded-[var(--radius-md)]">
+      <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
         <CardContent className="p-6">
           <h1 className="text-lg font-semibold mb-1">{t('createPost.chooseBlog')}</h1>
           <p className="text-sm text-muted-foreground mb-4">{t('createPost.hint')}</p>

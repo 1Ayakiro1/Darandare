@@ -58,7 +58,7 @@ export function HomePageFilterChips({
             <Badge
               key={tag}
               variant="secondary"
-              className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-xs sm:text-xs break-words overflow-wrap-anywhere"
+              className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 transition-colors text-xs sm:text-xs break-words overflow-wrap-anywhere"
               style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
               onClick={() => onTagRemove(tag)}
             >

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { CheckCircle, XCircle, FileText, MessageSquare } from 'lucide-react';
+import { CheckCircle, XCircle, FileText, ChatsCircle } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,11 +18,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAppShell } from '@/components/app-shell';
+import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal';
 import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
 import type { AdminContentItem } from '@/types/admin';
 
 export default function AdminModerationQueuePage() {
   const { t } = useTranslation();
+  const { setRightActions } = useAppShell();
   const [tab, setTab] = useState<'articles' | 'posts'>('articles');
   const [realmId, setRealmId] = useState<string | null>(null);
   const [items, setItems] = useState<AdminContentItem[]>([]);
@@ -52,6 +55,11 @@ export default function AdminModerationQueuePage() {
   useEffect(() => {
     fetchQueue();
   }, [fetchQueue]);
+
+  useEffect(() => {
+    setRightActions(<AdminHeaderTotal total={total} />);
+    return () => setRightActions(null);
+  }, [total, setRightActions]);
 
   const handleApprove = async (item: AdminContentItem) => {
     setProcessing(item.id);
@@ -95,12 +103,12 @@ export default function AdminModerationQueuePage() {
 
   const pillsOptions = [
     { value: 'articles' as const, label: (<span className="inline-flex items-center gap-1.5"><FileText className="h-3.5 w-3.5" />{t('admin.moderation.articles')}</span>) },
-    { value: 'posts' as const, label: (<span className="inline-flex items-center gap-1.5"><MessageSquare className="h-3.5 w-3.5" />{t('admin.moderation.posts')}</span>) },
+    { value: 'posts' as const, label: (<span className="inline-flex items-center gap-1.5"><ChatsCircle className="h-3.5 w-3.5" />{t('admin.moderation.posts')}</span>) },
   ];
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-nowrap items-center gap-4">
         <AdminRealmFilter value={realmId} onChange={setRealmId} />
         <PillsGroup
           layoutId="admin-moderation-type-pill"
@@ -108,13 +116,15 @@ export default function AdminModerationQueuePage() {
           onChange={(v) => setTab(v as 'articles' | 'posts')}
           options={pillsOptions}
           align="start"
+          unselectedVariant="card"
+          noBottomMargin
         />
       </div>
 
       <div className="space-y-4">
           {loading ? (
             Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i}>
+              <Card key={i} className="border-0 shadow-none bg-surface-subtle">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
                     <Skeleton className="h-10 w-10 rounded-full" />
@@ -128,16 +138,16 @@ export default function AdminModerationQueuePage() {
               </Card>
             ))
           ) : items.length === 0 ? (
-            <Card>
+            <Card className="border-0 shadow-none bg-surface-subtle">
               <CardContent className="py-12 text-center text-muted-foreground">
-                <CheckCircle className="h-12 w-12 mx-auto mb-4 text-green-500/50" />
+                <CheckCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/60" />
                 <p className="text-lg font-medium">{t('admin.moderation.allClear')}</p>
                 <p className="text-sm">{t('admin.moderation.noPending')}</p>
               </CardContent>
             </Card>
           ) : (
             items.map((item) => (
-              <Card key={item.id}>
+              <Card key={item.id} className="border-0 shadow-none bg-surface-subtle">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
                     <Avatar className="h-10 w-10">
@@ -185,11 +195,6 @@ export default function AdminModerationQueuePage() {
             ))
           )}
 
-          {total > 0 && (
-            <p className="text-sm text-muted-foreground text-center">
-              {t('admin.common.total')}: {total}
-            </p>
-          )}
       </div>
 
       {/* Reject dialog */}

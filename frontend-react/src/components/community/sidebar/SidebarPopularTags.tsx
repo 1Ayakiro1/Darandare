@@ -40,7 +40,7 @@ export function SidebarPopularTags({
                 'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                 isActive
                   ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
-                  : 'bg-primary/10 text-primary hover:bg-primary/15'
+                  : 'bg-primary/5 text-primary hover:bg-primary/10'
               )}
               onClick={() => onTagClick?.(tag)}
               aria-pressed={isActive}

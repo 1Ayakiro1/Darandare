@@ -23,9 +23,11 @@ export function HubRecentDiscussions() {
     gcTime: 10 * 60 * 1000,
   });
 
+  const sectionClass = 'rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4';
+
   if (isError) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.recentDiscussions')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.recentDiscussions')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.recentDiscussions')}</h3>
         <p className="text-sm text-muted-foreground">{t('common.error')}</p>
       </section>
@@ -34,7 +36,7 @@ export function HubRecentDiscussions() {
 
   if (isLoading) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.recentDiscussions')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.recentDiscussions')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.recentDiscussions')}</h3>
         <ul className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -50,7 +52,7 @@ export function HubRecentDiscussions() {
   const discussions = data?.discussions ?? [];
 
   return (
-    <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.recentDiscussions')}>
+    <section className={sectionClass} aria-label={t('communityHub.widgets.recentDiscussions')}>
       <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.recentDiscussions')}</h3>
       {discussions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('discussions.empty')}</p>

@@ -1,5 +1,7 @@
-import { useNavigate } from 'react-router';
-import { useCommunityBasePath } from '@/hooks/useRealm';
+import { Link, useNavigate } from 'react-router';
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { getProfilePath } from '@/lib/realms';
+import { UserCardPopover } from '@/components/community/UserCardPopover';
 import {
   MessageSquare,
   CheckCircle2,
@@ -27,8 +29,8 @@ interface DiscussionCardProps {
 }
 
 const statusConfig = {
-  open: { color: 'bg-primary/10 text-primary', label: 'discussion.statusOpen' },
-  resolved: { color: 'bg-primary/15 text-primary', label: 'discussion.statusResolved' },
+  open: { color: 'bg-primary/5 text-primary', label: 'discussion.statusOpen' },
+  resolved: { color: 'bg-primary/5 text-primary', label: 'discussion.statusResolved' },
   closed: { color: 'bg-muted text-muted-foreground', label: 'discussion.statusClosed' },
 } as const;
 
@@ -52,6 +54,7 @@ export function DiscussionCard({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const routeCommunityBase = useCommunityBasePath();
+  const realmSlug = useRealmSlugOrDefault();
   const communityBase = realmSlugOverride != null ? `/${realmSlugOverride}/community` : routeCommunityBase;
 
   const handleReact = (code: string) => {
@@ -85,35 +88,55 @@ export function DiscussionCard({
     >
       <CardContent className="p-3 sm:p-4">
         <div className="flex gap-3 sm:gap-4">
-          {/* Author avatar */}
-          <div className="flex flex-col items-center shrink-0 pt-0.5">
-            <Avatar className="h-8 w-8 sm:h-9 sm:w-9 rounded-[var(--radius-md)]">
-              <AvatarImage
-                src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
-                alt={authorName}
-              />
-              <AvatarFallback className="text-xs bg-surface-hover rounded-[var(--radius-md)]">
-                {authorInitial}
-              </AvatarFallback>
-            </Avatar>
-          </div>
+          <UserCardPopover
+            user={{
+              id: discussion.author.id,
+              username: authorName,
+              nickname: discussion.author.nickname ?? undefined,
+              tag: discussion.author.tag ?? undefined,
+              avatar: discussion.author.avatar_url ?? undefined,
+            }}
+          >
+            <div className="flex flex-1 gap-3 sm:gap-4 min-w-0">
+              <Link
+                to={getProfilePath(realmSlug, discussion.author.id)}
+                onClick={(e) => e.stopPropagation()}
+                className="flex flex-col items-center shrink-0 pt-0.5"
+              >
+                <Avatar className="h-8 w-8 sm:h-9 sm:w-9 rounded-[var(--radius-md)]">
+                  <AvatarImage
+                    src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
+                    alt={authorName}
+                  />
+                  <AvatarFallback className="text-xs bg-surface-hover rounded-[var(--radius-md)]">
+                    {authorInitial}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
+              <Link
+                to={getProfilePath(realmSlug, discussion.author.id)}
+                onClick={(e) => e.stopPropagation()}
+                className="min-w-0 flex-1 space-y-2 sm:space-y-2.5 no-underline text-inherit"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium text-foreground truncate leading-tight">
+                    {authorName}
+                  </span>
+                  <span className="text-xs text-muted-foreground leading-tight">
+                    {timeAgo(discussion.created_at, t)}
+                  </span>
+                  {discussion.author.tag && (
+                    <span className="text-[11px] text-muted-foreground/90 truncate">
+                      @{discussion.author.tag}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            </div>
+          </UserCardPopover>
 
           {/* Content */}
           <div className="min-w-0 flex-1 space-y-2 sm:space-y-2.5">
-            {/* Author block: nickname on first line, time under it */}
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-foreground truncate leading-tight">
-                {authorName}
-              </span>
-              <span className="text-xs text-muted-foreground leading-tight">
-                {timeAgo(discussion.created_at, t)}
-              </span>
-              {discussion.author.tag && (
-                <span className="text-[11px] text-muted-foreground/90 truncate">
-                  @{discussion.author.tag}
-                </span>
-              )}
-            </div>
 
             {/* Title + status */}
             <div className="flex items-start gap-2 min-w-0">
@@ -151,7 +174,7 @@ export function DiscussionCard({
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="rounded-[var(--radius-xs)] text-[10px] px-2 py-0.5 font-semibold bg-primary/10 text-primary cursor-pointer transition-all duration-200 hover:bg-primary/20 hover:ring-1 hover:ring-primary/30"
+                    className="rounded-[var(--radius-xs)] text-[10px] px-2 py-0.5 font-semibold bg-primary/5 text-primary cursor-pointer transition-all duration-200 hover:bg-primary/10 hover:ring-1 hover:ring-primary/30"
                     style={{
                       wordBreak: 'break-word',
                       overflowWrap: 'anywhere',

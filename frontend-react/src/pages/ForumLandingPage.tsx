@@ -234,10 +234,10 @@ export default function ForumLandingPage() {
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
+                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/5 text-primary hover:bg-primary/10">
                       {t('forumLanding.demoCard.tagRust')}
                     </Badge>
-                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/10 text-primary">
+                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/5 text-primary hover:bg-primary/10">
                       {t('forumLanding.demoCard.tagPerformance')}
                     </Badge>
                   </div>

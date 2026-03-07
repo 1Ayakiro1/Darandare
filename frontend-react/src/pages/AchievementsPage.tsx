@@ -167,7 +167,7 @@ function AchievementMedallion({ Icon, unlocked }: { Icon: LucideIcon; unlocked: 
     <div
       className={cn(
         'flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-border/60 sm:h-16 sm:w-16',
-        unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-subtle text-muted-foreground'
+        unlocked ? 'bg-primary/5 text-primary' : 'bg-surface-subtle text-muted-foreground'
       )}
     >
       {unlocked ? (
@@ -225,6 +225,7 @@ export default function AchievementsPage() {
           align="start"
           value={filter}
           onChange={setFilter}
+          unselectedVariant="card"
           options={filterOptions.map((opt) => ({
             value: opt.value,
             label: t(opt.labelKey),

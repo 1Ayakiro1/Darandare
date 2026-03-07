@@ -1162,7 +1162,7 @@ export default function ArticlePage() {
                       {article.difficulty && (
                         <>
                           <span className="text-muted-foreground/60 hidden sm:inline">•</span>
-                          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
+                          <Badge variant="secondary" className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10">
                             {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                           </Badge>
                         </>
@@ -1559,7 +1559,7 @@ export default function ArticlePage() {
                 {article.difficulty && (
                   <>
                     <span className="text-border hidden sm:inline">•</span>
-                    <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent">
+                    <Badge variant="secondary" className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10">
                       {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
                     </Badge>
                   </>
@@ -1730,7 +1730,7 @@ export default function ArticlePage() {
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 break-words overflow-wrap-anywhere"
+                  className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 break-words overflow-wrap-anywhere hover:bg-primary/10"
                   style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
                 >
                   {tag}

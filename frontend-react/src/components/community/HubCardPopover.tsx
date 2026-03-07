@@ -16,6 +16,7 @@ import { getHubById } from '@/api/hubs';
 import { useHubSubscription } from '@/hooks/useHubSubscription';
 import { queryKeys } from '@/lib/queryConstants';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useRealmId } from '@/hooks/useRealm';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { useHubPopoverStore } from '@/stores/hubPopoverStore';
@@ -31,9 +32,10 @@ interface HubCardPopoverProps {
 
 function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
   const { t } = useTranslation();
-  const { data: hubDetails, isLoading } = useQuery({
-    queryKey: queryKeys.hubById(hubId),
-    queryFn: () => getHubById(hubId),
+  const realmId = useRealmId();
+  const { data: hubDetails, isLoading, isError } = useQuery({
+    queryKey: [...queryKeys.hubById(hubId), realmId ?? ''],
+    queryFn: () => getHubById(hubId, realmId),
     enabled: open,
     staleTime: 2 * 60 * 1000,
   });
@@ -41,6 +43,13 @@ function HubCardContent({ hubId, open }: { hubId: string; open: boolean }) {
   const isSubscribed = subscribedHubIds.includes(hubId);
 
   if (!open) return null;
+  if (isError) {
+    return (
+      <p className="text-sm text-muted-foreground py-2">
+        {t('common.loadError') || 'Не удалось загрузить'}
+      </p>
+    );
+  }
   if (isLoading || !hubDetails) {
     return (
       <div className="flex items-center gap-3 p-1">

@@ -34,7 +34,10 @@ import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { logger } from '@/lib/logger'
+import { cn } from '@/lib/utils'
 import type { Collection } from '@/types/collection'
+
+const cardStyle = 'border-0 shadow-none bg-surface-subtle'
 
 export default function CollectionsListPage() {
   const navigate = useNavigate()
@@ -154,7 +157,7 @@ export default function CollectionsListPage() {
     return (
       <div className="min-h-screen app-surface">
         <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
-          <Card className="max-w-md w-full border-dashed bg-muted/20">
+          <Card className={cn(cardStyle, 'max-w-md w-full')}>
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
               <FolderPlus className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">
@@ -179,7 +182,7 @@ export default function CollectionsListPage() {
         <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="border-border/60">
+              <Card key={i} className={cardStyle}>
                 <CardHeader className="p-4 sm:p-6">
                   <Skeleton className="h-5 w-2/3 mb-2" />
                   <Skeleton className="h-4 w-full max-w-md" />
@@ -197,7 +200,7 @@ export default function CollectionsListPage() {
     <div className="min-h-screen app-surface">
       <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
         {collections.length === 0 ? (
-          <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30">
+          <Card className={cn(cardStyle, 'mx-auto max-w-2xl w-full')}>
             <CardContent className="flex flex-col items-center justify-center gap-3 sm:gap-4 py-10 sm:py-12 text-center px-4 sm:px-6">
               <FolderPlus className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">{t('collections.emptyTitle')}</CardTitle>
@@ -229,7 +232,7 @@ export default function CollectionsListPage() {
             </div>
             <div className="space-y-3 sm:space-y-4">
               {collections.map((c) => (
-                <Card key={c.id} className="border-border/60">
+                <Card key={c.id} className={cardStyle}>
                   <CardHeader className="flex flex-row items-start justify-between gap-2 p-4 sm:p-6">
                     <div
                       className="flex-1 min-w-0 cursor-pointer"

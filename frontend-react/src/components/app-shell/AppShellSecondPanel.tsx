@@ -209,14 +209,11 @@ function AppShellSecondPanelInner({
           </>
         ) : section === 'discussions' ? (
           <>
-            {/* Все обсуждения, Закладки, Мои темы */}
+            {/* Все обсуждения, Мои темы */}
             {items.map((item) => {
-              const itemPath = item.path.split('?')[0]
               const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
               let isActive: boolean
-              if (itemPath === '/community/bookmarks') {
-                isActive = pathname === toFullPath('/community/bookmarks')
-              } else if (itemTab === 'mine') {
+              if (itemTab === 'mine') {
                 isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
               } else {
                 isActive = pathname === toFullPath('/community/discussions') && !channelParam && tabParam !== 'mine'

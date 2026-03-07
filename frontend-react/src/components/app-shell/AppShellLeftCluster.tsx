@@ -266,7 +266,7 @@ function AppShellLeftClusterInner({
                     className={cn(
                       'h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-sm font-semibold gap-2',
                       pathname === '/auth' &&
-                        'border-primary/50 bg-primary/10 text-primary cursor-not-allowed opacity-90'
+                        'border-primary/50 bg-primary/5 text-primary cursor-not-allowed opacity-90'
                     )}
                   >
                     {pathname === '/auth' ? (
@@ -373,7 +373,7 @@ function AppShellLeftClusterInner({
       }}
       className={cn(
         'absolute right-0 top-0 bottom-0 z-10 cursor-col-resize touch-none transition-colors',
-        'hover:bg-primary/20 active:bg-primary/30',
+        'hover:bg-primary/10 active:bg-primary/15',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
       )}
       style={{

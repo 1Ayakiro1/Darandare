@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -63,6 +63,17 @@ export default function AdminUserDetailPage() {
 
   const profile = data.profile;
 
+  const formatRub = (amount: number) =>
+    new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(amount);
+
+  const cardStyle = 'border-0 shadow-none bg-surface-subtle';
+
+  const formatDateSafe = (value: string | undefined | null) => {
+    if (!value) return '—';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center gap-4">
@@ -73,7 +84,7 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Profile card */}
-      <Card>
+      <Card className={cardStyle}>
         <CardContent className="pt-6">
           <div className="flex items-start gap-4">
             <Avatar className="h-16 w-16">
@@ -103,7 +114,7 @@ export default function AdminUserDetailPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Subscription */}
-        <Card>
+        <Card className={cardStyle}>
           <CardHeader>
             <CardTitle className="text-base">{t('admin.users.subscription')}</CardTitle>
           </CardHeader>
@@ -113,16 +124,16 @@ export default function AdminUserDetailPage() {
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('admin.users.plan')}</span>
                   <span className="font-medium">
-                  {(() => {
-                    const key = `admin.users.plans.${data.subscription.plan}`;
-                    const label = t(key);
-                    return label !== key ? label : data.subscription.plan;
-                  })()}
-                </span>
+                    {(() => {
+                      const key = `admin.users.plans.${data.subscription.plan}`;
+                      const label = t(key);
+                      return label !== key ? label : data.subscription.plan;
+                    })()}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('admin.users.status')}</span>
-                  <Badge variant={data.subscription.status === 'active' ? 'default' : 'secondary'}>
+                  <Badge variant={data.subscription.status === 'active' ? 'secondary' : 'outline'}>
                     {(() => {
                       const key = `admin.users.subscriptionStatus.${data.subscription.status}`;
                       const label = t(key);
@@ -132,7 +143,7 @@ export default function AdminUserDetailPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t('admin.users.periodEnd')}</span>
-                  <span>{new Date(data.subscription.period_end).toLocaleDateString()}</span>
+                  <span>{formatDateSafe(data.subscription.period_end)}</span>
                 </div>
               </div>
             ) : (
@@ -142,7 +153,7 @@ export default function AdminUserDetailPage() {
         </Card>
 
         {/* Ban history */}
-        <Card>
+        <Card className={cardStyle}>
           <CardHeader>
             <CardTitle className="text-base">{t('admin.users.banHistory')}</CardTitle>
           </CardHeader>
@@ -152,18 +163,18 @@ export default function AdminUserDetailPage() {
             ) : (
               <div className="space-y-3">
                 {data.bans.map((ban) => (
-                  <div key={ban.id} className="text-sm border rounded-lg p-3 space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div key={ban.id} className="text-sm rounded-lg border border-border/60 p-3 space-y-1">
+                    <div className="flex flex-nowrap items-center gap-2">
                       <Badge variant={ban.is_active ? 'destructive' : 'secondary'}>
                         {ban.is_active ? t('admin.users.activeBan') : t('admin.users.expired')}
                       </Badge>
-                      <span className="text-muted-foreground text-xs">
+                      <span className="text-sm text-muted-foreground shrink-0">
                         {new Date(ban.created_at).toLocaleString()}
                       </span>
                     </div>
                     <p>{ban.reason}</p>
                     {ban.expires_at && (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {t('admin.users.expiresAt')}: {new Date(ban.expires_at).toLocaleString()}
                       </p>
                     )}
@@ -176,56 +187,64 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Payments */}
-      {data.payments.length > 0 && (
-        <div>
-          <h3 className="text-base font-semibold mb-3">{t('admin.users.payments')}</h3>
-          <div className="rounded-lg border overflow-x-auto">
-            <Table>
-              <TableHeader>
+      <div>
+        <h3 className="text-base font-semibold">{t('admin.users.payments')}</h3>
+        <div className="rounded-lg border overflow-x-auto mt-3">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('admin.finance.amount')}</TableHead>
+                <TableHead>{t('admin.finance.status')}</TableHead>
+                <TableHead>{t('admin.finance.period')}</TableHead>
+                <TableHead>{t('admin.finance.date')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.payments.length === 0 ? (
                 <TableRow>
-                  <TableHead>{t('admin.finance.amount')}</TableHead>
-                  <TableHead>{t('admin.finance.status')}</TableHead>
-                  <TableHead>{t('admin.finance.period')}</TableHead>
-                  <TableHead>{t('admin.finance.date')}</TableHead>
+                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    {t('admin.common.noResults')}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.payments.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.amount} {p.currency?.toUpperCase()}</TableCell>
-                    <TableCell>
-                      <Badge variant={p.status === 'succeeded' ? 'default' : 'secondary'}>
-                      {p.status === 'succeeded' ? t('admin.finance.statusSucceeded') : p.status === 'pending' ? t('admin.finance.statusPending') : p.status === 'failed' ? t('admin.finance.statusFailed') : p.status}
-                    </Badge>
+              ) : (
+                data.payments.map((p) => (
+                  <TableRow key={p.id} className="hover:bg-accent/50">
+                    <TableCell className="text-sm font-medium">
+                      {p.currency === 'rub' ? formatRub(p.amount) : `${p.amount} ${p.currency?.toUpperCase() || ''}`}
                     </TableCell>
-                    <TableCell>{p.billing_period || '—'}</TableCell>
-                    <TableCell className="text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      <Badge variant={p.status === 'succeeded' ? 'secondary' : p.status === 'pending' ? 'outline' : 'destructive'}>
+                        {p.status === 'succeeded' ? t('admin.finance.statusSucceeded') : p.status === 'pending' ? t('admin.finance.statusPending') : p.status === 'failed' ? t('admin.finance.statusFailed') : p.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{p.billing_period || '—'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                ))
+              )}
+            </TableBody>
+          </Table>
         </div>
-      )}
+      </div>
 
       {/* Articles */}
       {data.articles.length > 0 && (
-        <Card>
+        <Card className={cardStyle}>
           <CardHeader>
             <CardTitle className="text-base">{t('admin.users.articles')} ({data.articles.length})</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               {data.articles.map((a) => (
-                <div key={a.id} className="flex items-center justify-between text-sm border rounded-lg p-3">
-                  <span className="font-medium truncate flex-1">{a.title}</span>
-                  <div className="flex items-center gap-2 ml-4">
+                <div key={a.id} className="flex flex-nowrap items-center justify-between gap-2 text-sm rounded-lg border border-border/60 p-3">
+                  <span className="font-medium truncate min-w-0 flex-1">{a.title}</span>
+                  <div className="flex flex-nowrap items-center gap-2 shrink-0">
                     {a.moderation_status !== 'approved' && (
                       <Badge variant="outline">
                         {a.moderation_status === 'pending_review' ? t('admin.content.statusPending') : a.moderation_status === 'rejected' ? t('admin.content.statusRejected') : a.moderation_status}
                       </Badge>
                     )}
-                    <span className="text-muted-foreground text-xs">{t('admin.users.viewsCount', { count: String(a.views || 0) })}</span>
+                    <span className="text-sm text-muted-foreground">{t('admin.users.viewsCount', { count: String(a.views || 0) })}</span>
                   </div>
                 </div>
               ))}

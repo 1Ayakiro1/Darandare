@@ -637,7 +637,7 @@ export function FiltersDrawer({
                         <Badge
                           key={tag}
                           variant="secondary"
-                          className="cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary hover:bg-primary/15 pr-1.5 gap-1 transition-colors"
+                          className="cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/5 text-primary hover:bg-primary/10 pr-1.5 gap-1 transition-colors"
                           onClick={() => handleRemoveTag(tag)}
                         >
                           {tag}
@@ -662,7 +662,7 @@ export function FiltersDrawer({
                                 'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                                 isSelected
                                   ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
-                                  : 'bg-primary/10 text-primary hover:bg-primary/15'
+                                  : 'bg-primary/5 text-primary hover:bg-primary/10'
                               )}
                               onClick={() =>
                                 setLocalTags((prev) =>

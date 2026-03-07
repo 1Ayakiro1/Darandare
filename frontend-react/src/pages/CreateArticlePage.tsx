@@ -37,6 +37,7 @@ import { Drawer } from '@/components/ui/drawer'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import { updateDraft } from '@/api/drafts'
 import { useDraftSync } from '@/hooks/useDraftSync'
+import { useHideBarOnScrollDown } from '@/hooks/useHideBarOnScrollDown'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
@@ -146,6 +147,8 @@ export default function CreateArticlePage() {
 
   // EDITOR_MOBILE_BREAKPOINT (639px): nav fixed + Save draft in header below this; above 640px: nav in flow + Save draft in nav
   const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT)
+  // На мобилках: панель скрывается при скролле вниз, показывается при скролле вверх или у верха (hide-on-scroll-down, show-on-scroll-up). Учитывает prefers-reduced-motion.
+  const stickyBarVisible = useHideBarOnScrollDown({ enabled: isMobile, respectReducedMotion: true })
   const draftParam = searchParams.get('draft')
   // Теперь draft ID - это UUID (строка), а не число
   const draftIdFromQuery = draftParam && draftParam.trim() ? draftParam.trim() : null
@@ -1412,6 +1415,7 @@ export default function CreateArticlePage() {
 
   return (
     <div className="min-h-full bg-background flex flex-col">
+      {/* Контент с padding: только эта часть ограничена контейнером; панель кнопок — снаружи, на всю ширину, чтобы не обрезалась overflow в #app-shell-scroll. */}
       <div className={cn(
         "flex-1 flex flex-col min-h-0 container pt-4 sm:pt-6 px-4 sm:px-6 pb-0"
       )}>
@@ -1493,18 +1497,21 @@ export default function CreateArticlePage() {
               {bodyCharCount.toLocaleString()} / {CONTENT_MAX_LENGTH.toLocaleString()}
             </p>
           )}
+        </div>
+      </div>
 
-          {/* Статичная панель: всегда grid 50/50 — левая кнопка, правая группа Назад/Далее.
-              Обёртка на всю ширину контейнера, контент выровнен по внутренним отступам. */}
-          <div
-            className={cn(
-              "sticky bottom-0 z-10 w-full min-h-[44px] shrink-0",
-              "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3",
-              "-mx-4 sm:-mx-6",
-              "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]"
-            )}
-          >
-            <div className="grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4 px-4 sm:px-6">
+      {/* Статичная панель вынесена из контейнера с padding, чтобы растягиваться на всю ширину #app-shell-scroll без обрезки (overflow-auto у предка обрезал -mx-4/-mx-6). На мобилках скрывается при скролле вниз, показывается при скролле вверх (prefers-reduced-motion учитывается). */}
+      <div
+        aria-hidden={isMobile && !stickyBarVisible}
+        className={cn(
+          "sticky bottom-0 z-10 w-full min-h-[44px] shrink-0",
+          "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3",
+          "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]",
+          "transition-transform duration-200 ease-out motion-reduce:transition-none",
+          isMobile && !stickyBarVisible && "translate-y-full"
+        )}
+      >
+        <div className="container grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4 px-4 sm:px-6">
               <Button
                 variant="outline"
                 onClick={handleSaveDraft}
@@ -1570,8 +1577,6 @@ export default function CreateArticlePage() {
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 </Button>
               )}
-            </div>
-          </div>
         </div>
       </div>
 

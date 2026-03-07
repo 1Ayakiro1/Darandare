@@ -125,7 +125,7 @@ export default function PostsCatalogPage() {
   if (isError) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
-        <Card className="border-destructive/50">
+        <Card className="border-0 shadow-none bg-surface-subtle">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
             <Button variant="outline" onClick={() => navigate(`${communityBase}/posts`)} className="mt-4">
@@ -184,7 +184,7 @@ export default function PostsCatalogPage() {
       </div>
 
       {blogs.length === 0 ? (
-        <Card className="border-dashed">
+        <Card className="border-0 shadow-none bg-surface-subtle">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">
               {searchQuery || hubId ? t('posts.catalogNoResults') : t('posts.catalogComingSoon')}

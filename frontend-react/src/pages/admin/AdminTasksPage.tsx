@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Plus, Trash2, MoreHorizontal, Check } from 'lucide-react';
+import { Plus, Trash, DotsThree, Check, MagnifyingGlass } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,9 +31,20 @@ import {
 import { DataTable } from '@/components/ui/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/ui/data-table/data-table-column-header';
 import { DataTableFacetedFilter } from '@/components/ui/data-table/data-table-faceted-filter';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB';
+import { useAppShell } from '@/components/app-shell';
+import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AdminTask } from '@/types/admin';
 
@@ -45,6 +56,7 @@ const LABELS = ['bug', 'feature', 'documentation', 'improvement', 'other'] as co
 
 export default function AdminTasksPage() {
   const { t } = useTranslation();
+  const { setRightActions } = useAppShell();
   const [tasks, setTasks] = useState<AdminTask[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -81,6 +93,11 @@ export default function AdminTasksPage() {
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
+
+  useEffect(() => {
+    setRightActions(<AdminHeaderTotal total={total} />);
+    return () => setRightActions(null);
+  }, [total, setRightActions]);
 
   const handleCreate = async () => {
     if (!newTask.title.trim()) return;
@@ -143,7 +160,7 @@ export default function AdminTasksPage() {
             <div>
               <p className="font-medium text-sm">{task.title}</p>
               {task.description && (
-                <p className="text-xs text-muted-foreground truncate max-w-xs">
+                <p className="text-sm text-muted-foreground truncate max-w-xs">
                   {task.description}
                 </p>
               )}
@@ -164,7 +181,7 @@ export default function AdminTasksPage() {
           const key = `admin.tasks.statuses.${status}`;
           const label = t(key);
           return (
-            <span className="text-xs capitalize">
+            <span className="text-sm capitalize">
               {label !== key ? label : status.replace('_', ' ')}
             </span>
           );
@@ -187,7 +204,7 @@ export default function AdminTasksPage() {
           const key = `admin.tasks.priorities.${priority}`;
           const label = t(key);
           return (
-            <Badge variant={priorityColors[priority] as any} className="text-xs">
+            <Badge variant={priorityColors[priority] as any}>
               {label !== key ? label : priority}
             </Badge>
           );
@@ -211,7 +228,7 @@ export default function AdminTasksPage() {
           const key = `admin.tasks.labels.${labelVal}`;
           const translated = t(key);
           return (
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline">
               {translated !== key ? translated : labelVal}
             </Badge>
           );
@@ -230,7 +247,7 @@ export default function AdminTasksPage() {
           const value = row.getValue<string>('created_at');
           const date = value ? new Date(value) : null;
           return (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {date ? date.toLocaleString() : '—'}
             </span>
           );
@@ -254,7 +271,7 @@ export default function AdminTasksPage() {
                     className="h-8 w-8"
                     aria-label={t('admin.common.actions')}
                   >
-                    <MoreHorizontal className="h-4 w-4" />
+                    <DotsThree className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -287,7 +304,7 @@ export default function AdminTasksPage() {
                     onClick={() => handleDelete(task.id)}
                     className="flex items-center gap-2 px-2 py-2 text-sm text-destructive focus:text-destructive"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash className="h-3.5 w-3.5" />
                     <span>{t('common.delete')}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -304,60 +321,80 @@ export default function AdminTasksPage() {
   const totalPages = Math.ceil(total / 50);
 
   return (
-    <div>
-      <div className="flex flex-col gap-4">
-        {!loading && tasks.length === 0 ? (
-          <div className="rounded-md border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-            {t('admin.common.noResults')}
-          </div>
-        ) : (
-          <DataTable<AdminTask, unknown>
-            columns={columns}
-            data={tasks}
-            pagination={false}
-            toolbar={(table) => (
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="flex flex-1 items-center gap-2">
-                  <Input
-                    placeholder={t('admin.tasks.searchPlaceholder')}
-                    className="h-8 w-full max-w-xs"
-                    value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
-                    onChange={(event) =>
-                      table.getColumn('title')?.setFilterValue(event.target.value)
-                    }
-                  />
-                  <DataTableFacetedFilter
-                    column={table.getColumn('status')}
-                    title={t('admin.tasks.status')}
-                    options={STATUS_OPTIONS}
-                  />
-                  <DataTableFacetedFilter
-                    column={table.getColumn('priority')}
-                    title={t('admin.tasks.priority')}
-                    options={PRIORITY_OPTIONS}
-                  />
-                  {table.getState().columnFilters.length > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 px-2 text-xs"
-                      onClick={() => table.resetColumnFilters()}
-                    >
-                      {t('common.clear')}
-                    </Button>
-                  )}
-                  <span className="text-sm text-muted-foreground shrink-0">
-                    {t('admin.common.total')}: {total}
-                  </span>
-                </div>
+    <div className="space-y-4 sm:space-y-6">
+      {loading ? (
+        <div className="rounded-lg border overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('admin.tasks.taskTitle')}</TableHead>
+                <TableHead>{t('admin.tasks.status')}</TableHead>
+                <TableHead>{t('admin.tasks.priority')}</TableHead>
+                <TableHead>{t('admin.tasks.label')}</TableHead>
+                <TableHead>{t('admin.tasks.createdAt')}</TableHead>
+                <TableHead className="text-right">{t('admin.common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-4 w-48" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <DataTable<AdminTask, unknown>
+          columns={columns}
+          data={tasks}
+          pagination={false}
+          emptyMessage={t('admin.common.noResults')}
+          toolbar={(table) => (
+            <div className="flex flex-row flex-nowrap items-center gap-3">
+              <div className="relative flex-1 max-w-sm">
+                <MagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder={t('admin.tasks.searchPlaceholder')}
+                  className="h-9 pl-9"
+                  value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
+                  onChange={(event) =>
+                    table.getColumn('title')?.setFilterValue(event.target.value)
+                  }
+                />
               </div>
-            )}
-          />
-        )}
-      </div>
+              <DataTableFacetedFilter
+                column={table.getColumn('status')}
+                title={t('admin.tasks.status')}
+                options={STATUS_OPTIONS}
+              />
+              <DataTableFacetedFilter
+                column={table.getColumn('priority')}
+                title={t('admin.tasks.priority')}
+                options={PRIORITY_OPTIONS}
+              />
+              {table.getState().columnFilters.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 px-2 text-xs shrink-0"
+                  onClick={() => table.resetColumnFilters()}
+                >
+                  {t('common.clear')}
+                </Button>
+              )}
+            </div>
+          )}
+        />
+      )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
+        <div className="flex items-center justify-center gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             {t('admin.common.prev')}
           </Button>

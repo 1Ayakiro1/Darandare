@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
 import { ArticleCardActions } from '@/components/article-card/ArticleCardActions'
+import { UserCardPopover } from '@/components/community/UserCardPopover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ReactionBar } from '@/components/ReactionBar'
@@ -187,7 +188,18 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
         className="flex items-center justify-between gap-3 px-[var(--card-padding-inline)] py-[var(--card-padding-block)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <UserCardPopover
+          user={{
+            uuid: article.author?.uuid != null ? String(article.author.uuid) : undefined,
+            id: article.author?.id != null ? String(article.author.id) : article.author?.uuid != null ? String(article.author.uuid) : undefined,
+            username: authorName || article.author?.username || '',
+            nickname: article.author?.nickname,
+            tag: article.author?.tag,
+            avatar: article.author?.avatar,
+          }}
+          className="flex min-w-0 flex-1 items-center gap-3"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
             to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
             className="shrink-0 rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -212,7 +224,8 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
               showHubs={false}
             />
           </div>
-        </div>
+          </div>
+        </UserCardPopover>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -255,7 +268,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           {article.difficulty && (
             <Badge
               variant="secondary"
-              className="bg-primary/10 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent"
+              className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10"
             >
               {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
             </Badge>

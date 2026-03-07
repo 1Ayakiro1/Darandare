@@ -3,7 +3,7 @@
  * Same position and style as AppShellFAB (bottom-right, 56×56).
  */
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import {

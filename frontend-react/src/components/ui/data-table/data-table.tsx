@@ -32,6 +32,8 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   toolbar?: React.ReactNode | ((table: ReactTableInstance<TData>) => React.ReactNode);
   pagination?: boolean;
+  /** Message when data is empty (e.g. localized "No results") */
+  emptyMessage?: React.ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -39,6 +41,7 @@ export function DataTable<TData, TValue>({
   data,
   toolbar,
   pagination = true,
+  emptyMessage = 'No results.',
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -67,7 +70,7 @@ export function DataTable<TData, TValue>({
         (typeof toolbar === 'function'
           ? toolbar(table)
           : toolbar)}
-      <div className="rounded-md border border-border/60">
+      <div className="rounded-lg border overflow-x-auto">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -85,7 +88,7 @@ export function DataTable<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'} className="hover:bg-accent/50">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -97,9 +100,9 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center text-muted-foreground"
+                  className="text-center text-muted-foreground py-8"
                 >
-                  No results.
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             )}

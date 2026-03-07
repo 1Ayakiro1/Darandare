@@ -12,7 +12,7 @@ export default function TermsOfServicePage() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto max-w-4xl px-4 py-8 sm:py-12">
 
-        <Card className="shadow-lg">
+        <Card className="border-0 shadow-none bg-surface-subtle">
           <CardHeader>
             <CardTitle className="text-3xl font-bold">{t('legal.termsOfService.title')}</CardTitle>
             <p className="text-sm text-muted-foreground mt-2">

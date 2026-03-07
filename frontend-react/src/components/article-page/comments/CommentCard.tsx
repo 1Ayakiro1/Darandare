@@ -18,7 +18,7 @@
  * maxDepth is display-only and adapts live via useCommentMaxDepth() → useMediaQuery().
  */
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   Flag,
   MessageSquare,
@@ -39,6 +39,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ReactionBar } from '@/components/ReactionBar'
+import { UserCardPopover } from '@/components/community/UserCardPopover'
 import { cn } from '@/lib/utils'
 import { DEFAULT_VISIBLE_DEPTH } from './constants'
 import type { CommentNode } from './types'
@@ -256,9 +257,22 @@ export function CommentCard({
           <div className="flex-1 min-w-0 pb-0.5 -mt-1.5 sm:-mt-2">
             {/* Header */}
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5">
-              <span className="text-[13px] sm:text-sm font-semibold text-foreground truncate max-w-[140px] sm:max-w-none">
-                {comment.author.username}
-              </span>
+              <UserCardPopover
+                user={{
+                  id: String(comment.author.id),
+                  uuid: (comment.author as { uuid?: string }).uuid,
+                  username: comment.author.username,
+                  avatar: comment.author.avatar,
+                }}
+              >
+                <Link
+                  to={profilePath}
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-[13px] sm:text-sm font-semibold text-foreground truncate max-w-[140px] sm:max-w-none hover:underline"
+                >
+                  {comment.author.username}
+                </Link>
+              </UserCardPopover>
               <span className="text-[11px] sm:text-xs text-muted-foreground shrink-0 tabular-nums">
                 {formatTime(comment.createdAt)}
               </span>
@@ -353,7 +367,7 @@ export function CommentCard({
               <p className="mt-0.5 text-[13px] sm:text-sm text-foreground/90 whitespace-pre-wrap break-words leading-relaxed">
                 {comment.replyToAuthor && (
                   <span className="inline-flex items-baseline mr-1">
-                    <span className="rounded bg-primary/10 text-primary px-1 py-px text-[11px] sm:text-xs font-medium">
+                    <span className="rounded bg-primary/5 text-primary px-1 py-px text-[11px] sm:text-xs font-medium">
                       @{comment.replyToAuthor}
                     </span>
                   </span>

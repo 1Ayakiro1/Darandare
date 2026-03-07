@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router';
 import {
   Users,
   FileText,
-  MessageSquare,
+  ChatsCircle,
   CreditCard,
-  AlertTriangle,
-  ClipboardCheck,
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
+  Warning,
+  ListChecks,
+  CurrencyDollar,
+  TrendUp,
+  TrendDown,
   ArrowUpRight,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -63,12 +63,12 @@ function StatCard({
 }) {
   return (
     <Card
-      className={`transition-all duration-200 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-primary/30 active:scale-[0.98]' : ''}`}
+      className={`border-0 shadow-none bg-surface-subtle transition-all duration-200 ${onClick ? 'cursor-pointer hover:bg-surface-hover/60 active:scale-[0.98]' : ''}`}
       onClick={onClick}
     >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-3 sm:p-6">
         <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <div className="rounded-md bg-muted/50 p-1.5 sm:p-2">
+        <div className="rounded-md bg-muted/30 p-1.5 sm:p-2">
           <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
         </div>
       </CardHeader>
@@ -86,9 +86,9 @@ function StatCard({
               }`}
             >
               {trendDirection === 'up' ? (
-                <TrendingUp className="h-3 w-3" />
+                <TrendUp className="h-3 w-3" />
               ) : trendDirection === 'down' ? (
-                <TrendingDown className="h-3 w-3" />
+                <TrendDown className="h-3 w-3" />
               ) : null}
               {trend}
             </span>
@@ -146,12 +146,14 @@ export default function AdminDashboardPage() {
     }
   }, [isAdmin]);
 
+  const cardStyle = 'border-0 shadow-none bg-surface-subtle';
+
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className={cardStyle}>
               <CardHeader className="pb-2">
                 <Skeleton className="h-4 w-24" />
               </CardHeader>
@@ -163,8 +165,8 @@ export default function AdminDashboardPage() {
           ))}
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
-          <Card><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
+          <Card className={cardStyle}><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
+          <Card className={cardStyle}><CardContent className="pt-6"><Skeleton className="h-[240px]" /></CardContent></Card>
         </div>
       </div>
     );
@@ -195,14 +197,14 @@ export default function AdminDashboardPage() {
           <StatCard
             title={t('admin.dashboard.totalRevenue')}
             value={formatRevenue(stats.totalRevenue)}
-            icon={DollarSign}
+            icon={CurrencyDollar}
             onClick={() => navigate('/admin/finance')}
           />
         )}
         <StatCard
           title={t('admin.dashboard.openReports')}
           value={stats.openReports}
-          icon={AlertTriangle}
+          icon={Warning}
           onClick={() => navigate('/admin/reports')}
         />
         <StatCard
@@ -214,18 +216,18 @@ export default function AdminDashboardPage() {
         <StatCard
           title={t('admin.dashboard.totalPosts')}
           value={stats.totalPosts.toLocaleString()}
-          icon={MessageSquare}
+          icon={ChatsCircle}
           onClick={() => navigate('/admin/content')}
         />
         <StatCard
           title={t('admin.dashboard.totalDiscussions')}
           value={stats.totalDiscussions.toLocaleString()}
-          icon={MessageSquare}
+          icon={ChatsCircle}
         />
         <StatCard
           title={t('admin.dashboard.pendingModeration')}
           value={stats.pendingModeration}
-          icon={ClipboardCheck}
+          icon={ListChecks}
           onClick={() => navigate('/admin/moderation')}
         />
       </div>
@@ -235,7 +237,7 @@ export default function AdminDashboardPage() {
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-7">
           {/* Revenue chart -- owner only, spans 4 cols */}
           {isOwner && (
-            <Card className="lg:col-span-4">
+            <Card className={`${cardStyle} lg:col-span-4`}>
               <CardHeader>
                 <CardTitle className="text-base">{t('admin.dashboard.revenueChart')}</CardTitle>
                 <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
@@ -286,7 +288,7 @@ export default function AdminDashboardPage() {
           )}
 
           {/* Activity chart -- spans 3 cols (or full width if no revenue chart) */}
-          <Card className={isOwner ? 'lg:col-span-3' : 'lg:col-span-7'}>
+          <Card className={`${cardStyle} ${isOwner ? 'lg:col-span-3' : 'lg:col-span-7'}`}>
             <CardHeader>
               <CardTitle className="text-base">{t('admin.dashboard.registrationsChart')}</CardTitle>
               <CardDescription>{t('admin.dashboard.last30Days')}</CardDescription>
@@ -347,7 +349,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Recent users */}
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-base">{t('admin.dashboard.recentUsers')}</CardTitle>
@@ -368,7 +370,7 @@ export default function AdminDashboardPage() {
             {stats.recentUsers.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 rounded-lg p-2 -mx-2 transition-colors"
+                className="flex items-center gap-3 cursor-pointer hover:bg-muted/30 rounded-lg p-2 -mx-2 transition-colors"
                 onClick={() => navigate(`/admin/users/${user.id}`)}
               >
                 <Avatar className="h-8 w-8">

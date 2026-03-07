@@ -4008,7 +4008,7 @@ export function AppearanceSettings() {
       <Card
         key={theme.id}
         className={cn(
-          'relative flex flex-col overflow-hidden transition-all duration-200',
+          'border-0 shadow-none bg-surface-subtle relative flex flex-col overflow-hidden transition-all duration-200',
           'hover:border-primary/50 hover:bg-surface-hover',
           isActive && 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/40'
         )}

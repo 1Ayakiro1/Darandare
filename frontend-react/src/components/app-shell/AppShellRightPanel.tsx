@@ -140,7 +140,7 @@ export function AppShellRightPanel() {
       }}
       className={cn(
         'absolute left-0 top-0 z-10 h-full cursor-col-resize touch-none transition-colors',
-        'hover:bg-primary/20 active:bg-primary/30',
+        'hover:bg-primary/10 active:bg-primary/15',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
       )}
       style={{

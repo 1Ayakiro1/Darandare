@@ -23,9 +23,11 @@ export function HubBookmarksPreview() {
     retry: false,
   });
 
+  const sectionClass = 'rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4';
+
   if (isError) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.bookmarks')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.bookmarks')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.bookmarks')}</h3>
         <p className="text-sm text-muted-foreground">{t('common.error')}</p>
       </section>
@@ -34,7 +36,7 @@ export function HubBookmarksPreview() {
 
   if (isLoading) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.bookmarks')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.bookmarks')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.bookmarks')}</h3>
         <ul className="space-y-2">
           {Array.from({ length: 2 }).map((_, i) => (
@@ -50,7 +52,7 @@ export function HubBookmarksPreview() {
   const bookmarks = data ?? [];
 
   return (
-    <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.bookmarks')}>
+    <section className={sectionClass} aria-label={t('communityHub.widgets.bookmarks')}>
       <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.bookmarks')}</h3>
       {bookmarks.length === 0 ? (
         <>

@@ -65,7 +65,7 @@ function PlatformIcon({ platform }: { platform: SessionInfo['platform'] }) {
 /* ------------------------------------------------------------------ */
 function SessionSkeleton() {
   return (
-    <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40 overflow-hidden">
+    <div className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle divide-y divide-border/40 overflow-hidden">
       {[1, 2, 3].map((i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-3">
           <Skeleton className="h-8 w-8 rounded-[var(--radius-sm)] shrink-0" />
@@ -306,19 +306,19 @@ export function SessionsSettings() {
             </Button>
           </div>
         ) : (
-          <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40 overflow-hidden">
+          <div className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle divide-y divide-border/40 overflow-hidden">
             {sessions.map((session) => (
               <div
                 key={session.id}
                 className={cn(
                   'flex items-center gap-3 px-3 py-3',
-                  session.is_current && 'bg-primary/5'
+                  session.is_current && 'bg-surface-subtle'
                 )}
               >
                 {/* Platform icon */}
                 <div className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] shrink-0',
-                  session.is_current ? 'bg-primary/10' : 'bg-muted/60'
+                  session.is_current ? 'bg-primary/5' : 'bg-muted/40'
                 )}>
                   <PlatformIcon platform={session.platform} />
                 </div>
@@ -328,7 +328,7 @@ export function SessionsSettings() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium truncate">{session.device}</span>
                     {session.is_current && (
-                      <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                      <span className="shrink-0 rounded-full bg-primary/5 px-1.5 py-0.5 text-[10px] font-medium text-primary">
                         {t('settings.sessions.current')}
                       </span>
                     )}

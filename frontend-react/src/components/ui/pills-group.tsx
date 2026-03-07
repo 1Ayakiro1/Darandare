@@ -27,6 +27,8 @@ export interface PillsGroupProps<T extends string> {
   align?: 'center' | 'start'
   /** Unselected pill style: default (bg-muted/50) or card (bg-surface-subtle, как карточки сайдбара) */
   unselectedVariant?: 'default' | 'card'
+  /** When true, no bottom margin (for toolbar row alignment) */
+  noBottomMargin?: boolean
 }
 
 export function PillsGroup<T extends string>({
@@ -39,6 +41,7 @@ export function PillsGroup<T extends string>({
   inline = false,
   align = 'center',
   unselectedVariant = 'default',
+  noBottomMargin = false,
 }: PillsGroupProps<T>) {
   return (
     <div
@@ -47,7 +50,7 @@ export function PillsGroup<T extends string>({
           ? 'flex flex-wrap gap-2'
           : 'relative -mx-2 flex gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:flex-wrap sm:px-0',
         !inline && (align === 'center' ? 'justify-start sm:justify-center' : 'justify-start'),
-        !inline && (compact ? 'mb-4 sm:mb-4' : 'mb-6 sm:mb-8'),
+        !inline && !noBottomMargin && (compact ? 'mb-4 sm:mb-4' : 'mb-6 sm:mb-8'),
         className
       )}
     >
@@ -66,7 +69,7 @@ export function PillsGroup<T extends string>({
               ? 'z-10 text-primary-foreground'
               : unselectedVariant === 'card'
                 ? 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
-                : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground'
           )}
         >
           {value === opt.value && (

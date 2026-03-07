@@ -14,7 +14,7 @@ export interface ArticleCardTagsProps {
 }
 
 const badgeBaseClass =
-  'inline-flex items-center rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/10 text-primary border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+  'inline-flex items-center rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold bg-primary/5 text-primary border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
 export function ArticleCardTags({
   tags,
@@ -34,7 +34,7 @@ export function ArticleCardTags({
         <Badge
           key={tag}
           variant="secondary"
-          className={`${badgeBaseClass} cursor-pointer hover:bg-primary/20`}
+          className={`${badgeBaseClass} cursor-pointer hover:bg-primary/10`}
           onClick={(e) => {
             e.stopPropagation()
             onTagClick?.(tag)

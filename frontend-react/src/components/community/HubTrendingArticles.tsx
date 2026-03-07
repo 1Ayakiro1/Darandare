@@ -24,9 +24,11 @@ export function HubTrendingArticles() {
 
   const articles = data ?? [];
 
+  const sectionClass = 'rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4';
+
   if (isError) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.trendingArticles')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.trendingArticles')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.trendingArticles')}</h3>
         <p className="text-sm text-muted-foreground">{t('common.error')}</p>
       </section>
@@ -35,7 +37,7 @@ export function HubTrendingArticles() {
 
   if (isLoading) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.trendingArticles')}>
+      <section className={sectionClass} aria-label={t('communityHub.widgets.trendingArticles')}>
         <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.trendingArticles')}</h3>
         <ul className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -49,7 +51,7 @@ export function HubTrendingArticles() {
   }
 
   return (
-    <section className="rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle p-4" aria-label={t('communityHub.widgets.trendingArticles')}>
+    <section className={sectionClass} aria-label={t('communityHub.widgets.trendingArticles')}>
       <h3 className="text-sm font-semibold text-foreground mb-3">{t('communityHub.widgets.trendingArticles')}</h3>
       {articles.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('common.loading')}</p>

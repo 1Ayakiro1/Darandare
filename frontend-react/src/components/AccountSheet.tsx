@@ -219,7 +219,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
           )}
         >
             {/* Profile + XP: один блок (аватар, ник, уровень + прогресс) */}
-            <Card className="overflow-hidden border-border/60">
+            <Card className="overflow-hidden border-0 shadow-none bg-surface-subtle">
               <CardContent className="p-3">
                 <div className="flex items-center gap-2.5">
                   {isMobile ? (
@@ -294,7 +294,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
 
             {/* Two cards: streak (left) and subscription (right) — Mangalib style */}
             <div className="grid grid-cols-2 gap-2">
-              <Card className="overflow-hidden border-border/60">
+              <Card className="overflow-hidden border-0 shadow-none bg-surface-subtle">
                 <CardContent className="flex flex-col gap-0.5 p-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Fire className="h-3.5 w-3.5 text-primary/80" />
@@ -306,7 +306,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               {isMobile ? (
                 <Drawer.Close asChild>
                   <button type="button" onClick={() => navigate(`${communityBase}/settings/billing`)} className="text-left">
-                    <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
+                    <Card className={cn('overflow-hidden border-0 shadow-none bg-surface-subtle transition-colors', isVoyager ? 'bg-primary/5 hover:bg-primary/10' : 'bg-destructive/5 hover:bg-destructive/10')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Crown className={cn('h-3.5 w-3.5', isVoyager ? 'text-primary' : 'text-destructive/80')} />
@@ -322,7 +322,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
               ) : (
                 <SheetClose asChild>
                   <button type="button" onClick={() => navigate(`${communityBase}/settings/billing`)} className="text-left">
-                    <Card className={cn('overflow-hidden transition-colors hover:bg-accent/50', isVoyager ? 'border-primary/40 bg-primary/5' : 'border-destructive/40 bg-destructive/5')}>
+                    <Card className={cn('overflow-hidden border-0 shadow-none bg-surface-subtle transition-colors', isVoyager ? 'bg-primary/5 hover:bg-primary/10' : 'bg-destructive/5 hover:bg-destructive/10')}>
                       <CardContent className="flex flex-col gap-0.5 p-3">
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Crown className={cn('h-3.5 w-3.5', isVoyager ? 'text-primary' : 'text-destructive/80')} />

@@ -146,7 +146,7 @@ const CodeBlockHeader = ({
         className={cn(
           'h-6 w-6 flex items-center justify-center rounded shrink-0',
           'text-muted-foreground hover:text-primary',
-          'hover:bg-primary/10 active:bg-primary/15',
+          'hover:bg-primary/5 active:bg-primary/10',
           'transition-all duration-150',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-2'
         )}

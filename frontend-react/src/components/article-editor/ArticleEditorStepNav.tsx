@@ -125,7 +125,7 @@ export function ArticleEditorStepNav({
                   disabled={!currentSettings.stepClickable}
                   className={cn(
                     'px-2 py-1 rounded-md text-xs font-medium transition-all',
-                    i === currentStep ? 'bg-primary text-primary-foreground' : i < currentStep ? 'text-primary hover:bg-primary/10' : 'text-muted-foreground hover:text-foreground'
+                    i === currentStep ? 'bg-primary text-primary-foreground' : i < currentStep ? 'text-primary hover:bg-primary/5' : 'text-muted-foreground hover:text-foreground'
                   )}
                   title={step.label}
                 >
@@ -164,7 +164,7 @@ export function ArticleEditorStepNav({
                   className={cn(
                     'flex items-center justify-center w-8 h-8 rounded-full text-xs font-semibold transition-all',
                     i === currentStep ? 'bg-primary text-primary-foreground shadow-sm scale-110'
-                      : i < currentStep ? 'bg-primary/20 text-primary border-2 border-primary' : 'bg-muted text-muted-foreground border-2 border-border hover:border-primary/50'
+                      : i < currentStep ? 'bg-primary/10 text-primary border-2 border-primary' : 'bg-muted text-muted-foreground border-2 border-border hover:border-primary/50'
                   )}
                   title={step.label}
                 >
@@ -207,7 +207,7 @@ export function ArticleEditorStepNav({
                   className={cn(
                     'px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1',
                     i === currentStep ? 'bg-primary text-primary-foreground shadow-sm'
-                      : i < currentStep ? 'bg-primary/20 text-primary hover:bg-primary/30' : 'bg-muted text-muted-foreground hover:bg-muted-foreground/20 hover:text-foreground',
+                      : i < currentStep ? 'bg-primary/10 text-primary hover:bg-primary/15' : 'bg-muted text-muted-foreground hover:bg-muted-foreground/20 hover:text-foreground',
                     currentSettings.stepClickable && 'cursor-pointer'
                   )}
                   title={step.label}
@@ -254,7 +254,7 @@ export function ArticleEditorStepNav({
                 disabled={!currentSettings.stepClickable}
                 className={cn(
                   'w-8 h-8 rounded-full text-xs font-semibold transition-all',
-                  i === currentStep ? 'bg-primary text-primary-foreground' : i < currentStep ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
+                  i === currentStep ? 'bg-primary text-primary-foreground' : i < currentStep ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
                 )}
                 title={step.label}
               >

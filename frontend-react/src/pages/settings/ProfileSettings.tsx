@@ -538,11 +538,11 @@ export function ProfileSettings() {
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.profile.yourProfile')}</Label>
         
-        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
+        <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
           {/* Avatar preview */}
-          <div className={cn('relative w-12 h-12 overflow-hidden rounded-full shadow-sm shrink-0 border border-border/50', !avatarPreview && colorClass)}>
+          <div className={cn('relative w-12 h-12 overflow-hidden rounded-[var(--radius-md)] shadow-sm shrink-0 border border-border/50', !avatarPreview && colorClass)}>
             {avatarPreview ? (
-              <img loading="lazy" src={avatarPreview} alt={nickname} className="h-full w-full object-cover" />
+              <img loading="lazy" src={avatarPreview} alt={nickname} className="h-full w-full object-cover rounded-[var(--radius-md)]" />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
                 {(nickname || user?.nickname || 'A').charAt(0).toUpperCase()}
@@ -596,9 +596,9 @@ export function ProfileSettings() {
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.profile.contactAndSocial')}</Label>
         
-        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
+        <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
           {/* Icon */}
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/50 shrink-0">
+          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/30 shrink-0">
             <Mail className="h-5 w-5 text-foreground/70" />
                 </div>
           
@@ -657,9 +657,9 @@ export function ProfileSettings() {
       <section className="space-y-3">
         <Label className="text-sm font-semibold">{t('settings.profile.professionalProfile')}</Label>
         
-        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
+        <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
           {/* Icon */}
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/50 shrink-0">
+          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted/30 shrink-0">
             <Briefcase className="h-5 w-5 text-foreground/70" />
             </div>
 

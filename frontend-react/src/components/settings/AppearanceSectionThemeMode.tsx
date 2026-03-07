@@ -16,6 +16,7 @@ export function AppearanceSectionThemeMode() {
         layoutId="theme-mode-pill"
         value={theme}
         onChange={setTheme}
+        unselectedVariant="card"
         options={themeModeOptions.map((opt) => ({
           value: opt.value,
           label: (

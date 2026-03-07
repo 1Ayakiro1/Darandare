@@ -2370,7 +2370,7 @@ export default function EditArticlePage() {
                     {tags.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         {tags.map((tag) => (
-                          <Badge key={tag} variant="secondary" className="bg-primary/10 text-primary text-[10px] sm:text-xs">
+                          <Badge key={tag} variant="secondary" className="bg-primary/5 text-primary text-[10px] sm:text-xs hover:bg-primary/10">
                             {tag}
                           </Badge>
                         ))}

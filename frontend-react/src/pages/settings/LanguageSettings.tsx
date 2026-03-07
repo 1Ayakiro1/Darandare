@@ -64,7 +64,7 @@ export function LanguageSettings() {
                 isActive && 'bg-primary/5',
                 isDisabled && !isActive
                   ? 'opacity-50 cursor-not-allowed'
-                  : 'hover:bg-muted/50'
+                  : 'hover:bg-muted/30'
               )}
             >
               {/* Code badge */}
@@ -73,7 +73,7 @@ export function LanguageSettings() {
                   'inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] text-[11px] font-bold uppercase shrink-0 tracking-wide',
                   isActive
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted/60 text-muted-foreground'
+                    : 'bg-muted/40 text-muted-foreground'
                 )}
               >
                 {lang.code}

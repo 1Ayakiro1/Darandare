@@ -69,7 +69,7 @@ export function DiscussionChannels({
         type="button"
         className={cn(
           'group w-full flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-          !activeCategorySlug && 'bg-primary/10 text-primary'
+          !activeCategorySlug && 'bg-primary/5 text-primary'
         )}
         onClick={() => onCategorySelect(null)}
       >
@@ -122,7 +122,7 @@ export function DiscussionChannels({
                       type="button"
                       className={cn(
                         'group w-full flex items-center gap-2 rounded-[var(--radius-sm)] px-3 py-1.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                        isActive && 'bg-primary/10 text-primary'
+                        isActive && 'bg-primary/5 text-primary'
                       )}
                       onClick={() => onCategorySelect(cat.slug)}
                       title={cat.description ?? undefined}

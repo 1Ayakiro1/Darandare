@@ -146,7 +146,12 @@ function AppShellNavInner({
               })()}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align={isDrawer ? 'start' : 'center'} side={isDrawer ? 'right' : 'bottom'} className="min-w-[180px]">
+          <DropdownMenuContent
+            align={isDrawer ? 'start' : 'center'}
+            side={isDrawer ? 'right' : 'bottom'}
+            className="min-w-[180px]"
+            collisionPadding={16}
+          >
             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
               {t('realms.current')}: {t(`realms.${currentSlug ?? DEFAULT_REALM_SLUG}`)}
             </div>

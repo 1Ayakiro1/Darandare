@@ -105,7 +105,6 @@ describe('getParentPath', () => {
     expect(paths).toEqual([
       '/community',
       '/for-you',
-      '/community/bookmarks',
       '/community/discussions?sort=active',
     ])
   })

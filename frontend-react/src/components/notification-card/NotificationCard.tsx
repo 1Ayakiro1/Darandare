@@ -65,16 +65,16 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
         >
           <header className="flex items-start gap-3">
             {isSystemAnnouncement ? (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-primary/10 ring-1 ring-border/20">
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-primary/5 ring-1 ring-border/20">
                 <AvatarImage src="/aetheris_app_logo.png" alt="Aetheris" className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="rounded-[var(--radius-md)] bg-primary/10 text-primary">
+                <AvatarFallback className="rounded-[var(--radius-md)] bg-primary/5 text-primary">
                   <Megaphone className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
             ) : (
               <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-muted/40 ring-1 ring-border/20">
                 <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="rounded-[var(--radius-md)] bg-muted/60 text-muted-foreground">
+                <AvatarFallback className="rounded-[var(--radius-md)] bg-muted/40 text-muted-foreground">
                   <Icon className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>

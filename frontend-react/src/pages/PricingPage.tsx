@@ -287,6 +287,7 @@ export default function PricingPage() {
               layoutId="billing-pill"
               value={billingPeriod}
               onChange={setBillingPeriod}
+              unselectedVariant="card"
               options={billingOptions.map((opt) => ({
                 value: opt.value,
                 label: opt.label,
@@ -324,10 +325,10 @@ export default function PricingPage() {
                 >
                   <Card
                     className={cn(
-                      'group/card relative flex h-full flex-col border-2 transition-all duration-300',
+                      'border-0 shadow-none bg-surface-subtle group/card relative flex h-full flex-col transition-all duration-300',
                       plan.popular
-                        ? 'border-primary/50 shadow-lg shadow-primary/5 hover:border-primary/70 hover:shadow-xl hover:shadow-primary/10 hover:bg-primary/5 hover:scale-[1.02]'
-                        : 'border-border/50 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:bg-surface-hover hover:scale-[1.02]'
+                        ? 'hover:bg-primary/5 hover:scale-[1.02]'
+                        : 'hover:bg-surface-hover hover:scale-[1.02]'
                     )}
                   >
                     {(badge || cardDiscount) && (
@@ -376,7 +377,7 @@ export default function PricingPage() {
                         className={cn(
                           'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] sm:h-11 sm:w-11',
                           plan.popular
-                            ? 'bg-primary/20 text-primary'
+                            ? 'bg-primary/10 text-primary'
                             : 'bg-muted text-muted-foreground'
                         )}
                       >
@@ -462,7 +463,7 @@ export default function PricingPage() {
                           )}
                           <Button
                             size="lg"
-                            className="h-11 w-full min-h-[44px] sm:h-12 bg-primary/20 text-primary hover:bg-primary/30"
+                            className="h-11 w-full min-h-[44px] sm:h-12 bg-primary/10 text-primary hover:bg-primary/15"
                             disabled
                             aria-label={t('pricing.currentPlan')}
                           >
@@ -476,7 +477,7 @@ export default function PricingPage() {
                             'mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]',
                             plan.popular && !isCurrentPlan &&
                               'bg-primary hover:bg-primary/90 hover:shadow-primary/30',
-                            isCurrentPlan && 'bg-primary/20 text-primary hover:bg-primary/30'
+                            isCurrentPlan && 'bg-primary/10 text-primary hover:bg-primary/15'
                           )}
                           onClick={() => handleCta(plan.id)}
                           disabled={purchasing || awaitingPayment || isCurrentPlan}

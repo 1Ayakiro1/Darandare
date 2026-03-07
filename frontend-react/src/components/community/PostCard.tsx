@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { ReactionBar } from '@/components/ReactionBar';
 import { HubCardPopover } from '@/components/community/HubCardPopover';
+import { UserCardPopover } from '@/components/community/UserCardPopover';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
@@ -220,65 +221,94 @@ export function PostCard({
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   return (
-    <Card className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2" style={{ borderRadius: 'var(--radius-md)' }}>
+    <Card className="group relative flex-1 min-w-0 rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 overflow-visible" style={{ borderRadius: 'var(--radius-md)' }}>
       <CardContent className="p-4">
         {/* Telegram-style: blog name (no time), then image, then content */}
         <div className="mb-3 flex items-start gap-3">
-          <Avatar
-            className="h-9 w-9 cursor-pointer shrink-0"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (localPost.blog) navigate(`${communityBase}/blogs/${localPost.blog.slug}`);
-              else navigate(getProfilePath(realmSlug, String(localPost.author.id)));
-            }}
-          >
-            {localPost.blog?.avatar_url ? (
-              <AvatarImage
-                src={getR2ImageSrc(localPost.blog.avatar_url) ?? undefined}
-                alt={localPost.blog.name}
-              />
-            ) : (
-              <AvatarImage
-                src={getR2ImageSrc(localPost.author.avatar_url || '') ?? undefined}
-                alt={authorName}
-              />
+          {localPost.blog ? (
+            <>
+              <Avatar
+                className="h-9 w-9 cursor-pointer shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
+                }}
+              >
+                <AvatarImage
+                  src={getR2ImageSrc(localPost.blog.avatar_url ?? '') ?? undefined}
+                  alt={localPost.blog.name}
+                />
+                <AvatarFallback className="text-xs">{localPost.blog.name[0]?.toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    className="truncate text-sm font-medium hover:underline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
+                    }}
+                  >
+                    {localPost.blog.name}
+                  </button>
+                </div>
+            {isFromSubscribedBlog && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10">
+                  {t('blog.subscribedBadge')}
+                </Badge>
+              </div>
             )}
-            <AvatarFallback className="text-xs">{localPost.blog ? localPost.blog.name[0]?.toUpperCase() : authorInitial}</AvatarFallback>
-          </Avatar>
-          <div className="flex min-w-0 flex-1 flex-col">
-            {/* First line: blog name (or author if no blog) — no time */}
-            <div className="flex items-center gap-1.5">
-              {localPost.blog ? (
-                <button
-                  className="truncate text-sm font-medium hover:underline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
-                  }}
-                >
-                  {localPost.blog.name}
-                </button>
-              ) : (
-                <button
-                  className="truncate text-sm font-medium hover:underline"
+              </div>
+            </>
+          ) : (
+            <UserCardPopover
+              user={{
+                id: String(localPost.author.id),
+                username: authorName,
+                nickname: localPost.author.nickname ?? undefined,
+                tag: localPost.author.tag ?? undefined,
+                avatar: localPost.author.avatar_url ?? undefined,
+              }}
+              className="flex min-w-0 flex-1 items-start gap-3"
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <Avatar
+                  className="h-9 w-9 cursor-pointer shrink-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(getProfilePath(realmSlug, String(localPost.author.id)));
                   }}
                 >
-                  {authorName}
-                </button>
-              )}
-            </div>
-            {/* Second line: only subscribed badge when relevant */}
+                  <AvatarImage
+                    src={getR2ImageSrc(localPost.author.avatar_url || '') ?? undefined}
+                    alt={authorName}
+                  />
+                  <AvatarFallback className="text-xs">{authorInitial}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      className="truncate text-sm font-medium hover:underline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(getProfilePath(realmSlug, String(localPost.author.id)));
+                      }}
+                    >
+                      {authorName}
+                    </button>
+                  </div>
             {isFromSubscribedBlog && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/10 text-primary border-0">
+                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10">
                   {t('blog.subscribedBadge')}
                 </Badge>
               </div>
             )}
-          </div>
+                </div>
+              </div>
+            </UserCardPopover>
+          )}
           {localPost.is_pinned && (
             <Pin className="h-3.5 w-3.5 text-primary shrink-0" />
           )}
@@ -376,12 +406,12 @@ export function PostCard({
           </h3>
         )}
 
-        {/* Content */}
+        {/* Content: no overflow clip so long text is fully visible (card uses overflow-visible) */}
         <div
-          className="cursor-pointer text-sm leading-relaxed text-foreground/90"
+          className="cursor-pointer text-sm leading-relaxed text-foreground/90 min-h-0 break-words"
           onClick={goToPost}
         >
-          <p className="whitespace-pre-wrap">{displayContent}</p>
+          <p className="whitespace-pre-wrap break-words">{displayContent}</p>
           {needsTruncation && !showFullContent && (
             <button
               className="mt-1 text-xs font-medium text-primary hover:underline"

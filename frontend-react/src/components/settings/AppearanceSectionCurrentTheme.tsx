@@ -65,7 +65,7 @@ export function AppearanceSectionCurrentTheme({
   return (
     <section className="space-y-3">
       <Label className="text-sm font-semibold">{t('settings.appearance.currentTheme') || 'Current Theme'}</Label>
-      <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-surface-subtle">
+      <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
         <div
           className="relative w-12 h-12 overflow-hidden shadow-sm shrink-0"
           style={{

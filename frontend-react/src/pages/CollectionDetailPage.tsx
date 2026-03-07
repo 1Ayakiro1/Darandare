@@ -53,6 +53,9 @@ import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { logger } from '@/lib/logger'
+import { cn } from '@/lib/utils'
+
+const cardStyle = 'border-0 shadow-none bg-surface-subtle'
 
 export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -192,7 +195,7 @@ export default function CollectionDetailPage() {
     return (
       <div className="min-h-screen app-surface">
         <main className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
-          <Card className="max-w-md w-full border-dashed bg-muted/20">
+          <Card className={cn(cardStyle, 'max-w-md w-full')}>
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
               <CardTitle className="text-base sm:text-xl">{t('collections.signInRequired')}</CardTitle>
               <CardDescription className="text-xs sm:text-sm">
@@ -215,7 +218,7 @@ export default function CollectionDetailPage() {
           <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             <Skeleton className="h-4 w-48 mb-4" />
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="border-border/60">
+              <Card key={i} className={cardStyle}>
                 <CardContent className="p-4 sm:p-5 space-y-3">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-5 w-3/4" />
@@ -233,7 +236,7 @@ export default function CollectionDetailPage() {
     return (
       <div className="min-h-screen app-surface">
         <main className="container py-6 sm:py-8 px-4 sm:px-6">
-          <Card>
+          <Card className={cardStyle}>
             <CardContent className="flex flex-col items-center justify-center gap-4 py-12 sm:py-16 px-4 sm:px-6">
               <p className="text-sm sm:text-base text-muted-foreground">
                 {t('collections.notFound')}
@@ -260,7 +263,7 @@ export default function CollectionDetailPage() {
           </p>
         ) : null}
         {articles.length === 0 ? (
-          <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30">
+          <Card className={cn(cardStyle, 'mx-auto max-w-2xl w-full')}>
             <CardContent className="flex flex-col items-center justify-center gap-3 sm:gap-4 py-10 sm:py-12 text-center px-4 sm:px-6">
               <Bookmark className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">
@@ -302,7 +305,7 @@ export default function CollectionDetailPage() {
               const readTime = Math.ceil(plainText.length / 1000) || 1
 
               return (
-                <Card key={article.id} className="border-border/60">
+                <Card key={article.id} className={cardStyle}>
                   <CardContent className="flex flex-col gap-3 sm:gap-4 p-4 sm:p-5 sm:flex-row sm:items-start sm:justify-between">
                     <div
                       className="flex-1 cursor-pointer space-y-2 sm:space-y-3 min-w-0"

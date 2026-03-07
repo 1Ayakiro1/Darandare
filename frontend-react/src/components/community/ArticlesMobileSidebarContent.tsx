@@ -213,7 +213,7 @@ export function ArticlesMobileSidebarContent({
                 variant="secondary"
                 className={cn(
                   'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors shrink-0',
-                  isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-primary/10 text-primary hover:bg-primary/15'
+                  isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-primary/5 text-primary hover:bg-primary/10'
                 )}
                 onClick={() => onTagClick(tag)}
                 aria-pressed={isActive}

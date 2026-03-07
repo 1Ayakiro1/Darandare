@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Settings, Shield } from 'lucide-react';
+import { Gear, ShieldCheck } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -35,20 +35,22 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const cardStyle = 'border-0 shadow-none bg-surface-subtle';
+
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-6">
-        <Card><CardContent className="pt-6"><Skeleton className="h-20 w-full" /></CardContent></Card>
+        <Card className={cardStyle}><CardContent className="pt-6"><Skeleton className="h-20 w-full" /></CardContent></Card>
       </div>
     );
   }
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Shield className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4" />
             {t('admin.settings.contentModeration')}
           </CardTitle>
           <CardDescription>{t('admin.settings.contentModerationDesc')}</CardDescription>
@@ -68,10 +70,10 @@ export default function AdminSettingsPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+            <Gear className="h-4 w-4" />
             {t('admin.settings.systemInfo')}
           </CardTitle>
         </CardHeader>

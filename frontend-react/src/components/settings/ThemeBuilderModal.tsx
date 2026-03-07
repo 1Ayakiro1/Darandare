@@ -563,7 +563,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                     'w-8 h-8 rounded-md text-xs font-semibold transition-colors',
                     typography === option.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
                   {option.label}
@@ -585,7 +585,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                     'w-8 h-8 rounded-md text-xs font-semibold transition-colors',
                     depth === option.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
                   {option.label}

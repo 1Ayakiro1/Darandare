@@ -188,7 +188,7 @@ function EditorHotkeyItem({
       type="button"
       onClick={() => setRecording(!recording)}
       className={cn(
-        'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+        'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/30',
         recording && 'bg-primary/5'
       )}
     >
@@ -197,9 +197,9 @@ function EditorHotkeyItem({
         className={cn(
           'inline-flex items-center shrink-0 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-[11px] leading-tight transition-all',
           recording
-            ? 'border-primary bg-primary/10 text-primary animate-pulse'
+            ? 'border-primary bg-primary/5 text-primary animate-pulse'
             : combo
-              ? 'border-border/60 bg-muted/50 text-muted-foreground'
+              ? 'border-border/60 bg-muted/30 text-muted-foreground'
               : 'border-dashed border-border/40 text-muted-foreground/60'
         )}
       >
@@ -349,7 +349,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
                 isDisabled
                   ? 'cursor-not-allowed opacity-50'
                   : isActive
-                    ? 'bg-primary/15 text-foreground shadow-sm ring-1 ring-primary/20'
+                    ? 'bg-primary/5 text-foreground shadow-sm ring-1 ring-primary/20'
                     : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
@@ -359,7 +359,7 @@ const SlashCommandList = forwardRef<HTMLDivElement, SlashCommandProps>((props, r
                   isDisabled
                     ? 'border-border/50 bg-muted/40'
                     : isActive
-                      ? 'border-primary/60 bg-primary/20 text-primary shadow-sm'
+                      ? 'border-primary/60 bg-primary/10 text-primary shadow-sm'
                       : 'border-border/80 bg-background/80'
                 )}
               >
@@ -609,7 +609,7 @@ const EditorOutline = ({ editor }: { editor: Editor | null }) => {
               className={cn(
                 'flex w-full items-center rounded px-2 py-1.5 text-left text-xs transition-colors',
                 isActive 
-                  ? 'bg-primary/10 text-primary font-medium' 
+                  ? 'bg-primary/5 text-primary font-medium' 
                   : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground'
               )}
               style={{ paddingLeft: `${(item.level - 1) * 10 + 8}px` }}
@@ -2040,15 +2040,15 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               (editorSettings.toolbarPosition === 'top' || editorSettings.toolbarPosition === 'bottom') && "left-0 top-0 bottom-0 w-6 rounded-l-xl"
             )}>
               {(editorSettings.toolbarPosition === 'floating' || editorSettings.toolbarPosition === 'left' || editorSettings.toolbarPosition === 'right') && (
-                <div className="h-1 w-8 rounded-full bg-primary/20" />
+                <div className="h-1 w-8 rounded-full bg-primary/10" />
               )}
               {(editorSettings.toolbarPosition === 'top' || editorSettings.toolbarPosition === 'bottom') && (
-                <div className="w-1 h-8 rounded-full bg-primary/20" />
+                <div className="w-1 h-8 rounded-full bg-primary/10" />
               )}
             </div>
             {/* Resize handle - только для floating */}
             {editorSettings.toolbarPosition === 'floating' && (
-              <div className="toolbar-resize-handle absolute bottom-0 right-0 h-4 w-4 cursor-nwse-resize bg-primary/20 rounded-tl-lg hover:bg-primary/30 transition-colors z-10 pointer-events-auto" />
+              <div className="toolbar-resize-handle absolute bottom-0 right-0 h-4 w-4 cursor-nwse-resize bg-primary/10 rounded-tl-lg hover:bg-primary/15 transition-colors z-10 pointer-events-auto" />
             )}
             <div 
               className={cn(
@@ -2102,34 +2102,34 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               }
             >
               {editorSettings.toolbarButtons.bold && formatButtons.find(b => b.label === t('editor.ctxBold')) && (
-                <button type="button" aria-label={t('editor.ctxBold')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('bold') && 'bg-primary/10 text-primary')} disabled={!editor.can().chain().focus().toggleBold().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleBold().run() }} title={t('editor.ctxBold')}>
+                <button type="button" aria-label={t('editor.ctxBold')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('bold') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleBold().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleBold().run() }} title={t('editor.ctxBold')}>
                   <Bold className="h-4 w-4" />
                 </button>
               )}
               {editorSettings.toolbarButtons.italic && formatButtons.find(b => b.label === t('editor.ctxItalic')) && (
-                <button type="button" aria-label={t('editor.ctxItalic')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('italic') && 'bg-primary/10 text-primary')} disabled={!editor.can().chain().focus().toggleItalic().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleItalic().run() }} title={t('editor.ctxItalic')}>
+                <button type="button" aria-label={t('editor.ctxItalic')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('italic') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleItalic().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleItalic().run() }} title={t('editor.ctxItalic')}>
                   <Italic className="h-4 w-4" />
                 </button>
               )}
               {editorSettings.toolbarButtons.strikethrough && formatButtons.find(b => b.label === t('editor.ctxStrikethrough')) && (
-                <button type="button" aria-label={t('editor.ctxStrikethrough')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('strike') && 'bg-primary/10 text-primary')} disabled={!editor.can().chain().focus().toggleStrike().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleStrike().run() }} title={t('editor.ctxStrikethrough')}>
+                <button type="button" aria-label={t('editor.ctxStrikethrough')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('strike') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleStrike().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleStrike().run() }} title={t('editor.ctxStrikethrough')}>
                   <Strikethrough className="h-4 w-4" />
                 </button>
               )}
               {editorSettings.toolbarButtons.underline && formatButtons.find(b => b.label === t('editor.underline')) && (
-                <button type="button" aria-label={t('editor.underline')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('underline') && 'bg-primary/10 text-primary')} disabled={!editor.can().chain().focus().toggleUnderline().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleUnderline().run() }} title={t('editor.underline')}>
+                <button type="button" aria-label={t('editor.underline')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('underline') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleUnderline().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleUnderline().run() }} title={t('editor.underline')}>
                   <UnderlineIcon className="h-4 w-4" />
                 </button>
               )}
               {editorSettings.toolbarButtons.code && formatButtons.find(b => b.label === t('editor.ctxCode')) && (
-                <button type="button" aria-label={t('editor.ctxCode')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('code') && 'bg-primary/10 text-primary')} disabled={!editor.can().chain().focus().toggleCode().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleCode().run() }} title={t('editor.ctxCode')}>
+                <button type="button" aria-label={t('editor.ctxCode')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('code') && 'bg-primary/5 text-primary')} disabled={!editor.can().chain().focus().toggleCode().run()} onClick={(e) => { e.preventDefault(); editor.chain().focus().toggleCode().run() }} title={t('editor.ctxCode')}>
                   <Code className="h-4 w-4" />
                 </button>
               )}
               {editorSettings.toolbarButtons.textColor && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label={t('editor.textColor')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').color && 'bg-primary/10 text-primary')} title={t('editor.textColor')}>
+                    <button type="button" aria-label={t('editor.textColor')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').color && 'bg-primary/5 text-primary')} title={t('editor.textColor')}>
                       <Type className="h-4 w-4" />
                     </button>
                   </DropdownMenuTrigger>
@@ -2147,7 +2147,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               {editorSettings.toolbarButtons.highlight && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label={t('editor.highlight')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('highlight') && 'bg-primary/10 text-primary')} title={t('editor.highlight')}>
+                    <button type="button" aria-label={t('editor.highlight')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('highlight') && 'bg-primary/5 text-primary')} title={t('editor.highlight')}>
                       <Highlighter className="h-4 w-4" />
                     </button>
                   </DropdownMenuTrigger>
@@ -2165,15 +2165,15 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               {editorSettings.toolbarButtons.fontSize && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/10 text-primary')} title={t('editor.fontSize')}>
+                    <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')} title={t('editor.fontSize')}>
                       <CaseSensitive className="h-4 w-4" />
                     </button>
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-36 p-2">
                   <div className="grid grid-cols-2 gap-1">
-                    <button type="button" onClick={() => editor.chain().focus().unsetFontSize().run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', !editor.getAttributes('textStyle').fontSize && 'bg-primary/10 text-primary')}>{t('editor.fontSizeDefault')}</button>
+                    <button type="button" onClick={() => editor.chain().focus().unsetFontSize().run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', !editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')}>{t('editor.fontSizeDefault')}</button>
                     {fontSizeOptions.map((sz) => (
-                      <button key={sz} type="button" onClick={() => editor.chain().focus().setFontSize(sz).run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', editor.getAttributes('textStyle').fontSize === sz && 'bg-primary/10 text-primary')} style={{ fontSize: sz }}>{sz}</button>
+                      <button key={sz} type="button" onClick={() => editor.chain().focus().setFontSize(sz).run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', editor.getAttributes('textStyle').fontSize === sz && 'bg-primary/5 text-primary')} style={{ fontSize: sz }}>{sz}</button>
                     ))}
                   </div>
                 </DropdownMenuContent>
@@ -2191,7 +2191,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                     const Icon = a.icon
                     const alignLabel = a.id === 'left' ? t('editor.alignLeft') : a.id === 'center' ? t('editor.alignCenter') : a.id === 'right' ? t('editor.alignRight') : t('editor.alignJustify')
                     return (
-                      <button key={a.id} type="button" onClick={() => editor.chain().focus().setTextAlign(a.cmd).run()} className={cn('flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted', editor.isActive({ textAlign: a.cmd }) && 'bg-primary/10 text-primary')}>
+                      <button key={a.id} type="button" onClick={() => editor.chain().focus().setTextAlign(a.cmd).run()} className={cn('flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted', editor.isActive({ textAlign: a.cmd }) && 'bg-primary/5 text-primary')}>
                         <Icon className="h-4 w-4" />
                         {alignLabel}
                       </button>
@@ -2201,7 +2201,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               </DropdownMenu>
               )}
               {editorSettings.toolbarButtons.link && (
-                <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/10 text-primary')} title={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
+                <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/5 text-primary')} title={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
                   <LinkIcon className="h-4 w-4" />
                 </button>
               )}
@@ -2265,13 +2265,13 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
               <>
                 <div className="flex flex-row gap-1 overflow-x-auto p-2">
                   {formatButtons.map(({ icon: Icon, label, aria, action, isActive, disabled }) => (
-                    <button key={label} type="button" aria-label={aria} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', isActive && 'bg-primary/10 text-primary')} disabled={disabled} onClick={(e) => { e.preventDefault(); action() }} title={label}>
+                    <button key={label} type="button" aria-label={aria} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', isActive && 'bg-primary/5 text-primary')} disabled={disabled} onClick={(e) => { e.preventDefault(); action() }} title={label}>
                       <Icon className="h-4 w-4" />
                     </button>
                   ))}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button type="button" aria-label={t('editor.textColor')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').color && 'bg-primary/10 text-primary')} title={t('editor.textColor')}>
+                      <button type="button" aria-label={t('editor.textColor')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').color && 'bg-primary/5 text-primary')} title={t('editor.textColor')}>
                         <Type className="h-4 w-4" />
                       </button>
                     </DropdownMenuTrigger>
@@ -2287,7 +2287,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                   </DropdownMenu>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button type="button" aria-label={t('editor.highlight')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('highlight') && 'bg-primary/10 text-primary')} title={t('editor.highlight')}>
+                      <button type="button" aria-label={t('editor.highlight')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('highlight') && 'bg-primary/5 text-primary')} title={t('editor.highlight')}>
                         <Highlighter className="h-4 w-4" />
                       </button>
                     </DropdownMenuTrigger>
@@ -2301,19 +2301,19 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                       </div>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/10 text-primary')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
+                  <button type="button" aria-label={editor.isActive('link') ? t('editor.editLink') : t('editor.addLink')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.isActive('link') && 'bg-primary/5 text-primary')} onClick={(e) => { e.preventDefault(); handleOpenLinkDialog() }}>
                     <LinkIcon className="h-4 w-4" />
                   </button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/10 text-primary')} title={t('editor.fontSize')}>
+                      <button type="button" aria-label={t('editor.fontSize')} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')} title={t('editor.fontSize')}>
                         <CaseSensitive className="h-4 w-4" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="center" className="w-36 p-2">
-                      <button type="button" onClick={() => editor.chain().focus().unsetFontSize().run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', !editor.getAttributes('textStyle').fontSize && 'bg-primary/10 text-primary')}>{t('editor.fontSizeDefault')}</button>
+                      <button type="button" onClick={() => editor.chain().focus().unsetFontSize().run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', !editor.getAttributes('textStyle').fontSize && 'bg-primary/5 text-primary')}>{t('editor.fontSizeDefault')}</button>
                       {fontSizeOptions.map((sz) => (
-                        <button key={sz} type="button" onClick={() => editor.chain().focus().setFontSize(sz).run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', editor.getAttributes('textStyle').fontSize === sz && 'bg-primary/10 text-primary')} style={{ fontSize: sz }}>{sz}</button>
+                        <button key={sz} type="button" onClick={() => editor.chain().focus().setFontSize(sz).run()} className={cn('rounded px-2 py-1.5 text-left text-sm hover:bg-muted', editor.getAttributes('textStyle').fontSize === sz && 'bg-primary/5 text-primary')} style={{ fontSize: sz }}>{sz}</button>
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -2328,7 +2328,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                         const Icon = a.icon
                         const alignLabel = a.id === 'left' ? t('editor.alignLeft') : a.id === 'center' ? t('editor.alignCenter') : a.id === 'right' ? t('editor.alignRight') : t('editor.alignJustify')
                         return (
-                          <button key={a.id} type="button" onClick={() => editor.chain().focus().setTextAlign(a.cmd).run()} className={cn('flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted', editor.isActive({ textAlign: a.cmd }) && 'bg-primary/10 text-primary')}>
+                          <button key={a.id} type="button" onClick={() => editor.chain().focus().setTextAlign(a.cmd).run()} className={cn('flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted', editor.isActive({ textAlign: a.cmd }) && 'bg-primary/5 text-primary')}>
                             <Icon className="h-4 w-4" />
                             {alignLabel}
                           </button>
@@ -2593,7 +2593,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                         className={cn(
                           'rounded-md border border-transparent px-3 py-2 text-left text-sm transition-colors',
                           anchorId === option.id
-                            ? 'border-primary bg-primary/10 text-primary'
+                            ? 'border-primary bg-primary/5 text-primary'
                             : 'bg-surface-subtle hover:bg-surface-hover'
                         )}
                       >
@@ -2852,6 +2852,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
                         layoutId="editor-modal-position-pill"
                         value={editorSettings.toolbarPosition}
                         onChange={(val) => editorSettings.setToolbarPosition(val)}
+                        unselectedVariant="card"
                         options={(['left', 'right', 'top', 'bottom', 'floating'] as const).map((pos) => ({
                           value: pos,
                           label: (

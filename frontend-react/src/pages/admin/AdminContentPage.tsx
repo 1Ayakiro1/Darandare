@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import { Search, Trash2, FileText, MessageSquare, MessageCircle, Hash, ExternalLink } from 'lucide-react';
+import { useAppShell } from '@/components/app-shell';
+import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal';
+import { MagnifyingGlass, Trash, FileText, ChatsCircle, Hash, ArrowSquareOut } from '@phosphor-icons/react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -57,19 +59,20 @@ function ContentStatusBadge({ status, t }: { status: string | undefined; t: (key
   const info = getStatusBadgeLabel(status);
   switch (info.variant) {
     case 'approved':
-      return <Badge variant="secondary" className="text-xs">{t('admin.content.statusApproved')}</Badge>;
+      return <Badge variant="secondary">{t('admin.content.statusApproved')}</Badge>;
     case 'pending':
-      return <Badge variant="outline" className="text-xs">{t('admin.content.statusPending')}</Badge>;
+      return <Badge variant="outline">{t('admin.content.statusPending')}</Badge>;
     case 'rejected':
-      return <Badge variant="destructive" className="text-xs">{t('admin.content.statusRejected')}</Badge>;
+      return <Badge variant="destructive">{t('admin.content.statusRejected')}</Badge>;
     default:
-      return <Badge variant="outline" className="text-xs">{t('admin.content.statusOther')}</Badge>;
+      return <Badge variant="outline">{t('admin.content.statusOther')}</Badge>;
   }
 }
 
 export default function AdminContentPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { setRightActions } = useAppShell();
   const [tab, setTab] = useState<ContentType>('articles');
   const [items, setItems] = useState<AdminContentItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -110,6 +113,11 @@ export default function AdminContentPage() {
     fetchContent();
   }, [fetchContent]);
 
+  useEffect(() => {
+    setRightActions(<AdminHeaderTotal total={total} />);
+    return () => setRightActions(null);
+  }, [total, setRightActions]);
+
   const handleDelete = async (contentType: string, contentId: string) => {
     try {
       const singularType = contentType.replace(/s$/, '');
@@ -125,8 +133,8 @@ export default function AdminContentPage() {
   const totalPages = Math.ceil(total / 20);
   const icons: Record<ContentType, React.ElementType> = {
     articles: FileText,
-    posts: MessageSquare,
-    discussions: MessageCircle,
+    posts: ChatsCircle,
+    discussions: ChatsCircle,
     comments: Hash,
   };
 
@@ -159,15 +167,16 @@ export default function AdminContentPage() {
             }
           })}
           align="start"
+          unselectedVariant="card"
         />
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-nowrap items-center gap-4">
           <AdminRealmFilter
             value={realmId}
             onChange={(id) => { setRealmId(id); setPage(1); }}
           />
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <MagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={t('admin.content.searchPlaceholder')}
               className="pl-9"
@@ -175,15 +184,11 @@ export default function AdminContentPage() {
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
-          <span className="text-sm text-muted-foreground">
-            {t('admin.common.total')}: {total}
-          </span>
         </div>
 
-        <div>
-          {selectedItems.size > 0 && (
-            <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 mb-4">
-              <span className="text-sm font-medium">{t('common.selected', { count: selectedItems.size })}</span>
+      {selectedItems.size > 0 && (
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-4 py-2">
+          <span className="text-sm font-medium">{t('common.selected', { count: selectedItems.size })}</span>
               <Button
                 variant="outline"
                 size="sm"
@@ -214,121 +219,135 @@ export default function AdminContentPage() {
               >
                 {t('admin.content.deleteSelected')}
               </Button>
-            </div>
-          )}
-
-          <div className="rounded-lg border overflow-x-auto">
-            <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10"></TableHead>
-                    <TableHead>{t('admin.content.author')}</TableHead>
-                    <TableHead>{t('admin.content.contentTitle')}</TableHead>
-                    {tab !== 'comments' && <TableHead>{t('admin.content.moderationStatus')}</TableHead>}
-                    <TableHead>{t('admin.content.date')}</TableHead>
-                    <TableHead className="text-right">{t('admin.common.actions')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
-                    Array.from({ length: 5 }).map((_, i) => (
-                      <TableRow key={i}>
-                        <TableCell><Skeleton className="h-4 w-4" /></TableCell>
-                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-48" /></TableCell>
-                        {tab !== 'comments' && <TableCell><Skeleton className="h-5 w-16" /></TableCell>}
-                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                        <TableCell><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
-                      </TableRow>
-                    ))
-                  ) : items.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={tab === 'comments' ? 5 : 6} className="text-center text-muted-foreground py-8">
-                        {t('admin.common.noResults')}
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    items.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <Checkbox
-                            checked={selectedItems.has(item.id)}
-                            onCheckedChange={() => toggleSelect(item.id)}
-                            aria-label={t('common.selected', { count: 1 })}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Avatar className="h-6 w-6">
-                              <AvatarImage src={item.profiles?.avatar_url || undefined} />
-                              <AvatarFallback className="text-xs">{item.profiles?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
-                            </Avatar>
-                            <span className="text-sm">{item.profiles?.username || '—'}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate text-sm">{getTitle(item)}</TableCell>
-                        {tab !== 'comments' && (
-                          <TableCell>
-                            <ContentStatusBadge status={item.moderation_status} t={t} />
-                          </TableCell>
-                        )}
-                        <TableCell className="text-sm text-muted-foreground">
-                          {new Date(item.created_at).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="h-8 w-8"
-                              onClick={() => navigate(getContentUrl(tab, item))}
-                              title={t('admin.content.viewContent')}
-                            >
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>{t('admin.content.deleteTitle')}</AlertDialogTitle>
-                                <AlertDialogDescription>{t('admin.content.deleteDescription')}</AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                                <AlertDialogAction
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                  onClick={() => handleDelete(tab, item.id)}
-                                >
-                                  {t('admin.content.confirmDelete')}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-4">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                {t('admin.common.prev')}
-              </Button>
-              <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-              <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-                {t('admin.common.next')}
-              </Button>
-            </div>
-          )}
         </div>
+      )}
+
+      <div className="rounded-lg border overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-10" />
+              <TableHead>{t('admin.content.author')}</TableHead>
+              <TableHead>{t('admin.content.contentTitle')}</TableHead>
+              {tab !== 'comments' && <TableHead>{t('admin.content.moderationStatus')}</TableHead>}
+              <TableHead>{t('admin.content.date')}</TableHead>
+              <TableHead className="text-right">{t('admin.common.actions')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-4 w-4" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-32" /></TableCell>
+                  <TableCell><Skeleton className="h-4 w-48" /></TableCell>
+                  {tab !== 'comments' && <TableCell><Skeleton className="h-5 w-16" /></TableCell>}
+                  <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                </TableRow>
+              ))
+            ) : items.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={tab === 'comments' ? 5 : 6} className="text-center text-muted-foreground py-8">
+                  {t('admin.common.noResults')}
+                </TableCell>
+              </TableRow>
+            ) : (
+              items.map((item) => (
+                <TableRow
+                  key={item.id}
+                  className="cursor-pointer hover:bg-accent/50"
+                  onClick={() => navigate(getContentUrl(tab, item))}
+                >
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={selectedItems.has(item.id)}
+                      onCheckedChange={() => toggleSelect(item.id)}
+                      aria-label={t('common.selected', { count: 1 })}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={item.profiles?.avatar_url || undefined} />
+                        <AvatarFallback>{item.profiles?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium text-sm">{item.profiles?.username || '—'}</p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-xs truncate text-sm">{getTitle(item)}</TableCell>
+                  {tab !== 'comments' && (
+                    <TableCell>
+                      <ContentStatusBadge status={item.moderation_status} t={t} />
+                    </TableCell>
+                  )}
+                  <TableCell className="text-sm text-muted-foreground">
+                    {new Date(item.created_at).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-nowrap justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="shrink-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(getContentUrl(tab, item));
+                        }}
+                      >
+                        <ArrowSquareOut className="h-3.5 w-3.5 mr-1" />
+                        {t('admin.content.viewContent')}
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            className="shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Trash className="h-3.5 w-3.5 mr-1" />
+                            {t('admin.content.confirmDelete')}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>{t('admin.content.deleteTitle')}</AlertDialogTitle>
+                            <AlertDialogDescription>{t('admin.content.deleteDescription')}</AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => handleDelete(tab, item.id)}
+                            >
+                              {t('admin.content.confirmDelete')}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            {t('admin.common.prev')}
+          </Button>
+          <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+            {t('admin.common.next')}
+          </Button>
+        </div>
+      )}
       </div>
     </div>
   );

@@ -344,7 +344,7 @@ export default function CreateBlogPage() {
       id="main"
       className="container py-6 px-4 sm:px-6"
     >
-      <Card className="border-border/60 bg-surface-subtle rounded-[var(--radius-md)]">
+      <Card className="border-0 shadow-none bg-surface-subtle rounded-[var(--radius-md)]">
         <CardHeader>
           <h1 className="text-xl font-semibold">{t('createBlog.title')}</h1>
         </CardHeader>

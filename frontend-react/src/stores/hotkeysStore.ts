@@ -31,16 +31,20 @@ export const DEFAULT_KEYBINDS: Record<HotkeyActionId, string> = {
   toggleTheme: '',
 }
 
+const isMacLike =
+  typeof navigator !== 'undefined' && /Mac|iP(?:hone|ad|od)/.test(navigator.platform)
+
+/** Format combo for display: modifier names instead of symbols (Cmd, Shift, Alt, Ctrl, Win). */
 export function formatKeyCombo(combo: string): string {
   if (!combo) return ''
   return combo
     .split('+')
     .map((p) => {
       const lower = p.toLowerCase()
-      if (lower === 'meta') return '⌘'
+      if (lower === 'meta') return isMacLike ? 'Cmd' : 'Win'
       if (lower === 'ctrl') return 'Ctrl'
-      if (lower === 'alt') return '⌥'
-      if (lower === 'shift') return '⇧'
+      if (lower === 'alt') return 'Alt'
+      if (lower === 'shift') return 'Shift'
       if (p.length === 1) return p.toUpperCase()
       return p
     })

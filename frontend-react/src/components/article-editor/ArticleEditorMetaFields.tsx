@@ -1,10 +1,16 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n'
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
@@ -65,6 +71,30 @@ export function ArticleEditorMetaFields({
     ...hubsQueryOptions,
   })
 
+  const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(new Set())
+  const hubGroupsOpenInitializedRef = useRef(false)
+  useEffect(() => {
+    if (hubGroups.length === 0 || hubGroupsOpenInitializedRef.current) return
+    hubGroupsOpenInitializedRef.current = true
+    setOpenGroupIds((prev) => {
+      const next = new Set(prev)
+      hubGroups.forEach((g, i) => {
+        const hasSelected = g.hubs.some((h) => selectedHubIds.includes(h.id))
+        if (i === 0 || hasSelected) next.add(g.id)
+      })
+      return next
+    })
+  }, [hubGroups, selectedHubIds])
+
+  const setGroupOpen = (groupId: string, open: boolean) => {
+    setOpenGroupIds((prev) => {
+      const next = new Set(prev)
+      if (open) next.add(groupId)
+      else next.delete(groupId)
+      return next
+    })
+  }
+
   const toggleHub = (hubId: string) => {
     if (!onHubIdsChange) return
     if (selectedHubIds.includes(hubId)) {
@@ -93,13 +123,13 @@ export function ArticleEditorMetaFields({
             layoutId="article-publication-type-pill"
             value={publicationType}
             onChange={onPublicationTypeChange}
+            unselectedVariant="card"
             compact
             inline
             options={publicationTypes.map((type) => ({
               value: type,
               label: t(`createArticle.publicationTypeOptions.${type}`),
             }))}
-            unselectedVariant="card"
           />
         </div>
       )}
@@ -118,36 +148,68 @@ export function ArticleEditorMetaFields({
           {hubsLoading ? (
             <Skeleton className="h-20 w-full rounded-lg" />
           ) : (
-            <div className="space-y-3">
-              {hubGroups.map((group) => (
-                <div key={group.id} className="space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    {getHubGroupDisplayName(group, t)}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.hubs.map((hub) => {
-                      const isSelected = selectedHubIds.includes(hub.id)
-                      const disabled = !isSelected && hubsAtLimit
-                      return (
-                        <Badge
-                          key={hub.id}
-                          variant={isSelected ? 'default' : 'outline'}
-                          className={cn(
-                            'rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
-                            'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2',
-                            'min-h-[44px] min-w-[44px] inline-flex items-center justify-center',
-                            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-                          )}
-                          onClick={() => toggleHub(hub.id)}
-                          aria-disabled={disabled}
-                        >
-                          {getHubDisplayName(hub, t)}
+            <div className="space-y-1">
+              {hubGroups.map((group) => {
+                const isOpen = openGroupIds.has(group.id)
+                const selectedInGroup = group.hubs.filter((h) => selectedHubIds.includes(h.id)).length
+                return (
+                  <Collapsible
+                    key={group.id}
+                    open={isOpen}
+                    onOpenChange={(open) => setGroupOpen(group.id, open)}
+                  >
+                    <CollapsibleTrigger
+                      className={cn(
+                        'flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-medium transition-colors',
+                        'hover:bg-muted/60 hover:border-border/50',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                      )}
+                      aria-expanded={isOpen}
+                    >
+                      {isOpen ? (
+                        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      )}
+                      <span className="flex-1 truncate uppercase tracking-wider text-muted-foreground">
+                        {getHubGroupDisplayName(group, t)}
+                      </span>
+                      {selectedInGroup > 0 && (
+                        <Badge variant="secondary" className="shrink-0 text-xs tabular-nums">
+                          {selectedInGroup}
                         </Badge>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
+                      )}
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {group.hubs.length}
+                      </span>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="flex flex-wrap gap-1.5 border-border/40 pl-6 pr-2 pb-2 pt-1">
+                        {group.hubs.map((hub) => {
+                          const isSelected = selectedHubIds.includes(hub.id)
+                          const disabled = !isSelected && hubsAtLimit
+                          return (
+                            <Badge
+                              key={hub.id}
+                              variant={isSelected ? 'default' : 'outline'}
+                              className={cn(
+                                'rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
+                                'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2',
+                                'min-h-[44px] min-w-[44px] inline-flex items-center justify-center',
+                                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                              )}
+                              onClick={() => toggleHub(hub.id)}
+                              aria-disabled={disabled}
+                            >
+                              {getHubDisplayName(hub, t)}
+                            </Badge>
+                          )
+                        })}
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                )
+              })}
             </div>
           )}
         </div>
@@ -187,7 +249,7 @@ export function ArticleEditorMetaFields({
               key={tag}
               variant="secondary"
               className={cn(
-                "cursor-pointer border border-transparent bg-primary/10 text-primary hover:bg-primary/15",
+                "cursor-pointer border border-transparent bg-primary/5 text-primary hover:bg-primary/10",
                 "rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors",
                 "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2"
               )}
@@ -209,13 +271,13 @@ export function ArticleEditorMetaFields({
           layoutId="article-difficulty-pill"
           value={difficulty}
           onChange={onDifficultyChange}
+          unselectedVariant="card"
           compact
           inline
           options={(['beginner', 'intermediate', 'advanced'] as const).map((level) => ({
             value: level,
             label: t(`createArticle.difficultyOptions.${level}`),
           }))}
-          unselectedVariant="card"
         />
       </div>
     </div>

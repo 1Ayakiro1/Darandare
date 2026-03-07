@@ -57,7 +57,7 @@ export function HotkeysSettings() {
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <div className="rounded-[var(--radius-md)] border border-border/60 divide-y divide-border/40">
+        <div className="rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle divide-y divide-border/40">
           {actions.map(({ id, labelKey, descKey }) => {
             const combo = getKeybind(id)
             const isRecording = recording === id
@@ -76,12 +76,12 @@ export function HotkeysSettings() {
                 <span className="text-sm min-w-0 truncate">{t(labelKey)}</span>
                 <span
                   className={cn(
-                    'inline-flex items-center shrink-0 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-[11px] leading-tight transition-all',
+                    'inline-flex items-center justify-center shrink-0 min-h-[1.25rem] rounded-[var(--radius-sm)] px-2.5 py-1 text-sm leading-none transition-all',
                     isRecording
-                      ? 'border-primary bg-primary/10 text-primary animate-pulse'
+                      ? 'bg-primary/5 text-primary animate-pulse'
                       : combo
-                        ? 'border-border/60 bg-muted/50 text-muted-foreground'
-                        : 'border-dashed border-border/40 text-muted-foreground/60'
+                        ? 'border-0 bg-surface-subtle text-muted-foreground'
+                        : 'border border-dashed border-border/40 bg-transparent text-muted-foreground/60'
                   )}
                 >
                   {isRecording
@@ -105,7 +105,7 @@ export function HotkeysSettings() {
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="inline-flex items-center justify-center h-9 w-9 min-h-[44px] min-w-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors border border-input"
+              className="inline-flex items-center justify-center h-9 w-9 min-h-[44px] min-w-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
               aria-label={t('settings.hotkeys.hint')}
             >
               <Info className="h-4 w-4" />

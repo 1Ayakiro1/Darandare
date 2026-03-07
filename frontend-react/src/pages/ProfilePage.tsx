@@ -833,7 +833,7 @@ export default function ProfilePage() {
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-primary/15 text-2xl font-bold text-primary sm:text-3xl">
+                <div className="flex h-full w-full items-center justify-center bg-primary/5 text-2xl font-bold text-primary sm:text-3xl">
                   {(displayUsername || 'U').charAt(0)}
                 </div>
               )}

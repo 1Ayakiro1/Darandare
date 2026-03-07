@@ -89,4 +89,8 @@ export const queryKeys = {
   notificationsList: (filter?: NotificationsListFilter) => ['notifications', 'list', filter ?? {}] as const,
   notificationsUnreadCount: () => ['notifications', 'unreadCount'] as const,
   notificationPreferences: () => ['notifications', 'preferences'] as const,
+  /** Profile header for hover card preview; invalidate after follow/unfollow if needed. */
+  profileHeader: (userId: string, realmKey?: RealmKey) => ['profile-header', userId, R(realmKey)] as const,
+  /** Current user's follow status for another user; for Follow button in user hover card. */
+  followStatus: (followingId: string) => ['follow-status', followingId] as const,
 } as const;

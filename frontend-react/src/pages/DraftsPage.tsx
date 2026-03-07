@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { cn } from '@/lib/utils'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FileText, Clock, PencilLine, Trash2 } from 'lucide-react'
@@ -14,9 +15,11 @@ import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 
+const cardStyle = 'border-0 shadow-none bg-surface-subtle'
+
 function DraftSkeleton() {
   return (
-    <Card className="border-border/60">
+    <Card className={cardStyle}>
       <CardContent className="flex flex-col gap-3 sm:gap-4 p-4 sm:p-5">
         <div className="h-3 sm:h-4 w-1/4 animate-pulse rounded bg-muted/30" />
         <div className="h-5 sm:h-6 w-2/3 animate-pulse rounded bg-muted/30" />
@@ -190,7 +193,7 @@ export default function DraftsPage() {
     return (
       <div className="min-h-screen app-surface">
         <main id="main" className="container flex flex-col items-center justify-center py-12 sm:py-16 text-center px-4 sm:px-6">
-          <Card className="max-w-md w-full border-dashed bg-muted/20">
+          <Card className={cn(cardStyle, 'max-w-md w-full')}>
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-8 sm:py-10 px-4 sm:px-6">
               <FileText className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">{t('drafts.signInToManage')}</CardTitle>
@@ -221,7 +224,7 @@ export default function DraftsPage() {
             ))}
           </div>
         ) : isError ? (
-          <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30 text-center">
+          <Card className={cn(cardStyle, 'mx-auto max-w-2xl w-full text-center')}>
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-10 sm:py-12 px-4 sm:px-6">
               <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">{t('drafts.error')}</CardTitle>
@@ -232,7 +235,7 @@ export default function DraftsPage() {
             </CardContent>
           </Card>
         ) : formattedDrafts.length === 0 ? (
-          <Card className="mx-auto max-w-2xl w-full border-dashed bg-muted/30 text-center">
+          <Card className={cn(cardStyle, 'mx-auto max-w-2xl w-full text-center')}>
             <CardContent className="flex flex-col items-center gap-3 sm:gap-4 py-10 sm:py-12 px-4 sm:px-6">
               <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
               <CardTitle className="text-base sm:text-xl">{t('drafts.noDrafts')}</CardTitle>
@@ -244,7 +247,7 @@ export default function DraftsPage() {
           </Card>
         ) : (
           <div className="mx-auto max-w-4xl space-y-4 sm:space-y-5">
-            <Card>
+            <Card className={cardStyle}>
               <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 sm:p-6">
                 <div>
                   <CardTitle className="text-base sm:text-lg">{t('drafts.yourDrafts')}</CardTitle>
@@ -259,7 +262,7 @@ export default function DraftsPage() {
 
             <div className="space-y-3 sm:space-y-4">
               {formattedDrafts.map((draft) => (
-                <Card key={draft.id} className="border-border/60">
+                <Card key={draft.id} className={cardStyle}>
                   <CardContent className="flex flex-col gap-3 sm:gap-4 p-4 sm:p-5">
                     <div className="space-y-2 sm:space-y-3">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground">

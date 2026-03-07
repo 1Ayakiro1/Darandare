@@ -106,20 +106,14 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen bg-background">
       <main id="main" className="container max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t('header.news')}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('news.description') || 'Community news and announcements from administrators'}
-            </p>
-          </div>
-          {isAdmin && (
+        {isAdmin && (
+          <div className="flex items-center justify-end">
             <Button onClick={handleCreateArticle} size="sm" className="gap-2">
               <PenSquare className="h-4 w-4" />
               <span className="hidden sm:inline">{t('news.createArticle') || 'Create Article'}</span>
             </Button>
-          )}
-        </div>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="space-y-4">

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router';
 import { useCommunityBasePath } from '@/hooks/useRealm';
-import { Plus, Newspaper } from 'lucide-react';
+import { Plus, Newspaper } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -13,7 +13,7 @@ export default function AdminNewsPage() {
 
   return (
     <div>
-      <Card>
+      <Card className="border-0 shadow-none bg-surface-subtle">
         <CardContent className="py-12 text-center">
           <Newspaper className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
           <p className="text-lg font-medium">{t('admin.news.managementInfo')}</p>

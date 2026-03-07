@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Search, XCircle, Loader2, CalendarPlus, Ban, Trash2, Plus } from 'lucide-react'
+import { MagnifyingGlass, XCircle, CircleNotch, CalendarPlus, Prohibit, Trash, Plus } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Select,
   SelectContent,
@@ -34,6 +36,8 @@ import {
 import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useAppShell } from '@/components/app-shell'
+import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal'
 import { AdminCreateFAB } from '@/components/app-shell/AdminCreateFAB'
 import {
   listSubscriptions,
@@ -50,13 +54,13 @@ type ModalAction = {
 
 export default function AdminSubscriptionsPage() {
   const { t } = useTranslation()
+  const { setRightActions } = useAppShell()
   useDocumentTitle(t('admin.subscriptions.pageTitle'))
 
   const [subscriptions, setSubscriptions] = useState<AdminSubscription[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [searchInput, setSearchInput] = useState('')
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
   const [modal, setModal] = useState<ModalAction>(null)
@@ -112,9 +116,20 @@ export default function AdminSubscriptionsPage() {
     fetchData()
   }, [fetchData])
 
-  const handleSearch = () => {
+  useEffect(() => {
+    setRightActions(
+      <AdminHeaderTotal
+        total={total}
+        labelKey="admin.subscriptions.totalLabel"
+        useCountInterpolation
+      />
+    )
+    return () => setRightActions(null)
+  }, [total, setRightActions])
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
     setPage(1)
-    setSearch(searchInput)
   }
 
   const handleAction = async () => {
@@ -154,38 +169,30 @@ export default function AdminSubscriptionsPage() {
     }
   }
 
-  const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
-
   const statusBadge = (status: string, cancelAtPeriodEnd: boolean) => {
     if (status === 'active' && cancelAtPeriodEnd) {
       return (
-        <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+        <Badge variant="outline">
           {t('admin.subscriptions.statusCancelling')}
         </Badge>
       )
     }
-
     switch (status) {
       case 'active':
         return (
-          <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+          <Badge variant="secondary">
             {t('admin.subscriptions.statusActive')}
           </Badge>
         )
       case 'expired':
         return (
-          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+          <Badge variant="outline" className="text-muted-foreground">
             {t('admin.subscriptions.statusExpired')}
           </Badge>
         )
       case 'cancelled':
         return (
-          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-destructive">
+          <Badge variant="outline" className="text-destructive">
             {t('admin.subscriptions.statusCancelled')}
           </Badge>
         )
@@ -253,224 +260,207 @@ export default function AdminSubscriptionsPage() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex gap-2 flex-1 min-w-0 max-w-sm">
-          <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={t('admin.subscriptions.searchPlaceholder')}
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="pl-9"
-            />
-          </div>
-          <Button variant="secondary" onClick={handleSearch}>
-            {t('admin.subscriptions.searchButton')}
-          </Button>
-          {search && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setSearchInput('')
-                setSearch('')
-                setPage(1)
-              }}
-            >
-              <XCircle className="h-4 w-4" />
-            </Button>
-          )}
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-row flex-nowrap items-center gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <MagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('admin.subscriptions.searchPlaceholder')}
+            className="pl-9"
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+          />
         </div>
-        <Badge variant="outline" className="text-xs shrink-0 w-fit">
-          {t('admin.subscriptions.totalLabel', { count: String(total) })}
-        </Badge>
+        {search && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0"
+            onClick={() => {
+              setSearch('')
+              setPage(1)
+            }}
+            aria-label={t('common.clear')}
+          >
+            <XCircle className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
-      <div className="mt-4 sm:mt-6">
+      {selectedSubs.size > 0 && (
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-4 py-2">
+          <span className="text-sm font-medium">{t('common.selected', { count: selectedSubs.size })}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast.info(t('common.notImplemented'))
+              setSelectedSubs(new Set())
+            }}
+          >
+            {t('admin.subscriptions.cancelSelected')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast.info(t('common.notImplemented'))
+              setSelectedSubs(new Set())
+            }}
+          >
+            {t('admin.subscriptions.expireSelected')}
+          </Button>
+        </div>
+      )}
 
-        {selectedSubs.size > 0 && (
-          <div className="flex items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 mb-4">
-            <span className="text-sm font-medium">{t('common.selected', { count: selectedSubs.size })}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                toast.info(t('common.notImplemented'))
-                setSelectedSubs(new Set())
-              }}
-            >
-              {t('admin.subscriptions.cancelSelected')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                toast.info(t('common.notImplemented'))
-                setSelectedSubs(new Set())
-              }}
-            >
-              {t('admin.subscriptions.expireSelected')}
-            </Button>
-          </div>
-        )}
-
-        {/* Table */}
-        <div className="rounded-lg border overflow-x-auto">
-          <Table>
-            <TableHeader>
+      <div className="rounded-lg border overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-10" />
+              <TableHead>{t('admin.subscriptions.colUser')}</TableHead>
+              <TableHead>{t('admin.subscriptions.colPlan')}</TableHead>
+              <TableHead>{t('admin.subscriptions.colPeriod')}</TableHead>
+              <TableHead>{t('admin.subscriptions.colStatus')}</TableHead>
+              <TableHead>{t('admin.subscriptions.colExpires')}</TableHead>
+              <TableHead className="text-right">{t('admin.subscriptions.colActions')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-4 w-4" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-32" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                </TableRow>
+              ))
+            ) : subscriptions.length === 0 ? (
               <TableRow>
-                <TableHead className="w-10"></TableHead>
-                <TableHead>{t('admin.subscriptions.colUser')}</TableHead>
-                <TableHead>{t('admin.subscriptions.colPlan')}</TableHead>
-                <TableHead>{t('admin.subscriptions.colPeriod')}</TableHead>
-                <TableHead>{t('admin.subscriptions.colStatus')}</TableHead>
-                <TableHead>{t('admin.subscriptions.colExpires')}</TableHead>
-                <TableHead className="text-right">{t('admin.subscriptions.colActions')}</TableHead>
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                  {search ? t('admin.subscriptions.noResults') : t('admin.subscriptions.empty')}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
+            ) : (
+              subscriptions.map((sub) => (
+                <TableRow key={sub.id} className="hover:bg-accent/50">
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={selectedSubs.has(sub.id)}
+                      onCheckedChange={() => toggleSelect(sub.id)}
+                      aria-label={t('common.selected', { count: 1 })}
+                    />
                   </TableCell>
-                </TableRow>
-              ) : subscriptions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                    {search
-                      ? t('admin.subscriptions.noResults')
-                      : t('admin.subscriptions.empty')}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                subscriptions.map((sub) => (
-                  <TableRow key={sub.id}>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={selectedSubs.has(sub.id)}
-                        onCheckedChange={() => toggleSelect(sub.id)}
-                        aria-label={t('common.selected', { count: 1 })}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {sub.profiles?.avatar_url ? (
-                          <img
-                            src={sub.profiles.avatar_url}
-                            alt=""
-                            className="h-7 w-7 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="h-7 w-7 rounded-full bg-muted" />
-                        )}
-                        <span className="text-sm font-medium truncate max-w-[140px]">
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={sub.profiles?.avatar_url ?? undefined} />
+                        <AvatarFallback>
+                          {(sub.profiles?.username || sub.user_id).slice(0, 1).toUpperCase() || '?'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium text-sm">
                           {sub.profiles?.username || sub.user_id.slice(0, 8)}
-                        </span>
+                        </p>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm">
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs">
                       {(() => {
                         const key = `admin.subscriptions.plans.${sub.plan}`
                         const label = t(key)
                         return label !== key ? label : sub.plan
                       })()}
-                    </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm">{t(`admin.subscriptions.period.${sub.billing_period}`)}</span>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        {statusBadge(sub.status, sub.cancel_at_period_end)}
-                        {sub.source === 'admin_grant' && (
-                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
-                            {t('admin.subscriptions.adminGrant')}
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDate(sub.current_period_end)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          title={t('admin.subscriptions.extend')}
-                          onClick={() => {
-                            setExtendDays('30')
-                            setModal({ type: 'extend', subscription: sub })
-                          }}
-                        >
-                          <CalendarPlus className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          title={t('admin.subscriptions.cancel')}
-                          onClick={() => setModal({ type: 'cancel', subscription: sub })}
-                          disabled={sub.status !== 'active'}
-                        >
-                          <Ban className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          title={t('admin.subscriptions.expire')}
-                          onClick={() => setModal({ type: 'expire', subscription: sub })}
-                          disabled={sub.status === 'expired'}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-4">
-            <p className="text-sm text-muted-foreground">
-              {t('admin.subscriptions.pageInfo', {
-                page: String(page),
-                total: String(totalPages),
-              })}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                {t('common.previous')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                {t('common.next')}
-              </Button>
-            </div>
-          </div>
-        )}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {t(`admin.subscriptions.period.${sub.billing_period}`)}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-nowrap items-center gap-1.5">
+                      <span className="shrink-0">{statusBadge(sub.status, sub.cancel_at_period_end)}</span>
+                      {sub.source === 'admin_grant' && (
+                        <Badge variant="outline" className="shrink-0">
+                          {t('admin.subscriptions.adminGrant')}
+                        </Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {new Date(sub.current_period_end).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-nowrap justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="shrink-0"
+                        onClick={() => {
+                          setExtendDays('30')
+                          setModal({ type: 'extend', subscription: sub })
+                        }}
+                      >
+                        <CalendarPlus className="h-3.5 w-3.5 mr-1" />
+                        {t('admin.subscriptions.extend')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="shrink-0"
+                        onClick={() => setModal({ type: 'cancel', subscription: sub })}
+                        disabled={sub.status !== 'active'}
+                      >
+                        <Prohibit className="h-3.5 w-3.5 mr-1" />
+                        {t('admin.subscriptions.cancel')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="shrink-0"
+                        onClick={() => setModal({ type: 'expire', subscription: sub })}
+                        disabled={sub.status === 'expired'}
+                      >
+                        <Trash className="h-3.5 w-3.5 mr-1" />
+                        {t('admin.subscriptions.expire')}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            {t('admin.common.prev')}
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            {page} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            {t('admin.common.next')}
+          </Button>
+        </div>
+      )}
 
       {/* Action Confirmation Dialog */}
       <Dialog open={!!modal} onOpenChange={(open) => !open && setModal(null)}>
@@ -545,7 +535,7 @@ export default function AdminSubscriptionsPage() {
             >
               {actionLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <CircleNotch className="mr-2 h-4 w-4 animate-spin" />
                   {t('common.processing')}
                 </>
               ) : (
@@ -584,7 +574,7 @@ export default function AdminSubscriptionsPage() {
                   {createUsers.map((u) => (
                     <button
                       key={u.id}
-                      className={`w-full text-left px-3 py-1.5 text-sm hover:bg-accent cursor-pointer ${selectedUserId === u.id ? 'bg-primary/10 font-medium' : ''}`}
+                      className={`w-full text-left px-3 py-1.5 text-sm hover:bg-accent cursor-pointer ${selectedUserId === u.id ? 'bg-primary/5 font-medium' : ''}`}
                       onClick={() => {
                         setSelectedUserId(u.id)
                         setCreateUserSearch(u.username || u.nickname || u.id)
@@ -633,7 +623,7 @@ export default function AdminSubscriptionsPage() {
             <Button onClick={handleCreateSubscription} disabled={createLoading || !selectedUserId}>
               {createLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <CircleNotch className="mr-2 h-4 w-4 animate-spin" />
                   {t('common.processing')}
                 </>
               ) : (

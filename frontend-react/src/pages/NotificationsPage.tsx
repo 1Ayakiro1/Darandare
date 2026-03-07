@@ -446,7 +446,7 @@ export default function NotificationsPage() {
                       'relative shrink-0 min-h-[32px] rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200',
                       isActive
                         ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                        : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                     )}
                     onClick={() => handleCategoryChange(option.value)}
                   >

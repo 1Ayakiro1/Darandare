@@ -240,8 +240,8 @@ export function ReactionBar({
               'inline-flex items-center gap-1.5 h-[30px] px-2 rounded-[var(--radius-sm)] text-sm transition-all duration-100 select-none cursor-pointer active:scale-95',
               'disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
               isActive
-                ? 'bg-primary/[0.08] ring-1 ring-primary/20 text-foreground'
-                : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground'
+                ? 'bg-primary/5 ring-1 ring-primary/20 text-foreground'
+                : 'bg-secondary/60 text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
             )}
             aria-label={isActive ? `Remove ${r.label} reaction` : `Add ${r.label} reaction`}
             aria-pressed={isActive}

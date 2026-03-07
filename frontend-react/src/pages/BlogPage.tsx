@@ -237,7 +237,7 @@ export default function BlogPage() {
   if (blogQuery.isLoading || (slug && !blog && !blogQuery.isError)) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
-        <Card className="border-border/60 rounded-[var(--radius-md)]">
+        <Card className="border-0 shadow-none bg-surface-subtle rounded-[var(--radius-md)]">
           <CardContent className="p-6">
             <div className="h-20 rounded-[var(--radius-md)] bg-muted/50 animate-pulse" />
             <div className="mt-4 space-y-3">
@@ -254,7 +254,7 @@ export default function BlogPage() {
   if (blogQuery.isError || !blog) {
     return (
       <main id="main" className="container py-6 px-4 sm:px-6">
-        <Card className="border-destructive/50">
+        <Card className="border-0 shadow-none bg-surface-subtle">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
             <p className="mt-2 text-sm text-muted-foreground">{t('blog.notFound')}</p>
@@ -307,7 +307,7 @@ export default function BlogPage() {
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <Card className="border-dashed">
+          <Card className="border-0 shadow-none bg-surface-subtle">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
               <p className="text-lg font-medium">{t('blog.noPosts')}</p>
               <p className="mt-2 text-sm text-muted-foreground">{t('blog.noPostsDescription')}</p>

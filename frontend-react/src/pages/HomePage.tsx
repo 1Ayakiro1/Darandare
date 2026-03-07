@@ -716,7 +716,7 @@ export default function HomePage() {
                 </div>
               )
             ) : articlesError ? (
-              <Card className="border-dashed border-destructive/50">
+              <Card className="border-0 shadow-none bg-surface-subtle">
                 <CardContent className="flex flex-col items-center justify-center py-12 sm:py-12 text-center px-4">
                   <p className="text-lg sm:text-lg font-medium text-destructive">{t('home.articles.error')}</p>
                   <p className="mt-2 text-sm sm:text-sm text-muted-foreground">
@@ -736,7 +736,7 @@ export default function HomePage() {
                 </CardContent>
               </Card>
             ) : articles.length === 0 ? (
-              <Card className="border-dashed">
+              <Card className="border-0 shadow-none bg-surface-subtle">
                 <CardContent className="flex flex-col items-center justify-center py-12 sm:py-12 text-center px-4">
                   <p className="text-lg sm:text-lg font-medium">{t('home.articles.notFound')}</p>
                   <p className="mt-2 text-sm sm:text-sm text-muted-foreground">{t('home.articles.notFoundDescription')}</p>

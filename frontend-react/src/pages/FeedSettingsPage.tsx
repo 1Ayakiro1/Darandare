@@ -62,15 +62,6 @@ export default function FeedSettingsPage() {
   const content = (
     <main className="container max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-24">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {t('appShell.secondPanel.configureFeed')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('feedSettings.description')}
-          </p>
-        </div>
-
         {isLoading ? (
           <div className="space-y-4" aria-busy="true">
             <Skeleton className="h-10 w-full max-w-sm" />

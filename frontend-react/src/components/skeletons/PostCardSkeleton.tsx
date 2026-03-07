@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function PostCardSkeleton() {
   return (
-    <Card className="border border-border/60 bg-surface-subtle overflow-hidden">
+    <Card className="border-0 shadow-none bg-surface-subtle overflow-hidden">
       <div className="p-4 space-y-3">
         <div className="flex items-center gap-3">
           <Skeleton className="h-9 w-9 rounded-full" />

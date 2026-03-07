@@ -37,7 +37,7 @@ function pickHubWelcomeIndex(): number {
 }
 
 const cardBase =
-  'flex min-h-[44px] sm:min-h-[52px] items-center gap-3 rounded-[var(--radius-lg)] border border-border/60 bg-surface-subtle px-4 py-3 transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'flex min-h-[44px] sm:min-h-[52px] items-center gap-3 rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none px-4 py-3 transition-all duration-200 hover:bg-surface-hover/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2'
 
 export default function CommunityHubPage() {
   const { t } = useTranslation()
@@ -82,12 +82,9 @@ export default function CommunityHubPage() {
             <div className="grid grid-cols-1 max-w-[420px]">
               <Link
                 to="/for-you"
-                className={cn(
-                  cardBase,
-                  'border-primary/70 bg-primary/12 hover:bg-primary/16 hover:border-primary focus-visible:ring-primary shadow-sm hover:shadow-primary/20'
-                )}
+                className={cn(cardBase, 'bg-primary/5 hover:bg-primary/10 focus-visible:ring-primary')}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary/10">
                   <Heart className="h-5 w-5 text-primary" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">

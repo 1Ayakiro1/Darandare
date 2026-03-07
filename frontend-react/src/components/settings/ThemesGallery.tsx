@@ -58,13 +58,13 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted/50">
+      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted/30">
         <Icon className="h-4 w-4 text-foreground/70" />
       </div>
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
         {count !== undefined && (
-          <span className="text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-full">
+          <span className="text-xs text-muted-foreground bg-muted/30 px-2 py-0.5 rounded-full">
             {count}
           </span>
         )}
@@ -539,7 +539,7 @@ export function ThemesGallery({
                     'px-2.5 py-1 rounded-md text-xs font-medium transition-colors',
                     filters.typography === opt.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   )}
                 >
                   {opt.label}
@@ -561,7 +561,7 @@ export function ThemesGallery({
                     'px-2.5 py-1 rounded-md text-xs font-medium transition-colors',
                     filters.contrast === opt.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   )}
                 >
                   {opt.label}
@@ -583,7 +583,7 @@ export function ThemesGallery({
                     'px-2.5 py-1 rounded-md text-xs font-medium transition-colors',
                     filters.depth === opt.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   )}
                 >
                   {opt.label}
@@ -605,7 +605,7 @@ export function ThemesGallery({
                     'px-2.5 py-1 rounded-md text-xs font-medium transition-colors',
                     filters.motion === opt.value
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                      : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   )}
                 >
                   {opt.label}
@@ -626,7 +626,7 @@ export function ThemesGallery({
               "shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-all",
               selectedGroup === null
                 ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                : "bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             )}
           >
             {t('common.all') || 'All'} · {themes.length}
@@ -640,7 +640,7 @@ export function ThemesGallery({
                 "shrink-0 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all",
                 selectedGroup === group
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  : "bg-muted/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
               {t(`settings.appearance.themeGroups.${group}`) || group} · {themeGroups[group]?.length || 0}
@@ -780,7 +780,7 @@ export function ThemesGallery({
               )}
               {filteredThemes.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
+                  <div className="w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center mb-4">
                     <Filter className="h-7 w-7 text-muted-foreground/50" />
                   </div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">

@@ -64,7 +64,7 @@ export function SidebarCommunityStats() {
       ) : (
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/10 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/5 flex items-center justify-center">
               <FileText className="h-4 w-4 text-primary" />
             </div>
             <div>
@@ -73,7 +73,7 @@ export function SidebarCommunityStats() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/10 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/5 flex items-center justify-center">
               <MessageSquare className="h-4 w-4 text-primary" />
             </div>
             <div>
@@ -82,7 +82,7 @@ export function SidebarCommunityStats() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/10 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-[var(--radius-sm)] bg-primary/5 flex items-center justify-center">
               <Users className="h-4 w-4 text-primary" />
             </div>
             <div>

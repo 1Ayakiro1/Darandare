@@ -372,7 +372,7 @@ export default function CreateDiscussionPage() {
 
           {/* Poll options */}
           {type === 'poll' && (
-            <Card>
+            <Card className="border-0 shadow-none bg-surface-subtle">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm">{t('poll.options')}</CardTitle>
               </CardHeader>
@@ -460,7 +460,7 @@ export default function CreateDiscussionPage() {
                     variant="secondary"
                     className={cn(
                       'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
-                      'border border-transparent bg-primary/10 text-primary hover:bg-primary/15',
+                      'border border-transparent bg-primary/5 text-primary hover:bg-primary/10',
                       'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2'
                     )}
                     onClick={() => setTags((prev) => prev.filter((x) => x !== tag))}

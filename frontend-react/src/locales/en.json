@@ -763,7 +763,7 @@
         "fabShapeCircle": "Circle",
         "fabShapeRoundedSquare": "Rounded Square",
         "fabShapeSquare": "Square",
-        "fabAnimation": "Create button press effect",
+      "fabAnimation": "Create button press effect",
         "fabAnimationScale": "Scale",
         "fabAnimationBounce": "Bounce",
         "fabAnimationRotate": "Rotate",
@@ -4276,6 +4276,7 @@
     "likesCount": "likes",
     "commentsCount": "comments",
     "followersLabel": "followers",
+    "followingLabel": "following",
     "draftsCount": "drafts",
     "levelBadge": "Level {level}",
     "shareProfile": "Share profile",
@@ -6298,7 +6299,7 @@
     "reload": "Reload"
   },
   "admin": {
-    "title": "Admin Panel",
+    "title": "Admin",
     "navLabel": "Admin",
     "realmFilter": {
       "label": "Realm",
@@ -6433,7 +6434,7 @@
       "statusExpired": "Expired",
       "statusCancelled": "Cancelled",
       "statusCancelling": "Cancelling",
-      "adminGrant": "Admin Grant",
+      "adminGrant": "Manual",
       "period": {
         "month": "Monthly",
         "quarter": "Quarterly",
@@ -6567,6 +6568,11 @@
     "audit": {
       "title": "Audit Log",
       "description": "Track all admin and system actions",
+      "actor": "Actor",
+      "action": "Action",
+      "source": "Source",
+      "details": "Details",
+      "date": "Date",
       "actions": {
         "user": {
           "ban": "Ban user",

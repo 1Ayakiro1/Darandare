@@ -13,7 +13,6 @@ import {
   List,
   ChartBar,
   FolderOpen,
-  Bookmark,
   Users,
   SquaresFour,
   User,
@@ -254,7 +253,6 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   home: [
     { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour },
     { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
-    { path: '/community/bookmarks', labelKey: 'appShell.secondPanel.home.bookmarks', icon: Bookmark },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
@@ -269,7 +267,6 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   ],
   discussions: [
     { path: '/community/discussions', labelKey: 'appShell.secondPanel.discussions.allDiscussions', icon: List },
-    { path: '/community/bookmarks', labelKey: 'appShell.secondPanel.discussions.bookmarks', icon: Bookmark },
     { path: '/community/discussions?tab=mine', labelKey: 'appShell.secondPanel.discussions.myTopics', icon: User },
   ],
   notifications: [

@@ -344,7 +344,7 @@ export default function DiscussionsPage() {
                     'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                     isActive
                       ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
-                      : 'bg-primary/10 text-primary hover:bg-primary/15'
+                      : 'bg-primary/5 text-primary hover:bg-primary/10'
                   )}
                   onClick={() => handleTagClick(tag)}
                   aria-pressed={isActive}
@@ -438,7 +438,7 @@ export default function DiscussionsPage() {
                       'cursor-pointer rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-semibold transition-colors',
                       isActive
                         ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
-                        : 'bg-primary/10 text-primary hover:bg-primary/15'
+                        : 'bg-primary/5 text-primary hover:bg-primary/10'
                     )}
                     onClick={() => handleTagClickRef.current(tag)}
                     aria-pressed={isActive}
@@ -521,7 +521,7 @@ export default function DiscussionsPage() {
               {typeFilter !== 'all' && (
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
                   onClick={() => handleTypeChange('all')}
                 >
                   {t(`discussions.filter.${typeFilter === 'question' ? 'questions' : typeFilter === 'poll' ? 'polls' : 'discussions'}`)} &times;
@@ -530,7 +530,7 @@ export default function DiscussionsPage() {
               {sort !== 'newest' && (
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
                   onClick={() => handleSortChange('newest')}
                 >
                   {t(`discussions.sort.${sort}`)} &times;
@@ -539,7 +539,7 @@ export default function DiscussionsPage() {
               {categorySlug && (
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
                   onClick={() => handleCategorySelect(null)}
                 >
                   #{categorySlug} &times;
@@ -548,7 +548,7 @@ export default function DiscussionsPage() {
               {tagFilter && (
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 text-xs"
+                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
                   onClick={() => handleTagClick(tagFilter)}
                 >
                   #{tagFilter} &times;
@@ -590,7 +590,7 @@ export default function DiscussionsPage() {
             {Array.from({ length: 5 }).map((_, i) => (
               <Card
                 key={i}
-                className="border border-border/60 bg-surface-subtle overflow-hidden"
+                className="border-0 shadow-none bg-surface-subtle overflow-hidden"
               >
                 <div className="p-4 space-y-3">
                   <div className="flex items-center gap-3">
@@ -607,7 +607,7 @@ export default function DiscussionsPage() {
             ))}
           </div>
         ) : isError ? (
-          <Card className="border-destructive/50">
+          <Card className="border-0 shadow-none bg-surface-subtle">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
               <p className="text-lg font-medium">{t('common.error')}</p>
               <p className="mt-2 text-sm text-muted-foreground">{t('discussions.error')}</p>
@@ -623,7 +623,7 @@ export default function DiscussionsPage() {
             </CardContent>
           </Card>
         ) : discussions.length === 0 ? (
-          <Card className="border-dashed">
+          <Card className="border-0 shadow-none bg-surface-subtle">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
               <p className="text-lg font-medium">{t('discussions.empty')}</p>
               <p className="mt-2 text-sm text-muted-foreground">

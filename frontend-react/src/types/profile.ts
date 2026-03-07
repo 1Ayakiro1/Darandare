@@ -3,6 +3,19 @@ import type { Post } from '@/types/post'
 import type { Discussion } from '@/types/discussion'
 
 /**
+ * Minimal author shape for UserCardPopover trigger (article/post/discussion/comment author).
+ * Use id or uuid for profile link and API; avatar can be from avatar_url in some APIs.
+ */
+export interface AuthorRef {
+  id?: string
+  uuid?: string
+  username: string
+  nickname?: string
+  tag?: string
+  avatar?: string
+}
+
+/**
  * Profile stats returned with initial profile load. Used for tab badges without loading full lists.
  * All counts are realm-scoped when realmId is provided.
  */

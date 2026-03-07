@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Label } from '@/components/ui/label'
 
 /** Sentinel for "All realms"; must be non-empty (Radix Select requirement). */
 const ALL_REALMS_VALUE = '__all_realms__'
@@ -33,14 +32,11 @@ export function AdminRealmFilter({ value, onChange, id = 'admin-realm-filter', c
 
   return (
     <div className={className}>
-      <Label htmlFor={id} className="text-sm font-medium text-muted-foreground mb-1.5 block">
-        {t('admin.realmFilter.label')}
-      </Label>
       <Select
         value={selectValue}
         onValueChange={(v) => onChange(v === ALL_REALMS_VALUE ? null : v)}
       >
-        <SelectTrigger id={id} className="w-[180px]">
+        <SelectTrigger id={id} className="w-[180px]" aria-label={t('admin.realmFilter.label')}>
           <SelectValue placeholder={t('admin.realmFilter.allRealms')} />
         </SelectTrigger>
         <SelectContent>
