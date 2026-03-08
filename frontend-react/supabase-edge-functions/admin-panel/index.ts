@@ -760,8 +760,8 @@ async function handleAuditList(
   const limit = Math.min(Number(params.limit) || 30, 100);
   const offset = (page - 1) * limit;
 
-  // Combine admin_audit_logs and subscription_audit_logs
-  const [adminLogs, subLogs] = await Promise.all([
+  // Fetch page data and total counts in parallel
+  const [adminLogs, subLogs, adminCountRes, subCountRes] = await Promise.all([
     adminClient
       .from("admin_audit_logs")
       .select("id, admin_id, action, target_type, target_id, details, ip_address, created_at, profiles!admin_audit_logs_admin_id_fkey(username, avatar_url)")
@@ -772,7 +772,11 @@ async function handleAuditList(
       .select("id, user_id, action, actor_type, actor_id, details, created_at")
       .order("created_at", { ascending: false })
       .limit(limit),
+    adminClient.from("admin_audit_logs").select("*", { count: "exact", head: true }),
+    adminClient.from("subscription_audit_logs").select("*", { count: "exact", head: true }),
   ]);
+
+  const total = (adminCountRes.count ?? 0) + (subCountRes.count ?? 0);
 
   const combined = [
     ...(adminLogs.data || []).map((l) => ({ ...l, source: "admin" })),
@@ -780,7 +784,7 @@ async function handleAuditList(
   ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
    .slice(0, limit);
 
-  return json({ logs: combined, page, limit });
+  return json({ logs: combined, total, page, limit });
 }
 
 // --- Settings ---

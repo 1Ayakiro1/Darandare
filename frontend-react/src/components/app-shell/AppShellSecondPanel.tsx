@@ -392,49 +392,63 @@ function AppShellSecondPanelInner({
                 </div>
               </div>
             )}
-            {/* Подписки — same group/heading style, no separator */}
-            {blogsLoading && (
-              <div className="mt-2 space-y-2">
-                {[1, 2].map((i) => (
-                  <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
-                ))}
-              </div>
+            {/* Separator between "Мои блоги" and "Подписки" when both sections exist */}
+            {user && !ownedBlogsLoading && ownedBlogs.length > 0 && !blogsLoading && subscribedOnly.length > 0 && (
+              <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
             )}
-            {!blogsLoading && subscribedOnly.length > 0 && (
-              <div className="mt-2">
-                <div
-                  className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
-                  role="presentation"
-                >
-                  {t('appShell.secondPanel.posts.subscriptions')}
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  {subscribedOnly.map((blog) => {
-                    const to = `${communityBase}/blogs/${blog.slug}`
-                    const isActive = pathname === to || pathname.startsWith(to + '/')
-                    return (
-                      <Link
-                        key={blog.id}
-                        to={to}
-                        className={cn(linkBase, 'px-2 py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
-                        aria-current={isActive ? 'page' : undefined}
-                        title={blog.name}
-                        onClick={onNavigate}
-                      >
-                        <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
-                          <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
-                          <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
-                            {blog.name.slice(0, 1).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
-                          {blog.name}
-                        </span>
-                      </Link>
-                    )
-                  })}
-                </div>
-              </div>
+            {/* Подписки — always show section when user is logged in so "Мои блоги" and "Подписки" are clearly separated */}
+            {user && (
+              <>
+                {blogsLoading && (
+                  <div className="mt-2 space-y-2">
+                    {[1, 2].map((i) => (
+                      <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
+                    ))}
+                  </div>
+                )}
+                {!blogsLoading && (
+                  <div className="mt-2">
+                    <div
+                      className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                      role="presentation"
+                    >
+                      {t('appShell.secondPanel.posts.subscriptions')}
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      {subscribedOnly.length > 0 ? (
+                        subscribedOnly.map((blog) => {
+                          const to = `${communityBase}/blogs/${blog.slug}`
+                          const isActive = pathname === to || pathname.startsWith(to + '/')
+                          return (
+                            <Link
+                              key={blog.id}
+                              to={to}
+                              className={cn(linkBase, 'px-2 py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
+                              aria-current={isActive ? 'page' : undefined}
+                              title={blog.name}
+                              onClick={onNavigate}
+                            >
+                              <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
+                                <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                                <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
+                                  {blog.name.slice(0, 1).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                                {blog.name}
+                              </span>
+                            </Link>
+                          )
+                        })
+                      ) : (
+                        <p className="px-3 py-2 text-xs text-muted-foreground">
+                          {t('appShell.secondPanel.posts.subscriptionsEmpty')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </>
         ) : (

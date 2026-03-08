@@ -6055,7 +6055,8 @@
         "catalog": "Каталог",
         "sections": "Разделы",
         "myBlogs": "Мои блоги",
-        "subscriptions": "Подписки"
+        "subscriptions": "Подписки",
+        "subscriptionsEmpty": "Нет подписок"
       },
       "discussions": {
         "feed": "Лента",
@@ -6179,7 +6180,8 @@
     "addBannerImage": "Добавить баннер 21:9",
     "refineBannerImage": "Редактирование баннера",
     "submit": "Создать",
-    "creating": "Создаём..."
+    "creating": "Создаём...",
+    "tooManyBlogs": "Достигнут лимит блогов (максимум 5). Удалите один из блогов или используйте существующий."
   },
   "blog": {
     "description": "Описание",
@@ -6663,6 +6665,8 @@
       "title": "Журнал действий",
       "description": "Отслеживание всех действий администраторов",
       "actor": "Кто",
+      "userLabel": "Пользователь",
+      "actorYookassa": "Yookassa",
       "action": "Действие",
       "source": "Источник",
       "details": "Детали",
@@ -6692,6 +6696,7 @@
         "payment_created": "Платёж создан",
         "admin_extended": "Продлён админом",
         "admin_expired": "Истёк (админ)",
+        "admin_cancelled": "Отменён админом",
         "cancelled": "Отменён"
       },
       "sources": {

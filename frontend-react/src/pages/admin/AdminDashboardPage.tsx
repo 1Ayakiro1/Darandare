@@ -8,8 +8,6 @@ import {
   Warning,
   ListChecks,
   CurrencyDollar,
-  TrendUp,
-  TrendDown,
   ArrowUpRight,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,18 +42,14 @@ interface ChartDataPoint {
 }
 
 /* ── Stat Card ───────────────────────────────────────────────────
- * One metric per card, clear hierarchy (label → value → trend).
- * Overflow-safe: min-height, truncation, min-w-0 in grid. No overlap.
- * PatternFly-style aggregate/trend card; shadcn Card composition.
+ * Same style as AdminFinancePage: border-0, bg-surface-subtle, default padding.
+ * Overflow-safe: truncation, min-w-0. Optional click + keyboard a11y.
  */
 
 function StatCard({
   title,
   value,
   icon: Icon,
-  description,
-  trend,
-  trendDirection,
   onClick,
 }: {
   title: string;
@@ -72,9 +66,9 @@ function StatCard({
   return (
     <Card
       className={cn(
-        'min-w-0 min-h-0 overflow-hidden border border-border/40 shadow-none bg-surface-subtle transition-all duration-200 rounded-[var(--radius-lg)]',
+        'min-w-0 overflow-hidden border-0 shadow-none bg-surface-subtle transition-all duration-200',
         isInteractive &&
-          'cursor-pointer hover:bg-surface-hover/60 hover:border-border/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+          'cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background'
       )}
       onClick={onClick}
       tabIndex={isInteractive ? 0 : undefined}
@@ -90,21 +84,16 @@ function StatCard({
       }
       role={isInteractive ? 'button' : undefined}
     >
-      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3 py-2.5 sm:px-4 sm:py-3 pb-1 sm:pb-1.5">
-        <CardTitle
-          className="text-xs sm:text-sm font-medium text-muted-foreground truncate min-w-0"
-          title={title}
-        >
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium truncate min-w-0" title={title}>
           {title}
         </CardTitle>
-        <div className="shrink-0 rounded-md bg-muted/40 p-1.5" aria-hidden>
-          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
-        </div>
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </CardHeader>
-      <CardContent className="px-3 pb-3 pt-0 sm:px-4 sm:pb-4 sm:pt-0">
-        <p className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate" title={valueStr}>
+      <CardContent>
+        <div className="text-2xl font-bold truncate" title={valueStr}>
           {valueStr}
-        </p>
+        </div>
       </CardContent>
     </Card>
   );
@@ -161,14 +150,13 @@ export default function AdminDashboardPage() {
       <div className="space-y-4 sm:space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 min-w-0">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className={cn(cardStyle, 'min-w-0 overflow-hidden border border-border/40')}>
-              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3 py-2.5 sm:px-4 sm:py-3 pb-1 sm:pb-1.5">
-                <Skeleton className="h-4 w-20 sm:w-24 shrink-0" />
-                <Skeleton className="h-7 w-7 shrink-0 rounded-md" />
+            <Card key={i} className={cn(cardStyle, 'min-w-0 overflow-hidden')}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-20 shrink-0 rounded" />
+                <Skeleton className="h-4 w-4 shrink-0 rounded" />
               </CardHeader>
-              <CardContent className="px-3 pb-3 pt-0 sm:px-4 sm:pb-4 sm:pt-0">
-                <Skeleton className="h-6 w-14 sm:h-7 sm:w-16" />
-                <Skeleton className="mt-1 h-3 w-20" />
+              <CardContent>
+                <Skeleton className="h-8 w-24 rounded" />
               </CardContent>
             </Card>
           ))}

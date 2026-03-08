@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Warning,
   Bell,
@@ -3931,23 +3931,21 @@ export function AppearanceSettings() {
   }
 
   const handleApplyTheme = (theme: typeof allThemes[number]) => {
-    // Применяем все параметры темы через метод applyTheme для атомарного обновления
     const themeWithAccents = theme as typeof theme & { secondaryAccent?: AccentColor; tertiaryAccent?: AccentColor }
-    
-    // Всегда используем applyTheme для атомарного обновления всех параметров
-    applyTheme({
-      id: theme.id,
-      accent: theme.accent,
-      secondaryAccent: themeWithAccents.secondaryAccent,
-      tertiaryAccent: themeWithAccents.tertiaryAccent,
-      surface: theme.surface,
-      radius: theme.radius,
-      typography: theme.typography,
-      contrast: theme.contrast,
-      depth: theme.depth,
-      motion: theme.motion,
+    startTransition(() => {
+      applyTheme({
+        id: theme.id,
+        accent: theme.accent,
+        secondaryAccent: themeWithAccents.secondaryAccent,
+        tertiaryAccent: themeWithAccents.tertiaryAccent,
+        surface: theme.surface,
+        radius: theme.radius,
+        typography: theme.typography,
+        contrast: theme.contrast,
+        depth: theme.depth,
+        motion: theme.motion,
+      })
     })
-    // Don't change density - keep user's current setting
   }
 
   const _handleDeleteTheme = (themeId: string) => {
@@ -4314,7 +4312,7 @@ export function AppearanceSettings() {
     (themeData: ThemeData) => {
       const fullTheme = allThemes.find((t) => t.id === themeData.id)
       if (fullTheme) {
-        applyTheme({ ...fullTheme, id: fullTheme.id })
+        startTransition(() => applyTheme({ ...fullTheme, id: fullTheme.id }))
       }
     },
     [allThemes, applyTheme]

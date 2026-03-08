@@ -63,7 +63,7 @@ export function BlogInfoContent({
       {/* 1. Banner */}
       {blog.banner_url && (
         <div
-          className="w-full overflow-hidden rounded-t-lg aspect-[21/9] bg-muted shrink-0 -mx-0"
+          className="w-full overflow-hidden rounded-t-lg aspect-video bg-muted shrink-0 -mx-0"
           style={{ maxHeight: '140px' }}
         >
           <img

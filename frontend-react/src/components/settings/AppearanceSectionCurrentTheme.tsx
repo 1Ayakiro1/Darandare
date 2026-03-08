@@ -80,7 +80,7 @@ export function AppearanceSectionCurrentTheme({
               background:
                 accentTones.length === 1
                   ? `hsl(${accentTones[0]})`
-                  : `linear-gradient(102deg, ${accentTones.flatMap((hsl, i) => {
+                  : `linear-gradient(128deg, ${accentTones.flatMap((hsl, i) => {
                       const a = (i * 100) / accentTones.length
                       const b = ((i + 1) * 100) / accentTones.length
                       return [`hsl(${hsl}) ${a}%`, `hsl(${hsl}) ${b}%`]

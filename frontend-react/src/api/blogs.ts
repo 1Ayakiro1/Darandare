@@ -468,10 +468,23 @@ export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[
     .from('blogs')
     .select('id, name, slug, avatar_url, owner_id, realm_id')
     .in('id', ids);
-  if (realmId) query = query.eq('realm_id', realmId);
+  if (realmId) {
+    // Include blogs in this realm or with no realm (legacy/unspecified)
+    query = query.or(`realm_id.eq.${realmId},realm_id.is.null`);
+  }
   const { data: blogs, error: chError } = await query;
 
-  if (chError || !blogs?.length) return [];
+  if (chError) {
+    logger.warn('[blogs] getSubscribedBlogs blogs fetch failed', chError);
+    return [];
+  }
+  if (import.meta.env.DEV && subs.length > 0 && (!blogs || blogs.length === 0)) {
+    logger.warn('[blogs] getSubscribedBlogs: have subscriptions but no blogs returned', {
+      realmId: realmId ?? null,
+      subscribedIds: ids,
+    });
+  }
+  if (!blogs?.length) return [];
 
   return blogs.map((c) => transformBlog(c));
 }

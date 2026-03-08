@@ -554,12 +554,6 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.dataset.motion = state.motion
   root.dataset.typography = state.typography
 
-  logger.debug('🎨 Setting dataset attributes:', {
-    theme: state.theme, surface: state.surface, contrast: state.contrast,
-    depth: state.depth, motion: state.motion, typography: state.typography,
-    resolved: actualResolved, hasDarkClass: root.classList.contains('dark'),
-  })
-
   const vars = buildThemeVarsMap({ ...state, resolvedTheme: actualResolved })
   if (!vars) {
     logger.error('❌ buildThemeVarsMap returned null')

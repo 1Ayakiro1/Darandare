@@ -32,16 +32,16 @@ export function BlogCatalogCard({ blog, to, className }: BlogCatalogCardProps) {
         className
       )}
     >
-      {/* Banner: full width, 21/9 aspect (same as blog page) */}
+      {/* Banner: full width, 16/9 aspect (same as blog page) */}
       <div
-        className="relative w-full shrink-0 overflow-hidden aspect-[21/9] bg-muted"
+        className="relative w-full shrink-0 overflow-hidden aspect-video bg-muted"
         aria-hidden
       >
         {bannerSrc ? (
           <img
             src={bannerSrc}
             alt=""
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : null}
       </div>

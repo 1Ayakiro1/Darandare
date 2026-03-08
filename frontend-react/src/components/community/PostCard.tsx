@@ -221,10 +221,29 @@ export function PostCard({
   const authorName = localPost.author.username || localPost.author.nickname || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
+  const formatRelativeTime = (date: string) => {
+    const now = new Date();
+    const past = new Date(date);
+    const diffInMs = now.getTime() - past.getTime();
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInDays / 365);
+    if (diffInMinutes < 1) return t('time.justNow');
+    if (diffInMinutes < 60) return t('time.minutesAgo', { count: diffInMinutes });
+    if (diffInHours < 24) return t('time.hoursAgo', { count: diffInHours });
+    if (diffInDays < 30) return t('time.daysAgo', { count: diffInDays });
+    if (diffInMonths < 12) return t('time.monthsAgo', { count: diffInMonths });
+    return t('time.yearsAgo', { count: diffInYears });
+  };
+
+  const publishedAt = localPost.published_at || localPost.created_at;
+
   return (
     <Card className="group relative flex-1 min-w-0 rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 overflow-visible" style={{ borderRadius: 'var(--radius-md)' }}>
       <CardContent className="p-4">
-        {/* Telegram-style: blog name (no time), then image, then content */}
+        {/* Blog/author name, publication date, then image and content */}
         <div className="mb-3 flex items-start gap-3">
           {localPost.blog ? (
             <>
@@ -242,24 +261,23 @@ export function PostCard({
                 <AvatarFallback className="text-xs">{localPost.blog.name[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    className="truncate text-sm font-medium hover:underline"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
-                    }}
-                  >
-                    {localPost.blog.name}
-                  </button>
+                <button
+                  className="truncate text-sm font-medium hover:underline text-left w-fit max-w-full"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`${communityBase}/blogs/${localPost.blog!.slug}`);
+                  }}
+                >
+                  {localPost.blog.name}
+                </button>
+                <div className="flex flex-wrap items-center gap-1.5 mt-0.5 min-w-0">
+                  <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(publishedAt)}</span>
+                  {isFromSubscribedBlog && (
+                    <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10 shrink-0">
+                      {t('blog.subscribedBadge')}
+                    </Badge>
+                  )}
                 </div>
-            {isFromSubscribedBlog && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10">
-                  {t('blog.subscribedBadge')}
-                </Badge>
-              </div>
-            )}
               </div>
             </>
           ) : (
@@ -288,24 +306,23 @@ export function PostCard({
                   <AvatarFallback className="text-xs">{authorInitial}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      className="truncate text-sm font-medium hover:underline"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(getProfilePath(realmSlug, String(localPost.author.id)));
-                      }}
-                    >
-                      {authorName}
-                    </button>
+                  <button
+                    className="truncate text-sm font-medium hover:underline text-left w-fit max-w-full"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(getProfilePath(realmSlug, String(localPost.author.id)));
+                    }}
+                  >
+                    {authorName}
+                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 min-w-0">
+                    <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(publishedAt)}</span>
+                    {isFromSubscribedBlog && (
+                      <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10 shrink-0">
+                        {t('blog.subscribedBadge')}
+                      </Badge>
+                    )}
                   </div>
-            {isFromSubscribedBlog && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10">
-                  {t('blog.subscribedBadge')}
-                </Badge>
-              </div>
-            )}
                 </div>
               </div>
             </UserCardPopover>

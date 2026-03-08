@@ -23,14 +23,14 @@ export interface CropPreviewDialogProps {
   hasCroppedArea: boolean
   onConfirm: () => void | Promise<void>
   onCancel: () => void
-  /** Crop aspect ratio (default 16/9). Use 21/9 for channel banner. */
+  /** Crop aspect ratio (default 16/9). Blog banner also uses 16/9. */
   aspect?: number
   /** i18n key for dialog title (default createArticle.refineHeroImage) */
   titleKey?: string
 }
 
 /**
- * Shared dialog for cropping article preview image (Create/Edit article) or channel banner (21/9).
+ * Shared dialog for cropping article preview image (Create/Edit article) or blog banner (16/9).
  */
 export function CropPreviewDialog({
   open,
@@ -74,7 +74,7 @@ export function CropPreviewDialog({
           <div
             className={cn(
               'relative w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40',
-              aspect === 21 / 9 ? 'aspect-[21/9]' : 'aspect-video'
+              'aspect-video'
             )}
           >
             {imageUrl ? (

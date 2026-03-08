@@ -73,22 +73,14 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
 
     const preferences = loadPreferences()
     const resolved = resolveTheme(preferences.theme)
-    set((state) => {
-      const nextState = { ...state, ...preferences, resolvedTheme: resolved }
-      applyThemePreferences(nextState)
-      return { ...preferences, resolvedTheme: resolved }
-    })
+    set({ ...preferences, resolvedTheme: resolved })
 
     // Listen for OS dark-mode changes (only matters when theme === 'system')
     _mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     _mediaHandler = (event: MediaQueryListEvent) => {
       if (get().theme === 'system') {
         const newResolved: ResolvedTheme = event.matches ? 'dark' : 'light'
-        set((state) => {
-          const nextState = { ...state, resolvedTheme: newResolved }
-          applyThemePreferences(nextState)
-          return { resolvedTheme: newResolved }
-        })
+        set({ resolvedTheme: newResolved })
       }
     }
     if (typeof _mediaQuery.addEventListener === 'function') {
@@ -99,153 +91,89 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
   
   setTheme: (mode) => {
-    set((state) => {
-      const resolved = resolveTheme(mode)
-      const nextState = { ...state, theme: mode, resolvedTheme: resolved }
-      applyThemePreferences(nextState)
-      // Theme mode is a critical, one-shot change — save immediately
-      savePreferencesImmediate(extractPreferences(nextState))
-      return { theme: mode, resolvedTheme: resolved }
-    })
+    const resolved = resolveTheme(mode)
+    set({ theme: mode, resolvedTheme: resolved })
+    setTimeout(() => savePreferencesImmediate(extractPreferences(get())), 0)
   },
   
   setAccent: (accent) => {
-    set((state) => {
-      const nextState = { ...state, accent }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { accent }
-    })
+    set({ accent })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setSecondaryAccent: (accent) => {
-    set((state) => {
-      const nextState = { ...state, secondaryAccent: accent }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { secondaryAccent: accent }
-    })
+    set({ secondaryAccent: accent })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setTertiaryAccent: (accent) => {
-    set((state) => {
-      const nextState = { ...state, tertiaryAccent: accent }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { tertiaryAccent: accent }
-    })
+    set({ tertiaryAccent: accent })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setSurface: (surface) => {
-    set((state) => {
-      const nextState = { ...state, surface }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { surface }
-    })
+    set({ surface })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setRadius: (radius) => {
     const nextRadius = clampRadius(radius)
-    set((state) => {
-      const nextState = { ...state, radius: nextRadius }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { radius: nextRadius }
-    })
+    set({ radius: nextRadius })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setCustomAccentColor: (mode, color) => {
-    set((state) => {
-      const normalized = normalizeHex(color, state.customAccent[mode])
-      const customAccent = { ...state.customAccent, [mode]: normalized }
-      const nextState = { ...state, customAccent }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { customAccent }
-    })
+    const state = get()
+    const normalized = normalizeHex(color, state.customAccent[mode])
+    const customAccent = { ...state.customAccent, [mode]: normalized }
+    set({ customAccent })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setTypography: (value) => {
-    set((state) => {
-      const nextState = { ...state, typography: value }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { typography: value }
-    })
+    set({ typography: value })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setContrast: (value) => {
-    set((state) => {
-      const nextState = { ...state, contrast: value }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { contrast: value }
-    })
+    set({ contrast: value })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setDensity: (value) => {
     const nextDensity = Math.min(1.15, Math.max(0.85, value))
-    set((state) => {
-      const nextState = { ...state, density: nextDensity }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { density: nextDensity }
-    })
+    set({ density: nextDensity })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setDepth: (value) => {
-    set((state) => {
-      const nextState = { ...state, depth: value }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { depth: value }
-    })
+    set({ depth: value })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   setMotion: (value) => {
-    set((state) => {
-      const nextState = { ...state, motion: value }
-      applyThemePreferences(nextState)
-      savePreferences(extractPreferences(nextState))
-      return { motion: value }
-    })
+    set({ motion: value })
+    savePreferences(extractPreferences(get()))
   },
-  
+
   applyTheme: (params) => {
-    set((state) => {
-      const nextState = {
-        ...state,
-        accent: params.accent,
-        secondaryAccent: params.secondaryAccent,
-        tertiaryAccent: params.tertiaryAccent,
-        surface: params.surface,
-        radius: clampRadius(params.radius),
-        typography: params.typography,
-        contrast: params.contrast,
-        depth: params.depth,
-        motion: params.motion,
-        activeThemeId: params.id,
-      }
-      if (!SURFACE_PRESETS[nextState.surface]) {
-        return state
-      }
-      applyThemePreferences(nextState)
-      // Applying a full theme preset is a critical action — save immediately
-      savePreferencesImmediate(extractPreferences(nextState))
-      return {
-        accent: params.accent,
-        secondaryAccent: params.secondaryAccent,
-        tertiaryAccent: params.tertiaryAccent,
-        surface: params.surface,
-        radius: clampRadius(params.radius),
-        typography: params.typography,
-        contrast: params.contrast,
-        depth: params.depth,
-        motion: params.motion,
-        activeThemeId: params.id,
-      }
-    })
+    const state = get()
+    if (!SURFACE_PRESETS[params.surface]) return
+    const next = {
+      ...state,
+      accent: params.accent,
+      secondaryAccent: params.secondaryAccent,
+      tertiaryAccent: params.tertiaryAccent,
+      surface: params.surface,
+      radius: clampRadius(params.radius),
+      typography: params.typography,
+      contrast: params.contrast,
+      depth: params.depth,
+      motion: params.motion,
+      activeThemeId: params.id,
+    }
+    set(next)
+    setTimeout(() => savePreferencesImmediate(extractPreferences(get())), 0)
   },
   
   savePreset: (name) => {

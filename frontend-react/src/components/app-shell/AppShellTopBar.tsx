@@ -3,7 +3,7 @@
  * Back is shown only on "detail" pages (article, post, discussion, etc.) and navigates to the
  * parent section (e.g. article → articles list), not browser history.
  */
-import { memo } from 'react'
+import { memo, Fragment } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { CaretLeft, SidebarSimple } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -93,8 +93,8 @@ function AppShellTopBarInner({
           <Breadcrumb className="min-w-0 flex-1 overflow-hidden" id="app-shell-page-title" aria-label={t('admin.title')}>
             <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden text-base sm:text-lg font-semibold">
               {adminCrumbs.map((crumb, i) => (
-                <span key={crumb.path} className="contents">
-                  {i > 0 && <BreadcrumbSeparator />}
+                <Fragment key={crumb.path}>
+                  {i > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
                   <BreadcrumbItem className={i === adminCrumbs.length - 1 ? 'min-w-0 shrink' : 'shrink-0'}>
                     {i < adminCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
@@ -108,7 +108,7 @@ function AppShellTopBarInner({
                       </BreadcrumbPage>
                     )}
                   </BreadcrumbItem>
-                </span>
+                </Fragment>
               ))}
             </BreadcrumbList>
           </Breadcrumb>
@@ -116,8 +116,8 @@ function AppShellTopBarInner({
           <Breadcrumb className="min-w-0 flex-1 overflow-hidden" id="app-shell-page-title" aria-label={t('settings.title')}>
             <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden text-base sm:text-lg font-semibold">
               {settingsCrumbs.map((crumb, i) => (
-                <span key={crumb.path} className="contents">
-                  {i > 0 && <BreadcrumbSeparator />}
+                <Fragment key={crumb.path}>
+                  {i > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
                   <BreadcrumbItem className={i === settingsCrumbs.length - 1 ? 'min-w-0 shrink' : 'shrink-0'}>
                     {i < settingsCrumbs.length - 1 ? (
                       <BreadcrumbLink asChild>
@@ -131,7 +131,7 @@ function AppShellTopBarInner({
                       </BreadcrumbPage>
                     )}
                   </BreadcrumbItem>
-                </span>
+                </Fragment>
               ))}
             </BreadcrumbList>
           </Breadcrumb>

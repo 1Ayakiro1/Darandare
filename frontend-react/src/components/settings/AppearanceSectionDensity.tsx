@@ -14,16 +14,17 @@ export function AppearanceSectionDensity() {
   const densityPercent = Math.round((density - 1) * 100)
   const densityLabel =
     densityPercent === 0
-      ? t('settings.appearance.standardSpacing')
+      ? null
       : densityPercent > 0
-        ? `${t('settings.appearance.expandedBy')} ${densityPercent}%`
-        : `${t('settings.appearance.condensedBy')} ${Math.abs(densityPercent)}%`
+        ? ` + ${densityPercent}%`
+        : ` - ${Math.abs(densityPercent)}%`
 
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between">
         <Label className="text-sm font-semibold">
-          {t('settings.appearance.contentDensity.title')} <span className="font-normal text-muted-foreground">({densityLabel})</span>
+          {t('settings.appearance.contentDensity.title')}
+          {densityLabel != null && <span className="font-normal text-muted-foreground"> ({densityLabel})</span>}
         </Label>
         <Button
           variant="ghost"

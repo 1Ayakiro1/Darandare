@@ -67,7 +67,7 @@ import { sanitizeHtml } from '@/lib/sanitize'
 
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
-import { getMyCollections, getCollectionIdsContainingArticle, createCollection, addArticleToCollection } from '@/api/collections'
+import { getMyCollections, getCollectionIdsContainingArticle, createCollection, addArticleToCollection, removeArticleFromCollection } from '@/api/collections'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
@@ -601,6 +601,22 @@ export default function ArticlePage() {
       logger.error('Add to collection failed', error)
       toast.error(t('common.error'), {
         description: getErrorMessage(error, t),
+      })
+    },
+  })
+  const removeFromCollectionMutation = useMutation({
+    mutationFn: ({ collectionId, articleId }: { collectionId: string; articleId: string }) =>
+      removeArticleFromCollection(collectionId, articleId),
+    onSuccess: (_, { articleId }) => {
+      queryClient.invalidateQueries({ queryKey: ['collections'] })
+      queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleId] })
+      toast.success(t('collections.removedFromCollection'))
+    },
+    onError: (error) => {
+      if (handleRateLimitError(error)) return
+      logger.error('Remove from collection failed', error)
+      toast.error(t('common.error'), {
+        description: t('collections.removeError'),
       })
     },
   })
@@ -1452,12 +1468,12 @@ export default function ArticlePage() {
                           className="w-full justify-start h-10 min-h-[44px] gap-2"
                           onClick={() => {
                             if (isInThisCollection) {
-                              toast.info(t('collections.alreadyInCollection'))
+                              if (article?.id) removeFromCollectionMutation.mutate({ collectionId: c.id, articleId: article.id })
                               return
                             }
                             handleAddToCollection(c.id)
                           }}
-                          disabled={addToCollectionMutation.isPending}
+                          disabled={addToCollectionMutation.isPending || removeFromCollectionMutation.isPending}
                           aria-pressed={isInThisCollection}
                         >
                           {isInThisCollection ? (

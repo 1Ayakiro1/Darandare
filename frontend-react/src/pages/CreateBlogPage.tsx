@@ -331,7 +331,15 @@ export default function CreateBlogPage() {
           // ignore cleanup failure; original error is more important for UX
         }
       }
-      const msg = err instanceof Error ? err.message : 'Failed to create blog';
+      const supabaseError = err as { code?: string; message?: string } | null;
+      const isTooManyBlogs =
+        supabaseError?.code === '23514' ||
+        (typeof supabaseError?.message === 'string' && /too many blogs|limit.*5/i.test(supabaseError.message));
+      const msg = isTooManyBlogs
+        ? t('createBlog.tooManyBlogs')
+        : err instanceof Error
+          ? err.message
+          : 'Failed to create blog';
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -403,7 +411,7 @@ export default function CreateBlogPage() {
               <p className="text-xs text-muted-foreground">{t('createBlog.bannerHint')}</p>
               {bannerCroppedUrl ? (
                 <>
-                  <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-[21/9] w-full">
+                  <div className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-subtle aspect-video w-full">
                     <img src={bannerCroppedUrl} alt="" className="w-full h-full object-cover" />
                   </div>
                   <p className="text-[10px] sm:text-xs text-muted-foreground">21:9</p>
@@ -441,7 +449,7 @@ export default function CreateBlogPage() {
                 </>
               ) : (
                 <div
-                  className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-[21/9] w-full cursor-pointer transition-colors hover:bg-muted/30"
+                  className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/20 py-8 px-4 text-center aspect-video w-full cursor-pointer transition-colors hover:bg-muted/30"
                   role="button"
                   tabIndex={0}
                   onClick={() => bannerFileInputRef.current?.click()}
@@ -474,7 +482,7 @@ export default function CreateBlogPage() {
               hasCroppedArea={Boolean(bannerCroppedAreaPixels)}
               onConfirm={handleBannerConfirmCrop}
               onCancel={handleBannerCancelCrop}
-              aspect={21 / 9}
+              aspect={16 / 9}
               titleKey="createBlog.refineBannerImage"
             />
 

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useEffect } from 'react'
+import { startTransition, useRef, useState, useMemo, useEffect } from 'react'
 import {
   CheckCircle,
   CaretDown,
@@ -316,7 +316,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
 
   const densityLabel = useMemo(() => {
     const pct = Math.round((density - 1) * 100)
-    return pct === 0 ? t('settings.appearance.default') || 'Default' : `${pct > 0 ? '+' : ''}${pct}%`
+    return pct === 0 ? t('settings.appearance.default') || 'Default' : pct > 0 ? ` + ${pct}%` : ` - ${Math.abs(pct)}%`
   }, [density, t])
 
   // Handlers — сброс к единой «теме по умолчанию» (DEFAULT_PREFERENCES = первый заход и карточка в галерее)
@@ -378,17 +378,19 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
 
   const applyTheme = useThemeStore((s) => s.applyTheme)
   const handleApplyCustomTheme = (theme: CustomTheme) => {
-    applyTheme({
-      id: theme.id,
-      accent: theme.accent,
-      secondaryAccent: theme.secondaryAccent,
-      tertiaryAccent: theme.tertiaryAccent,
-      surface: theme.surface,
-      radius: theme.radius,
-      typography: theme.typography,
-      contrast: theme.contrast,
-      depth: theme.depth,
-      motion: theme.motion,
+    startTransition(() => {
+      applyTheme({
+        id: theme.id,
+        accent: theme.accent,
+        secondaryAccent: theme.secondaryAccent,
+        tertiaryAccent: theme.tertiaryAccent,
+        surface: theme.surface,
+        radius: theme.radius,
+        typography: theme.typography,
+        contrast: theme.contrast,
+        depth: theme.depth,
+        motion: theme.motion,
+      })
     })
     toast.success(t('settings.appearance.themeApplied') || 'Theme applied')
   }
@@ -751,7 +753,7 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                               ? 'hsl(221.2 83.2% 53.3%)'
                               : allAccents.length === 1
                                 ? `hsl(${allAccents[0].tone})`
-                                : `linear-gradient(102deg, ${allAccents.flatMap((acc, i) => {
+                                : `linear-gradient(128deg, ${allAccents.flatMap((acc, i) => {
                                     const a = (i * 100) / allAccents.length
                                     const b = ((i + 1) * 100) / allAccents.length
                                     return [`hsl(${acc.tone}) ${a}%`, `hsl(${acc.tone}) ${b}%`]

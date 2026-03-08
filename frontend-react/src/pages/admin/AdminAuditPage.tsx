@@ -11,21 +11,55 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { MOBILE_BREAKPOINT } from '@/lib/constants';
 import type { AdminAuditLog } from '@/types/admin';
+
+const idContentClass = 'font-mono text-xs max-w-[320px] break-all';
+
+/** System actors (e.g. payment webhooks) — show localized name, not "User". */
+const SYSTEM_ACTOR_KEYS: Record<string, string> = {
+  yookassa: 'admin.audit.actorYookassa',
+};
+
+function getActorDisplay(log: AdminAuditLog): { label: string; idForTooltip: string | null } {
+  if (log.profiles?.username) {
+    return { label: log.profiles.username, idForTooltip: null };
+  }
+  const rawId = log.admin_id || log.actor_id || null;
+  if (!rawId) return { label: '—', idForTooltip: null };
+  const systemKey = SYSTEM_ACTOR_KEYS[rawId.toLowerCase()];
+  if (systemKey) {
+    return { label: systemKey, idForTooltip: null };
+  }
+  return { label: 'admin.audit.userLabel', idForTooltip: rawId };
+}
 
 export default function AdminAuditPage() {
   const { t } = useTranslation();
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   const [logs, setLogs] = useState<AdminAuditLog[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
+  const LIMIT = 30;
+  /** When backend doesn't return total, cap max page to avoid infinite pagination. */
+  const MAX_PAGE_WHEN_TOTAL_UNKNOWN = 500;
+  const [total, setTotal] = useState<number | null>(null);
+
   const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await adminPanelApi<{ logs: AdminAuditLog[] }>('audit.list', { page, limit: 30 });
-      setLogs(data.logs);
+      const data = await adminPanelApi<{ logs: AdminAuditLog[]; total?: number }>('audit.list', {
+        page,
+        limit: LIMIT,
+      });
+      setLogs(data.logs ?? []);
+      setTotal(data.total != null ? data.total : null);
     } catch (e) {
       console.error(e);
     } finally {
@@ -57,30 +91,36 @@ export default function AdminAuditPage() {
     return label && !label.startsWith('admin.audit') ? label : targetType;
   };
 
-  const hasMore = logs.length >= 30;
+  const totalPages =
+    total != null ? Math.max(1, Math.ceil(total / LIMIT)) : null;
+  const hasMore =
+    totalPages != null
+      ? page < totalPages
+      : logs.length >= LIMIT && page < MAX_PAGE_WHEN_TOTAL_UNKNOWN;
 
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="space-y-4 sm:space-y-6">
       <div className="rounded-lg border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t('admin.audit.actor')}</TableHead>
-              <TableHead>{t('admin.audit.action')}</TableHead>
-              <TableHead>{t('admin.audit.source')}</TableHead>
-              <TableHead>{t('admin.audit.details')}</TableHead>
-              <TableHead>{t('admin.audit.date')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('admin.audit.actor')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('admin.audit.action')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('admin.audit.source')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('admin.audit.details')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('admin.audit.date')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               Array.from({ length: 10 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell><Skeleton className="h-8 w-32" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
-                  <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                  <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                  <TableCell className="whitespace-nowrap"><Skeleton className="h-8 w-32" /></TableCell>
+                  <TableCell className="whitespace-nowrap"><Skeleton className="h-5 w-24" /></TableCell>
+                  <TableCell className="whitespace-nowrap"><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell className="whitespace-nowrap"><Skeleton className="h-4 w-40" /></TableCell>
+                  <TableCell className="whitespace-nowrap"><Skeleton className="h-4 w-24" /></TableCell>
                 </TableRow>
               ))
             ) : logs.length === 0 ? (
@@ -92,47 +132,101 @@ export default function AdminAuditPage() {
             ) : (
               logs.map((log) => (
                 <TableRow key={log.id} className="hover:bg-accent/50">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={log.profiles?.avatar_url || undefined} />
-                        <AvatarFallback>
-                          {(log.profiles?.username || log.admin_id || log.actor_id || '?').slice(0, 1).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium text-sm">
-                          {log.profiles?.username || log.admin_id || log.actor_id || '—'}
-                        </p>
-                      </div>
-                    </div>
+                  <TableCell className="whitespace-nowrap">
+                    {(() => {
+                      const { label, idForTooltip } = getActorDisplay(log);
+                      const displayText = label === '—' ? '—' : label.startsWith('admin.') ? t(label) : label;
+                      const fallbackLetter = label === '—' ? '?' : (displayText === '—' ? '?' : displayText.slice(0, 1).toUpperCase());
+                      return (
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8 shrink-0">
+                            <AvatarImage src={log.profiles?.avatar_url || undefined} />
+                            <AvatarFallback>{fallbackLetter}</AvatarFallback>
+                          </Avatar>
+                          {label === '—' ? (
+                            <p className="font-medium text-sm text-muted-foreground">—</p>
+                          ) : idForTooltip != null ? (
+                            isMobile ? (
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <p className="font-medium text-sm cursor-pointer underline decoration-dotted underline-offset-2">
+                                    {displayText}
+                                  </p>
+                                </PopoverTrigger>
+                                <PopoverContent side="top" className={idContentClass}>
+                                  {idForTooltip}
+                                </PopoverContent>
+                              </Popover>
+                            ) : (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <p className="font-medium text-sm cursor-help underline decoration-dotted underline-offset-2">
+                                    {displayText}
+                                  </p>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className={idContentClass}>
+                                  {idForTooltip}
+                                </TooltipContent>
+                              </Tooltip>
+                            )
+                          ) : (
+                            <p className="font-medium text-sm">{displayText}</p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant={sourceVariants[log.source || 'admin'] || 'secondary'}>
+                  <TableCell className="whitespace-nowrap">
+                    <Badge variant={sourceVariants[log.source || 'admin'] || 'secondary'} className="whitespace-nowrap">
                       {getActionLabel(log.action)}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     {log.source ? (
-                      <Badge variant="outline">
+                      <Badge variant="outline" className="whitespace-nowrap">
                         {getSourceLabel(log.source)}
                       </Badge>
                     ) : (
                       <span className="text-sm text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground min-w-0 max-w-[220px]">
-                    <div className="flex flex-col gap-0.5">
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                    <span className="inline-block whitespace-nowrap">
                       {log.target_type && (
-                        <span>
-                          {getTargetTypeLabel(log.target_type)}: {log.target_id?.slice(0, 8) || '—'}
-                        </span>
+                        log.target_id ? (
+                          isMobile ? (
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <span className="cursor-pointer underline decoration-dotted underline-offset-2">
+                                  {getTargetTypeLabel(log.target_type)}
+                                </span>
+                              </PopoverTrigger>
+                              <PopoverContent side="top" className={idContentClass}>
+                                {log.target_id}
+                              </PopoverContent>
+                            </Popover>
+                          ) : (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help underline decoration-dotted underline-offset-2">
+                                  {getTargetTypeLabel(log.target_type)}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className={idContentClass}>
+                                {log.target_id}
+                              </TooltipContent>
+                            </Tooltip>
+                          )
+                        ) : (
+                          <span>{getTargetTypeLabel(log.target_type)}</span>
+                        )
                       )}
+                      {log.target_type && log.ip_address && ' · '}
                       {log.ip_address && (
                         <span>{t('admin.audit.ipLabel')}: {log.ip_address}</span>
                       )}
                       {!log.target_type && !log.ip_address && '—'}
-                    </div>
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {new Date(log.created_at).toLocaleString()}
@@ -150,11 +244,13 @@ export default function AdminAuditPage() {
         </Button>
         <span className="text-sm text-muted-foreground">
           {t('admin.common.page')} {page}
+          {totalPages != null && ` / ${totalPages}`}
         </span>
         <Button variant="outline" size="sm" disabled={!hasMore} onClick={() => setPage((p) => p + 1)}>
           {t('admin.common.next')}
         </Button>
       </div>
     </div>
+    </TooltipProvider>
   );
 }

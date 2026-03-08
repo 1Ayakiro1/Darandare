@@ -126,25 +126,49 @@ export const CompactThemeCard = memo(function CompactThemeCard({
           style={{ backgroundColor: `hsl(${surfaceColors.background})` }}
         >
           <div
-            className="absolute inset-1.5 rounded-md"
+            className="absolute inset-0"
             style={{
               background:
                 accents.length === 1
                   ? `hsl(${accents[0]})`
-                  : `linear-gradient(102deg, ${accents.flatMap((hsl, i) => {
+                  : `linear-gradient(128deg, ${accents.flatMap((hsl, i) => {
                       const a = (i * 100) / accents.length
                       const b = ((i + 1) * 100) / accents.length
                       return [`hsl(${hsl}) ${a}%`, `hsl(${hsl}) ${b}%`]
                     }).join(', ')})`,
             }}
           />
-          {/* Лёгкая виньетка по краям */}
+          {/* Виньетка по краям */}
           <div
-            className="absolute inset-1.5 rounded-md pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, hsl(0 0% 0% / 0.12) 100%)',
+              background: 'radial-gradient(ellipse 75% 65% at 50% 50%, transparent 45%, hsl(0 0% 0% / 0.18) 100%)',
             }}
           />
+          {/* Мини-карточка слева внизу */}
+          <div
+            className="absolute bottom-2 left-2 w-10 h-6 shadow-sm flex flex-col gap-0.5 p-1"
+            style={{
+              backgroundColor: `hsl(${surfaceColors.card})`,
+              border: `1px solid hsl(${surfaceColors.muted} / 0.5)`,
+              borderRadius: theme.radius != null ? `${Math.max(3, theme.radius * 4)}px` : '4px',
+            }}
+          >
+            <div
+              className="h-1 w-3/4 rounded-sm"
+              style={{ backgroundColor: `hsl(${accents[0]})` }}
+            />
+            {accents.length > 1 && (
+              <div
+                className="h-0.5 w-2/3 rounded-sm opacity-80"
+                style={{ backgroundColor: `hsl(${accents[1]})` }}
+              />
+            )}
+            <div
+              className="h-0.5 w-1/2 rounded-sm opacity-50"
+              style={{ backgroundColor: `hsl(${surfaceColors.foreground})` }}
+            />
+          </div>
           {/* Точки акцентов в углу */}
           <div className="absolute bottom-2 right-2 flex items-center gap-1">
             {accents.slice(0, 3).map((hsl, i) => (

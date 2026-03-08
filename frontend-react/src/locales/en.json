@@ -5980,7 +5980,8 @@
         "catalog": "Catalog",
         "sections": "Sections",
         "myBlogs": "My blogs",
-        "subscriptions": "Subscriptions"
+        "subscriptions": "Subscriptions",
+        "subscriptionsEmpty": "No subscriptions"
       },
       "discussions": {
         "feed": "Feed",
@@ -6104,7 +6105,8 @@
     "addBannerImage": "Add banner 21:9",
     "refineBannerImage": "Edit banner",
     "submit": "Create",
-    "creating": "Creating..."
+    "creating": "Creating...",
+    "tooManyBlogs": "Blog limit reached (max 5). Delete one of your blogs or use an existing one."
   },
   "blog": {
     "description": "Description",
@@ -6588,6 +6590,8 @@
       "title": "Audit Log",
       "description": "Track all admin and system actions",
       "actor": "Actor",
+      "userLabel": "User",
+      "actorYookassa": "Yookassa",
       "action": "Action",
       "source": "Source",
       "details": "Details",
@@ -6617,6 +6621,7 @@
         "payment_created": "Payment created",
         "admin_extended": "Extended by admin",
         "admin_expired": "Expired (admin)",
+        "admin_cancelled": "Cancelled by admin",
         "cancelled": "Cancelled"
       },
       "sources": {
