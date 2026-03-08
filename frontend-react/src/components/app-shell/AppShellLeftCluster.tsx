@@ -26,7 +26,7 @@ import { getPhaseTokens } from './layoutPhaseConfig'
 import type { ShellRouteProps } from './shellRouteProps'
 import { useGearAnimationStore } from '@/stores/gearAnimationStore'
 
-export const SIDEBAR_RAIL_WIDTH = 80
+export const SIDEBAR_RAIL_WIDTH = 72
 export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
 export const SIDEBAR_PANEL_DEFAULT = 330 // Previously 240; consider tuning
@@ -202,7 +202,7 @@ function AppShellLeftClusterInner({
           <div
             ref={footerCardRef}
             className={cn(
-              'flex h-16 flex-row items-center overflow-hidden rounded-[var(--radius-lg)] border border-border/60',
+              'flex h-14 flex-row items-center overflow-hidden rounded-[var(--radius-lg)] border border-border/60',
               'bg-surface-subtle shadow-sm transition-all duration-300'
             )}
           >
@@ -215,7 +215,7 @@ function AppShellLeftClusterInner({
                       type="button"
                       data-account-sheet-trigger
                       className={cn(
-                        'group relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
+                        'group relative flex min-w-0 flex-1 items-center gap-0 overflow-hidden rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
                       style={{ transform: accountTriggerPressed ? 'scale(0.98)' : undefined }}
@@ -225,14 +225,14 @@ function AppShellLeftClusterInner({
                       aria-label={t('accountSheet.openMenu')}
                     >
                       <span
-                        className="pointer-events-none absolute inset-y-0 right-0 left-1 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80"
+                        className="pointer-events-none absolute top-1 right-0 bottom-1 left-[5px] z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80"
                         aria-hidden
                       />
                       <div
-                        className="relative z-10 flex shrink-0 items-center justify-center px-2 py-2"
-                        style={{ width: SIDEBAR_RAIL_WIDTH - 16 }}
+                        className="relative z-10 flex shrink-0 items-center justify-center py-2 pl-2.5 pr-[18px]"
+                        style={{ width: SIDEBAR_RAIL_WIDTH - 8 }}
                       >
-                        <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted">
                           {user.avatar ? (
                             <img
                               loading="lazy"
@@ -256,7 +256,7 @@ function AppShellLeftClusterInner({
                           )}
                         </div>
                       </div>
-                      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden py-1 pr-2.5 text-left">
+                      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden py-1 pr-2.5 text-left -ml-2">
                         <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
                           {user.nickname}
                         </span>
@@ -269,7 +269,7 @@ function AppShellLeftClusterInner({
                     </button>
                   }
                 />
-                <div className="flex shrink-0 items-center gap-0.5 pl-0.5 pr-2.5">
+                <div className="flex shrink-0 items-center gap-1 pl-1 pr-2.5">
                     <NotificationPopover triggerVariant="sidebar" containerRef={asideRef} footerCardRef={footerCardRef} />
                     <button
                       type="button"
@@ -283,11 +283,8 @@ function AppShellLeftClusterInner({
                         }
                       }}
                       className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-transform duration-150',
-                        isSettingsPage
-                          ? 'bg-surface-hover text-foreground'
-                          : 'text-foreground hover:bg-surface-hover active:bg-muted/80',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                        'group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
+                        'text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
                       style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
                       onPointerDown={handleGearPointerDown}
@@ -296,9 +293,16 @@ function AppShellLeftClusterInner({
                       aria-label={t('accountSheet.settings')}
                       aria-current={isSettingsPage ? 'page' : undefined}
                     >
+                      <span
+                        className={cn(
+                          'pointer-events-none absolute inset-0 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80',
+                          isSettingsPage && 'bg-surface-hover'
+                        )}
+                        aria-hidden
+                      />
                       <div
                         ref={gearRef}
-                        className="flex items-center justify-center"
+                        className="relative z-10 flex items-center justify-center"
                         style={{ transformOrigin: 'center center' }}
                       >
                         <Gear
@@ -311,7 +315,7 @@ function AppShellLeftClusterInner({
                   </div>
                 </>
               ) : (
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-2.5 pr-2.5">
+                <div className="flex min-w-0 flex-1 items-center pl-2">
                   <Button
                     variant={pathname === '/auth' ? 'outline' : 'default'}
                     disabled={pathname === '/auth'}
@@ -325,7 +329,7 @@ function AppShellLeftClusterInner({
                       }
                     }}
                     className={cn(
-                      'h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-sm font-semibold gap-2',
+                      'h-10 min-w-0 flex-1 rounded-[var(--radius-md)] text-sm font-semibold gap-2',
                       pathname === '/auth' &&
                         'border-primary/50 bg-primary/5 text-primary cursor-not-allowed opacity-90'
                     )}
@@ -352,11 +356,11 @@ function AppShellLeftClusterInner({
                       t('accountSheet.signIn')
                     )}
                   </Button>
+                  <div className="flex shrink-0 items-center gap-1 pl-1 pr-2.5">
                   <Link
                     to={`${communityBase}/settings`}
                     className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-foreground transition-transform duration-150',
-                      'hover:bg-surface-hover active:bg-muted/80',
+                      'group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent text-foreground transition-transform duration-150',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                     )}
                     style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
@@ -365,8 +369,13 @@ function AppShellLeftClusterInner({
                     onPointerLeave={handleGearPointerLeave}
                     aria-label={t('accountSheet.settings')}
                   >
-                    <Gear className="h-6 w-6 shrink-0" aria-hidden />
+                    <span
+                      className="pointer-events-none absolute inset-0 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80"
+                      aria-hidden
+                    />
+                    <Gear className="relative z-10 h-6 w-6 shrink-0" aria-hidden />
                   </Link>
+                  </div>
                 </div>
               )}
           </div>

@@ -510,6 +510,7 @@
     "clearAll": "Clear all",
     "selected": "{count} selected",
     "addReaction": "Add reaction",
+    "reactAction": "Rate",
     "notImplemented": "Not implemented yet",
     "unknownError": "Unknown error",
     "unknown": "Unknown",
@@ -3776,6 +3777,8 @@
     "unsupportedFileDescription": "Please choose an image file (JPG, PNG, WEBP).",
     "imageProcessingFailed": "Image processing failed",
     "imageProcessingFailedDescription": "We could not process this image. Try another one.",
+    "invalidImageUrl": "Invalid image URL",
+    "externalImageLoadFailed": "Could not load image from link. The site may block embedding. Try uploading a file or use a direct image link.",
     "unableToLoadDraft": "Unable to load draft",
     "unableToLoadDraftDescription": "We could not open this draft. It may have been removed.",
     "missingInformation": "Missing information",
@@ -4879,6 +4882,8 @@
     "addToCollectionDescription": "Choose a collection or create a new one.",
     "addError": "Failed to add article to collection",
     "addedToCollection": "Added to collection",
+    "alreadyInCollection": "Article is already in this collection",
+    "inCollection": "In collection",
     "createNew": "Create new collection",
     "createAndAdd": "Create and add",
     "noCollectionsYet": "You don't have any collections yet. Create one below.",
@@ -5972,14 +5977,18 @@
       "configureFeed": "My hubs",
       "posts": {
         "feed": "Feed",
-        "catalog": "Catalog"
+        "catalog": "Catalog",
+        "sections": "Sections",
+        "myBlogs": "My blogs",
+        "subscriptions": "Subscriptions"
       },
       "discussions": {
         "feed": "Feed",
         "allDiscussions": "All discussions",
         "bookmarks": "Bookmarks",
         "myTopics": "My topics",
-        "suggestTopic": "Suggest topic"
+        "suggestTopic": "Suggest topic",
+        "sections": "Sections"
       },
       "home": {
         "dashboard": "Dashboard",
@@ -6076,7 +6085,8 @@
     "creating": "Creating..."
   },
   "createPost": {
-    "title": "New post",
+    "title": "Create post",
+    "authRequired": "Sign in to create posts",
     "noBlogs": "No blogs to publish to",
     "createBlogFirst": "Create a blog first — posts are published in blogs.",
     "chooseBlog": "Choose a blog to publish to"
@@ -6130,6 +6140,9 @@
     "userUnbanned": "User unbanned",
     "bannedList": "Banned users",
     "noBans": "No banned users",
+    "postPreviewImageLabel": "Preview image (optional)",
+    "postPreviewImageHint": "Max 2 MB",
+    "contentRequired": "Content is required",
     "deleteBlog": "Delete blog",
     "deleteBlogTitle": "Delete blog?",
     "deleteBlogConfirm": "All posts and subscriptions will be removed. This action cannot be undone.",

@@ -313,7 +313,8 @@ export async function addArticleToCollection(
   })
 
   if (error) {
-    logger.error('Error adding article to collection', error)
+    // 23505 = unique_violation: статья уже в коллекции — UI покажет «Уже в этой коллекции»
+    if (error.code !== '23505') logger.error('Error adding article to collection', error)
     throw error
   }
 }

@@ -68,6 +68,9 @@ export const queryKeys = {
   blogsPrefix: () => ['blogs'] as const,
   subscribedBlogs: (realmKey?: RealmKey) => ['subscribed-blogs', R(realmKey)] as const,
   subscribedBlogsPrefix: () => ['subscribed-blogs'] as const,
+  /** Blogs owned by current user (for sidebar and create-post). Invalidate after create/update/delete blog. */
+  ownedBlogs: (realmKey?: RealmKey) => ['owned-blogs', R(realmKey)] as const,
+  ownedBlogsPrefix: () => ['owned-blogs'] as const,
   subscribedHubs: (realmKey?: RealmKey) => ['subscribed-hubs', R(realmKey)] as const,
   article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
   trendingArticlesSnapshot: (realmKey: RealmKey | undefined, period: string, userId?: string | null) =>

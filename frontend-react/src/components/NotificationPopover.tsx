@@ -229,9 +229,9 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
           'relative hidden lg:inline-flex items-center justify-center rounded-[var(--radius-md)] transition-transform duration-150',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           triggerVariant === 'sidebar'
-            ? 'h-11 w-11 shrink-0 hover:bg-surface-hover active:bg-muted/80'
+            ? 'group h-10 w-10 shrink-0 bg-transparent'
             : 'h-9 w-9 rounded-[var(--radius-sm)] hover:bg-accent hover:text-accent-foreground',
-          isOpen && (triggerVariant === 'sidebar' ? 'bg-surface-hover' : 'bg-accent text-accent-foreground'),
+          isOpen && (triggerVariant === 'sidebar' ? '' : 'bg-accent text-accent-foreground'),
         )}
         style={triggerVariant === 'sidebar' && triggerPressed ? { transform: 'scale(0.98)' } : undefined}
         onPointerDown={() => triggerVariant === 'sidebar' && setTriggerPressed(true)}
@@ -252,8 +252,17 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
         aria-label={t('accountSheet.notifications')}
         aria-expanded={isOpen}
       >
+        {triggerVariant === 'sidebar' && (
+          <span
+            className={cn(
+              'pointer-events-none absolute inset-0 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80',
+              isOpen && 'bg-surface-hover'
+            )}
+            aria-hidden
+          />
+        )}
         <motion.div
-          className="flex items-center justify-center"
+          className={cn('flex items-center justify-center', triggerVariant === 'sidebar' && 'relative z-10')}
           animate={
             bellPressed
               ? { rotate: [0, -15, 12, -8, 5, 0], scale: [1, 1.15, 1] }
@@ -263,7 +272,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
           onAnimationComplete={() => setBellPressed(false)}
         >
           {triggerVariant === 'sidebar' ? (
-            <Bell size={22} weight={isOpen ? 'fill' : 'regular'} className="shrink-0 text-foreground" aria-hidden />
+            <Bell size={20} weight={isOpen ? 'fill' : 'regular'} className="shrink-0 text-foreground" aria-hidden />
           ) : (
             <Bell size={18} weight="regular" className="shrink-0" aria-hidden />
           )}

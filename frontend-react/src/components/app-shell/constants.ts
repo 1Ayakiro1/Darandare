@@ -155,6 +155,7 @@ export const PATH_TO_TITLE_KEY: Record<string, string> = {
   '/community/articles/create': 'appShell.title.createArticle',
   '/community/articles/:id/edit': 'common.edit',
   '/community/discussions/create': 'appShell.title.createDiscussion',
+  '/community/posts/create': 'createPost.title',
   '/community/blogs/create': 'createBlog.title',
   '/news': 'header.news',
   '/rules': 'header.rules',

@@ -1,6 +1,7 @@
 /**
- * Top bar for App Shell: on mobile shows Back (by history); page title or breadcrumbs; optional actions.
- * Back button goes back in history; when no history, fallback to /community.
+ * Top bar for App Shell: Back (semantic parent), page title or breadcrumbs, optional actions.
+ * Back is shown only on "detail" pages (article, post, discussion, etc.) and navigates to the
+ * parent section (e.g. article → articles list), not browser history.
  */
 import { memo } from 'react'
 import { useNavigate, Link } from 'react-router'
@@ -19,7 +20,7 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useAppShell } from './AppShellContext'
 import { getTitleKeyForPath, getAdminBreadcrumbs, getSettingsBreadcrumbs } from './constants'
 import { isPhaseAtLeast, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE } from './layoutPhaseConfig'
-import type { ShellRouteProps } from './shellRouteProps'
+import { getBackTarget, type ShellRouteProps } from './shellRouteProps'
 
 interface AppShellTopBarProps extends ShellRouteProps {
   /** Whether we're on mobile (show Back to go back in history) */
@@ -60,28 +61,23 @@ function AppShellTopBarInner({
 
   const showAdminBreadcrumbs = isAdmin && adminCrumbs.length > 0
   const showSettingsBreadcrumbs = isSettings && settingsCrumbs.length > 0
-  const isCommunityRoot = pathnameNormalized === '/community' || pathnameNormalized === '/community/'
+
+  const backTarget = !isAdmin ? getBackTarget(pathnameNormalized) : null
+  const showBack = !leftActions && backTarget != null && (isMobile ? showContentColumn : true)
+  const toCommunityFullPath = (p: string) =>
+    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 
   const isRightPanelAlwaysOpen = isPhaseAtLeast(layoutPhase, RIGHT_PANEL_ALWAYS_OPEN_MIN_PHASE)
   const showRightPanelToggle = rightPanelContent != null && !isRightPanelAlwaysOpen
 
-  const toCommunityFullPath = (p: string) =>
-    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
-
   return (
     <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-border/50 bg-background px-4 sm:px-6">
-      {!leftActions && !isCommunityRoot && (isMobile ? showContentColumn : true) && (
+      {showBack && (
         <Button
           variant="ghost"
           size="icon"
           className="h-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md active:scale-[0.98] active:opacity-90"
-          onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1)
-            } else {
-              navigate(communityBase)
-            }
-          }}
+          onClick={() => navigate(toCommunityFullPath(backTarget!))}
           aria-label={t('common.back')}
         >
           <CaretLeft size={24} weight="bold" className="shrink-0" aria-hidden />

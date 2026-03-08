@@ -18,6 +18,8 @@ import {
   Circle,
   Minus,
 } from '@phosphor-icons/react'
+import { PillsGroup } from '@/components/ui/pills-group'
+import { themeModeOptions } from '@/pages/settings/settingsConstants'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -39,8 +41,8 @@ import {
   DEFAULT_PREFERENCES,
   TYPOGRAPHY_SCALES,
   getThemeCSSVars,
+  getResolvedThemeFromDOM,
 } from '@/stores/themeStore'
-import { useResolvedThemeForSwatches } from '@/hooks/useResolvedThemeForSwatches'
 import type {
   TypographyScale,
   ContrastMode,
@@ -195,8 +197,16 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
   const setDepth = useThemeStore((s) => s.setDepth)
   const motion = useThemeStore((s) => s.motion)
   const setMotion = useThemeStore((s) => s.setMotion)
-  // useSyncExternalStore: subscribes to store + DOM classList so swatches always match applied theme.
-  const resolvedTheme = useResolvedThemeForSwatches()
+  const theme = useThemeStore((s) => s.theme)
+  const setTheme = useThemeStore((s) => s.setTheme)
+  // Re-render when theme changes. Use store theme for swatches so "Light" always shows light variant (avoids DOM race).
+  const themeMode = useThemeStore((s) => s.theme)
+  const resolvedTheme =
+    themeMode === 'system'
+      ? (typeof document !== 'undefined' ? getResolvedThemeFromDOM() : 'light')
+      : themeMode === 'dark'
+        ? 'dark'
+        : 'light'
 
   // Local state
   const [isAccentDropdownOpen, setIsAccentDropdownOpen] = useState(false)
@@ -428,6 +438,33 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
 
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 pb-6 space-y-6">
+        {/* Theme Mode — switch Light/Dark here to see accent swatches adapt */}
+        <section className="space-y-2">
+          <Label className="text-sm font-semibold">{t('settings.appearance.themeMode') || 'Theme Mode'}</Label>
+          <PillsGroup
+            key={resolvedTheme}
+            layoutId="theme-builder-mode-pill"
+            value={theme}
+            onChange={setTheme}
+            unselectedVariant="card"
+            options={themeModeOptions.map((opt) => ({
+              value: opt.value,
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <opt.icon className="h-3.5 w-3.5" />
+                  {t(`settings.appearance.${opt.value}`)}
+                </span>
+              ),
+            }))}
+            align="start"
+            inline
+            compact
+            className="!mb-0"
+          />
+        </section>
+
+        <Separator />
+
         {/* Accent Color Section */}
         <section className="space-y-2">
           <Label className="text-sm font-semibold">{t('settings.appearance.accentColor') || 'Accent Color'}</Label>
@@ -706,32 +743,29 @@ export function ThemeBuilderModal({ open, onOpenChange, isMobile = false, custom
                         border: `1px solid ${themeSurface ? `hsl(${themeSurface.tone.muted})` : 'hsl(var(--border))'}`,
                       }}
                     >
-                      {/* Diagonal stripes — one gradient, sharp stops, no skew/gaps */}
                       <div
                         className="absolute inset-0"
                         style={{
                           background:
                             allAccents.length === 0
-                              ? 'hsl(221.2 83.2% 53.3% / 0.9)'
+                              ? 'hsl(221.2 83.2% 53.3%)'
                               : allAccents.length === 1
-                                ? `hsl(${allAccents[0].tone} / 0.9)`
+                                ? `hsl(${allAccents[0].tone})`
                                 : `linear-gradient(102deg, ${allAccents.flatMap((acc, i) => {
-                                    const start = (i * 100) / allAccents.length
-                                    const end = ((i + 1) * 100) / allAccents.length
-                                    const opacity = 0.9 - i * 0.15
-                                    return [`hsl(${acc.tone} / ${opacity}) ${start}%`, `hsl(${acc.tone} / ${opacity}) ${end}%`]
+                                    const a = (i * 100) / allAccents.length
+                                    const b = ((i + 1) * 100) / allAccents.length
+                                    return [`hsl(${acc.tone}) ${a}%`, `hsl(${acc.tone}) ${b}%`]
                                   }).join(', ')})`,
                         }}
                       />
-                      {/* Corner dots */}
-                      <div className="absolute bottom-1 right-1 flex gap-0.5">
+                      <div className="absolute bottom-0.5 right-0.5 flex gap-0.5">
                         {allAccents.slice(0, 3).map((acc, i) => (
                           <div
                             key={i}
                             className="rounded-full"
                             style={{
-                              width: 4,
-                              height: 4,
+                              width: 3,
+                              height: 3,
                               backgroundColor: `hsl(${acc.tone})`,
                               border: '1px solid rgba(255,255,255,0.3)',
                             }}

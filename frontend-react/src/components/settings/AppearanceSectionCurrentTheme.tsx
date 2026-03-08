@@ -79,18 +79,17 @@ export function AppearanceSectionCurrentTheme({
             style={{
               background:
                 accentTones.length === 1
-                  ? `hsl(${accentTones[0]} / 0.9)`
+                  ? `hsl(${accentTones[0]})`
                   : `linear-gradient(102deg, ${accentTones.flatMap((hsl, i) => {
-                      const start = (i * 100) / accentTones.length
-                      const end = ((i + 1) * 100) / accentTones.length
-                      const opacity = 0.9 - i * 0.15
-                      return [`hsl(${hsl} / ${opacity}) ${start}%`, `hsl(${hsl} / ${opacity}) ${end}%`]
+                      const a = (i * 100) / accentTones.length
+                      const b = ((i + 1) * 100) / accentTones.length
+                      return [`hsl(${hsl}) ${a}%`, `hsl(${hsl}) ${b}%`]
                     }).join(', ')})`,
             }}
           />
-          <div className="absolute bottom-1 right-1 flex gap-0.5">
+          <div className="absolute bottom-0.5 right-0.5 flex gap-0.5">
             {accentTones.slice(0, 3).map((hsl, i) => (
-              <div key={i} className="rounded-full" style={{ width: 4, height: 4, backgroundColor: `hsl(${hsl})`, border: '1px solid rgba(255,255,255,0.3)' }} />
+              <div key={i} className="rounded-full" style={{ width: 3, height: 3, backgroundColor: `hsl(${hsl})`, border: '1px solid rgba(255,255,255,0.3)' }} />
             ))}
           </div>
         </div>

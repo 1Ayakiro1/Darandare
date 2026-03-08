@@ -256,15 +256,24 @@ export function ReactionBar({
     </div>
   );
 
+  const replyLikeButtonClass =
+    'inline-flex items-center justify-center whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] active:opacity-90 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-7 gap-1 px-2 rounded-[var(--radius-sm)] text-[11px] sm:text-xs font-normal text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors shrink-0';
   const addButton = showAddButton && !disabled && (
     <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            stackWhenPills && !hasPills
+              ? replyLikeButtonClass
+              : 'inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          )}
           aria-label={t('common.addReaction')}
         >
           <Smiley size={14} aria-hidden />
+          {stackWhenPills && !hasPills && (
+            <span className="hidden sm:inline">{t('common.reactAction')}</span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent

@@ -37,10 +37,19 @@ export function BottomBar() {
   const showLabels = useBottomBarStore((s) => s.showLabels)
   const mobileNavOpen = useMobileNavStore((s) => s.mobileNavOpen)
   const setMobileNavOpen = useMobileNavStore((s) => s.setMobileNavOpen)
+  const accountOpen = useAccountSheetStore((s) => s.open)
   const { t } = useTranslation()
   const { trigger: haptic } = useHaptic()
   const [createOpen, setCreateOpen] = useState(false)
   const createRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    if (accountOpen) el.setAttribute('inert', '')
+    else el.removeAttribute('inert')
+  }, [accountOpen])
 
   const toFullPath = (p: string) =>
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
@@ -84,6 +93,7 @@ export function BottomBar() {
         aria-hidden
       />
       <nav
+        ref={navRef}
         className={cn(
           'lg:hidden fixed bottom-0 left-0 right-0 z-[100] isolate',
           'border-t border-border/50 bg-background/95 backdrop-blur',

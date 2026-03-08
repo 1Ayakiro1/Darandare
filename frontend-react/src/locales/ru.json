@@ -514,6 +514,7 @@
     "clearAll": "Очистить все",
     "selected": "Выбрано: {count}",
     "addReaction": "Добавить реакцию",
+    "reactAction": "Оценить",
     "notImplemented": "Пока не реализовано",
     "unknownError": "Неизвестная ошибка",
     "unknown": "Неизвестно",
@@ -3758,6 +3759,8 @@
     "unsupportedFileDescription": "Пожалуйста, выберите файл изображения (JPG, PNG, WEBP).",
     "imageProcessingFailed": "Ошибка обработки изображения",
     "imageProcessingFailedDescription": "Не удалось обработать это изображение. Попробуйте другое.",
+    "invalidImageUrl": "Некорректная ссылка на изображение",
+    "externalImageLoadFailed": "Не удалось загрузить изображение по ссылке. Сайт может запрещать вставку. Загрузите файл с компьютера или используйте прямую ссылку на изображение.",
     "unableToLoadDraft": "Не удалось загрузить черновик",
     "unableToLoadDraftDescription": "Не удалось открыть этот черновик. Возможно, он был удален.",
     "missingInformation": "Недостаточно информации",
@@ -4861,6 +4864,8 @@
     "addToCollectionDescription": "Выберите коллекцию или создайте новую.",
     "addError": "Не удалось добавить статью в коллекцию",
     "addedToCollection": "Добавлено в коллекцию",
+    "alreadyInCollection": "Статья уже в этой коллекции",
+    "inCollection": "В коллекции",
     "createNew": "Создать новую коллекцию",
     "createAndAdd": "Создать и добавить",
     "noCollectionsYet": "У вас пока нет коллекций. Создайте одну ниже.",
@@ -6047,14 +6052,18 @@
       "configureFeed": "Мои хабы",
       "posts": {
         "feed": "Лента",
-        "catalog": "Каталог"
+        "catalog": "Каталог",
+        "sections": "Разделы",
+        "myBlogs": "Мои блоги",
+        "subscriptions": "Подписки"
       },
       "discussions": {
         "feed": "Лента",
         "allDiscussions": "Все обсуждения",
         "bookmarks": "Закладки",
         "myTopics": "Мои темы",
-        "suggestTopic": "Предложить тему"
+        "suggestTopic": "Предложить тему",
+        "sections": "Разделы"
       },
       "home": {
         "dashboard": "Дашборд",
@@ -6151,7 +6160,8 @@
     "creating": "Создаём..."
   },
   "createPost": {
-    "title": "Новый пост",
+    "title": "Создать пост",
+    "authRequired": "Войдите, чтобы создавать посты",
     "noBlogs": "Нет блогов для публикации",
     "createBlogFirst": "Сначала создайте блог — посты публикуются только в блогах.",
     "chooseBlog": "Выберите блог для публикации"
@@ -6205,6 +6215,9 @@
     "userUnbanned": "Пользователь разблокирован",
     "bannedList": "Заблокированные",
     "noBans": "Нет заблокированных",
+    "postPreviewImageLabel": "Превью поста (необязательно)",
+    "postPreviewImageHint": "Макс. 2 МБ",
+    "contentRequired": "Контент обязателен",
     "deleteBlog": "Удалить блог",
     "deleteBlogTitle": "Удалить блог?",
     "deleteBlogConfirm": "Все посты и подписки будут удалены. Это действие нельзя отменить.",

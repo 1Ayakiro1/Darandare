@@ -137,6 +137,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       setIsDeleting(true);
       await deleteBlog(blogId);
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.ownedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
       toast.success(t('blog.deleteBlogSuccess'));
       setDeleteDialogOpen(false);

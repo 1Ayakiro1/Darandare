@@ -35,7 +35,7 @@ export default function RulesPage() {
           />
         </div>
         <section className="w-full min-w-0" aria-label={t('rules.sections')}>
-          <article className="rounded-lg border border-border/60 bg-surface-subtle p-4 sm:p-6">
+          <article className="rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-4">{title}</h2>
             <div className="prose prose-sm dark:prose-invert max-w-none text-foreground">
               {body.split(/\n\n+/).map((paragraph, i) => (

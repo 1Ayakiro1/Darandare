@@ -392,7 +392,7 @@ export function SearchSurface({ open, onClose, autoFocus = true, variant = 'over
                       {!post.title && post.content.length > 80 ? '…' : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {post.author?.nickname || post.author?.username}
+                      {post.blog?.name ?? post.author?.nickname ?? post.author?.username}
                     </p>
                   </div>
                 </div>

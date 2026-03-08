@@ -15,7 +15,8 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
-import { getPosts } from '@/api/posts';
+import { getPosts, getPost } from '@/api/posts';
+import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,7 @@ export default function BlogPage() {
 
   const [page, setPage] = useState(1);
   const [showPostEditor, setShowPostEditor] = useState(false);
+  const [editPost, setEditPost] = useState<Post | null>(null);
   const [showManageSheet, setShowManageSheet] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
     type: ReportTargetType;
@@ -84,12 +86,35 @@ export default function BlogPage() {
 
   // Open post editor when navigated from Create post flow (FAB → Create post → choose blog)
   useEffect(() => {
-    const state = location.state as { openPostEditor?: boolean } | null;
+    const state = location.state as { openPostEditor?: boolean; editPostId?: string } | null;
     if (state?.openPostEditor && blog) {
       setShowPostEditor(true);
+      setEditPost(null);
       navigate(communityBase + '/blogs/' + (slug ?? ''), { replace: true, state: {} });
     }
   }, [location.state, blog, navigate, communityBase, slug]);
+
+  // Open post editor in edit mode when navigated from PostCard "Edit" (state.editPostId)
+  useEffect(() => {
+    const state = location.state as { openPostEditor?: boolean; editPostId?: string } | null;
+    const editPostId = state?.editPostId;
+    if (!editPostId || !blog) return;
+    let cancelled = false;
+    queryClient
+      .fetchQuery({ queryKey: queryKeys.post(editPostId, realmSlug), queryFn: () => getPost(editPostId) })
+      .then((post) => {
+        if (cancelled) return;
+        if (post.blog_id === blog.id) {
+          setEditPost(post);
+          setShowPostEditor(true);
+        }
+        navigate(communityBase + '/blogs/' + (slug ?? ''), { replace: true, state: {} });
+      })
+      .catch(() => {
+        if (!cancelled) navigate(communityBase + '/blogs/' + (slug ?? ''), { replace: true, state: {} });
+      });
+    return () => { cancelled = true; };
+  }, [location.state?.editPostId, blog?.id, communityBase, navigate, queryClient, realmSlug, slug]);
 
   // Only the blog owner can publish posts. Editor publishing is not yet implemented.
   const isOwner = !!(user && blog && blog.owner_id === user.id);
@@ -238,12 +263,14 @@ export default function BlogPage() {
 
   const handlePostCreated = () => {
     setShowPostEditor(false);
+    setEditPost(null);
     queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(blog?.id ?? '') });
+    queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
   };
 
   if (blogQuery.isLoading || (slug && !blog && !blogQuery.isError)) {
     return (
-      <main id="main" className="container py-6 px-4 sm:px-6">
+      <main className="container py-6 px-4 sm:px-6">
         <Card className="border-0 shadow-none bg-surface-subtle rounded-[var(--radius-md)]">
           <CardContent className="p-6">
             <div className="h-20 rounded-[var(--radius-md)] bg-muted/50 animate-pulse" />
@@ -260,7 +287,7 @@ export default function BlogPage() {
 
   if (blogQuery.isError || !blog) {
     return (
-      <main id="main" className="container py-6 px-4 sm:px-6">
+      <main className="container py-6 px-4 sm:px-6">
         <Card className="border-0 shadow-none bg-surface-subtle">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('common.error')}</p>
@@ -275,7 +302,7 @@ export default function BlogPage() {
   }
 
   return (
-    <main id="main" className="flex min-h-full flex-col">
+    <main className="flex min-h-full flex-col">
       <div className="container min-h-0 flex-1 space-y-6 py-6 px-4 sm:px-6">
         {/* Manage blog (owner only); Publish via TopBar menu */}
         {isOwner && blog && (
@@ -297,12 +324,13 @@ export default function BlogPage() {
           />
         )}
 
-        {/* Post editor (owner or editor) */}
+        {/* Post editor (owner only) */}
         {canPublish && showPostEditor && (
           <BlogPostEditor
             blogId={blog.id}
+            post={editPost}
             onSuccess={handlePostCreated}
-            onCancel={() => setShowPostEditor(false)}
+            onCancel={() => { setShowPostEditor(false); setEditPost(null); }}
           />
         )}
 

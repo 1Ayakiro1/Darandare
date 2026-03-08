@@ -471,80 +471,11 @@ export default function DiscussionsPage() {
     return () => setRightActions(null);
   }, [setRightActions, t, setShowFilters]);
 
-  const feedContent = (
-      <div className="space-y-5">
-        <div className="space-y-3">
-          {/* Active filters */}
-          {(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest') && (
-            <div className="flex items-center gap-2 flex-wrap">
-              {typeFilter !== 'all' && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                  onClick={() => handleTypeChange('all')}
-                >
-                  {t(`discussions.filter.${typeFilter === 'question' ? 'questions' : typeFilter === 'poll' ? 'polls' : 'discussions'}`)} &times;
-                </Badge>
-              )}
-              {sort !== 'newest' && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                  onClick={() => handleSortChange('newest')}
-                >
-                  {t(`discussions.sort.${sort}`)} &times;
-                </Badge>
-              )}
-              {categorySlug && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                  onClick={() => handleCategorySelect(null)}
-                >
-                  #{categorySlug} &times;
-                </Badge>
-              )}
-              {tagFilter && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                  onClick={() => handleTagClick(tagFilter)}
-                >
-                  #{tagFilter} &times;
-                </Badge>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs px-2"
-                onClick={handleClearFilters}
-              >
-                {t('common.clearAll')}
-              </Button>
-            </div>
-          )}
-        </div>
+  const hasActiveFilters = !!(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest')
 
-        {/* Filters drawer */}
-        <DiscussionsFiltersDrawer
-          open={showFilters}
-          onOpenChange={setShowFilters}
-          sort={sort}
-          typeFilter={typeFilter}
-          selectedTag={tagFilter}
-          allTags={popularTags}
-          onApply={({ sort: newSort, type: newType, tag }) => {
-            handleSortChange(newSort);
-            handleTypeChange(newType);
-            if (tag !== tagFilter) {
-              handleTagClick(tag || '');
-            }
-          }}
-          onClear={handleClearFilters}
-        />
-
-        {/* Discussions feed */}
-        {isLoading ? (
+  const discussionsFeed = (
+    <>
+      {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <Card
@@ -635,11 +566,105 @@ export default function DiscussionsPage() {
             </PaginationContent>
           </Pagination>
         )}
+    </>
+  )
+
+  const feedContent = (
+      <div className="space-y-5">
+        {hasActiveFilters ? (
+          <>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                {typeFilter !== 'all' && (
+                  <Badge
+                    variant="secondary"
+                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                    onClick={() => handleTypeChange('all')}
+                  >
+                    {t(`discussions.filter.${typeFilter === 'question' ? 'questions' : typeFilter === 'poll' ? 'polls' : 'discussions'}`)} &times;
+                  </Badge>
+                )}
+                {sort !== 'newest' && (
+                  <Badge
+                    variant="secondary"
+                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                    onClick={() => handleSortChange('newest')}
+                  >
+                    {t(`discussions.sort.${sort}`)} &times;
+                  </Badge>
+                )}
+                {categorySlug && (
+                  <Badge
+                    variant="secondary"
+                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                    onClick={() => handleCategorySelect(null)}
+                  >
+                    #{categorySlug} &times;
+                  </Badge>
+                )}
+                {tagFilter && (
+                  <Badge
+                    variant="secondary"
+                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                    onClick={() => handleTagClick(tagFilter)}
+                  >
+                    #{tagFilter} &times;
+                  </Badge>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs px-2"
+                  onClick={handleClearFilters}
+                >
+                  {t('common.clearAll')}
+                </Button>
+              </div>
+            </div>
+            <DiscussionsFiltersDrawer
+              open={showFilters}
+              onOpenChange={setShowFilters}
+              sort={sort}
+              typeFilter={typeFilter}
+              selectedTag={tagFilter}
+              allTags={popularTags}
+              onApply={({ sort: newSort, type: newType, tag }) => {
+                handleSortChange(newSort);
+                handleTypeChange(newType);
+                if (tag !== tagFilter) {
+                  handleTagClick(tag || '');
+                }
+              }}
+              onClear={handleClearFilters}
+            />
+            {discussionsFeed}
+          </>
+        ) : (
+          <>
+            {discussionsFeed}
+            <DiscussionsFiltersDrawer
+              open={showFilters}
+              onOpenChange={setShowFilters}
+              sort={sort}
+              typeFilter={typeFilter}
+              selectedTag={tagFilter}
+              allTags={popularTags}
+              onApply={({ sort: newSort, type: newType, tag }) => {
+                handleSortChange(newSort);
+                handleTypeChange(newType);
+                if (tag !== tagFilter) {
+                  handleTagClick(tag || '');
+                }
+              }}
+              onClear={handleClearFilters}
+            />
+          </>
+        )}
       </div>
   );
 
   return (
-    <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
+    <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pt-4 sm:pt-6 pb-4 sm:pb-6 px-4 sm:px-6">
       <div className="space-y-6 min-w-0 w-full max-w-full">
         {feedContent}
       </div>

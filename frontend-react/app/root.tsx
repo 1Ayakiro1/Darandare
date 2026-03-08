@@ -16,6 +16,7 @@ import { RootLoadingFallback } from '@/components/RootLoadingFallback'
 import { useAuthStore } from '@/stores/authStore'
 import { useTauriDeepLink } from '@/hooks/useTauriDeepLink'
 import { useThemeStore } from '@/stores/themeStore'
+import { ThemeSync } from '@/components/ThemeSync'
 import { useI18nStore } from '@/stores/i18nStore'
 import { useViewModeStore } from '@/stores/viewModeStore'
 import { GamificationActivityTracker } from '@/components/GamificationActivityTracker'
@@ -149,6 +150,7 @@ export default function Root() {
               : 'flex h-screen-dynamic min-h-0 flex-col overflow-hidden'
           }
         >
+          <ThemeSync />
           <PreloaderDismiss />
           <TauriDeepLinkHandler />
           <NotificationRealtimeProvider />

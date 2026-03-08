@@ -44,7 +44,7 @@ export default function SocialLinksPage() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-[96px] sm:w-[112px] min-h-[96px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border/70 bg-card/40 text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-[96px] sm:w-[112px] min-h-[96px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none text-muted-foreground hover:text-foreground hover:bg-surface-hover/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
               >
                 <BrandIcon icon={icon} />
                 <span className="text-xs sm:text-sm font-medium text-foreground">

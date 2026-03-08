@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
+import { cn } from '@/lib/utils';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import type { DashboardStats } from '@/types/admin';
 import {
@@ -42,7 +43,11 @@ interface ChartDataPoint {
   posts: number;
 }
 
-/* ── Stat Card ─────────────────────────────────────────────────── */
+/* ── Stat Card ───────────────────────────────────────────────────
+ * One metric per card, clear hierarchy (label → value → trend).
+ * Overflow-safe: min-height, truncation, min-w-0 in grid. No overlap.
+ * PatternFly-style aggregate/trend card; shadcn Card composition.
+ */
 
 function StatCard({
   title,
@@ -61,42 +66,45 @@ function StatCard({
   trendDirection?: 'up' | 'down' | 'neutral';
   onClick?: () => void;
 }) {
+  const valueStr = typeof value === 'number' ? value.toLocaleString() : String(value);
+  const isInteractive = Boolean(onClick);
+
   return (
     <Card
-      className={`border-0 shadow-none bg-surface-subtle transition-all duration-200 ${onClick ? 'cursor-pointer hover:bg-surface-hover/60 active:scale-[0.98]' : ''}`}
+      className={cn(
+        'min-w-0 min-h-0 overflow-hidden border border-border/40 shadow-none bg-surface-subtle transition-all duration-200 rounded-[var(--radius-lg)]',
+        isInteractive &&
+          'cursor-pointer hover:bg-surface-hover/60 hover:border-border/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+      )}
       onClick={onClick}
+      tabIndex={isInteractive ? 0 : undefined}
+      onKeyDown={
+        isInteractive && onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      role={isInteractive ? 'button' : undefined}
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-3 sm:p-6">
-        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <div className="rounded-md bg-muted/30 p-1.5 sm:p-2">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3 py-2.5 sm:px-4 sm:py-3 pb-1 sm:pb-1.5">
+        <CardTitle
+          className="text-xs sm:text-sm font-medium text-muted-foreground truncate min-w-0"
+          title={title}
+        >
+          {title}
+        </CardTitle>
+        <div className="shrink-0 rounded-md bg-muted/40 p-1.5" aria-hidden>
           <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
         </div>
       </CardHeader>
-      <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
-        <div className="text-lg sm:text-2xl font-bold tracking-tight">{value}</div>
-        <div className="flex items-center gap-1 mt-0.5 sm:mt-1">
-          {trend && (
-            <span
-              className={`inline-flex items-center gap-0.5 text-[10px] sm:text-xs font-medium ${
-                trendDirection === 'up'
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : trendDirection === 'down'
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              {trendDirection === 'up' ? (
-                <TrendUp className="h-3 w-3" />
-              ) : trendDirection === 'down' ? (
-                <TrendDown className="h-3 w-3" />
-              ) : null}
-              {trend}
-            </span>
-          )}
-          {description && (
-            <span className="text-[10px] sm:text-xs text-muted-foreground">{description}</span>
-          )}
-        </div>
+      <CardContent className="px-3 pb-3 pt-0 sm:px-4 sm:pb-4 sm:pt-0">
+        <p className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate" title={valueStr}>
+          {valueStr}
+        </p>
       </CardContent>
     </Card>
   );
@@ -151,15 +159,16 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className={cardStyle}>
-              <CardHeader className="pb-2">
-                <Skeleton className="h-4 w-24" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 min-w-0">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Card key={i} className={cn(cardStyle, 'min-w-0 overflow-hidden border border-border/40')}>
+              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3 py-2.5 sm:px-4 sm:py-3 pb-1 sm:pb-1.5">
+                <Skeleton className="h-4 w-20 sm:w-24 shrink-0" />
+                <Skeleton className="h-7 w-7 shrink-0 rounded-md" />
               </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="mt-2 h-3 w-32" />
+              <CardContent className="px-3 pb-3 pt-0 sm:px-4 sm:pb-4 sm:pt-0">
+                <Skeleton className="h-6 w-14 sm:h-7 sm:w-16" />
+                <Skeleton className="mt-1 h-3 w-20" />
               </CardContent>
             </Card>
           ))}
@@ -179,8 +188,8 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Stat cards */}
-      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+      {/* Stat cards: min-w-0 prevents grid overflow; consistent gap */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 min-w-0">
         <StatCard
           title={t('admin.dashboard.totalUsers')}
           value={stats.totalUsers.toLocaleString()}

@@ -129,6 +129,7 @@ export function getR2ImageSrc(url: string | null | undefined): string | null {
 
   if (import.meta.env.DEV) {
     const path = normalized.slice(base.length).replace(/^\//, '');
+    if (!path || !ALLOWED_R2_PATH_PREFIXES.some((prefix) => path.startsWith(prefix))) return null;
     return `/api/r2-proxy/${path}`;
   }
   return normalized;

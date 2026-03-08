@@ -7,12 +7,14 @@ import { themeModeOptions } from '@/pages/settings/settingsConstants'
 export function AppearanceSectionThemeMode() {
   const { t } = useTranslation()
   const theme = useThemeStore((s) => s.theme)
+  const resolvedTheme = useThemeStore((s) => s.resolvedTheme)
   const setTheme = useThemeStore((s) => s.setTheme)
 
   return (
     <section className="space-y-3">
       <Label className="text-sm font-semibold">{t('settings.appearance.themeMode')}</Label>
       <PillsGroup
+        key={resolvedTheme}
         layoutId="theme-mode-pill"
         value={theme}
         onChange={setTheme}

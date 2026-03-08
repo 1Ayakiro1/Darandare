@@ -75,10 +75,7 @@ export default function CommunityHubPage() {
           </section>
 
           {/* Quick access: For you (global feed only) */}
-          <section aria-labelledby="hub-quick-heading">
-            <h2 id="hub-quick-heading" className="text-sm font-semibold text-foreground mb-3 sm:mb-4">
-              {t('communityHub.quickAccess')}
-            </h2>
+          <section>
             <div className="grid grid-cols-1 max-w-[420px]">
               <Link
                 to="/for-you"
@@ -101,10 +98,7 @@ export default function CommunityHubPage() {
           </section>
 
           {/* Activity widgets */}
-          <section aria-labelledby="hub-activity-heading">
-            <h2 id="hub-activity-heading" className="text-sm font-semibold text-foreground mb-3 sm:mb-4">
-              {t('communityHub.activitySection')}
-            </h2>
+          <section>
             <div
               className={cn(
                 'grid gap-4 grid-cols-1 md:grid-cols-2',

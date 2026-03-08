@@ -133,7 +133,7 @@ export default function ArticlePage() {
   const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t, language } = useTranslation()
   const queryClient = useQueryClient()
-  const { setPageTitle, setLeftActions } = useAppShell()
+  const { setPageTitle, setLeftActions, setRightActions } = useAppShell()
   const handleRateLimitError = useRateLimitHandler()
 
   const [isShareOpen, setIsShareOpen] = useState(false)
@@ -146,8 +146,10 @@ export default function ArticlePage() {
   const commentsSentinelRef = useRef<HTMLDivElement | null>(null)
   const [shouldLoadComments, setShouldLoadComments] = useState(false)
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
+  const [coverAspectRatio, setCoverAspectRatio] = useState<number | null>(null)
   const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
   const [addToCollectionOpen, setAddToCollectionOpen] = useState(false)
+
   const [newCollectionTitle, setNewCollectionTitle] = useState('')
   const [newCollectionDescription, setNewCollectionDescription] = useState('')
   const [showCreateCollectionForm, setShowCreateCollectionForm] = useState(false)
@@ -276,16 +278,28 @@ export default function ArticlePage() {
     ((article as any)?.contentJSON?.content?.length ?? 0) > 0
   const contentLoading = !!article && !hasRealContent
 
+  const previewSrc = useMemo(() => {
+    if (!article) return null
+    const raw =
+      (article as any).previewImage ?? (article as any).preview_image ?? (article as any).cover_url ?? null
+    return normalizeR2Url(raw) ?? null
+  }, [article])
+
+  useEffect(() => {
+    setCoverAspectRatio(null)
+  }, [previewSrc])
+
   useDocumentTitle(effectiveArticle?.title)
 
-  // Drive TopBar title (back button is shown by AppShellTopBar by default when !leftActions)
+  // Drive TopBar title (back button from AppShellTopBar when !leftActions)
   useEffect(() => {
     setPageTitle(article?.title ?? t('article.pageTitle'))
     return () => {
       setPageTitle(null)
       setLeftActions(null)
+      setRightActions(null)
     }
-  }, [article?.title, t, setPageTitle, setLeftActions])
+  }, [article?.title, t, setPageTitle, setLeftActions, setRightActions])
 
   const viewedArticleIdRef = useRef<Set<string>>(new Set())
   useEffect(() => {
@@ -492,11 +506,12 @@ export default function ArticlePage() {
     )
   }
 
-  // Check if article is bookmarked
-  const { data: isSaved = false } = useQuery({
-    queryKey: ['bookmark', article?.id, user?.id],
-    queryFn: () => article?.id ? isBookmarked(article.id) : Promise.resolve(false),
-    enabled: !!article?.id && !!user,
+  // Check if article is bookmarked (стабильный строковый id для ключа кеша)
+  const articleIdStr = article?.id != null ? String(article.id) : undefined
+  const { data: isSaved = false, isFetched: bookmarkFetched } = useQuery({
+    queryKey: ['bookmark', articleIdStr, user?.id],
+    queryFn: () => (articleIdStr ? isBookmarked(articleIdStr) : Promise.resolve(false)),
+    enabled: !!articleIdStr && !!user,
     staleTime: 0, // Всегда проверяем свежесть данных
     refetchOnMount: 'always', // Всегда обновляем при монтировании компонента
     refetchOnWindowFocus: true, // Обновляем при фокусе окна
@@ -554,13 +569,15 @@ export default function ArticlePage() {
     staleTime: 2 * 60 * 1000,
   })
   // Collection IDs that contain this article (for "Save to" button accent state)
-  const { data: collectionIdsContainingArticle = [] } = useQuery({
-    queryKey: ['collections-containing-article', article?.id, user?.id],
-    queryFn: () => getCollectionIdsContainingArticle(article!.id),
-    enabled: !!user && !!article?.id,
+  const { data: collectionIdsContainingArticle = [], isFetched: collectionsContainingFetched } = useQuery({
+    queryKey: ['collections-containing-article', articleIdStr, user?.id],
+    queryFn: () => (articleIdStr ? getCollectionIdsContainingArticle(articleIdStr) : Promise.resolve([])),
+    enabled: !!user && !!articleIdStr,
     staleTime: 2 * 60 * 1000,
   })
-  const isInReadingListOrCollection = isSaved || collectionIdsContainingArticle.length > 0
+  // Показываем «сохранено» только после успешного ответа запросов, чтобы не светить кнопку из кеша другой статьи
+  const isInReadingListOrCollection =
+    (bookmarkFetched && isSaved) || (collectionsContainingFetched && collectionIdsContainingArticle.length > 0)
   const addToCollectionMutation = useMutation({
     mutationFn: ({ collectionId, articleId }: { collectionId: string; articleId: string }) =>
       addArticleToCollection(collectionId, articleId),
@@ -570,7 +587,16 @@ export default function ArticlePage() {
       setAddToCollectionOpen(false)
       toast.success(t('collections.addedToCollection'))
     },
-    onError: (error) => {
+    onError: (error: unknown, variables) => {
+      const err = error as { code?: string; message?: string }
+      const isDuplicate = err?.code === '23505' || (typeof err?.message === 'string' && err.message.includes('duplicate key'))
+      if (isDuplicate) {
+        queryClient.invalidateQueries({ queryKey: ['collections'] })
+        queryClient.invalidateQueries({ queryKey: ['collections-containing-article', variables.articleId] })
+        setAddToCollectionOpen(false)
+        toast.info(t('collections.alreadyInCollection'))
+        return
+      }
       if (handleRateLimitError(error)) return
       logger.error('Add to collection failed', error)
       toast.error(t('common.error'), {
@@ -712,9 +738,109 @@ export default function ArticlePage() {
     deleteArticleMutation.mutate(String(article.id))
   }
 
-  const handleShare = () => {
+  const handleShare = useCallback(() => {
     setIsShareOpen(true)
-  }
+  }, [])
+
+  // TopBar right actions (Save, More) — after isInReadingListOrCollection and handleShare
+  useEffect(() => {
+    if (!article) {
+      setRightActions(null)
+      return
+    }
+    const isAuthor =
+      user &&
+      article.author &&
+      ((article.author.id != null && String(article.author.id) === String(user.id)) ||
+        (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
+        (article.author.username && user.nickname && article.author.username === user.nickname))
+    setRightActions(
+      <div className="flex shrink-0 items-center gap-1.5">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => (user ? setAddToCollectionOpen(true) : setIsAuthRequiredDialogOpen(true))}
+          className={cn(
+            'h-10 w-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md hover:bg-muted/60 transition-colors active:scale-[0.98] active:opacity-90 [&_svg]:!size-5 [&_svg]:shrink-0',
+            isInReadingListOrCollection ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+          )}
+          aria-label={t('article.saveTo')}
+          aria-pressed={isInReadingListOrCollection}
+        >
+          <Bookmark weight={isInReadingListOrCollection ? 'fill' : 'regular'} />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] active:opacity-90 [&_svg]:!size-5 [&_svg]:shrink-0"
+              aria-label={t('common.moreOptions') || 'More options'}
+            >
+              <DotsThree size={20} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleShare() }} className="gap-2">
+              <Share size={16} />
+              <span className="flex-1 truncate">{t('article.share')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setArticleSettingsOpen(true) }} className="gap-2">
+              <Gear size={16} />
+              <span className="flex-1 truncate">{t('article.displaySettings')}</span>
+            </DropdownMenuItem>
+            {isAuthor && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={(e) => { e.preventDefault(); navigate(`${communityBase}/articles/create?edit=${article.id}`) }}
+                  className="gap-2"
+                >
+                  <PencilSimple size={16} />
+                  <span className="flex-1 truncate">{t('article.edit') || 'Редактировать'}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={(e) => { e.preventDefault(); setIsDeleteArticleDialogOpen(true) }}
+                  className="gap-2 text-destructive focus:text-destructive"
+                >
+                  <Trash size={16} />
+                  <span className="flex-1 truncate">{t('article.deleteArticle') || 'Удалить'}</span>
+                </DropdownMenuItem>
+              </>
+            )}
+            {user && article && (user as { uuid?: string }).uuid !== article.author_id && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={(e) => { e.preventDefault(); setReportTarget({ type: 'article', id: article.id, label: article.title }); setReportOpen(true) }}
+                  className="gap-2 text-destructive focus:text-destructive"
+                >
+                  <Flag className="h-4 w-4" />
+                  <span className="flex-1 truncate">{t('article.report') || 'Пожаловаться'}</span>
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    )
+    return () => setRightActions(null)
+  }, [
+    article,
+    user,
+    isInReadingListOrCollection,
+    t,
+    setRightActions,
+    handleShare,
+    setArticleSettingsOpen,
+    setAddToCollectionOpen,
+    setIsAuthRequiredDialogOpen,
+    setIsDeleteArticleDialogOpen,
+    setReportTarget,
+    setReportOpen,
+    navigate,
+    communityBase,
+  ])
 
   const formatRelativeTime = (date: string) => {
     const now = new Date()
@@ -887,58 +1013,73 @@ export default function ArticlePage() {
     )
   }
 
-  const rawPreview =
-    article.previewImage ||
-    (article as any)?.preview_image ||
-    (article as any)?.cover_url ||
-    null
-  const previewSrc = normalizeR2Url(rawPreview) ?? null
-
   return (
     <TooltipProvider delayDuration={150}>
     <div className="min-h-screen bg-background">
       <main id="main" className="container space-y-6 sm:space-y-8 lg:space-y-10 pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6">
-        <article className="w-full space-y-4 sm:space-y-6">
+        <article className="w-full flex flex-col">
+          {/* Cover, meta, content — единый блок с gap (без margin collapse) */}
+          <div className="flex flex-col gap-4 sm:gap-8">
           {/* Cover Image with Zoom button */}
           {previewSrc && (
-            <div className="group relative mb-4 sm:mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle">
-              <div className={cn(
-                "relative",
-                previewStyle !== 'original' && "max-h-[65vh] overflow-hidden"
-              )}>
-                {/* Blur background for contain mode - creates seamless extension effect */}
-                {previewStyle === 'contain' && (
-                  <div className="absolute inset-0 overflow-hidden">
+            <div className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle w-full shrink-0">
+              {/* Contain: img in flow (w-full h-auto) — container wraps image exactly, no letterboxing; scales proportionally when width changes */}
+              {previewStyle === 'contain' && (
+                <>
+                  <div className="absolute inset-0 overflow-hidden" aria-hidden>
                     <img
                       loading="lazy"
                       src={previewSrc}
                       alt=""
-                      aria-hidden="true"
                       className="absolute inset-0 w-full h-full object-cover blur-md scale-[2.5] brightness-110 saturate-[1.5] contrast-105"
                     />
                   </div>
-                )}
-                <img
-                  loading="lazy"
-                  src={previewSrc}
-                  alt={article.title}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement
-                    target.style.display = 'none'
-                  }}
+                  <img
+                    loading="lazy"
+                    src={previewSrc}
+                    alt={article.title}
+                    onLoad={(e) => {
+                      const img = e.currentTarget
+                      if (img.naturalWidth && img.naturalHeight) {
+                        setCoverAspectRatio(img.naturalWidth / img.naturalHeight)
+                      }
+                    }}
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement
+                      target.style.display = 'none'
+                    }}
+                    className="relative block w-full h-auto"
+                  />
+                </>
+              )}
+              {/* Original / cover / fade: inner wrapper with max-height */}
+              {previewStyle !== 'contain' && (
+                <div
                   className={cn(
-                    "w-full relative",
-                    previewStyle === 'original' && "h-auto object-contain",
-                    previewStyle === 'contain' && "h-auto max-h-[65vh] object-contain mx-auto",
-                    previewStyle === 'cover' && "h-[65vh] object-cover",
-                    previewStyle === 'fade' && "h-auto object-contain"
+                    'relative',
+                    previewStyle !== 'original' && 'overflow-hidden max-h-[65vh]'
                   )}
-                />
-                {/* Fade gradient overlay */}
-                {previewStyle === 'fade' && (
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-muted/95 via-muted/60 to-transparent pointer-events-none" />
-                )}
-              </div>
+                >
+                  <img
+                    loading="lazy"
+                    src={previewSrc}
+                    alt={article.title}
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement
+                      target.style.display = 'none'
+                    }}
+                    className={cn(
+                      'w-full relative',
+                      previewStyle === 'original' && 'h-auto object-contain',
+                      previewStyle === 'cover' && 'h-[65vh] object-cover',
+                      previewStyle === 'fade' && 'h-auto object-contain'
+                    )}
+                  />
+                  {previewStyle === 'fade' && (
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-muted/95 via-muted/60 to-transparent pointer-events-none" />
+                  )}
+                </div>
+              )}
               
               {/* Zoom button - appears on hover */}
               <button
@@ -1254,21 +1395,35 @@ export default function ArticlePage() {
             )
           })()}
 
-          {/* Save to (reading list + collections) — drawer on mobile, dialog on desktop */}
+          {/* Save to (reading list + collections) — drawer on mobile, dialog on desktop (стиль как у exit-unsaved) */}
           <ResponsiveModal open={addToCollectionOpen} onOpenChange={(open) => {
             setAddToCollectionOpen(open)
+            if (open && articleIdStr) {
+              queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleIdStr, user?.id] })
+            }
             if (!open) {
               setShowCreateCollectionForm(false)
               setNewCollectionTitle('')
               setNewCollectionDescription('')
             }
           }}>
-            <ResponsiveModal.Content className="sm:max-w-md">
-              <ResponsiveModal.Header>
-                <ResponsiveModal.Title>{t('article.saveToTitle')}</ResponsiveModal.Title>
-                <ResponsiveModal.Description>{t('article.saveToDescription')}</ResponsiveModal.Description>
-              </ResponsiveModal.Header>
-              <div className="grid gap-4 py-2">
+            <ResponsiveModal.Content className="max-w-[min(480px,calc(100vw-2rem))] w-[min(100%,calc(100vw-2rem))] p-0 gap-0 overflow-hidden flex flex-col max-h-[90vh] rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)] sm:max-h-[90vh]" hideCloseButton>
+              <ResponsiveModal.Title className="sr-only">{t('article.saveToTitle')}</ResponsiveModal.Title>
+              <ResponsiveModal.Description className="sr-only">{t('article.saveToDescription')}</ResponsiveModal.Description>
+              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+                  <h2 className="text-lg font-semibold truncate min-w-0 pr-2">{t('article.saveToTitle')}</h2>
+                  <button
+                    type="button"
+                    onClick={() => setAddToCollectionOpen(false)}
+                    className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                    aria-label={t('common.close')}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
+              <div className="grid gap-4">
                 {/* Reading list row */}
                 <Button
                   variant="outline"
@@ -1288,18 +1443,35 @@ export default function ArticlePage() {
                 ) : null}
                 {!showCreateCollectionForm ? (
                   <div className="space-y-2 max-h-[240px] overflow-y-auto">
-                    {myCollections.map((c) => (
-                      <Button
-                        key={c.id}
-                        variant="outline"
-                        className="w-full justify-start h-10 min-h-[44px]"
-                        onClick={() => handleAddToCollection(c.id)}
-                        disabled={addToCollectionMutation.isPending}
-                      >
-                        <FolderPlus className="h-4 w-4 mr-2 shrink-0" />
-                        {c.title}
-                      </Button>
-                    ))}
+                    {myCollections.map((c) => {
+                      const isInThisCollection = collectionIdsContainingArticle.includes(c.id)
+                      return (
+                        <Button
+                          key={c.id}
+                          variant="outline"
+                          className="w-full justify-start h-10 min-h-[44px] gap-2"
+                          onClick={() => {
+                            if (isInThisCollection) {
+                              toast.info(t('collections.alreadyInCollection'))
+                              return
+                            }
+                            handleAddToCollection(c.id)
+                          }}
+                          disabled={addToCollectionMutation.isPending}
+                          aria-pressed={isInThisCollection}
+                        >
+                          {isInThisCollection ? (
+                            <Check className="h-4 w-4 shrink-0 text-primary" />
+                          ) : (
+                            <FolderPlus className="h-4 w-4 shrink-0" />
+                          )}
+                          <span className="flex-1 text-left truncate">{c.title}</span>
+                          {isInThisCollection ? (
+                            <span className="text-xs text-muted-foreground shrink-0">{t('collections.inCollection')}</span>
+                          ) : null}
+                        </Button>
+                      )
+                    })}
                   </div>
                 ) : null}
                 {showCreateCollectionForm ? (
@@ -1354,12 +1526,14 @@ export default function ArticlePage() {
                   </Button>
                 )}
               </div>
+                </div>
+              </div>
             </ResponsiveModal.Content>
           </ResponsiveModal>
 
           {/* Classic mode OR no cover image: header below image (on mobile always classic) */}
           {(effectiveHeaderStyle === 'classic' || !previewSrc) && (
-            <div className="space-y-4 sm:space-y-6 mb-4 sm:mb-8">
+            <div className="space-y-4 sm:space-y-6 shrink-0">
               {/* Title */}
               <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
                 {article.title}
@@ -1489,125 +1663,6 @@ export default function ArticlePage() {
             </div>
           )}
 
-          {/* Article Header - Actions (без реакций) */}
-          <div className="space-y-4 sm:space-y-6">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              {/* Сохранить в закладки/коллекции — отдельная кнопка рядом с реакциями */}
-              {article && (
-                <Button
-                  variant={isInReadingListOrCollection ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => (user ? setAddToCollectionOpen(true) : setIsAuthRequiredDialogOpen(true))}
-                  className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2.5 sm:px-3 min-w-[44px]"
-                  aria-label={t('article.saveTo')}
-                  aria-pressed={isInReadingListOrCollection}
-                >
-                  <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isInReadingListOrCollection ? 'fill-current' : ''}`} />
-                  <span className="hidden sm:inline">{t('article.saveTo')}</span>
-                </Button>
-              )}
-
-              {/* Остальные действия — в меню троеточия */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground"
-                    aria-label={t('common.moreOptions') || 'More options'}
-                  >
-                    <DotsThree size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  {/* Share */}
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault()
-                      handleShare()
-                    }}
-                    className="gap-2"
-                  >
-                    <Share size={16} />
-                    <span className="flex-1 truncate">{t('article.share')}</span>
-                  </DropdownMenuItem>
-
-                  {/* Display settings */}
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault()
-                      setArticleSettingsOpen(true)
-                    }}
-                    className="gap-2"
-                  >
-                    <Gear size={16} />
-                    <span className="flex-1 truncate">{t('article.displaySettings')}</span>
-                  </DropdownMenuItem>
-
-                  {/* Author-only actions */}
-                  {(() => {
-                    if (!user || !article) return null
-
-                    const authorId = article.author?.id ? String(article.author.id) : null
-                    const userIdStr = user?.id ? String(user.id) : null
-                    const isAuthor =
-                      (authorId && userIdStr && authorId === userIdStr) ||
-                      (article.author.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
-                      (article.author.username && user.nickname && article.author.username === user.nickname)
-
-                    if (!isAuthor) return null
-
-                    return (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onSelect={(e) => {
-                            e.preventDefault()
-                            navigate(`${communityBase}/articles/create?edit=${article.id}`)
-                          }}
-                          className="gap-2"
-                        >
-                          <PencilSimple size={16} />
-                          <span className="flex-1 truncate">{t('article.edit') || 'Редактировать'}</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onSelect={(e) => {
-                            e.preventDefault()
-                            setIsDeleteArticleDialogOpen(true)
-                          }}
-                          className="gap-2 text-destructive focus:text-destructive"
-                        >
-                          <Trash size={16} />
-                          <span className="flex-1 truncate">{t('article.deleteArticle') || 'Удалить'}</span>
-                        </DropdownMenuItem>
-                      </>
-                    )
-                  })()}
-
-                  {/* Report (не для автора) */}
-                  {user && article && user.uuid !== article.author_id && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onSelect={(e) => {
-                          e.preventDefault()
-                          setReportTarget({ type: 'article', id: article.id, label: article.title })
-                          setReportOpen(true)
-                        }}
-                        className="gap-2 text-destructive focus:text-destructive"
-                      >
-                        <Flag className="h-4 w-4" />
-                        <span className="flex-1 truncate">{t('article.report') || 'Пожаловаться'}</span>
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-
-          <Separator className="my-8" />
-
           {/* Article Content */}
           <div 
             ref={articleContentRef}
@@ -1638,6 +1693,7 @@ export default function ArticlePage() {
             )}
             {/* Sentinel в конце контента: подгрузка комментариев при появлении в viewport */}
             <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
+          </div>
           </div>
 
           {/* Теги и реакции — под контентом */}

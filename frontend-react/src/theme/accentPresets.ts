@@ -13,11 +13,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '226 70% 55%',
     values: {
       light: {
-        primary: '226 70% 55%',
+        primary: '226 68% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '226 100% 96%',
-        accentForeground: '226 75% 40%',
-        ring: '226 70% 55%',
+        accent: '226 95% 92%',
+        accentForeground: '226 72% 32%',
+        ring: '226 68% 46%',
       },
       dark: {
         primary: '225 95% 78%',
@@ -34,11 +34,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '258 90% 66%',
     values: {
       light: {
-        primary: '258 90% 66%',
+        primary: '258 82% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '258 100% 96%',
-        accentForeground: '258 90% 45%',
-        ring: '258 90% 66%',
+        accent: '258 92% 92%',
+        accentForeground: '258 78% 30%',
+        ring: '258 82% 46%',
       },
       dark: {
         primary: '258 95% 78%',
@@ -76,11 +76,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '38 92% 50%',
     values: {
       light: {
-        primary: '38 92% 50%',
-        primaryForeground: '24 100% 10%',
-        accent: '48 100% 94%',
-        accentForeground: '31 100% 35%',
-        ring: '38 92% 50%',
+        primary: '38 90% 46%',
+        primaryForeground: '38 92% 96%',
+        accent: '48 95% 92%',
+        accentForeground: '31 88% 30%',
+        ring: '38 90% 46%',
       },
       dark: {
         primary: '38 92% 65%',
@@ -97,11 +97,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '343 82% 55%',
     values: {
       light: {
-        primary: '343 82% 55%',
-        primaryForeground: '333 82% 97%',
-        accent: '340 100% 95%',
-        accentForeground: '343 82% 40%',
-        ring: '343 82% 55%',
+        primary: '343 78% 46%',
+        primaryForeground: '343 80% 96%',
+        accent: '340 95% 92%',
+        accentForeground: '343 78% 32%',
+        ring: '343 78% 46%',
       },
       dark: {
         primary: '345 89% 68%',
@@ -160,11 +160,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '18 92% 62%',
     values: {
       light: {
-        primary: '18 92% 62%',
-        primaryForeground: '20 100% 10%',
-        accent: '18 100% 94%',
-        accentForeground: '18 90% 38%',
-        ring: '18 92% 62%',
+        primary: '18 88% 48%',
+        primaryForeground: '18 92% 96%',
+        accent: '18 95% 92%',
+        accentForeground: '18 85% 32%',
+        ring: '18 88% 48%',
       },
       dark: {
         primary: '18 100% 72%',
@@ -181,11 +181,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '204 88% 52%',
     values: {
       light: {
-        primary: '204 88% 52%',
+        primary: '204 85% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '204 100% 96%',
-        accentForeground: '205 92% 35%',
-        ring: '204 88% 52%',
+        accent: '204 95% 92%',
+        accentForeground: '205 88% 30%',
+        ring: '204 85% 46%',
       },
       dark: {
         primary: '204 88% 68%',
@@ -202,11 +202,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '217 92% 52%',
     values: {
       light: {
-        primary: '217 92% 52%',
+        primary: '217 90% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '217 100% 96%',
-        accentForeground: '217 88% 32%',
-        ring: '217 92% 52%',
+        accent: '217 95% 92%',
+        accentForeground: '217 85% 30%',
+        ring: '217 90% 46%',
       },
       dark: {
         primary: '217 88% 70%',
@@ -223,11 +223,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '304 82% 54%',
     values: {
       light: {
-        primary: '304 82% 54%',
-        primaryForeground: '312 100% 97%',
-        accent: '304 100% 96%',
-        accentForeground: '304 72% 40%',
-        ring: '304 82% 54%',
+        primary: '304 80% 46%',
+        primaryForeground: '304 82% 96%',
+        accent: '304 95% 92%',
+        accentForeground: '304 78% 32%',
+        ring: '304 80% 46%',
       },
       dark: {
         primary: '304 84% 70%',
@@ -244,11 +244,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '350 82% 52%',
     values: {
       light: {
-        primary: '350 82% 52%',
-        primaryForeground: '355 100% 96%',
-        accent: '350 100% 95%',
-        accentForeground: '350 78% 38%',
-        ring: '350 82% 52%',
+        primary: '350 80% 46%',
+        primaryForeground: '350 82% 96%',
+        accent: '350 92% 92%',
+        accentForeground: '350 78% 32%',
+        ring: '350 80% 46%',
       },
       dark: {
         primary: '350 86% 68%',
@@ -286,11 +286,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '286 68% 60%',
     values: {
       light: {
-        primary: '286 68% 60%',
-        primaryForeground: '288 100% 97%',
-        accent: '286 100% 96%',
-        accentForeground: '286 62% 40%',
-        ring: '286 68% 60%',
+        primary: '286 62% 48%',
+        primaryForeground: '286 65% 96%',
+        accent: '286 75% 92%',
+        accentForeground: '286 58% 32%',
+        ring: '286 62% 48%',
       },
       dark: {
         primary: '286 72% 72%',
@@ -370,11 +370,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '16 88% 58%',
     values: {
       light: {
-        primary: '16 88% 58%',
-        primaryForeground: '16 100% 96%',
-        accent: '16 100% 95%',
-        accentForeground: '15 80% 40%',
-        ring: '16 88% 58%',
+        primary: '16 82% 46%',
+        primaryForeground: '16 85% 96%',
+        accent: '16 92% 88%',
+        accentForeground: '15 78% 30%',
+        ring: '16 82% 46%',
       },
       dark: {
         primary: '16 92% 70%',
@@ -391,11 +391,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '42 92% 55%',
     values: {
       light: {
-        primary: '42 92% 55%',
-        primaryForeground: '26 100% 12%',
-        accent: '42 100% 95%',
-        accentForeground: '35 85% 36%',
-        ring: '42 92% 55%',
+        primary: '42 90% 46%',
+        primaryForeground: '42 92% 96%',
+        accent: '42 98% 92%',
+        accentForeground: '35 82% 30%',
+        ring: '42 90% 46%',
       },
       dark: {
         primary: '42 94% 68%',
@@ -412,11 +412,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '24 88% 56%',
     values: {
       light: {
-        primary: '24 88% 56%',
-        primaryForeground: '20 100% 10%',
-        accent: '24 100% 95%',
-        accentForeground: '22 78% 36%',
-        ring: '24 88% 56%',
+        primary: '24 85% 48%',
+        primaryForeground: '24 88% 96%',
+        accent: '24 95% 92%',
+        accentForeground: '22 75% 30%',
+        ring: '24 85% 48%',
       },
       dark: {
         primary: '24 92% 68%',
@@ -496,11 +496,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '150 70% 50%',
     values: {
       light: {
-        primary: '150 70% 50%',
-        primaryForeground: '150 82% 96%',
-        accent: '150 100% 95%',
-        accentForeground: '150 80% 30%',
-        ring: '150 70% 50%',
+        primary: '150 68% 46%',
+        primaryForeground: '150 70% 96%',
+        accent: '150 95% 92%',
+        accentForeground: '150 78% 30%',
+        ring: '150 68% 46%',
       },
       dark: {
         primary: '150 70% 60%',
@@ -517,11 +517,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '25 95% 53%',
     values: {
       light: {
-        primary: '25 95% 53%',
-        primaryForeground: '20 100% 10%',
-        accent: '25 100% 95%',
-        accentForeground: '25 90% 35%',
-        ring: '25 95% 53%',
+        primary: '25 92% 46%',
+        primaryForeground: '25 95% 96%',
+        accent: '25 98% 92%',
+        accentForeground: '25 88% 30%',
+        ring: '25 92% 46%',
       },
       dark: {
         primary: '25 95% 65%',
@@ -538,11 +538,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '48 96% 53%',
     values: {
       light: {
-        primary: '48 96% 53%',
-        primaryForeground: '26 100% 12%',
-        accent: '48 100% 95%',
-        accentForeground: '35 85% 36%',
-        ring: '48 96% 53%',
+        primary: '48 92% 46%',
+        primaryForeground: '48 96% 96%',
+        accent: '48 98% 92%',
+        accentForeground: '35 82% 30%',
+        ring: '48 92% 46%',
       },
       dark: {
         primary: '48 96% 68%',
@@ -580,11 +580,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '217 91% 60%',
     values: {
       light: {
-        primary: '217 91% 60%',
+        primary: '217 88% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '217 100% 96%',
-        accentForeground: '217 88% 40%',
-        ring: '217 91% 60%',
+        accent: '217 95% 92%',
+        accentForeground: '217 85% 32%',
+        ring: '217 88% 48%',
       },
       dark: {
         primary: '217 91% 70%',
@@ -601,11 +601,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '262 83% 58%',
     values: {
       light: {
-        primary: '262 83% 58%',
-        primaryForeground: '260 100% 97%',
-        accent: '262 100% 96%',
-        accentForeground: '262 75% 40%',
-        ring: '262 83% 58%',
+        primary: '262 78% 46%',
+        primaryForeground: '262 80% 96%',
+        accent: '262 92% 88%',
+        accentForeground: '262 70% 30%',
+        ring: '262 78% 46%',
       },
       dark: {
         primary: '262 83% 72%',
@@ -622,11 +622,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '330 81% 60%',
     values: {
       light: {
-        primary: '330 81% 60%',
-        primaryForeground: '333 82% 97%',
-        accent: '330 100% 96%',
-        accentForeground: '330 75% 42%',
-        ring: '330 81% 60%',
+        primary: '330 75% 46%',
+        primaryForeground: '330 78% 96%',
+        accent: '330 85% 88%',
+        accentForeground: '330 70% 30%',
+        ring: '330 75% 46%',
       },
       dark: {
         primary: '330 81% 72%',
@@ -643,11 +643,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '0 84% 60%',
     values: {
       light: {
-        primary: '0 84% 60%',
-        primaryForeground: '355 100% 96%',
-        accent: '0 100% 95%',
-        accentForeground: '0 78% 40%',
-        ring: '0 84% 60%',
+        primary: '0 80% 46%',
+        primaryForeground: '0 82% 96%',
+        accent: '0 92% 92%',
+        accentForeground: '0 75% 30%',
+        ring: '0 80% 46%',
       },
       dark: {
         primary: '0 84% 70%',
@@ -685,11 +685,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '43 96% 56%',
     values: {
       light: {
-        primary: '43 96% 56%',
-        primaryForeground: '26 100% 12%',
-        accent: '43 100% 95%',
-        accentForeground: '35 85% 38%',
-        ring: '43 96% 56%',
+        primary: '43 92% 48%',
+        primaryForeground: '43 96% 96%',
+        accent: '43 98% 92%',
+        accentForeground: '35 82% 30%',
+        ring: '43 92% 48%',
       },
       dark: {
         primary: '43 96% 70%',
@@ -706,11 +706,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 16% 50%',
     values: {
       light: {
-        primary: '210 16% 50%',
+        primary: '210 14% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '210 20% 92%',
-        accentForeground: '210 14% 40%',
-        ring: '210 16% 50%',
+        accent: '210 18% 88%',
+        accentForeground: '210 12% 30%',
+        ring: '210 14% 46%',
       },
       dark: {
         primary: '210 16% 70%',
@@ -769,11 +769,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '270 68% 65%',
     values: {
       light: {
-        primary: '270 68% 65%',
-        primaryForeground: '288 100% 97%',
-        accent: '270 100% 96%',
-        accentForeground: '270 62% 45%',
-        ring: '270 68% 65%',
+        primary: '270 60% 46%',
+        primaryForeground: '270 62% 96%',
+        accent: '270 70% 88%',
+        accentForeground: '270 56% 30%',
+        ring: '270 60% 46%',
       },
       dark: {
         primary: '270 68% 75%',
@@ -790,11 +790,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '300 90% 60%',
     values: {
       light: {
-        primary: '300 90% 60%',
-        primaryForeground: '312 100% 97%',
-        accent: '300 100% 96%',
-        accentForeground: '300 80% 42%',
-        ring: '300 90% 60%',
+        primary: '300 85% 48%',
+        primaryForeground: '300 90% 96%',
+        accent: '300 95% 92%',
+        accentForeground: '300 80% 32%',
+        ring: '300 85% 48%',
       },
       dark: {
         primary: '300 90% 72%',
@@ -811,11 +811,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '6 78% 68%',
     values: {
       light: {
-        primary: '6 78% 68%',
-        primaryForeground: '355 100% 96%',
-        accent: '6 100% 95%',
-        accentForeground: '6 70% 48%',
-        ring: '6 78% 68%',
+        primary: '6 70% 46%',
+        primaryForeground: '6 72% 96%',
+        accent: '6 80% 88%',
+        accentForeground: '6 65% 30%',
+        ring: '6 70% 46%',
       },
       dark: {
         primary: '6 78% 78%',
@@ -937,11 +937,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '350 75% 50%',
     values: {
       light: {
-        primary: '350 75% 50%',
-        primaryForeground: '355 100% 96%',
-        accent: '350 85% 94%',
-        accentForeground: '350 70% 40%',
-        ring: '350 75% 50%',
+        primary: '350 72% 46%',
+        primaryForeground: '350 75% 96%',
+        accent: '350 82% 92%',
+        accentForeground: '350 68% 30%',
+        ring: '350 72% 46%',
       },
       dark: {
         primary: '350 75% 65%',
@@ -958,11 +958,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '0 100% 50%',
     values: {
       light: {
-        primary: '0 100% 50%',
-        primaryForeground: '355 100% 96%',
-        accent: '0 100% 95%',
-        accentForeground: '0 90% 40%',
-        ring: '0 100% 50%',
+        primary: '0 95% 46%',
+        primaryForeground: '0 98% 96%',
+        accent: '0 98% 92%',
+        accentForeground: '0 88% 30%',
+        ring: '0 95% 46%',
       },
       dark: {
         primary: '0 100% 65%',
@@ -979,11 +979,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '340 75% 55%',
     values: {
       light: {
-        primary: '340 75% 55%',
-        primaryForeground: '355 100% 96%',
-        accent: '340 85% 94%',
-        accentForeground: '340 70% 45%',
-        ring: '340 75% 55%',
+        primary: '340 72% 46%',
+        primaryForeground: '340 75% 96%',
+        accent: '340 82% 92%',
+        accentForeground: '340 68% 32%',
+        ring: '340 72% 46%',
       },
       dark: {
         primary: '340 75% 70%',
@@ -1042,11 +1042,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '350 85% 52%',
     values: {
       light: {
-        primary: '350 85% 52%',
-        primaryForeground: '355 100% 96%',
-        accent: '350 95% 94%',
-        accentForeground: '350 80% 42%',
-        ring: '350 85% 52%',
+        primary: '350 82% 46%',
+        primaryForeground: '350 85% 96%',
+        accent: '350 92% 92%',
+        accentForeground: '350 78% 32%',
+        ring: '350 82% 46%',
       },
       dark: {
         primary: '350 85% 67%',
@@ -1063,11 +1063,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '15 100% 55%',
     values: {
       light: {
-        primary: '15 100% 55%',
-        primaryForeground: '20 100% 96%',
-        accent: '15 100% 95%',
-        accentForeground: '15 90% 45%',
-        ring: '15 100% 55%',
+        primary: '15 95% 46%',
+        primaryForeground: '15 100% 96%',
+        accent: '15 98% 92%',
+        accentForeground: '15 88% 32%',
+        ring: '15 95% 46%',
       },
       dark: {
         primary: '15 100% 70%',
@@ -1084,11 +1084,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '30 100% 60%',
     values: {
       light: {
-        primary: '30 100% 60%',
-        primaryForeground: '20 100% 96%',
-        accent: '30 100% 95%',
-        accentForeground: '30 90% 50%',
-        ring: '30 100% 60%',
+        primary: '30 95% 48%',
+        primaryForeground: '30 100% 96%',
+        accent: '30 100% 92%',
+        accentForeground: '30 90% 35%',
+        ring: '30 95% 48%',
       },
       dark: {
         primary: '30 100% 75%',
@@ -1105,11 +1105,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '25 75% 65%',
     values: {
       light: {
-        primary: '25 75% 65%',
-        primaryForeground: '20 100% 96%',
-        accent: '25 85% 94%',
-        accentForeground: '25 70% 55%',
-        ring: '25 75% 65%',
+        primary: '25 68% 46%',
+        primaryForeground: '25 70% 96%',
+        accent: '25 75% 88%',
+        accentForeground: '25 62% 30%',
+        ring: '25 68% 46%',
       },
       dark: {
         primary: '25 75% 80%',
@@ -1126,11 +1126,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '40 90% 60%',
     values: {
       light: {
-        primary: '40 90% 60%',
-        primaryForeground: '26 100% 12%',
-        accent: '40 100% 95%',
-        accentForeground: '40 85% 50%',
-        ring: '40 90% 60%',
+        primary: '40 88% 48%',
+        primaryForeground: '40 90% 96%',
+        accent: '40 95% 92%',
+        accentForeground: '40 82% 32%',
+        ring: '40 88% 48%',
       },
       dark: {
         primary: '40 90% 75%',
@@ -1147,11 +1147,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '50 95% 70%',
     values: {
       light: {
-        primary: '50 95% 70%',
-        primaryForeground: '26 100% 12%',
-        accent: '50 100% 96%',
-        accentForeground: '50 90% 60%',
-        ring: '50 95% 70%',
+        primary: '50 90% 48%',
+        primaryForeground: '50 95% 96%',
+        accent: '50 95% 92%',
+        accentForeground: '50 85% 32%',
+        ring: '50 90% 48%',
       },
       dark: {
         primary: '50 95% 85%',
@@ -1168,11 +1168,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '55 100% 65%',
     values: {
       light: {
-        primary: '55 100% 65%',
-        primaryForeground: '26 100% 12%',
-        accent: '55 100% 96%',
-        accentForeground: '55 90% 55%',
-        ring: '55 100% 65%',
+        primary: '55 95% 48%',
+        primaryForeground: '55 100% 96%',
+        accent: '55 100% 92%',
+        accentForeground: '55 90% 32%',
+        ring: '55 95% 48%',
       },
       dark: {
         primary: '55 100% 80%',
@@ -1189,11 +1189,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '60 100% 60%',
     values: {
       light: {
-        primary: '60 100% 60%',
-        primaryForeground: '60 100% 12%',
-        accent: '60 100% 96%',
-        accentForeground: '60 90% 50%',
-        ring: '60 100% 60%',
+        primary: '60 95% 45%',
+        primaryForeground: '60 100% 96%',
+        accent: '60 100% 92%',
+        accentForeground: '60 90% 30%',
+        ring: '60 95% 45%',
       },
       dark: {
         primary: '60 100% 75%',
@@ -1210,11 +1210,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '75 100% 55%',
     values: {
       light: {
-        primary: '75 100% 55%',
-        primaryForeground: '75 100% 12%',
-        accent: '75 100% 95%',
-        accentForeground: '75 90% 45%',
-        ring: '75 100% 55%',
+        primary: '75 95% 46%',
+        primaryForeground: '75 100% 96%',
+        accent: '75 98% 92%',
+        accentForeground: '75 88% 32%',
+        ring: '75 95% 46%',
       },
       dark: {
         primary: '75 100% 70%',
@@ -1252,11 +1252,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '180 100% 50%',
     values: {
       light: {
-        primary: '180 100% 50%',
-        primaryForeground: '192 100% 96%',
-        accent: '180 100% 95%',
-        accentForeground: '180 90% 40%',
-        ring: '180 100% 50%',
+        primary: '180 95% 46%',
+        primaryForeground: '180 98% 96%',
+        accent: '180 98% 92%',
+        accentForeground: '180 88% 30%',
+        ring: '180 95% 46%',
       },
       dark: {
         primary: '180 100% 65%',
@@ -1273,11 +1273,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '195 100% 55%',
     values: {
       light: {
-        primary: '195 100% 55%',
-        primaryForeground: '192 100% 96%',
-        accent: '195 100% 95%',
-        accentForeground: '195 90% 45%',
-        ring: '195 100% 55%',
+        primary: '195 95% 46%',
+        primaryForeground: '195 98% 96%',
+        accent: '195 98% 92%',
+        accentForeground: '195 88% 32%',
+        ring: '195 95% 46%',
       },
       dark: {
         primary: '195 100% 70%',
@@ -1315,11 +1315,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '225 70% 50%',
     values: {
       light: {
-        primary: '225 70% 50%',
-        primaryForeground: '192 100% 96%',
-        accent: '225 80% 93%',
-        accentForeground: '225 65% 40%',
-        ring: '225 70% 50%',
+        primary: '225 68% 46%',
+        primaryForeground: '225 70% 96%',
+        accent: '225 75% 88%',
+        accentForeground: '225 62% 30%',
+        ring: '225 68% 46%',
       },
       dark: {
         primary: '225 70% 68%',
@@ -1336,11 +1336,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '240 60% 65%',
     values: {
       light: {
-        primary: '240 60% 65%',
-        primaryForeground: '240 100% 96%',
-        accent: '240 70% 94%',
-        accentForeground: '240 55% 55%',
-        ring: '240 60% 65%',
+        primary: '240 52% 46%',
+        primaryForeground: '240 55% 96%',
+        accent: '240 60% 88%',
+        accentForeground: '240 48% 30%',
+        ring: '240 52% 46%',
       },
       dark: {
         primary: '240 60% 80%',
@@ -1357,11 +1357,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '270 60% 55%',
     values: {
       light: {
-        primary: '270 60% 55%',
-        primaryForeground: '240 100% 96%',
-        accent: '270 70% 94%',
-        accentForeground: '270 55% 45%',
-        ring: '270 60% 55%',
+        primary: '270 58% 46%',
+        primaryForeground: '270 60% 96%',
+        accent: '270 65% 92%',
+        accentForeground: '270 52% 32%',
+        ring: '270 58% 46%',
       },
       dark: {
         primary: '270 60% 72%',
@@ -1378,11 +1378,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '280 50% 65%',
     values: {
       light: {
-        primary: '280 50% 65%',
-        primaryForeground: '240 100% 96%',
-        accent: '280 60% 94%',
-        accentForeground: '280 45% 55%',
-        ring: '280 50% 65%',
+        primary: '280 42% 46%',
+        primaryForeground: '280 45% 96%',
+        accent: '280 50% 88%',
+        accentForeground: '280 38% 30%',
+        ring: '280 42% 46%',
       },
       dark: {
         primary: '280 50% 80%',
@@ -1399,11 +1399,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '270 45% 70%',
     values: {
       light: {
-        primary: '270 45% 70%',
-        primaryForeground: '240 100% 96%',
-        accent: '270 55% 95%',
-        accentForeground: '270 40% 60%',
-        ring: '270 45% 70%',
+        primary: '270 40% 46%',
+        primaryForeground: '270 42% 96%',
+        accent: '270 46% 88%',
+        accentForeground: '270 36% 30%',
+        ring: '270 40% 46%',
       },
       dark: {
         primary: '270 45% 85%',
@@ -1420,11 +1420,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '275 40% 68%',
     values: {
       light: {
-        primary: '275 40% 68%',
-        primaryForeground: '240 100% 96%',
-        accent: '275 50% 94%',
-        accentForeground: '275 35% 58%',
-        ring: '275 40% 68%',
+        primary: '275 36% 46%',
+        primaryForeground: '275 38% 96%',
+        accent: '275 42% 88%',
+        accentForeground: '275 30% 30%',
+        ring: '275 36% 46%',
       },
       dark: {
         primary: '275 40% 83%',
@@ -1462,11 +1462,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '20 65% 50%',
     values: {
       light: {
-        primary: '20 65% 50%',
-        primaryForeground: '20 100% 96%',
-        accent: '20 75% 92%',
-        accentForeground: '20 60% 40%',
-        ring: '20 65% 50%',
+        primary: '20 62% 46%',
+        primaryForeground: '20 65% 96%',
+        accent: '20 70% 88%',
+        accentForeground: '20 58% 30%',
+        ring: '20 62% 46%',
       },
       dark: {
         primary: '20 65% 70%',
@@ -1504,11 +1504,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '45 30% 55%',
     values: {
       light: {
-        primary: '45 30% 55%',
-        primaryForeground: '60 100% 98%',
-        accent: '45 40% 92%',
-        accentForeground: '45 25% 45%',
-        ring: '45 30% 55%',
+        primary: '45 28% 46%',
+        primaryForeground: '45 30% 96%',
+        accent: '45 35% 90%',
+        accentForeground: '45 22% 32%',
+        ring: '45 28% 46%',
       },
       dark: {
         primary: '45 30% 75%',
@@ -1525,11 +1525,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '30 25% 65%',
     values: {
       light: {
-        primary: '30 25% 65%',
-        primaryForeground: '20 100% 96%',
-        accent: '30 35% 93%',
-        accentForeground: '30 20% 55%',
-        ring: '30 25% 65%',
+        primary: '30 20% 46%',
+        primaryForeground: '30 22% 96%',
+        accent: '30 25% 88%',
+        accentForeground: '30 16% 30%',
+        ring: '30 20% 46%',
       },
       dark: {
         primary: '30 25% 80%',
@@ -1546,11 +1546,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '35 20% 75%',
     values: {
       light: {
-        primary: '35 20% 75%',
-        primaryForeground: '20 100% 96%',
-        accent: '35 30% 94%',
-        accentForeground: '35 15% 65%',
-        ring: '35 20% 75%',
+        primary: '35 16% 46%',
+        primaryForeground: '35 18% 96%',
+        accent: '35 22% 88%',
+        accentForeground: '35 14% 30%',
+        ring: '35 16% 46%',
       },
       dark: {
         primary: '35 20% 85%',
@@ -1567,11 +1567,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '45 30% 85%',
     values: {
       light: {
-        primary: '45 30% 85%',
-        primaryForeground: '26 100% 12%',
-        accent: '45 40% 96%',
-        accentForeground: '45 25% 75%',
-        ring: '45 30% 85%',
+        primary: '45 26% 46%',
+        primaryForeground: '45 28% 96%',
+        accent: '45 32% 88%',
+        accentForeground: '45 22% 30%',
+        ring: '45 26% 46%',
       },
       dark: {
         primary: '45 30% 90%',
@@ -1588,11 +1588,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '40 25% 80%',
     values: {
       light: {
-        primary: '40 25% 80%',
-        primaryForeground: '26 100% 12%',
-        accent: '40 35% 96%',
-        accentForeground: '40 20% 70%',
-        ring: '40 25% 80%',
+        primary: '40 20% 46%',
+        primaryForeground: '40 22% 96%',
+        accent: '40 26% 88%',
+        accentForeground: '40 16% 30%',
+        ring: '40 20% 46%',
       },
       dark: {
         primary: '40 25% 88%',
@@ -1609,11 +1609,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 12% 70%',
     values: {
       light: {
-        primary: '210 12% 70%',
+        primary: '210 10% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '210 18% 93%',
-        accentForeground: '210 10% 60%',
-        ring: '210 12% 70%',
+        accent: '210 14% 90%',
+        accentForeground: '210 8% 35%',
+        ring: '210 10% 48%',
       },
       dark: {
         primary: '210 12% 80%',
@@ -1630,11 +1630,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '200 10% 60%',
     values: {
       light: {
-        primary: '200 10% 60%',
+        primary: '200 8% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '200 15% 92%',
-        accentForeground: '200 8% 50%',
-        ring: '200 10% 60%',
+        accent: '200 12% 90%',
+        accentForeground: '200 6% 35%',
+        ring: '200 8% 48%',
       },
       dark: {
         primary: '200 10% 75%',
@@ -1651,11 +1651,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 15% 55%',
     values: {
       light: {
-        primary: '210 15% 55%',
+        primary: '210 14% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '210 20% 91%',
-        accentForeground: '210 12% 45%',
-        ring: '210 15% 55%',
+        accent: '210 18% 90%',
+        accentForeground: '210 10% 32%',
+        ring: '210 14% 46%',
       },
       dark: {
         primary: '210 15% 70%',
@@ -1693,11 +1693,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '320 100% 60%',
     values: {
       light: {
-        primary: '320 100% 60%',
-        primaryForeground: '320 100% 98%',
-        accent: '320 100% 96%',
-        accentForeground: '320 90% 45%',
-        ring: '320 100% 60%',
+        primary: '320 95% 48%',
+        primaryForeground: '320 100% 96%',
+        accent: '320 100% 92%',
+        accentForeground: '320 90% 32%',
+        ring: '320 95% 48%',
       },
       dark: {
         primary: '320 100% 75%',
@@ -1714,11 +1714,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '120 100% 50%',
     values: {
       light: {
-        primary: '120 100% 50%',
-        primaryForeground: '120 100% 98%',
-        accent: '120 100% 95%',
-        accentForeground: '120 90% 35%',
-        ring: '120 100% 50%',
+        primary: '120 95% 46%',
+        primaryForeground: '120 98% 96%',
+        accent: '120 98% 92%',
+        accentForeground: '120 88% 30%',
+        ring: '120 95% 46%',
       },
       dark: {
         primary: '120 100% 65%',
@@ -1735,11 +1735,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '200 100% 55%',
     values: {
       light: {
-        primary: '200 100% 55%',
-        primaryForeground: '200 100% 98%',
-        accent: '200 100% 96%',
-        accentForeground: '200 90% 40%',
-        ring: '200 100% 55%',
+        primary: '200 95% 46%',
+        primaryForeground: '200 98% 96%',
+        accent: '200 98% 92%',
+        accentForeground: '200 88% 32%',
+        ring: '200 95% 46%',
       },
       dark: {
         primary: '200 100% 70%',
@@ -1756,11 +1756,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '60 100% 55%',
     values: {
       light: {
-        primary: '60 100% 55%',
-        primaryForeground: '60 100% 10%',
-        accent: '60 100% 95%',
-        accentForeground: '60 90% 40%',
-        ring: '60 100% 55%',
+        primary: '60 95% 46%',
+        primaryForeground: '60 98% 96%',
+        accent: '60 98% 92%',
+        accentForeground: '60 88% 32%',
+        ring: '60 95% 46%',
       },
       dark: {
         primary: '60 100% 70%',
@@ -1777,11 +1777,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '180 100% 50%',
     values: {
       light: {
-        primary: '180 100% 50%',
-        primaryForeground: '180 100% 98%',
-        accent: '180 100% 96%',
-        accentForeground: '180 90% 35%',
-        ring: '180 100% 50%',
+        primary: '180 95% 46%',
+        primaryForeground: '180 98% 96%',
+        accent: '180 98% 92%',
+        accentForeground: '180 88% 30%',
+        ring: '180 95% 46%',
       },
       dark: {
         primary: '180 100% 65%',
@@ -1798,11 +1798,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '25 100% 55%',
     values: {
       light: {
-        primary: '25 100% 55%',
-        primaryForeground: '25 100% 98%',
-        accent: '25 100% 96%',
-        accentForeground: '25 90% 40%',
-        ring: '25 100% 55%',
+        primary: '25 95% 46%',
+        primaryForeground: '25 98% 96%',
+        accent: '25 98% 92%',
+        accentForeground: '25 88% 32%',
+        ring: '25 95% 46%',
       },
       dark: {
         primary: '25 100% 70%',
@@ -1819,11 +1819,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '280 100% 60%',
     values: {
       light: {
-        primary: '280 100% 60%',
-        primaryForeground: '280 100% 98%',
-        accent: '280 100% 96%',
-        accentForeground: '280 90% 45%',
-        ring: '280 100% 60%',
+        primary: '280 95% 48%',
+        primaryForeground: '280 100% 96%',
+        accent: '280 100% 92%',
+        accentForeground: '280 90% 32%',
+        ring: '280 95% 48%',
       },
       dark: {
         primary: '280 100% 75%',
@@ -1924,11 +1924,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '220 15% 75%',
     values: {
       light: {
-        primary: '220 15% 75%',
+        primary: '220 12% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '220 20% 94%',
-        accentForeground: '220 12% 65%',
-        ring: '220 15% 75%',
+        accent: '220 15% 90%',
+        accentForeground: '220 10% 38%',
+        ring: '220 12% 48%',
       },
       dark: {
         primary: '220 15% 85%',
@@ -1945,11 +1945,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 10% 65%',
     values: {
       light: {
-        primary: '210 10% 65%',
+        primary: '210 8% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '210 15% 92%',
-        accentForeground: '210 8% 55%',
-        ring: '210 10% 65%',
+        accent: '210 12% 90%',
+        accentForeground: '210 6% 35%',
+        ring: '210 8% 48%',
       },
       dark: {
         primary: '210 10% 78%',
@@ -1966,11 +1966,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 12% 55%',
     values: {
       light: {
-        primary: '210 12% 55%',
+        primary: '210 10% 46%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '210 18% 91%',
-        accentForeground: '210 10% 45%',
-        ring: '210 12% 55%',
+        accent: '210 15% 90%',
+        accentForeground: '210 8% 32%',
+        ring: '210 10% 46%',
       },
       dark: {
         primary: '210 12% 70%',
@@ -1987,11 +1987,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '38 50% 55%',
     values: {
       light: {
-        primary: '38 50% 55%',
-        primaryForeground: '38 55% 96%',
-        accent: '38 60% 92%',
-        accentForeground: '38 45% 45%',
-        ring: '38 50% 55%',
+        primary: '38 46% 44%',
+        primaryForeground: '38 48% 96%',
+        accent: '38 52% 88%',
+        accentForeground: '38 40% 30%',
+        ring: '38 46% 44%',
       },
       dark: {
         primary: '38 50% 70%',
@@ -2008,11 +2008,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '220 8% 80%',
     values: {
       light: {
-        primary: '220 8% 80%',
+        primary: '220 6% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '220 12% 95%',
-        accentForeground: '220 6% 70%',
-        ring: '220 8% 80%',
+        accent: '220 10% 90%',
+        accentForeground: '220 5% 38%',
+        ring: '220 6% 48%',
       },
       dark: {
         primary: '220 8% 88%',
@@ -2029,11 +2029,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '340 60% 75%',
     values: {
       light: {
-        primary: '340 60% 75%',
-        primaryForeground: '340 65% 96%',
-        accent: '340 70% 94%',
-        accentForeground: '340 55% 65%',
-        ring: '340 60% 75%',
+        primary: '340 50% 46%',
+        primaryForeground: '340 52% 96%',
+        accent: '340 55% 88%',
+        accentForeground: '340 46% 30%',
+        ring: '340 50% 46%',
       },
       dark: {
         primary: '340 60% 82%',
@@ -2050,11 +2050,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '200 60% 80%',
     values: {
       light: {
-        primary: '200 60% 80%',
-        primaryForeground: '200 65% 96%',
-        accent: '200 70% 94%',
-        accentForeground: '200 55% 70%',
-        ring: '200 60% 80%',
+        primary: '200 52% 46%',
+        primaryForeground: '200 55% 96%',
+        accent: '200 60% 88%',
+        accentForeground: '200 48% 30%',
+        ring: '200 52% 46%',
       },
       dark: {
         primary: '200 60% 85%',
@@ -2071,11 +2071,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '150 50% 75%',
     values: {
       light: {
-        primary: '150 50% 75%',
-        primaryForeground: '150 55% 96%',
-        accent: '150 60% 94%',
-        accentForeground: '150 45% 65%',
-        ring: '150 50% 75%',
+        primary: '150 42% 46%',
+        primaryForeground: '150 45% 96%',
+        accent: '150 50% 88%',
+        accentForeground: '150 38% 30%',
+        ring: '150 42% 46%',
       },
       dark: {
         primary: '150 50% 82%',
@@ -2092,11 +2092,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '55 70% 80%',
     values: {
       light: {
-        primary: '55 70% 80%',
-        primaryForeground: '55 75% 96%',
-        accent: '55 80% 94%',
-        accentForeground: '55 65% 70%',
-        ring: '55 70% 80%',
+        primary: '55 62% 46%',
+        primaryForeground: '55 65% 96%',
+        accent: '55 70% 88%',
+        accentForeground: '55 58% 30%',
+        ring: '55 62% 46%',
       },
       dark: {
         primary: '55 70% 85%',
@@ -2113,11 +2113,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '280 50% 75%',
     values: {
       light: {
-        primary: '280 50% 75%',
-        primaryForeground: '280 55% 96%',
-        accent: '280 60% 94%',
-        accentForeground: '280 45% 65%',
-        ring: '280 50% 75%',
+        primary: '280 42% 46%',
+        primaryForeground: '280 45% 96%',
+        accent: '280 50% 88%',
+        accentForeground: '280 38% 30%',
+        ring: '280 42% 46%',
       },
       dark: {
         primary: '280 50% 82%',
@@ -2134,11 +2134,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '25 70% 75%',
     values: {
       light: {
-        primary: '25 70% 75%',
-        primaryForeground: '25 75% 96%',
-        accent: '25 80% 94%',
-        accentForeground: '25 65% 65%',
-        ring: '25 70% 75%',
+        primary: '25 62% 46%',
+        primaryForeground: '25 65% 96%',
+        accent: '25 70% 88%',
+        accentForeground: '25 58% 30%',
+        ring: '25 62% 46%',
       },
       dark: {
         primary: '25 70% 82%',
@@ -2260,11 +2260,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '0 100% 60%',
     values: {
       light: {
-        primary: '0 100% 60%',
-        primaryForeground: '0 100% 98%',
-        accent: '0 100% 96%',
-        accentForeground: '0 90% 45%',
-        ring: '0 100% 60%',
+        primary: '0 95% 48%',
+        primaryForeground: '0 100% 96%',
+        accent: '0 100% 92%',
+        accentForeground: '0 90% 32%',
+        ring: '0 95% 48%',
       },
       dark: {
         primary: '0 100% 75%',
@@ -2281,11 +2281,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 100% 60%',
     values: {
       light: {
-        primary: '210 100% 60%',
-        primaryForeground: '210 100% 98%',
-        accent: '210 100% 96%',
-        accentForeground: '210 90% 45%',
-        ring: '210 100% 60%',
+        primary: '210 95% 48%',
+        primaryForeground: '210 100% 96%',
+        accent: '210 100% 92%',
+        accentForeground: '210 90% 32%',
+        ring: '210 95% 48%',
       },
       dark: {
         primary: '210 100% 75%',
@@ -2302,11 +2302,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '55 100% 60%',
     values: {
       light: {
-        primary: '55 100% 60%',
-        primaryForeground: '55 100% 10%',
-        accent: '55 100% 96%',
-        accentForeground: '55 90% 45%',
-        ring: '55 100% 60%',
+        primary: '55 95% 45%',
+        primaryForeground: '55 100% 96%',
+        accent: '55 100% 92%',
+        accentForeground: '55 90% 30%',
+        ring: '55 95% 45%',
       },
       dark: {
         primary: '55 100% 75%',
@@ -2344,11 +2344,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '35 25% 80%',
     values: {
       light: {
-        primary: '35 25% 80%',
-        primaryForeground: '35 30% 96%',
-        accent: '35 35% 94%',
-        accentForeground: '35 20% 70%',
-        ring: '35 25% 80%',
+        primary: '35 20% 46%',
+        primaryForeground: '35 22% 96%',
+        accent: '35 25% 88%',
+        accentForeground: '35 16% 30%',
+        ring: '35 20% 46%',
       },
       dark: {
         primary: '35 25% 85%',
@@ -2491,11 +2491,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '210 100% 55%',
     values: {
       light: {
-        primary: '210 100% 55%',
-        primaryForeground: '210 100% 98%',
-        accent: '210 100% 96%',
-        accentForeground: '210 90% 40%',
-        ring: '210 100% 55%',
+        primary: '210 95% 46%',
+        primaryForeground: '210 98% 96%',
+        accent: '210 98% 92%',
+        accentForeground: '210 88% 32%',
+        ring: '210 95% 46%',
       },
       dark: {
         primary: '210 100% 70%',
@@ -2512,11 +2512,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '15 100% 55%',
     values: {
       light: {
-        primary: '15 100% 55%',
-        primaryForeground: '15 100% 98%',
-        accent: '15 100% 96%',
-        accentForeground: '15 90% 40%',
-        ring: '15 100% 55%',
+        primary: '15 95% 46%',
+        primaryForeground: '15 98% 96%',
+        accent: '15 98% 92%',
+        accentForeground: '15 88% 32%',
+        ring: '15 95% 46%',
       },
       dark: {
         primary: '15 100% 70%',
@@ -2533,11 +2533,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '200 60% 70%',
     values: {
       light: {
-        primary: '200 60% 70%',
-        primaryForeground: '200 65% 96%',
-        accent: '200 70% 94%',
-        accentForeground: '200 55% 60%',
-        ring: '200 60% 70%',
+        primary: '200 55% 48%',
+        primaryForeground: '200 60% 96%',
+        accent: '200 65% 92%',
+        accentForeground: '200 50% 35%',
+        ring: '200 55% 48%',
       },
       dark: {
         primary: '200 60% 80%',
@@ -2596,11 +2596,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '50 100% 60%',
     values: {
       light: {
-        primary: '50 100% 60%',
-        primaryForeground: '50 100% 10%',
-        accent: '50 100% 96%',
-        accentForeground: '50 90% 45%',
-        ring: '50 100% 60%',
+        primary: '50 95% 48%',
+        primaryForeground: '50 100% 96%',
+        accent: '50 100% 92%',
+        accentForeground: '50 90% 32%',
+        ring: '50 95% 48%',
       },
       dark: {
         primary: '50 100% 75%',
@@ -2617,11 +2617,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '220 10% 70%',
     values: {
       light: {
-        primary: '220 10% 70%',
+        primary: '220 8% 48%',
         primaryForeground: FOREGROUND_LIGHT,
-        accent: '220 15% 93%',
-        accentForeground: '220 8% 60%',
-        ring: '220 10% 70%',
+        accent: '220 12% 90%',
+        accentForeground: '220 6% 35%',
+        ring: '220 8% 48%',
       },
       dark: {
         primary: '220 10% 80%',
@@ -2680,11 +2680,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '0 0% 100%',
     values: {
       light: {
-        primary: '0 0% 100%',
-        primaryForeground: '222 35% 12%',
-        accent: '0 0% 96%',
-        accentForeground: '222 20% 38%',
-        ring: '0 0% 100%',
+        primary: '0 0% 28%',
+        primaryForeground: '0 0% 98%',
+        accent: '0 0% 94%',
+        accentForeground: '222 20% 25%',
+        ring: '0 0% 28%',
       },
       dark: {
         primary: '0 0% 98%',
@@ -2701,11 +2701,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '50 30% 90%',
     values: {
       light: {
-        primary: '50 30% 90%',
-        primaryForeground: '222 35% 12%',
-        accent: '50 40% 96%',
-        accentForeground: '50 25% 70%',
-        ring: '50 30% 90%',
+        primary: '50 28% 52%',
+        primaryForeground: '50 30% 96%',
+        accent: '50 35% 92%',
+        accentForeground: '50 25% 38%',
+        ring: '50 28% 52%',
       },
       dark: {
         primary: '50 30% 88%',
@@ -2722,11 +2722,11 @@ export const ACCENT_COLORS: Record<Exclude<AccentColor, 'custom'>, AccentConfig>
     preview: '0 0% 100%',
     values: {
       light: {
-        primary: '0 0% 100%',
-        primaryForeground: '222 35% 12%',
-        accent: '0 0% 96%',
-        accentForeground: '222 20% 38%',
-        ring: '0 0% 100%',
+        primary: '0 0% 28%',
+        primaryForeground: '0 0% 98%',
+        accent: '0 0% 94%',
+        accentForeground: '222 20% 25%',
+        ring: '0 0% 28%',
       },
       dark: {
         primary: '0 0% 98%',

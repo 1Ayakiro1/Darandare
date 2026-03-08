@@ -1,20 +1,25 @@
 /**
- * Create post entry: choose a blog (or redirect if only one), then open BlogPage with post editor.
- * Shows only blogs where the user is owner or editor (getBlogsWhereUserCanPublish).
+ * Create post entry: choose a blog, then write the post on this page (editor in place).
+ * Shows only blogs where the user is owner (getBlogsWhereUserCanPublish).
  */
-import { useEffect } from 'react';
-import { useNavigate, Link } from 'react-router';
-import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useCommunityBasePath, useRealmId, useRealm } from '@/hooks/useRealm';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getBlogsWhereUserCanPublish } from '@/api/blogs';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useAuthStore } from '@/stores/authStore';
 import { getR2ImageSrc } from '@/lib/r2-url-helper';
+import { queryKeys } from '@/lib/queryConstants';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BlogPostEditor } from '@/components/community/BlogPostEditor';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import type { Blog } from '@/types/blog';
 
 const cardStyle = 'border-0 shadow-none bg-surface-subtle';
 const blogItemClass =
@@ -22,34 +27,46 @@ const blogItemClass =
 
 export default function CreatePostPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const communityBase = useCommunityBasePath();
   const realmId = useRealmId();
+  const realmSlug = useRealm();
+  const user = useAuthStore((s) => s.user);
   const { t } = useTranslation();
+  const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
 
   const blogsQuery = useQuery({
-    queryKey: ['blogs-where-can-publish', realmId ?? ''],
+    queryKey: queryKeys.ownedBlogs(realmSlug ?? undefined),
     queryFn: () => getBlogsWhereUserCanPublish(realmId ?? undefined),
     staleTime: 60 * 1000,
+    enabled: !!user,
   });
 
   const blogs = blogsQuery.data ?? [];
 
   useDocumentTitle(t('createPost.title'));
 
-  // Single blog: go straight to it with openPostEditor
-  useEffect(() => {
-    if (blogsQuery.isLoading || blogsQuery.isError) return;
-    if (blogs.length === 1) {
-      navigate(`${communityBase}/blogs/${blogs[0].slug}`, {
-        replace: true,
-        state: { openPostEditor: true },
-      });
-    }
-  }, [blogs.length, blogsQuery.isError, blogsQuery.isLoading, communityBase, navigate, blogs]);
+  if (!user) {
+    return (
+      <main className="container py-6 px-4 sm:px-6">
+        <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
+            <p className="text-lg font-medium">{t('createPost.authRequired')}</p>
+            <Button
+              className="mt-4 min-h-[44px] min-w-[44px]"
+              onClick={() => navigate('/auth')}
+            >
+              {t('auth.signIn')}
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
 
   if (blogsQuery.isLoading) {
     return (
-      <main id="main" className="container py-6 px-4 sm:px-6">
+      <main className="container py-6 px-4 sm:px-6">
         <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
           <CardContent className="p-6">
             <Skeleton className="h-8 w-48 mb-4" />
@@ -66,7 +83,7 @@ export default function CreatePostPage() {
 
   if (blogs.length === 0) {
     return (
-      <main id="main" className="container py-6 px-4 sm:px-6">
+      <main className="container py-6 px-4 sm:px-6">
         <Card className={cardStyle}>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-lg font-medium">{t('createPost.noBlogs')}</p>
@@ -83,24 +100,37 @@ export default function CreatePostPage() {
     );
   }
 
-  // Redirect for single blog is done in useEffect; if we still render, we have 2+ blogs
-  if (blogs.length === 1) {
-    return null;
+  // Editor in place: user selected a blog, show editor on this page
+  if (selectedBlog) {
+    return (
+      <main className="container py-6 px-4 sm:px-6">
+        <BlogPostEditor
+          blogId={selectedBlog.id}
+          onSuccess={() => {
+            setSelectedBlog(null);
+            queryClient.invalidateQueries({ queryKey: queryKeys.postsBlog(selectedBlog.id) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
+            toast.success(t('common.success'));
+          }}
+          onCancel={() => setSelectedBlog(null)}
+        />
+      </main>
+    );
   }
 
+  // List of blogs to choose from (1 or more)
   return (
-    <main id="main" className="container py-6 px-4 sm:px-6">
+    <main className="container py-6 px-4 sm:px-6">
       <Card className={cn(cardStyle, 'rounded-[var(--radius-md)]')}>
         <CardContent className="p-6">
           <h1 className="text-lg font-semibold mb-1">{t('createPost.chooseBlog')}</h1>
           <ul className="flex flex-col gap-0.5">
             {blogs.map((blog) => (
               <li key={blog.id}>
-                <Link
-                  to={`${communityBase}/blogs/${blog.slug}`}
-                  state={{ openPostEditor: true }}
-                  replace
-                  className={blogItemClass}
+                <button
+                  type="button"
+                  onClick={() => setSelectedBlog(blog)}
+                  className={cn(blogItemClass, 'w-full')}
                   title={blog.name}
                 >
                   <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
@@ -113,7 +143,7 @@ export default function CreatePostPage() {
                     </AvatarFallback>
                   </Avatar>
                   <span className="truncate">{blog.name}</span>
-                </Link>
+                </button>
               </li>
             ))}
           </ul>

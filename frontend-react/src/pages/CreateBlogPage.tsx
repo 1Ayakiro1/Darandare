@@ -318,6 +318,7 @@ export default function CreateBlogPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.ownedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
       toast.success(t('createBlog.title'));
       setIsDirty(false);

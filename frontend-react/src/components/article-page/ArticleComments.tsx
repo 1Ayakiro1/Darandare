@@ -657,11 +657,6 @@ export function ArticleComments({
         </div>
       </div>
 
-      {/* Divider — V0 */}
-      {combinedComments.length > 0 && (
-        <div className="border-t border-border mb-5 sm:mb-6" />
-      )}
-
       {/* Comment list — V0: space-y-4 sm:space-y-5 */}
       {commentsList}
 

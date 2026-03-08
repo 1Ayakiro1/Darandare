@@ -66,6 +66,11 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     // Clean up any previous listener (HMR safety)
     cleanupMediaListener()
 
+    // Keep DOM in sync: apply theme on every store change (theme, accent, surface, etc.)
+    useThemeStore.subscribe((state) => {
+      applyThemePreferences(state)
+    })
+
     const preferences = loadPreferences()
     const resolved = resolveTheme(preferences.theme)
     set((state) => {

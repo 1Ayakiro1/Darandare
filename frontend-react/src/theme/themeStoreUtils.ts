@@ -406,22 +406,11 @@ export function getPreloaderAccentVars(preferences: StoredPreferences): {
 }
 
 // ─── Public entry point ───────────────────────────────────────────────────────
-// Must run synchronously so DOM (dark class) is updated before React re-renders
-// and Shiki parser calls getShikiTheme(). RAF previously caused a race where
-// syntax highlighting stayed dark after theme toggle.
+// Apply theme synchronously so --primary, bg-primary etc. update immediately.
+// Legacy transition disabled: [data-theme-transitioning] * forced transitions on the
+// entire tree and caused freeze/jank. Instant switch is preferred.
 export function applyThemePreferences(state: ThemeState) {
   if (typeof document === 'undefined') return
-  if ('startViewTransition' in document) {
-    try {
-      ;(document as any).startViewTransition(() => {
-        applyThemePreferencesSync(state)
-      })
-      return
-    } catch {
-      // Fallback below if startViewTransition throws
-    }
-  }
-  enableLegacyTransition()
   applyThemePreferencesSync(state)
 }
 
@@ -554,11 +543,8 @@ function buildThemeVarsMap(state: ThemeState): Map<string, string> | null {
 
 function applyThemePreferencesSync(state: ThemeState) {
   const root = document.documentElement
-  let actualResolved: ResolvedTheme = state.resolvedTheme
-  if (!actualResolved || (actualResolved !== 'light' && actualResolved !== 'dark')) {
-    logger.error('❌ Invalid resolvedTheme:', actualResolved, 'Falling back to light')
-    actualResolved = 'light'
-  }
+  // Derive resolved from theme mode — ensures light→dark accents when theme is 'light'
+  const actualResolved: ResolvedTheme = resolveTheme(state.theme)
 
   root.classList.toggle('dark', actualResolved === 'dark')
   root.dataset.theme = state.theme
@@ -574,7 +560,7 @@ function applyThemePreferencesSync(state: ThemeState) {
     resolved: actualResolved, hasDarkClass: root.classList.contains('dark'),
   })
 
-  const vars = buildThemeVarsMap(state)
+  const vars = buildThemeVarsMap({ ...state, resolvedTheme: actualResolved })
   if (!vars) {
     logger.error('❌ buildThemeVarsMap returned null')
     return
@@ -590,7 +576,7 @@ function applyThemePreferencesSync(state: ThemeState) {
   root.style.removeProperty('--aetheris-surface-gradient')
 
   vars.forEach((value, key) => {
-    root.style.setProperty(key, value)
+    root.style.setProperty(key, value, 'important')
   })
 
   const backgroundValue = vars.get('--background')

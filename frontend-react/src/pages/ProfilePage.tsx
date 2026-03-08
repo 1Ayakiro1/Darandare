@@ -29,6 +29,7 @@ import {
   Flag,
   Share,
   Link as LinkIcon,
+  UserPlus,
 } from '@phosphor-icons/react'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
@@ -65,6 +66,8 @@ import { toast } from 'sonner'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { TABLET_BREAKPOINT, EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
 import { useAppShell } from '@/components/app-shell/AppShellContext'
 import { getRoleByUuid } from '@/config/admins'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
@@ -259,6 +262,8 @@ export default function ProfilePage() {
   const currentUser = useAuthStore((s) => s.user)
   const { t } = useTranslation()
   const { setPageTitle, setRightPanelContent, setRightPanelOpen } = useAppShell()
+  const isMobile = useMediaQuery(TABLET_BREAKPOINT)
+  const isNarrowMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT)
   const handleRateLimitError = useRateLimitHandler()
   const shouldReduceMotion = useReducedMotion()
 
@@ -414,7 +419,7 @@ export default function ProfilePage() {
       .map((k) => ({
         k,
         href: buildSocialHref(k, social[k] ?? ''),
-        Icon: { discord: MessageCircle, telegram: Send, twitter: Twitter, github: Github, vk: Globe, whatsapp: MessageSquare }[k],
+        Icon: { discord: ChatCircle, telegram: PaperPlaneTilt, twitter: TwitterLogo, github: GithubLogo, vk: Globe, whatsapp: ChatCircle }[k],
       }))
       .filter((x): x is typeof x & { href: string } => !!x.href)
   }, [social])
@@ -619,12 +624,12 @@ export default function ProfilePage() {
 
   useEffect(() => {
     setRightPanelContent(rightPanelContent)
-    if (rightPanelContent) setRightPanelOpen(true)
+    if (rightPanelContent) setRightPanelOpen(!isMobile)
     return () => {
       setRightPanelContent(null)
       setRightPanelOpen(false)
     }
-  }, [rightPanelContent, setRightPanelContent, setRightPanelOpen])
+  }, [rightPanelContent, isMobile, setRightPanelContent, setRightPanelOpen])
 
   const formatDate = (date: string) => {
     const d = new Date(date)
@@ -842,12 +847,12 @@ export default function ProfilePage() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant="outline"
+                      variant={isNarrowMobile ? 'ghost' : 'outline'}
                       size="icon"
                       className="h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:min-h-10 sm:w-10 sm:min-w-10 md:h-11 md:min-h-[44px] md:w-11 md:min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={t('profile.additionalActions')}
                     >
-                      <DotsThree size={16} className="sm:w-4 sm:h-4 md:w-5 md:h-5" />
+                      <DotsThree size={isNarrowMobile ? 20 : 16} weight="bold" className="sm:w-4 sm:h-4 md:w-5 md:h-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
@@ -882,7 +887,7 @@ export default function ProfilePage() {
                         className="h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:min-h-10 sm:w-10 sm:min-w-10 md:h-11 md:min-h-[44px] md:w-11 md:min-w-[44px] rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={t('profile.socialNetworks')}
                       >
-                        <Globe className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" />
+                        <Globe size={isNarrowMobile ? 20 : 16} weight="bold" className="sm:h-4 sm:w-4 md:h-5 md:w-5" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
@@ -899,13 +904,25 @@ export default function ProfilePage() {
                 )}
                 {isOwnProfile ? (
                   <Button
-                    size="sm"
-                    className="h-9 min-h-9 min-w-9 rounded-[var(--radius-sm)] p-0 sm:h-10 sm:min-h-10 sm:min-w-0 sm:px-3 md:h-11 md:min-h-[44px] md:px-4 focus-visible:ring-2 focus-visible:ring-ring"
+                    variant={isNarrowMobile ? 'ghost' : 'outline'}
+                    size={isNarrowMobile ? 'icon' : 'sm'}
+                    className="h-9 min-h-9 w-9 min-w-9 rounded-[var(--radius-sm)] sm:h-10 sm:min-h-10 sm:min-w-0 sm:w-auto sm:px-3 md:h-11 md:min-h-[44px] md:px-4 focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => navigate(`${communityBase}/settings/profile`, { state: { from: location.pathname } })}
                     aria-label={t('profile.settings')}
                   >
-                    <Gear size={16} className="mr-0 sm:mr-2 shrink-0" />
+                    <Gear size={isNarrowMobile ? 20 : 16} weight="bold" className="shrink-0 sm:mr-2" />
                     <span className="hidden sm:inline">{t('profile.settings')}</span>
+                  </Button>
+                ) : isNarrowMobile ? (
+                  <Button
+                    variant={followStatus ? 'ghost' : 'default'}
+                    size="icon"
+                    className="h-9 min-h-9 w-9 min-w-9 rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => (followStatus ? unfollowMutation.mutate() : followMutation.mutate())}
+                    disabled={followMutation.isPending || unfollowMutation.isPending}
+                    aria-label={followStatus ? t('profile.unsubscribe') : t('profile.subscribe')}
+                  >
+                    <UserPlus size={20} weight={followStatus ? 'fill' : 'bold'} />
                   </Button>
                 ) : (
                   <Button

@@ -180,18 +180,24 @@ export async function addBookmark(articleId: string): Promise<Bookmark> {
     
     // Если не добавлена, добавляем через toggle
     const result = await toggleBookmark(articleId);
-    
-    if (!result.isBookmarked) {
+
+    // RPC может вернуть неверную форму или задержку — при isBookmarked: false проверяем напрямую
+    let actuallyBookmarked = result.isBookmarked;
+    if (!actuallyBookmarked) {
+      actuallyBookmarked = await isBookmarked(articleId);
+    }
+
+    if (!actuallyBookmarked) {
       throw new Error('Failed to add bookmark');
     }
-    
+
     // Получаем созданную закладку
     const bookmarks = await getBookmarks(0, 1000);
     const bookmark = bookmarks.find((b) => b.article.id === articleId);
-    
+
     if (!bookmark) {
       // Если не найдена сразу, пробуем еще раз через небольшую задержку
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 200));
       const retryBookmarks = await getBookmarks(0, 1000);
       const retryBookmark = retryBookmarks.find((b) => b.article.id === articleId);
       if (retryBookmark) {
@@ -199,7 +205,7 @@ export async function addBookmark(articleId: string): Promise<Bookmark> {
       }
       throw new Error('Bookmark not found after creation');
     }
-    
+
     return bookmark;
   } catch (error: any) {
     logger.error('Error in addBookmark', error);

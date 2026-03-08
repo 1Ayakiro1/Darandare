@@ -12,7 +12,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName, discussionCategoryGroupNameToSlug } from '@/lib/discussion-i18n'
 import { cn } from '@/lib/utils'
 import { getDiscussionCategories } from '@/api/discussionCategories'
-import { getSubscribedBlogs } from '@/api/blogs'
+import { getSubscribedBlogs, getBlogsWhereUserCanPublish } from '@/api/blogs'
 import { getGroupIcon } from './discussionCategoryIcons'
 import { SECOND_PANEL_CONFIG, ADMIN_SECOND_PANEL_GROUPS, CREATE_ARTICLE_STEPS } from './constants'
 import { useAppShell } from './AppShellContext'
@@ -27,11 +27,12 @@ import { useAdminStats } from '@/hooks/useAdminStats'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { useCommunityBasePath, useRealmId, useRealm } from '@/hooks/useRealm'
+import { useAuthStore } from '@/stores/authStore'
 import { getUiCategoryForType } from '@/lib/notificationCategories'
 import type { NotificationType } from '@/types/notification'
 
 const linkBase =
-  'flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 export interface AppShellSecondPanelProps {
   pathname: string
@@ -69,6 +70,7 @@ function AppShellSecondPanelInner({
   const tabParam = section === 'discussions' ? searchParams.get('tab') : null
   const realmId = useRealmId()
   const realmSlug = useRealm()
+  const user = useAuthStore((s) => s.user)
   const { canAccess } = useAdminRole()
   const { pendingCount, reportsCount } = useAdminStats()
 
@@ -90,10 +92,23 @@ function AppShellSecondPanelInner({
     enabled: section === 'posts',
   })
 
+  const { data: ownedBlogs = [], isLoading: ownedBlogsLoading } = useQuery({
+    queryKey: queryKeys.ownedBlogs(realmSlug ?? undefined),
+    queryFn: () => getBlogsWhereUserCanPublish(realmId ?? undefined),
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnMount: 'always',
+    enabled: section === 'posts' && !!user,
+  })
+
+  const ownedBlogIds = new Set(ownedBlogs.map((b) => b.id))
+  const subscribedOnly = subscribedBlogs.filter((b) => !ownedBlogIds.has(b.id))
+
   const navOverflowStyle = useScrollOnlyWhenOverflow(navRef, [
     section,
     categoryGroups.length,
     subscribedBlogs.length,
+    ownedBlogs.length,
     items?.length ?? 0,
   ])
 
@@ -209,19 +224,28 @@ function AppShellSecondPanelInner({
           </>
         ) : section === 'discussions' ? (
           <>
-            {/* Все обсуждения, Мои темы */}
-            {items.map((item) => {
-              const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
-              let isActive: boolean
-              if (itemTab === 'mine') {
-                isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
-              } else {
-                isActive = pathname === toFullPath('/community/discussions') && !channelParam && tabParam !== 'mine'
-              }
-              return renderItem(item, isActive)
-            })}
-            <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
-            {/* Category tree: groups + channel links */}
+            {/* Разделы: Все обсуждения, Мои темы — same group/heading style as posts and admin */}
+            <div className="mt-2 first:mt-0">
+              <div
+                className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                role="presentation"
+              >
+                {t('appShell.secondPanel.discussions.sections')}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {items.map((item) => {
+                  const itemTab = item.path.includes('tab=') ? item.path.split('tab=')[1]?.split('&')[0] : null
+                  let isActive: boolean
+                  if (itemTab === 'mine') {
+                    isActive = pathname === toFullPath('/community/discussions') && tabParam === 'mine'
+                  } else {
+                    isActive = pathname === toFullPath('/community/discussions') && !channelParam && tabParam !== 'mine'
+                  }
+                  return renderItem(item, isActive)
+                })}
+              </div>
+            </div>
+            {/* Category tree: groups + channel links — no separator */}
             {categoriesLoading ? (
               <div className="mt-2 space-y-2">
                 {[1, 2].map((i) => (
@@ -244,24 +268,24 @@ function AppShellSecondPanelInner({
                       type="button"
                       onClick={() => toggleGroup(group.group_name)}
                       className={cn(
-                        'flex w-full min-h-[44px] min-w-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors',
+                        'flex w-full min-h-[44px] min-w-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3 py-1.5 text-left transition-colors',
                         'hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
                       aria-expanded={!isCollapsed}
                     >
                       <GroupIcon
-                        size={16}
+                        size={14}
                         weight="regular"
-                        className="shrink-0 text-muted-foreground"
+                        className="shrink-0 text-muted-foreground/70"
                         aria-hidden
                       />
-                      <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground truncate flex-1 min-w-0">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 truncate flex-1 min-w-0">
                         {groupLabel}
                       </span>
                       {isCollapsed ? (
-                        <CaretRight size={16} weight="regular" className="shrink-0 text-muted-foreground" />
+                        <CaretRight size={14} weight="regular" className="shrink-0 text-muted-foreground/70" />
                       ) : (
-                        <CaretDown size={16} weight="regular" className="shrink-0 text-muted-foreground" />
+                        <CaretDown size={14} weight="regular" className="shrink-0 text-muted-foreground/70" />
                       )}
                     </button>
                     <div
@@ -307,45 +331,110 @@ function AppShellSecondPanelInner({
           </>
         ) : section === 'posts' ? (
           <>
-            {items.map((item) => {
-              const itemPath = item.path.split('?')[0]
-              const fullPath = toFullPath(itemPath)
-              // Exact match so "Лента" (/posts) and "Каталог" (/posts/catalog) don't both highlight
-              const isActive = pathname === fullPath
-              return renderItem(item, isActive)
-            })}
-            <div className="my-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
-            {blogsLoading ? (
+            {/* Разделы: Лента, Каталог — same group structure and typography as admin (ОБЗОР, УПРАВЛЕНИЕ) */}
+            <div className="mt-2 first:mt-0">
+              <div
+                className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                role="presentation"
+              >
+                {t('appShell.secondPanel.posts.sections')}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {items.map((item) => {
+                  const itemPath = item.path.split('?')[0]
+                  const fullPath = toFullPath(itemPath)
+                  const isActive = pathname === fullPath
+                  return renderItem(item, isActive)
+                })}
+              </div>
+            </div>
+            {/* Мои блоги — same group/heading style, no separator */}
+            {user && ownedBlogsLoading && (
               <div className="mt-2 space-y-2">
                 {[1, 2].map((i) => (
                   <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
                 ))}
               </div>
-            ) : (
-              subscribedBlogs.map((blog) => {
-                const to = `${communityBase}/blogs/${blog.slug}`
-                const isActive = pathname === to || pathname.startsWith(to + '/')
-                return (
-                  <Link
-                    key={blog.id}
-                    to={to}
-                    className={cn(linkBase, 'py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
-                    aria-current={isActive ? 'page' : undefined}
-                    title={blog.name}
-                    onClick={onNavigate}
-                  >
-                    <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
-                      <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
-                      <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
-                        {blog.name.slice(0, 1).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
-                      {blog.name}
-                    </span>
-                  </Link>
-                )
-              })
+            )}
+            {user && !ownedBlogsLoading && ownedBlogs.length > 0 && (
+              <div className="mt-2">
+                <div
+                  className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                  role="presentation"
+                >
+                  {t('appShell.secondPanel.posts.myBlogs')}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {ownedBlogs.map((blog) => {
+                    const to = `${communityBase}/blogs/${blog.slug}`
+                    const isActive = pathname === to || pathname.startsWith(to + '/')
+                    return (
+                      <Link
+                        key={blog.id}
+                        to={to}
+                        className={cn(linkBase, 'px-2 py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
+                        aria-current={isActive ? 'page' : undefined}
+                        title={blog.name}
+                        onClick={onNavigate}
+                      >
+                        <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
+                          <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                          <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
+                            {blog.name.slice(0, 1).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                          {blog.name}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+            {/* Подписки — same group/heading style, no separator */}
+            {blogsLoading && (
+              <div className="mt-2 space-y-2">
+                {[1, 2].map((i) => (
+                  <div key={i} className="h-10 w-3/4 rounded bg-muted/50 animate-pulse" />
+                ))}
+              </div>
+            )}
+            {!blogsLoading && subscribedOnly.length > 0 && (
+              <div className="mt-2">
+                <div
+                  className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                  role="presentation"
+                >
+                  {t('appShell.secondPanel.posts.subscriptions')}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {subscribedOnly.map((blog) => {
+                    const to = `${communityBase}/blogs/${blog.slug}`
+                    const isActive = pathname === to || pathname.startsWith(to + '/')
+                    return (
+                      <Link
+                        key={blog.id}
+                        to={to}
+                        className={cn(linkBase, 'px-2 py-2 min-h-[40px]', isActive && 'bg-surface-subtle')}
+                        aria-current={isActive ? 'page' : undefined}
+                        title={blog.name}
+                        onClick={onNavigate}
+                      >
+                        <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
+                          <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                          <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
+                            {blog.name.slice(0, 1).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className={cn('truncate', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                          {blog.name}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
             )}
           </>
         ) : (

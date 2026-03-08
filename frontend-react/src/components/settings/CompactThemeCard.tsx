@@ -118,82 +118,46 @@ export const CompactThemeCard = memo(function CompactThemeCard({
           </h4>
         </div>
 
-        {/* Preview area - beautiful gradient design */}
+        {/* Миниатюра — полоски без швов + виньетка и точки */}
         <button
           type="button"
           onClick={onSelect}
           className="relative h-16 sm:h-20 w-full cursor-pointer overflow-hidden"
           style={{ backgroundColor: `hsl(${surfaceColors.background})` }}
         >
-          {/* Diagonal stripes — one gradient, sharp stops, no skew/gaps */}
           <div
-            className="absolute inset-0"
+            className="absolute inset-1.5 rounded-md"
             style={{
               background:
                 accents.length === 1
-                  ? `hsl(${accents[0]} / 0.9)`
+                  ? `hsl(${accents[0]})`
                   : `linear-gradient(102deg, ${accents.flatMap((hsl, i) => {
-                      const start = (i * 100) / accents.length
-                      const end = ((i + 1) * 100) / accents.length
-                      const opacity = 0.9 - i * 0.15
-                      return [`hsl(${hsl} / ${opacity}) ${start}%`, `hsl(${hsl} / ${opacity}) ${end}%`]
+                      const a = (i * 100) / accents.length
+                      const b = ((i + 1) * 100) / accents.length
+                      return [`hsl(${hsl}) ${a}%`, `hsl(${hsl}) ${b}%`]
                     }).join(', ')})`,
             }}
           />
-
-          {/* Subtle noise/texture overlay */}
-          <div 
-            className="absolute inset-0 opacity-30"
+          {/* Лёгкая виньетка по краям */}
+          <div
+            className="absolute inset-1.5 rounded-md pointer-events-none"
             style={{
-              background: `radial-gradient(circle at 30% 70%, hsl(${surfaceColors.card}) 0%, transparent 50%)`,
+              background: 'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, hsl(0 0% 0% / 0.12) 100%)',
             }}
           />
-
-          {/* Corner accent dots */}
+          {/* Точки акцентов в углу */}
           <div className="absolute bottom-2 right-2 flex items-center gap-1">
-            {accents.slice(0, 3).map((hsl, i) => {
-              const dotRadius = theme.radius != null 
-                ? `${Math.max(2, theme.radius * 4)}px` 
-                : '4px'
-              return (
-                <div
-                  key={i}
-                  className="shadow-sm"
-                  style={{
-                    width: 6,
-                    height: 6,
-                    backgroundColor: `hsl(${hsl})`,
-                    border: '1px solid rgba(255,255,255,0.3)',
-                    borderRadius: dotRadius,
-                  }}
-                />
-              )
-            })}
-          </div>
-
-          {/* Card preview element */}
-          <div 
-            className="absolute bottom-2 left-2 w-10 h-6 shadow-sm flex flex-col gap-0.5 p-1"
-            style={{ 
-              backgroundColor: `hsl(${surfaceColors.card})`,
-              border: `1px solid hsl(${surfaceColors.muted} / 0.5)`,
-              borderRadius: '3px', // Subtle rounding for better appearance
-            }}
-          >
-            <div 
-              className="h-1 w-3/4"
-              style={{ 
-                backgroundColor: `hsl(${accents[0]})`,
-                borderRadius: '2px', // Subtle rounding
-              }}
-            />
-            <div 
-              className="h-0.5 w-1/2 opacity-50"
-              style={{ 
-                backgroundColor: `hsl(${surfaceColors.foreground})`,
-                borderRadius: '2px', // Subtle rounding
-              }}
-            />
+            {accents.slice(0, 3).map((hsl, i) => (
+              <div
+                key={i}
+                className="shadow-sm border border-white/25 rounded-full"
+                style={{
+                  width: 6,
+                  height: 6,
+                  backgroundColor: `hsl(${hsl})`,
+                }}
+              />
+            ))}
           </div>
         </button>
 
