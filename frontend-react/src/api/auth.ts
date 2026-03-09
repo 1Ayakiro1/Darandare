@@ -22,18 +22,64 @@ export interface SupabaseUser {
 }
 
 /**
- * Получить текущего пользователя
+ * Build a minimal User from Supabase auth user (no profile/gamification fetch).
+ * Used when session exists but profile fetch fails (transient error) to avoid false logout.
+ */
+function buildMinimalUserFromAuthUser(authUser: { id: string; created_at?: string }): User {
+  const uuidToNumber = (uuid: string): number => {
+    let hash = 0;
+    for (let i = 0; i < uuid.length; i++) {
+      hash = ((hash << 5) - hash) + uuid.charCodeAt(i);
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
+  };
+  return {
+    id: uuidToNumber(authUser.id),
+    uuid: authUser.id,
+    nickname: '',
+    email: '',
+    avatar: undefined,
+    coverImage: undefined,
+    tag: undefined,
+    bio: undefined,
+    role: 'user',
+    articlesCount: 0,
+    commentsCount: 0,
+    likesReceived: 0,
+    viewsReceived: 0,
+    createdAt: authUser.created_at || new Date().toISOString(),
+    updatedAt: undefined,
+    status: 'active',
+    isVerified: false,
+    confirmed: false,
+    isProfilePublic: true,
+    showEmail: false,
+    showLastSeen: false,
+    reputation: 0,
+    level: 1,
+    experience: 0,
+    streakDays: 0,
+    bestStreak: 0,
+    lastActivityDate: null,
+  };
+}
+
+/**
+ * Get current user from session (storage). Does NOT call getUser() — avoids network-dependent
+ * logout on init. Use getSession() first; builds full User from profile + gamification.
+ * On transient errors returns minimal user so app does not clear session.
  */
 export async function getCurrentUser(): Promise<User | null> {
   try {
-    const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
-    
-    if (authError || !authUser) {
-      logger.debug('No authenticated user');
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !session?.user) {
+      logger.debug('No session (getSession)');
       return null;
     }
+    const authUser = session.user;
 
-      // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Отключаем подтягивание данных из Google OAuth
+    // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Отключаем подтягивание данных из Google OAuth
       // Генерируем рандомные данные вместо использования данных из user_metadata
       const generateRandomUsername = (userId: string): string => {
         const adjectives = ['swift', 'bright', 'clever', 'bold', 'quick', 'wise', 'sharp', 'keen', 'smart', 'brave']
@@ -193,7 +239,14 @@ export async function getCurrentUser(): Promise<User | null> {
 
     return user;
   } catch (error: any) {
-    logger.error('Error in getCurrentUser', error);
+    logger.warn('Error in getCurrentUser (profile/gamification)', error);
+    // Avoid false logout on transient errors: if session still exists, return minimal user
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) return buildMinimalUserFromAuthUser(session.user);
+    } catch (_) {
+      // ignore
+    }
     return null;
   }
 }

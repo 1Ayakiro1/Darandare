@@ -181,7 +181,7 @@ export function BlockNoteArticleEditor({
         linkToolbar={linkToolbar}
         sideMenu={false}
         slashMenu={false}
-        className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
+        className="min-h-[500px] py-4 [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-editor]:!max-w-none [&_.bn-inline-content::before]:not-italic"
       >
         <SuggestionMenuController triggerCharacter="/" getItems={slashMenuGetItems} />
         {!isMobile && sideMenuFromStore && (

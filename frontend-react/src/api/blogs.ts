@@ -444,9 +444,36 @@ export async function getBlogIdsByHubIds(hubIds: string[], realmId?: string | nu
 }
 
 /**
- * Get blogs the current user is subscribed to in the given realm (for second panel / feed). When realmId is set, only blogs in that realm are returned.
+ * Get blogs the current user is subscribed to (optionally scoped by realm).
+ * Tries RPC get_my_subscribed_blogs first; on 404/PGRST202 falls back to two-step (blog_subscriptions + blogs).
  */
 export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const rpcResult = await supabase.rpc('get_my_subscribed_blogs', {
+    p_realm_id: realmId ?? null,
+  });
+
+  if (!rpcResult.error) {
+    const rows = rpcResult.data;
+    if (Array.isArray(rows) && rows.length > 0) {
+      return rows.map((r: unknown) => transformBlog(r));
+    }
+    return [];
+  }
+
+  if (rpcResult.error.code === 'PGRST202') {
+    return getSubscribedBlogsTwoStep(realmId);
+  }
+
+  logger.warn('[blogs] get_my_subscribed_blogs RPC failed', rpcResult.error);
+  return [];
+}
+
+async function getSubscribedBlogsTwoStep(realmId?: string | null): Promise<Blog[]> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -458,7 +485,7 @@ export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[
     .eq('user_id', user.id);
 
   if (error) {
-    logger.warn('[blogs] blog_subscriptions unavailable', error);
+    logger.warn('[blogs] blog_subscriptions read failed', error);
     return [];
   }
   if (!subs?.length) return [];
@@ -469,19 +496,20 @@ export async function getSubscribedBlogs(realmId?: string | null): Promise<Blog[
     .select('id, name, slug, avatar_url, owner_id, realm_id')
     .in('id', ids);
   if (realmId) {
-    // Include blogs in this realm or with no realm (legacy/unspecified)
     query = query.or(`realm_id.eq.${realmId},realm_id.is.null`);
   }
-  const { data: blogs, error: chError } = await query;
+  const { data: blogs, error: blogsError } = await query;
 
-  if (chError) {
-    logger.warn('[blogs] getSubscribedBlogs blogs fetch failed', chError);
+  if (blogsError) {
+    logger.warn('[blogs] getSubscribedBlogs blogs fetch failed', blogsError);
     return [];
   }
-  if (import.meta.env.DEV && subs.length > 0 && (!blogs || blogs.length === 0)) {
-    logger.warn('[blogs] getSubscribedBlogs: have subscriptions but no blogs returned', {
+  if (import.meta.env.DEV) {
+    logger.debug('[blogs] getSubscribedBlogs two-step', {
+      subsCount: subs.length,
+      blogIds: ids,
       realmId: realmId ?? null,
-      subscribedIds: ids,
+      blogsReturned: blogs?.length ?? 0,
     });
   }
   if (!blogs?.length) return [];

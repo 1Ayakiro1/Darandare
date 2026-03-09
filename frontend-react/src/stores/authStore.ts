@@ -1,10 +1,13 @@
 import { create } from 'zustand'
+import { supabase } from '@/lib/supabase'
 import { getTokenFromCookie, deleteTokenCookie, cancelAllRequests } from '@/lib/authCookies'
 import { getCurrentUser, signOut } from '@/api/auth'
 import type { User } from '@/types/user'
 import { useGamificationStore } from '@/stores/gamificationStore'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { logger } from '@/lib/logger'
+
+let authStateChangeUnsubscribe: (() => void) | null = null
 
 interface AuthState {
   user: User | null
@@ -66,20 +69,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ initializing: true })
 
     try {
-      logger.debug('🔐 Loading user from storage...')
+      // Restore from storage first (Supabase best practice: getSession() for init, not getUser())
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session?.user) {
+        logger.debug('🔐 No session on init')
+        get().setUser(null)
+        try {
+          deleteTokenCookie()
+        } catch (e) {
+          logger.warn('Failed to clear token cookie:', e)
+        }
+        return
+      }
+
+      logger.debug('🔐 Loading user from storage (cache)...')
       get().loadFromStorage()
 
-      const token = getTokenFromCookie()
-      logger.debug('🔐 Token from cookie:', !!token)
-
-      // Try getCurrentUser even without cookie: Supabase OAuth stores session in localStorage,
-      // so we can restore user from supabase.auth.getUser() when cookie is missing.
-      logger.debug('🔐 Fetching current user...')
+      // Build full User from session (profile + gamification). Uses getSession() only — no getUser() network call.
+      logger.debug('🔐 Building user from session...')
       const user = await getCurrentUser()
       if (user) {
         logger.debug('🔐 Setting user:', user.nickname)
         get().setUser(user)
-        // Fetch subscription data in background (non-blocking)
         useSubscriptionStore.getState().fetchSubscription().catch((err) => {
           const msg = err instanceof Error ? err.message : String(err)
           if (msg.includes('Auth session not available') || msg.includes('Not authenticated')) {
@@ -89,15 +100,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           }
         })
       } else {
-        logger.warn('🔐 No user returned from getCurrentUser - session invalid')
-        // Сессия невалидна - очищаем состояние
         get().setUser(null)
-        // Очищаем токен из cookie, если он есть
         try {
           deleteTokenCookie()
-        } catch (error) {
-          logger.warn('Failed to clear invalid token:', error)
+        } catch (e) {
+          logger.warn('Failed to clear invalid token:', e)
         }
+      }
+
+      // Single subscription for auth state (SIGNED_OUT, TOKEN_REFRESHED, etc.)
+      if (!authStateChangeUnsubscribe && typeof window !== 'undefined') {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+          if (!newSession?.user) {
+            get().setUser(null)
+            return
+          }
+          if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+            getCurrentUser().then((u) => {
+              if (u) get().setUser(u)
+            }).catch(() => {})
+          }
+        })
+        authStateChangeUnsubscribe = () => subscription.unsubscribe()
       }
     } catch (error) {
       logger.warn('Failed to initialize auth state:', error)

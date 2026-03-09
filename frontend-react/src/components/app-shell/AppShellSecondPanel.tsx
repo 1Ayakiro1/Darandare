@@ -20,7 +20,7 @@ import { RealmSwitcher } from './RealmSwitcher'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { queryKeys } from '@/lib/queryConstants'
-import { getR2ImageSrc } from '@/lib/r2-url-helper'
+import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import type { AdminSecondPanelItem, AppShellSectionId } from './constants'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useAdminStats } from '@/hooks/useAdminStats'
@@ -30,6 +30,7 @@ import { useCommunityBasePath, useRealmId, useRealm } from '@/hooks/useRealm'
 import { useAuthStore } from '@/stores/authStore'
 import { getUiCategoryForType } from '@/lib/notificationCategories'
 import type { NotificationType } from '@/types/notification'
+import { logger } from '@/lib/logger'
 
 const linkBase =
   'flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
@@ -83,9 +84,10 @@ function AppShellSecondPanelInner({
     enabled: section === 'discussions',
   })
 
+  // Sidebar shows all subscriptions (no realm filter) so the list is never empty due to realm mismatch
   const { data: subscribedBlogs = [], isLoading: blogsLoading } = useQuery({
-    queryKey: queryKeys.subscribedBlogs(realmSlug ?? undefined),
-    queryFn: () => getSubscribedBlogs(realmId ?? undefined),
+    queryKey: queryKeys.subscribedBlogs('all'),
+    queryFn: () => getSubscribedBlogs(undefined),
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     refetchOnMount: 'always',
@@ -103,6 +105,16 @@ function AppShellSecondPanelInner({
 
   const ownedBlogIds = new Set(ownedBlogs.map((b) => b.id))
   const subscribedOnly = subscribedBlogs.filter((b) => !ownedBlogIds.has(b.id))
+
+  if (import.meta.env.DEV && section === 'posts') {
+    logger.debug('[AppShellSecondPanel] posts section rendering', {
+      subscribedBlogsCount: subscribedBlogs.length,
+      ownedBlogsCount: ownedBlogs.length,
+      subscribedOnlyCount: subscribedOnly.length,
+      allSubscribedIds: subscribedBlogs.map(b => b.id),
+      ownedIds: Array.from(ownedBlogIds),
+    })
+  }
 
   const navOverflowStyle = useScrollOnlyWhenOverflow(navRef, [
     section,
@@ -378,7 +390,7 @@ function AppShellSecondPanelInner({
                         onClick={onNavigate}
                       >
                         <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
-                          <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                          <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? blog.avatar_url ?? undefined} alt="" />
                           <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
                             {blog.name.slice(0, 1).toUpperCase()}
                           </AvatarFallback>
@@ -429,7 +441,7 @@ function AppShellSecondPanelInner({
                               onClick={onNavigate}
                             >
                               <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
-                                <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined} alt="" />
+                                <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? blog.avatar_url ?? undefined} alt="" />
                                 <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>
                                   {blog.name.slice(0, 1).toUpperCase()}
                                 </AvatarFallback>

@@ -10,7 +10,7 @@ import { getBlogsWhereUserCanPublish } from '@/api/blogs';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
-import { getR2ImageSrc } from '@/lib/r2-url-helper';
+import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper';
 import { queryKeys } from '@/lib/queryConstants';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -135,7 +135,7 @@ export default function CreatePostPage() {
                 >
                   <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
                     <AvatarImage
-                      src={getR2ImageSrc(blog.avatar_url ?? '') ?? blog.avatar_url ?? undefined}
+                      src={getR2ImageSrcForBlog(blog.avatar_url) ?? blog.avatar_url ?? undefined}
                       alt=""
                     />
                     <AvatarFallback className="rounded-[var(--radius-sm)] text-xs font-medium" aria-hidden>

@@ -5,7 +5,7 @@
 import { Link } from 'react-router';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getR2ImageSrc } from '@/lib/r2-url-helper';
+import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper';
 import { cn } from '@/lib/utils';
 import type { Blog } from '@/types/blog';
 
@@ -21,7 +21,7 @@ export interface BlogCatalogCardProps {
 export function BlogCatalogCard({ blog, to, className }: BlogCatalogCardProps) {
   const { t } = useTranslation();
   const initial = blog.name?.[0]?.toUpperCase() ?? '?';
-  const bannerSrc = blog.banner_url ? getR2ImageSrc(blog.banner_url) ?? null : null;
+  const bannerSrc = blog.banner_url ? getR2ImageSrcForBlog(blog.banner_url) ?? null : null;
 
   return (
     <Link
@@ -56,7 +56,7 @@ export function BlogCatalogCard({ blog, to, className }: BlogCatalogCardProps) {
             className="h-14 w-14 shrink-0 rounded-full border-2 border-background"
             style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
           >
-            <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? undefined} alt={blog.name} />
+            <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
             <AvatarFallback className="rounded-full text-lg font-medium">{initial}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 pt-1">

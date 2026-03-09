@@ -44,7 +44,7 @@ import { getHubDisplayName } from '@/lib/hub-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { deletePost } from '@/api/posts';
 import { usePostReactionMutation } from '@/hooks/usePostReactionMutation';
-import { getR2ImageSrc } from '@/lib/r2-url-helper';
+import { getR2ImageSrc, getR2ImageSrcForBlog } from '@/lib/r2-url-helper';
 import { toast } from 'sonner';
 import type { Post } from '@/types/post';
 
@@ -255,7 +255,7 @@ export function PostCard({
                 }}
               >
                 <AvatarImage
-                  src={getR2ImageSrc(localPost.blog.avatar_url ?? '') ?? undefined}
+                  src={getR2ImageSrcForBlog(localPost.blog.avatar_url) ?? undefined}
                   alt={localPost.blog.name}
                 />
                 <AvatarFallback className="text-xs">{localPost.blog.name[0]?.toUpperCase()}</AvatarFallback>

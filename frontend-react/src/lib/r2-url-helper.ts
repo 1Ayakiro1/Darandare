@@ -134,3 +134,23 @@ export function getR2ImageSrc(url: string | null | undefined): string | null {
   }
   return normalized;
 }
+
+/**
+ * Path-only canonical prefix for blogs (channels was renamed to blogs). Use for blog avatars/banners.
+ * If the stored value is a path starting with "channels/", returns "blogs/" + rest so R2/proxy use canonical key.
+ */
+function canonicalBlogPath(pathOrUrl: string | null | undefined): string | null | undefined {
+  if (pathOrUrl == null || typeof pathOrUrl !== 'string') return pathOrUrl;
+  const s = pathOrUrl.trim();
+  if (!s || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('blob:')) return pathOrUrl;
+  if (s.startsWith('channels/')) return 'blogs/' + s.slice(9);
+  return pathOrUrl;
+}
+
+/**
+ * Same as getR2ImageSrc but for blog media: normalizes legacy "channels/" paths to "blogs/" (canonical).
+ * Use for blog avatar_url and banner_url so one prefix is requested and 404s from mixed paths are avoided.
+ */
+export function getR2ImageSrcForBlog(url: string | null | undefined): string | null {
+  return getR2ImageSrc(canonicalBlogPath(url) ?? url ?? null);
+}

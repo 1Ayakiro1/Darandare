@@ -120,7 +120,7 @@ export function BlockNoteArticleViewer({
         editor={editor}
         editable={false}
         theme={resolvedTheme}
-        className="bn-viewer [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-block-group]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_input[type='checkbox']]:pointer-events-none [&_input[type='checkbox']]:cursor-default"
+        className="bn-viewer [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-block-group]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-editor]:!max-w-none [&_input[type='checkbox']]:pointer-events-none [&_input[type='checkbox']]:cursor-default"
       />
     </div>
   );

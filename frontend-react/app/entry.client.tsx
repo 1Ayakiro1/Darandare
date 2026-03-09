@@ -5,6 +5,14 @@ import { HydratedRouter } from 'react-router/dom'
 // Run Supabase client init so detectSessionInUrl can read OAuth hash before router runs
 void import('@/lib/supabase')
 
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    for (const registration of registrations) {
+      registration.unregister();
+    }
+  });
+}
+
 function hidePreloader() {
   const el = document.getElementById('app-preloader')
   if (el) {

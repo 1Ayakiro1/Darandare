@@ -6,7 +6,7 @@
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { getR2ImageSrc } from '@/lib/r2-url-helper'
+import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import type { Blog } from '@/types/blog'
 import { Copy, Flag, SignOut } from '@phosphor-icons/react'
 import { Link } from 'react-router'
@@ -67,7 +67,7 @@ export function BlogInfoContent({
           style={{ maxHeight: '140px' }}
         >
           <img
-            src={getR2ImageSrc(blog.banner_url) ?? ''}
+            src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
             alt=""
             className="w-full h-full object-cover"
           />
@@ -77,7 +77,7 @@ export function BlogInfoContent({
       {/* 2. Profile header: avatar, name, subscribers */}
       <div className="flex flex-col items-center text-center">
         <Avatar className="h-20 w-20 rounded-[var(--radius-md)] shrink-0 border-2 border-background">
-          <AvatarImage src={getR2ImageSrc(blog.avatar_url ?? '') ?? undefined} alt={blog.name} />
+          <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
           <AvatarFallback className="rounded-[var(--radius-md)] text-2xl">{initial}</AvatarFallback>
         </Avatar>
         <h2 className="mt-2 text-lg font-semibold text-foreground truncate max-w-full">{blog.name}</h2>

@@ -12,7 +12,6 @@ import { toast } from 'sonner'
 import { supabase as supabaseClient } from '@/lib/supabase'
 import { uploadImage } from '@/lib/upload'
 import { updateProfile } from '@/api/profile'
-import { useThemeStore } from '@/stores/themeStore'
 import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
@@ -41,7 +40,6 @@ export default function OnboardingPage() {
   const { t } = useTranslation()
   const setUser = useAuthStore((s) => s.setUser)
   const authUser = useAuthStore((s) => s.user)
-  const { setTheme } = useThemeStore()
   const queryClient = useQueryClient()
   const { data: realms } = useRealmsQuery()
 
@@ -57,7 +55,6 @@ export default function OnboardingPage() {
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
   const [avatarUrlInput, setAvatarUrlInput] = useState('')
   const [coverUrlInput, setCoverUrlInput] = useState('')
-  const [themeChoice, setThemeChoice] = useState<'light' | 'dark' | 'system'>('system')
   const [isSubmitting, setIsSubmitting] = useState(false)
   /** Step 2: selected hub IDs */
   const [selectedHubIds, setSelectedHubIds] = useState<Set<string>>(new Set())
@@ -199,8 +196,6 @@ export default function OnboardingPage() {
         experience: 0,
         tag: profile.user.tag,
       })
-
-      setTheme(themeChoice)
 
       toast.success(t('onboarding.profileSaved'))
       setStep(2)
@@ -386,25 +381,6 @@ export default function OnboardingPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Label>Theme</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['light', 'dark', 'system'] as const).map((opt) => (
-                    <Button
-                      key={opt}
-                      type="button"
-                      variant={themeChoice === opt ? 'default' : 'outline'}
-                      onClick={() => {
-                        setThemeChoice(opt)
-                        setTheme(opt)
-                      }}
-                      className="w-full"
-                    >
-                      {opt === 'light' ? 'Light' : opt === 'dark' ? 'Dark' : 'Auto'}
-                    </Button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             <div className="flex flex-col gap-4">
