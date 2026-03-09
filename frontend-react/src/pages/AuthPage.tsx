@@ -81,9 +81,6 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams()
   const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 1023px)')
-  const isLg = useMediaQuery('(min-width: 1024px)')
-  const is2xl = useMediaQuery('(min-width: 1400px)')
-  const isSingleColumnLayout = isLg && !is2xl
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -233,8 +230,13 @@ export default function AuthPage() {
 
   const authForm = (
     <>
-      <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-        {!is2xl ? t(`auth.welcomeVariants.${welcomeIndex}.title`) : t('auth.minimalTitle')}
+      <div className="2xl:hidden">
+        <SplittingText as="h2" split="words" staggerDelay={0.06} delayUntilInView={false} className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          {t(`auth.welcomeVariants.${welcomeIndex}.title`)}
+        </SplittingText>
+      </div>
+      <h2 className="hidden 2xl:block text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        {t('auth.minimalTitle')}
       </h2>
       {errorMessage && (
         <div className="rounded-[var(--radius-md)] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
@@ -353,10 +355,7 @@ export default function AuthPage() {
           </aside>
           {/* В одноколоночном режиме (lg, не 2xl) блок скрыт: заголовок приветствия показывается в форме, подзаголовок не выводим */}
           <div
-            className={cn(
-              'relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 lg:flex lg:order-2 lg:items-center lg:justify-center lg:text-center 2xl:order-1 2xl:items-stretch 2xl:justify-end 2xl:text-left',
-              isSingleColumnLayout && 'lg:hidden'
-            )}
+            className="relative z-10 hidden flex-col justify-end p-6 sm:p-8 xl:p-12 2xl:flex 2xl:order-1 2xl:items-stretch 2xl:justify-end 2xl:text-left"
           >
             <motion.div className="max-w-md space-y-4 w-full" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}>
               <SplittingText as="h2" split="words" staggerDelay={0.06} delayUntilInView={false} className="text-3xl font-bold tracking-tight text-foreground xl:text-4xl">

@@ -769,7 +769,7 @@
         "fabShapeCircle": "Circle",
         "fabShapeRoundedSquare": "Rounded Square",
         "fabShapeSquare": "Square",
-      "fabAnimation": "Create button press effect",
+        "fabAnimation": "Create button press effect",
         "fabAnimationScale": "Scale",
         "fabAnimationBounce": "Bounce",
         "fabAnimationRotate": "Rotate",
@@ -5925,7 +5925,9 @@
     "profileSavedDescription": "Welcome! Choose topics you care about (optional).",
     "failedToSaveProfile": "Failed to save profile",
     "pleaseTryAgain": "Please try again",
-    "failedToSaveSubscriptions": "Failed to save subscriptions"
+    "failedToSaveSubscriptions": "Failed to save subscriptions",
+    "welcome": "Welcome!",
+    "welcomeDescription": "Complete your profile to get started."
   },
   "forYou": {
     "title": "For You",

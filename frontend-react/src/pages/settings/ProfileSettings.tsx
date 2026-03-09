@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type PreferredContactMethod } from '@/stores/profileDetailsStore'
 import { updateUserProfile, getProfileHeader } from '@/api/profile'
+import { getCurrentUser } from '@/api/auth'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, type RealmSlug } from '@/lib/realms'
@@ -283,7 +284,7 @@ export function ProfileSettings() {
         finalCoverImageUrl = coverPreview
       }
 
-      const updatedUser = await updateUserProfile(
+      await updateUserProfile(
         {
           username: trimmedNickname,
           bio: bio.trim() || undefined,
@@ -294,25 +295,21 @@ export function ProfileSettings() {
         editingRealmId
       )
 
-      if (user) {
-        setUser({
-          ...user,
-          nickname: updatedUser.nickname,
-          bio: updatedUser.bio ?? undefined,
-          avatar: updatedUser.avatar,
-          coverImage: updatedUser.coverImage,
-          tag: updatedUser.tag ?? (user as any)?.tag,
-        })
+      const currentUser = await getCurrentUser()
+      if (currentUser) {
+        setUser(currentUser)
       }
 
-      setAvatarFile(null)
-      setCoverFile(null)
-      setAvatarRemoved(false)
-      setCoverRemoved(false)
-      setNickname(updatedUser.nickname)
-      setBio(updatedUser.bio ?? '')
-      setAvatarPreview(updatedUser.avatar ?? null)
-      setCoverPreview(updatedUser.coverImage ?? null)
+      if (currentUser) {
+        setAvatarFile(null)
+        setCoverFile(null)
+        setAvatarRemoved(false)
+        setCoverRemoved(false)
+        setNickname(currentUser.nickname)
+        setBio(currentUser.bio ?? '')
+        setAvatarPreview(currentUser.avatar ?? null)
+        setCoverPreview(currentUser.coverImage ?? null)
+      }
 
       if (user.uuid) {
         await queryClient.invalidateQueries({ queryKey: ['profile', user.uuid, editingRealmId ?? ''] })

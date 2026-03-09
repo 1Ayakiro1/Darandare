@@ -62,16 +62,11 @@ export function BlogInfoContent({
     <div className="flex flex-col gap-3">
       {/* 1. Banner */}
       {blog.banner_url && (
-        <div
-          className="w-full overflow-hidden rounded-t-lg aspect-video bg-muted shrink-0 -mx-0"
-          style={{ maxHeight: '140px' }}
-        >
-          <img
-            src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
-            alt=""
-            className="w-full h-full object-cover"
-          />
-        </div>
+        <img
+          src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
+          alt=""
+          className="w-full h-auto block rounded-t-lg bg-muted shrink-0"
+        />
       )}
 
       {/* 2. Profile header: avatar, name, subscribers */}

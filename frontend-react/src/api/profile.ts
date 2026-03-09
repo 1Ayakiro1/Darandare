@@ -860,15 +860,8 @@ export async function updateUserProfile(
     tag?: string;
   },
   realmId?: string | null
-): Promise<{ nickname: string; bio?: string; avatar?: string; coverImage?: string; tag?: string }> {
-  const profile = await updateProfile(input, undefined, realmId);
-  return {
-    nickname: profile.user.username,
-    bio: profile.user.bio || undefined,
-    avatar: profile.user.avatarUrl || undefined,
-    coverImage: profile.user.coverImageUrl || undefined,
-    tag: profile.user.tag || undefined,
-  };
+): Promise<void> {
+  await updateProfile(input, undefined, realmId);
 }
 
 /**

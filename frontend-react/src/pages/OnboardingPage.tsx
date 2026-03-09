@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { supabase as supabaseClient } from '@/lib/supabase'
 import { uploadImage } from '@/lib/upload'
-import { updateProfile } from '@/api/profile'
+import { getCurrentUser } from '@/api/auth'
 import { logger } from '@/lib/logger'
 import { getHubGroupsWithHubs, setHubSubscriptions, hubsQueryOptions } from '@/api/hubs'
 import { queryKeys } from '@/lib/queryConstants'
@@ -22,15 +22,6 @@ import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
 import { NICKNAME_MIN_LENGTH, NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { ArrowRight } from '@phosphor-icons/react'
-const uuidToNumber = (uuid: string): number => {
-  let hash = 0
-  for (let i = 0; i < uuid.length; i++) {
-    const char = uuid.charCodeAt(i)
-    hash = (hash << 5) - hash + char
-    hash |= 0
-  }
-  return Math.abs(hash)
-}
 
 type Step = 0 | 1 | 2
 
@@ -53,8 +44,6 @@ export default function OnboardingPage() {
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
-  const [avatarUrlInput, setAvatarUrlInput] = useState('')
-  const [coverUrlInput, setCoverUrlInput] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   /** Step 2: selected hub IDs */
   const [selectedHubIds, setSelectedHubIds] = useState<Set<string>>(new Set())
@@ -73,7 +62,6 @@ export default function OnboardingPage() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null
     setAvatarFile(file)
-    setAvatarUrlInput('')
     if (file) {
       const url = URL.createObjectURL(file)
       setAvatarPreview(url)
@@ -85,33 +73,12 @@ export default function OnboardingPage() {
   const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null
     setCoverFile(file)
-    setCoverUrlInput('')
     if (file) {
       const url = URL.createObjectURL(file)
       setCoverPreview(url)
     } else {
       setCoverPreview(null)
     }
-  }
-
-  const applyAvatarUrl = () => {
-    const url = avatarUrlInput.trim()
-    if (!url.startsWith('http')) {
-      toast.error(t('onboarding.invalidAvatarUrl'))
-      return
-    }
-    setAvatarFile(null)
-    setAvatarPreview(url)
-  }
-
-  const applyCoverUrl = () => {
-    const url = coverUrlInput.trim()
-    if (!url.startsWith('http')) {
-      toast.error(t('onboarding.invalidCoverUrl'))
-      return
-    }
-    setCoverFile(null)
-    setCoverPreview(url)
   }
 
   const uploadIfNeeded = async (file: File | null, bucket: 'avatars' | 'covers') => {
@@ -143,7 +110,7 @@ export default function OnboardingPage() {
       ])
 
       const realmId = realms?.find((r) => r.slug === selectedRealmSlug)?.id ?? null
-      const profile = await updateProfile(
+      await updateProfile(
         {
           username: nicknameTrimmed,
           bio: bioValue || undefined,
@@ -156,46 +123,10 @@ export default function OnboardingPage() {
       )
 
       // Do not set confirmed yet — wait for step 2 (hubs) or "Later"
-      const profileId =
-        profile.user.uuid ||
-        (typeof profile.user.id === 'string' ? profile.user.id : undefined) ||
-        (authUser as any)?.uuid ||
-        (authUser as any)?.id
-
-      const userIdNumber = (() => {
-        if (typeof profile.user.id === 'number') return profile.user.id
-        if (profile.user.uuid) return uuidToNumber(profile.user.uuid)
-        if (profile.user.id) return uuidToNumber(String(profile.user.id))
-        if (authUser?.id) return uuidToNumber(String(authUser.id))
-        return 0
-      })()
-
-      // обновляем юзера в сторах (confirmed still false until step 2)
-      setUser({
-        id: userIdNumber,
-        uuid: profile.user.uuid || (typeof profile.user.id === 'string' ? profile.user.id : undefined),
-        nickname: profile.user.username,
-        email: authUser?.email || '',
-        avatar: profile.user.avatarUrl || undefined,
-        bio: profile.user.bio || undefined,
-        role: authUser?.role || 'user',
-        articlesCount: 0,
-        commentsCount: 0,
-        likesReceived: 0,
-        viewsReceived: 0,
-        createdAt: profile.user.memberSince || new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        status: 'active',
-        isVerified: false,
-        confirmed: false,
-        isProfilePublic: true,
-        showEmail: false,
-        showLastSeen: false,
-        reputation: 0,
-        level: 1,
-        experience: 0,
-        tag: profile.user.tag,
-      })
+      const currentUser = await getCurrentUser()
+      if (currentUser) {
+        setUser(currentUser)
+      }
 
       toast.success(t('onboarding.profileSaved'))
       setStep(2)
@@ -218,9 +149,7 @@ export default function OnboardingPage() {
     }
     const u = useAuthStore.getState().user
     if (u) setUser({ ...u, confirmed: true })
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('onboarding_completed', 'true')
-    }
+    
     try {
       await supabaseClient.auth.updateUser({ data: { onboarding_completed: true } })
     } catch (err) {
@@ -275,28 +204,20 @@ export default function OnboardingPage() {
         <p className="text-muted-foreground mb-8">{t('realmPicker.subtitle')}</p>
         <div className="grid gap-4 w-full max-w-md sm:grid-cols-3">
           {REALMS.map((realm) => (
-            <Card
+            <button
               key={realm.slug}
-              className="p-6 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+              type="button"
+              className="p-6 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring text-left rounded-xl border bg-card text-card-foreground shadow"
               onClick={() => {
                 setSelectedRealmSlug(realm.slug)
                 setStep(1)
-              }}
-              tabIndex={0}
-              role="button"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setSelectedRealmSlug(realm.slug)
-                  setStep(1)
-                }
               }}
             >
               <div className="flex items-center justify-between">
                 <span className="font-medium text-foreground">{t(`realms.${realm.slug}`)}</span>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
-            </Card>
+            </button>
           ))}
         </div>
       </div>
@@ -341,42 +262,42 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-4xl">
         <Card className="p-6 sm:p-8 bg-muted/30 border-border">
-          <h1 className="text-xl sm:text-2xl font-semibold mb-2">Welcome!</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold mb-2">{t('onboarding.welcome')}</h1>
           <p className="text-sm text-muted-foreground mb-6">
-            Complete your profile to get started. Fields are empty — fill them with your info.
+            {t('onboarding.welcomeDescription')}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="onboarding-nickname">Nickname</Label>
+                <Label htmlFor="onboarding-nickname">{t('settings.profile.nickname')}</Label>
                 <Input
                   id="onboarding-nickname"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  placeholder="Enter your nickname"
+                  placeholder={t('settings.profile.nicknamePlaceholder')}
                   maxLength={NICKNAME_MAX_LENGTH}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="onboarding-tag">Tag</Label>
+                <Label htmlFor="onboarding-tag">{t('settings.profile.tag')}</Label>
                 <Input
                   id="onboarding-tag"
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
-                  placeholder="your_tag"
+                  placeholder={t('settings.profile.tagPlaceholder')}
                   maxLength={PROFILE_TAG_MAX_LENGTH}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="onboarding-bio">Bio</Label>
+                <Label htmlFor="onboarding-bio">{t('settings.profile.bio')}</Label>
                 <Textarea
                   id="onboarding-bio"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Tell us about yourself"
+                  placeholder={t('settings.profile.bioPlaceholder')}
                   rows={4}
                 />
               </div>
@@ -386,21 +307,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="avatar-url">Avatar URL</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="avatar-url"
-                      value={avatarUrlInput}
-                      onChange={(e) => setAvatarUrlInput(e.target.value)}
-                      placeholder="https://example.com/avatar.jpg"
-                    />
-                    <Button type="button" variant="secondary" onClick={applyAvatarUrl}>
-                      Use URL
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>Avatar</Label>
+                  <Label>{t('settings.profile.avatar')}</Label>
                   <div className="flex items-center gap-4">
                     <div className="h-16 w-16 aspect-square rounded-full border bg-muted flex items-center justify-center overflow-hidden shrink-0">
                       {avatarPreview ? (
@@ -411,7 +318,9 @@ export default function OnboardingPage() {
                           className="h-full w-full object-cover rounded-full"
                         />
                       ) : (
-                        <span className="text-xs text-muted-foreground text-center leading-tight px-1">No avatar</span>
+                        <span className="text-xs text-muted-foreground text-center leading-tight px-1">
+                          {t('settings.profile.noAvatar')}
+                        </span>
                       )}
                     </div>
                     <div className="flex flex-col gap-1">
@@ -419,11 +328,9 @@ export default function OnboardingPage() {
                         type="file"
                         accept="image/*"
                         onChange={handleAvatarChange}
-                        disabled
-                        className="opacity-50 cursor-not-allowed pointer-events-none"
-                        aria-disabled="true"
+                        disabled={isSubmitting}
+                        className="cursor-pointer"
                       />
-                      <span className="text-xs text-muted-foreground">Uploads disabled. Use URL instead.</span>
                     </div>
                   </div>
                 </div>
@@ -431,27 +338,13 @@ export default function OnboardingPage() {
 
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="cover-url">Cover URL</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="cover-url"
-                      value={coverUrlInput}
-                      onChange={(e) => setCoverUrlInput(e.target.value)}
-                      placeholder="https://example.com/cover.jpg"
-                    />
-                    <Button type="button" variant="secondary" onClick={applyCoverUrl}>
-                      Use URL
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>Profile cover</Label>
+                  <Label>{t('settings.profile.cover')}</Label>
                   <div className="w-full h-28 rounded-md border bg-muted overflow-hidden flex items-center justify-center">
                     {coverPreview ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={coverPreview} alt="cover preview" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-sm text-muted-foreground">No cover</span>
+                      <span className="text-sm text-muted-foreground">{t('settings.profile.noCover')}</span>
                     )}
                   </div>
                   <div className="flex flex-col gap-1">
@@ -459,11 +352,9 @@ export default function OnboardingPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleCoverChange}
-                      disabled
-                      className="opacity-50 cursor-not-allowed pointer-events-none"
-                      aria-disabled="true"
+                      disabled={isSubmitting}
+                      className="cursor-pointer"
                     />
-                    <span className="text-xs text-muted-foreground">Uploads disabled. Use URL instead.</span>
                   </div>
                 </div>
               </div>
@@ -472,7 +363,7 @@ export default function OnboardingPage() {
 
           <div className="mt-6">
             <Button onClick={handleSubmit} disabled={!isValid || isSubmitting} className="w-full sm:w-auto">
-              {isSubmitting ? 'Saving…' : 'Save and continue'}
+              {isSubmitting ? t('common.saving') : t('common.saveAndContinue')}
             </Button>
           </div>
         </Card>

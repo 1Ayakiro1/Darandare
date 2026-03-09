@@ -32,19 +32,19 @@ export function BlogCatalogCard({ blog, to, className }: BlogCatalogCardProps) {
         className
       )}
     >
-      {/* Banner: full width, 16/9 aspect (same as blog page) */}
-      <div
-        className="relative w-full shrink-0 overflow-hidden aspect-video bg-muted"
-        aria-hidden
-      >
-        {bannerSrc ? (
-          <img
-            src={bannerSrc}
-            alt=""
-            className="h-full w-full object-contain"
-          />
-        ) : null}
-      </div>
+      {/* Banner: display completely in original aspect ratio, fallback to aspect-video */}
+      {bannerSrc ? (
+        <img
+          src={bannerSrc}
+          alt=""
+          className="w-full shrink-0 h-auto block bg-muted"
+        />
+      ) : (
+        <div
+          className="w-full shrink-0 aspect-video bg-muted"
+          aria-hidden
+        />
+      )}
 
       {/* Content: avatar overlaps banner, then name / handle / description / subscribers; flex-1 so equal-height cards in grid fill row */}
       <div

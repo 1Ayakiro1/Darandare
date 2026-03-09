@@ -24,6 +24,7 @@ export function AppShellRightPanel() {
 
   const [panelWidth, setPanelWidth] = useState(effectiveRightPanelWidth)
   const isDraggingRef = useRef(false)
+  const dragWidthRef = useRef<number | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollOverflowStyle = useScrollOnlyWhenOverflow(scrollRef)
@@ -39,6 +40,7 @@ export function AppShellRightPanel() {
         Math.max(RIGHT_PANEL_MIN, (typeof window !== 'undefined' ? window.innerWidth : 0) - e.clientX)
       )
     )
+    dragWidthRef.current = w
     setPanelWidth(w)
   }, [])
 
@@ -48,12 +50,13 @@ export function AppShellRightPanel() {
     document.body.style.cursor = ''
     document.body.style.userSelect = ''
     isDraggingRef.current = false
-    setPanelWidth((current) => {
+    
+    if (dragWidthRef.current !== null) {
       if (typeof setRightPanelOverride === 'function') {
-        setRightPanelOverride(layoutPhase, current)
+        setRightPanelOverride(layoutPhase, dragWidthRef.current)
       }
-      return current
-    })
+      dragWidthRef.current = null
+    }
   }, [handleResizeMove, layoutPhase, setRightPanelOverride])
 
   const handleResetToDefault = useCallback(() => {

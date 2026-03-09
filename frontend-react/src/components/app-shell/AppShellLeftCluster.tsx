@@ -80,6 +80,7 @@ function AppShellLeftClusterInner({
   const isGearAnimatingRef = useRef(false)
   const playGearAt = useGearAnimationStore((s) => s.playAt)
   const isDraggingRef = useRef(false)
+  const dragWidthRef = useRef<number | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   const footerCardRef = useRef<HTMLDivElement>(null)
@@ -94,6 +95,7 @@ function AppShellLeftClusterInner({
     const w = Math.round(
       Math.min(SIDEBAR_PANEL_MAX, Math.max(SIDEBAR_PANEL_MIN, e.clientX - left))
     )
+    dragWidthRef.current = w
     setPanelWidth(w)
   }, [])
 
@@ -103,12 +105,13 @@ function AppShellLeftClusterInner({
     document.body.style.cursor = ''
     document.body.style.userSelect = ''
     isDraggingRef.current = false
-    setPanelWidth((current) => {
+    
+    if (dragWidthRef.current !== null) {
       if (typeof setLeftPanelOverride === 'function') {
-        setLeftPanelOverride(layoutPhase, current)
+        setLeftPanelOverride(layoutPhase, dragWidthRef.current)
       }
-      return current
-    })
+      dragWidthRef.current = null
+    }
   }, [handleResizeMove, layoutPhase, setLeftPanelOverride])
 
   const handleResizeStart = useCallback(
