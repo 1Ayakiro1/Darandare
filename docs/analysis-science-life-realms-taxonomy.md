@@ -35,7 +35,7 @@
 - **Community:** news, discuss, life-offtopic, accessibility, ethics-responsible-tech — **5**
 - **Quality & Testing:** qa-testing, performance-reliability, test-automation — **3**
 - **Web3 & Blockchain:** web3-blockchain, smart-contracts — **2**
-- **People & Culture:** mentorship, wellbeing-mental-health, diversity-inclusion — **3**
+- **People & Culture:** mentorship, wellbeing-mental-health — **2**
 
 **Итого хабов в IT: порядка 64.**
 

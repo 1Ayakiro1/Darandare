@@ -4,9 +4,11 @@
  * Used inside BlogInfoSheet and as right panel content in AppShell.
  */
 import { useTranslation } from '@/hooks/useTranslation'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
+import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import { Copy, Flag, SignOut } from '@phosphor-icons/react'
 import { Link } from 'react-router'
@@ -60,22 +62,27 @@ export function BlogInfoContent({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* 1. Banner */}
+      {/* 1. Banner (16:9 to match cropper) */}
       {blog.banner_url && (
-        <img
-          src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
-          alt=""
-          className="w-full h-auto block rounded-t-lg bg-muted shrink-0"
-        />
+        <div
+          className="relative w-full shrink-0 overflow-hidden aspect-[16/9] bg-muted rounded-t-lg flex items-center justify-center"
+          aria-hidden
+        >
+          <img
+            src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
+            alt=""
+            className="w-full h-full object-contain"
+          />
+        </div>
       )}
 
       {/* 2. Profile header: avatar, name, subscribers */}
-      <div className="flex flex-col items-center text-center">
-        <Avatar className="h-20 w-20 rounded-[var(--radius-md)] shrink-0 border-2 border-background">
+      <div className={cn("flex flex-col items-center text-center px-4", blog.banner_url ? "-mt-10" : "pt-4")}>
+        <Avatar className="h-20 w-20 rounded-[var(--radius-md)] shrink-0 border-4 border-background bg-muted z-10">
           <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
           <AvatarFallback className="rounded-[var(--radius-md)] text-2xl">{initial}</AvatarFallback>
         </Avatar>
-        <h2 className="mt-2 text-lg font-semibold text-foreground truncate max-w-full">{blog.name}</h2>
+        <h2 className={cn("text-lg font-semibold text-foreground truncate max-w-full", blog.banner_url ? "mt-2" : "mt-3")}>{blog.name}</h2>
         {blog.subscribers_count != null && (
           <p className="text-sm text-muted-foreground">
             {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
@@ -154,7 +161,7 @@ export function BlogInfoContent({
                   to={realmSlug ? `/${realmSlug}/community/hubs/${hub.slug}` : `/community/hubs/${hub.slug}`}
                   className="text-sm text-primary hover:underline"
                 >
-                  {hub.name}
+                  {getHubDisplayName(hub, t)}
                 </Link>
               </li>
             ))}

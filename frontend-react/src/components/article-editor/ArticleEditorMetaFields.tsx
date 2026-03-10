@@ -1,16 +1,16 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CaretDown, CaretRight } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getHubDisplayName, getHubGroupDisplayName } from '@/lib/hub-i18n'
 import { getHubGroupsWithHubs, hubsQueryOptions } from '@/api/hubs'
@@ -71,29 +71,12 @@ export function ArticleEditorMetaFields({
     ...hubsQueryOptions,
   })
 
-  const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(new Set())
-  const hubGroupsOpenInitializedRef = useRef(false)
-  useEffect(() => {
-    if (hubGroups.length === 0 || hubGroupsOpenInitializedRef.current) return
-    hubGroupsOpenInitializedRef.current = true
-    setOpenGroupIds((prev) => {
-      const next = new Set(prev)
-      hubGroups.forEach((g, i) => {
-        const hasSelected = g.hubs.some((h) => selectedHubIds.includes(h.id))
-        if (i === 0 || hasSelected) next.add(g.id)
-      })
-      return next
-    })
+  const accordionDefaultValue = useMemo(() => {
+    if (hubGroups.length === 0) return undefined
+    const groupWithSelection = hubGroups.find((g) => g.hubs.some((h) => selectedHubIds.includes(h.id)))
+    const firstGroup = hubGroups[0]
+    return groupWithSelection?.id ?? firstGroup?.id ?? undefined
   }, [hubGroups, selectedHubIds])
-
-  const setGroupOpen = (groupId: string, open: boolean) => {
-    setOpenGroupIds((prev) => {
-      const next = new Set(prev)
-      if (open) next.add(groupId)
-      else next.delete(groupId)
-      return next
-    })
-  }
 
   const toggleHub = (hubId: string) => {
     if (!onHubIdsChange) return
@@ -112,12 +95,7 @@ export function ArticleEditorMetaFields({
       {onPublicationTypeChange && (
         <div className="space-y-2">
           {showLabels && (
-            <div>
-              <Label className="text-sm font-semibold">{t('createArticle.publicationTypeLabel')}</Label>
-              <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
-                {t('createArticle.publicationTypeDescription')}
-              </p>
-            </div>
+            <Label className="text-sm font-semibold">{t('createArticle.publicationTypeLabel')}</Label>
           )}
           <PillsGroup
             layoutId="article-publication-type-pill"
@@ -138,40 +116,30 @@ export function ArticleEditorMetaFields({
       {onHubIdsChange && (
         <div className="space-y-2">
           {showLabels && (
-            <div>
-              <Label className="text-sm font-semibold">{t('createArticle.hubsLabel')}</Label>
-              <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
-                {t('createArticle.hubsMaxHint')}
-              </p>
-            </div>
+            <Label className="text-sm font-semibold">{t('createArticle.hubsLabel')}</Label>
           )}
           {hubsLoading ? (
-            <Skeleton className="h-20 w-full rounded-lg" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-32 rounded-[var(--radius-sm)]" />
+              <Skeleton className="h-16 w-full rounded-[var(--radius-md)]" />
+            </div>
           ) : (
-            <div className="space-y-1">
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue={accordionDefaultValue}
+              className="space-y-3"
+            >
               {hubGroups.map((group) => {
-                const isOpen = openGroupIds.has(group.id)
                 const selectedInGroup = group.hubs.filter((h) => selectedHubIds.includes(h.id)).length
                 return (
-                  <Collapsible
+                  <AccordionItem
                     key={group.id}
-                    open={isOpen}
-                    onOpenChange={(open) => setGroupOpen(group.id, open)}
+                    value={group.id}
+                    className="rounded-[var(--radius-md)] border border-border/60 px-4"
                   >
-                    <CollapsibleTrigger
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-medium transition-colors',
-                        'hover:bg-muted/60 hover:border-border/50',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-                      )}
-                      aria-expanded={isOpen}
-                    >
-                      {isOpen ? (
-                        <CaretDown size={16} className="shrink-0 text-muted-foreground" aria-hidden />
-                      ) : (
-                        <CaretRight size={16} className="shrink-0 text-muted-foreground" aria-hidden />
-                      )}
-                      <span className="flex-1 truncate uppercase tracking-wider text-muted-foreground">
+                    <AccordionTrigger className="py-3.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:no-underline hover:text-foreground data-[state=open]:text-foreground">
+                      <span className="flex-1 truncate">
                         {getHubGroupDisplayName(group, t)}
                       </span>
                       {selectedInGroup > 0 && (
@@ -179,12 +147,9 @@ export function ArticleEditorMetaFields({
                           {selectedInGroup}
                         </Badge>
                       )}
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {group.hubs.length}
-                      </span>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <div className="flex flex-wrap gap-1.5 border-border/40 pl-6 pr-2 pb-2 pt-1">
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-3">
+                      <div className="flex flex-wrap gap-1.5">
                         {group.hubs.map((hub) => {
                           const isSelected = selectedHubIds.includes(hub.id)
                           const disabled = !isSelected && hubsAtLimit
@@ -195,7 +160,7 @@ export function ArticleEditorMetaFields({
                               className={cn(
                                 'rounded-[var(--radius-sm)] text-xs px-2.5 py-0.5 font-medium transition-colors',
                                 'focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring-secondary,var(--ring)))] focus:ring-offset-2',
-                                'min-h-[44px] min-w-[44px] inline-flex items-center justify-center',
+                                'min-h-[32px] inline-flex items-center justify-center',
                                 disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
                               )}
                               onClick={() => toggleHub(hub.id)}
@@ -206,11 +171,11 @@ export function ArticleEditorMetaFields({
                           )
                         })}
                       </div>
-                    </CollapsibleContent>
-                  </Collapsible>
+                    </AccordionContent>
+                  </AccordionItem>
                 )
               })}
-            </div>
+            </Accordion>
           )}
         </div>
       )}

@@ -5,6 +5,7 @@ import {
   MagnifyingGlass,
   SlidersHorizontal,
   SquaresFour,
+  Square,
   ListBullets,
   ArrowDown,
   CircleNotch,
@@ -51,6 +52,100 @@ import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuth
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
 
+function TwoColumnMasonry({ 
+  articles, 
+  shouldReduceMotion, 
+  handleTagClick, 
+  handleArticleClick, 
+  placeholderText 
+}: { 
+  articles: Article[], 
+  shouldReduceMotion: boolean,
+  handleTagClick: (tag: string) => void,
+  handleArticleClick: (id: string) => void,
+  placeholderText: string
+}) {
+  const leftInnerRef = useRef<HTMLDivElement>(null)
+  const rightInnerRef = useRef<HTMLDivElement>(null)
+  const [shorterCol, setShorterCol] = useState<1 | 2 | null>(null)
+
+  const leftArticles = articles.filter((_, i) => i % 2 === 0)
+  const rightArticles = articles.filter((_, i) => i % 2 === 1)
+
+  useEffect(() => {
+    if (!leftInnerRef.current || !rightInnerRef.current) return
+    
+    const observer = new ResizeObserver(() => {
+      const h1 = leftInnerRef.current?.offsetHeight || 0
+      const h2 = rightInnerRef.current?.offsetHeight || 0
+      
+      // Показываем заглушку только если разница в высоте существенная (> 50px)
+      if (Math.abs(h1 - h2) < 50) {
+        setShorterCol(null)
+      } else {
+        setShorterCol(h1 < h2 ? 1 : 2)
+      }
+    })
+
+    observer.observe(leftInnerRef.current)
+    observer.observe(rightInnerRef.current)
+
+    return () => observer.disconnect()
+  }, [articles])
+
+  const renderPlaceholder = (hasArticlesBefore: boolean) => (
+    <div className={cn(
+      "flex-1 min-h-[150px] rounded-[var(--radius-lg)] border-2 border-dashed border-border/40 bg-surface-subtle/20 flex flex-col items-center justify-center text-muted-foreground/60 p-6 text-center select-none",
+      hasArticlesBefore && "mt-4"
+    )}>
+      <div className="rounded-full bg-surface-subtle p-3 mb-3">
+        <Sparkle className="w-5 h-5 text-primary/60" />
+      </div>
+      <span className="text-sm font-medium">{placeholderText}</span>
+    </div>
+  )
+
+  const renderArticle = (article: Article, idx: number) => (
+    <motion.div
+      key={article.id}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+      }
+    >
+      <ArticleCardSquare
+        article={article}
+        onTagClick={handleTagClick}
+        onArticleClick={handleArticleClick}
+      />
+    </motion.div>
+  )
+
+  return (
+    <div className="flex items-stretch gap-4">
+      <div className="flex-1 flex flex-col min-w-0">
+        {leftArticles.length > 0 && (
+          <div className="flex flex-col gap-4" ref={leftInnerRef}>
+            {leftArticles.map((article, idx) => renderArticle(article, idx * 2))}
+          </div>
+        )}
+        {shorterCol === 1 && renderPlaceholder(leftArticles.length > 0)}
+      </div>
+      <div className="flex-1 flex flex-col min-w-0">
+        {rightArticles.length > 0 && (
+          <div className="flex flex-col gap-4" ref={rightInnerRef}>
+            {rightArticles.map((article, idx) => renderArticle(article, idx * 2 + 1))}
+          </div>
+        )}
+        {shorterCol === 2 && renderPlaceholder(rightArticles.length > 0)}
+      </div>
+    </div>
+  )
+}
+
 export default function HomePage() {
   const { t } = useTranslation()
   const realmSlug = useRealmSlugOrDefault()
@@ -71,7 +166,7 @@ export default function HomePage() {
     Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
   >(
     () => [
-      { id: 'default', label: t('home.viewModes.standardCards'), icon: ListBullets },
+      { id: 'default', label: t('home.viewModes.standardCards'), icon: Square },
       { id: 'square', label: t('home.viewModes.gridView'), icon: SquaresFour },
     ],
     [t]
@@ -500,7 +595,7 @@ export default function HomePage() {
   // Telegram-style: icon-only buttons, no borders/outlines.
   // Use tRef and viewMode only (no t/viewModeOptions in deps) to avoid "Maximum update depth" when t identity changes every render.
   useEffect(() => {
-    const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? ListBullets
+    const ViewIcon = viewModeOptions.find((o) => o.id === viewMode)?.icon ?? Square
     const openCommandPalette = () => useCommandPaletteStore.getState().setOpen(true)
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? navigator.userAgent ?? '')
     const searchShortcut = isMac ? tRef.current('home.search.shortcutMac') : tRef.current('home.search.shortcutWin')
@@ -527,6 +622,16 @@ export default function HomePage() {
           )}
         </button>
 
+        {/* Filters */}
+        <button
+          type="button"
+          onClick={() => setShowFilters((prev) => !prev)}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          aria-label={tRef.current('home.filters.title')}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+        </button>
+
         {/* View mode — only on desktop MD+ (≥1280px) */}
         {!hasBottomBar && isDesktopMdOrUp && (
           <button
@@ -539,16 +644,6 @@ export default function HomePage() {
             <ViewIcon className="h-5 w-5" />
           </button>
         )}
-
-        {/* Filters */}
-        <button
-          type="button"
-          onClick={() => setShowFilters((prev) => !prev)}
-          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={tRef.current('home.filters.title')}
-        >
-          <SlidersHorizontal className="h-5 w-5" />
-        </button>
       </div>
     )
 
@@ -703,13 +798,26 @@ export default function HomePage() {
             <div data-main-feed>
             {isLoading ? (
               effectiveViewMode === 'square' ? (
-                <div className="columns-1 desktop-md:columns-2 gap-4">
-                  {Array.from({ length: pageSize }).map((_, i) => (
-                    <div key={i} className="break-inside-avoid mb-4">
-                      <ArticleCardSquareSkeleton />
+                isDesktopMdOrUp ? (
+                  <div className="flex items-stretch gap-4">
+                    <div className="flex-1 flex flex-col gap-4">
+                      {Array.from({ length: Math.ceil(pageSize / 2) }).map((_, i) => (
+                        <ArticleCardSquareSkeleton key={`left-${i}`} />
+                      ))}
                     </div>
-                  ))}
-                </div>
+                    <div className="flex-1 flex flex-col gap-4">
+                      {Array.from({ length: Math.floor(pageSize / 2) }).map((_, i) => (
+                        <ArticleCardSquareSkeleton key={`right-${i}`} />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4">
+                    {Array.from({ length: pageSize }).map((_, i) => (
+                      <ArticleCardSquareSkeleton key={i} />
+                    ))}
+                  </div>
+                )
               ) : (
                 <div className="space-y-3 sm:space-y-4 lg:space-y-5">
                   {Array.from({ length: pageSize }).map((_, i) => (
@@ -750,27 +858,44 @@ export default function HomePage() {
             ) : (
               <>
                 {effectiveViewMode === 'square' ? (
-                  <div className="columns-1 desktop-md:columns-2 gap-4">
-                    {articles.map((article, idx) => (
-                      <motion.div
-                        key={article.id}
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          shouldReduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
-                        }
-                        className="break-inside-avoid mb-4"
-                      >
-                        <ArticleCardSquare
-                          article={article}
-                          onTagClick={handleTagClick}
-                          onArticleClick={handleArticleClick}
-                        />
-                      </motion.div>
-                    ))}
-                  </div>
+                  isDesktopMdOrUp ? (
+                    <TwoColumnMasonry
+                      articles={articles}
+                      shouldReduceMotion={shouldReduceMotion}
+                      handleTagClick={handleTagClick}
+                      handleArticleClick={handleArticleClick}
+                      placeholderText={t('home.articles.moreComingSoon') || "Больше интересного впереди..."}
+                    />
+                  ) : (
+                    <div className="flex flex-col gap-4">
+                      {articles.map((article, idx) => (
+                        <motion.div
+                          key={article.id}
+                          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+                          }
+                          className="break-inside-avoid mb-4"
+                        >
+                          <ArticleCardSquare
+                            article={article}
+                            onTagClick={handleTagClick}
+                            onArticleClick={handleArticleClick}
+                          />
+                        </motion.div>
+                      ))}
+                      {/* Placeholder to balance the masonry grid */}
+                      <div className="break-inside-avoid mb-4 min-h-[200px] rounded-[var(--radius-lg)] border-2 border-dashed border-border/40 bg-surface-subtle/20 flex flex-col items-center justify-center text-muted-foreground/60 p-6 text-center select-none">
+                        <div className="rounded-full bg-surface-subtle p-3 mb-3">
+                          <Sparkle className="w-5 h-5 text-primary/60" />
+                        </div>
+                        <span className="text-sm font-medium">{t('home.articles.moreComingSoon') || "Больше интересного впереди..."}</span>
+                      </div>
+                    </div>
+                  )
                 ) : (
                   <div className="space-y-3 sm:space-y-4 lg:space-y-5">
                     {articles.map((article, idx) => (

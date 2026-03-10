@@ -28,49 +28,48 @@ export function BlogCatalogCard({ blog, to, className }: BlogCatalogCardProps) {
       to={to}
       className={cn(
         'group flex flex-col overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none min-h-0',
-        'transition-colors hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
+        'transition-all duration-150 hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
         className
       )}
     >
-      {/* Banner: display completely in original aspect ratio, fallback to aspect-video */}
-      {bannerSrc ? (
-        <img
-          src={bannerSrc}
-          alt=""
-          className="w-full shrink-0 h-auto block bg-muted"
-        />
-      ) : (
-        <div
-          className="w-full shrink-0 aspect-video bg-muted"
-          aria-hidden
-        />
-      )}
+      {/* Banner: Fixed aspect ratio container (16:9 to match cropper), object-contain ensures no cropping */}
+      <div
+        className="relative w-full shrink-0 overflow-hidden aspect-[16/9] bg-muted flex items-center justify-center"
+        aria-hidden
+      >
+        {bannerSrc ? (
+          <img
+            src={bannerSrc}
+            alt=""
+            className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+        ) : null}
+      </div>
 
       {/* Content: avatar overlaps banner, then name / handle / description / subscribers; flex-1 so equal-height cards in grid fill row */}
-      <div
-        className="relative flex flex-1 flex-col min-h-0 bg-surface-subtle px-4 pb-4 pt-0 transition-colors group-hover:bg-surface-hover/60"
-        style={{ marginTop: -AVATAR_OVERLAP }}
-      >
-        <div className="flex gap-3">
+      <div className="relative flex flex-1 flex-col min-h-0 bg-surface-subtle px-4 pb-4 transition-colors group-hover:bg-surface-hover/60">
+        <div className="flex items-end justify-start gap-3">
           <Avatar
-            className="h-14 w-14 shrink-0 rounded-full border-2 border-background"
-            style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+            className="shrink-0 rounded-[var(--radius-md)] border-4 border-surface-subtle bg-muted z-10 transition-colors group-hover:border-primary"
+            style={{ width: AVATAR_SIZE, height: AVATAR_SIZE, marginTop: -AVATAR_OVERLAP }}
           >
             <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
-            <AvatarFallback className="rounded-full text-lg font-medium">{initial}</AvatarFallback>
+            <AvatarFallback className="rounded-[var(--radius-md)] text-lg font-medium">{initial}</AvatarFallback>
           </Avatar>
-          <div className="min-w-0 flex-1 pt-1">
-            <h3 className="font-semibold text-foreground truncate">{blog.name}</h3>
-            <p className="text-sm text-muted-foreground truncate">@{blog.slug}</p>
-            {blog.description ? (
-              <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{blog.description}</p>
-            ) : null}
-            {blog.subscribers_count != null && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
-              </p>
-            )}
-          </div>
+          
+          {blog.subscribers_count != null && (
+            <div className="min-w-0 flex-1 text-sm font-medium text-muted-foreground pb-1 truncate">
+              {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
+            </div>
+          )}
+        </div>
+        
+        <div className="min-w-0 flex-1 pt-3">
+          <h3 className="font-semibold text-foreground truncate">{blog.name}</h3>
+          <p className="text-sm text-muted-foreground truncate">@{blog.slug}</p>
+          {blog.description ? (
+            <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2">{blog.description}</p>
+          ) : null}
         </div>
       </div>
     </Link>

@@ -309,6 +309,11 @@ export const ArticleCard = memo(function ArticleCard({
                 {t(`realms.${realmSlugOverride}`)}
               </Badge>
             )}
+            {article.publicationType && (
+              <Badge className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10">
+                {t(`createArticle.publicationTypeOptions.${article.publicationType}`)}
+              </Badge>
+            )}
             {article.difficulty && (
               <Badge variant="secondary" className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10">
                 {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}

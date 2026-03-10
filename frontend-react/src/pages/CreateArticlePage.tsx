@@ -53,6 +53,7 @@ import {
   MAX_IMAGE_SIZE,
   MAX_TAGS,
 } from '@/pages/create-edit/constants'
+import { StickyFormBar } from '@/components/StickyFormBar'
 import { CreateArticleStepContent, CreateArticleStepMeta, CreateArticleStepPreview } from '@/pages/create-edit'
 import { createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
@@ -1523,18 +1524,11 @@ export default function CreateArticlePage() {
         </div>
       </div>
 
-      {/* Статичная панель вынесена из контейнера с padding, чтобы растягиваться на всю ширину #app-shell-scroll без обрезки (overflow-auto у предка обрезал -mx-4/-mx-6). На мобилках скрывается при скролле вниз, показывается при скролле вверх (prefers-reduced-motion учитывается). */}
-      <div
+      {/* Статичная панель: полная ширина, прижата к низу; на мобилках скрывается при скролле вниз (prefers-reduced-motion учитывается). */}
+      <StickyFormBar
+        visible={stickyBarVisible}
         aria-hidden={isMobile && !stickyBarVisible}
-        className={cn(
-          "sticky bottom-0 z-10 w-full min-h-[44px] shrink-0",
-          "mt-8 pt-5 pb-5 sm:mt-6 sm:pt-3 sm:pb-3",
-          "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]",
-          "transition-transform duration-200 ease-out motion-reduce:transition-none",
-          isMobile && !stickyBarVisible && "translate-y-full"
-        )}
       >
-        <div className="container grid min-h-[44px] shrink-0 grid-cols-2 gap-2 sm:gap-4 px-4 sm:px-6">
               <Button
                 variant="outline"
                 onClick={handleSaveDraft}
@@ -1600,8 +1594,7 @@ export default function CreateArticlePage() {
                   <CaretRight size={14} className="shrink-0 sm:w-4 sm:h-4" />
                 </Button>
               )}
-        </div>
-      </div>
+      </StickyFormBar>
 
       {/* Модальное окно при выходе с несохранёнными изменениями — Drawer на мобильных, Dialog на десктопе */}
       {(() => {

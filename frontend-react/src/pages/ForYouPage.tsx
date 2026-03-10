@@ -14,6 +14,7 @@ import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import { ForYouCardSkeleton } from '@/components/skeletons/ForYouCardSkeleton';
 import { useRealmsQuery } from '@/hooks/useRealm';
+import { useAuthStore } from '@/stores/authStore';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -48,6 +49,7 @@ export default function ForYouPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
   const [page, setPage] = useState(1);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
@@ -95,10 +97,7 @@ export default function ForYouPage() {
   return (
     <>
     <div className="min-h-screen bg-background">
-      <main className="container px-4 sm:px-6 py-6 pb-24 max-w-3xl mx-auto">
-        <h1 className="text-2xl font-bold tracking-tight mb-2">{t('forYou.title')}</h1>
-        <p className="text-muted-foreground text-sm mb-6">{t('forYou.description')}</p>
-
+      <main className="w-full px-4 sm:px-6 py-6 pb-24">
         <div className="space-y-4">
           {isLoading ? (
             <ForYouFeedSkeletons />
@@ -144,6 +143,7 @@ export default function ForYouPage() {
                       key={key}
                       discussion={item.data}
                       realmSlugOverride={realmSlug}
+                      reactionsDisabled={!user}
                     />
                   );
                 }

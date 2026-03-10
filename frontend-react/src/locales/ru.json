@@ -381,7 +381,12 @@
     "gym": "Тренажёрный зал",
     "outdoor-activities": "Активный отдых",
     "fishing-hunting": "Рыбалка и охота",
-    "winter-sports": "Зимние виды спорта"
+    "winter-sports": "Зимние виды спорта",
+    "qa-testing": "QA и тестирование",
+    "performance-reliability": "Производительность и отказоустойчивость",
+    "test-automation": "Автоматизация тестирования",
+    "mentorship": "Менторство",
+    "wellbeing-mental-health": "Благополучие и ментальное здоровье"
   },
   "hubGroups": {
     "development": "Разработка",
@@ -450,6 +455,7 @@
     "on": "Вкл",
     "off": "Выкл",
     "save": "Сохранить",
+    "saveAndContinue": "Сохранить и продолжить",
     "saving": "Сохранение…",
     "cancel": "Отмена",
     "apply": "Применить",
@@ -571,6 +577,7 @@
       "cover": "Обложка профиля",
       "coverRecommended": "Рекомендуется 1600 × 400px (соотношение 4:1)",
       "noCover": "Обложка еще не добавлена",
+      "noAvatar": "Аватар еще не добавлен",
       "addCover": "Добавьте баннер для персонализации профиля",
       "changeCover": "Изменить обложку",
       "uploadCover": "Загрузить обложку",
@@ -602,6 +609,7 @@
       "uploadAvatar": "Загрузить аватар",
       "useUrl": "Использовать ссылку",
       "nickname": "Псевдоним",
+      "nicknamePlaceholder": "Введите ваш псевдоним",
       "bio": "Биография",
       "charactersLeft": "символов осталось",
       "bioPlaceholder": "Поделитесь кратким представлением, чтобы читатели знали, кто вы.",
@@ -677,6 +685,7 @@
       "imageTooLarge": "Изображение слишком большое. Максимальный размер: {size}.",
       "availabilityAndContact": "Доступность и контакты",
       "tag": "Тег профиля",
+      "tagPlaceholder": "Введите ваш тег",
       "tagHint": "3-24 символа: буквы, цифры, подчёркивание",
       "mentoring": "Менторство",
       "consulting": "Консалтинг",
@@ -703,6 +712,8 @@
       "bioTooLongDescription": "Биография должна содержать не более {limit} символов.",
       "tagInvalid": "Некорректный тег",
       "tagInvalidDescription": "3–24 символа: буквы, цифры, подчёркивание. Должен быть уникальным.",
+      "tagValidationError": "3–24 символа: только латиница, цифры и подчёркивание.",
+      "tagTaken": "Этот тег уже занят.",
       "uploadError": "Ошибка загрузки изображения. Проверьте формат (JPG, PNG, WEBP) и размер (макс. 8MB).",
       "authError": "Требуется авторизация. Пожалуйста, войдите снова.",
       "waitForRealms": "Загрузка разделов. Подождите немного и попробуйте снова."
@@ -3365,6 +3376,7 @@
     "articles": {
       "notFound": "Статьи не найдены",
       "notFoundDescription": "Попробуйте изменить поиск или фильтры",
+      "moreComingSoon": "Больше интересного впереди...",
       "clearFilters": "Очистить фильтры"
     },
     "pagination": {
@@ -4802,7 +4814,8 @@
     "viewProfile": "Профиль",
     "writeStory": "Написать",
     "writeArticle": "Написать статью",
-    "writeBlog": "Написать блог",
+    "writePost": "Написать пост",
+    "createBlog": "Создать блог",
     "writeDiscussion": "Создать обсуждение",
     "achievements": "Достижения",
     "settings": "Настройки",
@@ -5552,6 +5565,10 @@
       "views": "1.2k",
       "difficulty": "Средний"
     },
+    "inside": {
+      "title": "Как это выглядит внутри",
+      "subtitle": "Реальные карточки статей в том же виде, в котором вы увидите их в ленте."
+    },
     "articles": {
       "latestTitle": "Свежее из ленты",
       "latestSubtitle": "Что сейчас обсуждает сообщество",
@@ -5984,7 +6001,8 @@
     "postsSection": "Посты",
     "myHubsTitle": "Мои хабы",
     "manage": "Управлять",
-    "myHubsEmpty": "Подписок пока нет"
+    "myHubsEmpty": "Подписок пока нет",
+    "searchNoResults": "По запросу ничего не найдено"
   },
   "onboarding": {
     "chooseTopics": "Выберите интересные темы",
@@ -6002,7 +6020,9 @@
     "pleaseTryAgain": "Попробуйте ещё раз",
     "failedToSaveSubscriptions": "Не удалось сохранить подписки",
     "welcome": "Добро пожаловать!",
-    "welcomeDescription": "Заполните свой профиль, чтобы начать."
+    "welcomeDescription": "Заполните свой профиль, чтобы начать.",
+    "profileImages": "Обложка и аватар",
+    "profileImagesDescription": "Загрузите или вставьте ссылку (макс. 2 МБ). Опционально."
   },
   "forYou": {
     "title": "Для вас",
@@ -6219,9 +6239,9 @@
     "userUnbanned": "Пользователь разблокирован",
     "bannedList": "Заблокированные",
     "noBans": "Нет заблокированных",
-    "postPreviewImageLabel": "Превью поста (необязательно)",
+    "contentLabel": "Контент",
+    "postPreviewImageLabel": "Превью поста",
     "postPreviewImageHint": "Макс. 2 МБ",
-    "contentRequired": "Контент обязателен",
     "deleteBlog": "Удалить блог",
     "deleteBlogTitle": "Удалить блог?",
     "deleteBlogConfirm": "Все посты и подписки будут удалены. Это действие нельзя отменить.",

@@ -377,7 +377,12 @@
     "gym": "Gym",
     "outdoor-activities": "Outdoor Activities",
     "fishing-hunting": "Fishing & Hunting",
-    "winter-sports": "Winter Sports"
+    "winter-sports": "Winter Sports",
+    "qa-testing": "QA & Testing",
+    "performance-reliability": "Performance & Reliability",
+    "test-automation": "Test Automation",
+    "mentorship": "Mentorship",
+    "wellbeing-mental-health": "Wellbeing & Mental Health"
   },
   "hubGroups": {
     "development": "Development",
@@ -446,6 +451,7 @@
     "on": "On",
     "off": "Off",
     "save": "Save",
+    "saveAndContinue": "Save and continue",
     "saving": "Saving…",
     "cancel": "Cancel",
     "apply": "Apply",
@@ -567,6 +573,7 @@
       "cover": "Profile cover",
       "coverRecommended": "Recommended 1600 × 400px (4:1 ratio)",
       "noCover": "No cover image yet",
+      "noAvatar": "No avatar added yet",
       "addCover": "Add a banner to personalize your profile",
       "changeCover": "Change cover",
       "uploadCover": "Upload cover",
@@ -598,6 +605,7 @@
       "uploadAvatar": "Upload avatar",
       "useUrl": "Use URL",
       "nickname": "Nickname",
+      "nicknamePlaceholder": "Enter your nickname",
       "bio": "Bio",
       "charactersLeft": "characters left",
       "bioPlaceholder": "Share a short introduction to let readers know who you are.",
@@ -673,6 +681,7 @@
       "imageTooLarge": "Image is too large. Maximum size: {size}.",
       "availabilityAndContact": "Availability & Contact",
       "tag": "Profile Tag",
+      "tagPlaceholder": "Enter your tag",
       "tagHint": "3-24 characters: letters, numbers, underscore",
       "mentoring": "Mentoring",
       "consulting": "Consulting",
@@ -699,6 +708,8 @@
       "bioTooLongDescription": "Bio must be {limit} characters or less.",
       "tagInvalid": "Invalid tag",
       "tagInvalidDescription": "Use 3–24 characters: letters, numbers, underscore. Must be unique.",
+      "tagValidationError": "3–24 characters: Latin letters, numbers, underscore only.",
+      "tagTaken": "This tag is already taken.",
       "uploadError": "Image upload failed. Check file format (JPG, PNG, WEBP) and size (max 8MB).",
       "authError": "Authorization required. Please sign in again.",
       "waitForRealms": "Loading realms. Please wait a moment and try again."
@@ -3378,6 +3389,7 @@
     "articles": {
       "notFound": "No articles found",
       "notFoundDescription": "Try adjusting your search or filters",
+      "moreComingSoon": "More interesting articles ahead...",
       "clearFilters": "Clear filters"
     },
     "pagination": {
@@ -4820,7 +4832,8 @@
     "viewProfile": "View profile",
     "writeStory": "Write a story",
     "writeArticle": "Write article",
-    "writeBlog": "Write blog",
+    "writePost": "Write post",
+    "createBlog": "Create blog",
     "writeDiscussion": "Start discussion",
     "achievements": "Achievements",
     "settings": "Settings",
@@ -5477,6 +5490,10 @@
       "views": "1.2k",
       "difficulty": "Intermediate"
     },
+    "inside": {
+      "title": "How it looks inside",
+      "subtitle": "Real article cards with the same layout you will see in the feed."
+    },
     "articles": {
       "latestTitle": "Fresh from the feed",
       "latestSubtitle": "What the community is discussing right now",
@@ -5909,7 +5926,8 @@
     "postsSection": "Posts",
     "myHubsTitle": "My hubs",
     "manage": "Manage",
-    "myHubsEmpty": "No subscriptions yet"
+    "myHubsEmpty": "No subscriptions yet",
+    "searchNoResults": "No hubs match your search"
   },
   "onboarding": {
     "chooseTopics": "Choose topics you care about",
@@ -5927,7 +5945,9 @@
     "pleaseTryAgain": "Please try again",
     "failedToSaveSubscriptions": "Failed to save subscriptions",
     "welcome": "Welcome!",
-    "welcomeDescription": "Complete your profile to get started."
+    "welcomeDescription": "Complete your profile to get started.",
+    "profileImages": "Cover & Avatar",
+    "profileImagesDescription": "Upload or paste a URL (max 2MB each). Optional."
   },
   "forYou": {
     "title": "For You",
@@ -6144,9 +6164,9 @@
     "userUnbanned": "User unbanned",
     "bannedList": "Banned users",
     "noBans": "No banned users",
-    "postPreviewImageLabel": "Preview image (optional)",
+    "contentLabel": "Content",
+    "postPreviewImageLabel": "Post preview",
     "postPreviewImageHint": "Max 2 MB",
-    "contentRequired": "Content is required",
     "deleteBlog": "Delete blog",
     "deleteBlogTitle": "Delete blog?",
     "deleteBlogConfirm": "All posts and subscriptions will be removed. This action cannot be undone.",

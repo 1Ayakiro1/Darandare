@@ -22,7 +22,7 @@ import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, type RealmSlug } from '@/lib/realms'
 import { uploadImage } from '@/lib/upload'
-import { normalizeR2Url } from '@/lib/r2-url-helper'
+import { normalizeR2Url, getR2ImageSrc } from '@/lib/r2-url-helper'
 import { logger } from '@/lib/logger'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -61,16 +61,25 @@ export function ProfileSettings() {
 
   // Sync form from realm-scoped profile when user switches realm or data loads
   useEffect(() => {
-    if (!profileByRealm?.user || !editingRealmId) return
+    if (!profileByRealm?.user) return
     const u = profileByRealm.user
     const av = u.avatarUrl ?? null
     const cov = u.coverImageUrl ?? null
     setNickname(u.username ?? '')
     setBio(u.bio ?? '')
     setTag((u as { tag?: string }).tag ?? '')
-    setAvatarPreview(av ? normalizeR2Url(av) || av : null)
+    if (editingRealmId) {
+      setAvatarPreview((prev) => {
+        const next = av ? normalizeR2Url(av) || av : (user?.avatar ? normalizeR2Url(user.avatar) || user.avatar : null)
+        if (!next && prev) return prev
+        return next
+      })
+    } else {
+      setAvatarPreview(av ? normalizeR2Url(av) || av : null)
+    }
     setCoverPreview(cov ? normalizeR2Url(cov) || cov : null)
-  }, [editingRealmSlug, editingRealmId, profileByRealm])
+    setAvatarLoadError(false)
+  }, [editingRealmSlug, editingRealmId, profileByRealm, user?.avatar])
 
   // When user navigates to settings in another realm, switch the editing tab to match URL
   useEffect(() => {
@@ -104,6 +113,7 @@ export function ProfileSettings() {
   const [coverRemoved, setCoverRemoved] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [coverUrl, setCoverUrl] = useState<string | null>(null)
+  const [avatarLoadError, setAvatarLoadError] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
   // Contact & Social state
@@ -249,7 +259,7 @@ export function ProfileSettings() {
 
     const trimmedTag = tag.trim()
     if (trimmedTag.length > 0 && !/^[a-zA-Z0-9_]{3,24}$/.test(trimmedTag)) {
-      toast.error(t('settings.profile.tagInvalid'))
+      toast.error(t('settings.profile.tagValidationError'))
       return
     }
 
@@ -320,7 +330,14 @@ export function ProfileSettings() {
       setIsEditProfileOpen(false)
     } catch (error: unknown) {
       logger.error('Failed to update profile', error)
-      toast.error(t('settings.profile.profileUpdateFailed'))
+      const code = (error as { code?: string })?.code
+      if (code === 'TAG_VALIDATION') {
+        toast.error(t('settings.profile.tagValidationError'))
+      } else if (code === 'TAG_TAKEN') {
+        toast.error(t('settings.profile.tagTaken'))
+      } else {
+        toast.error(t('settings.profile.profileUpdateFailed'))
+      }
     } finally {
       setIsSaving(false)
     }
@@ -536,14 +553,20 @@ export function ProfileSettings() {
         <Label className="text-sm font-semibold">{t('settings.profile.yourProfile')}</Label>
         
         <div className="flex items-center gap-3 p-3 rounded-[var(--radius-md)] border-0 shadow-none bg-surface-subtle">
-          {/* Avatar preview */}
-          <div className={cn('relative w-12 h-12 overflow-hidden rounded-[var(--radius-md)] shadow-sm shrink-0 border border-border/50', !avatarPreview && colorClass)}>
-            {avatarPreview ? (
-              <img loading="lazy" src={avatarPreview} alt={nickname} className="h-full w-full object-cover rounded-[var(--radius-md)]" />
+          {/* Avatar preview — как в EditProfileModal: rounded-[var(--radius-lg)] border-2, размер w-12 h-12 */}
+          <div className={cn('relative w-12 h-12 shrink-0 overflow-hidden rounded-[var(--radius-lg)] border-2 border-border', !avatarPreview && !avatarLoadError && colorClass)}>
+            {avatarPreview && !avatarLoadError ? (
+              <img
+                loading="lazy"
+                src={getR2ImageSrc(avatarPreview) ?? avatarPreview}
+                alt={nickname}
+                className="h-full w-full object-cover"
+                onError={() => setAvatarLoadError(true)}
+              />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
                 {(nickname || user?.nickname || 'A').charAt(0).toUpperCase()}
-                  </div>
+              </div>
             )}
           </div>
           
@@ -724,19 +747,26 @@ export function ProfileSettings() {
           setAvatarFile(file)
           setAvatarRemoved(removed)
           if (file || removed) setAvatarUrl(null)
+          if (removed) {
+            setAvatarPreview(null)
+            setAvatarLoadError(false)
+          }
         }}
         onCoverChange={(file, removed) => {
           setCoverFile(file)
           setCoverRemoved(removed)
           if (file || removed) setCoverUrl(null)
+          if (removed) setCoverPreview(null)
         }}
         onAvatarUrlChange={(url) => {
           setAvatarUrl(url)
+          setAvatarPreview(url)
           setAvatarFile(null)
           setAvatarRemoved(false)
         }}
         onCoverUrlChange={(url) => {
           setCoverUrl(url)
+          setCoverPreview(url)
           setCoverFile(null)
           setCoverRemoved(false)
         }}

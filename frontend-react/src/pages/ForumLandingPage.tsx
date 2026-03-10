@@ -1,28 +1,25 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
-import { useCommunityBasePath } from '@/hooks/useRealm'
 import { getLastRealmSlug } from '@/lib/realms'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { SplittingText } from '@/components/SplittingText'
+import { LightRays } from '@/components/magicui/light-rays'
+import { ShimmerButton } from '@/components/magicui/shimmer-button'
+import { Marquee } from '@/components/magicui/marquee'
+import { MagicCard } from '@/components/magicui/magic-card'
+import { HeroVideoDialog } from '@/components/magicui/hero-video-dialog'
+import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import {
   Trophy,
   Code,
   ChatCircle,
   CaretRight,
-  Clock,
-  Eye,
   Star,
-  Play,
-  CircleNotch,
-  ArrowClockwise,
   Flask,
-  Heart,
   Palette,
   Newspaper,
   MegaphoneSimple,
@@ -62,21 +59,8 @@ const MARQUEE_TAG_KEYS = (() => {
 
 export default function ForumLandingPage() {
   const navigate = useNavigate()
-  const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  // Video loads only on Play click — zero requests until user interacts
-  const [videoPlaying, setVideoPlaying] = useState(false)
-  const [videoLoaded, setVideoLoaded] = useState(false)
-  const [videoError, setVideoError] = useState(false)
-  const [videoKey, setVideoKey] = useState(0)
-
-  const handleVideoRetry = () => {
-    setVideoError(false)
-    setVideoLoaded(false)
-    setVideoPlaying(false)
-    setVideoKey((k) => k + 1)
-  }
 
   /** CTA: go to last selected realm community or realm-picker if none. */
   const communityTarget = (() => {
@@ -103,12 +87,7 @@ export default function ForumLandingPage() {
   const heroCardRotateX = useTransform(
     scrollYProgress,
     [0, 0.15, 0.4, 0.7, 1],
-    [0, -18, 0, 18, 0]
-  )
-  const heroCardRotateY = useTransform(
-    scrollYProgress,
-    [0, 0.2, 0.6, 1],
-    [0, 12, -8, 0]
+    [0, -35, 0, 35, 0]
   )
   const prefersReducedMotion = useReducedMotion()
 
@@ -142,24 +121,22 @@ export default function ForumLandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <section className="relative overflow-hidden">
+        <LightRays
+          className={cn('inset-0')}
+          count={7}
+          blur={40}
+          speed={8}
+        />
         <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary/3 rounded-full blur-2xl pointer-events-none hidden lg:block" aria-hidden />
-        <div className="container px-6 pt-12 pb-16 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
-          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 items-center">
-            <div className="space-y-6 sm:space-y-6 max-w-xl">
+        <div className="container relative z-10 px-6 pt-12 pb-16 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+          <div className="grid lg:grid-cols-1 gap-8 lg:gap-16 items-center">
+            <div className="space-y-6 sm:space-y-6 max-w-2xl mx-auto text-left sm:text-center">
               <h1
                 ref={heroHeadingRef}
                 tabIndex={-1}
-                className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] animate-hero-title-subtle focus:outline-none"
+                className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] focus:outline-none"
               >
-                <SplittingText
-                  as="span"
-                  split="chars"
-                  staggerDelay={0.05}
-                  delayUntilInView={false}
-                  className="block"
-                >
-                  {t('forumLanding.hero.title')}
-                </SplittingText>
+                {t('forumLanding.hero.title')}
               </h1>
 
               <SplittingText
@@ -167,25 +144,27 @@ export default function ForumLandingPage() {
                 split="words"
                 staggerDelay={0.05}
                 delayUntilInView={false}
-                className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed"
+                className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed sm:max-w-2xl sm:mx-auto lg:max-w-3xl lg:mx-auto"
               >
                 {t('forumLanding.hero.description')}
               </SplittingText>
 
-              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1 sm:pt-2">
-                <Button
-                  size="lg"
-                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto group transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1 sm:pt-2 sm:justify-center lg:justify-center lg:max-w-md lg:mx-auto">
+                <ShimmerButton
+                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto font-medium"
+                  borderRadius="var(--radius-md)"
                   onClick={handleMainCTA}
                   aria-label={t('forumLanding.hero.startFree')}
                 >
-                  {t('forumLanding.hero.startFree')}
-                  <CaretRight size={16} weight="regular" className="ml-2 shrink-0 group-hover:translate-x-1 transition-transform duration-300" />
-                </Button>
+                  <span className="flex items-center text-primary-foreground font-semibold">
+                    {t('forumLanding.hero.startFree')}
+                    <CaretRight size={16} weight="bold" className="ml-2 shrink-0 group-hover:translate-x-1 transition-transform duration-300" />
+                  </span>
+                </ShimmerButton>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 w-full sm:w-auto"
+                  className="text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 min-h-[44px] sm:min-h-[48px] w-full sm:w-auto flex items-center justify-center"
                   onClick={() => navigate('/pricing')}
                   aria-label={t('forumLanding.hero.pricing')}
                 >
@@ -194,85 +173,24 @@ export default function ForumLandingPage() {
               </div>
             </div>
 
-            <div className="hidden lg:flex lg:justify-center lg:w-full relative">
-              <motion.div
-                className="relative w-fit max-w-[320px]"
-                style={{
-                  ...(prefersReducedMotion ? {} : { rotateX: heroCardRotateX, rotateY: heroCardRotateY }),
-                  transformPerspective: 1000,
-                }}
-              >
-                <div className="absolute inset-0 -m-32 bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" aria-hidden />
-                <Card className="relative overflow-hidden border border-border/60 bg-surface-subtle hover:border-primary/50 transition-all duration-300 shadow-lg max-lg:animate-none lg:animate-float-gentle">
-                <div className="relative w-full overflow-hidden border-b border-border/50 bg-muted/30">
-                  <div className="aspect-[16/10] w-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10">
-                    <img
-                      src="/aetheris_logo.svg"
-                      alt=""
-                      className="h-24 w-24 sm:h-28 sm:w-28 invert dark:invert-0 opacity-60"
-                      aria-hidden
-                    />
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-2.5">
-                  <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug line-clamp-2">
-                    {t('forumLanding.demoCard.title')}
-                    <span className="inline-block w-[0.6ch] shrink-0" aria-hidden />
-                    <span className="inline-block w-[2px] h-[1em] bg-foreground align-middle animate-[caret-blink_1s_infinite]" />
-                  </h2>
-
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <div className="w-4 h-4 rounded-full bg-gradient-to-br from-primary/50 to-primary/20 flex items-center justify-center text-[8px] font-medium text-primary-foreground">
-                        G
-                      </div>
-                      <span className="font-medium">{t('forumLanding.demoCard.author')}</span>
-                    </div>
-                    <span className="text-muted-foreground/50">·</span>
-                    <span>{t('forumLanding.demoCard.timeAgo')}</span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/5 text-primary hover:bg-primary/10">
-                      {t('forumLanding.demoCard.tagRust')}
-                    </Badge>
-                    <Badge variant="secondary" className="rounded text-[10px] px-1.5 py-0 bg-primary/5 text-primary hover:bg-primary/10">
-                      {t('forumLanding.demoCard.tagPerformance')}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Clock size={12} weight="regular" className="shrink-0" />
-                      <span>{t('forumLanding.demoCard.readTime')}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Eye size={12} weight="regular" className="shrink-0" />
-                      <span>{t('forumLanding.demoCard.views')}</span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-              </motion.div>
-            </div>
-
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border/50 bg-background overflow-hidden py-3 sm:py-5" aria-hidden="true">
-        <div className="flex animate-marquee gap-5 sm:gap-8 whitespace-nowrap">
-          {[...marqueeTagKeys, ...marqueeTagKeys].map((key, i) => (
+      <section className="border-t border-border/50 bg-background overflow-hidden py-3 sm:py-5 relative" aria-hidden="true">
+        <Marquee pauseOnHover className="[--gap:2rem] sm:[--gap:3rem]">
+          {marqueeTagKeys.map((key) => (
             <span
-              key={`${key}-${i}`}
+              key={key}
               className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors cursor-default"
             >
               <span className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-primary/60" aria-hidden />
               {t(`forumLanding.marqueeTags.${key}`)}
             </span>
           ))}
-        </div>
+        </Marquee>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-background"></div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-background"></div>
       </section>
 
       <section className="container px-6 py-14 sm:py-16 lg:py-20 border-t border-border/50" aria-labelledby="realms-heading">
@@ -291,29 +209,34 @@ export default function ForumLandingPage() {
                   ? Flask
                   : Palette
             return (
-              <Link
+              <MagicCard
                 key={realm.slug}
-                to={`/${realm.slug}/community`}
-                className="group flex flex-col rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle p-4 sm:p-5 text-left hover:border-primary/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/60"
+                gradientOpacity={0.15}
               >
-                <Icon size={32} weight="regular" className="text-primary mb-3 shrink-0 sm:w-9 sm:h-9" aria-hidden />
-                <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1.5">
-                  {t(`forumLanding.realms.${realm.slug}.title`)}
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed flex-1">
-                  {t(`forumLanding.realms.${realm.slug}.description`)}
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:underline underline-offset-4">
-                  {t('forumLanding.realms.explore')}
-                  <CaretRight size={16} weight="regular" className="shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
+                <Link
+                  to={`/${realm.slug}/community`}
+                  className="flex flex-col h-full w-full p-4 sm:p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <Icon size={32} weight="regular" className="text-primary mb-3 shrink-0 sm:w-9 sm:h-9" aria-hidden />
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1.5">
+                    {t(`forumLanding.realms.${realm.slug}.title`)}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed flex-1">
+                    {t(`forumLanding.realms.${realm.slug}.description`)}
+                  </p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:underline underline-offset-4">
+                    {t('forumLanding.realms.explore')}
+                    <CaretRight size={16} weight="regular" className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </MagicCard>
             )
           })}
         </div>
       </section>
 
-      <section className="relative bg-surface-subtle border-t border-border/50 overflow-hidden" aria-labelledby="customization-heading">
+      <section className="relative bg-surface-subtle overflow-hidden" aria-labelledby="customization-heading">
         <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
           <div className="max-w-2xl">
             <div className="flex items-start gap-3 sm:gap-4">
@@ -347,9 +270,10 @@ export default function ForumLandingPage() {
             { key: 'blogs', Icon: MegaphoneSimple },
             { key: 'forums', Icon: ChatsTeardrop },
           ].map(({ key, Icon }) => (
-            <div
+            <MagicCard
               key={key}
-              className="rounded-[var(--radius-md)] border border-border/60 bg-surface-subtle p-4 sm:p-5"
+              className="border-0 bg-surface-subtle shadow-none transition-colors hover:bg-surface-hover/60 p-4 sm:p-5"
+              gradientOpacity={0.15}
             >
               <Icon size={32} weight="regular" className="text-primary mb-3 shrink-0 sm:w-9 sm:h-9" aria-hidden />
               <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1.5">
@@ -358,7 +282,7 @@ export default function ForumLandingPage() {
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(`forumLanding.formats.${key}.description`)}
               </p>
-            </div>
+            </MagicCard>
           ))}
         </div>
       </section>
@@ -382,7 +306,7 @@ export default function ForumLandingPage() {
             ].map(({ key, Icon }) => (
               <div
                 key={key}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-surface-subtle px-3.5 py-1.5 text-xs sm:text-sm font-medium text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-surface-subtle px-3.5 py-1.5 text-xs sm:text-sm font-medium text-foreground"
               >
                 <Icon size={16} weight="regular" className="text-primary shrink-0" aria-hidden />
                 <span>{t(`forumLanding.apps.${key}.title`)}</span>
@@ -392,58 +316,17 @@ export default function ForumLandingPage() {
         </div>
       </section>
 
-      <section className="relative bg-surface-subtle border-y border-border/50 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-2xl opacity-60 pointer-events-none" aria-hidden />
-        
+      <section className="relative bg-surface-subtle overflow-hidden">
         <div className="container relative px-6 py-14 sm:py-16 lg:py-20">
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-center">
             <div className="relative w-full lg:max-w-none order-2 lg:order-1">
-              <div className="relative w-full aspect-video rounded-[var(--radius-md)] overflow-hidden border border-border/60 bg-surface-subtle shadow-lg">
-                {!videoPlaying ? (
-                  <button
-                    type="button"
-                    onClick={() => setVideoPlaying(true)}
-                    className="absolute inset-0 z-10 flex items-center justify-center bg-surface-subtle hover:bg-surface-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    aria-label={t('forumLanding.features.playVideo')}
-                  >
-                    <Play className="h-14 w-14 sm:h-16 sm:w-16 ml-1 fill-current text-primary transition-transform hover:scale-110" weight="fill" />
-                  </button>
-                ) : videoError ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-surface-subtle p-4">
-                    <p className="text-sm text-muted-foreground text-center">
-                      {t('forumLanding.features.videoError')}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleVideoRetry}
-                      className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] text-sm text-primary hover:text-primary/80 hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      aria-label={t('forumLanding.features.videoRetry')}
-                    >
-                      <ArrowClockwise size={16} weight="regular" className="shrink-0" />
-                      {t('forumLanding.features.videoRetry')}
-                    </button>
-                  </div>
-                ) : !videoLoaded ? (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface-subtle">
-                    <CircleNotch className="h-10 w-10 animate-spin text-primary/60" aria-hidden />
-                    <span className="text-sm font-medium text-muted-foreground">
-                      {t('forumLanding.features.videoLoading')}
-                    </span>
-                  </div>
-                ) : null}
-                {videoPlaying && !videoError && (
-                  <iframe
-                    key={videoKey}
-                    src="https://www.youtube.com/embed/HD9I4L5klGo?autoplay=1"
-                    title="Aetheris Demo"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${videoLoaded ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-                    onLoad={() => setVideoLoaded(true)}
-                    onError={() => setVideoError(true)}
-                  />
-                )}
-              </div>
+              <HeroVideoDialog
+                className="w-full"
+                animationStyle="from-center"
+                videoSrc="https://www.youtube.com/embed/HD9I4L5klGo?autoplay=1"
+                thumbnailSrc="https://img.youtube.com/vi/HD9I4L5klGo/maxresdefault.jpg"
+                thumbnailAlt="Aetheris Demo"
+              />
             </div>
 
             <div className="space-y-4 order-1 lg:order-2">

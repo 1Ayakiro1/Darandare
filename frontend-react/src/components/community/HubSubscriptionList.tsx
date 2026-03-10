@@ -118,28 +118,6 @@ export function HubSubscriptionList({
   if (useAccordion) {
     return (
       <div className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground h-8 text-xs"
-            onClick={expandAll}
-            disabled={allExpanded}
-          >
-            {t('feedSettings.expandAll')}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground h-8 text-xs"
-            onClick={collapseAll}
-            disabled={allCollapsed}
-          >
-            {t('feedSettings.collapseAll')}
-          </Button>
-        </div>
         <Accordion
           type="multiple"
           value={accordionValue}

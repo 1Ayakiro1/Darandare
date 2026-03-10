@@ -29,6 +29,9 @@ import {
 } from '@/lib/blog-constants';
 import { createCroppedImageBlob } from '@/pages/create-edit/utils';
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog';
+import { StickyFormBar } from '@/components/StickyFormBar';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useHideBarOnScrollDown } from '@/hooks/useHideBarOnScrollDown';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
@@ -46,6 +49,8 @@ interface BlogPostEditorProps {
 
 export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEditorProps) {
   const { t } = useTranslation();
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const stickyBarVisible = useHideBarOnScrollDown({ enabled: isMobile, respectReducedMotion: true });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -280,10 +285,10 @@ export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEd
     <div className="min-h-full flex flex-col bg-background">
       <div className="flex-1 min-h-0 w-full">
         <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8 pt-4 sm:pt-6 pb-28 sm:pb-24">
-          {/* Заголовок (необязательно) */}
+          {/* Заголовок */}
           <div className="space-y-1.5">
             <Label htmlFor="post-title" className="text-sm font-semibold">
-              {t('discussion.titleLabel')} ({t('common.optional')})
+              {t('discussion.titleLabel')}
             </Label>
             <div className="relative">
               <Input
@@ -305,7 +310,7 @@ export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEd
           {/* Контент */}
           <div className="space-y-1.5">
             <Label htmlFor="post-content" className="text-sm font-semibold">
-              {t('discussion.contentLabel')}
+              {t('blog.contentLabel')}
               {content.trim().length < MIN_CONTENT_LENGTH && (
                 <span className="text-destructive ml-0.5">*</span>
               )}
@@ -332,9 +337,6 @@ export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEd
                 {contentLen}/{POST_CONTENT_MAX_LENGTH}
               </span>
             </div>
-            {content.trim().length < MIN_CONTENT_LENGTH && (
-              <p className="text-xs text-muted-foreground">{t('blog.contentRequired')}</p>
-            )}
           </div>
 
           {/* Превью поста */}
@@ -407,36 +409,30 @@ export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEd
         </div>
       </div>
 
-      {/* Sticky bottom bar (article-editor style) */}
-      <div
-        className={cn(
-          'sticky bottom-0 z-10 w-full min-h-[44px] shrink-0',
-          'mt-auto pt-5 pb-5 sm:pt-4 sm:pb-4',
-          'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-t border-border/80 shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_12px_-2px_rgba(0,0,0,0.25)]'
-        )}
+      <StickyFormBar
+        visible={stickyBarVisible}
+        aria-hidden={isMobile && !stickyBarVisible}
       >
-        <div className="container flex flex-wrap justify-end gap-2 sm:gap-4 px-4 sm:px-6">
-          <Button
-            variant="outline"
-            onClick={onCancel}
-            className="min-h-[44px] min-w-[44px] gap-1.5 text-sm sm:h-10 sm:gap-2"
-          >
-            {t('common.cancel')}
-          </Button>
-          <Button
-            disabled={!isValid || isSubmitting}
-            onClick={handleSubmit}
-            className="min-h-[44px] min-w-[44px] gap-1.5 text-sm sm:h-10 sm:gap-2"
-          >
-            {isSubmitting ? (
-              <CircleNotch size={18} className="animate-spin shrink-0" />
-            ) : (
-              <PaperPlaneTilt size={18} className="shrink-0" />
-            )}
-            {t('community.publish')}
-          </Button>
-        </div>
-      </div>
+        <Button
+          variant="outline"
+          onClick={onCancel}
+          className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
+        >
+          {t('common.cancel')}
+        </Button>
+        <Button
+          disabled={!isValid || isSubmitting}
+          onClick={handleSubmit}
+          className="min-h-[44px] min-w-0 gap-1.5 text-sm sm:h-10 sm:gap-2"
+        >
+          {isSubmitting ? (
+            <CircleNotch size={18} className="animate-spin shrink-0" />
+          ) : (
+            <PaperPlaneTilt size={18} className="shrink-0" />
+          )}
+          {t('community.publish')}
+        </Button>
+      </StickyFormBar>
 
       <Dialog open={isExternalImageDialogOpen} onOpenChange={setIsExternalImageDialogOpen}>
         <DialogContent className="max-w-[min(400px,calc(100vw-2rem))] p-4 sm:p-6">

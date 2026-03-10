@@ -17,6 +17,7 @@ import {
   FolderSimplePlus,
   Crown,
   Newspaper,
+  PencilSimple,
   MegaphoneSimple,
   ChatsTeardrop,
 } from '@phosphor-icons/react'
@@ -392,8 +393,12 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                       {t('accountSheet.writeArticle')}
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/posts/create`)}>
+                      <PencilSimple className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {t('accountSheet.writePost')}
+                    </NavItem>
+                    <NavItem onClick={() => navigate(`${communityBase}/blogs/create`)}>
                       <MegaphoneSimple className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {t('accountSheet.writeBlog')}
+                      {t('accountSheet.createBlog')}
                     </NavItem>
                     <NavItem onClick={() => navigate(`${communityBase}/discussions/create`)}>
                       <ChatsTeardrop className="h-4 w-4 shrink-0 text-muted-foreground" />

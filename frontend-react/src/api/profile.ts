@@ -758,7 +758,9 @@ export async function updateProfile(
         const trimmedTag = input.tag.trim();
         const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
         if (!tagRe.test(trimmedTag)) {
-          throw new Error(`Tag must be ${PROFILE_TAG_MIN_LENGTH}-${PROFILE_TAG_MAX_LENGTH} chars: letters, numbers, underscore`);
+          const err = new Error('TAG_VALIDATION');
+          (err as Error & { code: string }).code = 'TAG_VALIDATION';
+          throw err;
         }
         const { data: existingTag, error: tagError } = await supabase
           .from('realm_profiles')
@@ -771,7 +773,11 @@ export async function updateProfile(
           logger.error('Error checking tag uniqueness (realm)', tagError);
           throw tagError;
         }
-        if (existingTag) throw new Error('Tag is already taken');
+        if (existingTag) {
+          const err = new Error('Tag is already taken');
+          (err as Error & { code: string }).code = 'TAG_TAKEN';
+          throw err;
+        }
         row.tag = trimmedTag;
       }
 
@@ -815,7 +821,9 @@ export async function updateProfile(
       const trimmedTag = input.tag.trim();
       const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
       if (!tagRe.test(trimmedTag)) {
-        throw new Error(`Tag must be ${PROFILE_TAG_MIN_LENGTH}-${PROFILE_TAG_MAX_LENGTH} chars: letters, numbers, underscore`);
+        const err = new Error('TAG_VALIDATION');
+        (err as Error & { code: string }).code = 'TAG_VALIDATION';
+        throw err;
       }
       const { data: existingTag, error: tagError } = await supabase
         .from('profiles')
@@ -827,7 +835,11 @@ export async function updateProfile(
         logger.error('Error checking tag uniqueness', tagError);
         throw tagError;
       }
-      if (existingTag) throw new Error('Tag is already taken');
+      if (existingTag) {
+        const err = new Error('Tag is already taken');
+        (err as Error & { code: string }).code = 'TAG_TAKEN';
+        throw err;
+      }
       updateData.tag = trimmedTag;
     }
 

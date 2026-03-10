@@ -60,11 +60,12 @@ const AccordionContent = React.forwardRef<
     ref={ref}
     className={cn(
       'overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down data-[state=open]:will-change-[height] data-[state=closed]:will-change-[height] [&>div]:w-full [&>div]:text-left',
+      'pt-2 pb-3',
       className
     )}
     {...props}
   >
-    <div className="px-2 pt-2 pb-3">{children}</div>
+    {children}
   </AccordionPrimitive.Content>
 ))
 AccordionContent.displayName = AccordionPrimitive.Content.displayName

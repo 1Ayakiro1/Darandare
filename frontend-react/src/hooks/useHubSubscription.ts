@@ -6,6 +6,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSubscribedHubIds, toggleHubSubscription, hubsQueryOptions, HUB_SUBSCRIPTION_INVALIDATE_KEYS } from '@/api/hubs';
 import { queryKeys } from '@/lib/queryConstants';
+import { getHubDisplayName } from '@/lib/hub-i18n';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
@@ -34,7 +35,7 @@ export function useHubSubscription(realmId?: string | null) {
   const handleSubscribeToHub = (hub: { id: string; name: string; slug: string }) => {
     toggleMutation.mutate(hub.id, {
       onSuccess: () => {
-        toast.success(t('feedSettings.subscribedSuccess', { name: hub.name }));
+        toast.success(t('feedSettings.subscribedSuccess', { name: getHubDisplayName(hub, t) }));
       },
     });
   };

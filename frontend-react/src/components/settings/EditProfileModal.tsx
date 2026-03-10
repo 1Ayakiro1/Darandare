@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { Camera, Trash, X, Plus, CircleNotch, Check, Link as LinkIcon } from '@phosphor-icons/react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -98,43 +98,6 @@ export function EditProfileModal({
   const bioLength = bio?.length ?? 0
   const bioRemaining = BIO_LIMIT - bioLength
   const URL_LIMIT = 500
-
-  const getAvatarColor = (nick: string) => {
-    const colors = [
-      'bg-blue-500',
-      'bg-emerald-500',
-      'bg-purple-500',
-      'bg-rose-500',
-      'bg-indigo-500',
-      'bg-destructive',
-      'bg-amber-500',
-      'bg-teal-500',
-      'bg-orange-500',
-      'bg-cyan-500',
-      'bg-violet-500',
-      'bg-lime-500',
-      'bg-pink-500',
-      'bg-sky-500',
-      'bg-fuchsia-500',
-    ]
-
-    if (!nick || nick.trim() === '') return colors[0]
-
-    const trimmed = nick.trim().toLowerCase()
-    let hash = 0
-
-    for (let i = 0; i < trimmed.length; i++) {
-      const char = trimmed.charCodeAt(i)
-      hash = ((hash << 5) - hash) + char
-      hash = hash & hash
-    }
-
-    hash += trimmed.length * 31
-    const index = Math.abs(hash) % colors.length
-    return colors[index]
-  }
-
-  const colorClass = getAvatarColor(nickname || 'A')
 
   const handleAvatarFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -352,11 +315,11 @@ export function EditProfileModal({
                 <section className="space-y-3">
                   <Label className="text-xs text-muted-foreground font-medium">{t('settings.profile.avatar')} <span className="text-muted-foreground/60">(max 2MB)</span></Label>
                   <div className="flex items-start gap-4">
-                    <div className={cn('relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-border', !avatarPreview && !localAvatarPreview && colorClass)}>
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[var(--radius-lg)] border-2 border-border bg-muted">
                       {localAvatarPreview || avatarPreview ? (
                         <img src={localAvatarPreview || avatarPreview || ''} alt="Avatar" className="h-full w-full object-cover" />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-white">
+                        <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-muted-foreground">
                           {nickname.charAt(0).toUpperCase() || '?'}
                         </div>
                       )}
@@ -552,6 +515,128 @@ export function EditProfileModal({
     </div>
   )
 
+  const makeCropContent = (
+    titleKey: string,
+    cropSource: string | null,
+    crop: { x: number; y: number },
+    zoom: number,
+    aspect: number,
+    aspectClassName: string,
+    onCropChange: (c: { x: number; y: number }) => void,
+    onZoomChange: (z: number) => void,
+    onCropComplete: (_: Area, cropped: Area) => void,
+    isProcessing: boolean,
+    hasCroppedArea: boolean,
+    onConfirm: () => void,
+    onCancel: () => void,
+    zoomMax: number,
+  ) => (
+    <div className="flex flex-col overflow-hidden">
+      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+        <h2 className="text-lg font-semibold truncate">{t(titleKey)}</h2>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex items-center justify-center h-8 w-8 rounded-[var(--radius-sm)] hover:bg-surface-hover transition-colors shrink-0"
+          aria-label={t('common.close')}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="overflow-y-auto overflow-x-hidden px-4 sm:px-6 pt-4 sm:pt-6 pb-4 sm:pb-6">
+        <div className={cn('relative w-full overflow-hidden rounded-xl border border-border/60 bg-muted/40', aspectClassName)}>
+          {cropSource ? (
+            <>
+              <Cropper
+                image={cropSource}
+                crop={crop}
+                zoom={zoom}
+                aspect={aspect}
+                onCropChange={onCropChange}
+                onZoomChange={onZoomChange}
+                onCropComplete={onCropComplete}
+                restrictPosition={false}
+              />
+              <div className="pointer-events-none absolute inset-0 border border-white/20" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/10" />
+            </>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-2 pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-muted-foreground">{t('settings.profile.zoom')}</span>
+            <span className="tabular-nums text-sm font-medium text-foreground">{zoom.toFixed(1)}×</span>
+          </div>
+          <Slider
+            value={[zoom]}
+            min={1}
+            max={zoomMax}
+            step={0.1}
+            onValueChange={(v) => onZoomChange(v[0] ?? 1)}
+            disabled={isProcessing}
+            className="w-full"
+          />
+        </div>
+      </div>
+      <div className="flex gap-2 px-6 py-4 border-t shrink-0">
+        <Button variant="ghost" onClick={onCancel} disabled={isProcessing} className="flex-1">
+          {t('common.cancel')}
+        </Button>
+        <Button
+          onClick={onConfirm}
+          disabled={isProcessing || !hasCroppedArea}
+          className="flex-1 gap-1.5 sm:gap-2"
+        >
+          {isProcessing ? (
+            <>
+              <CircleNotch size={14} className="animate-spin" />
+              {t('createArticle.processing')}
+            </>
+          ) : (
+            <>
+              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {t('settings.profile.useImage')}
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  )
+
+  const avatarCropContent = makeCropContent(
+    'settings.profile.adjustAvatar',
+    avatarCropSource,
+    avatarCrop,
+    avatarZoom,
+    1,
+    'aspect-square',
+    setAvatarCrop,
+    setAvatarZoom,
+    (_, cropped) => setAvatarCroppedArea(cropped),
+    isAvatarProcessing,
+    avatarCroppedArea !== null,
+    handleConfirmAvatarCrop,
+    () => setIsAvatarCropOpen(false),
+    4,
+  )
+
+  const coverCropContent = makeCropContent(
+    'settings.profile.adjustProfileCover',
+    coverCropSource,
+    coverCrop,
+    coverZoom,
+    21 / 9,
+    'aspect-[21/9]',
+    setCoverCrop,
+    setCoverZoom,
+    (_, cropped) => setCoverCroppedArea(cropped),
+    isCoverProcessing,
+    coverCroppedArea !== null,
+    handleConfirmCoverCrop,
+    () => setIsCoverCropOpen(false),
+    3,
+  )
+
   return isMobile ? (
     <>
       <Drawer open={open} onOpenChange={onOpenChange}>
@@ -562,97 +647,23 @@ export function EditProfileModal({
         </Drawer.Content>
       </Drawer>
 
-      {/* Avatar crop dialog */}
-      <Dialog open={isAvatarCropOpen} onOpenChange={(o) => !o && setIsAvatarCropOpen(false)}>
-        <DialogContent className="max-w-[min(90vw,400px)] p-0">
-          <div className="p-4 space-y-4">
-            <h3 className="font-semibold">{t('settings.profile.adjustAvatar')}</h3>
-            <div className="relative mx-auto overflow-hidden rounded-full border border-border/60 bg-muted/40 w-full aspect-square max-w-[280px]">
-              {avatarCropSource && (
-                <Cropper
-                  image={avatarCropSource}
-                  crop={avatarCrop}
-                  zoom={avatarZoom}
-                  aspect={1}
-                  onCropChange={setAvatarCrop}
-                  onZoomChange={setAvatarZoom}
-                  onCropComplete={(_, cropped) => setAvatarCroppedArea(cropped)}
-                  restrictPosition={false}
-                />
-              )}
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span>{t('settings.profile.zoom')}</span>
-                <span className="text-muted-foreground">{avatarZoom.toFixed(1)}×</span>
-              </div>
-              <Slider
-                value={[avatarZoom]}
-                min={1}
-                max={4}
-                step={0.1}
-                onValueChange={(v) => setAvatarZoom(v[0] ?? 1)}
-                disabled={isAvatarProcessing}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setIsAvatarCropOpen(false)} className="flex-1">
-                {t('common.cancel')}
-              </Button>
-              <Button onClick={handleConfirmAvatarCrop} disabled={isAvatarProcessing} className="flex-1 gap-2">
-                {isAvatarProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
-                {t('settings.profile.useImage')}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Avatar crop drawer — mobile */}
+      <Drawer open={isAvatarCropOpen} onOpenChange={(o) => !o && setIsAvatarCropOpen(false)} direction="bottom">
+        <Drawer.Content className="h-auto max-h-[92dvh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+          <Drawer.Title className="sr-only">{t('settings.profile.adjustAvatar')}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('settings.profile.adjustAvatar')}</Drawer.Description>
+          {avatarCropContent}
+        </Drawer.Content>
+      </Drawer>
 
-      {/* Cover crop dialog */}
-      <Dialog open={isCoverCropOpen} onOpenChange={(o) => !o && setIsCoverCropOpen(false)}>
-        <DialogContent className="max-w-[min(90vw,600px)] p-0">
-          <div className="p-4 space-y-4">
-            <h3 className="font-semibold">{t('settings.profile.adjustProfileCover')}</h3>
-            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/60 bg-muted/40">
-              {coverCropSource && (
-                <Cropper
-                  image={coverCropSource}
-                  crop={coverCrop}
-                  zoom={coverZoom}
-                  aspect={4 / 1}
-                  onCropChange={setCoverCrop}
-                  onZoomChange={setCoverZoom}
-                  onCropComplete={(_, cropped) => setCoverCroppedArea(cropped)}
-                  restrictPosition={false}
-                />
-              )}
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span>{t('settings.profile.zoom')}</span>
-                <span className="text-muted-foreground">{coverZoom.toFixed(1)}×</span>
-              </div>
-              <Slider
-                value={[coverZoom]}
-                min={1}
-                max={3}
-                step={0.1}
-                onValueChange={(v) => setCoverZoom(v[0] ?? 1)}
-                disabled={isCoverProcessing}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setIsCoverCropOpen(false)} className="flex-1">
-                {t('common.cancel')}
-              </Button>
-              <Button onClick={handleConfirmCoverCrop} disabled={isCoverProcessing} className="flex-1 gap-2">
-                {isCoverProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
-                {t('settings.profile.useImage')}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Cover crop drawer — mobile */}
+      <Drawer open={isCoverCropOpen} onOpenChange={(o) => !o && setIsCoverCropOpen(false)} direction="bottom">
+        <Drawer.Content className="h-auto max-h-[92dvh] flex flex-col p-0 gap-0" hideCloseButton showHandle>
+          <Drawer.Title className="sr-only">{t('settings.profile.adjustProfileCover')}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('settings.profile.adjustProfileCover')}</Drawer.Description>
+          {coverCropContent}
+        </Drawer.Content>
+      </Drawer>
     </>
   ) : (
     <>
@@ -662,95 +673,21 @@ export function EditProfileModal({
         </DialogContent>
       </Dialog>
 
-      {/* Avatar crop dialog */}
+      {/* Avatar crop dialog — desktop */}
       <Dialog open={isAvatarCropOpen} onOpenChange={(o) => !o && setIsAvatarCropOpen(false)}>
-        <DialogContent className="max-w-lg p-0">
-          <div className="p-6 space-y-4">
-            <h3 className="font-semibold text-lg">{t('settings.profile.adjustAvatar')}</h3>
-            <div className="relative mx-auto overflow-hidden rounded-full border border-border/60 bg-muted/40 w-[300px] h-[300px]">
-              {avatarCropSource && (
-                <Cropper
-                  image={avatarCropSource}
-                  crop={avatarCrop}
-                  zoom={avatarZoom}
-                  aspect={1}
-                  onCropChange={setAvatarCrop}
-                  onZoomChange={setAvatarZoom}
-                  onCropComplete={(_, cropped) => setAvatarCroppedArea(cropped)}
-                  restrictPosition={false}
-                />
-              )}
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span>{t('settings.profile.zoom')}</span>
-                <span className="text-muted-foreground">{avatarZoom.toFixed(1)}×</span>
-              </div>
-              <Slider
-                value={[avatarZoom]}
-                min={1}
-                max={4}
-                step={0.1}
-                onValueChange={(v) => setAvatarZoom(v[0] ?? 1)}
-                disabled={isAvatarProcessing}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setIsAvatarCropOpen(false)} className="flex-1">
-                {t('common.cancel')}
-              </Button>
-              <Button onClick={handleConfirmAvatarCrop} disabled={isAvatarProcessing} className="flex-1 gap-2">
-                {isAvatarProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
-                {t('settings.profile.useImage')}
-              </Button>
-            </div>
-          </div>
+        <DialogContent className="max-w-lg p-0 gap-0 flex flex-col overflow-hidden" hideCloseButton>
+          <DialogTitle className="sr-only">{t('settings.profile.adjustAvatar')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('settings.profile.adjustAvatar')}</DialogDescription>
+          {avatarCropContent}
         </DialogContent>
       </Dialog>
 
-      {/* Cover crop dialog */}
+      {/* Cover crop dialog — desktop */}
       <Dialog open={isCoverCropOpen} onOpenChange={(o) => !o && setIsCoverCropOpen(false)}>
-        <DialogContent className="max-w-2xl p-0">
-          <div className="p-6 space-y-4">
-            <h3 className="font-semibold text-lg">{t('settings.profile.adjustProfileCover')}</h3>
-            <div className="relative w-full aspect-[4/1] overflow-hidden rounded-lg border border-border/60 bg-muted/40">
-              {coverCropSource && (
-                <Cropper
-                  image={coverCropSource}
-                  crop={coverCrop}
-                  zoom={coverZoom}
-                  aspect={4 / 1}
-                  onCropChange={setCoverCrop}
-                  onZoomChange={setCoverZoom}
-                  onCropComplete={(_, cropped) => setCoverCroppedArea(cropped)}
-                  restrictPosition={false}
-                />
-              )}
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span>{t('settings.profile.zoom')}</span>
-                <span className="text-muted-foreground">{coverZoom.toFixed(1)}×</span>
-              </div>
-              <Slider
-                value={[coverZoom]}
-                min={1}
-                max={3}
-                step={0.1}
-                onValueChange={(v) => setCoverZoom(v[0] ?? 1)}
-                disabled={isCoverProcessing}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setIsCoverCropOpen(false)} className="flex-1">
-                {t('common.cancel')}
-              </Button>
-              <Button onClick={handleConfirmCoverCrop} disabled={isCoverProcessing} className="flex-1 gap-2">
-                {isCoverProcessing ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
-                {t('settings.profile.useImage')}
-              </Button>
-            </div>
-          </div>
+        <DialogContent className="max-w-3xl p-0 gap-0 flex flex-col overflow-hidden" hideCloseButton>
+          <DialogTitle className="sr-only">{t('settings.profile.adjustProfileCover')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('settings.profile.adjustProfileCover')}</DialogDescription>
+          {coverCropContent}
         </DialogContent>
       </Dialog>
     </>

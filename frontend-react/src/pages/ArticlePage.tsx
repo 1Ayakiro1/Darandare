@@ -1683,7 +1683,7 @@ export default function ArticlePage() {
           <div 
             ref={articleContentRef}
             className={cn(
-              "mx-auto",
+              "mx-auto w-full",
               contentWidth === 'narrow' && "max-w-2xl",
               contentWidth === 'standard' && "max-w-4xl",
               contentWidth === 'wide' && "max-w-none"

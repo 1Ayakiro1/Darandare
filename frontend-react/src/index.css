@@ -896,6 +896,34 @@
   transition: all 0.1s;
 }
 
+/* BlockNote full width overrides (отключаем встроенные ограничения ширины и отступы) */
+.bn-container,
+.bn-editor,
+.bn-editor .tiptap,
+.bn-block-group,
+.bn-block-content,
+[data-node-type="blockGroup"],
+[data-node-type="blockContainer"],
+.ProseMirror {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.bn-viewer .bn-editor,
+.bn-editor-container .bn-editor {
+  padding-inline: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Снимаем ограничения Tailwind Typography */
+.blocknote-viewer.prose,
+.blocknote-viewer.prose p,
+.blocknote-viewer.prose [data-node-type] {
+  max-width: none !important;
+  width: 100% !important;
+}
+
 /* BlockNote viewer: hide trailing empty block (last block with only empty paragraph). */
 .blocknote-viewer .bn-block-outer:last-child:has(.bn-inline-content:empty) {
   display: none;

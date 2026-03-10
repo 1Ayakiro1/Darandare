@@ -149,6 +149,7 @@ function AppShellTopBarInner({
         )}
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {rightActions}
           {showRightPanelToggle && (
             <button
               type="button"
@@ -160,7 +161,6 @@ function AppShellTopBarInner({
               <SidebarSimple className="h-5 w-5 shrink-0" aria-hidden />
             </button>
           )}
-          {rightActions}
         </div>
       </div>
     </header>

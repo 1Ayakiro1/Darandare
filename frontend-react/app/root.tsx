@@ -94,9 +94,14 @@ export function Layout({ children }: { children: ReactNode }) {
 
 function ConditionalFooter() {
   const location = useLocation()
-  const isLanding = location.pathname === '/' || location.pathname === ''
+  const pathname = location.pathname ?? ''
+  const isLanding = pathname === '/' || pathname === ''
+  const isOnboarding = pathname === '/onboarding' || pathname.endsWith('/onboarding')
   if (isLanding) {
     return <SiteFooter />
+  }
+  if (isOnboarding) {
+    return null
   }
   return <BottomBar />
 }

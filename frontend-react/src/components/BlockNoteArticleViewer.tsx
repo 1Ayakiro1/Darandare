@@ -108,7 +108,7 @@ export function BlockNoteArticleViewer({
         // - базовая типографика `prose`
         // - аккуратные отступы параграфов
         // - скрываем полностью пустые параграфы, чтобы не было «пустой» строки в конце
-        "blocknote-viewer prose dark:prose-invert max-w-none",
+        "blocknote-viewer prose dark:prose-invert max-w-none w-full",
         "[&_p.bn-inline-content]:mt-0",
         "[&_p.bn-inline-content]:mb-2",
         "[&_p.bn-inline-content:empty]:hidden",
@@ -120,7 +120,7 @@ export function BlockNoteArticleViewer({
         editor={editor}
         editable={false}
         theme={resolvedTheme}
-        className="bn-viewer [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-block-group]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-container]:!max-w-none [&_.bn-container]:!w-full [&_.bn-editor]:!max-w-none [&_.tiptap]:!max-w-none [&_.bn-block-group]:!max-w-none [&_.bn-editor]:!w-full [&_.tiptap]:!w-full [&_.bn-block-group]:!w-full [&_input[type='checkbox']]:pointer-events-none [&_input[type='checkbox']]:cursor-default"
+        className="bn-viewer w-full [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-block-group]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_input[type='checkbox']]:pointer-events-none [&_input[type='checkbox']]:cursor-default"
       />
     </div>
   );

@@ -435,38 +435,30 @@ export default function DiscussionsPage() {
     const searchShortcut = isMac ? t('home.search.shortcutMac') : t('home.search.shortcutWin');
     const searchButtonTitle = t('home.search.buttonTitle', { shortcut: searchShortcut });
 
-    const rightNode = (
-      <div className="flex items-center gap-0.5">
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={searchButtonTitle}
-          title={searchButtonTitle}
-        >
-          <MagnifyingGlass size={20} />
-          <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
-            {searchShortcut}
-          </span>
-        </button>
-        <button
-          type="button"
-          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={t('home.viewModes.selectViewMode')}
-          title={t('home.viewModes.selectViewMode')}
-        >
-          <ListBullets size={20} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowFilters(true)}
-          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={t('home.filters.title')}
-        >
-          <SlidersHorizontal className="h-5 w-5" />
-        </button>
-      </div>
-    );
+      const rightNode = (
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={searchButtonTitle}
+            title={searchButtonTitle}
+          >
+            <MagnifyingGlass size={20} />
+            <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
+              {searchShortcut}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowFilters(true)}
+            className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={t('home.filters.title')}
+          >
+            <SlidersHorizontal className="h-5 w-5" />
+          </button>
+        </div>
+      );
     setRightActions(rightNode);
     return () => setRightActions(null);
   }, [setRightActions, t, setShowFilters]);
