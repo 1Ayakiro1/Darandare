@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CircleNotch, Users, Briefcase, Sparkle, X } from '@phosphor-icons/react'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -567,7 +567,11 @@ export function ProfessionalDetailsModal({
     </Drawer>
   ) : (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+      <DialogContent className="max-w-2xl h-[90vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton aria-describedby="professional-details-desc">
+        <DialogTitle className="sr-only">{headline}</DialogTitle>
+        <DialogDescription id="professional-details-desc" className="sr-only">
+          Professional details and preferences
+        </DialogDescription>
         {content}
       </DialogContent>
     </Dialog>

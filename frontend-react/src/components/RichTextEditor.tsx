@@ -2944,7 +2944,11 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>
           </Sheet>
         ) : (
           <Dialog open={isEditorSettingsOpen} onOpenChange={setIsEditorSettingsOpen}>
-            <DialogContent className="max-w-lg h-[80vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton>
+            <DialogContent className="max-w-lg h-[80vh] p-0 gap-0 overflow-hidden flex flex-col" hideCloseButton aria-describedby="editor-settings-desc">
+              <DialogTitle className="sr-only">{t('editor.settingsTitle') || 'Editor settings'}</DialogTitle>
+              <DialogDescription id="editor-settings-desc" className="sr-only">
+                {t('editor.settingsDescription') || 'Configure editor options'}
+              </DialogDescription>
               {editorSettingsContent}
             </DialogContent>
           </Dialog>

@@ -3753,6 +3753,9 @@
       "title": "Не удалось загрузить черновик",
       "description": "Черновик не может быть загружен. Возможно, он не существует или у вас нет разрешения."
     },
+    "loadError": "Ошибка загрузки статьи",
+    "articleNotFound": "Статья не найдена",
+    "editNotAuthorized": "Нет прав на редактирование статьи",
     "authRequired": "Требуется авторизация",
     "authRequiredToSave": "Войдите, чтобы сохранять черновики.",
     "authRequiredToPublish": "Вы должны быть авторизованы для публикации статей",
@@ -3769,6 +3772,8 @@
     "imageUploadFailedPublishDescription": "Загрузка превью не завершена. Вы можете повторить или опубликовать без него.",
     "unsupportedFile": "Неподдерживаемый файл",
     "unsupportedFileDescription": "Пожалуйста, выберите файл изображения (JPG, PNG, WEBP).",
+    "fileTooLarge": "Файл слишком большой",
+    "fileTooLargeDescription": "Максимальный размер файла — 2 МБ. Размер вашего файла — {size} МБ.",
     "imageProcessingFailed": "Ошибка обработки изображения",
     "imageProcessingFailedDescription": "Не удалось обработать это изображение. Попробуйте другое.",
     "invalidImageUrl": "Некорректная ссылка на изображение",
@@ -5080,6 +5085,8 @@
     "linkPlaceholder": "https://example.com",
     "imageInsertTitle": "Вставить изображение",
     "imageDescriptionDialog": "Укажите ссылку на изображение и альтернативный текст.",
+    "settingsTitle": "Настройки редактора",
+    "settingsDescription": "Настройка параметров редактора.",
     "imageUrl": "Ссылка на изображение",
     "imageAlt": "Альтернативный текст",
     "imageUrlPlaceholder": "https://example.com/image.jpg",
@@ -6203,7 +6210,12 @@
     "refineBannerImage": "Редактирование баннера",
     "submit": "Создать",
     "creating": "Создаём...",
-    "tooManyBlogs": "Достигнут лимит блогов (максимум 5). Удалите один из блогов или используйте существующий."
+    "tooManyBlogs": "Достигнут лимит блогов (максимум 5). Удалите один из блогов или используйте существующий.",
+    "avatarInvalidType": "Выберите файл изображения (JPG, PNG, WEBP).",
+    "avatarTooLarge": "Изображение аватара слишком большое (макс. 2 МБ).",
+    "slugTaken": "Этот адрес уже занят.",
+    "failedToCreate": "Не удалось создать блог",
+    "createdSuccess": "Блог создан"
   },
   "blog": {
     "description": "Описание",
@@ -6245,7 +6257,15 @@
     "deleteBlog": "Удалить блог",
     "deleteBlogTitle": "Удалить блог?",
     "deleteBlogConfirm": "Все посты и подписки будут удалены. Это действие нельзя отменить.",
-    "deleteBlogSuccess": "Блог удалён"
+    "deleteBlogSuccess": "Блог удалён",
+    "failedToAddEditor": "Не удалось добавить редактора",
+    "failedToRemoveEditor": "Не удалось удалить редактора",
+    "failedToBanUser": "Не удалось заблокировать пользователя",
+    "failedToUnban": "Не удалось разблокировать",
+    "failedToDeleteBlog": "Не удалось удалить блог",
+    "failedToSubscribe": "Не удалось подписаться",
+    "failedToUnsubscribe": "Не удалось отписаться",
+    "failedToPublish": "Не удалось опубликовать"
   },
   "channel": {
     "description": "Описание",

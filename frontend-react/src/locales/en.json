@@ -3771,6 +3771,9 @@
       "title": "Failed to load draft",
       "description": "The draft could not be loaded. It might not exist or you do not have permission."
     },
+    "loadError": "Error loading article",
+    "articleNotFound": "Article not found",
+    "editNotAuthorized": "Not authorized to edit this article",
     "authRequired": "Authentication required",
     "authRequiredToSave": "Sign in to save drafts.",
     "authRequiredToPublish": "You must be logged in to publish articles",
@@ -3787,6 +3790,8 @@
     "imageUploadFailedPublishDescription": "Preview upload did not complete. You can retry or publish without it.",
     "unsupportedFile": "Unsupported file",
     "unsupportedFileDescription": "Please choose an image file (JPG, PNG, WEBP).",
+    "fileTooLarge": "File too large",
+    "fileTooLargeDescription": "Maximum file size is 2 MB. Your file is {size} MB.",
     "imageProcessingFailed": "Image processing failed",
     "imageProcessingFailedDescription": "We could not process this image. Try another one.",
     "invalidImageUrl": "Invalid image URL",
@@ -5084,6 +5089,8 @@
   },
   "editor": {
     "title_placeholder": "Article Title",
+    "settingsTitle": "Editor settings",
+    "settingsDescription": "Configure editor options",
     "tags_placeholder": "Add tags...",
     "difficulty": "Difficulty",
     "excerpt_placeholder": "Short description...",
@@ -6128,7 +6135,12 @@
     "refineBannerImage": "Edit banner",
     "submit": "Create",
     "creating": "Creating...",
-    "tooManyBlogs": "Blog limit reached (max 5). Delete one of your blogs or use an existing one."
+    "tooManyBlogs": "Blog limit reached (max 5). Delete one of your blogs or use an existing one.",
+    "avatarInvalidType": "Please choose an image file (JPG, PNG, WEBP).",
+    "avatarTooLarge": "Avatar image is too large (max 2 MB).",
+    "slugTaken": "This URL is already taken.",
+    "failedToCreate": "Failed to create blog",
+    "createdSuccess": "Blog created"
   },
   "blog": {
     "description": "Description",
@@ -6170,7 +6182,15 @@
     "deleteBlog": "Delete blog",
     "deleteBlogTitle": "Delete blog?",
     "deleteBlogConfirm": "All posts and subscriptions will be removed. This action cannot be undone.",
-    "deleteBlogSuccess": "Blog deleted"
+    "deleteBlogSuccess": "Blog deleted",
+    "failedToAddEditor": "Failed to add editor",
+    "failedToRemoveEditor": "Failed to remove editor",
+    "failedToBanUser": "Failed to ban user",
+    "failedToUnban": "Failed to unban",
+    "failedToDeleteBlog": "Failed to delete blog",
+    "failedToSubscribe": "Failed to subscribe",
+    "failedToUnsubscribe": "Failed to unsubscribe",
+    "failedToPublish": "Failed to publish"
   },
   "channel": {
     "description": "Description",
