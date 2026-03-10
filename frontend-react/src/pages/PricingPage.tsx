@@ -296,7 +296,6 @@ export default function PricingPage() {
                     ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
                     : undefined,
               }))}
-              unselectedVariant="card"
             />
           </section>
 

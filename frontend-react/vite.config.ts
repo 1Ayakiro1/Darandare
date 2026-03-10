@@ -232,6 +232,9 @@ export default defineConfig(({ command, mode }) => {
                   id.includes('/node_modules/scheduler/')
                 ) return 'vendor-react'
                 if (id.includes('/@tanstack/')) return 'vendor-react'
+                // Keep React-dependent libs in vendor-react so Worker never runs a chunk that needs React before it's initialized
+                if (id.includes('/node_modules/react-helmet-async/') || id.includes('/node_modules/sonner/'))
+                  return 'vendor-react'
                 if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
                 if (id.includes('/@supabase/')) return 'vendor-supabase'
                 if (
@@ -254,9 +257,7 @@ export default defineConfig(({ command, mode }) => {
                   id.includes('/node_modules/extend/') ||
                   id.includes('/node_modules/dompurify/') ||
                   id.includes('/node_modules/isbot/') ||
-                  id.includes('/node_modules/@floating-ui/') ||
-                  id.includes('/node_modules/react-helmet-async/') ||
-                  id.includes('/node_modules/sonner/')
+                  id.includes('/node_modules/@floating-ui/')
                 ) return 'vendor-utils'
               },
             }),

@@ -230,7 +230,6 @@ export default function AchievementsPage() {
             value: opt.value,
             label: t(opt.labelKey),
           }))}
-          unselectedVariant="card"
         />
 
         {/* Grid of achievement cards — 2 cols mobile, 3–4 desktop */}
