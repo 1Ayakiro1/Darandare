@@ -235,7 +235,7 @@ function AppShellLeftClusterInner({
                         className="relative z-10 flex shrink-0 items-center justify-center py-2 pl-2.5 pr-[18px]"
                         style={{ width: SIDEBAR_RAIL_WIDTH - 8 }}
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-muted">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted">
                           {user.avatar ? (
                             <img
                               loading="lazy"

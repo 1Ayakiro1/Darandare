@@ -29,7 +29,7 @@ import { useAppShell } from '@/components/app-shell';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
-import { getDiscussions } from '@/api/discussions';
+import { getDiscussions, getDiscussionsByAuthor } from '@/api/discussions';
 import { getDiscussionCategories } from '@/api/discussionCategories';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
@@ -64,7 +64,9 @@ export default function DiscussionsPage() {
   );
   const categorySlug = searchParams.get('channel');
   const tagFilter = searchParams.get('tag');
+  const tabParam = searchParams.get('tab');
   const page = Number(searchParams.get('page')) || 1;
+  const isMyTopics = tabParam === 'mine';
 
   // Categories (for mapping channel slug -> category id for RPC)
   const { data: categoryGroups = [] } = useQuery({
@@ -88,10 +90,11 @@ export default function DiscussionsPage() {
     setSearchQuery(searchParams.get('q') || '');
   }, [searchParams]);
 
-  // Query
+  // Query: "Мои темы" (tab=mine) uses getDiscussionsByAuthor, otherwise search_discussions
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       'discussions',
+      isMyTopics ? 'mine' : 'list',
       page,
       PAGE_SIZE,
       sort,
@@ -101,21 +104,33 @@ export default function DiscussionsPage() {
       tagFilter,
       categorySlug,
       categoryId,
-      user?.id,
+      isMyTopics ? user?.uuid : user?.id,
       realmId ?? '',
     ],
     queryFn: () =>
-      getDiscussions({
-        search: searchQuery || undefined,
-        tags: tagFilter ? [tagFilter] : undefined,
-        type: typeFilter === 'all' ? undefined : typeFilter,
-        status: statusFilter,
-        sort,
-        page,
-        limit: PAGE_SIZE,
-        realmId: realmId ?? undefined,
-        categoryId,
-      }),
+      isMyTopics && user?.uuid
+        ? getDiscussionsByAuthor(user.uuid, {
+            realmId: realmId ?? undefined,
+            limit: PAGE_SIZE,
+            offset: (page - 1) * PAGE_SIZE,
+          })
+        : getDiscussions({
+            search: searchQuery || undefined,
+            tags: tagFilter ? [tagFilter] : undefined,
+            type: typeFilter === 'all' ? undefined : typeFilter,
+            status: statusFilter,
+            sort,
+            page,
+            limit: PAGE_SIZE,
+            realmId: realmId ?? undefined,
+            categoryId,
+          }),
+    enabled: !isMyTopics || !!user?.uuid,
+    retry: (failureCount, error) => {
+      const err = error as { code?: string };
+      if (err?.code === '22P02') return false;
+      return failureCount < 2;
+    },
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
@@ -507,13 +522,31 @@ export default function DiscussionsPage() {
         ) : discussions.length === 0 ? (
           <Card className="border-0 shadow-none bg-surface-subtle">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center px-4">
-              <p className="text-lg font-medium">{t('discussions.empty')}</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t('discussions.emptyDescription')}
-              </p>
-              <Button variant="outline" onClick={handleClearFilters} className="mt-4">
-                {t('discussions.clearFilters')}
-              </Button>
+              {isMyTopics && !user ? (
+                <>
+                  <p className="text-lg font-medium">{t('discussions.myTopicsSignIn')}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t('discussions.myTopicsSignInDescription')}
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-4"
+                    onClick={() => navigate('/auth')}
+                  >
+                    {t('auth.signIn')}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-medium">{t('discussions.empty')}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t('discussions.emptyDescription')}
+                  </p>
+                  <Button variant="outline" onClick={handleClearFilters} className="mt-4">
+                    {t('discussions.clearFilters')}
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
         ) : (

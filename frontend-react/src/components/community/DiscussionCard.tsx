@@ -116,14 +116,14 @@ export function DiscussionCard({
               <Link
                 to={getProfilePath(realmSlug, discussion.author.id)}
                 onClick={(e) => e.stopPropagation()}
-                className="shrink-0 rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
               >
-                <Avatar className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] border border-border/60 bg-muted overflow-hidden">
+                <Avatar className="h-9 w-9 shrink-0 rounded-[var(--radius-sm)] border border-border/60 bg-muted overflow-hidden">
                   <AvatarImage
                     src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
                     alt={authorName}
                   />
-                  <AvatarFallback className="text-xs rounded-[var(--radius-md)]">
+                  <AvatarFallback className="text-xs rounded-[var(--radius-sm)]">
                     {authorInitial}
                   </AvatarFallback>
                 </Avatar>
@@ -153,6 +153,11 @@ export function DiscussionCard({
 
             {/* Title + status */}
             <div className="flex items-start gap-2 min-w-0">
+              {realmSlugOverride && (
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 font-medium text-muted-foreground shrink-0">
+                  {t(`realms.${realmSlugOverride}`)}
+                </Badge>
+              )}
               <h3 className="flex-1 text-sm sm:text-base font-semibold leading-snug line-clamp-2 group-hover:text-primary transition-colors break-words overflow-wrap-anywhere">
                 {discussion.is_pinned && (
                   <PushPin size={14} className="mr-1.5 inline text-primary shrink-0" />

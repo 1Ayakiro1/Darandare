@@ -6229,6 +6229,8 @@
     "emptyDescription": "Start a new topic to get the conversation going!",
     "error": "Failed to load discussions. Please try again.",
     "clearFilters": "Clear filters",
+    "myTopicsSignIn": "Sign in to see your topics",
+    "myTopicsSignInDescription": "Your discussions will appear here after you sign in.",
     "filters": {
       "type": "Type"
     },

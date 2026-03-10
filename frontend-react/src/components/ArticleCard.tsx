@@ -238,14 +238,14 @@ export const ArticleCard = memo(function ArticleCard({
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <Link
               to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
-              className="shrink-0 rounded-[var(--radius-md)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="shrink-0 rounded-[var(--radius-sm)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               onClick={(e) => e.stopPropagation()}
             >
-              <Avatar className="h-10 w-10 rounded-[var(--radius-md)] border border-border/60">
+              <Avatar className="h-10 w-10 rounded-[var(--radius-sm)] border border-border/60">
                 {article.author?.avatar ? (
-                  <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
+                  <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-sm)]" />
                 ) : null}
-                <AvatarFallback className="rounded-[var(--radius-md)] text-sm font-medium text-muted-foreground">
+                <AvatarFallback className="rounded-[var(--radius-sm)] text-sm font-medium text-muted-foreground">
                   {authorName.slice(0, 2).toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>

@@ -148,8 +148,11 @@ export async function getDiscussions(
   }
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /**
  * Fetch discussions by author (for profile tab). Optional realm scope.
+ * authorId must be a Supabase UUID (profiles.id). If a numeric id is passed, uses current session user id.
  */
 export async function getDiscussionsByAuthor(
   authorId: string,
@@ -162,6 +165,11 @@ export async function getDiscussionsByAuthor(
 
     const limit = options?.limit ?? 50;
     const offset = options?.offset ?? 0;
+    const effectiveAuthorId = UUID_REGEX.test(authorId) ? authorId : user?.id ?? authorId;
+    if (!effectiveAuthorId) {
+      return { discussions: [], total: 0 };
+    }
+
     let query = supabase
       .from('discussions')
       .select(
@@ -173,7 +181,7 @@ export async function getDiscussionsByAuthor(
       `,
         { count: 'exact' }
       )
-      .eq('author_id', authorId)
+      .eq('author_id', effectiveAuthorId)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
     if (options?.realmId) query = query.eq('realm_id', options.realmId);

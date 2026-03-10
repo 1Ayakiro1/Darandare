@@ -272,6 +272,11 @@ export function PostCard({
                 </button>
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5 min-w-0">
                   <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(publishedAt)}</span>
+                  {realmSlugOverride && (
+                    <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 font-medium text-muted-foreground shrink-0">
+                      {t(`realms.${realmSlugOverride}`)}
+                    </Badge>
+                  )}
                   {isFromSubscribedBlog && (
                     <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10 shrink-0">
                       {t('blog.subscribedBadge')}
@@ -317,6 +322,11 @@ export function PostCard({
                   </button>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5 min-w-0">
                     <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(publishedAt)}</span>
+                    {realmSlugOverride && (
+                      <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 font-medium text-muted-foreground shrink-0">
+                        {t(`realms.${realmSlugOverride}`)}
+                      </Badge>
+                    )}
                     {isFromSubscribedBlog && (
                       <Badge variant="secondary" className="text-[10px] font-medium px-1.5 py-0 rounded-[var(--radius-sm)] bg-primary/5 text-primary border-0 hover:bg-primary/10 shrink-0">
                         {t('blog.subscribedBadge')}

@@ -1,11 +1,28 @@
 /**
  * Shared mutation for discussion reactions with optimistic updates and cache sync.
  * Use on DiscussionCard (list), DiscussionDetailPage so behaviour is identical everywhere.
+ * Also updates For You feed cache so reactions work on /for-you page.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reactToDiscussion } from '@/api/discussions';
 import type { Discussion } from '@/types/discussion';
+import type { ForYouFeedResponse } from '@/types/forYou';
 import { logger } from '@/lib/logger';
+
+function updateForYouFeedDiscussion(
+  old: ForYouFeedResponse | undefined,
+  discussionId: string,
+  patch: Partial<Discussion>
+): ForYouFeedResponse | undefined {
+  if (!old?.data) return old;
+  const idx = old.data.findIndex((item) => item.type === 'discussion' && item.data.id === discussionId);
+  if (idx === -1) return old;
+  const list = [...old.data];
+  const item = list[idx];
+  if (item.type !== 'discussion') return old;
+  list[idx] = { ...item, data: { ...item.data, ...patch } };
+  return { ...old, data: list };
+}
 
 type DiscussionListData = { discussions: Discussion[]; total?: number };
 
@@ -64,6 +81,10 @@ export function useDiscussionReactionMutation(
         { predicate: (q) => q.queryKey[0] === 'discussions' || q.queryKey[0] === 'sidebar-hot-discussions' },
         (old) => updateDiscussionInList(old, discussionId, optimisticDiscussion)
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) => updateForYouFeedDiscussion(old, discussionId, optimisticDiscussion)
+      );
       return { previousDiscussion: currentDiscussion };
     },
     onSuccess: (result) => {
@@ -81,6 +102,10 @@ export function useDiscussionReactionMutation(
         { predicate: (q) => q.queryKey[0] === 'discussions' || q.queryKey[0] === 'sidebar-hot-discussions' },
         (old) => updateDiscussionInList(old, discussionId, patch)
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) => updateForYouFeedDiscussion(old, discussionId, patch)
+      );
     },
     onError: (err, _variables, context) => {
       if (context?.previousDiscussion) {
@@ -91,6 +116,10 @@ export function useDiscussionReactionMutation(
         queryClient.setQueriesData<DiscussionListData>(
           { predicate: (q) => q.queryKey[0] === 'discussions' || q.queryKey[0] === 'sidebar-hot-discussions' },
           (old) => updateDiscussionInList(old, discussionId, context.previousDiscussion!)
+        );
+        queryClient.setQueriesData<ForYouFeedResponse>(
+          { predicate: (q) => q.queryKey[0] === 'for-you' },
+          (old) => updateForYouFeedDiscussion(old, discussionId, context.previousDiscussion)
         );
       }
       logger.error('useDiscussionReactionMutation failed', err);

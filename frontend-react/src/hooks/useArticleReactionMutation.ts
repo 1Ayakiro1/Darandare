@@ -1,13 +1,30 @@
 /**
  * Shared mutation for article reactions with optimistic updates and cache sync.
  * Use on ArticlePage, ArticleCard, ArticleCardSquare so behaviour is identical everywhere.
+ * Also updates For You feed cache so reactions work on /for-you page.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reactToArticle } from '@/api/articles';
 import { queryKeys } from '@/lib/queryConstants';
 import type { Article, ArticlesResponse } from '@/types/article';
+import type { ForYouFeedResponse } from '@/types/forYou';
 import { logger } from '@/lib/logger';
 import { useAuthStore } from '@/stores/authStore';
+
+function updateForYouFeedArticle(
+  old: ForYouFeedResponse | undefined,
+  articleId: string,
+  patch: Partial<Article>
+): ForYouFeedResponse | undefined {
+  if (!old?.data) return old;
+  const idx = old.data.findIndex((item) => item.type === 'article' && item.data.id === articleId);
+  if (idx === -1) return old;
+  const list = [...old.data];
+  const item = list[idx];
+  if (item.type !== 'article') return old;
+  list[idx] = { ...item, data: { ...item.data, ...patch } };
+  return { ...old, data: list };
+}
 
 const POSITIVE_CODES = ['like', 'fire', 'heart', 'think', 'celebrate'];
 
@@ -57,6 +74,10 @@ export function useArticleReactionMutation(articleId: string, options?: { curren
           return { ...old, data: list };
         }
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) => updateForYouFeedArticle(old, articleId, optimisticArticle)
+      );
       return { previousArticle: currentArticle };
     },
     onSuccess: (updatedArticle) => {
@@ -89,6 +110,16 @@ export function useArticleReactionMutation(articleId: string, options?: { curren
           return { ...old, data: list };
         }
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) =>
+          updateForYouFeedArticle(old, articleId, {
+            userReaction: updatedArticle.userReaction ?? null,
+            reaction_counts: updatedArticle.reaction_counts,
+            likes: updatedArticle.likes ?? 0,
+            dislikes: updatedArticle.dislikes ?? 0,
+          })
+      );
     },
     onError: (err, _variables, context) => {
       if (context?.previousArticle) {
@@ -103,6 +134,10 @@ export function useArticleReactionMutation(articleId: string, options?: { curren
             list[idx] = { ...list[idx], ...context.previousArticle };
             return { ...old, data: list };
           }
+        );
+        queryClient.setQueriesData<ForYouFeedResponse>(
+          { predicate: (q) => q.queryKey[0] === 'for-you' },
+          (old) => updateForYouFeedArticle(old, articleId, context.previousArticle)
         );
       }
       logger.error('useArticleReactionMutation failed', err);

@@ -1,13 +1,30 @@
 /**
  * Shared mutation for post reactions with optimistic updates and cache sync.
  * Use on PostCard, PostDetailPage so behaviour is identical everywhere.
+ * Also updates For You feed cache so reactions work on /for-you page.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reactToPost } from '@/api/posts';
 import { queryKeys } from '@/lib/queryConstants';
 import type { Post } from '@/types/post';
+import type { ForYouFeedResponse } from '@/types/forYou';
 import { logger } from '@/lib/logger';
 import { useAuthStore } from '@/stores/authStore';
+
+function updateForYouFeedPost(
+  old: ForYouFeedResponse | undefined,
+  postId: string,
+  patch: Partial<Post>
+): ForYouFeedResponse | undefined {
+  if (!old?.data) return old;
+  const idx = old.data.findIndex((item) => item.type === 'post' && item.data.id === postId);
+  if (idx === -1) return old;
+  const list = [...old.data];
+  const item = list[idx];
+  if (item.type !== 'post') return old;
+  list[idx] = { ...item, data: { ...item.data, ...patch } };
+  return { ...old, data: list };
+}
 
 type PostListData = { posts?: Post[]; total?: number };
 
@@ -56,6 +73,10 @@ export function usePostReactionMutation(postId: string, options?: { currentPost?
         { queryKey: queryKeys.postsPrefix(), exact: false },
         (old) => updatePostInList(old, postId, optimisticPost)
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) => updateForYouFeedPost(old, postId, optimisticPost)
+      );
       return { previousPost: currentPost };
     },
     onSuccess: (result) => {
@@ -72,6 +93,10 @@ export function usePostReactionMutation(postId: string, options?: { currentPost?
         { queryKey: queryKeys.postsPrefix(), exact: false },
         (old) => updatePostInList(old, postId, patch)
       );
+      queryClient.setQueriesData<ForYouFeedResponse>(
+        { predicate: (q) => q.queryKey[0] === 'for-you' },
+        (old) => updateForYouFeedPost(old, postId, patch)
+      );
     },
     onError: (err, _variables, context) => {
       if (context?.previousPost) {
@@ -79,6 +104,10 @@ export function usePostReactionMutation(postId: string, options?: { currentPost?
         queryClient.setQueriesData<PostListData>(
           { queryKey: queryKeys.postsPrefix(), exact: false },
           (old) => updatePostInList(old, postId, context.previousPost!)
+        );
+        queryClient.setQueriesData<ForYouFeedResponse>(
+          { predicate: (q) => q.queryKey[0] === 'for-you' },
+          (old) => updateForYouFeedPost(old, postId, context.previousPost)
         );
       }
       logger.error('usePostReactionMutation failed', err);

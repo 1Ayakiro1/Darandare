@@ -466,7 +466,7 @@ function AppShellSecondPanelInner({
         ) : (
           <>
             {section === 'home' && (
-              <div className="mb-3">
+              <div className="mb-0">
                 <div
                   className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
                   role="presentation"
@@ -476,63 +476,80 @@ function AppShellSecondPanelInner({
                 <div className="px-1">
                   <RealmSwitcher />
                 </div>
-                <div className="mt-3 mb-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
+                <div className="mt-2 h-px shrink-0 bg-border/50" role="separator" aria-hidden />
               </div>
             )}
-            {items.map((item) => {
-              const itemPath = item.path.split('?')[0]
-              const fullPath = toFullPath(itemPath)
-              const fullTo = toFullPathWithSearch(item.path)
-              const hasQuery = item.path.includes('?')
-              let isActive: boolean
 
-              if (section === 'notifications') {
-                const categoryParam = searchParams.get('category')
-                const filterParam = searchParams.get('filter')
-                const typeParam = searchParams.get('type')
-                const itemType = item.path.includes('type=')
-                  ? (item.path.split('type=')[1]?.split('&')[0] as NotificationType | undefined)
-                  : undefined
-                const itemFilter = item.path.includes('filter=')
-                  ? item.path.split('filter=')[1]?.split('&')[0]
-                  : undefined
+            {items.length > 0 && (
+              <div className="mt-2 first:mt-0">
+                <div
+                  className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
+                  role="presentation"
+                >
+                  {t('appShell.secondPanel.posts.sections')}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {items.map((item) => {
+                    const itemPath = item.path.split('?')[0]
+                    const fullPath = toFullPath(itemPath)
+                    const fullTo = toFullPathWithSearch(item.path)
+                    const hasQuery = item.path.includes('?')
+                    let isActive: boolean
 
-                if (item.path.includes('/community/settings/notifications')) {
-                  isActive = pathname === toFullPath('/community/settings/notifications') || pathname.startsWith(toFullPath('/community/settings/notifications') + '/')
-                } else if (!hasQuery) {
-                  isActive =
-                    pathname === fullPath &&
-                    (!filterParam || filterParam === 'all') &&
-                    (!categoryParam || categoryParam === 'all')
-                } else if (itemFilter) {
-                  isActive =
-                    pathname === toFullPath('/community/notifications') &&
-                    filterParam === itemFilter
-                } else if (itemType) {
-                  const itemCategory = getUiCategoryForType(itemType)
-                  const currentCategory = categoryParam ?? (typeParam ? getUiCategoryForType(typeParam as NotificationType) : 'all')
-                  const filterMatch = !filterParam || filterParam === 'all' ? !itemFilter : filterParam === itemFilter
-                  isActive =
-                    pathname === toFullPath('/community/notifications') &&
-                    filterMatch &&
-                    (currentCategory === itemCategory || (typeParam === itemType && !categoryParam))
-                } else {
-                  isActive = pathname + search === fullTo
-                }
-              } else if (hasQuery) {
-                isActive = pathname + search === fullTo
-              } else if (pathname === fullPath) {
-                isActive = true
-              } else if (pathname.startsWith(fullPath + '/')) {
-                const subPath = pathname.slice(fullPath.length + 1)
-                const firstSegment = subPath.split('/')[0]
-                const reserved = ['trending', 'create']
-                isActive = !reserved.includes(firstSegment)
-              } else {
-                isActive = false
-              }
-              return renderItem(item, isActive)
-            })}
+                    if (section === 'notifications') {
+                      const categoryParam = searchParams.get('category')
+                      const filterParam = searchParams.get('filter')
+                      const typeParam = searchParams.get('type')
+                      const itemType = item.path.includes('type=')
+                        ? (item.path.split('type=')[1]?.split('&')[0] as NotificationType | undefined)
+                        : undefined
+                      const itemFilter = item.path.includes('filter=')
+                        ? item.path.split('filter=')[1]?.split('&')[0]
+                        : undefined
+
+                      if (item.path.includes('/community/settings/notifications')) {
+                        isActive =
+                          pathname === toFullPath('/community/settings/notifications') ||
+                          pathname.startsWith(toFullPath('/community/settings/notifications') + '/')
+                      } else if (!hasQuery) {
+                        isActive =
+                          pathname === fullPath &&
+                          (!filterParam || filterParam === 'all') &&
+                          (!categoryParam || categoryParam === 'all')
+                      } else if (itemFilter) {
+                        isActive =
+                          pathname === toFullPath('/community/notifications') && filterParam === itemFilter
+                      } else if (itemType) {
+                        const itemCategory = getUiCategoryForType(itemType)
+                        const currentCategory =
+                          categoryParam ?? (typeParam ? getUiCategoryForType(typeParam as NotificationType) : 'all')
+                        const filterMatch =
+                          !filterParam || filterParam === 'all' ? !itemFilter : filterParam === itemFilter
+                        isActive =
+                          pathname === toFullPath('/community/notifications') &&
+                          filterMatch &&
+                          (currentCategory === itemCategory || (typeParam === itemType && !categoryParam))
+                      } else {
+                        isActive = pathname + search === fullTo
+                      }
+                    } else if (hasQuery) {
+                      isActive = pathname + search === fullTo
+                    } else if (pathname === fullPath) {
+                      isActive = true
+                    } else if (pathname.startsWith(fullPath + '/')) {
+                      const subPath = pathname.slice(fullPath.length + 1)
+                      const firstSegment = subPath.split('/')[0]
+                      const reserved = ['trending', 'create']
+                      isActive = !reserved.includes(firstSegment)
+                    } else {
+                      isActive = false
+                    }
+
+                    return renderItem(item, isActive)
+                  })}
+                </div>
+              </div>
+            )}
           </>
         )}
       </nav>
