@@ -241,12 +241,13 @@ export default defineConfig(({ command, mode }) => {
                   return 'vendor-react'
                 if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
                 if (id.includes('/@supabase/')) return 'vendor-supabase'
+                // Cloudflare Worker can load chunks in arbitrary order; keep all React-dependent code in vendor-react to avoid "Cannot access 'React' before initialization"
                 if (
                   id.includes('/@radix-ui/') ||
                   id.includes('/node_modules/vaul/') ||
                   id.includes('/node_modules/cmdk/') ||
                   id.includes('/node_modules/@floating-ui/')
-                ) return 'vendor-radix'
+                ) return forCloudflare ? 'vendor-react' : 'vendor-radix'
                 if (id.includes('/@phosphor-icons/')) return 'vendor-icons'
                 if (
                   id.includes('/node_modules/motion/') ||
