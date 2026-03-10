@@ -233,14 +233,19 @@ export default defineConfig(({ command, mode }) => {
                 ) return 'vendor-react'
                 if (id.includes('/@tanstack/')) return 'vendor-react'
                 // Keep React-dependent libs in vendor-react so Worker never runs a chunk that needs React before it's initialized
-                if (id.includes('/node_modules/react-helmet-async/') || id.includes('/node_modules/sonner/'))
+                if (
+                  id.includes('/node_modules/react-helmet-async/') ||
+                  id.includes('/node_modules/sonner/') ||
+                  id.includes('/node_modules/zustand/')
+                )
                   return 'vendor-react'
                 if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-router'
                 if (id.includes('/@supabase/')) return 'vendor-supabase'
                 if (
                   id.includes('/@radix-ui/') ||
                   id.includes('/node_modules/vaul/') ||
-                  id.includes('/node_modules/cmdk/')
+                  id.includes('/node_modules/cmdk/') ||
+                  id.includes('/node_modules/@floating-ui/')
                 ) return 'vendor-radix'
                 if (id.includes('/@phosphor-icons/')) return 'vendor-icons'
                 if (
@@ -248,7 +253,6 @@ export default defineConfig(({ command, mode }) => {
                   id.includes('/node_modules/framer-motion/')
                 ) return 'vendor-motion'
                 if (
-                  id.includes('/node_modules/zustand/') ||
                   id.includes('/node_modules/nanoid/') ||
                   id.includes('/node_modules/clsx/') ||
                   id.includes('/node_modules/class-variance-authority/') ||
@@ -256,8 +260,7 @@ export default defineConfig(({ command, mode }) => {
                   id.includes('/node_modules/fast-deep-equal/') ||
                   id.includes('/node_modules/extend/') ||
                   id.includes('/node_modules/dompurify/') ||
-                  id.includes('/node_modules/isbot/') ||
-                  id.includes('/node_modules/@floating-ui/')
+                  id.includes('/node_modules/isbot/')
                 ) return 'vendor-utils'
               },
             }),
