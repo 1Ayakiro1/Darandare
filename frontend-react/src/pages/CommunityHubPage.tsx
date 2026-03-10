@@ -3,7 +3,7 @@
  * Shows greeting, "For you" shortcut, section cards, CTAs, and activity widgets.
  * All community links use communityBase (e.g. /it/community) for current realm.
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
 import {
   ListBullets,
@@ -43,7 +43,11 @@ export default function CommunityHubPage() {
   const { t } = useTranslation()
   const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user)
-  const [welcomeIndex] = useState(pickHubWelcomeIndex)
+  // Fixed initial so server and first client render match (avoids hydration #418); random in useEffect.
+  const [welcomeIndex, setWelcomeIndex] = useState(0)
+  useEffect(() => {
+    setWelcomeIndex(pickHubWelcomeIndex())
+  }, [])
   const toCommunity = (p: string) =>
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 

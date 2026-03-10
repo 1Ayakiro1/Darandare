@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         <Card className="border-0 shadow-none bg-surface-subtle">
           <CardHeader>
             <CardTitle className="text-3xl font-bold">{t('legal.privacyPolicy.title')}</CardTitle>
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-sm text-muted-foreground mt-2" suppressHydrationWarning>
               {t('legal.privacyPolicy.lastUpdated')}: {new Date().toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </CardHeader>

@@ -15,7 +15,7 @@ export default function TermsOfServicePage() {
         <Card className="border-0 shadow-none bg-surface-subtle">
           <CardHeader>
             <CardTitle className="text-3xl font-bold">{t('legal.termsOfService.title')}</CardTitle>
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-sm text-muted-foreground mt-2" suppressHydrationWarning>
               {t('legal.termsOfService.lastUpdated')}: {new Date().toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </CardHeader>

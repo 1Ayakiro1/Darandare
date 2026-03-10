@@ -191,7 +191,7 @@ export function SiteFooter() {
 
         {/* Bottom bar: copyright left, INN right */}
         <div className="mt-10 pt-6 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground/60">
-          <span>{t('footer.copyright', { year })}</span>
+          <span suppressHydrationWarning>{t('footer.copyright', { year })}</span>
           <span>{t('footer.inn')}</span>
         </div>
       </div>

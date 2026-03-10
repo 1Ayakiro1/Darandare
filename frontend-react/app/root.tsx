@@ -34,10 +34,10 @@ export function HydrateFallback() {
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <div className="flex h-screen-dynamic min-h-0 flex-col overflow-hidden">
+        <div className="flex h-screen-dynamic min-h-0 flex-col overflow-hidden" style={{ background: 'hsl(var(--preloader-bg, 0 0% 8%))' }}>
           <PreloaderDismiss />
           <SkipLink />
-          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden" style={{ background: 'hsl(var(--preloader-bg, 0 0% 8%))' }}>
             <RootLoadingFallback />
           </main>
           <Toaster />
@@ -180,6 +180,7 @@ export default function Root() {
               ? 'flex min-h-0 flex-col overflow-hidden'
               : 'flex h-screen-dynamic min-h-0 flex-col overflow-hidden'
           }
+          style={{ background: 'hsl(var(--preloader-bg, 0 0% 8%))' }}
         >
           <ThemeSync />
           <PreloaderDismiss />
@@ -190,7 +191,7 @@ export default function Root() {
           <HotkeysListener />
           <SearchCommandPalette />
           <GearAnimationPortal />
-          <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden" style={{ background: 'hsl(var(--preloader-bg, 0 0% 8%))' }}>
             {isNavigating && !showPreloaderFromLanding && (
               <div
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px]"

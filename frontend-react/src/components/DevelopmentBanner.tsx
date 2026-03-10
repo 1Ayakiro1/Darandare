@@ -4,7 +4,7 @@
  * В production не отображается (import.meta.env.PROD). Удалить компонент полностью при снятии пометки «в разработке» со страниц.
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { X, Wrench } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -18,12 +18,11 @@ interface DevelopmentBannerProps {
 
 export function DevelopmentBanner({ storageKey, className = '' }: DevelopmentBannerProps) {
   const { t } = useTranslation()
-  const [isVisible, setIsVisible] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(`${storageKey}-dismissed`) !== 'true'
-    }
-    return true
-  })
+  // Default true so server and first client render match (avoids hydration #418); sync from localStorage in useEffect.
+  const [isVisible, setIsVisible] = useState(true)
+  useEffect(() => {
+    setIsVisible(localStorage.getItem(`${storageKey}-dismissed`) !== 'true')
+  }, [storageKey])
 
   const handleDismiss = () => {
     setIsVisible(false)

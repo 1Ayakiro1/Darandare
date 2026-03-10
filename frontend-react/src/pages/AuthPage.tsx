@@ -89,7 +89,11 @@ export default function AuthPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const OAUTH_LOADING_SAFETY_MS = 20000
   const [panelGifError, setPanelGifError] = useState(false)
-  const [welcomeIndex] = useState(pickWelcomeIndex)
+  // Fixed initial 0 so server and first client render match (avoids hydration #418); pick in useEffect.
+  const [welcomeIndex, setWelcomeIndex] = useState(0)
+  useEffect(() => {
+    setWelcomeIndex(pickWelcomeIndex())
+  }, [])
   // Validate redirect: must start with / and not contain // (open redirect protection)
   const redirectTarget = useMemo(() => {
     const raw = searchParams.get('redirect') || '/community'
