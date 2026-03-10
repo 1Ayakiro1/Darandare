@@ -59,7 +59,7 @@ export function CreateArticleStepPreview({
       />
       <div className="space-y-2">
         <Label className="text-sm font-semibold">{t('createArticle.guidelinesTitle')}</Label>
-        <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
+        <div className="rounded-[var(--radius-md)] border border-border/60 bg-muted/20 p-4 space-y-2">
           <div className="flex items-start gap-2">
             <Checkbox
               id="agree-terms"

@@ -3830,7 +3830,7 @@
     "welcomeGreeting": "Hi! Welcome to the article editor.",
     "welcomeTemplateNote": "This is template text — you can delete it and start writing your article.",
     "welcomeFeaturesTitle": "Editor features",
-    "welcomeFeature1": "Headings (H1–H3), lists and checkboxes",
+    "welcomeFeature1": "Headings (H2–H6), lists and checkboxes",
     "welcomeFeature2": "Code blocks with syntax highlighting",
     "welcomeFeature3": "Quotes, images and links",
     "welcomeFeature4": "Bold, italic, underline",
