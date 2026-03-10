@@ -153,46 +153,22 @@ export default function ArticlePage() {
   const [newCollectionTitle, setNewCollectionTitle] = useState('')
   const [newCollectionDescription, setNewCollectionDescription] = useState('')
   const [showCreateCollectionForm, setShowCreateCollectionForm] = useState(false)
-  // 'overlay' = info on top of image, 'classic' = info below image
-  const [headerStyle, setHeaderStyle] = useState<'overlay' | 'classic'>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articleHeaderStyle') as 'overlay' | 'classic') || 'overlay'
-    }
-    return 'overlay'
-  })
-  // 'underline' = dotted underline on date, 'icon' = pencil icon next to date
-  const [editedStyle, setEditedStyle] = useState<'underline' | 'icon'>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articleEditedStyle') as 'underline' | 'icon') || 'underline'
-    }
-    return 'underline'
-  })
-  // Content width: 'narrow' | 'standard' | 'wide'
-  const [contentWidth, setContentWidth] = useState<'narrow' | 'standard' | 'wide'>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articleContentWidth') as 'narrow' | 'standard' | 'wide') || 'wide'
-    }
-    return 'wide'
-  })
-  // Preview display style: 'original' | 'contain' | 'cover' | 'fade'
-  const [previewStyle, setPreviewStyle] = useState<'original' | 'contain' | 'cover' | 'fade'>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articlePreviewStyle') as 'original' | 'contain' | 'cover' | 'fade') || 'contain'
-    }
-    return 'contain'
-  })
-  // Date display: 'relative' (1 min ago) | 'absolute' (Jan 27, 2026)
-  const [dateDisplay, setDateDisplay] = useState<'relative' | 'absolute'>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('articleDateDisplay') as 'relative' | 'absolute') || 'relative'
-    }
-    return 'relative'
-  })
+  // 'overlay' = info on top of image, 'classic' = info below image. Defaults for SSR; sync from localStorage in useEffect to avoid hydration mismatch (#418).
+  const [headerStyle, setHeaderStyle] = useState<'overlay' | 'classic'>('overlay')
+  const [editedStyle, setEditedStyle] = useState<'underline' | 'icon'>('underline')
+  const [contentWidth, setContentWidth] = useState<'narrow' | 'standard' | 'wide'>('wide')
+  const [previewStyle, setPreviewStyle] = useState<'original' | 'contain' | 'cover' | 'fade'>('contain')
+  const [dateDisplay, setDateDisplay] = useState<'relative' | 'absolute'>('relative')
+  const [isDisplaySettingsMobile, setIsDisplaySettingsMobile] = useState(false)
 
-  // Mobile: drawer on small screens, modal on desktop
-  const [isDisplaySettingsMobile, setIsDisplaySettingsMobile] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  )
+  useEffect(() => {
+    setHeaderStyle((localStorage.getItem('articleHeaderStyle') as 'overlay' | 'classic') || 'overlay')
+    setEditedStyle((localStorage.getItem('articleEditedStyle') as 'underline' | 'icon') || 'underline')
+    setContentWidth((localStorage.getItem('articleContentWidth') as 'narrow' | 'standard' | 'wide') || 'wide')
+    setPreviewStyle((localStorage.getItem('articlePreviewStyle') as 'original' | 'contain' | 'cover' | 'fade') || 'contain')
+    setDateDisplay((localStorage.getItem('articleDateDisplay') as 'relative' | 'absolute') || 'relative')
+    setIsDisplaySettingsMobile(window.innerWidth < 768)
+  }, [])
   useEffect(() => {
     const handleResize = () => setIsDisplaySettingsMobile(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)

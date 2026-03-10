@@ -18,12 +18,11 @@ import { SessionsSettings } from '@/pages/settings/SessionsSettings'
 import { BillingSettings } from '@/pages/settings/BillingSettings'
 
 
-// Custom hook for responsive breakpoint (match app shell mobile)
+// Custom hook for responsive breakpoint (match app shell mobile). Default false for SSR; sync in useEffect to avoid hydration #418.
 function useIsMobile(breakpoint = 1024) {
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < breakpoint : false
-  )
+  const [isMobile, setIsMobile] = useState(false)
   useEffect(() => {
+    setIsMobile(window.innerWidth < breakpoint)
     const handleResize = () => setIsMobile(window.innerWidth < breakpoint)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)

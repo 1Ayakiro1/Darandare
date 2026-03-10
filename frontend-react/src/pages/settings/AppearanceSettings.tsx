@@ -156,9 +156,7 @@ export function AppearanceSettings() {
   const [isThemesGalleryOpen, setIsThemesGalleryOpen] = useState(false)
   const [isGalleryMounted, setIsGalleryMounted] = useState(false)
   const [isThemeBuilderOpen, setIsThemeBuilderOpen] = useState(false)
-  const [isMobileView, setIsMobileView] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  )
+  const [isMobileView, setIsMobileView] = useState(false)
 
   // Open gallery: set BOTH states synchronously (React 18 batches → single render)
   const openGallery = useCallback(() => {
@@ -178,6 +176,7 @@ export function AppearanceSettings() {
   }, [])
   
   useEffect(() => {
+    setIsMobileView(window.innerWidth < 768)
     const handleResize = () => setIsMobileView(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)

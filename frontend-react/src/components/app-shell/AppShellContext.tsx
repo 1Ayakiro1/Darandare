@@ -74,7 +74,7 @@ const defaultValue: AppShellContextValue = {
   setMobileNavOpen: () => {},
   mobileSelectedSection: null,
   setMobileSelectedSection: () => {},
-  viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 0,
+  viewportWidth: 0,
   layoutPhase: LayoutPhase.desktopSm,
   effectiveLeftPanelWidth: 256,
   effectiveRightPanelWidth: 280,
@@ -95,18 +95,15 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
   const setMobileNavOpenState = useMobileNavStore((s) => s.setMobileNavOpen)
   const [mobileSelectedSection, setMobileSelectedSectionState] = useState<AppShellSectionId | null>(null)
 
-  const [viewportWidth, setViewportWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 0
-  )
-  const [leftPanelOverrides, setLeftPanelOverridesState] = useState<PanelOverridesMap>(() =>
-    typeof window !== 'undefined' ? getLeftPanelOverrides() : {}
-  )
-  const [rightPanelOverrides, setRightPanelOverridesState] = useState<PanelOverridesMap>(() =>
-    typeof window !== 'undefined' ? getRightPanelOverrides() : {}
-  )
+  const [viewportWidth, setViewportWidth] = useState(0)
+  const [leftPanelOverrides, setLeftPanelOverridesState] = useState<PanelOverridesMap>({})
+  const [rightPanelOverrides, setRightPanelOverridesState] = useState<PanelOverridesMap>({})
 
   useEffect(() => {
     if (typeof window === 'undefined') return
+    setViewportWidth(window.innerWidth)
+    setLeftPanelOverridesState(getLeftPanelOverrides())
+    setRightPanelOverridesState(getRightPanelOverrides())
     const onResize = () => setViewportWidth(window.innerWidth)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)

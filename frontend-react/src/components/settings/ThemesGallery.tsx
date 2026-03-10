@@ -160,6 +160,10 @@ export function ThemesGallery({
     x: number
     y: number
   } | null>(null)
+  const [maxTooltipRight, setMaxTooltipRight] = useState(300)
+  useEffect(() => {
+    setMaxTooltipRight(typeof window !== 'undefined' ? window.innerWidth - 216 : 300)
+  }, [])
 
   // Update scroll indicators
   const updateScrollIndicators = useCallback(() => {
@@ -814,7 +818,7 @@ export function ThemesGallery({
           style={{
             left: Math.min(
               Math.max(8, infoTooltip.x),
-              typeof window !== 'undefined' ? window.innerWidth - 216 : 300
+              maxTooltipRight
             ),
             top: Math.max(8, infoTooltip.y - 8),
             transform: 'translateX(-50%) translateY(-100%)',

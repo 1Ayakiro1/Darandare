@@ -177,9 +177,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
-  const [isMobileView, setIsMobileView] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  )
+  const [isMobileView, setIsMobileView] = useState(false)
   // < lg means bottom bar is visible — force list view
   const hasBottomBar = useMediaQuery('(max-width: 1023px)')
   // Grid (2x2) on desktop MD+ (≥1280px)
@@ -208,6 +206,7 @@ export default function HomePage() {
   }, [page])
   
   useEffect(() => {
+    setIsMobileView(window.innerWidth < 768)
     const handleResize = () => setIsMobileView(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)

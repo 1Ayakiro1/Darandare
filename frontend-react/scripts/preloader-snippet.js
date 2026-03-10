@@ -5,6 +5,8 @@
 export const PRELOADER_STYLES = `
   <style>
     html:has(#app-preloader:not([data-hidden])), html.preloader-active { overflow: hidden; }
+    /* Match preloader so no white flash when it fades (app CSS loads with JS bundle). */
+    body { background: hsl(var(--preloader-bg, 0 0% 93%)) !important; }
     #app-preloader, #app-preloader * { box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; }
     #app-preloader {
       position: fixed !important; inset: 0 !important; z-index: 99999 !important;

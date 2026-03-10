@@ -13,7 +13,10 @@ export default function DesktopCallbackPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [attempted, setAttempted] = useState(false)
-  const hash = typeof window !== 'undefined' ? window.location.hash : ''
+  const [hash, setHash] = useState('')
+  useEffect(() => {
+    setHash(window.location.hash)
+  }, [])
 
   const { deepLinkUrl, error } = useMemo(() => {
     const hashParams = new URLSearchParams(hash.substring(1))
