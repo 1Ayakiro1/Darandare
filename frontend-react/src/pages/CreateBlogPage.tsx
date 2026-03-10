@@ -320,7 +320,7 @@ export default function CreateBlogPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.ownedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.blogsPrefix() });
-      toast.success(t('createBlog.title'));
+      toast.success(t('createBlog.createdSuccess'));
       setIsDirty(false);
       navigate(`${communityBase}/blogs/${blog.slug}`, { replace: true });
     } catch (err: unknown) {
@@ -335,12 +335,12 @@ export default function CreateBlogPage() {
       const isTooManyBlogs =
         supabaseError?.code === '23514' ||
         (typeof supabaseError?.message === 'string' && /too many blogs|limit.*5/i.test(supabaseError.message));
-      const msg = isTooManyBlogs
+      const description = isTooManyBlogs
         ? t('createBlog.tooManyBlogs')
         : err instanceof Error
           ? err.message
-          : 'Failed to create blog';
-      toast.error(msg);
+          : undefined;
+      toast.error({ title: t('createBlog.failedToCreate'), description });
     } finally {
       setIsSubmitting(false);
     }

@@ -272,7 +272,7 @@ export function BlogPostEditor({ blogId, post, onSuccess, onCancel }: BlogPostEd
       if (textareaRef.current) textareaRef.current.style.height = 'auto';
       onSuccess();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to publish');
+      toast.error({ title: t('blog.failedToPublish'), description: e instanceof Error ? e.message : undefined });
     } finally {
       setIsSubmitting(false);
     }

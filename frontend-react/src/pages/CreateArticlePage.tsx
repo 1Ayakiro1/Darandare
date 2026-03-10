@@ -1372,7 +1372,7 @@ export default function CreateArticlePage() {
         logger.warn('Failed to clear drafts', e)
       }
 
-      toast.success(t('createArticle.publicationSuccess'))
+      toast.success(t('createArticle.articlePublished'))
       
       navigate(`${communityBase}/articles/${resultArticle.id}`, { replace: true })
 
@@ -1393,7 +1393,7 @@ export default function CreateArticlePage() {
       else if (code === '23502' && typeof msg === 'string' && msg.includes('realm_id')) {
         toast.error(t('createArticle.error.realmRequired') || t('createArticle.publicationFailed'))
       } else {
-        toast.error(msg || t('createArticle.publicationFailed'))
+        toast.error({ title: t('createArticle.publicationFailed'), description: msg || undefined })
       }
     } finally {
       setIsPublishing(false)

@@ -127,10 +127,36 @@ export default function Root() {
   useSessionGuard()
   const isNavigating = navigation.state === 'loading'
   const isLanding = location.pathname === '/' || location.pathname === ''
+  const showPreloaderFromLanding = isNavigating && isLanding
 
   useEffect(() => {
     initializeTheme()
   }, [initializeTheme])
+
+  // При переходе с лендинга показываем прелоадер (тот же экран, что при первой загрузке)
+  useEffect(() => {
+    const el = document.getElementById('app-preloader')
+    if (!el) return
+
+    if (showPreloaderFromLanding) {
+      el.removeAttribute('data-hidden')
+      el.setAttribute('aria-hidden', 'false')
+      el.style.display = ''
+      document.documentElement.classList.add('preloader-active')
+      return
+    }
+
+    el.setAttribute('data-hidden', '')
+    el.setAttribute('aria-hidden', 'true')
+    document.documentElement.classList.remove('preloader-active')
+    const done = () => {
+      el.style.display = 'none'
+      el.removeEventListener('transitionend', done)
+    }
+    el.addEventListener('transitionend', done)
+    const t = parseFloat(getComputedStyle(el).transitionDuration) * 1000 || 350
+    setTimeout(done, t + 50)
+  }, [showPreloaderFromLanding])
 
   useEffect(() => {
     initializeI18n()
@@ -165,7 +191,7 @@ export default function Root() {
           <SearchCommandPalette />
           <GearAnimationPortal />
           <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-            {isNavigating && (
+            {isNavigating && !showPreloaderFromLanding && (
               <div
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px]"
                 aria-live="polite"
@@ -175,7 +201,7 @@ export default function Root() {
                   className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent"
                   aria-hidden
                 />
-                <p className="mt-4 text-sm font-medium text-muted-foreground">{t('article.loading')}</p>
+                <p className="mt-4 text-sm font-medium text-muted-foreground">{t('common.loading')}</p>
               </div>
             )}
             <Suspense fallback={<RootLoadingFallback label={t('common.loading')} />}>

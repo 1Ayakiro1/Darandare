@@ -88,7 +88,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       setSearchResults([]);
       toast.success(t('blog.editorAdded'));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to add editor');
+      toast.error({ title: t('blog.failedToAddEditor'), description: e instanceof Error ? e.message : undefined });
     }
   };
 
@@ -98,7 +98,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       queryClient.invalidateQueries({ queryKey: ['blog-editors', blogId] });
       toast.success(t('blog.editorRemoved'));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to remove editor');
+      toast.error({ title: t('blog.failedToRemoveEditor'), description: e instanceof Error ? e.message : undefined });
     }
   };
 
@@ -118,7 +118,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       setBanSearchResults([]);
       toast.success(t('blog.userBanned'));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to ban user');
+      toast.error({ title: t('blog.failedToBanUser'), description: e instanceof Error ? e.message : undefined });
     }
   };
 
@@ -128,7 +128,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
       toast.success(t('blog.userUnbanned'));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to unban');
+      toast.error({ title: t('blog.failedToUnban'), description: e instanceof Error ? e.message : undefined });
     }
   };
 
@@ -144,7 +144,7 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
       onOpenChange(false);
       onDeleted?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to delete blog');
+      toast.error({ title: t('blog.failedToDeleteBlog'), description: e instanceof Error ? e.message : undefined });
     } finally {
       setIsDeleting(false);
     }

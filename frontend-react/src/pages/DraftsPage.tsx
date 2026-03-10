@@ -91,8 +91,8 @@ export default function DraftsPage() {
           ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message
           : error instanceof Error
             ? error.message
-            : t('drafts.deleteError')
-      toast.error(msg)
+            : undefined
+      toast.error({ title: t('drafts.deleteError'), description: msg ?? undefined })
     },
   })
 

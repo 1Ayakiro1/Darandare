@@ -8,41 +8,16 @@
 
 ### Показывается только ключ (ключ отсутствует в ru.json / en.json)
 
-Таких тостов **6** (при срабатывании пользователь видит строку вида `createBlog.avatarInvalidType` вместо перевода):
-
-| Ключ | Где используется |
-|------|------------------|
-| `createBlog.avatarInvalidType` | CreateBlogPage — неверный тип файла аватара |
-| `createBlog.avatarTooLarge` | CreateBlogPage — аватар больше лимита |
-| `createBlog.slugTaken` | CreateBlogPage — slug блога уже занят |
-| `createArticle.loadError` | CreateArticlePage, EditArticlePage — ошибка загрузки статьи |
-| `createArticle.articleNotFound` | CreateArticlePage, EditArticlePage — статья не найдена |
-| `createArticle.editNotAuthorized` | CreateArticlePage, EditArticlePage — нет прав на редактирование |
-
-*Примечание:* `createArticle.fileTooLarge` добавлен в локали ранее; при отсутствии других ключей в текущей сессии они тоже будут отображаться как ключ.
+Таких тостов **0**. Ключи `createBlog.avatarInvalidType`, `createBlog.avatarTooLarge`, `createBlog.slugTaken`, `createArticle.loadError`, `createArticle.articleNotFound`, `createArticle.editNotAuthorized` и все перечисленные ниже ключи `blog.failedTo*` / `createBlog.failedToCreate` / `createBlog.createdSuccess` добавлены в локали.
 
 ### Вообще без локализации (fallback — только английская строка)
 
-Таких мест **9** (при отсутствии `error.message` / ответа API пользователь видит захардкоженный EN-текст):
-
-| Файл | Fallback-текст |
-|------|-----------------|
-| BlogManageSheet.tsx | `'Failed to add editor'` |
-| BlogManageSheet.tsx | `'Failed to remove editor'` |
-| BlogManageSheet.tsx | `'Failed to ban user'` |
-| BlogManageSheet.tsx | `'Failed to unban'` |
-| BlogManageSheet.tsx | `'Failed to delete blog'` |
-| BlogPage.tsx | `'Failed to subscribe'` |
-| BlogPage.tsx | `'Failed to unsubscribe'` |
-| BlogPostEditor.tsx | `'Failed to publish'` |
-| CreateBlogPage.tsx | `'Failed to create blog'` (в catch, когда err не Error) |
-
-Плюс **1** случай, когда в тост уходит только динамическое сообщение без ключа: `DraftsPage.tsx` — `toast.error(msg)` (если `msg` с бэкенда на EN, пользователь видит его без перевода).
+Таких мест **0**. Все тосты в BlogManageSheet, BlogPage, BlogPostEditor, CreateBlogPage используют заголовок через `t()`; при наличии `error.message` или ответа API он показывается в `description`. В DraftsPage заголовок ошибки удаления всегда локализован (`t('drafts.deleteError')`), опционально — `description` с сообщением API.
 
 ### Итого
 
-- **6** тостов могут показывать только ключ (нет ключа в локали).
-- **10** тостов/мест могут показывать только английский текст (нет вызова `t()` для заголовка или используется только fallback/динамическое сообщение).
+- Все перечисленные в плане ключи добавлены в `en.json` и `ru.json`.
+- Все тосты в затронутых файлах используют локализованный заголовок; динамическое сообщение (если есть) передаётся в `description`.
 
 ---
 
@@ -143,13 +118,15 @@
 | Тип     | Title (ключ/выражение)     | Контент (RU)      |
 |---------|----------------------------|-------------------|
 | success | `blog.editorAdded`         | Редактор добавлен |
-| error   | e.message \|\| 'Failed to add editor' | динамический / EN fallback |
+| error   | `blog.failedToAddEditor` + description | Не удалось добавить редактора |
 | success | `blog.editorRemoved`       | Редактор удалён |
-| error   | e.message \|\| 'Failed to remove editor' | динамический / EN fallback |
+| error   | `blog.failedToRemoveEditor` + description | Не удалось удалить редактора |
 | success | `blog.userBanned`          | Пользователь заблокирован |
+| error   | `blog.failedToBanUser` + description | Не удалось заблокировать пользователя |
 | success | `blog.userUnbanned`        | Пользователь разблокирован |
+| error   | `blog.failedToUnban` + description | Не удалось разблокировать |
 | success | `blog.deleteBlogSuccess`   | Блог удалён |
-| error   | e.message \|\| 'Failed to delete blog' | динамический / EN fallback |
+| error   | `blog.failedToDeleteBlog` + description | Не удалось удалить блог |
 
 ---
 
@@ -157,9 +134,9 @@
 | Тип     | Title (ключ/выражение)     | Контент (RU)      |
 |---------|----------------------------|-------------------|
 | success | `blog.subscribe`           | Подписка оформлена |
-| error   | e.message \|\| 'Failed to subscribe' | динамический |
+| error   | `blog.failedToSubscribe` + description | Не удалось подписаться |
 | success | `blog.unsubscribe`         | Подписка отменена |
-| error   | e.message \|\| 'Failed to unsubscribe' | динамический |
+| error   | `blog.failedToUnsubscribe` + description | Не удалось отписаться |
 
 ---
 
@@ -196,10 +173,10 @@
 | error   | `createArticle.titleRequired` | Требуется заголовок |
 | error   | `createArticle.contentRequired` | Требуется содержание |
 | error   | `createArticle.contentTooLong` | Контент слишком длинный |
-| success | `createArticle.publicationSuccess` | Статья опубликована |
+| success | `createArticle.articlePublished` | Статья опубликована! |
 | error   | `createArticle.maxHubsExceeded` | Не более 3 хабов на статью |
 | error   | `createArticle.error.realmRequired` / publicationFailed | Выберите раздел (IT, Наука, Жизнь) / Ошибка публикации |
-| error   | msg \|\| `createArticle.publicationFailed` | динамический |
+| error   | `createArticle.publicationFailed` + description | Ошибка публикации |
 
 ---
 
@@ -234,7 +211,7 @@
 | Тип     | Title (ключ/выражение)     | Контент (RU)      |
 |---------|----------------------------|-------------------|
 | success | `drafts.deleted`           | Черновик удален |
-| error   | msg                        | динамический |
+| error   | `drafts.deleteError` + description | Ошибка удаления |
 | error   | `drafts.draftNotFound`     | Черновик не найден |
 | error   | error?.message \|\| `drafts.draftNotFound` | динамический |
 
@@ -428,9 +405,19 @@
 
 ---
 
+## BlogPostEditor.tsx
+| Тип     | Title (ключ/выражение)     | Контент (RU)      |
+|---------|----------------------------|-------------------|
+| error   | `blog.failedToPublish` + description | Не удалось опубликовать |
+
+---
+
 ## CreateBlogPage.tsx
 | Тип     | Title (ключ/выражение)     | Контент (RU)      |
 |---------|----------------------------|-------------------|
+| success | `createBlog.createdSuccess` | Блог создан |
+| error   | `createBlog.failedToCreate` + description | Не удалось создать блог |
+| error   | `createBlog.avatarInvalidType` / `avatarTooLarge` / `slugTaken` | см. createBlog в локалях |
 | error   | `createArticle.fileTooLarge` | Файл слишком большой |
 
 ---
