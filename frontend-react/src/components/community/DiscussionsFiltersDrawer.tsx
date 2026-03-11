@@ -219,21 +219,6 @@ export function DiscussionsFiltersDrawer({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-6 min-h-0">
-        {/* Type */}
-        <FilterSection title={t('discussions.filters.type')}>
-          <div className="relative -mx-2 flex flex-wrap justify-start gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:px-0">
-            {typeOptions.map((option) => (
-              <AnimatedChip
-                key={option.value}
-                label={option.label}
-                selected={localType === option.value}
-                onClick={() => setLocalType(option.value)}
-                layoutId="disc-filter-type-pill"
-              />
-            ))}
-          </div>
-        </FilterSection>
-
         {/* Sort */}
         <FilterSection title={t('common.sortBy')}>
           <div className="relative -mx-2 flex flex-wrap justify-start gap-2 overflow-x-auto px-2 pb-1 scrollbar-hide sm:mx-0 sm:px-0">

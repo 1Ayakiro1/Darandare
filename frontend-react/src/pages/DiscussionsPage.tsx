@@ -2,7 +2,7 @@
  * Discussions Page — Q&A, threads, and polls with Discord-style channels.
  * 3-column layout: channels (left) + content (center) + sidebar (right).
  */
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, Fragment } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,11 +27,19 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 import { getDiscussions, getDiscussionsByAuthor } from '@/api/discussions';
 import { getDiscussionCategories } from '@/api/discussionCategories';
+import { getDiscussionCategoryDisplayName, getDiscussionCategoryGroupDisplayName } from '@/lib/discussion-i18n';
 import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/types/discussion';
 
 const PAGE_SIZE = 20;
@@ -41,7 +49,7 @@ const BOTTOM_BAR_BREAKPOINT = '(max-width: 1023px)';
 export default function DiscussionsPage() {
   const { t } = useTranslation();
   const hasBottomBar = useMediaQuery(BOTTOM_BAR_BREAKPOINT);
-  const { setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell();
+  const { setRightActions, setRightPanelContent, setRightPanelOpen, setCustomTitle, setPageTitle } = useAppShell();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
   const realmId = useRealmId();
@@ -208,6 +216,73 @@ export default function DiscussionsPage() {
     setTypeFilter('all');
     setSearchParams({});
   };
+
+  // TopBar title as breadcrumbs: either
+  // - "Все обсуждения / Мои темы" / [Категория]
+  // - or "[Группа категорий] / [Категория]" when a category is selected
+  useEffect(() => {
+    const baseLabel = t('appShell.secondPanel.discussions.allDiscussions');
+    const myTopicsLabel = t('appShell.secondPanel.discussions.myTopics');
+
+    let categoryLabel: string | null = null;
+    let groupLabel: string | null = null;
+    if (categorySlug && categoryGroups.length) {
+      for (const group of categoryGroups) {
+        const match = group.categories.find((cat) => cat.slug === categorySlug);
+        if (match) {
+          // Use same helpers as left sidebar so labels match exactly.
+          categoryLabel = getDiscussionCategoryDisplayName(match.slug, t, match.name);
+          groupLabel = getDiscussionCategoryGroupDisplayName(group.group_name, t);
+          break;
+        }
+      }
+    }
+
+    let crumbs: string[] = [];
+
+    if (categoryLabel && groupLabel) {
+      // When a category is selected, show its group + category
+      crumbs = [groupLabel, categoryLabel];
+    } else if (isMyTopics && !categoryLabel) {
+      // For \"My topics\" without specific category, show just \"Мои темы\"
+      crumbs = [myTopicsLabel];
+    } else {
+      // Fallback: base discussions title + optional category
+      crumbs = [baseLabel];
+      if (categoryLabel) crumbs.push(categoryLabel);
+    }
+
+    const node = (
+      <Breadcrumb className="min-w-0 flex-1 overflow-hidden" aria-label={baseLabel}>
+        <BreadcrumbList className="flex items-center gap-1.5 break-words text-muted-foreground sm:gap-2.5 min-w-0 flex-nowrap overflow-hidden text-base sm:text-lg font-semibold">
+          {/* Root: Discussions */}
+          <BreadcrumbItem className="shrink-0">
+            <BreadcrumbPage className="truncate font-semibold text-foreground">
+              {crumbs[0]}
+            </BreadcrumbPage>
+          </BreadcrumbItem>
+          {crumbs.slice(1).map((label, index) => (
+            <Fragment key={`${label}-${index}`}>
+              <BreadcrumbSeparator>/</BreadcrumbSeparator>
+              <BreadcrumbItem className="min-w-0 shrink">
+                <BreadcrumbPage className="truncate font-semibold text-foreground">
+                  {label}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </Fragment>
+          ))}
+        </BreadcrumbList>
+      </Breadcrumb>
+    );
+
+    setPageTitle(null);
+    setCustomTitle(node);
+
+    return () => {
+      setCustomTitle(null);
+      setPageTitle(null);
+    };
+  }, [t, communityBase, categorySlug, categoryGroups, isMyTopics, setCustomTitle, setPageTitle]);
 
   // Left panel
   const leftPanel = (
@@ -484,7 +559,9 @@ export default function DiscussionsPage() {
     return () => setRightActions(null);
   }, [setRightActions, t, setShowFilters, hasBottomBar]);
 
-  const hasActiveFilters = !!(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest')
+  // \"Активные фильтры\" в строке чипов показываем только для фильтров из drawer (тип/тег/сортировка),
+  // но не для выбора категории слева — для неё уже есть breadcrumbs.
+  const hasActiveFilters = !!(tagFilter || typeFilter !== 'all' || sort !== 'newest')
 
   const discussionsFeed = (
     <>
@@ -601,97 +678,75 @@ export default function DiscussionsPage() {
   )
 
   const feedContent = (
-      <div className="space-y-5">
-        {hasActiveFilters ? (
-          <>
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 flex-wrap">
-                {typeFilter !== 'all' && (
-                  <Badge
-                    variant="secondary"
-                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                    onClick={() => handleTypeChange('all')}
-                  >
-                    {t(`discussions.filter.${typeFilter === 'question' ? 'questions' : typeFilter === 'poll' ? 'polls' : 'discussions'}`)} &times;
-                  </Badge>
-                )}
-                {sort !== 'newest' && (
-                  <Badge
-                    variant="secondary"
-                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                    onClick={() => handleSortChange('newest')}
-                  >
-                    {t(`discussions.sort.${sort}`)} &times;
-                  </Badge>
-                )}
-                {categorySlug && (
-                  <Badge
-                    variant="secondary"
-                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                    onClick={() => handleCategorySelect(null)}
-                  >
-                    #{categorySlug} &times;
-                  </Badge>
-                )}
-                {tagFilter && (
-                  <Badge
-                    variant="secondary"
-                    className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
-                    onClick={() => handleTagClick(tagFilter)}
-                  >
-                    #{tagFilter} &times;
-                  </Badge>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs px-2"
-                  onClick={handleClearFilters}
-                >
-                  {t('common.clearAll')}
-                </Button>
-              </div>
-            </div>
-            <DiscussionsFiltersDrawer
-              open={showFilters}
-              onOpenChange={setShowFilters}
-              sort={sort}
-              typeFilter={typeFilter}
-              selectedTag={tagFilter}
-              allTags={popularTags}
-              onApply={({ sort: newSort, type: newType, tag }) => {
-                handleSortChange(newSort);
-                handleTypeChange(newType);
-                if (tag !== tagFilter) {
-                  handleTagClick(tag || '');
-                }
-              }}
-              onClear={handleClearFilters}
-            />
-            {discussionsFeed}
-          </>
-        ) : (
-          <>
-            {discussionsFeed}
-            <DiscussionsFiltersDrawer
-              open={showFilters}
-              onOpenChange={setShowFilters}
-              sort={sort}
-              typeFilter={typeFilter}
-              selectedTag={tagFilter}
-              allTags={popularTags}
-              onApply={({ sort: newSort, type: newType, tag }) => {
-                handleSortChange(newSort);
-                handleTypeChange(newType);
-                if (tag !== tagFilter) {
-                  handleTagClick(tag || '');
-                }
-              }}
-              onClear={handleClearFilters}
-            />
-          </>
-        )}
-      </div>
+    <div className="space-y-5">
+      {hasActiveFilters && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            {typeFilter !== 'all' && (
+              <Badge
+                variant="secondary"
+                className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                onClick={() => handleTypeChange('all')}
+              >
+                {t(
+                  `discussions.filter.${
+                    typeFilter === 'question'
+                      ? 'questions'
+                      : typeFilter === 'poll'
+                        ? 'polls'
+                        : 'discussions'
+                  }`,
+                )}{' '}
+                &times;
+              </Badge>
+            )}
+            {sort !== 'newest' && (
+              <Badge
+                variant="secondary"
+                className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                onClick={() => handleSortChange('newest')}
+              >
+                {t(`discussions.sort.${sort}`)} &times;
+              </Badge>
+            )}
+            {tagFilter && (
+              <Badge
+                variant="secondary"
+                className="cursor-pointer bg-primary/5 text-primary hover:bg-primary/10 text-xs"
+                onClick={() => handleTagClick(tagFilter)}
+              >
+                #{tagFilter} &times;
+              </Badge>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs px-2"
+              onClick={handleClearFilters}
+            >
+              {t('common.clearAll')}
+            </Button>
+          </div>
+        </div>
+      )}
+      <DiscussionsFiltersDrawer
+        open={showFilters}
+        onOpenChange={setShowFilters}
+        sort={sort}
+        typeFilter={typeFilter}
+        selectedTag={tagFilter}
+        allTags={popularTags}
+        onApply={({ sort: newSort, type: newType, tag }) => {
+          handleSortChange(newSort);
+          handleTypeChange(newType);
+          if (tag !== tagFilter) {
+            handleTagClick(tag || '');
+          }
+        }}
+        onClear={handleClearFilters}
+      />
+      {discussionsFeed}
+    </div>
   );
 
   return (

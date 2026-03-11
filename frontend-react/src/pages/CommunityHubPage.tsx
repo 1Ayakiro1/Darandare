@@ -23,6 +23,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuthStore } from '@/stores/authStore'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { cn } from '@/lib/utils'
+import { useAppShell } from '@/components/app-shell'
 
 const sections = [
   { id: 'articles' as const, icon: ListBullets, path: '/community/articles', titleKey: 'communityHub.articles.title', descKey: 'communityHub.articles.description' },
@@ -43,6 +44,7 @@ export default function CommunityHubPage() {
   const { t } = useTranslation()
   const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user)
+  const { setPageTitle } = useAppShell()
   // Fixed initial so server and first client render match (avoids hydration #418); random in useEffect.
   const [welcomeIndex, setWelcomeIndex] = useState(0)
   useEffect(() => {
@@ -52,6 +54,13 @@ export default function CommunityHubPage() {
     p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
 
   useDocumentTitle(t('communityHub.title'))
+
+  // Sync dynamic welcome title with AppShell TopBar title
+  useEffect(() => {
+    const title = t(`auth.welcomeVariants.${welcomeIndex}.title`)
+    setPageTitle(title)
+    return () => setPageTitle(null)
+  }, [welcomeIndex, t, setPageTitle])
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,21 +72,6 @@ export default function CommunityHubPage() {
         )}
       >
         <div className="mx-auto w-full max-w-[var(--feed-max-width)] space-y-6 sm:space-y-8">
-          {/* Hero: welcome */}
-          <section
-            className="px-0"
-            aria-labelledby="hub-welcome-heading"
-          >
-            <h2
-              id="hub-welcome-heading"
-              className="block text-2xl font-bold tracking-tight text-foreground sm:text-3xl xl:text-4xl"
-            >
-              <SplittingText as="span" split="words" staggerDelay={0.06} delayUntilInView={false}>
-                {t(`auth.welcomeVariants.${welcomeIndex}.title`)}
-              </SplittingText>
-            </h2>
-          </section>
-
           {/* Quick access: For you (global feed only) */}
           <section>
             <div className="grid grid-cols-1 max-w-[420px]">
