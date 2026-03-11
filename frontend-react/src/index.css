@@ -1744,25 +1744,38 @@
   }
 
   .preview-loading-track {
-    position: relative;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: hsl(var(--muted) / 0.6);
   }
 
   .preview-loading-dot {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: hsl(var(--muted-foreground) / 0.5);
-    transform: translate(-50%, -50%);
-    animation: preview-dot-run 1.6s linear infinite;
+    inset: 0;
+    transform: translateX(-60%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--muted-foreground) / 0.2),
+      hsl(var(--muted-foreground) / 0.35),
+      hsl(var(--muted-foreground) / 0.2),
+      transparent
+    );
+    animation: preview-shimmer 1.1s ease-in-out infinite;
   }
 
   .preview-loading-dot-sm {
-    width: 6px;
-    height: 6px;
-    animation-duration: 1.4s;
+    animation-duration: 0.9s;
+  }
+
+  @keyframes preview-shimmer {
+    0% {
+      transform: translateX(-60%);
+    }
+    100% {
+      transform: translateX(60%);
+    }
   }
 }
 
