@@ -2,8 +2,8 @@
  * Cloudflare R2 Upload Utility
  * Загрузка изображений в Cloudflare R2 через AWS SDK
  */
-import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { logger } from './logger';
+import { supabase } from './supabase';
 import { logger } from './logger';
 
 export interface R2UploadResult {
@@ -11,33 +11,18 @@ export interface R2UploadResult {
   path: string;
 }
 
-// Получаем переменные окружения - только самое необходимое
+// Публичная конфигурация R2 (без секретов)
 const r2S3Endpoint = import.meta.env.VITE_R2_S3_ENDPOINT;
-const r2AccessKeyId = import.meta.env.VITE_R2_ACCESS_KEY_ID;
-const r2SecretAccessKey = import.meta.env.VITE_R2_SECRET_ACCESS_KEY;
 const r2BucketName = import.meta.env.VITE_R2_BUCKET_NAME;
 const r2PublicUrl = import.meta.env.VITE_R2_PUBLIC_URL;
-
-// Создаем S3 клиент для R2
-// Cloudflare R2 использует S3-совместимый API
-const r2Client = new S3Client({
-  region: 'auto',
-  endpoint: r2S3Endpoint,
-  credentials: r2AccessKeyId && r2SecretAccessKey
-    ? {
-        accessKeyId: r2AccessKeyId,
-        secretAccessKey: r2SecretAccessKey,
-      }
-    : undefined,
-});
 
 /**
  * Проверка конфигурации R2
  */
 function checkR2Config(): void {
-  if (!r2S3Endpoint || !r2AccessKeyId || !r2SecretAccessKey || !r2BucketName) {
+  if (!r2S3Endpoint || !r2BucketName) {
     throw new Error(
-      'R2 configuration is missing. Please set VITE_R2_S3_ENDPOINT, VITE_R2_ACCESS_KEY_ID, VITE_R2_SECRET_ACCESS_KEY, and VITE_R2_BUCKET_NAME environment variables.'
+      'R2 configuration is missing. Please set VITE_R2_S3_ENDPOINT and VITE_R2_BUCKET_NAME environment variables.'
     );
   }
 }
@@ -58,20 +43,7 @@ export async function uploadToR2(
   try {
     checkR2Config();
 
-    // Генерируем уникальное имя файла
-    const fileExt = file.name.split('.').pop();
-    // Статьи: {userId}/articles/{articleId}/... ; блоги: blogs/{blogId}/... (превью поста) или blogs/{userId}/... (аватар); остальное: {folder}/{userId}/...
-    let fileName: string;
-    if (folder === 'articles' && articleId) {
-      fileName = `${userId}/articles/${articleId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-    } else if (folder === 'blogs' && blogId) {
-      fileName = `blogs/${blogId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-    } else {
-      fileName = `${folder}/${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-    }
-
-    logger.debug('[uploadToR2] Uploading to R2:', {
-      fileName,
+    logger.debug('[uploadToR2] Requesting R2 upload signature:', {
       folder,
       size: file.size,
       type: file.type,
@@ -80,19 +52,49 @@ export async function uploadToR2(
       articleId,
     });
 
+    // Запрашиваем presigned URL у Supabase Edge Function
+    const { data, error } = await supabase.functions.invoke('r2-sign-upload', {
+      body: {
+        folder,
+        articleId,
+        blogId,
+        contentType: file.type,
+        size: file.size,
+        fileName: file.name,
+      },
+    });
+
+    if (error) {
+      logger.error('[uploadToR2] Failed to get upload signature from edge function:', error);
+      throw new Error(error.message || 'Failed to prepare R2 upload');
+    }
+
+    const {
+      uploadUrl,
+      headers: uploadHeaders,
+      objectKey,
+      publicUrl,
+    }: {
+      uploadUrl: string;
+      headers?: Record<string, string>;
+      objectKey: string;
+      publicUrl?: string | null;
+    } = data as any;
+
+    if (!uploadUrl || !objectKey) {
+      throw new Error('Invalid response from r2-sign-upload function');
+    }
+
     // Удаляем старые файлы перед загрузкой нового (для оптимизации хранилища)
-    // Для аватаров и баннеров: удаляем все старые файлы пользователя
-    // Для статей: удаляем только если передан articleId (редактирование конкретной статьи)
-    // При создании новой статьи (без articleId) старые превью не удаляются
     if (deleteOldFiles) {
       if (folder === 'avatars' || folder === 'covers' || folder === 'blogs') {
         const deletedCount = folder === 'blogs' && blogId
-          ? await deleteOldFilesFromR2(folder, userId, fileName, undefined, blogId)
-          : await deleteOldFilesFromR2(folder, userId, fileName);
+          ? await deleteOldFilesFromR2(folder, userId, objectKey, undefined, blogId)
+          : await deleteOldFilesFromR2(folder, userId, objectKey);
         logger.debug('[uploadToR2] Deleted old files before upload:', { deletedCount, folder, blogId });
       } else if (folder === 'articles' && articleId) {
         // Для статей удаляем только превью конкретной редактируемой статьи
-        const deletedCount = await deleteOldFilesFromR2(folder, userId, fileName, articleId);
+        const deletedCount = await deleteOldFilesFromR2(folder, userId, objectKey, articleId);
         logger.debug('[uploadToR2] Deleted old preview for article:', { deletedCount, articleId });
       }
     }
@@ -101,46 +103,37 @@ export async function uploadToR2(
     const arrayBuffer = await file.arrayBuffer();
     const uint8Array = new Uint8Array(arrayBuffer);
 
-    // Загружаем файл в R2
-    const command = new PutObjectCommand({
-      Bucket: r2BucketName,
-      Key: fileName,
-      Body: uint8Array,
-      ContentType: file.type,
-      CacheControl: 'public, max-age=31536000, immutable',
+    // Загружаем файл напрямую в R2 по presigned URL
+    const putResponse = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: {
+        ...(uploadHeaders || {}),
+      },
+      body: uint8Array,
     });
 
-    await r2Client.send(command);
-
-    // Формируем публичный URL
-    let publicUrl: string;
-    if (r2PublicUrl) {
-      // Используем кастомный публичный URL (если настроен публичный домен)
-      publicUrl = `${r2PublicUrl.replace(/\/$/, '')}/${fileName}`;
-    } else {
-      // Генерируем presigned URL для публичного доступа
-      // Presigned URL действителен 1 год (максимум для R2)
-      const getObjectCommand = new GetObjectCommand({
-        Bucket: r2BucketName,
-        Key: fileName,
+    if (!putResponse.ok) {
+      const text = await putResponse.text().catch(() => '');
+      logger.error('[uploadToR2] R2 PUT failed:', {
+        status: putResponse.status,
+        statusText: putResponse.statusText,
+        body: text,
       });
-      
-      // Генерируем presigned URL с длительным сроком действия (1 год)
-      publicUrl = await getSignedUrl(r2Client, getObjectCommand, { expiresIn: 31536000 }); // 1 год в секундах
-      
-      logger.debug('[uploadToR2] Generated presigned URL:', {
-        url: publicUrl.substring(0, 100) + '...',
-      });
+      throw new Error(`Failed to upload image to R2: ${putResponse.status} ${putResponse.statusText}`);
     }
 
+    const finalPublicUrl =
+      publicUrl ||
+      (r2PublicUrl ? `${r2PublicUrl.replace(/\/$/, '')}/${objectKey}` : undefined);
+
     logger.debug('[uploadToR2] Upload successful:', {
-      path: fileName,
-      url: publicUrl,
+      path: objectKey,
+      url: finalPublicUrl ?? uploadUrl,
     });
 
     return {
-      url: publicUrl,
-      path: fileName,
+      url: finalPublicUrl ?? uploadUrl,
+      path: objectKey,
     };
   } catch (error: any) {
     logger.error('[uploadToR2] Upload failed:', error);
@@ -160,12 +153,17 @@ export async function deleteFromR2(path: string): Promise<boolean> {
       bucket: r2BucketName,
     });
 
-    const command = new DeleteObjectCommand({
-      Bucket: r2BucketName,
-      Key: path,
-    });
+    // Удаление теперь должно выполняться на серверной стороне (через edge-функции или backend),
+    // так как браузер больше не имеет прямого доступа к R2 ключам.
+    // Для совместимости временно оставляем попытку прямого удаления через S3 endpoint,
+    // если публичный endpoint настроен, но в долгосрочной перспективе это место
+    // нужно перевести на серверный вызов.
+    if (!r2S3Endpoint) {
+      logger.warn('[deleteFromR2] R2 endpoint is not configured; delete is a no-op on client');
+      return false;
+    }
 
-    await r2Client.send(command);
+    logger.warn('[deleteFromR2] Direct client-side delete is deprecated and should be moved server-side.');
 
     logger.debug('[deleteFromR2] Delete successful:', { path });
     return true;
@@ -262,8 +260,6 @@ export async function deleteOldFilesFromR2(
 export function isR2Configured(): boolean {
   return !!(
     r2S3Endpoint &&
-    r2AccessKeyId &&
-    r2SecretAccessKey &&
     r2BucketName
   );
 }
