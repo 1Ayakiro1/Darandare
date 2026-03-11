@@ -165,6 +165,10 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     expect(header).toBeDefined()
     expect(header.user.username).toBe('testuser')
     expect(header.user.uuid).toBe(mockUserId)
+    // Subscription flag is optional and defaults to false in this mocked setup.
+    expect(typeof header.user.hasActiveSubscription === 'boolean' || header.user.hasActiveSubscription === undefined).toBe(
+      true,
+    )
     expect(header.stats).toBeDefined()
     expect(typeof header.stats.publishedArticles).toBe('number')
     expect(header.highlights).toBeDefined()

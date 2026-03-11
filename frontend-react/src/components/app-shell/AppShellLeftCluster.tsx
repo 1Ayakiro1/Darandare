@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router'
 import { Gear, Confetti } from '@phosphor-icons/react'
 import { SignIn } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useQuery } from '@tanstack/react-query'
 import { AccountSheet } from '@/components/AccountSheet'
 import { NotificationPopover } from '@/components/NotificationPopover'
 import { Button } from '@/components/ui/button'
@@ -19,8 +20,9 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollOnlyWhenOverflow } from '@/hooks/useScrollOnlyWhenOverflow'
 import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
+import { getProfileHeader } from '@/api/profile'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
-import { useCommunityBasePath } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
 import type { ShellRouteProps } from './shellRouteProps'
@@ -87,6 +89,28 @@ function AppShellLeftClusterInner({
   const railScrollRef = useRef<HTMLDivElement>(null)
   const railOverflowStyle = useScrollOnlyWhenOverflow(railScrollRef)
   const user = useAuthStore((s) => s.user)
+  const realmId = useRealmId()
+
+  const { data: realmProfileHeader } = useQuery({
+    queryKey: ['profile', user?.uuid ?? user?.id ?? '', realmId ?? ''],
+    queryFn: () => getProfileHeader(String(user!.uuid || user!.id), realmId ?? undefined),
+    enabled: Boolean(user && (user.uuid || user.id) && realmId),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const realmProfileUser = realmProfileHeader?.user
+  const displayNickname =
+    (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
+      ? realmProfileUser.username
+      : null) ?? user?.nickname ?? ''
+  const displayTag =
+    (realmProfileUser && (realmProfileUser as any).tag
+      ? (realmProfileUser as any).tag
+      : null) ?? user?.tag ?? null
+  const displayAvatar =
+    (realmProfileUser && (realmProfileUser as any).avatarUrl
+      ? (realmProfileUser as any).avatarUrl
+      : null) ?? user?.avatar ?? null
 
   const handleResizeMove = useCallback((e: MouseEvent) => {
     const el = panelRef.current
@@ -236,22 +260,22 @@ function AppShellLeftClusterInner({
                         style={{ width: SIDEBAR_RAIL_WIDTH - 8 }}
                       >
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/60 bg-muted">
-                          {user.avatar ? (
+                          {displayAvatar ? (
                             <img
                               loading="lazy"
-                              key={user.avatar}
+                              key={displayAvatar}
                               src={(() => {
-                                const u = normalizeR2Url(user.avatar) || user.avatar
+                                const u = normalizeR2Url(displayAvatar) || displayAvatar
                                 const sep = u?.includes('?') ? '&' : '?'
-                                return `${u || ''}${sep}v=${user.updatedAt || ''}`
+                                return `${u || ''}${sep}v=${user?.updatedAt || ''}`
                               })()}
-                              alt={user.nickname}
+                              alt={displayNickname}
                               className="h-full w-full object-cover"
                             />
                           ) : (
                             <span className="text-xs sm:text-sm font-semibold text-primary">
-                              {user.nickname
-                                ?.split(' ')
+                              {(displayNickname || '')
+                                .split(' ')
                                 .map((part) => part.charAt(0).toUpperCase())
                                 .slice(0, 2)
                                 .join('') || 'AU'}
@@ -261,11 +285,11 @@ function AppShellLeftClusterInner({
                       </div>
                       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col justify-center gap-px overflow-hidden py-1 pr-2.5 text-left -ml-2">
                         <span className="truncate text-sm font-medium leading-tight text-foreground translate-y-[-1px]">
-                          {user.nickname}
+                          {displayNickname}
                         </span>
-                        {user.tag != null && user.tag !== '' && (
+                        {displayTag != null && displayTag !== '' && (
                           <span className="truncate text-xs leading-tight text-muted-foreground translate-y-[1px]">
-                            @{user.tag}
+                            @{displayTag}
                           </span>
                         )}
                       </div>

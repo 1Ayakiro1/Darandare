@@ -128,6 +128,7 @@ export default function BlogPage() {
   });
 
   const isMobile = useMediaQuery(EDITOR_MOBILE_BREAKPOINT);
+  const hasBottomBar = useMediaQuery('(max-width: 1023px)');
   const stickyBarVisible = useHideBarOnScrollDown({ enabled: isMobile, respectReducedMotion: true });
 
   const isSubscribed = subscribedQuery.data ?? false;
@@ -218,15 +219,17 @@ export default function BlogPage() {
     );
     setRightActions(
       <div className="flex items-center gap-0.5">
-        <button
-          type="button"
-          onClick={() => setCommandPaletteOpen(true)}
-          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={t('common.search')}
-          title={t('common.search')}
-        >
-          <MagnifyingGlass size={20} aria-hidden />
-        </button>
+        {!hasBottomBar && (
+          <button
+            type="button"
+            onClick={() => setCommandPaletteOpen(true)}
+            className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={t('common.search')}
+            title={t('common.search')}
+          >
+            <MagnifyingGlass size={20} aria-hidden />
+          </button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -259,7 +262,7 @@ export default function BlogPage() {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
+  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);

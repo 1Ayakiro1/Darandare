@@ -109,6 +109,7 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
   const avatarUrl = normalizeR2Url(user.avatarUrl ?? user.avatar ?? '') ?? undefined;
   const initials = displayName.slice(0, 2).toUpperCase() || '?';
   const profilePath = getProfilePath(realmSlug, userId);
+  const hasVoyagerBadge = Boolean((user as any).hasActiveSubscription);
 
   return (
     <div className="flex flex-col gap-3 text-foreground">
@@ -120,7 +121,17 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="font-semibold text-foreground truncate">{displayName}</p>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <p className="font-semibold text-foreground truncate">{displayName}</p>
+            {hasVoyagerBadge && (
+              <span
+                className="inline-flex items-center rounded-full border border-primary/60 bg-primary/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary shrink-0"
+                title={t('pricing.statusCard.title')}
+              >
+                {t('pricing.plans.voyager.name')}
+              </span>
+            )}
+          </div>
           {handle && <p className="text-xs text-muted-foreground">{handle}</p>}
           {user.bio && (
             <p className="text-sm text-muted-foreground line-clamp-2">{user.bio}</p>

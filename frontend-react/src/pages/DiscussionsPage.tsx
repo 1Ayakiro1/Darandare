@@ -24,6 +24,7 @@ import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
@@ -35,8 +36,11 @@ import type { DiscussionType, DiscussionStatus, DiscussionSortOption } from '@/t
 
 const PAGE_SIZE = 20;
 
+const BOTTOM_BAR_BREAKPOINT = '(max-width: 1023px)';
+
 export default function DiscussionsPage() {
   const { t } = useTranslation();
+  const hasBottomBar = useMediaQuery(BOTTOM_BAR_BREAKPOINT);
   const { setRightActions, setRightPanelContent, setRightPanelOpen } = useAppShell();
   const navigate = useNavigate();
   const communityBase = useCommunityBasePath();
@@ -452,18 +456,20 @@ export default function DiscussionsPage() {
 
       const rightNode = (
         <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={openCommandPalette}
-            className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            aria-label={searchButtonTitle}
-            title={searchButtonTitle}
-          >
-            <MagnifyingGlass size={20} />
-            <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
-              {searchShortcut}
-            </span>
-          </button>
+          {!hasBottomBar && (
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              aria-label={searchButtonTitle}
+              title={searchButtonTitle}
+            >
+              <MagnifyingGlass size={20} />
+              <span className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
+                {searchShortcut}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowFilters(true)}
@@ -476,7 +482,7 @@ export default function DiscussionsPage() {
       );
     setRightActions(rightNode);
     return () => setRightActions(null);
-  }, [setRightActions, t, setShowFilters]);
+  }, [setRightActions, t, setShowFilters, hasBottomBar]);
 
   const hasActiveFilters = !!(tagFilter || categorySlug || typeFilter !== 'all' || sort !== 'newest')
 

@@ -623,24 +623,24 @@ export default function HomePage() {
 
     const node = (
       <div className="flex items-center gap-0.5">
-        {/* Search: icon opens command palette (Cmd+K / Ctrl+K or click). Shortcut hint only on desktop, subtle. */}
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={searchButtonTitle}
-          title={searchButtonTitle}
-        >
-          <MagnifyingGlass size={20} />
-          {!hasBottomBar && (
+        {/* Search: only on desktop; on mobile use bottom bar search. */}
+        {!hasBottomBar && (
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={searchButtonTitle}
+            title={searchButtonTitle}
+          >
+            <MagnifyingGlass size={20} />
             <span
               className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               aria-hidden
             >
               {searchShortcut}
             </span>
-          )}
-        </button>
+          </button>
+        )}
 
         {/* Filters */}
         <button

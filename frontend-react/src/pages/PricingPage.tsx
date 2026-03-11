@@ -42,8 +42,6 @@ const PLANS: Array<{
       'achievements',
       'articlesCreate',
       'stats',
-      'clans',
-      'reading',
     ],
   },
   {
@@ -51,13 +49,9 @@ const PLANS: Array<{
     icon: Rocket,
     mainFeatureKeys: [
       'allFree',
-      'unlimited',
       'analytics',
-      'support',
       'exclusive',
       'early',
-      'monetization',
-      'themes',
     ],
     popular: true,
     badgeKey: 'pricing.plans.voyager.badge',
@@ -276,41 +270,48 @@ export default function PricingPage() {
             </motion.div>
           )}
 
-          {/* Hero */}
-          <section className="mx-auto max-w-3xl text-center space-y-4 sm:space-y-5" aria-labelledby="pricing-hero-heading">
-            <h2 id="pricing-hero-heading" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-              <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
-                {t('pricing.heroHeading')}
-              </SplittingText>
-            </h2>
-            <PillsGroup
-              layoutId="billing-pill"
-              value={billingPeriod}
-              onChange={setBillingPeriod}
-              unselectedVariant="card"
-              options={billingOptions.map((opt) => ({
-                value: opt.value,
-                label: opt.label,
-                suffix:
-                  opt.discount || opt.saveSuffix
-                    ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
-                    : undefined,
-              }))}
-            />
-          </section>
+          {/* Hero + pricing cards: tighter internal spacing between pills and grid */}
+          <div className="space-y-6 sm:space-y-7">
+            <section
+              className="mx-auto max-w-3xl text-center space-y-4 sm:space-y-5"
+              aria-labelledby="pricing-hero-heading"
+            >
+              <h2
+                id="pricing-hero-heading"
+                className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl"
+              >
+                <SplittingText as="span" split="words" staggerDelay={0.05} delayUntilInView={false}>
+                  {t('pricing.heroHeading')}
+                </SplittingText>
+              </h2>
+              <PillsGroup
+                layoutId="billing-pill"
+                value={billingPeriod}
+                onChange={setBillingPeriod}
+                unselectedVariant="card"
+                options={billingOptions.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                  suffix:
+                    opt.discount || opt.saveSuffix
+                      ? [opt.discount && `(${opt.discount})`, opt.saveSuffix].filter(Boolean).join(' · ')
+                      : undefined,
+                }))}
+              />
+            </section>
 
-          {/* Pricing cards */}
-          <section id="plans" className="scroll-mt-6" aria-labelledby="pricing-plans-heading">
-            <h2 id="pricing-plans-heading" className="sr-only">
-              {t('pricing.title')}
-            </h2>
-            <div className="mx-auto grid max-w-4xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
+            <section id="plans" className="scroll-mt-6" aria-labelledby="pricing-plans-heading">
+              <h2 id="pricing-plans-heading" className="sr-only">
+                {t('pricing.title')}
+              </h2>
+              <div className="mx-auto grid max-w-4xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
             {PLANS.map((plan, idx) => {
               const Icon = plan.icon
               const badge = plan.badgeKey ? t(plan.badgeKey) : null
               const { price, period, originalPrice } = getPriceDisplay(plan.id)
               const cardDiscount = getDiscountForPlan(plan.id)
               const isCurrentPlan = plan.id === 'voyager' && isVoyager
+              const isFreeCurrent = plan.id === 'free' && !isVoyager
               return (
                 <motion.div
                   key={plan.id}
@@ -447,7 +448,7 @@ export default function PricingPage() {
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col pt-0">
                       {plan.id === 'voyager' && isCurrentPlan && subscription && !awaitingPayment ? (
-                        <div className="space-y-3">
+                        <div className="space-y-3 mb-4 sm:mb-5">
                           <p className="text-sm text-muted-foreground">
                             {t('pricing.statusCard.expiresOn', {
                               date: formatDate(subscription.current_period_end),
@@ -462,7 +463,18 @@ export default function PricingPage() {
                           )}
                           <Button
                             size="lg"
-                            className="h-11 w-full min-h-[44px] sm:h-12 bg-primary/10 text-primary hover:bg-primary/15"
+                            className="mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 bg-primary/10 text-primary hover:bg-primary/15"
+                            disabled
+                            aria-label={t('pricing.currentPlan')}
+                          >
+                            {t('pricing.currentPlan')}
+                          </Button>
+                        </div>
+                      ) : isFreeCurrent ? (
+                        <div className="space-y-3 mb-4 sm:mb-5">
+                          <Button
+                            size="lg"
+                            className="mb-4 h-11 w-full min-h-[44px] sm:mb-5 sm:h-12 bg-primary/10 text-primary hover:bg-primary/15"
                             disabled
                             aria-label={t('pricing.currentPlan')}
                           >
@@ -496,7 +508,7 @@ export default function PricingPage() {
                           )}
                         </Button>
                       )}
-                      <Separator className="mt-4 mb-4" />
+                      <Separator className="mt-2 mb-3" />
 
                       {/* Features list */}
                       <div className="relative flex flex-1 flex-col">
@@ -519,8 +531,9 @@ export default function PricingPage() {
                 </motion.div>
               )
             })}
-            </div>
-          </section>
+              </div>
+            </section>
+          </div>
 
           {/* FAQ */}
           <section className="space-y-4 sm:space-y-5" aria-labelledby="pricing-faq-heading">

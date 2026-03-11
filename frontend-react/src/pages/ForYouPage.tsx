@@ -2,7 +2,7 @@
  * For You — global feed from all realms (IT, Science, Life).
  * Route: /for-you. Uses for_you_feed RPC; renders native ArticleCard, PostCard, DiscussionCard per type.
  */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getForYouFeed } from '@/api/forYou';
@@ -29,6 +29,22 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import type { ForYouFeedItem } from '@/types/forYou';
+import { useAppShell } from '@/components/app-shell';
+import {
+  SidebarMyHubs,
+} from '@/components/community/sidebar/SidebarMyHubs';
+import {
+  SidebarTrending,
+} from '@/components/community/sidebar/SidebarTrending';
+import {
+  SidebarTopAuthors,
+} from '@/components/community/sidebar/SidebarTopAuthors';
+import {
+  SidebarPopularPosts,
+} from '@/components/community/sidebar/SidebarPopularPosts';
+import {
+  SidebarUnanswered,
+} from '@/components/community/sidebar/SidebarUnanswered';
 
 const PAGE_SIZE = 20;
 
@@ -50,6 +66,7 @@ export default function ForYouPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const { setRightPanelContent, setRightPanelOpen } = useAppShell();
   const [page, setPage] = useState(1);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
@@ -93,6 +110,23 @@ export default function ForYouPage() {
     },
     [items, getRealmSlug, navigate]
   );
+
+  // Combined right panel for "For You": My hubs + Trending + Top authors + Popular posts + Unanswered
+  useEffect(() => {
+    setRightPanelContent(
+      <div className="space-y-3 p-3 pt-4">
+        <SidebarMyHubs />
+        <SidebarTrending />
+        <SidebarTopAuthors />
+        <SidebarPopularPosts />
+        <SidebarUnanswered />
+      </div>
+    );
+    return () => {
+      setRightPanelContent(null);
+      setRightPanelOpen(false);
+    };
+  }, [setRightPanelContent, setRightPanelOpen]);
 
   return (
     <>

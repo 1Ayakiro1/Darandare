@@ -218,7 +218,7 @@ export default function CollectionsListPage() {
 
   return (
     <div className="min-h-screen app-surface">
-      <main className="container py-4 sm:py-6 md:py-8 px-4 sm:px-6">
+      <main className="w-full min-w-0 pt-4 sm:pt-6 pb-6 px-4 sm:px-6">
         {collections.length === 0 ? (
           <Card className={cn(cardStyle, 'mx-auto max-w-2xl w-full')}>
             <CardContent className="flex flex-col items-center justify-center gap-3 sm:gap-4 py-10 sm:py-12 text-center px-4 sm:px-6">
@@ -230,11 +230,8 @@ export default function CollectionsListPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-4 sm:space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            </div>
-            <div className="space-y-3 sm:space-y-4">
-              {collections.map((c) => (
+          <div className="space-y-3 sm:space-y-4">
+            {collections.map((c) => (
                 <Card key={c.id} className={cardStyle}>
                   <CardHeader className="flex flex-row items-start justify-between gap-2 p-4 sm:p-6">
                     <div
@@ -283,7 +280,6 @@ export default function CollectionsListPage() {
                   </CardHeader>
                 </Card>
               ))}
-            </div>
           </div>
         )}
       </main>

@@ -917,9 +917,37 @@ export async function searchProfilesByTag(tagQuery: string, limit: number = 20):
 
 /** Profile header + stats only. For initial load; tab data loaded lazily via getProfile* functions. */
 export interface ProfileHeaderResult {
-  user: UserProfile['user'];
+  user: UserProfile['user'] & {
+    /** Whether user has an active, non-expired paid subscription (Voyager). */
+    hasActiveSubscription?: boolean;
+  };
   stats: UserProfile['stats'];
   highlights: UserProfile['highlights'];
+}
+
+/**
+ * Lightweight helper to check if user has an active subscription.
+ * Uses SQL function check_user_subscription(p_user_id uuid) via RPC.
+ * Returns false on any error to avoid breaking profile rendering.
+ */
+async function getUserHasActiveSubscription(userId: string): Promise<boolean> {
+  if (!userId) return false;
+
+  try {
+    const { data, error } = await supabase.rpc('check_user_subscription', {
+      p_user_id: userId,
+    });
+
+    if (error) {
+      logger.warn('[getUserHasActiveSubscription] RPC error:', error);
+      return false;
+    }
+
+    return Boolean(data);
+  } catch (err) {
+    logger.warn('[getUserHasActiveSubscription] Unexpected error:', err);
+    return false;
+  }
 }
 
 /**
@@ -928,8 +956,15 @@ export interface ProfileHeaderResult {
  */
 export async function getProfileHeader(userId: string, realmId?: string | null): Promise<ProfileHeaderResult> {
   const full = await getUserProfile(userId, realmId, { lists: false });
+
+  // Best-effort subscription flag; failure should not break profile rendering.
+  const hasActiveSubscription = await getUserHasActiveSubscription(full.user.uuid);
+
   return {
-    user: full.user,
+    user: {
+      ...full.user,
+      hasActiveSubscription,
+    },
     stats: full.stats,
     highlights: full.highlights,
   };

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router'
-import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
 import {
   Bell,
@@ -55,6 +55,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { NotificationPopover } from '@/components/NotificationPopover'
+import { getProfileHeader } from '@/api/profile'
 export interface AccountSheetProps {
   /** When false, do not render NotificationPopover (e.g. when it is rendered separately in sidebar footer). Default true. */
   renderNotificationPopover?: boolean
@@ -72,6 +73,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const location = useLocation()
   const communityBase = useCommunityBasePath()
   const realmSlug = useRealmSlugOrDefault()
+  const realmId = useRealmId()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const open = useAccountSheetStore((s) => s.open)
   const setOpen = useAccountSheetStore((s) => s.setOpen)
@@ -105,11 +107,28 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
     achievements: state.achievements,
   }))
 
+  const { data: realmProfileHeader } = useQuery({
+    queryKey: ['profile', user?.uuid ?? user?.id ?? '', realmId ?? ''],
+    queryFn: () => getProfileHeader(String(user!.uuid || user!.id), realmId ?? undefined),
+    enabled: Boolean(user && (user.uuid || user.id) && realmId),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const realmProfileUser = realmProfileHeader?.user
+  const displayNickname =
+    (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
+      ? realmProfileUser.username
+      : null) ?? user?.nickname ?? ''
+  const displayAvatar =
+    (realmProfileUser && (realmProfileUser as any).avatarUrl
+      ? (realmProfileUser as any).avatarUrl
+      : null) ?? user?.avatar ?? null
+
   const unlockedAchievementsCount = achievements.filter((a) => a.unlocked).length
   const xpProgress = xpForLevel > 0 ? Math.min(100, Math.round((xpIntoLevel / xpForLevel) * 100)) : 0
 
   const initials =
-    user?.nickname
+    displayNickname
       ?.split(' ')
       .map((part) => part.charAt(0).toUpperCase())
       .slice(0, 2)
@@ -233,16 +252,16 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                         className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
-                          {user.avatar ? (
+                          {displayAvatar ? (
                             <img
                               loading="lazy"
-                              key={user.avatar}
+                              key={displayAvatar}
                               src={(() => {
-                                const u = normalizeR2Url(user.avatar) || user.avatar
+                                const u = normalizeR2Url(displayAvatar) || displayAvatar
                                 const sep = u?.includes('?') ? '&' : '?'
                                 return `${u || ''}${sep}v=${user.updatedAt || ''}`
                               })()}
-                              alt={user.nickname}
+                              alt={displayNickname}
                               className="h-full w-full object-cover"
                             />
                           ) : (
@@ -250,7 +269,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-foreground">{user.nickname}</p>
+                          <p className="truncate text-sm font-medium text-foreground">{displayNickname}</p>
                           <p className="truncate text-xs text-muted-foreground">{t('accountSheet.level', { level })}</p>
                         </div>
                       </button>
@@ -263,16 +282,16 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                         className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-[var(--radius-sm)] -m-1 p-1"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-border/40 bg-muted">
-                          {user.avatar ? (
+                          {displayAvatar ? (
                             <img
                               loading="lazy"
-                              key={user.avatar}
+                              key={displayAvatar}
                               src={(() => {
-                                const u = normalizeR2Url(user.avatar) || user.avatar
+                                const u = normalizeR2Url(displayAvatar) || displayAvatar
                                 const sep = u?.includes('?') ? '&' : '?'
                                 return `${u || ''}${sep}v=${user.updatedAt || ''}`
                               })()}
-                              alt={user.nickname}
+                              alt={displayNickname}
                               className="h-full w-full object-cover"
                             />
                           ) : (
@@ -280,7 +299,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-foreground">{user.nickname}</p>
+                          <p className="truncate text-sm font-medium text-foreground">{displayNickname}</p>
                           <p className="truncate text-xs text-muted-foreground">{t('accountSheet.level', { level })}</p>
                         </div>
                       </button>
@@ -458,16 +477,16 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                   )}
                   aria-label={t('accountSheet.openMenu')}
                 >
-                  {user.avatar ? (
+                  {displayAvatar ? (
                     <img
                       loading="lazy"
-                      key={user.avatar}
+                      key={displayAvatar}
                       src={(() => {
-                        const u = normalizeR2Url(user.avatar) || user.avatar
+                        const u = normalizeR2Url(displayAvatar) || displayAvatar
                         const sep = u?.includes('?') ? '&' : '?'
                         return `${u || ''}${sep}v=${user.updatedAt || ''}`
                       })()}
-                      alt={user.nickname}
+                      alt={displayNickname}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -494,16 +513,16 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                   )}
                   aria-label={t('accountSheet.openMenu')}
                 >
-                  {user.avatar ? (
+                  {displayAvatar ? (
                     <img
                       loading="lazy"
-                      key={user.avatar}
+                      key={displayAvatar}
                       src={(() => {
-                        const u = normalizeR2Url(user.avatar) || user.avatar
+                        const u = normalizeR2Url(displayAvatar) || displayAvatar
                         const sep = u?.includes('?') ? '&' : '?'
                         return `${u || ''}${sep}v=${user.updatedAt || ''}`
                       })()}
-                      alt={user.nickname}
+                      alt={displayNickname}
                       className="h-full w-full object-cover"
                     />
                   ) : (

@@ -25,6 +25,7 @@ import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/communi
 import { MobileSidebarMyHubs } from '@/components/community/MobileSidebarMyHubs';
 import { PostsFiltersDrawer } from '@/components/community/PostsFiltersDrawer';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAppShell } from '@/components/app-shell';
 import { useAuthStore } from '@/stores/authStore';
@@ -48,6 +49,7 @@ export default function PostsPage() {
   const realmId = useRealmId();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const hasBottomBar = useMediaQuery('(max-width: 1023px)');
   const { setRightPanelContent, setRightPanelOpen, setRightActions } = useAppShell();
   const [searchParams, setSearchParams] = useSearchParams();
   const { subscribedHubIds, handleSubscribeToHub } = useHubSubscription(realmId);
@@ -299,21 +301,23 @@ export default function PostsPage() {
 
     const rightNode = (
       <div className="flex items-center gap-0.5">
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label={searchButtonTitle}
-          title={searchButtonTitle}
-        >
-          <MagnifyingGlass size={20} />
-          <span
-            className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-            aria-hidden
+        {!hasBottomBar && (
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="group relative flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            aria-label={searchButtonTitle}
+            title={searchButtonTitle}
           >
-            {searchShortcut}
-          </span>
-        </button>
+            <MagnifyingGlass size={20} />
+            <span
+              className="absolute -bottom-0.5 -right-0.5 rounded bg-muted/60 px-1 text-[8px] font-normal text-muted-foreground/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              aria-hidden
+            >
+              {searchShortcut}
+            </span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setShowFilters(true)}
@@ -327,7 +331,7 @@ export default function PostsPage() {
 
     setRightActions(rightNode);
     return () => setRightActions(null);
-  }, [setRightActions, setShowFilters]);
+  }, [setRightActions, setShowFilters, hasBottomBar]);
 
   const _mobileSidebar = (
     <MobileHorizontalSidebar>

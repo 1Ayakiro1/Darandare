@@ -34,7 +34,6 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Drawer } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
 
 export type SearchTab = 'articles' | 'posts' | 'discussions'
@@ -472,32 +471,20 @@ export function SearchCommandPalette() {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         if (isInputLike(e.target)) return
         e.preventDefault()
+        if (isMobile) return // Search on mobile is via bottom bar only
         setOpen(true)
       }
     }
     document.addEventListener('keydown', down)
     return () => document.removeEventListener('keydown', down)
-  }, [setOpen])
+  }, [setOpen, isMobile])
 
   const handleClose = useCallback(() => {
     setOpen(false)
   }, [setOpen])
 
-  if (isMobile) {
-    return (
-      <Drawer open={open} onOpenChange={setOpen} direction="bottom" dismissible>
-        <Drawer.Content
-          className="fixed inset-x-0 bottom-0 z-[110] bg-background border-t border-border/50 rounded-t-[var(--radius-lg)] max-h-modal-dynamic flex max-h-[92dvh] flex-col overflow-hidden p-0"
-          showHandle
-          hideCloseButton={false}
-        >
-          <div className="flex flex-1 flex-col min-h-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
-            <SearchSurface open={open} onClose={handleClose} variant="overlay" />
-          </div>
-        </Drawer.Content>
-      </Drawer>
-    )
-  }
+  // On mobile, search is via bottom bar; do not show palette overlay (no Drawer).
+  if (isMobile) return null
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

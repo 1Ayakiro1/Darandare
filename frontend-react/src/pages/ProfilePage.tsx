@@ -385,6 +385,8 @@ export default function ProfilePage() {
     profile?.user.uuid === currentUser?.uuid ||
     (!profile && profileId && currentUser?.uuid && profileId === currentUser.uuid)
 
+  const hasVoyagerBadge = Boolean(profile?.user?.hasActiveSubscription)
+
   const { data: bookmarksCountFromQuery } = useQuery({
     queryKey: ['bookmarks', 'count'],
     queryFn: getBookmarksCount,
@@ -941,7 +943,7 @@ export default function ProfilePage() {
           {/* Row 3: имя, handle, био, мета (одна обёртка для грида) */}
           <div className="px-4 pb-4 pt-4 bg-[var(--profile-hero-bg)] min-w-0">
             {/* Имя и handle под строкой аватар + кнопки */}
-            <div className="min-w-0">
+              <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-bold leading-tight text-foreground sm:text-xl truncate">
                   {displayUsername}
@@ -949,6 +951,14 @@ export default function ProfilePage() {
                 {roleStyle && (
                   <Badge className="shrink-0 text-xs bg-primary text-primary-foreground border-0">
                     {roleStyle.label}
+                  </Badge>
+                )}
+                {hasVoyagerBadge && (
+                  <Badge
+                    className="shrink-0 text-xs bg-primary text-primary-foreground border-0"
+                    title={t('pricing.statusCard.title')}
+                  >
+                    {t('pricing.plans.voyager.name')}
                   </Badge>
                 )}
               </div>
