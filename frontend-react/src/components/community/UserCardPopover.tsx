@@ -25,6 +25,7 @@ import { useUserPopoverStore } from '@/stores/userPopoverStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { MOBILE_BREAKPOINT } from '@/lib/constants';
 import type { AuthorRef } from '@/types/profile';
 
@@ -124,12 +125,12 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
           <div className="flex items-center gap-1.5 min-w-0">
             <p className="font-semibold text-foreground truncate">{displayName}</p>
             {hasVoyagerBadge && (
-              <span
-                className="inline-flex items-center rounded-full border border-primary/60 bg-primary/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary shrink-0"
+              <Badge
+                className="shrink-0 text-xs bg-primary text-primary-foreground border-0"
                 title={t('pricing.statusCard.title')}
               >
                 {t('pricing.plans.voyager.name')}
-              </span>
+              </Badge>
             )}
           </div>
           {handle && <p className="text-xs text-muted-foreground">{handle}</p>}

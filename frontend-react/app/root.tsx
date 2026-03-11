@@ -95,10 +95,10 @@ export function Layout({ children }: { children: ReactNode }) {
 function ConditionalFooter() {
   const location = useLocation()
   const pathname = location.pathname ?? ''
-  const isLanding = pathname === '/' || pathname === ''
   const isOnboarding = pathname === '/onboarding' || pathname.endsWith('/onboarding')
-  if (isLanding) {
-    return <SiteFooter />
+  if (pathname === '/' || pathname === '') {
+    // Лендинг сам рендерит свой футер внутри ForumLandingPage; в root футер не нужен, чтобы избежать мигания.
+    return null
   }
   if (isOnboarding) {
     return null

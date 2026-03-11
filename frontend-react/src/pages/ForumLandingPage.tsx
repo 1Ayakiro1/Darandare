@@ -29,6 +29,7 @@ import {
   Browsers,
 } from '@phosphor-icons/react'
 import { REALMS } from '@/lib/realms'
+import { SiteFooter } from '@/components/SiteFooter'
 
 /**
  * Marquee tags: IT, Science, Life — keys match hub/hub-group slugs from migrations
@@ -388,6 +389,7 @@ export default function ForumLandingPage() {
         </div>
       </section>
 
+      <SiteFooter />
     </div>
   )
 }

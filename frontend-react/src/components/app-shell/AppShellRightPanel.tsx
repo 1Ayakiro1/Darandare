@@ -156,7 +156,7 @@ export function AppShellRightPanel() {
   const panelBody = (
     <div
       ref={panelRef}
-      className="flex min-h-0 flex-col overflow-hidden shrink-0"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden"
       style={{ width: effectiveWidth }}
     >
       <div

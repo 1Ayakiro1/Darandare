@@ -1,8 +1,6 @@
-import { lazy, Suspense } from 'react'
 import type { MetaFunction } from 'react-router'
-import { Skeleton } from '@/components/ui/skeleton'
-
-const ForumLandingPage = lazy(() => import('@/pages/ForumLandingPage'))
+import ForumLandingPage from '@/pages/ForumLandingPage'
+// Landing page is part of the critical path, so we import it eagerly instead of lazy + Suspense
 
 // Same meta on server and client to avoid head hydration mismatch (no Helmet on page).
 const SEO_TITLE = 'Aetheris — IT Forum'
@@ -69,22 +67,11 @@ function LandingJsonLd() {
   )
 }
 
-function IndexFallback() {
-  return (
-    <div className="flex min-h-[50vh] w-full flex-col items-center justify-center gap-4 p-4">
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-4 w-48" />
-    </div>
-  )
-}
-
 export default function IndexRoute() {
   return (
     <>
       <LandingJsonLd />
-      <Suspense fallback={<IndexFallback />}>
-        <ForumLandingPage />
-      </Suspense>
+      <ForumLandingPage />
     </>
   )
 }

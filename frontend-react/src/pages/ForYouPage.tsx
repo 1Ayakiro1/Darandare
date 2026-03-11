@@ -31,9 +31,6 @@ import {
 import type { ForYouFeedItem } from '@/types/forYou';
 import { useAppShell } from '@/components/app-shell';
 import {
-  SidebarMyHubs,
-} from '@/components/community/sidebar/SidebarMyHubs';
-import {
   SidebarTrending,
 } from '@/components/community/sidebar/SidebarTrending';
 import {
@@ -115,7 +112,6 @@ export default function ForYouPage() {
   useEffect(() => {
     setRightPanelContent(
       <div className="space-y-3 p-3 pt-4">
-        <SidebarMyHubs />
         <SidebarTrending />
         <SidebarTopAuthors />
         <SidebarPopularPosts />
