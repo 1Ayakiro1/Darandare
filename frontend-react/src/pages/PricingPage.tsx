@@ -522,45 +522,6 @@ export default function PricingPage() {
             </div>
           </section>
 
-          {/* Comparison table */}
-          <section className="space-y-4 sm:space-y-5" aria-labelledby="pricing-comparison-heading">
-            <h2 id="pricing-comparison-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              {t('pricing.comparison.title')}
-            </h2>
-            <div className="mx-auto max-w-2xl overflow-x-auto rounded-lg border border-border/60">
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-border/60 bg-muted/30">
-                    <th scope="col" className="px-4 py-3 font-semibold text-foreground">
-                      {t('pricing.comparison.featureColumn')}
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold text-foreground text-center w-28">
-                      {t('pricing.plans.free.name')}
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-semibold text-primary text-center w-28">
-                      {t('pricing.plans.voyager.name')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARISON_ROW_KEYS.map((rowKey) => (
-                    <tr key={rowKey} className="border-b border-border/40 last:border-b-0">
-                      <th scope="row" className="px-4 py-3 font-medium text-foreground">
-                        {t(`pricing.comparison.${rowKey}.label`)}
-                      </th>
-                      <td className="px-4 py-3 text-muted-foreground text-center">
-                        {t(`pricing.comparison.${rowKey}.free`)}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground text-center">
-                        {t(`pricing.comparison.${rowKey}.voyager`)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
           {/* FAQ */}
           <section className="space-y-4 sm:space-y-5" aria-labelledby="pricing-faq-heading">
             <h2 id="pricing-faq-heading" className="text-center text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">

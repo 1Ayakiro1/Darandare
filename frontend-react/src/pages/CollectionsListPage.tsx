@@ -1,16 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FolderPlus, DotsThreeVertical, PencilSimple, Trash } from '@phosphor-icons/react'
+import { FolderPlus, DotsThreeVertical, PencilSimple, Trash, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +16,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useAuthStore } from '@/stores/authStore'
+import { useAppShell } from '@/components/app-shell'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import {
   getMyCollections,
   getCollectionArticleCounts,
@@ -44,6 +39,7 @@ export default function CollectionsListPage() {
   const communityBase = useCommunityBasePath()
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
+  const { setRightActions } = useAppShell()
   const queryClient = useQueryClient()
   const handleRateLimitError = useRateLimitHandler()
   const [createOpen, setCreateOpen] = useState(false)
@@ -153,6 +149,30 @@ export default function CollectionsListPage() {
     }
   }
 
+  useEffect(() => {
+    setRightActions(
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={() => {
+            setFormTitle('')
+            setFormDescription('')
+            setCreateOpen(true)
+          }}
+          className="flex items-center justify-center h-10 w-10 min-w-[44px] min-h-[44px] rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          aria-label={t('collections.create')}
+          title={t('collections.create')}
+        >
+          <FolderPlus className="h-5 w-5 shrink-0" aria-hidden />
+        </button>
+      </div>
+    )
+
+    return () => {
+      setRightActions(null)
+    }
+  }, [setRightActions, t, setFormTitle, setFormDescription, setCreateOpen])
+
   if (!user) {
     return (
       <div className="min-h-screen app-surface">
@@ -207,28 +227,11 @@ export default function CollectionsListPage() {
               <CardDescription className="max-w-md text-xs sm:text-sm">
                 {t('collections.emptyDescription')}
               </CardDescription>
-              <Button
-                onClick={handleOpenCreate}
-                className="h-9 sm:h-10 text-xs sm:text-sm min-w-[44px]"
-              >
-                {t('collections.create')}
-              </Button>
             </CardContent>
           </Card>
         ) : (
-          <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <p className="text-sm text-muted-foreground">
-                {t('collections.count', { count: collections.length })}
-              </p>
-              <Button
-                onClick={handleOpenCreate}
-                size="sm"
-                className="gap-2 h-9 sm:h-10 min-w-[44px]"
-              >
-                <FolderPlus className="h-4 w-4" />
-                {t('collections.create')}
-              </Button>
             </div>
             <div className="space-y-3 sm:space-y-4">
               {collections.map((c) => (
@@ -251,14 +254,6 @@ export default function CollectionsListPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 sm:h-9 min-w-[44px]"
-                        onClick={() => navigate(`${communityBase}/collections/${c.id}`)}
-                      >
-                        {t('collections.open')}
-                      </Button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -293,89 +288,148 @@ export default function CollectionsListPage() {
         )}
       </main>
 
-      {/* Create collection dialog */}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('collections.create')}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="grid gap-2">
-              <Label htmlFor="create-title">{t('collections.titleLabel')}</Label>
-              <Input
-                id="create-title"
-                value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-                placeholder={t('collections.titlePlaceholder')}
-                className="min-h-[44px]"
-              />
+      {/* Create collection dialog — responsive modal with drawer on mobile */}
+      <ResponsiveModal open={createOpen} onOpenChange={setCreateOpen}>
+        <ResponsiveModal.Content
+          className="h-auto min-h-0 max-h-[92dvh] flex flex-col p-0 gap-0 overflow-hidden md:max-h-[90vh] md:w-[min(100%,calc(100vw-2rem))] md:max-w-[min(480px,calc(100vw-2rem))] md:rounded-[var(--radius-lg)]"
+          aria-labelledby="collections-create-title"
+          hideCloseButton
+        >
+          <ResponsiveModal.Title id="collections-create-title" className="sr-only">
+            {t('collections.create')}
+          </ResponsiveModal.Title>
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+              <h2 className="text-lg font-semibold truncate min-w-0 pr-2">
+                {t('collections.create')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                aria-label={t('common.close')}
+              >
+                <X size={16} />
+              </button>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="create-desc">{t('collections.descriptionLabel')}</Label>
-              <Input
-                id="create-desc"
-                value={formDescription}
-                onChange={(e) => setFormDescription(e.target.value)}
-                placeholder={t('collections.descriptionPlaceholder')}
-                className="min-h-[44px]"
-              />
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="create-title">{t('collections.titleLabel')}</Label>
+                  <Input
+                    id="create-title"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder={t('collections.titlePlaceholder')}
+                    className="min-h-[44px]"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="create-desc">{t('collections.descriptionLabel')}</Label>
+                  <Input
+                    id="create-desc"
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder={t('collections.descriptionPlaceholder')}
+                    className="min-h-[44px]"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-row gap-2 px-6 py-4 border-t shrink-0">
+              <Button
+                variant="outline"
+                onClick={() => setCreateOpen(false)}
+                className="flex-1 sm:flex-1 sm:min-w-[120px]"
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                onClick={handleSubmitCreate}
+                disabled={!formTitle.trim() || createMutation.isPending}
+                className="flex-1 sm:flex-1 sm:min-w-[140px]"
+              >
+                {createMutation.isPending ? t('common.loading') : t('collections.create')}
+              </Button>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={handleSubmitCreate}
-              disabled={!formTitle.trim() || createMutation.isPending}
-            >
-              {createMutation.isPending ? t('common.loading') : t('collections.create')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
 
-      {/* Edit collection dialog */}
-      <Dialog open={!!editCollection} onOpenChange={(open) => !open && setEditCollection(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('collections.edit')}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="grid gap-2">
-              <Label htmlFor="edit-title">{t('collections.titleLabel')}</Label>
-              <Input
-                id="edit-title"
-                value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-                placeholder={t('collections.titlePlaceholder')}
-                className="min-h-[44px]"
-              />
+      {/* Edit collection dialog — same responsive style */}
+      <ResponsiveModal
+        open={!!editCollection}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditCollection(null)
+          }
+        }}
+      >
+        <ResponsiveModal.Content
+          className="h-auto min-h-0 max-h-[92dvh] flex flex-col p-0 gap-0 overflow-hidden md:max-h-[90vh] md:w-[min(100%,calc(100vw-2rem))] md:max-w-[min(480px,calc(100vw-2rem))] md:rounded-[var(--radius-lg)]"
+          aria-labelledby="collections-edit-title"
+          hideCloseButton
+        >
+          <ResponsiveModal.Title id="collections-edit-title" className="sr-only">
+            {t('collections.edit')}
+          </ResponsiveModal.Title>
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+              <h2 className="text-lg font-semibold truncate min-w-0 pr-2">
+                {t('collections.edit')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditCollection(null)}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0"
+                aria-label={t('common.close')}
+              >
+                <X size={16} />
+              </button>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-desc">{t('collections.descriptionLabel')}</Label>
-              <Input
-                id="edit-desc"
-                value={formDescription}
-                onChange={(e) => setFormDescription(e.target.value)}
-                placeholder={t('collections.descriptionPlaceholder')}
-                className="min-h-[44px]"
-              />
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 min-h-0 min-w-0">
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-title">{t('collections.titleLabel')}</Label>
+                  <Input
+                    id="edit-title"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder={t('collections.titlePlaceholder')}
+                    className="min-h-[44px]"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-desc">{t('collections.descriptionLabel')}</Label>
+                  <Input
+                    id="edit-desc"
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder={t('collections.descriptionPlaceholder')}
+                    className="min-h-[44px]"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-row gap-2 px-6 py-4 border-t shrink-0">
+              <Button
+                variant="outline"
+                onClick={() => setEditCollection(null)}
+                className="flex-1 sm:flex-1 sm:min-w-[120px]"
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                onClick={handleSubmitEdit}
+                disabled={!formTitle.trim() || updateMutation.isPending}
+                className="flex-1 sm:flex-1 sm:min-w-[140px]"
+              >
+                {updateMutation.isPending ? t('common.loading') : t('common.save')}
+              </Button>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditCollection(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={handleSubmitEdit}
-              disabled={!formTitle.trim() || updateMutation.isPending}
-            >
-              {updateMutation.isPending ? t('common.loading') : t('common.save')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModal.Content>
+      </ResponsiveModal>
     </div>
   )
 }

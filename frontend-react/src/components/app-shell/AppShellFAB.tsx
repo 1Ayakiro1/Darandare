@@ -53,6 +53,7 @@ function AppShellFABInner({
         <Button
           size="icon"
           className={cn(
+            'hidden lg:inline-flex',
             'fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] right-4 z-50',
             'h-14 w-14 shadow-lg border border-border/50',
             'rounded-[var(--radius-lg)]',
