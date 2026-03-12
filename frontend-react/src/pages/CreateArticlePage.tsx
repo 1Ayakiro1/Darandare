@@ -724,79 +724,138 @@ export default function CreateArticlePage() {
     setExistingPreviewImageId(null)
   }, [croppedImageUrl, originalImageUrl, selectedImageUrl])
 
-  const handleImageSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
+  const handleImageSelection = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    logger.debug('[handleImageSelection] Image selection triggered:', {
+      hasFile: !!file,
+      fileName: file?.name,
+      fileSize: file?.size,
+      fileType: file?.type,
+      filesCount: event.target.files?.length,
+    });
+
+    if (!file) {
+      logger.warn('[handleImageSelection] No file selected');
+      return;
+    }
 
     if (!file.type.startsWith('image/')) {
-      toast.error(t('createArticle.unsupportedFile'))
-      return
+      toast.error(t('createArticle.invalidFileType'));
+      logger.error('[handleImageSelection] Invalid file type:', { fileType: file.type });
+      return;
     }
 
-    // Валидация размера файла (2 МБ)
-    if (file.size > MAX_IMAGE_SIZE) {
-      toast.error(t('createArticle.fileTooLarge') || 'File too large')
-      event.target.value = ''
-      return
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      toast.error(t('createArticle.fileTooLarge'));
+      logger.error('[handleImageSelection] File too large:', { fileSize: file.size, maxSize });
+      return;
     }
 
-    // Не вызываем resetPreviewImage() — он ставит setIsCropDialogOpen(false) и в батче может «побеждать».
-    // Освобождаем старые blob-URL вручную, затем ставим новый URL и открываем диалог обрезки.
-    const revokeIfBlob = (url: string | null) => {
-      if (url && url.startsWith('blob:')) URL.revokeObjectURL(url)
-    }
-    revokeIfBlob(originalImageUrl)
-    revokeIfBlob(selectedImageUrl)
-    revokeIfBlob(croppedImageUrl)
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result;
+      logger.debug('[handleImageSelection] File read completed:', { 
+        hasResult: !!result,
+        resultType: typeof result,
+        resultLength: result?.toString().length,
+      });
 
-    const url = URL.createObjectURL(file)
-    setCroppedImageUrl(null)
-    setCroppedImageBlob(null)
-    setExistingPreviewImageId(null)
-    setOriginalImageUrl(url)
-    setSelectedImageUrl(url)
-    setCrop({ x: 0, y: 0 })
-    setZoom(1)
-    setCroppedAreaPixels(null)
-    userHasEditedRef.current = true
-    event.target.value = ''
-    // Открываем диалог в следующем кадре, чтобы state (originalImageUrl/selectedImageUrl) успел закоммититься и диалог получил imageUrl
-    requestAnimationFrame(() => setIsCropDialogOpen(true))
-  }
+      if (typeof result === 'string') {
+        revokeIfBlob(croppedImageUrl);
+
+        const url = URL.createObjectURL(file);
+        logger.debug('[handleImageSelection] Creating object URL:', { 
+          url: url.substring(0, 50) + '...',
+          fileName: file.name,
+        });
+
+        setCroppedImageUrl(null);
+        setCroppedImageBlob(null);
+        setExistingPreviewImageId(null);
+        setOriginalImageUrl(url);
+        setSelectedImageUrl(url);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setCroppedAreaPixels(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        setIsCropDialogOpen(true);
+        setIsProcessingImage(false);
+
+        logger.info('[handleImageSelection] Image states updated:', {
+          originalImageUrl: url.substring(0, 50) + '...',
+          selectedImageUrl: url.substring(0, 50) + '...',
+          croppedImageUrl: null,
+          croppedImageBlob: null,
+          isCropDialogOpen: true,
+        });
+      }
+    };
+    reader.onerror = (error) => {
+      logger.error('[handleImageSelection] FileReader error:', error);
+      toast.error(t('createArticle.imageLoadError'));
+    };
+    reader.readAsDataURL(file);
+  }, [t]);
 
   const onCropComplete = useCallback((_croppedArea: Area, croppedPixels: Area) => {
     setCroppedAreaPixels(croppedPixels)
   }, [])
 
   const handleConfirmCrop = useCallback(async () => {
-    const sourceUrl = selectedImageUrl ?? originalImageUrl
+    const sourceUrl = selectedImageUrl ?? originalImageUrl;
+    logger.debug('[handleConfirmCrop] Starting crop confirmation:', {
+      hasSourceUrl: !!sourceUrl,
+      hasCroppedAreaPixels: !!croppedAreaPixels,
+      selectedImageUrl: selectedImageUrl?.substring(0, 50) + '...',
+      originalImageUrl: originalImageUrl?.substring(0, 50) + '...',
+    });
+
     if (!sourceUrl || !croppedAreaPixels) {
-      return
+      logger.error('[handleConfirmCrop] Missing required data:', { 
+        hasSourceUrl: !!sourceUrl,
+        hasCroppedAreaPixels: !!croppedAreaPixels 
+      });
+      return;
     }
 
     try {
-      setIsProcessingImage(true)
-      const blob = await createCroppedImageBlob(sourceUrl, croppedAreaPixels)
+      setIsProcessingImage(true);
+      logger.debug('[handleConfirmCrop] Creating cropped image blob...');
+      const blob = await createCroppedImageBlob(sourceUrl, croppedAreaPixels);
+      
+      logger.debug('[handleConfirmCrop] Cropped blob created:', {
+        blobSize: blob.size,
+        blobType: blob.type,
+      });
+
       if (croppedImageUrl) {
-        URL.revokeObjectURL(croppedImageUrl)
+        URL.revokeObjectURL(croppedImageUrl);
+        logger.debug('[handleConfirmCrop] Revoked old cropped image URL');
       }
-      const objectUrl = URL.createObjectURL(blob)
-      setCroppedImageBlob(blob)
-      setCroppedImageUrl(objectUrl)
-      setIsCropDialogOpen(false)
-      setSelectedImageUrl(null)
-      setCrop({ x: 0, y: 0 })
-      setZoom(1)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
+      
+      const objectUrl = URL.createObjectURL(blob);
+      logger.debug('[handleConfirmCrop] Created new object URL:', objectUrl.substring(0, 50) + '...');
+      
+      setCroppedImageBlob(blob);
+      setCroppedImageUrl(objectUrl);
+      setIsCropDialogOpen(false);
+      setIsProcessingImage(false);
+      
+      logger.info('[handleConfirmCrop] Crop completed successfully:', {
+        blobSize: blob.size,
+        blobType: blob.type,
+        objectUrl: objectUrl.substring(0, 50) + '...',
+      });
     } catch (error) {
-      logger.error('Failed to crop image', error)
-      toast.error(t('createArticle.imageProcessingFailed'))
+      logger.error('[handleConfirmCrop] Failed to crop image:', error);
+      toast.error(t('createArticle.imageProcessingFailed'));
     } finally {
-      setIsProcessingImage(false)
+      setIsProcessingImage(false);
     }
-  }, [croppedAreaPixels, croppedImageUrl, originalImageUrl, selectedImageUrl, toast])
+  }, [croppedAreaPixels, croppedImageUrl, originalImageUrl, selectedImageUrl, toast, t]);
 
   const handleCancelCrop = useCallback(() => {
     setIsCropDialogOpen(false)
