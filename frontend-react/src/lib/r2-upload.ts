@@ -51,8 +51,17 @@ export async function uploadToR2(
       articleId,
     });
 
-    // Запрашиваем presigned URL у Supabase Edge Function
+    // Получаем токен пользователя для явной передачи в Edge Function
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) {
+      throw new Error('User must be authenticated to upload images');
+    }
+
+    // Запрашиваем presigned URL у Supabase Edge Function с явным JWT токеном
     const { data, error } = await supabase.functions.invoke('r2-sign-upload', {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
       body: {
         folder,
         articleId,
