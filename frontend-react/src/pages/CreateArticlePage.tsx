@@ -374,14 +374,27 @@ export default function CreateArticlePage() {
   // ============================================================================
 
   const uploadPreviewImageAsset = useCallback(async (): Promise<string | null> => {
+    logger.debug('[uploadPreviewImageAsset] Starting upload with debug info:', {
+      UPLOAD_PREVIEW_ENABLED,
+      hasCroppedImageBlob: !!croppedImageBlob,
+      existingPreviewImageId,
+      croppedImageBlobSize: croppedImageBlob?.size,
+      croppedImageBlobType: croppedImageBlob?.type,
+      editArticleId: editArticleIdRef.current,
+      articleToEditId: articleToEdit?.id,
+      draftId,
+    });
+
     // Временно отключаем загрузку в наше хранилище
     if (!UPLOAD_PREVIEW_ENABLED) {
+      logger.warn('[uploadPreviewImageAsset] Upload preview disabled, returning existing URL');
       // Возвращаем уже выбранный/установленный URL (включая внешний)
-      return resolvePreviewUrl()
+      return resolvePreviewUrl();
     }
 
     if (!croppedImageBlob) {
-      return existingPreviewImageId ? String(existingPreviewImageId) : null
+      logger.debug('[uploadPreviewImageAsset] No cropped image blob, returning existing ID:', { existingPreviewImageId });
+      return existingPreviewImageId ? String(existingPreviewImageId) : null;
     }
 
     // Загружаем изображение в выбранное хранилище (Supabase Storage или Cloudflare R2)
@@ -616,6 +629,21 @@ export default function CreateArticlePage() {
 
   const handleSaveDraft = async () => {
     setShowExitDialog(false)
+    logger.debug('[handleSaveDraft] Starting draft save with full context:', {
+      hasUser: !!user,
+      userId: user?.id,
+      titleLength: title.length,
+      blocksCount: blocks.length,
+      excerptLength: excerpt.length,
+      tagsCount: tags.length,
+      hasCroppedImageBlob: !!croppedImageBlob,
+      existingPreviewImageId,
+      isPublishing,
+      draftId,
+      editArticleId: editArticleIdRef.current,
+      articleToEditId: articleToEdit?.id,
+    });
+
     if (!user) {
       toast.error(t('createArticle.authRequired'))
       navigate('/auth')
@@ -648,8 +676,13 @@ export default function CreateArticlePage() {
 
     let previewImageUrl: string | null = null
     try {
+      logger.debug('[handleSaveDraft] About to call uploadPreviewImageAsset');
       previewImageUrl = await uploadPreviewImageAsset()
-      logger.debug('[CreateArticlePage] Preview image uploaded for draft:', { previewImageUrl })
+      logger.debug('[handleSaveDraft] Preview image upload result:', { 
+        previewImageUrl, 
+        hasUrl: !!previewImageUrl,
+        urlLength: previewImageUrl?.length,
+      });
     } catch (error) {
       logger.error('[CreateArticlePage] Preview upload failed, continuing without image:', error)
       const fallback = resolvePreviewUrl()

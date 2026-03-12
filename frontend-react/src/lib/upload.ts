@@ -199,18 +199,40 @@ export async function uploadImage(
   articleId?: string | number, // ID статьи (только для folder === 'articles')
   blogId?: string // ID блога для превью поста (folder === 'blogs' → blogs/{blogId}/...)
 ): Promise<UploadResult> {
+  logger.debug('[uploadImage] Starting upload with full debug info:', {
+    fileName: file.name,
+    fileSize: file.size,
+    fileType: file.type,
+    folder,
+    provider,
+    articleId,
+    blogId,
+    envProvider: import.meta.env.VITE_STORAGE_PROVIDER,
+    r2Configured: isR2Configured(),
+  });
+
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
+      logger.error('[uploadImage] User not authenticated');
       throw new Error('User must be authenticated to upload images');
     }
 
+    logger.debug('[uploadImage] User authenticated:', { userId: user.id, email: user.email });
+
     const maxSize = UPLOAD_MAX_BY_FOLDER[folder];
     if (maxSize != null && file.size > maxSize) {
+      logger.error('[uploadImage] File too large:', { fileSize: file.size, maxSize });
       throw new Error(`File size must not exceed ${Math.round(maxSize / 1024 / 1024)} MB`);
     }
 
     const storageProvider = provider || getStorageProvider();
+
+    logger.debug('[uploadImage] Storage provider determined:', { 
+      requestedProvider: provider,
+      determinedProvider: storageProvider,
+      envProvider: import.meta.env.VITE_STORAGE_PROVIDER,
+    });
 
     logger.debug('[uploadImage] Starting upload:', {
       folder,
@@ -223,8 +245,17 @@ export async function uploadImage(
     let result: UploadResult;
 
     if (storageProvider === 'r2') {
+      logger.debug('[uploadImage] Using R2 storage:', { folder, articleId, blogId });
       const deleteOld = folder === 'avatars' || folder === 'covers' || folder === 'blogs' || (folder === 'articles' && !!articleId);
+      logger.debug('[uploadImage] About to call uploadToR2:', { 
+        userId: user.id, 
+        deleteOld, 
+        articleId, 
+        blogId,
+        fileSize: file.size,
+      });
       const r2Result = await uploadToR2(file, folder, user.id, deleteOld, articleId, blogId);
+      logger.debug('[uploadImage] R2 upload successful:', { url: r2Result.url, path: r2Result.path });
       result = {
         url: r2Result.url,
         path: r2Result.path,
