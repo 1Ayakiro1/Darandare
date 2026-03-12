@@ -4,7 +4,6 @@
  */
 import { logger } from './logger';
 import { supabase } from './supabase';
-import { logger } from './logger';
 
 export interface R2UploadResult {
   url: string;
@@ -61,6 +60,7 @@ export async function uploadToR2(
         contentType: file.type,
         size: file.size,
         fileName: file.name,
+        deleteOld: deleteOldFiles,
       },
     });
 
@@ -74,29 +74,24 @@ export async function uploadToR2(
       headers: uploadHeaders,
       objectKey,
       publicUrl,
+      deletedCount,
+      expiresIn,
     }: {
       uploadUrl: string;
       headers?: Record<string, string>;
       objectKey: string;
       publicUrl?: string | null;
+      deletedCount?: number;
+      expiresIn?: number;
     } = data as any;
 
     if (!uploadUrl || !objectKey) {
       throw new Error('Invalid response from r2-sign-upload function');
     }
 
-    // Удаляем старые файлы перед загрузкой нового (для оптимизации хранилища)
-    if (deleteOldFiles) {
-      if (folder === 'avatars' || folder === 'covers' || folder === 'blogs') {
-        const deletedCount = folder === 'blogs' && blogId
-          ? await deleteOldFilesFromR2(folder, userId, objectKey, undefined, blogId)
-          : await deleteOldFilesFromR2(folder, userId, objectKey);
-        logger.debug('[uploadToR2] Deleted old files before upload:', { deletedCount, folder, blogId });
-      } else if (folder === 'articles' && articleId) {
-        // Для статей удаляем только превью конкретной редактируемой статьи
-        const deletedCount = await deleteOldFilesFromR2(folder, userId, objectKey, articleId);
-        logger.debug('[uploadToR2] Deleted old preview for article:', { deletedCount, articleId });
-      }
+    // Логируем информацию об удаленных файлах (теперь обрабатывается на сервере)
+    if (deletedCount && deletedCount > 0) {
+      logger.debug('[uploadToR2] Old files deleted by server:', { deletedCount });
     }
 
     // Конвертируем File в ArrayBuffer (браузерная среда)
@@ -175,83 +170,18 @@ export async function deleteFromR2(path: string): Promise<boolean> {
 
 /**
  * Удалить все старые файлы пользователя из указанной папки
- * Используется для оптимизации - оставляем только последний загруженный файл
- * 
- * Для статей: если передан articleId, удаляет только превью этой статьи
- * Для аватаров и баннеров: удаляет все старые файлы пользователя
+ * ВНИМАНИЕ: Эта функция больше не используется на клиенте
+ * Удаление старых файлов теперь выполняется на сервере в Edge Function
  */
 export async function deleteOldFilesFromR2(
   folder: 'avatars' | 'covers' | 'articles' | 'blogs',
   userId: string,
-  excludePath?: string, // Путь к файлу, который нужно сохранить (новый файл)
-  articleId?: string | number, // ID статьи (только для folder === 'articles')
-  blogId?: string // ID блога (только для folder === 'blogs' — удалять только blogs/{blogId}/)
+  excludePath?: string,
+  articleId?: string | number,
+  blogId?: string
 ): Promise<number> {
-  try {
-    checkR2Config();
-
-    // Статьи: {userId}/articles/{articleId}/ ; блоги с blogId: blogs/{blogId}/ ; аватары/баннеры: {folder}/{userId}/
-    let prefix: string;
-    if (folder === 'articles' && articleId) {
-      prefix = `${userId}/articles/${articleId}/`;
-    } else if (folder === 'blogs' && blogId) {
-      prefix = `blogs/${blogId}/`;
-    } else {
-      prefix = `${folder}/${userId}/`;
-    }
-    
-    logger.debug('[deleteOldFilesFromR2] Finding old files:', {
-      prefix,
-      excludePath,
-      articleId,
-      bucket: r2BucketName,
-    });
-
-    // Получаем список всех файлов в папке пользователя
-    const listCommand = new ListObjectsV2Command({
-      Bucket: r2BucketName,
-      Prefix: prefix,
-    });
-
-    const listResponse = await r2Client.send(listCommand);
-    const filesToDelete = (listResponse.Contents || [])
-      .filter((file) => file.Key && file.Key !== excludePath)
-      .map((file) => file.Key!)
-      .filter(Boolean);
-
-    if (filesToDelete.length === 0) {
-      logger.debug('[deleteOldFilesFromR2] No old files to delete');
-      return 0;
-    }
-
-    logger.debug('[deleteOldFilesFromR2] Deleting old files:', {
-      count: filesToDelete.length,
-      files: filesToDelete,
-    });
-
-    // Удаляем все старые файлы
-    // R2 поддерживает удаление до 1000 объектов за раз
-    const deletePromises = filesToDelete.map((key) =>
-      deleteFromR2(key).catch((error) => {
-        logger.warn('[deleteOldFilesFromR2] Failed to delete file:', { key, error });
-        return false;
-      })
-    );
-
-    const results = await Promise.all(deletePromises);
-    const deletedCount = results.filter((result) => result === true).length;
-
-    logger.debug('[deleteOldFilesFromR2] Deleted old files:', {
-      deleted: deletedCount,
-      total: filesToDelete.length,
-    });
-
-    return deletedCount;
-  } catch (error: any) {
-    logger.error('[deleteOldFilesFromR2] Error deleting old files:', error);
-    // Не выбрасываем ошибку, чтобы не блокировать загрузку нового файла
-    return 0;
-  }
+  logger.warn('[deleteOldFilesFromR2] This function is deprecated. Cleanup is now handled server-side.');
+  return 0;
 }
 
 /**
