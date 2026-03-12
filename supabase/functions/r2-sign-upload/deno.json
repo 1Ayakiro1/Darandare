@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "aws4fetch/": "https://deno.land/x/aws4fetch@0.0.2/"
+  }
+}

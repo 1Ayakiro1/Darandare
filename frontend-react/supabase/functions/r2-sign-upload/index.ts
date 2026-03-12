@@ -107,15 +107,28 @@ function buildObjectKey(
 /* ================================================================== */
 
 Deno.serve(async (req: Request) => {
+  console.log("[r2-sign-upload] Request received:", {
+    method: req.method,
+    url: req.url,
+    headers: Object.fromEntries(req.headers.entries())
+  });
+
   if (req.method === "OPTIONS") {
+    console.log("[r2-sign-upload] OPTIONS request - returning 204");
     return new Response(null, { status: 204, headers: corsHeaders() });
   }
 
   if (req.method !== "POST") {
+    console.log("[r2-sign-upload] Method not allowed:", req.method);
     return errorResponse("Method not allowed", 405);
   }
 
   if (!awsClient || !R2_BUCKET_NAME || !R2_ENDPOINT) {
+    console.log("[r2-sign-upload] R2 not configured:", {
+      hasAwsClient: !!awsClient,
+      hasBucketName: !!R2_BUCKET_NAME,
+      hasEndpoint: !!R2_ENDPOINT,
+    });
     return errorResponse(
       "R2 upload is not configured on the server. Missing R2 credentials.",
       500,
@@ -126,26 +139,58 @@ Deno.serve(async (req: Request) => {
     // --- Extract and decode JWT ---
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.replace(/^Bearer\s+/i, "");
-    if (!token) return errorResponse("Missing authorization token", 401);
+    console.log("[r2-sign-upload] JWT token info:", {
+      hasAuthHeader: !!authHeader,
+      tokenLength: token.length,
+      tokenPrefix: token.substring(0, 20) + "..."
+    });
+    
+    if (!token) {
+      console.log("[r2-sign-upload] Missing authorization token");
+      return errorResponse("Missing authorization token", 401);
+    }
 
     let userId: string;
     try {
       const payload = decodeJwtPayload(token);
+      console.log("[r2-sign-upload] JWT payload decoded:", {
+        hasSub: !!payload.sub,
+        sub: payload.sub,
+        email: payload.email,
+        exp: payload.exp
+      });
       userId = payload.sub as string;
-      if (!userId) return errorResponse("Invalid token: missing sub", 401);
-    } catch {
+      if (!userId) {
+        console.log("[r2-sign-upload] Invalid token: missing sub");
+        return errorResponse("Invalid token: missing sub", 401);
+      }
+    } catch (err) {
+      console.log("[r2-sign-upload] JWT decode error:", err);
       return errorResponse("Invalid token", 401);
     }
 
     // --- Parse request body ---
     let body: SignUploadRequest;
     try {
-      body = await req.json();
-    } catch {
+      const bodyText = await req.text();
+      console.log("[r2-sign-upload] Request body raw:", bodyText);
+      body = JSON.parse(bodyText);
+      console.log("[r2-sign-upload] Request body parsed:", {
+        folder: body.folder,
+        articleId: body.articleId,
+        blogId: body.blogId,
+        contentType: body.contentType,
+        size: body.size,
+        fileName: body.fileName,
+      });
+    } catch (err) {
+      console.log("[r2-sign-upload] JSON parse error:", err);
       return errorResponse("Invalid JSON body", 400);
     }
 
     const folder = body.folder || "articles";
+    console.log("[r2-sign-upload] Using folder:", folder);
+    
     if (
       folder !== "avatars" &&
       folder !== "covers" &&
@@ -153,18 +198,22 @@ Deno.serve(async (req: Request) => {
       folder !== "blogs" &&
       folder !== "blog-banners"
     ) {
+      console.log("[r2-sign-upload] Invalid folder:", folder);
       return errorResponse("Invalid folder", 400);
     }
 
     if (folder === "articles" && !body.articleId) {
+      console.log("[r2-sign-upload] articleId is required for articles folder, but not provided:", body.articleId);
       return errorResponse("articleId is required for articles folder", 400);
     }
 
     if (folder === "blogs" && !body.blogId) {
+      console.log("[r2-sign-upload] blogId is required for blogs folder, but not provided:", body.blogId);
       return errorResponse("blogId is required for blogs folder", 400);
     }
 
     if (body.size != null && body.size > MAX_UPLOAD_BYTES) {
+      console.log("[r2-sign-upload] File too large:", body.size, "max:", MAX_UPLOAD_BYTES);
       return errorResponse(
         `File too large. Max allowed size is ${MAX_UPLOAD_BYTES} bytes`,
         413,
@@ -172,8 +221,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const objectKey = buildObjectKey(folder, userId, body);
+    console.log("[r2-sign-upload] Generated object key:", objectKey);
+    
     const baseEndpoint = R2_ENDPOINT.replace(/\/$/, "");
     const s3Url = `${baseEndpoint}/${R2_BUCKET_NAME}/${objectKey}`;
+    console.log("[r2-sign-upload] S3 URL:", s3Url);
 
     const contentType = body.contentType || "application/octet-stream";
 
@@ -192,6 +244,13 @@ Deno.serve(async (req: Request) => {
     };
     const publicBase = R2_PUBLIC_URL ? R2_PUBLIC_URL.replace(/\/$/, "") : null;
     const publicUrl = publicBase ? `${publicBase}/${objectKey}` : null;
+
+    console.log("[r2-sign-upload] Success:", {
+      uploadUrl: uploadUrl.substring(0, 100) + "...",
+      objectKey,
+      publicUrl,
+      contentType
+    });
 
     return json({
       uploadUrl,
