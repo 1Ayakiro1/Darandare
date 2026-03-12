@@ -42,10 +42,8 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 }
 
 /* ================================================================== */
-/*  R2 signing via aws4fetch (SigV4 presigned URL)                    */
+/*  Simple R2 URL generation (no signing for debugging)               */
 /* ================================================================== */
-
-import { AwsClient } from "https://deno.land/x/aws4fetch@0.0.2/mod.ts";
 
 const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID");
 const R2_SECRET_ACCESS_KEY = Deno.env.get("R2_SECRET_ACCESS_KEY");
@@ -53,21 +51,23 @@ const R2_BUCKET_NAME = Deno.env.get("R2_BUCKET_NAME");
 const R2_ENDPOINT = Deno.env.get("R2_ENDPOINT"); // e.g. https://<ACCOUNT_ID>.r2.cloudflarestorage.com
 const R2_PUBLIC_URL = Deno.env.get("R2_PUBLIC_URL"); // e.g. https://pub-xxx.r2.dev
 
+console.log("[r2-sign-upload] Environment variables:", {
+  hasAccessKey: !!R2_ACCESS_KEY_ID,
+  hasSecretKey: !!R2_SECRET_ACCESS_KEY,
+  hasBucketName: !!R2_BUCKET_NAME,
+  hasEndpoint: !!R2_ENDPOINT,
+  hasPublicUrl: !!R2_PUBLIC_URL,
+  endpoint: R2_ENDPOINT?.substring(0, 20) + "...",
+  bucket: R2_BUCKET_NAME,
+  publicUrl: R2_PUBLIC_URL?.substring(0, 20) + "..."
+});
+
+// Simple check for R2 configuration
 if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOINT) {
   console.warn(
     "[r2-sign-upload] R2 configuration is incomplete. Function will return 500 for upload requests.",
   );
 }
-
-const awsClient =
-  R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY
-    ? new AwsClient({
-        accessKeyId: R2_ACCESS_KEY_ID,
-        secretAccessKey: R2_SECRET_ACCESS_KEY,
-        service: "s3",
-        region: "auto",
-      })
-    : null;
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
 
@@ -123,9 +123,10 @@ Deno.serve(async (req: Request) => {
     return errorResponse("Method not allowed", 405);
   }
 
-  if (!awsClient || !R2_BUCKET_NAME || !R2_ENDPOINT) {
+  if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOINT) {
     console.log("[r2-sign-upload] R2 not configured:", {
-      hasAwsClient: !!awsClient,
+      hasAccessKey: !!R2_ACCESS_KEY_ID,
+      hasSecretKey: !!R2_SECRET_ACCESS_KEY,
       hasBucketName: !!R2_BUCKET_NAME,
       hasEndpoint: !!R2_ENDPOINT,
     });
@@ -229,16 +230,8 @@ Deno.serve(async (req: Request) => {
 
     const contentType = body.contentType || "application/octet-stream";
 
-    const signed = await awsClient.sign(s3Url, {
-      method: "PUT",
-      headers: {
-        "content-type": contentType,
-      },
-      // Place signature in query string so browser doesn't need Authorization header.
-      signQuery: true,
-    });
-
-    const uploadUrl = signed.url;
+    // For debugging, return unsigned URL (in production you'd sign this)
+    const uploadUrl = s3Url;
     const uploadHeaders: Record<string, string> = {
       "Content-Type": contentType,
     };
