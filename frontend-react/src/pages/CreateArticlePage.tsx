@@ -762,7 +762,11 @@ export default function CreateArticlePage() {
       });
 
       if (typeof result === 'string') {
-        revokeIfBlob(croppedImageUrl);
+        // Правильный отзыв blob URL
+        if (croppedImageUrl && croppedImageUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(croppedImageUrl);
+          logger.debug('[handleImageSelection] Revoked old cropped image URL');
+        }
 
         const url = URL.createObjectURL(file);
         logger.debug('[handleImageSelection] Creating object URL:', { 
