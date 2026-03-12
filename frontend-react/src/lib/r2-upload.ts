@@ -57,6 +57,13 @@ export async function uploadToR2(
       throw new Error('User must be authenticated to upload images');
     }
 
+    logger.debug('[uploadToR2] Using JWT token:', { 
+      hasToken: !!session.access_token,
+      tokenLength: session.access_token?.length,
+      userId: session.user?.id,
+      email: session.user?.email
+    });
+
     // Запрашиваем presigned URL у Supabase Edge Function с явным JWT токеном
     const { data, error } = await supabase.functions.invoke('r2-sign-upload', {
       headers: {
