@@ -413,8 +413,22 @@ export default function CreateArticlePage() {
 
         // Получаем ID статьи для удаления только превью этой статьи
         // Если редактируем существующую статью, используем её ID
-        // Если создаём новую, используем draftId (если есть)
-        const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined);
+        // Если создаём новую, используем draftId (если есть) или генерируем временный ID
+        let currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined);
+        
+        // Для новой статьи без draftId генерируем временный ID на основе timestamp
+        if (!currentArticleId) {
+          currentArticleId = `temp-${Date.now()}`;
+          logger.debug('[uploadPreviewImageAsset] Generated temporary articleId:', currentArticleId);
+        }
+        
+        logger.debug('[uploadPreviewImageAsset] About to call uploadImage with articleId:', {
+          currentArticleId,
+          editArticleIdRef: editArticleIdRef.current,
+          articleToEditId: articleToEdit?.id,
+          draftId,
+          draftIdAsNumber: draftId ? Number(draftId) : undefined,
+        });
         const result = await uploadImage(file, 'articles', undefined, currentArticleId)
         
         logger.debug('[CreateArticlePage] Preview image uploaded successfully:', { url: result.url })
