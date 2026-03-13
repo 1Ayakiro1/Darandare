@@ -69,15 +69,66 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
   );
 }
 
-// Simple AWS Signature V4 implementation (debugging version)
-function getSignedUrl(url: string, method: string, contentType: string): string {
+// AWS Signature V4 implementation
+async function getSignedUrl(url: string, method: string, contentType: string): Promise<string> {
+  const urlObj = new URL(url);
+  const host = urlObj.hostname;
+  const path = urlObj.pathname + urlObj.search;
+  
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:\-]/g, '').replace(/\..+/, '') + 'Z';
   const dateStamp = amzDate.slice(0, 8);
   
-  // For debugging, return URL with basic AWS query params
+  const canonicalHeaders = `host:${host}\ncontent-type:${contentType}\n`;
+  const signedHeaders = 'host;content-type';
+  
+  const payloadHash = 'UNSIGNED-PAYLOAD';
+  const canonicalRequest = `${method}\n${path}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+  
+  // Create string to sign
+  const algorithm = 'AWS4-HMAC-SHA256';
+  const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
+  
+  // Hash canonical request
+  const canonicalRequestHash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(canonicalRequest)
+  );
+  const canonicalRequestHex = Array.from(new Uint8Array(canonicalRequestHash))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  
+  const stringToSign = `${algorithm}\n${amzDate}\n${credentialScope}\n${canonicalRequestHex}`;
+  
+  // Calculate signature
+  const kDate = await hmacSha256(dateStamp, 'AWS4' + R2_SECRET_ACCESS_KEY!);
+  const kRegion = await hmacSha256('auto', kDate);
+  const kService = await hmacSha256('s3', kRegion);
+  const kSigning = await hmacSha256('aws4_request', kService);
+  
+  const signatureBytes = await hmacSha256(stringToSign, kSigning);
+  const signatureHex = Array.from(new Uint8Array(signatureBytes))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  
+  // Build signed URL
   const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=${R2_ACCESS_KEY_ID}/${dateStamp}/auto/s3/aws4_request&X-Amz-Date=${amzDate}&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=debug`;
+  return `${url}${separator}X-Amz-Algorithm=${algorithm}&X-Amz-Credential=${R2_ACCESS_KEY_ID}/${credentialScope}&X-Amz-Date=${amzDate}&X-Amz-Expires=3600&X-Amz-SignedHeaders=${signedHeaders}&X-Amz-Signature=${signatureHex}`;
+}
+
+async function hmacSha256(key: string | ArrayBuffer, data: string): Promise<ArrayBuffer> {
+  const keyBuffer = typeof key === 'string' ? new TextEncoder().encode(key) : key;
+  const dataBuffer = new TextEncoder().encode(data);
+  
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    keyBuffer,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  
+  return crypto.subtle.sign('HMAC', cryptoKey, dataBuffer);
 }
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
@@ -242,7 +293,7 @@ Deno.serve(async (req: Request) => {
     const contentType = body.contentType || "application/octet-stream";
 
     // Generate signed URL for PUT request
-    const uploadUrl = getSignedUrl(s3Url, "PUT", contentType);
+    const uploadUrl = await getSignedUrl(s3Url, "PUT", contentType);
     const uploadHeaders: Record<string, string> = {
       "Content-Type": contentType,
     };
