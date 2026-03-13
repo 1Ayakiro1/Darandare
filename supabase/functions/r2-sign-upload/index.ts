@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { AwsClient } from "https://esm.sh/aws4fetch@1.0.17";
 
 // We don't need Supabase client here yet; JWT is validated by Supabase gateway.
 
@@ -45,20 +46,20 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 /*  Simple AWS Signature V4 implementation for R2                    */
 /* ================================================================== */
 
+// Environment variables
 const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID");
 const R2_SECRET_ACCESS_KEY = Deno.env.get("R2_SECRET_ACCESS_KEY");
 const R2_BUCKET_NAME = Deno.env.get("R2_BUCKET_NAME");
-const R2_ENDPOINT = Deno.env.get("R2_ENDPOINT"); // e.g. https://<ACCOUNT_ID>.r2.cloudflarestorage.com
-const R2_PUBLIC_URL = Deno.env.get("R2_PUBLIC_URL"); // e.g. https://pub-xxx.r2.dev
+const R2_ENDPOINT = Deno.env.get("R2_ENDPOINT");
+const R2_PUBLIC_URL = Deno.env.get("R2_PUBLIC_URL");
 
-console.log("[r2-sign-upload] Environment variables:", {
+console.log("[r2-sign-upload] Environment variables check:", {
   hasAccessKey: !!R2_ACCESS_KEY_ID,
   hasSecretKey: !!R2_SECRET_ACCESS_KEY,
   hasBucketName: !!R2_BUCKET_NAME,
   hasEndpoint: !!R2_ENDPOINT,
-  hasPublicUrl: !!R2_PUBLIC_URL,
-  endpoint: R2_ENDPOINT?.substring(0, 20) + "...",
-  bucket: R2_BUCKET_NAME,
+  accessKeyPrefix: R2_ACCESS_KEY_ID?.substring(0, 8) + "...",
+  endpointPrefix: R2_ENDPOINT?.substring(0, 20) + "...",
   publicUrl: R2_PUBLIC_URL?.substring(0, 20) + "..."
 });
 
@@ -69,86 +70,13 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
   );
 }
 
-// AWS Signature V4 implementation for R2
-async function getSignedUrl(url: string, method: string, contentType: string): Promise<string> {
-  const urlObj = new URL(url);
-  const host = urlObj.hostname;
-  const path = urlObj.pathname;
-  
-  const now = new Date();
-  const amzDate = now.toISOString().replace(/[:\-]/g, '').replace(/\..+/, '') + 'Z';
-  const dateStamp = amzDate.slice(0, 8);
-  
-  // Fixed canonical headers in alphabetical order
-  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
-  const signedHeaders = 'content-type;host';
-  
-  const payloadHash = 'UNSIGNED-PAYLOAD';
-  
-  // Build canonical query string
-  const algorithm = 'AWS4-HMAC-SHA256';
-  const region = 'us-east-1';
-  const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
-  
-  const canonicalQueryParams = [
-    `X-Amz-Algorithm=${algorithm}`,
-    `X-Amz-Credential=${R2_ACCESS_KEY_ID}/${credentialScope}`,
-    `X-Amz-Date=${amzDate}`,
-    `X-Amz-Expires=3600`,
-    `X-Amz-SignedHeaders=${signedHeaders}`
-  ].sort().join('&');
-  
-  const canonicalRequest = `${method}\n${path}\n${canonicalQueryParams}\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
-  
-  console.log('[r2-sign-upload] Canonical request:', canonicalRequest);
-  
-  // Hash canonical request
-  const canonicalRequestHash = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(canonicalRequest)
-  );
-  const canonicalRequestHex = Array.from(new Uint8Array(canonicalRequestHash))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  
-  const stringToSign = `${algorithm}\n${amzDate}\n${credentialScope}\n${canonicalRequestHex}`;
-  console.log('[r2-sign-upload] String to sign:', stringToSign);
-  
-  // Calculate signature
-  const kDate = await hmacSha256(dateStamp, 'AWS4' + R2_SECRET_ACCESS_KEY!);
-  const kRegion = await hmacSha256(region, kDate);
-  const kService = await hmacSha256('s3', kRegion);
-  const kSigning = await hmacSha256('aws4_request', kService);
-  
-  const signatureBytes = await hmacSha256(stringToSign, kSigning);
-  const signatureHex = Array.from(new Uint8Array(signatureBytes))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  
-  console.log('[r2-sign-upload] Signature:', signatureHex);
-  
-  // Build final URL with signature
-  const finalQueryParams = `${canonicalQueryParams}&X-Amz-Signature=${signatureHex}`;
-  const signedUrl = `${urlObj.protocol}//${host}${path}?${finalQueryParams}`;
-  
-  console.log('[r2-sign-upload] Signed URL length:', signedUrl.length);
-  return signedUrl;
-}
-
-async function hmacSha256(key: string | ArrayBuffer, data: string): Promise<ArrayBuffer> {
-  const keyBuffer = typeof key === 'string' ? new TextEncoder().encode(key) : key;
-  const dataBuffer = new TextEncoder().encode(data);
-  
-  const cryptoKey = await crypto.subtle.importKey(
-    'raw',
-    keyBuffer,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  
-  return crypto.subtle.sign('HMAC', cryptoKey, dataBuffer);
-}
+// Initialize AWS client
+const awsClient = new AwsClient({
+  accessKeyId: R2_ACCESS_KEY_ID!,
+  secretAccessKey: R2_SECRET_ACCESS_KEY!,
+  region: "us-east-1", // R2 uses this region
+  service: "s3",
+});
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
 
@@ -311,11 +239,16 @@ Deno.serve(async (req: Request) => {
 
     const contentType = body.contentType || "application/octet-stream";
 
-    // Generate signed URL for PUT request
-    const uploadUrl = await getSignedUrl(s3Url, "PUT", contentType);
-    const uploadHeaders: Record<string, string> = {
-      "Content-Type": contentType,
-    };
+    // Generate signed URL for PUT request using aws4fetch
+    const signedResponse = await awsClient.sign(s3Url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': contentType,
+      },
+    });
+    
+    const uploadUrl = signedResponse.url;
+    console.log('[r2-sign-upload] Generated signed URL with aws4fetch');
     const publicBase = R2_PUBLIC_URL ? R2_PUBLIC_URL.replace(/\/$/, "") : null;
     const publicUrl = publicBase ? `${publicBase}/${objectKey}` : null;
 
@@ -328,10 +261,11 @@ Deno.serve(async (req: Request) => {
 
     return json({
       uploadUrl,
-      method: "PUT",
-      headers: uploadHeaders,
-      objectKey,
       publicUrl,
+      objectKey,
+      uploadHeaders: {
+        "Content-Type": contentType,
+      },
     });
   } catch (err) {
     console.error("[r2-sign-upload] Unhandled error:", err);
