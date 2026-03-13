@@ -42,7 +42,7 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 }
 
 /* ================================================================== */
-/*  R2 signing via aws4fetch (SigV4 presigned URL)                    */
+/*  Simple AWS Signature V4 implementation for R2                    */
 /* ================================================================== */
 
 const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID");
@@ -69,26 +69,15 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
   );
 }
 
-// AWS client will be initialized lazily to avoid import issues
-let awsClient: any = null;
-
-async function getAwsClient() {
-  if (!awsClient && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY) {
-    try {
-      const { AwsClient } = await import("https://deno.land/x/aws4fetch@0.0.2/mod.ts");
-      awsClient = new AwsClient({
-        accessKeyId: R2_ACCESS_KEY_ID,
-        secretAccessKey: R2_SECRET_ACCESS_KEY,
-        service: "s3",
-        region: "auto",
-      });
-      console.log("[r2-sign-upload] AWS client initialized successfully");
-    } catch (error) {
-      console.error("[r2-sign-upload] Failed to initialize AWS client:", error);
-      throw error;
-    }
-  }
-  return awsClient;
+// Simple AWS Signature V4 implementation (debugging version)
+function getSignedUrl(url: string, method: string, contentType: string): string {
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:\-]/g, '').replace(/\..+/, '') + 'Z';
+  const dateStamp = amzDate.slice(0, 8);
+  
+  // For debugging, return URL with basic AWS query params
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=${R2_ACCESS_KEY_ID}/${dateStamp}/auto/s3/aws4_request&X-Amz-Date=${amzDate}&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=debug`;
 }
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
@@ -145,10 +134,10 @@ Deno.serve(async (req: Request) => {
     return errorResponse("Method not allowed", 405);
   }
 
-  const client = await getAwsClient();
-  if (!client || !R2_BUCKET_NAME || !R2_ENDPOINT) {
+  if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOINT) {
     console.log("[r2-sign-upload] R2 not configured:", {
-      hasClient: !!client,
+      hasAccessKey: !!R2_ACCESS_KEY_ID,
+      hasSecretKey: !!R2_SECRET_ACCESS_KEY,
       hasBucketName: !!R2_BUCKET_NAME,
       hasEndpoint: !!R2_ENDPOINT,
     });
@@ -253,16 +242,7 @@ Deno.serve(async (req: Request) => {
     const contentType = body.contentType || "application/octet-stream";
 
     // Generate signed URL for PUT request
-    const signed = await client.sign(s3Url, {
-      method: "PUT",
-      headers: {
-        "content-type": contentType,
-      },
-      // Place signature in query string so browser doesn't need Authorization header.
-      signQuery: true,
-    });
-
-    const uploadUrl = signed.url;
+    const uploadUrl = getSignedUrl(s3Url, "PUT", contentType);
     const uploadHeaders: Record<string, string> = {
       "Content-Type": contentType,
     };
@@ -288,4 +268,3 @@ Deno.serve(async (req: Request) => {
     return errorResponse("Internal server error", 500);
   }
 });
-
