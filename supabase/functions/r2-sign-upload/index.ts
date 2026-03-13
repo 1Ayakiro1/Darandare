@@ -45,9 +45,6 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 /*  R2 signing via aws4fetch (SigV4 presigned URL)                    */
 /* ================================================================== */
 
-// Use direct import URL to avoid bundling issues
-const AwsClient = (await import("https://deno.land/x/aws4fetch@0.0.2/mod.ts")).AwsClient;
-
 const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID");
 const R2_SECRET_ACCESS_KEY = Deno.env.get("R2_SECRET_ACCESS_KEY");
 const R2_BUCKET_NAME = Deno.env.get("R2_BUCKET_NAME");
@@ -72,16 +69,27 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
   );
 }
 
-// Initialize AWS client for R2
-const awsClient =
-  R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY
-    ? new AwsClient({
+// AWS client will be initialized lazily to avoid import issues
+let awsClient: any = null;
+
+async function getAwsClient() {
+  if (!awsClient && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY) {
+    try {
+      const { AwsClient } = await import("https://deno.land/x/aws4fetch@0.0.2/mod.ts");
+      awsClient = new AwsClient({
         accessKeyId: R2_ACCESS_KEY_ID,
         secretAccessKey: R2_SECRET_ACCESS_KEY,
         service: "s3",
         region: "auto",
-      })
-    : null;
+      });
+      console.log("[r2-sign-upload] AWS client initialized successfully");
+    } catch (error) {
+      console.error("[r2-sign-upload] Failed to initialize AWS client:", error);
+      throw error;
+    }
+  }
+  return awsClient;
+}
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
 
@@ -137,9 +145,10 @@ Deno.serve(async (req: Request) => {
     return errorResponse("Method not allowed", 405);
   }
 
-  if (!awsClient || !R2_BUCKET_NAME || !R2_ENDPOINT) {
+  const client = await getAwsClient();
+  if (!client || !R2_BUCKET_NAME || !R2_ENDPOINT) {
     console.log("[r2-sign-upload] R2 not configured:", {
-      hasAwsClient: !!awsClient,
+      hasClient: !!client,
       hasBucketName: !!R2_BUCKET_NAME,
       hasEndpoint: !!R2_ENDPOINT,
     });
@@ -244,7 +253,7 @@ Deno.serve(async (req: Request) => {
     const contentType = body.contentType || "application/octet-stream";
 
     // Generate signed URL for PUT request
-    const signed = await awsClient.sign(s3Url, {
+    const signed = await client.sign(s3Url, {
       method: "PUT",
       headers: {
         "content-type": contentType,
