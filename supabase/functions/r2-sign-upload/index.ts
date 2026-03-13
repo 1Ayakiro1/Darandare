@@ -42,8 +42,11 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
 }
 
 /* ================================================================== */
-/*  Simple R2 URL generation (no signing for debugging)               */
+/*  R2 signing via aws4fetch (SigV4 presigned URL)                    */
 /* ================================================================== */
+
+// Use direct import URL to avoid bundling issues
+const AwsClient = (await import("https://deno.land/x/aws4fetch@0.0.2/mod.ts")).AwsClient;
 
 const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID");
 const R2_SECRET_ACCESS_KEY = Deno.env.get("R2_SECRET_ACCESS_KEY");
@@ -68,6 +71,17 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
     "[r2-sign-upload] R2 configuration is incomplete. Function will return 500 for upload requests.",
   );
 }
+
+// Initialize AWS client for R2
+const awsClient =
+  R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY
+    ? new AwsClient({
+        accessKeyId: R2_ACCESS_KEY_ID,
+        secretAccessKey: R2_SECRET_ACCESS_KEY,
+        service: "s3",
+        region: "auto",
+      })
+    : null;
 
 type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
 
@@ -123,10 +137,9 @@ Deno.serve(async (req: Request) => {
     return errorResponse("Method not allowed", 405);
   }
 
-  if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOINT) {
+  if (!awsClient || !R2_BUCKET_NAME || !R2_ENDPOINT) {
     console.log("[r2-sign-upload] R2 not configured:", {
-      hasAccessKey: !!R2_ACCESS_KEY_ID,
-      hasSecretKey: !!R2_SECRET_ACCESS_KEY,
+      hasAwsClient: !!awsClient,
       hasBucketName: !!R2_BUCKET_NAME,
       hasEndpoint: !!R2_ENDPOINT,
     });
@@ -230,8 +243,17 @@ Deno.serve(async (req: Request) => {
 
     const contentType = body.contentType || "application/octet-stream";
 
-    // For debugging, return unsigned URL (in production you'd sign this)
-    const uploadUrl = s3Url;
+    // Generate signed URL for PUT request
+    const signed = await awsClient.sign(s3Url, {
+      method: "PUT",
+      headers: {
+        "content-type": contentType,
+      },
+      // Place signature in query string so browser doesn't need Authorization header.
+      signQuery: true,
+    });
+
+    const uploadUrl = signed.url;
     const uploadHeaders: Record<string, string> = {
       "Content-Type": contentType,
     };
