@@ -69,25 +69,38 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
   );
 }
 
-// AWS Signature V4 implementation
+// AWS Signature V4 implementation for R2
 async function getSignedUrl(url: string, method: string, contentType: string): Promise<string> {
   const urlObj = new URL(url);
   const host = urlObj.hostname;
-  const path = urlObj.pathname + urlObj.search;
+  const path = urlObj.pathname;
   
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:\-]/g, '').replace(/\..+/, '') + 'Z';
   const dateStamp = amzDate.slice(0, 8);
   
-  const canonicalHeaders = `host:${host}\ncontent-type:${contentType}\n`;
-  const signedHeaders = 'host;content-type';
+  // Fixed canonical headers in alphabetical order
+  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
+  const signedHeaders = 'content-type;host';
   
   const payloadHash = 'UNSIGNED-PAYLOAD';
-  const canonicalRequest = `${method}\n${path}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
   
-  // Create string to sign
+  // Build canonical query string
   const algorithm = 'AWS4-HMAC-SHA256';
-  const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
+  const region = 'us-east-1';
+  const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
+  
+  const canonicalQueryParams = [
+    `X-Amz-Algorithm=${algorithm}`,
+    `X-Amz-Credential=${R2_ACCESS_KEY_ID}/${credentialScope}`,
+    `X-Amz-Date=${amzDate}`,
+    `X-Amz-Expires=3600`,
+    `X-Amz-SignedHeaders=${signedHeaders}`
+  ].sort().join('&');
+  
+  const canonicalRequest = `${method}\n${path}\n${canonicalQueryParams}\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+  
+  console.log('[r2-sign-upload] Canonical request:', canonicalRequest);
   
   // Hash canonical request
   const canonicalRequestHash = await crypto.subtle.digest(
@@ -99,10 +112,11 @@ async function getSignedUrl(url: string, method: string, contentType: string): P
     .join('');
   
   const stringToSign = `${algorithm}\n${amzDate}\n${credentialScope}\n${canonicalRequestHex}`;
+  console.log('[r2-sign-upload] String to sign:', stringToSign);
   
   // Calculate signature
   const kDate = await hmacSha256(dateStamp, 'AWS4' + R2_SECRET_ACCESS_KEY!);
-  const kRegion = await hmacSha256('auto', kDate);
+  const kRegion = await hmacSha256(region, kDate);
   const kService = await hmacSha256('s3', kRegion);
   const kSigning = await hmacSha256('aws4_request', kService);
   
@@ -111,9 +125,14 @@ async function getSignedUrl(url: string, method: string, contentType: string): P
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
   
-  // Build signed URL
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}X-Amz-Algorithm=${algorithm}&X-Amz-Credential=${R2_ACCESS_KEY_ID}/${credentialScope}&X-Amz-Date=${amzDate}&X-Amz-Expires=3600&X-Amz-SignedHeaders=${signedHeaders}&X-Amz-Signature=${signatureHex}`;
+  console.log('[r2-sign-upload] Signature:', signatureHex);
+  
+  // Build final URL with signature
+  const finalQueryParams = `${canonicalQueryParams}&X-Amz-Signature=${signatureHex}`;
+  const signedUrl = `${urlObj.protocol}//${host}${path}?${finalQueryParams}`;
+  
+  console.log('[r2-sign-upload] Signed URL length:', signedUrl.length);
+  return signedUrl;
 }
 
 async function hmacSha256(key: string | ArrayBuffer, data: string): Promise<ArrayBuffer> {
