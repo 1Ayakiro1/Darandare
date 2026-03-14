@@ -74,7 +74,7 @@ if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_ENDPOIN
 const awsClient = new AwsClient({
   accessKeyId: R2_ACCESS_KEY_ID!,
   secretAccessKey: R2_SECRET_ACCESS_KEY!,
-  region: "us-east-1", // R2 uses this region
+  region: "auto",
   service: "s3",
 });
 
@@ -87,6 +87,7 @@ interface SignUploadRequest {
   contentType?: string;
   size?: number;
   fileName?: string;
+  deleteOld?: boolean;
 }
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB — adjust as needed
@@ -238,17 +239,22 @@ Deno.serve(async (req: Request) => {
     console.log("[r2-sign-upload] S3 URL:", s3Url);
 
     const contentType = body.contentType || "application/octet-stream";
+    const deleteOld = !!body.deleteOld;
 
-    // Generate signed URL for PUT request using aws4fetch
-    const signedResponse = await awsClient.sign(s3Url, {
-      method: 'PUT',
+    // Generate presigned URL for PUT request using aws4fetch (query signing)
+    const presignRequest = new Request(`${s3Url}?X-Amz-Expires=3600`, {
+      method: "PUT",
       headers: {
-        'Content-Type': contentType,
+        "Content-Type": contentType,
       },
     });
-    
-    const uploadUrl = signedResponse.url;
-    console.log('[r2-sign-upload] Generated signed URL with aws4fetch');
+
+    const signedResponse = await awsClient.sign(presignRequest, {
+      aws: { signQuery: true },
+    });
+
+    const uploadUrl = signedResponse.url.toString();
+    console.log("[r2-sign-upload] Generated presigned PUT URL with aws4fetch");
     const publicBase = R2_PUBLIC_URL ? R2_PUBLIC_URL.replace(/\/$/, "") : null;
     const publicUrl = publicBase ? `${publicBase}/${objectKey}` : null;
 
@@ -259,13 +265,18 @@ Deno.serve(async (req: Request) => {
       contentType
     });
 
+    const headers: Record<string, string> = {
+      "Content-Type": contentType,
+    };
+
     return json({
       uploadUrl,
       publicUrl,
       objectKey,
-      uploadHeaders: {
-        "Content-Type": contentType,
-      },
+      headers,
+      uploadHeaders: headers,
+      expiresIn: 3600,
+      deleteOld,
     });
   } catch (err) {
     console.error("[r2-sign-upload] Unhandled error:", err);
