@@ -1,3 +1,0 @@
-Стек проекта: React 18 + TypeScript, Vite, Supabase (Auth/DB/Storage) через @supabase/supabase-js, TanStack React Query, Zustand для стейта, Axios для API, i18n/локализация (json словари), Tiptap/Slate (rich-text) и собственные конвертеры, react-easy-crop для кропа, UI на Tailwind + shadcn/ui (Radix UI primitives), иконки lucide-react, развертывание на Render, вспомогательно PostCSS/Autoprefixer, ESLint/TSConfig, node/express server stub (server.js) для сборки/serve.
-
-
