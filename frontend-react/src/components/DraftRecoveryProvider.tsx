@@ -68,10 +68,17 @@ export function DraftRecoveryProvider() {
     return false
   }
 
+  // Нормализуем путь через возможный префикс realm
+  const normalizeArticlesPath = (pathname: string) => {
+    return pathname.replace(/^\/[^/]+(?=\/community\/)/, '')
+  }
+
   // Функция проверки localStorage
   const checkLocalStorage = () => {
+    const normalizedPathname = normalizeArticlesPath(location.pathname)
+
     // Если мы на странице создания или редактирования статьи, не показываем модальное окно
-    if (location.pathname === '/community/articles/create' || location.pathname.startsWith('/community/articles/')) {
+    if (normalizedPathname === '/community/articles/create' || normalizedPathname.startsWith('/community/articles/')) {
       setRecoveryDraft(null)
       return
     }
@@ -182,8 +189,10 @@ export function DraftRecoveryProvider() {
 
   // Основной эффект для постоянной проверки
   useEffect(() => {
+    const normalizedPathname = normalizeArticlesPath(location.pathname)
+
     // Сбрасываем черновик при смене страницы на /community/articles/create или /community/articles/*
-    if (location.pathname === '/community/articles/create' || location.pathname.startsWith('/community/articles/')) {
+    if (normalizedPathname === '/community/articles/create' || normalizedPathname.startsWith('/community/articles/')) {
       setRecoveryDraft(null)
       return
     }

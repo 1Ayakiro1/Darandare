@@ -1478,6 +1478,7 @@ export default function CreateArticlePage() {
           sessionStorage.setItem(`draft_intentionally_saved_${k}`, 'true')
           localStorage.removeItem(k)
         })
+        localStorage.removeItem('draft_pending_recovery')
       } catch (e) {
         logger.warn('Failed to clear drafts', e)
       }

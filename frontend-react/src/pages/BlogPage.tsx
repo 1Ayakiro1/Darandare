@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PostCard } from '@/components/community/PostCard';
@@ -132,6 +133,31 @@ export default function BlogPage() {
   const stickyBarVisible = useHideBarOnScrollDown({ enabled: isMobile, respectReducedMotion: true });
 
   const isSubscribed = subscribedQuery.data ?? false;
+
+  const handleShareBlog = useCallback(async () => {
+    if (!blog) return;
+    const blogPath = realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`;
+    const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}${blogPath}` : blogPath;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: blog.name,
+          url: currentUrl,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(currentUrl);
+        toast.success(t('blog.copyLink') || 'Ссылка скопирована');
+      } else {
+        toast.error(t('common.error') || 'Ошибка');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return;
+      }
+      toast.error(t('article.shareFailed') || 'Не удалось поделиться');
+    }
+  }, [blog, realmSlug, t]);
 
   const postsQuery = useQuery({
     queryKey: [...queryKeys.postsBlog(blog?.id ?? ''), page, realmSlug],
@@ -242,6 +268,44 @@ export default function BlogPage() {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                handleShareBlog();
+              }}
+              className="gap-2"
+            >
+              {t('common.share') || 'Поделиться'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                const blogPath = realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`;
+                const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}${blogPath}` : blogPath;
+                navigator.clipboard?.writeText(currentUrl).then(() => {
+                  toast.success(t('blog.copyLink') || 'Ссылка скопирована');
+                }).catch(() => {
+                  toast.error(t('common.error') || 'Ошибка');
+                });
+              }}
+              className="gap-2"
+            >
+              {t('blog.copyLink') || 'Скопировать ссылку'}
+            </DropdownMenuItem>
+            {user && !isOwner && (
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  if (blog) {
+                    setReportTarget({ type: 'blog', id: blog.id, label: blog.name });
+                  }
+                }}
+                className="gap-2 text-destructive focus:text-destructive"
+              >
+                {t('blog.report') || 'Пожаловаться'}
+              </DropdownMenuItem>
+            )}
+            {(isOwner || canPublish) && <DropdownMenuSeparator />}
             {isOwner && (
               <DropdownMenuItem onClick={() => { setShowManageSheet(true); }}>
                 {t('blog.manage')}
