@@ -731,6 +731,8 @@ export default function ArticlePage() {
     deleteArticleMutation.mutate(String(article.id))
   }
 
+  const { isAdmin, isModerator } = useAdminRole();
+
   const handleShare = useCallback(() => {
     setIsShareOpen(true)
   }, [])
@@ -741,7 +743,6 @@ export default function ArticlePage() {
       setRightActions(null)
       return
     }
-    const { isAdmin, isModerator } = useAdminRole();
     const isAuthor =
       user &&
       article.author &&
