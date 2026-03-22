@@ -48,7 +48,7 @@ const navLinkClass =
 
 /** Rail item: icon in square wrapper (hover/active bg) + label below; no scale on button so indicator strip stays static */
 const railItemClass =
-  'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-14 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'group flex flex-col items-center justify-center gap-1 min-h-[48px] w-12 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 function AppShellNavInner({
   variant,
@@ -232,7 +232,7 @@ function AppShellNavInner({
             )}
             <span
               className={cn(
-                'flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                'flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                 'group-active:scale-[0.88]',
                 isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
               )}
@@ -316,7 +316,7 @@ function AppShellNavInner({
                 )}
                 <span
                   className={cn(
-                    'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                    'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                     'group-active:scale-[0.88]',
                     isAdminActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
                   )}

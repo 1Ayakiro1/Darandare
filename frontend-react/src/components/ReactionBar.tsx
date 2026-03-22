@@ -226,7 +226,7 @@ export function ReactionBar({
   const hasPills = pills.length > 0;
 
   const pillsRow = (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
       {pills.map((r) => {
         const count = normalisedCounts[r.code] ?? 0;
         const isActive = normalisedUserReaction === r.code;
@@ -234,7 +234,10 @@ export function ReactionBar({
           <button
             key={r.id}
             type="button"
-            onClick={() => onReact(r.code)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onReact(r.code)
+            }}
             disabled={disabled}
             className={cn(
               'inline-flex items-center gap-1.5 h-[30px] px-2 rounded-[var(--radius-sm)] text-sm transition-all duration-100 select-none cursor-pointer active:scale-95',
@@ -297,6 +300,7 @@ export function ReactionBar({
         className={cn('flex flex-col gap-1.5', className)}
         role="group"
         aria-label="Reactions"
+        onClick={(e) => e.stopPropagation()}
       >
         {hasPills ? (
           <>
@@ -323,6 +327,7 @@ export function ReactionBar({
       className={cn('flex flex-wrap items-center gap-1.5', className)}
       role="group"
       aria-label="Reactions"
+      onClick={(e) => e.stopPropagation()}
     >
       {hasPills && pillsRow}
       {addButton}
