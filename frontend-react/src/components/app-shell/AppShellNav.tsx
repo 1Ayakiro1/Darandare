@@ -369,7 +369,7 @@ function AppShellNavInner({
 
   return (
     <nav
-      className="flex min-h-0 w-full flex-col gap-3.5 py-4 w-[88px] items-center px-2"
+      className="flex min-h-0 w-full flex-col gap-3.5 py-4 w-[72px] items-center px-2"
       aria-label={ariaLabel}
     >
       {content}

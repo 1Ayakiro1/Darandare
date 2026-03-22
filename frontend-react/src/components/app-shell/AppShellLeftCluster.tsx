@@ -28,7 +28,7 @@ import { getPhaseTokens } from './layoutPhaseConfig'
 import type { ShellRouteProps } from './shellRouteProps'
 import { useGearAnimationStore } from '@/stores/gearAnimationStore'
 
-export const SIDEBAR_RAIL_WIDTH = 88
+export const SIDEBAR_RAIL_WIDTH = 72
 export const SIDEBAR_PANEL_MIN = 200
 export const SIDEBAR_PANEL_MAX = 420
 export const SIDEBAR_PANEL_DEFAULT = 330 // Previously 240; consider tuning
