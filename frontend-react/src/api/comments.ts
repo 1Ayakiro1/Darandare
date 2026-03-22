@@ -274,7 +274,15 @@ export async function deleteComment(id: string): Promise<boolean> {
       throw new Error('Comment not found');
     }
 
-    if (existingComment.author_id !== user.id) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    const isAdminOrModerator = !!profile && ['admin', 'super_admin', 'moderator'].includes((profile as { role?: string }).role || '');
+
+    if (existingComment.author_id !== user.id && !isAdminOrModerator) {
       throw new Error('You can only delete your own comments');
     }
 

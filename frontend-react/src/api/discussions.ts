@@ -453,6 +453,31 @@ export async function updateDiscussion(
   input: UpdateDiscussionInput
 ): Promise<Discussion> {
   try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data: discussionRow } = await supabase
+      .from('discussions')
+      .select('author_id')
+      .eq('id', discussionId)
+      .single();
+
+    if (!discussionRow) throw new Error('Discussion not found');
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    const isAdminOrModerator = !!profile && ['admin', 'super_admin', 'moderator'].includes((profile as { role?: string }).role || '');
+
+    if ((discussionRow as { author_id: string }).author_id !== user.id && !isAdminOrModerator) {
+      throw new Error('Only the author or moderators/admins can update discussions');
+    }
+
     const { data, error } = await supabase
       .from('discussions')
       .update({
@@ -489,6 +514,31 @@ export async function updateDiscussion(
  */
 export async function deleteDiscussion(discussionId: string): Promise<void> {
   try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data: discussionRow } = await supabase
+      .from('discussions')
+      .select('author_id')
+      .eq('id', discussionId)
+      .single();
+
+    if (!discussionRow) throw new Error('Discussion not found');
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    const isAdminOrModerator = !!profile && ['admin', 'super_admin', 'moderator'].includes((profile as { role?: string }).role || '');
+
+    if ((discussionRow as { author_id: string }).author_id !== user.id && !isAdminOrModerator) {
+      throw new Error('Only the author or moderators/admins can delete discussions');
+    }
+
     const { error } = await supabase.from('discussions').delete().eq('id', discussionId);
 
     if (error) {

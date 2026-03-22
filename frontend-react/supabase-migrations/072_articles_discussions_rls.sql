@@ -47,11 +47,11 @@ CREATE POLICY "Articles author or admin can insert"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 
--- Update: only author or admin can update article
+-- Update: only author, admin or moderator can update article
 CREATE POLICY "Articles author or admin can update"
   ON public.articles
   FOR UPDATE
@@ -61,7 +61,7 @@ CREATE POLICY "Articles author or admin can update"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   )
   WITH CHECK (
@@ -70,11 +70,11 @@ CREATE POLICY "Articles author or admin can update"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 
--- Delete: only author or admin can delete article
+-- Delete: only author, admin or moderator can delete article
 CREATE POLICY "Articles author or admin can delete"
   ON public.articles
   FOR DELETE
@@ -84,7 +84,7 @@ CREATE POLICY "Articles author or admin can delete"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 
@@ -114,11 +114,11 @@ CREATE POLICY "Discussions author or admin can insert"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 
--- Update: only author or admin can update discussion
+-- Update: only author, admin or moderator can update discussion
 CREATE POLICY "Discussions author or admin can update"
   ON public.discussions
   FOR UPDATE
@@ -128,7 +128,7 @@ CREATE POLICY "Discussions author or admin can update"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   )
   WITH CHECK (
@@ -137,11 +137,11 @@ CREATE POLICY "Discussions author or admin can update"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 
--- Delete: only author or admin can delete discussion
+-- Delete: only author, admin or moderator can delete discussion
 CREATE POLICY "Discussions author or admin can delete"
   ON public.discussions
   FOR DELETE
@@ -151,7 +151,7 @@ CREATE POLICY "Discussions author or admin can delete"
       SELECT 1
       FROM public.profiles p
       WHERE p.id = auth.uid()
-        AND p.role IN ('admin', 'super_admin')
+        AND p.role IN ('admin', 'super_admin', 'moderator')
     )
   );
 

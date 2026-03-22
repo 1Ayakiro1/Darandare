@@ -18,18 +18,50 @@ DROP POLICY IF EXISTS "Blog owner or editor can insert posts" ON public.posts;
 DROP POLICY IF EXISTS "Blog owner or editor can update posts" ON public.posts;
 DROP POLICY IF EXISTS "Blog owner or editor can delete posts" ON public.posts;
 
-CREATE POLICY "Blog owner can insert posts"
+CREATE POLICY "Blog owner or admin/moderator can insert posts"
   ON public.posts FOR INSERT
   WITH CHECK (
     auth.uid() IS NOT NULL
-    AND public.is_blog_owner(blog_id, auth.uid())
+    AND (
+      public.is_blog_owner(blog_id, auth.uid())
+      OR EXISTS (
+        SELECT 1
+        FROM public.profiles p
+        WHERE p.id = auth.uid()
+          AND p.role IN ('admin', 'super_admin', 'moderator')
+      )
+    )
   );
 
-CREATE POLICY "Blog owner can update posts"
+CREATE POLICY "Blog owner or admin/moderator can update posts"
   ON public.posts FOR UPDATE
-  USING (public.is_blog_owner(blog_id, auth.uid()))
-  WITH CHECK (public.is_blog_owner(blog_id, auth.uid()));
+  USING (
+    public.is_blog_owner(blog_id, auth.uid())
+    OR EXISTS (
+      SELECT 1
+      FROM public.profiles p
+      WHERE p.id = auth.uid()
+        AND p.role IN ('admin', 'super_admin', 'moderator')
+    )
+  )
+  WITH CHECK (
+    public.is_blog_owner(blog_id, auth.uid())
+    OR EXISTS (
+      SELECT 1
+      FROM public.profiles p
+      WHERE p.id = auth.uid()
+        AND p.role IN ('admin', 'super_admin', 'moderator')
+    )
+  );
 
-CREATE POLICY "Blog owner can delete posts"
+CREATE POLICY "Blog owner or admin/moderator can delete posts"
   ON public.posts FOR DELETE
-  USING (public.is_blog_owner(blog_id, auth.uid()));
+  USING (
+    public.is_blog_owner(blog_id, auth.uid())
+    OR EXISTS (
+      SELECT 1
+      FROM public.profiles p
+      WHERE p.id = auth.uid()
+        AND p.role IN ('admin', 'super_admin', 'moderator')
+    )
+  );

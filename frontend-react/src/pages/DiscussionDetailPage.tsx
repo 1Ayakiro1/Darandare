@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { useAdminRole } from '@/hooks/useAdminRole';
 import { getProfilePath } from '@/lib/realms';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -169,8 +170,10 @@ export default function DiscussionDetailPage() {
 
   const TypeIcon = discussion.type === 'poll' ? ChartBar : ChatCircle;
   const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
+  const { isAdmin, isModerator } = useAdminRole();
   const isAuthor =
     user && discussion && String((user as unknown as Record<string, unknown>).id) === discussion.author_id;
+  const canManageDiscussion = isAuthor || isAdmin || isModerator;
 
   const handleShareDiscussion = async () => {
     if (typeof window === 'undefined') return;
@@ -190,7 +193,7 @@ export default function DiscussionDetailPage() {
   };
 
   const handleDeleteDiscussion = async () => {
-    if (!id || !isAuthor) return;
+    if (!id || !canManageDiscussion) return;
     const confirmed = window.confirm(t('community.deleteDiscussionConfirm') ?? 'Удалить обсуждение?');
     if (!confirmed) return;
     try {
@@ -270,7 +273,7 @@ export default function DiscussionDetailPage() {
                             {t('report.title')}
                           </DropdownMenuItem>
                         )}
-                        {isAuthor && (
+                        {canManageDiscussion && (
                           <>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem

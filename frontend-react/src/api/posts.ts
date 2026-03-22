@@ -381,9 +381,9 @@ export async function updatePost(postId: string, input: UpdatePostInput): Promis
   try {
     const { data: postRow } = await supabase.from('posts').select('blog_id').eq('id', postId).single();
     if (!postRow) throw new Error('Post not found');
-    const { isBlogOwner } = await import('@/api/blogs');
-    const canEdit = await isBlogOwner((postRow as { blog_id: string }).blog_id);
-    if (!canEdit) throw new Error('Only the blog owner can edit posts');
+    const { isBlogOwnerOrEditor } = await import('@/api/blogs');
+    const canEdit = await isBlogOwnerOrEditor((postRow as { blog_id: string }).blog_id);
+    if (!canEdit) throw new Error('Only the blog owner, editor, or moderators/admins can edit posts');
 
     const { data, error } = await supabase
       .from('posts')
@@ -424,9 +424,9 @@ export async function deletePost(postId: string): Promise<void> {
   try {
     const { data: postRow } = await supabase.from('posts').select('blog_id').eq('id', postId).single();
     if (!postRow) throw new Error('Post not found');
-    const { isBlogOwner } = await import('@/api/blogs');
-    const canDelete = await isBlogOwner((postRow as { blog_id: string }).blog_id);
-    if (!canDelete) throw new Error('Only the blog owner can delete posts');
+    const { isBlogOwnerOrEditor } = await import('@/api/blogs');
+    const canDelete = await isBlogOwnerOrEditor((postRow as { blog_id: string }).blog_id);
+    if (!canDelete) throw new Error('Only the blog owner, editor, or moderators/admins can delete posts');
 
     const { error } = await supabase.from('posts').delete().eq('id', postId);
 

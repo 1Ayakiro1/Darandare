@@ -42,6 +42,7 @@ import { ReactionBar } from '@/components/ReactionBar'
 import { UserCardPopover } from '@/components/community/UserCardPopover'
 import { cn } from '@/lib/utils'
 import { DEFAULT_VISIBLE_DEPTH } from './constants'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import type { CommentNode } from './types'
 
 /** Total number of comments in the subtree (this node's direct replies and all descendants). */
@@ -122,11 +123,15 @@ export function CommentCard({
   const showMoreRepliesButton = hasDeeperReplies && !deeperRepliesExpanded
   const showRepliesTree = hasReplies && (!hasDeeperReplies || deeperRepliesExpanded)
   const showThreadLine = !atMaxDepth && (showRepliesTree || showMoreRepliesButton)
+
+  const { isAdmin, isModerator } = useAdminRole()
   const isOwnComment =
     currentUser &&
     (String(comment.author.id) === String(currentUser.id) ||
       (comment.author as { uuid?: string }).uuid === currentUser.uuid ||
-      comment.author.username === currentUser.nickname)
+      comment.author.username === currentUser.nickname ||
+      isAdmin ||
+      isModerator)
   const initials = getInitials(comment.author.username)
   const profilePath = getProfilePath(realmSlug, comment.author.uuid ?? comment.author.id)
 

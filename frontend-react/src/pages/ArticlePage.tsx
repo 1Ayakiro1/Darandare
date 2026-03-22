@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import type { Icon, IconProps } from '@phosphor-icons/react'
 import { useParams, useNavigate } from 'react-router'
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import { getProfilePath } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -740,12 +741,14 @@ export default function ArticlePage() {
       setRightActions(null)
       return
     }
+    const { isAdmin, isModerator } = useAdminRole();
     const isAuthor =
       user &&
       article.author &&
       ((article.author.id != null && String(article.author.id) === String(user.id)) ||
         (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
         (article.author.username && user.nickname && article.author.username === user.nickname))
+    const canManageArticle = isAuthor || isAdmin || isModerator;
     setRightActions(
       <div className="flex shrink-0 items-center gap-1.5">
         <Button
@@ -781,7 +784,7 @@ export default function ArticlePage() {
               <Gear size={16} />
               <span className="flex-1 truncate">{t('article.displaySettings')}</span>
             </DropdownMenuItem>
-            {isAuthor && (
+            {canManageArticle && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -800,7 +803,7 @@ export default function ArticlePage() {
                 </DropdownMenuItem>
               </>
             )}
-            {user && article && (user as { uuid?: string }).uuid !== article.author_id && (
+            {user && article && !canManageArticle && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

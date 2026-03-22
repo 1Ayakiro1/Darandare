@@ -46,7 +46,7 @@ export function getBackTarget(pathnameNormalized: string): string | null {
   if (base.startsWith('/community/blogs/')) return '/community/blogs'
   if (base.startsWith('/community/channels/')) return '/community/channels'
   if (base.startsWith('/community/collections/')) return '/community/collections'
-  if (base.startsWith('/community/settings/')) return '/community/settings'
+  if (base.startsWith('/community/settings/')) return '/community'
   if (base.startsWith('/community/hubs/')) return '/community'
   if (base.startsWith('/community/profile/')) return '/community'
   if (base.startsWith('/community/more/')) return '/community/more'

@@ -27,7 +27,8 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT EXISTS (SELECT 1 FROM public.channels c WHERE c.id = p_channel_id AND c.owner_id = p_user_id)
-  OR EXISTS (SELECT 1 FROM public.channel_editors e WHERE e.channel_id = p_channel_id AND e.user_id = p_user_id);
+  OR EXISTS (SELECT 1 FROM public.channel_editors e WHERE e.channel_id = p_channel_id AND e.user_id = p_user_id)
+  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_user_id AND p.role IN ('admin', 'super_admin', 'moderator'));
 $$;
 COMMENT ON FUNCTION public.is_channel_owner_or_editor(uuid, uuid) IS 'Returns true if user can manage channel content. Used in RLS.';
 

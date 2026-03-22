@@ -665,7 +665,17 @@ export async function isBlogOwnerOrEditor(blogId: string): Promise<boolean> {
     .eq('blog_id', blogId)
     .eq('user_id', user.id)
     .maybeSingle();
-  return !!editor;
+  if (editor) return true;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  const isAdminOrModerator = !!profile && ['admin', 'super_admin', 'moderator'].includes((profile as { role?: string }).role || '');
+  return isAdminOrModerator;
+
 }
 
 /**

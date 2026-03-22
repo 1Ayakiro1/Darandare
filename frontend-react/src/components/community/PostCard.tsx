@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { useAdminRole } from '@/hooks/useAdminRole';
 import { getProfilePath } from '@/lib/realms';
 import {
   ChatCircle,
@@ -113,9 +114,11 @@ export function PostCard({
     setLocalPost(post);
   }, [post]);
 
+  const { isAdmin, isModerator } = useAdminRole();
   const isBlogOwner =
     isBlogOwnerOverride ??
     (!!user && !!localPost.blog?.owner_id && String(user.id) === String(localPost.blog.owner_id));
+  const canManagePost = isBlogOwner || isAdmin || isModerator;
 
   const shareUrl =
     typeof window !== 'undefined'
@@ -367,7 +370,7 @@ export function PostCard({
                   {t('post.openPost')}
                 </DropdownMenuItem>
               )}
-              {isBlogOwner && localPost.blog && (
+              {canManagePost && localPost.blog && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleEdit}>
@@ -386,8 +389,7 @@ export function PostCard({
                   </DropdownMenuItem>
                 </>
               )}
-              {user && !isBlogOwner && (
-                <>
+              {user && !canManagePost && (                <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleReport} className="text-destructive focus:text-destructive">
                     <Flag className="mr-2 h-4 w-4" />
