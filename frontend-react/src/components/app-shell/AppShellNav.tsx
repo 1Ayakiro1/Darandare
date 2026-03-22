@@ -233,7 +233,7 @@ function AppShellNavInner({
             <span
               className={cn(
                 'flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
-                'group-hover:scale-[1.06] group-active:scale-[0.88]',
+                'group-active:scale-[0.88]',
                 isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
               )}
             >
@@ -317,7 +317,7 @@ function AppShellNavInner({
                 <span
                   className={cn(
                     'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
-                    'group-hover:scale-[1.06] group-active:scale-[0.88]',
+                    'group-active:scale-[0.88]',
                     isAdminActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
                   )}
                 >
