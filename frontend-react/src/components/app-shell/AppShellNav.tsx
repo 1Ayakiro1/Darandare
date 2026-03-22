@@ -48,7 +48,7 @@ const navLinkClass =
 
 /** Rail item: icon in square wrapper (hover/active bg) + label below; no scale on button so indicator strip stays static */
 const railItemClass =
-  'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-11 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'group flex flex-col items-center justify-center gap-1 min-h-[56px] w-14 shrink-0 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 function AppShellNavInner({
   variant,
@@ -232,7 +232,7 @@ function AppShellNavInner({
             )}
             <span
               className={cn(
-                'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                'flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                 'group-hover:scale-[1.06] group-active:scale-[0.88]',
                 isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
               )}
@@ -244,7 +244,7 @@ function AppShellNavInner({
                 aria-hidden
               />
             </span>
-            <span className={cn('block min-w-0 max-w-[44px] text-[9px] leading-tight text-center line-clamp-2', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+            <span className={cn('block min-w-0 max-w-[56px] text-[11px] leading-tight text-center line-clamp-2', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
               {t(item.labelKey)}
             </span>
           </button>
@@ -265,7 +265,7 @@ function AppShellNavInner({
           <>
             {/* Divider before Admin section (content width, tight margin) */}
             <div
-              className="my-1 h-px w-11 shrink-0 bg-border/50 mx-auto"
+              className="my-1 h-px w-14 shrink-0 bg-border/50 mx-auto"
               role="separator"
               aria-hidden
             />
@@ -316,7 +316,7 @@ function AppShellNavInner({
                 )}
                 <span
                   className={cn(
-                    'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
+                    'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                     'group-hover:scale-[1.06] group-active:scale-[0.88]',
                     isAdminActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
                   )}
@@ -336,7 +336,7 @@ function AppShellNavInner({
                     </Badge>
                   )}
                 </span>
-                <span className={cn('block min-w-0 max-w-[44px] text-[9px] leading-tight text-center line-clamp-2', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+                <span className={cn('block min-w-0 max-w-[56px] text-[11px] leading-tight text-center line-clamp-2', isAdminActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
                   {adminLabel}
                 </span>
               </button>
@@ -369,7 +369,7 @@ function AppShellNavInner({
 
   return (
     <nav
-      className="flex min-h-0 w-full flex-col gap-3.5 py-4 w-[80px] items-center px-2"
+      className="flex min-h-0 w-full flex-col gap-3.5 py-4 w-[88px] items-center px-2"
       aria-label={ariaLabel}
     >
       {content}
