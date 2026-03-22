@@ -374,7 +374,10 @@ export const ArticleCard = memo(function ArticleCard({
         </div>
 
           {/* Footer: только реакции */}
-          <footer className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] shrink-0">
+          <footer
+            className="px-[var(--card-padding-inline)] py-[var(--card-padding-block)] shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <ReactionBar
               userReaction={article.userReaction ?? null}
               reactionCounts={article.reaction_counts}

@@ -5908,7 +5908,11 @@
     "writeAnswer": "Write your answer...",
     "stats": "Statistics",
     "totalPosts": "Total posts",
-    "totalDiscussions": "Total discussions"
+    "totalDiscussions": "Total discussions",
+    "deleteDiscussionConfirm": "Delete discussion?",
+    "discussionDeleted": "Discussion deleted",
+    "deleteDiscussionError": "Failed to delete discussion",
+    "deleteDiscussion": "Delete discussion"
   },
   "feedSettings": {
     "description": "Subscribe to topics you care about. Your feed will show articles and posts from these hubs.",

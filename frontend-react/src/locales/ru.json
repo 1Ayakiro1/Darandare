@@ -5983,7 +5983,11 @@
     "writeAnswer": "Напишите ваш ответ...",
     "stats": "Статистика",
     "totalPosts": "Всего постов",
-    "totalDiscussions": "Всего обсуждений"
+    "totalDiscussions": "Всего обсуждений",
+    "deleteDiscussionConfirm": "Удалить обсуждение?",
+    "discussionDeleted": "Обсуждение удалено",
+    "deleteDiscussionError": "Не удалось удалить обсуждение",
+    "deleteDiscussion": "Удалить обсуждение"
   },
   "feedSettings": {
     "description": "Подпишитесь на интересные темы — в ленте будут статьи и посты из выбранных хабов.",
