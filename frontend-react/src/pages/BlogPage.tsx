@@ -205,6 +205,14 @@ export default function BlogPage() {
     }
   }, [blog, user, queryClient, realmSlug, t]);
 
+  const handleToggleNotifications = useCallback(() => {
+    toast.info(t('common.comingSoon') || 'Coming soon');
+  }, [t]);
+
+  const handleInvite = useCallback(() => {
+    toast.info(t('common.comingSoon') || 'Coming soon');
+  }, [t]);
+
   // TopBar: blog name + subscribers; right actions: search, (panel toggle in TopBar when rightPanelContent set), menu. Right panel content: channel info.
   useEffect(() => {
     if (!blog) {
@@ -231,17 +239,20 @@ export default function BlogPage() {
           blog={blog}
           realmSlug={realmSlug}
           isOwner={!!isOwner}
+          isAdmin={!!isOwner}
           isSubscribed={isSubscribed}
           posts={posts}
-          onShare={handleShareBlog}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
+          onOpenSettings={() => setShowManageSheet(true)}
           onOpenManage={() => setShowManageSheet(true)}
           onOpenManageFromPanel={() => {
             setRightPanelOpen(false);
             setShowManageSheet(true);
           }}
+          onToggleNotifications={handleToggleNotifications}
+          onInvite={handleInvite}
         />
       </div>
     );
@@ -328,7 +339,7 @@ export default function BlogPage() {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe]);
+  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe, handleToggleNotifications, handleInvite]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);

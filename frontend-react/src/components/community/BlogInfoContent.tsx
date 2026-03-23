@@ -11,7 +11,7 @@ import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import type { Post } from '@/types/post'
-import { Copy, Flag, QrCode, SignOut, X } from '@phosphor-icons/react'
+import { Copy, Flag, QrCode, SignOut, X, Bell, UserPlus } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 
@@ -30,6 +30,8 @@ export interface BlogInfoContentProps {
   onSubscribe?: () => void
   onUnsubscribe?: () => void
   onReport?: () => void
+  onToggleNotifications?: () => void
+  onInvite?: () => void
 }
 
 export function BlogInfoContent({
@@ -44,6 +46,8 @@ export function BlogInfoContent({
   onSubscribe,
   onUnsubscribe,
   onReport,
+  onToggleNotifications,
+  onInvite,
   posts,
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
@@ -117,7 +121,16 @@ export function BlogInfoContent({
         )}
 
         <div className="mt-3 space-y-2">
-          {(onSubscribe != null || onUnsubscribe != null) && (
+          {isAdmin && onOpenSettings ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="w-full min-h-[44px] rounded-lg font-semibold"
+              onClick={onOpenSettings}
+            >
+              {t('blog.settings')}
+            </Button>
+          ) : (onSubscribe != null || onUnsubscribe != null) ? (
             <Button
               variant="secondary"
               size="sm"
@@ -126,7 +139,44 @@ export function BlogInfoContent({
             >
               {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
             </Button>
-          )}
+          ) : null}
+
+          {/* 3 action buttons: Report, Notifications, Invite */}
+          <div className="grid grid-cols-3 gap-2">
+            {onReport && (
+              <button
+                type="button"
+                className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={onReport}
+                aria-label={t('blog.report')}
+                title={t('blog.report')}
+              >
+                <Flag size={18} className="text-destructive" aria-hidden />
+              </button>
+            )}
+            {onToggleNotifications && (
+              <button
+                type="button"
+                className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={onToggleNotifications}
+                aria-label={t('blog.notifications')}
+                title={t('blog.notifications')}
+              >
+                <Bell size={18} className="text-foreground" aria-hidden />
+              </button>
+            )}
+            {onInvite && (
+              <button
+                type="button"
+                className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={onInvite}
+                aria-label={t('blog.invite')}
+                title={t('blog.invite')}
+              >
+                <UserPlus size={18} className="text-primary" aria-hidden />
+              </button>
+            )}
+          </div>
 
           {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
             <Button
@@ -138,17 +188,6 @@ export function BlogInfoContent({
               {t('blog.manage')}
             </Button>
           )}
-
-      {isAdmin && onOpenSettings && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full min-h-[44px] rounded-lg"
-          onClick={onOpenSettings}
-        >
-          {t('blog.adminSettings')}
-        </Button>
-      )}
         </div>
       </div>
 
@@ -237,7 +276,7 @@ export function BlogInfoContent({
 
             <div className="mt-4 flex gap-2">
               <Button
-                variant="solid"
+                variant="default"
                 size="sm"
                 className="flex-1"
                 onClick={handleCopyQr}
@@ -318,12 +357,12 @@ export function BlogInfoContent({
         </div>
       )}
 
-      {/* 8. Bottom actions: Leave blog, Report */}
+      {/* 8. Bottom actions: Leave blog, Report, Manage, Admin Settings */}
       <div className="px-4 py-3 space-y-2">
         {isSubscribed && onUnsubscribe && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-foreground"
+            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-foreground"
             onClick={onUnsubscribe}
           >
             <SignOut size={16} className="shrink-0" aria-hidden />
@@ -333,7 +372,7 @@ export function BlogInfoContent({
         {onReport && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-destructive/10 active:bg-destructive/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-destructive"
+            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-destructive/10 active:bg-destructive/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-destructive"
             onClick={onReport}
           >
             <Flag className="h-4 w-4 shrink-0" aria-hidden />
@@ -344,10 +383,20 @@ export function BlogInfoContent({
         {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
+            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
             onClick={handleManage}
           >
             <span>{t('blog.manage')}</span>
+          </button>
+        )}
+
+        {isAdmin && onOpenSettings && (
+          <button
+            type="button"
+            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
+            onClick={onOpenSettings}
+          >
+            <span>{t('blog.adminSettings')}</span>
           </button>
         )}
       </div>
