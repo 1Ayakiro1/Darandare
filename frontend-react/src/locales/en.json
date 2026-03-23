@@ -6142,9 +6142,11 @@
     "tooManyBlogs": "Blog limit reached (max 5). Delete one of your blogs or use an existing one.",
     "avatarInvalidType": "Please choose an image file (JPG, PNG, WEBP).",
     "avatarTooLarge": "Avatar image is too large (max 2 MB).",
-    "slugTaken": "This URL is already taken.",
-    "failedToCreate": "Failed to create blog",
-    "createdSuccess": "Blog created"
+    "linkCopied": "Link copied"
+  },
+  "share": {
+    "viaSocial": "Share via social media",
+    "copyLink": "Copy link"
   },
   "blog": {
     "channelLink": "Channel link",

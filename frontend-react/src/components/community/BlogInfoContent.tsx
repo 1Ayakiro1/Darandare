@@ -15,6 +15,7 @@ import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear, DotsThreeVertical } from '
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { SharePanel } from './SharePanel'
 
 export interface BlogInfoContentProps {
   blog: Blog
@@ -64,6 +65,7 @@ export function BlogInfoContent({
   const [isBannerSelectorOpen, setIsBannerSelectorOpen] = useState(false)
   const [selectedBannerStyle, setSelectedBannerStyle] = useState<number>(0)
   const [qrCopied, setQrCopied] = useState(false)
+  const [isShareOpen, setIsShareOpen] = useState(false)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
   const handleManage = () => {
