@@ -107,7 +107,7 @@ export function BlogInfoContent({
         </div>
       </div>
 
-      <div className="px-4 pt-20 pb-4 text-center">
+      <div className="px-4 pt-12 pb-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
         <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
@@ -153,7 +153,7 @@ export function BlogInfoContent({
       </div>
 
       {/* 4. Channel link + QR (single row) */}
-      <div className="px-4 py-3">
+      <div className="px-4 py-3 border-b border-border">
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
           {t('blog.channelLink')}
         </h3>
@@ -258,19 +258,19 @@ export function BlogInfoContent({
       )}
 
       {/* 5. Description */}
-      <div>
-        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+      <div className="px-4 py-3 border-b border-border">
+        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
           {t('blog.description')}
         </h3>
-        <p className="mt-1 text-sm text-foreground whitespace-pre-wrap">
+        <p className="text-sm text-foreground whitespace-pre-wrap">
           {blog.description || t('blog.descriptionMissing')}
         </p>
       </div>
 
       {/* 6. Hubs */}
       {blog.hubs && blog.hubs.length > 0 && (
-        <div>
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+        <div className="px-4 py-3 border-b border-border">
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
             {t('blog.linkedHubs')}
           </h3>
           <ul className="flex flex-wrap gap-x-2 gap-y-1">
@@ -289,8 +289,8 @@ export function BlogInfoContent({
       )}
 
       {posts && posts.length > 0 && (
-        <div>
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+        <div className="px-4 py-3 border-b border-border">
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
             {t('blog.latestPosts')}
           </h3>
           <ul className="space-y-1">
@@ -311,13 +311,15 @@ export function BlogInfoContent({
 
       {/* 7. Owner */}
       {blog.owner && (
-        <p className="text-sm text-muted-foreground">
-          {t('blog.editorial')}: @{blog.owner.username}
-        </p>
+        <div className="px-4 py-3 border-b border-border">
+          <p className="text-sm text-muted-foreground">
+            {t('blog.editorial')}: @{blog.owner.username}
+          </p>
+        </div>
       )}
 
       {/* 8. Bottom actions: Leave blog, Report */}
-      <div className="pt-3 space-y-2">
+      <div className="px-4 py-3 space-y-2">
         {isSubscribed && onUnsubscribe && (
           <button
             type="button"
