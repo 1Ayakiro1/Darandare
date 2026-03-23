@@ -11,7 +11,7 @@ import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import type { Post } from '@/types/post'
-import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear, DotsThreeVertical } from '@phosphor-icons/react'
+import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear, DotsThreeVertical, ShareNetwork } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -140,9 +140,9 @@ export function BlogInfoContent({
         )}
 
         <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2">
-          <Avatar className="h-20 w-20 rounded-full ring-4 ring-background bg-muted">
+          <Avatar className="h-20 w-20 rounded-[var(--radius-md)] ring-4 ring-background bg-muted">
             <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
-            <AvatarFallback className="rounded-full text-2xl">{initial}</AvatarFallback>
+            <AvatarFallback className="rounded-[var(--radius-md)] text-2xl">{initial}</AvatarFallback>
           </Avatar>
         </div>
       </div>
@@ -177,7 +177,7 @@ export function BlogInfoContent({
             </Button>
           ) : null}
 
-          {/* 3 action buttons: Report, Notifications, Invite */}
+          {/* 3 action buttons: Report, Share, Notifications */}
           <div className="grid grid-cols-3 gap-2">
             {onReport && (
               <button
@@ -190,6 +190,15 @@ export function BlogInfoContent({
                 <Flag size={18} className="text-destructive" aria-hidden />
               </button>
             )}
+            <button
+              type="button"
+              className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setIsShareOpen(true)}
+              aria-label={t('common.share')}
+              title={t('common.share')}
+            >
+              <ShareNetwork size={18} className="text-primary" aria-hidden />
+            </button>
             {onToggleNotifications && (
               <button
                 type="button"
@@ -199,17 +208,6 @@ export function BlogInfoContent({
                 title={t('blog.notifications')}
               >
                 <Bell size={18} className="text-foreground" aria-hidden />
-              </button>
-            )}
-            {onInvite && (
-              <button
-                type="button"
-                className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={onInvite}
-                aria-label={t('blog.invite')}
-                title={t('blog.invite')}
-              >
-                <UserPlus size={18} className="text-primary" aria-hidden />
               </button>
             )}
           </div>
@@ -516,6 +514,14 @@ export function BlogInfoContent({
           </div>
         </div>
       )}
+
+      {/* Share Panel */}
+      <SharePanel
+        open={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        url={typeof window !== 'undefined' ? `${window.location.origin}${realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`}` : `${realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`}`}
+        title={blog.name}
+      />
     </div>
     </div>
   )
