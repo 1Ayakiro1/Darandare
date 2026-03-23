@@ -129,7 +129,7 @@ export function BlogInfoContent({
         </div>
       </div>
 
-      <div className="px-4 pt-24 pb-4 text-center">
+      <div className="px-4 pt-20 pb-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
         <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
@@ -275,7 +275,7 @@ export function BlogInfoContent({
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
           {t('blog.description')}
         </h3>
-        <p className="text-sm text-foreground whitespace-pre-wrap">
+        <p className="mt-1 text-sm text-foreground whitespace-pre-wrap">
           {blog.description || t('blog.descriptionMissing') || 'Описание отсутствует.'}
         </p>
       </div>
@@ -349,6 +349,16 @@ export function BlogInfoContent({
           >
             <Flag className="h-4 w-4 shrink-0" aria-hidden />
             <span>{t('blog.report')}</span>
+          </button>
+        )}
+
+        {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
+          <button
+            type="button"
+            className="flex items-center gap-2 w-full min-h-[44px] px-2 py-2 rounded-md text-sm text-primary hover:bg-primary/10 transition-colors text-left"
+            onClick={handleManage}
+          >
+            <span>{t('blog.manage') || 'Настройки блога'}</span>
           </button>
         )}
       </div>
