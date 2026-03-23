@@ -6213,7 +6213,13 @@
     "untitled": "Untitled",
     "selectBanner": "Select Banner Background",
     "bannerUpdated": "Banner background updated",
-    "changeBanner": "Change banner background"
+    "changeBanner": "Change banner background",
+    "members": "Members",
+    "viewProfile": "View Profile",
+    "manageUser": "Manage User",
+    "copyUserId": "Copy User ID",
+    "userIdCopied": "User ID copied",
+    "reportUser": "Report User"
   },
   "channel": {
     "description": "Description",

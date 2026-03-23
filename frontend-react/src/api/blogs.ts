@@ -898,3 +898,39 @@ export async function unbanUserInBlog(blogId: string, userId: string): Promise<v
     throw error;
   }
 }
+
+/**
+ * Get blog subscribers (users who are subscribed to the blog)
+ */
+export async function getBlogSubscribers(blogId: string): Promise<Array<{
+  id: string
+  username: string
+  avatar_url?: string | null
+}>> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data, error } = await supabase
+    .from('blog_subscriptions')
+    .select(`
+      user_id,
+      users (
+        id,
+        username,
+        avatar_url
+      )
+    `)
+    .eq('blog_id', blogId);
+
+  if (error) {
+    throw error;
+  }
+
+  return data?.map((sub: any) => ({
+    id: sub.users.id,
+    username: sub.users.username,
+    avatar_url: sub.users.avatar_url,
+  })) || [];
+}

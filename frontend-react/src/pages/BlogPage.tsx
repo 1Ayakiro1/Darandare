@@ -14,7 +14,7 @@ import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, getBlogSubscribers } from '@/api/blogs';
 import { getPosts, getPost } from '@/api/posts';
 import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
@@ -179,6 +179,16 @@ export default function BlogPage() {
   const total = postsQuery.data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
+  // Get blog subscribers (users)
+  const usersQuery = useQuery({
+    queryKey: ['blog-subscribers', blog?.id],
+    queryFn: () => (blog ? getBlogSubscribers(blog.id) : Promise.resolve([])),
+    enabled: !!blog && !!user,
+    staleTime: 60 * 1000,
+  });
+
+  const users = usersQuery.data ?? [];
+
   useDocumentTitle(blog ? blog.name : t('appShell.title.blog'));
 
   const handleSubscribe = useCallback(async () => {
@@ -244,6 +254,7 @@ export default function BlogPage() {
           isAdmin={isGlobalAdmin || !!isOwner}
           isSubscribed={isSubscribed}
           posts={posts}
+          users={users}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}

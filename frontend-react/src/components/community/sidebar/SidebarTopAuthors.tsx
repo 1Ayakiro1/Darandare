@@ -70,10 +70,10 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
+              className="h-6 text-xs px-2 text-muted-foreground hover:text-primary shrink-0"
               onClick={() => navigate('/trending')}
             >
-              <CaretRight size={16} />
+              <CaretRight size={14} />
             </Button>
           )
         }

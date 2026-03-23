@@ -6288,7 +6288,13 @@
     "untitled": "Без названия",
     "selectBanner": "Выбрать фон баннера",
     "bannerUpdated": "Фон баннера обновлён",
-    "changeBanner": "Изменить фон баннера"
+    "changeBanner": "Изменить фон баннера",
+    "members": "Участники",
+    "viewProfile": "Профиль",
+    "manageUser": "Управлять пользователем",
+    "copyUserId": "Копировать ID",
+    "userIdCopied": "ID скопирован",
+    "reportUser": "Пожаловаться"
   },
   "channel": {
     "description": "Описание",

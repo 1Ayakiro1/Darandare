@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   getBlogEditors,
   getBlogBans,
@@ -21,13 +22,16 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from '@/components/ui/sheet';
+import { Drawer } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { queryKeys } from '@/lib/queryConstants';
+import { MOBILE_BREAKPOINT } from '@/lib/constants';
 import { toast } from 'sonner';
-import { CircleNotch, UserPlus, Prohibit, Trash, Warning } from '@phosphor-icons/react';
+import { CircleNotch, UserPlus, Prohibit, Trash, Warning, X } from '@phosphor-icons/react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,6 +43,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
 
 interface BlogManageSheetProps {
   blogId: string;
@@ -54,6 +59,7 @@ interface BlogManageSheetProps {
 export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, onUpdated }: BlogManageSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   const [editorSearch, setEditorSearch] = useState('');
   const [banSearch, setBanSearch] = useState('');
   const [banReason, setBanReason] = useState('');
@@ -98,7 +104,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       setSearchResults([]);
       toast.success(t('blog.editorAdded'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToAddEditor'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToAddEditor'));
     }
   };
 
@@ -108,7 +114,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       queryClient.invalidateQueries({ queryKey: ['blog-editors', blogId] });
       toast.success(t('blog.editorRemoved'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToRemoveEditor'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToRemoveEditor'));
     }
   };
 
@@ -128,7 +134,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       setBanSearchResults([]);
       toast.success(t('blog.userBanned'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToBanUser'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToBanUser'));
     }
   };
 
@@ -144,7 +150,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       toast.success(t('blog.settingsSaved') || 'Settings saved');
       onUpdated?.();
     } catch (e) {
-      toast.error({ title: t('blog.failedToSaveSettings') || 'Failed to save settings', description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToSaveSettings') || 'Failed to save settings');
     } finally {
       setIsSaving(false);
     }
@@ -156,7 +162,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
       toast.success(t('blog.userUnbanned'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToUnban'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToUnban'));
     }
   };
 
@@ -172,18 +178,64 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       onOpenChange(false);
       onDeleted?.();
     } catch (e) {
-      toast.error({ title: t('blog.failedToDeleteBlog'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToDeleteBlog'));
     } finally {
       setIsDeleting(false);
     }
   };
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col sm:max-w-md">
-        <SheetHeader>
-          <SheetTitle>{t('blog.manage')}</SheetTitle>
-        </SheetHeader>
+  const handleClose = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setEditorSearch('');
+      setSearchResults([]);
+      setBanSearch('');
+      setBanSearchResults([]);
+      setBanReason('');
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const content = (
+    <>
+      {/* Header */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
+        {isMobile ? (
+          <Drawer.Title className="truncate text-base font-semibold text-foreground sm:text-lg">
+            {t('blog.manage')}
+          </Drawer.Title>
+        ) : (
+          <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
+            {t('blog.manage')}
+          </SheetTitle>
+        )}
+        <span className="sr-only">
+          {isMobile ? <Drawer.Description>{t('blog.manage')}</Drawer.Description> : <SheetDescription>{t('blog.manage')}</SheetDescription>}
+        </span>
+        <div className="flex items-center gap-1">
+          {isMobile ? (
+            <Drawer.Close asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
+                <X className="h-4 w-4" />
+              </Button>
+            </Drawer.Close>
+          ) : (
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
+                <X className="h-4 w-4" />
+              </Button>
+            </SheetClose>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div
+          className={cn(
+            "flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pb-4 text-left sm:px-5 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]",
+            isMobile ? "pt-5 sm:pt-6" : "pt-2 sm:pt-3"
+          )}
+        >
         <Tabs defaultValue="settings" className="flex-1 flex flex-col min-h-0 mt-4">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="settings">{t('blog.settings')}</TabsTrigger>
@@ -364,7 +416,33 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
               )}
             </div>
           </TabsContent>
-        </Tabs>
+        </div>
+      </div>
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <Drawer open={open} onOpenChange={handleClose} direction="right">
+        <Drawer.Content
+          className="h-[96dvh] min-h-[92vh] flex flex-col p-0 gap-0"
+          hideCloseButton
+          showHandle
+        >
+          {content}
+        </Drawer.Content>
+      </Drawer>
+    );
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={handleClose}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-md flex flex-col p-0 gap-0"
+        hideCloseButton
+      >
+        {content}
       </SheetContent>
     </Sheet>
   );
