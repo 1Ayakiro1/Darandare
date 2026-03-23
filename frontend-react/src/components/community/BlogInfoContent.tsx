@@ -3,6 +3,7 @@
  * action buttons, link (slug), description, hubs, owner, leave/report.
  * Used inside BlogInfoSheet and as right panel content in AppShell.
  */
+import { useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -10,7 +11,7 @@ import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import type { Post } from '@/types/post'
-import { Copy, Flag, SignOut } from '@phosphor-icons/react'
+import { Copy, Flag, QrCode, SignOut, X } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 
@@ -21,9 +22,11 @@ export interface BlogInfoContentProps {
   /** Realm slug for correct blog URL (e.g. /:realmSlug/community/blogs/:slug). When set, copy link and Discuss link use realm. */
   realmSlug?: string | null
   isOwner: boolean
+  isAdmin?: boolean
   onOpenManage?: () => void
   /** When used in right panel, call to close panel before opening Manage sheet */
   onOpenManageFromPanel?: () => void
+  onOpenSettings?: () => void
   isSubscribed?: boolean
   onSubscribe?: () => void
   onUnsubscribe?: () => void
@@ -34,8 +37,10 @@ export function BlogInfoContent({
   blog,
   realmSlug,
   isOwner,
+  isAdmin = false,
   onOpenManage,
   onOpenManageFromPanel,
+  onOpenSettings,
   isSubscribed = false,
   onSubscribe,
   onUnsubscribe,
@@ -44,6 +49,7 @@ export function BlogInfoContent({
   posts,
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
+  const [isQrOpen, setIsQrOpen] = useState(false)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
   const handleManage = () => {
@@ -87,8 +93,9 @@ export function BlogInfoContent({
   const qrCodeSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(blogUrl)}`
 
   return (
-    <div className="overflow-hidden rounded-xl bg-surface shadow-sm divide-y divide-border">
-      <div className="relative h-44 bg-muted">
+    <div className="overflow-hidden rounded-xl bg-surface shadow-sm divide-y divide-border max-h-[calc(100vh-4rem)] flex flex-col">
+      <div className="overflow-y-auto min-h-0">
+        <div className="relative h-44 bg-muted">
         {blog.banner_url ? (
           <img
             src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
@@ -150,65 +157,62 @@ export function BlogInfoContent({
         </div>
       </div>
 
-      {/* 4. Channel link + QR */}
+      {/* 4. Channel link + QR (single row) */}
       <div className="px-4 py-3">
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
           {t('blog.channelLink') || 'Ссылка канала'}
         </h3>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-foreground truncate flex-1" title={blogUrl}>
-              {blogUrl}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 min-w-[44px] min-h-[44px]"
-              onClick={handleCopyLink}
-              aria-label={t('blog.copyLink')}
-            >
-              <Copy className="h-4 w-4" aria-hidden />
-            </Button>
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <img src={qrCodeSrc} alt={t('blog.qrCodeAlt') || 'QR code'} className="h-32 w-32 rounded border border-border" />
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              {t('blog.shareQr') || 'Поделиться QR'}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Link (slug) */}
-      <div>
-        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-          {t('blog.link')}
-        </h3>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-foreground truncate flex-1 min-w-0" title={blogUrl}>
+          <span className="text-sm text-foreground truncate flex-1" title={blogUrl}>
             {blogUrl}
           </span>
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 min-w-[44px] min-h-[44px] shrink-0"
-            onClick={handleCopyLink}
-            aria-label={t('blog.copyLink')}
+            className="h-9 w-9 min-w-[44px] min-h-[44px]"
+            onClick={() => setIsQrOpen(true)}
+            aria-label={t('blog.openQr') || 'Открыть QR'}
           >
-            <Copy className="h-4 w-4" aria-hidden />
+            <QrCode className="h-4 w-4" aria-hidden />
           </Button>
         </div>
       </div>
 
-      {/* 5. Description */}
-      {blog.description && (
-        <div>
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-            {t('blog.description')}
-          </h3>
-          <p className="text-sm text-foreground whitespace-pre-wrap">{blog.description}</p>
+      {isQrOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setIsQrOpen(false)}>
+          <div
+            className="relative rounded-xl bg-surface p-4 shadow-lg"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-muted"
+              onClick={() => setIsQrOpen(false)}
+              aria-label={t('common.close')}
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img
+              src={qrCodeSrc}
+              alt={t('blog.qrCodeAlt') || 'QR code'}
+              className="h-80 w-80 max-h-[80vh] max-w-[80vw]"
+            />
+            <p className="mt-3 text-center text-sm text-muted-foreground">
+              {t('blog.qrInstructions') || 'Наведите камеру на QR-код, чтобы открыть канал.'}
+            </p>
+          </div>
         </div>
       )}
+
+      {/* 5. Description */}
+      <div>
+        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+          {t('blog.description')}
+        </h3>
+        <p className="text-sm text-foreground whitespace-pre-wrap">
+          {blog.description || t('blog.descriptionMissing') || 'Описание отсутствует.'}
+        </p>
+      </div>
 
       {/* 6. Hubs */}
       {blog.hubs && blog.hubs.length > 0 && (
@@ -282,6 +286,18 @@ export function BlogInfoContent({
           </button>
         )}
       </div>
+      {isAdmin && onOpenSettings && (
+        <div className="border-t border-border bg-background p-3">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={onOpenSettings}
+          >
+            {t('blog.adminSettings') || 'Settings'}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
