@@ -194,232 +194,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
     onOpenChange(nextOpen);
   };
 
-  const content = (
-    <>
-      {/* Header */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
-        {isMobile ? (
-          <Drawer.Title className="truncate text-base font-semibold text-foreground sm:text-lg">
-            {t('blog.manage')}
-          </Drawer.Title>
-        ) : (
-          <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
-            {t('blog.manage')}
-          </SheetTitle>
-        )}
-        <span className="sr-only">
-          {isMobile ? <Drawer.Description>{t('blog.manage')}</Drawer.Description> : <SheetDescription>{t('blog.manage')}</SheetDescription>}
-        </span>
-        <div className="flex items-center gap-1">
-          {isMobile ? (
-            <Drawer.Close asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
-                <X className="h-4 w-4" />
-              </Button>
-            </Drawer.Close>
-          ) : (
-            <SheetClose asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
-                <X className="h-4 w-4" />
-              </Button>
-            </SheetClose>
-          )}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div
-          className={cn(
-            "flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pb-4 text-left sm:px-5 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]",
-            isMobile ? "pt-5 sm:pt-6" : "pt-2 sm:pt-3"
-          )}
-        >
-        <Tabs defaultValue="settings" className="flex-1 flex flex-col min-h-0 mt-4">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="settings">{t('blog.settings')}</TabsTrigger>
-            <TabsTrigger value="editors">{t('blog.editors')}</TabsTrigger>
-            <TabsTrigger value="bans">{t('blog.bans')}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="settings" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t('blog.name')}</label>
-                <Input
-                  value={blogName}
-                  onChange={(e) => setBlogName(e.target.value)}
-                  placeholder={t('blog.namePlaceholder')}
-                  maxLength={100}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t('blog.description')}</label>
-                <textarea
-                  value={blogDescription}
-                  onChange={(e) => setBlogDescription(e.target.value)}
-                  placeholder={t('blog.descriptionPlaceholder')}
-                  maxLength={500}
-                  className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                />
-              </div>
-              <Button 
-                onClick={handleSaveSettings} 
-                disabled={isSaving || !blogName.trim()}
-                className="w-full"
-              >
-                {isSaving ? t('common.saving') : t('common.save')}
-              </Button>
-            </div>
-
-            {/* Danger zone: delete blog */}
-            <div className="mt-auto pt-6 border-t border-border/60">
-              <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
-                    <Warning size={16} aria-hidden />
-                    {t('blog.deleteBlog')}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
-                    <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleDeleteBlog();
-                      }}
-                      disabled={isDeleting}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                      {isDeleting ? t('common.deleting') : t('common.delete')}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          </TabsContent>
-          <TabsContent value="editors" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder={t('blog.searchByTag')}
-                value={editorSearch}
-                onChange={(e) => setEditorSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleEditorSearch()}
-                className="flex-1"
-              />
-              <Button size="sm" onClick={handleEditorSearch} disabled={editorSearch.trim().length < 2}>
-                {t('common.search')}
-              </Button>
-            </div>
-            {searchResults.length > 0 && (
-              <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
-                {searchResults.map((u) => (
-                  <li key={u.id} className="flex items-center justify-between gap-2 py-1">
-                    <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
-                    <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0" onClick={() => handleAddEditor(u.id)}>
-                      <UserPlus className="h-3.5 w-3.5" />
-                      {t('blog.addEditor')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div>
-              <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.editorsList')}</p>
-              {editorsQuery.isLoading ? (
-                <CircleNotch size={20} className="animate-spin text-muted-foreground" />
-              ) : editors.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('blog.noEditors')}</p>
-              ) : (
-                <ul className="space-y-2">
-                  {editors.map((e) => (
-                    <li key={e.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Avatar className="h-8 w-8 shrink-0">
-                          <AvatarImage src={e.user?.avatar_url ?? undefined} />
-                          <AvatarFallback className="text-xs">{(e.user?.nickname || '?')[0]}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm truncate">{e.user?.nickname || e.user?.username || e.user_id}</span>
-                      </div>
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" onClick={() => handleRemoveEditor(e.user_id)}>
-                        <Trash size={16} />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </TabsContent>
-          <TabsContent value="bans" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder={t('blog.searchByTag')}
-                value={banSearch}
-                onChange={(e) => setBanSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleBanSearch()}
-                className="flex-1"
-              />
-              <Button size="sm" onClick={handleBanSearch} disabled={banSearch.trim().length < 2}>
-                {t('common.search')}
-              </Button>
-            </div>
-            <Input
-              placeholder={t('blog.banReasonOptional')}
-              value={banReason}
-              onChange={(e) => setBanReason(e.target.value)}
-              className="text-sm"
-            />
-            {banSearchResults.length > 0 && (
-              <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
-                {banSearchResults.map((u) => (
-                  <li key={u.id} className="flex items-center justify-between gap-2 py-1">
-                    <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
-                    <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
-                      <Prohibit size={14} />
-                      {t('blog.ban')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div>
-              <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.bannedList')}</p>
-              {bansQuery.isLoading ? (
-                <CircleNotch size={20} className="animate-spin text-muted-foreground" />
-              ) : bans.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('blog.noBans')}</p>
-              ) : (
-                <ul className="space-y-2">
-                  {bans.map((b) => (
-                    <li key={b.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Avatar className="h-8 w-8 shrink-0">
-                          <AvatarImage src={b.user?.avatar_url ?? undefined} />
-                          <AvatarFallback className="text-xs">{(b.user?.nickname || '?')[0]}</AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <span className="text-sm truncate block">{b.user?.nickname || b.user?.username || b.user_id}</span>
-                          {b.reason && <span className="text-xs text-muted-foreground truncate block">{b.reason}</span>}
-                        </div>
-                      </div>
-                      <Button size="sm" variant="outline" className="shrink-0" onClick={() => handleUnban(b.user_id)}>
-                        {t('blog.unban')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </TabsContent>
-        </div>
-      </div>
-    </>
-  );
-
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={handleClose} direction="right">
@@ -428,7 +202,214 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
           hideCloseButton
           showHandle
         >
-          {content}
+          {/* Header */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
+            <Drawer.Title className="truncate text-base font-semibold text-foreground sm:text-lg">
+              {t('blog.manage')}
+            </Drawer.Title>
+            <span className="sr-only">
+              <Drawer.Description>{t('blog.manage')}</Drawer.Description>
+            </span>
+            <div className="flex items-center gap-1">
+              <Drawer.Close asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </Drawer.Close>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div
+              className={cn(
+                "flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pb-4 text-left sm:px-5 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]",
+                "pt-5 sm:pt-6"
+              )}
+            >
+              <Tabs defaultValue="settings" className="flex-1 flex flex-col min-h-0 mt-4">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="settings">{t('blog.settings')}</TabsTrigger>
+                  <TabsTrigger value="editors">{t('blog.editors')}</TabsTrigger>
+                  <TabsTrigger value="bans">{t('blog.bans')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="settings" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('blog.name')}</label>
+                      <Input
+                        value={blogName}
+                        onChange={(e) => setBlogName(e.target.value)}
+                        placeholder={t('blog.namePlaceholder')}
+                        maxLength={100}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('blog.description')}</label>
+                      <textarea
+                        value={blogDescription}
+                        onChange={(e) => setBlogDescription(e.target.value)}
+                        placeholder={t('blog.descriptionPlaceholder')}
+                        maxLength={500}
+                        className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                    </div>
+                    <Button 
+                      onClick={handleSaveSettings} 
+                      disabled={isSaving || !blogName.trim()}
+                      className="w-full"
+                    >
+                      {isSaving ? t('common.saving') : t('common.save')}
+                    </Button>
+                  </div>
+
+                  {/* Danger zone: delete blog */}
+                  <div className="mt-auto pt-6 border-t border-border/60">
+                    <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                          <Warning size={16} aria-hidden />
+                          {t('blog.deleteBlog')}
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                          <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleDeleteBlog();
+                            }}
+                            disabled={isDeleting}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            {isDeleting ? t('common.deleting') : t('common.delete')}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </TabsContent>
+                <TabsContent value="editors" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder={t('blog.searchByTag')}
+                      value={editorSearch}
+                      onChange={(e) => setEditorSearch(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleEditorSearch()}
+                      className="flex-1"
+                    />
+                    <Button size="sm" onClick={handleEditorSearch} disabled={editorSearch.trim().length < 2}>
+                      {t('common.search')}
+                    </Button>
+                  </div>
+                  {searchResults.length > 0 && (
+                    <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
+                      {searchResults.map((u) => (
+                        <li key={u.id} className="flex items-center justify-between gap-2 py-1">
+                          <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                          <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0" onClick={() => handleAddEditor(u.id)}>
+                            <UserPlus className="h-3.5 w-3.5" />
+                            {t('blog.addEditor')}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.editorsList')}</p>
+                    {editorsQuery.isLoading ? (
+                      <CircleNotch size={20} className="animate-spin text-muted-foreground" />
+                    ) : editors.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">{t('blog.noEditors')}</p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {editors.map((e) => (
+                          <li key={e.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Avatar className="h-8 w-8 shrink-0">
+                                <AvatarImage src={e.user?.avatar_url ?? undefined} />
+                                <AvatarFallback className="text-xs">{(e.user?.nickname || '?')[0]}</AvatarFallback>
+                              </Avatar>
+                              <span className="text-sm truncate">{e.user?.nickname || e.user?.username || e.user_id}</span>
+                            </div>
+                            <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" onClick={() => handleRemoveEditor(e.user_id)}>
+                              <Trash size={16} />
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </TabsContent>
+                <TabsContent value="bans" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder={t('blog.searchByTag')}
+                      value={banSearch}
+                      onChange={(e) => setBanSearch(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleBanSearch()}
+                      className="flex-1"
+                    />
+                    <Button size="sm" onClick={handleBanSearch} disabled={banSearch.trim().length < 2}>
+                      {t('common.search')}
+                    </Button>
+                  </div>
+                  <Input
+                    placeholder={t('blog.banReasonOptional')}
+                    value={banReason}
+                    onChange={(e) => setBanReason(e.target.value)}
+                    className="text-sm"
+                  />
+                  {banSearchResults.length > 0 && (
+                    <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
+                      {banSearchResults.map((u) => (
+                        <li key={u.id} className="flex items-center justify-between gap-2 py-1">
+                          <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                          <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
+                            <Prohibit size={14} />
+                            {t('blog.ban')}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.bannedList')}</p>
+                    {bansQuery.isLoading ? (
+                      <CircleNotch size={20} className="animate-spin text-muted-foreground" />
+                    ) : bans.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">{t('blog.noBans')}</p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {bans.map((b) => (
+                          <li key={b.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Avatar className="h-8 w-8 shrink-0">
+                                <AvatarImage src={b.user?.avatar_url ?? undefined} />
+                                <AvatarFallback className="text-xs">{(b.user?.nickname || '?')[0]}</AvatarFallback>
+                              </Avatar>
+                              <div className="min-w-0">
+                                <span className="text-sm truncate block">{b.user?.nickname || b.user?.username || b.user_id}</span>
+                                {b.reason && <span className="text-xs text-muted-foreground truncate block">{b.reason}</span>}
+                              </div>
+                            </div>
+                            <Button size="sm" variant="outline" className="shrink-0" onClick={() => handleUnban(b.user_id)}>
+                              {t('blog.unban')}
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          </div>
         </Drawer.Content>
       </Drawer>
     );
@@ -441,7 +422,214 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
         className="w-full sm:max-w-md flex flex-col p-0 gap-0"
         hideCloseButton
       >
-        {content}
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b p-4">
+          <SheetTitle className="truncate text-base font-semibold text-foreground sm:text-lg">
+            {t('blog.manage')}
+          </SheetTitle>
+          <span className="sr-only">
+            <SheetDescription>{t('blog.manage')}</SheetDescription>
+          </span>
+          <div className="flex items-center gap-1">
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" aria-label={t('common.close')}>
+                <X className="h-4 w-4" />
+              </Button>
+            </SheetClose>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div
+            className={cn(
+              "flex w-full min-w-0 shrink-0 flex-col gap-4 px-4 pb-4 text-left sm:px-5 sm:pb-5 max-md:pb-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom,0px))]",
+              "pt-2 sm:pt-3"
+            )}
+          >
+            <Tabs defaultValue="settings" className="flex-1 flex flex-col min-h-0 mt-4">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="settings">{t('blog.settings')}</TabsTrigger>
+                <TabsTrigger value="editors">{t('blog.editors')}</TabsTrigger>
+                <TabsTrigger value="bans">{t('blog.bans')}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="settings" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('blog.name')}</label>
+                    <Input
+                      value={blogName}
+                      onChange={(e) => setBlogName(e.target.value)}
+                      placeholder={t('blog.namePlaceholder')}
+                      maxLength={100}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('blog.description')}</label>
+                    <textarea
+                      value={blogDescription}
+                      onChange={(e) => setBlogDescription(e.target.value)}
+                      placeholder={t('blog.descriptionPlaceholder')}
+                      maxLength={500}
+                      className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleSaveSettings} 
+                    disabled={isSaving || !blogName.trim()}
+                    className="w-full"
+                  >
+                    {isSaving ? t('common.saving') : t('common.save')}
+                  </Button>
+                </div>
+
+                {/* Danger zone: delete blog */}
+                <div className="mt-auto pt-6 border-t border-border/60">
+                  <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                        <Warning size={16} aria-hidden />
+                        {t('blog.deleteBlog')}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                        <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleDeleteBlog();
+                          }}
+                          disabled={isDeleting}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isDeleting ? t('common.deleting') : t('common.delete')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </TabsContent>
+              <TabsContent value="editors" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder={t('blog.searchByTag')}
+                    value={editorSearch}
+                    onChange={(e) => setEditorSearch(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleEditorSearch()}
+                    className="flex-1"
+                  />
+                  <Button size="sm" onClick={handleEditorSearch} disabled={editorSearch.trim().length < 2}>
+                    {t('common.search')}
+                  </Button>
+                </div>
+                {searchResults.length > 0 && (
+                  <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
+                    {searchResults.map((u) => (
+                      <li key={u.id} className="flex items-center justify-between gap-2 py-1">
+                        <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                        <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0" onClick={() => handleAddEditor(u.id)}>
+                          <UserPlus className="h-3.5 w-3.5" />
+                          {t('blog.addEditor')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.editorsList')}</p>
+                  {editorsQuery.isLoading ? (
+                    <CircleNotch size={20} className="animate-spin text-muted-foreground" />
+                  ) : editors.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t('blog.noEditors')}</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {editors.map((e) => (
+                        <li key={e.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Avatar className="h-8 w-8 shrink-0">
+                              <AvatarImage src={e.user?.avatar_url ?? undefined} />
+                              <AvatarFallback className="text-xs">{(e.user?.nickname || '?')[0]}</AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm truncate">{e.user?.nickname || e.user?.username || e.user_id}</span>
+                          </div>
+                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" onClick={() => handleRemoveEditor(e.user_id)}>
+                            <Trash size={16} />
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </TabsContent>
+              <TabsContent value="bans" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder={t('blog.searchByTag')}
+                    value={banSearch}
+                    onChange={(e) => setBanSearch(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleBanSearch()}
+                    className="flex-1"
+                  />
+                  <Button size="sm" onClick={handleBanSearch} disabled={banSearch.trim().length < 2}>
+                    {t('common.search')}
+                  </Button>
+                </div>
+                <Input
+                  placeholder={t('blog.banReasonOptional')}
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  className="text-sm"
+                />
+                {banSearchResults.length > 0 && (
+                  <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
+                    {banSearchResults.map((u) => (
+                      <li key={u.id} className="flex items-center justify-between gap-2 py-1">
+                        <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                        <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
+                          <Prohibit size={14} />
+                          {t('blog.ban')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground mb-2">{t('blog.bannedList')}</p>
+                  {bansQuery.isLoading ? (
+                    <CircleNotch size={20} className="animate-spin text-muted-foreground" />
+                  ) : bans.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t('blog.noBans')}</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {bans.map((b) => (
+                        <li key={b.user_id} className="flex items-center justify-between gap-2 py-2 border-b border-border/60 last:border-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Avatar className="h-8 w-8 shrink-0">
+                              <AvatarImage src={b.user?.avatar_url ?? undefined} />
+                              <AvatarFallback className="text-xs">{(b.user?.nickname || '?')[0]}</AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0">
+                              <span className="text-sm truncate block">{b.user?.nickname || b.user?.username || b.user_id}</span>
+                              {b.reason && <span className="text-xs text-muted-foreground truncate block">{b.reason}</span>}
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline" className="shrink-0" onClick={() => handleUnban(b.user_id)}>
+                            {t('blog.unban')}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
       </SheetContent>
     </Sheet>
   );
