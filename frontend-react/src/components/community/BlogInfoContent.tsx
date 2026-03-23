@@ -273,18 +273,16 @@ export function BlogInfoContent({
               </button>
             </div>
 
-            <div className="flex flex-col items-center">
-              <div className="h-64 w-64 rounded-xl bg-card flex items-center justify-center overflow-hidden border border-border">
-                <img
-                  src={qrCodeSrc}
-                  alt={t('blog.qrCodeAlt')}
-                  className="h-56 w-56 object-contain"
-                />
-              </div>
-              <p className="text-center text-sm text-muted-foreground mt-4">
-                {t('blog.qrInstructions')}
-              </p>
+            <div className="h-64 w-64 rounded-xl bg-card flex items-center justify-center overflow-hidden border border-border mx-auto">
+              <img
+                src={qrCodeSrc}
+                alt={t('blog.qrCodeAlt')}
+                className="h-56 w-56 object-contain"
+              />
             </div>
+            <p className="text-center text-sm text-muted-foreground mt-4">
+              {t('blog.qrInstructions')}
+            </p>
 
             <div className="flex gap-2 pt-4">
               <Button

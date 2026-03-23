@@ -251,7 +251,7 @@ export default function BlogPage() {
           blog={blog}
           realmSlug={realmSlug}
           isOwner={!!isOwner}
-          isAdmin={isGlobalAdmin || !!isOwner}
+          isAdmin={!!isGlobalAdmin}
           isSubscribed={isSubscribed}
           posts={posts}
           users={users}

@@ -9,7 +9,7 @@ import { REALMS, setLastRealmSlug, isValidRealmSlug, type RealmSlug } from '@/li
 import { cn } from '@/lib/utils'
 
 const segmentBase =
-  'flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-2.5 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  'flex min-h-[36px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-1.5 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 export function RealmSwitcher() {
   const { t } = useTranslation()
