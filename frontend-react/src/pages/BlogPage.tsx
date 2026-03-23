@@ -31,7 +31,7 @@ import {
 import { PostCard } from '@/components/community/PostCard';
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import { BlogPostEditor } from '@/components/community/BlogPostEditor';
-import { BlogManageSheet } from '@/components/community/BlogManageSheet';
+// import { BlogManageSheet } from '@/components/community/BlogManageSheet';
 import { SharePanel } from '@/components/community/SharePanel';
 import { BlogInfoContent } from '@/components/community/BlogInfoContent';
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
@@ -379,7 +379,7 @@ export default function BlogPage() {
     <main className="flex min-h-full flex-col">
       <div className="container min-h-0 flex-1 space-y-6 py-6 px-4 sm:px-6">
         {/* Manage blog (owner or admin); Publish via TopBar menu */}
-        {(isOwner || isGlobalAdmin) && blog && (
+        {/* (isOwner || isGlobalAdmin) && blog && (
           <BlogManageSheet
             blogId={blog.id}
             blog={blog}
@@ -390,7 +390,7 @@ export default function BlogPage() {
               queryClient.invalidateQueries({ queryKey: queryKeys.blogBySlug(realmSlug, blog.slug) });
             }}
           />
-        )}
+        ) */}
 
         {reportTarget && (
           <ReportDialog
