@@ -87,7 +87,7 @@ export function BlogInfoContent({
   const qrCodeSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(blogUrl)}`
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+    <div className="overflow-hidden rounded-xl bg-surface shadow-sm divide-y divide-border">
       <div className="relative h-44 bg-muted">
         {blog.banner_url ? (
           <img
@@ -102,14 +102,14 @@ export function BlogInfoContent({
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-transparent" aria-hidden />
 
         <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2">
-          <Avatar className="h-20 w-20 rounded-xl border-4 border-background bg-muted">
+          <Avatar className="h-20 w-20 rounded-full ring-4 ring-background bg-muted">
             <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
-            <AvatarFallback className="rounded-xl text-2xl">{initial}</AvatarFallback>
+            <AvatarFallback className="rounded-full text-2xl">{initial}</AvatarFallback>
           </Avatar>
         </div>
       </div>
 
-      <div className="pt-8 pb-4 px-4 text-center">
+      <div className="px-4 py-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
         <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
@@ -151,7 +151,7 @@ export function BlogInfoContent({
       </div>
 
       {/* 4. Channel link + QR */}
-      <div className="border-t border-border px-4 py-3">
+      <div className="px-4 py-3">
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
           {t('blog.channelLink') || 'Ссылка канала'}
         </h3>
@@ -260,7 +260,7 @@ export function BlogInfoContent({
       )}
 
       {/* 8. Bottom actions: Leave blog, Report */}
-      <div className="border-t border-border pt-3 space-y-1">
+      <div className="pt-3 space-y-1">
         {isSubscribed && onUnsubscribe && (
           <button
             type="button"
