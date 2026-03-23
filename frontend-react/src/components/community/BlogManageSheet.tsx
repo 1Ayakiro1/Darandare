@@ -20,9 +20,9 @@ import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
   SheetClose,
+  SheetDescription,
 } from '@/components/ui/sheet';
 import { Drawer } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -71,7 +71,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
   // Settings form state
   const [blogName, setBlogName] = useState(blog?.name ?? '');
   const [blogDescription, setBlogDescription] = useState(blog?.description ?? '');
-  const [isPrivate, setIsPrivate] = useState(blog?.is_private ?? false);
   const [isSaving, setIsSaving] = useState(false);
 
   const editorsQuery = useQuery({
