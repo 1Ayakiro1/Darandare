@@ -6222,9 +6222,13 @@
     "createdSuccess": "Блог создан"
   },
   "blog": {
+    "channelLink": "Ссылка канала",
     "description": "Описание",
+    "descriptionMissing": "Описание отсутствует.",
     "link": "Ссылка",
     "copyLink": "Копировать ссылку",
+    "copyQr": "Копировать QR",
+    "copyQrLink": "QR ссылка скопирована",
     "leaveBlog": "Покинуть блог",
     "report": "Пожаловаться",
     "discuss": "К ленте",
@@ -6269,6 +6273,13 @@
     "failedToDeleteBlog": "Не удалось удалить блог",
     "failedToSubscribe": "Не удалось подписаться",
     "failedToUnsubscribe": "Не удалось отписаться",
+    "adminSettings": "Настройки группы",
+    "openQr": "Открыть QR",
+    "qrTitle": "Показать QR-код",
+    "qrInstructions": "Наведите камеру на QR-код, чтобы открыть канал.",
+    "qrBackground": "Фон QR",
+    "copyQr": "Копировать",
+    "copied": "Скопировано",
     "failedToPublish": "Не удалось опубликовать"
   },
   "channel": {

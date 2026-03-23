@@ -6194,7 +6194,14 @@
     "failedToDeleteBlog": "Failed to delete blog",
     "failedToSubscribe": "Failed to subscribe",
     "failedToUnsubscribe": "Failed to unsubscribe",
-    "failedToPublish": "Failed to publish"
+    "failedToPublish": "Failed to publish",
+    "adminSettings": "Group settings",
+    "openQr": "Open QR",
+    "qrTitle": "Get QR Code",
+    "qrInstructions": "Scan the QR code with your camera to open the channel.",
+    "qrBackground": "Background",
+    "copyQr": "Copy",
+    "copied": "Copied"
   },
   "channel": {
     "description": "Description",

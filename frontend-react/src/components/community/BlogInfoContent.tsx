@@ -50,6 +50,8 @@ export function BlogInfoContent({
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
   const [isQrOpen, setIsQrOpen] = useState(false)
+  const [qrStyle, setQrStyle] = useState<'default' | 'purple' | 'green'>('default')
+  const [qrCopied, setQrCopied] = useState(false)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
   const handleManage = () => {
@@ -65,6 +67,17 @@ export function BlogInfoContent({
     try {
       await navigator.clipboard.writeText(blogUrl)
       toast.success(t('blog.copyLink'))
+    } catch {
+      toast.error(t('common.error'))
+    }
+  }
+
+  const handleCopyQr = async () => {
+    try {
+      await navigator.clipboard.writeText(blogUrl)
+      setQrCopied(true)
+      toast.success(t('blog.copyQrLink') || 'QR ссылка скопирована')
+      setTimeout(() => setQrCopied(false), 1500)
     } catch {
       toast.error(t('common.error'))
     }
@@ -116,7 +129,7 @@ export function BlogInfoContent({
         </div>
       </div>
 
-      <div className="px-4 py-4 text-center">
+      <div className="px-4 pt-24 pb-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
         <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
@@ -125,33 +138,37 @@ export function BlogInfoContent({
           </p>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-2 justify-center">
+        <div className="mt-3 space-y-2">
           {(onSubscribe != null || onUnsubscribe != null) && (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
-              className="min-h-[44px] flex-1 min-w-[110px] gap-2 rounded-lg bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40"
+              className="w-full min-h-[44px] rounded-lg font-semibold"
               onClick={isSubscribed ? onUnsubscribe : onSubscribe}
             >
               {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
             </Button>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-[44px] min-w-[110px] rounded-lg"
-            asChild
-          >
-            <Link to={blogsPath}>{t('blog.discuss')}</Link>
-          </Button>
+
           {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
             <Button
               variant="outline"
               size="sm"
-              className="min-h-[44px] min-w-[110px] rounded-lg"
+              className="w-full min-h-[44px] rounded-lg"
               onClick={handleManage}
             >
               {t('blog.manage')}
+            </Button>
+          )}
+
+          {isAdmin && onOpenSettings && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full min-h-[44px] rounded-lg"
+              onClick={onOpenSettings}
+            >
+              {t('blog.adminSettings') || 'Настройки группы'}
             </Button>
           )}
         </div>
@@ -179,27 +196,76 @@ export function BlogInfoContent({
       </div>
 
       {isQrOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setIsQrOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4" onClick={() => setIsQrOpen(false)}>
           <div
-            className="relative rounded-xl bg-surface p-4 shadow-lg"
+            className="relative w-full max-w-md rounded-2xl bg-surface p-4 shadow-2xl border border-border"
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              type="button"
-              className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-muted"
-              onClick={() => setIsQrOpen(false)}
-              aria-label={t('common.close')}
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <img
-              src={qrCodeSrc}
-              alt={t('blog.qrCodeAlt') || 'QR code'}
-              className="h-80 w-80 max-h-[80vh] max-w-[80vw]"
-            />
-            <p className="mt-3 text-center text-sm text-muted-foreground">
-              {t('blog.qrInstructions') || 'Наведите камеру на QR-код, чтобы открыть канал.'}
-            </p>
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-base font-semibold text-foreground">{t('blog.qrTitle') || 'Get QR Code'}</h3>
+              <button
+                type="button"
+                className="rounded-full p-1 text-muted-foreground hover:bg-muted"
+                onClick={() => setIsQrOpen(false)}
+                aria-label={t('common.close')}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-3">
+              <img
+                src={qrCodeSrc}
+                alt={t('blog.qrCodeAlt') || 'QR code'}
+                className="h-64 w-64 rounded-lg bg-white"
+              />
+              <p className="text-center text-sm text-muted-foreground">
+                {t('blog.qrInstructions') || 'Наведите камеру на QR-код, чтобы открыть канал.'}
+              </p>
+            </div>
+
+            <div className="mt-4">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{t('blog.qrBackground') || 'Background'}</p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className={`h-8 w-8 rounded-full border ${qrStyle === 'default' ? 'border-primary' : 'border-border'} bg-white`}
+                  onClick={() => setQrStyle('default')}
+                  aria-label="Default"
+                />
+                <button
+                  type="button"
+                  className={`h-8 w-8 rounded-full border ${qrStyle === 'purple' ? 'border-primary' : 'border-border'} bg-gradient-to-br from-purple-300 to-indigo-300`}
+                  onClick={() => setQrStyle('purple')}
+                  aria-label="Purple"
+                />
+                <button
+                  type="button"
+                  className={`h-8 w-8 rounded-full border ${qrStyle === 'green' ? 'border-primary' : 'border-border'} bg-gradient-to-br from-emerald-300 to-teal-300`}
+                  onClick={() => setQrStyle('green')}
+                  aria-label="Green"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex gap-2">
+              <Button
+                variant="solid"
+                size="sm"
+                className="flex-1"
+                onClick={handleCopyQr}
+              >
+                {qrCopied ? t('blog.copied') || 'Copied' : t('blog.copyQr') || 'Copy'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => setIsQrOpen(false)}
+              >
+                {t('common.close')}
+              </Button>
+            </div>
           </div>
         </div>
       )}
