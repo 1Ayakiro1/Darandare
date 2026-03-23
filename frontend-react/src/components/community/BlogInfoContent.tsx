@@ -330,11 +330,11 @@ export function BlogInfoContent({
       )}
 
       {/* 8. Bottom actions: Leave blog, Report */}
-      <div className="pt-3 space-y-1">
+      <div className="pt-3 space-y-2">
         {isSubscribed && onUnsubscribe && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] px-2 py-2 rounded-md text-sm text-foreground hover:bg-muted/60 transition-colors text-left"
+            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-foreground"
             onClick={onUnsubscribe}
           >
             <SignOut size={16} className="shrink-0" aria-hidden />
@@ -344,7 +344,7 @@ export function BlogInfoContent({
         {onReport && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] px-2 py-2 rounded-md text-sm text-destructive hover:bg-destructive/10 transition-colors text-left"
+            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-destructive/10 active:bg-destructive/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-destructive"
             onClick={onReport}
           >
             <Flag className="h-4 w-4 shrink-0" aria-hidden />
@@ -355,7 +355,7 @@ export function BlogInfoContent({
         {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
           <button
             type="button"
-            className="flex items-center gap-2 w-full min-h-[44px] px-2 py-2 rounded-md text-sm text-primary hover:bg-primary/10 transition-colors text-left"
+            className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
             onClick={handleManage}
           >
             <span>{t('blog.manage') || 'Настройки блога'}</span>
