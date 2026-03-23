@@ -247,7 +247,7 @@ export default function BlogPage() {
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
-          onOpenSettings={() => setShowManageSheet(true)}
+          onOpenSettings={(isOwner || isGlobalAdmin) ? () => setShowManageSheet(true) : undefined}
           onOpenManage={() => setShowManageSheet(true)}
           onOpenManageFromPanel={() => {
             setRightPanelOpen(false);
@@ -386,8 +386,8 @@ export default function BlogPage() {
   return (
     <main className="flex min-h-full flex-col">
       <div className="container min-h-0 flex-1 space-y-6 py-6 px-4 sm:px-6">
-        {/* Manage blog (owner only); Publish via TopBar menu */}
-        {isOwner && blog && (
+        {/* Manage blog (owner or admin); Publish via TopBar menu */}
+        {(isOwner || isGlobalAdmin) && blog && (
           <BlogManageSheet
             blogId={blog.id}
             blog={blog}

@@ -6210,7 +6210,10 @@
     "copyQr": "Copy",
     "copied": "Copied",
     "latestPosts": "Recent posts",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "selectBanner": "Select Banner Background",
+    "bannerUpdated": "Banner background updated",
+    "changeBanner": "Change banner background"
   },
   "channel": {
     "description": "Description",

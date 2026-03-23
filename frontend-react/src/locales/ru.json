@@ -6285,7 +6285,10 @@
     "copyQr": "Копировать",
     "copied": "Скопировано",
     "latestPosts": "Последние посты",
-    "untitled": "Без названия"
+    "untitled": "Без названия",
+    "selectBanner": "Выбрать фон баннера",
+    "bannerUpdated": "Фон баннера обновлён",
+    "changeBanner": "Изменить фон баннера"
   },
   "channel": {
     "description": "Описание",

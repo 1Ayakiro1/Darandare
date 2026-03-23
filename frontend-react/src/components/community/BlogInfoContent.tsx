@@ -112,7 +112,7 @@ export function BlogInfoContent({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-r from-primary/20 via-transparent to-primary/10" aria-hidden />
+          <div className={`h-full w-full ${bannerGradients[selectedBannerStyle]}`} aria-hidden />
         )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-transparent" aria-hidden />
@@ -120,7 +120,7 @@ export function BlogInfoContent({
         {(isOwner || isAdmin) && (
           <button
             type="button"
-            className="absolute top-3 right-3 rounded-full p-2 text-white/80 hover:bg-white/20 transition-colors"
+            className="absolute top-3 right-3 rounded-lg p-2 bg-black/40 hover:bg-black/60 text-white/90 hover:text-white transition-colors backdrop-blur-sm"
             onClick={() => setIsBannerSelectorOpen(true)}
             aria-label={t('blog.changeBanner')}
           >
@@ -249,14 +249,14 @@ export function BlogInfoContent({
       {isQrOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4" onClick={() => setIsQrOpen(false)}>
           <div
-            className="relative w-full max-w-sm rounded-2xl bg-primary p-6 shadow-2xl"
+            className="relative w-full max-w-sm rounded-2xl bg-primary p-6 shadow-2xl border border-primary-foreground/20"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4">
               <h3 className="text-base font-semibold text-primary-foreground">{t('blog.qrTitle')}</h3>
               <button
                 type="button"
-                className="rounded-full p-1 text-primary-foreground/80 hover:bg-primary-foreground/20"
+                className="rounded-full p-1 text-primary-foreground/80 hover:bg-primary-foreground/20 transition-colors"
                 onClick={() => setIsQrOpen(false)}
                 aria-label={t('common.close')}
               >
@@ -265,12 +265,14 @@ export function BlogInfoContent({
             </div>
 
             <div className="flex flex-col items-center">
-              <img
-                src={qrCodeSrc}
-                alt={t('blog.qrCodeAlt')}
-                className="h-64 w-64 rounded-xl bg-white"
-              />
-              <p className="text-center text-sm text-primary-foreground/80 mt-3">
+              <div className="h-64 w-64 rounded-xl bg-white flex items-center justify-center overflow-hidden">
+                <img
+                  src={qrCodeSrc}
+                  alt={t('blog.qrCodeAlt')}
+                  className="h-56 w-56 object-contain"
+                />
+              </div>
+              <p className="text-center text-sm text-primary-foreground/80 mt-4">
                 {t('blog.qrInstructions')}
               </p>
             </div>
@@ -279,7 +281,7 @@ export function BlogInfoContent({
               <Button
                 variant="secondary"
                 size="sm"
-                className="flex-1"
+                className="flex-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90"
                 onClick={handleCopyQr}
               >
                 {qrCopied ? t('blog.copied') : t('blog.copyQr')}
@@ -342,9 +344,14 @@ export function BlogInfoContent({
                 variant="default"
                 size="sm"
                 className="flex-1"
-                onClick={() => {
-                  toast.success(t('blog.bannerUpdated') || 'Banner updated');
-                  setIsBannerSelectorOpen(false);
+                onClick={async () => {
+                  try {
+                    // TODO: Save selected banner style to backend
+                    toast.success(t('blog.bannerUpdated') || 'Banner updated');
+                    setIsBannerSelectorOpen(false);
+                  } catch (e) {
+                    toast.error(t('common.error') || 'Error');
+                  }
                 }}
               >
                 {t('common.save') || 'Save'}
@@ -355,7 +362,7 @@ export function BlogInfoContent({
                 className="flex-1"
                 onClick={() => setIsBannerSelectorOpen(false)}
               >
-                {t('common.cancel') || 'Cancel'}
+                {t('common.close')}
               </Button>
             </div>
           </div>
