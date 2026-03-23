@@ -487,7 +487,6 @@ export function BlogInfoContent({
                         className="gap-2 text-destructive focus:text-destructive"
                         onClick={() => {
                           // TODO: Open manage user dialog
-                          toast.info('Manage user functionality coming soon')
                         }}
                       >
                         {t('blog.manageUser') || 'Управлять пользователем'}
@@ -506,7 +505,6 @@ export function BlogInfoContent({
                       className="gap-2 text-destructive focus:text-destructive"
                       onClick={() => {
                         // TODO: Open report user dialog
-                        toast.info('Report user functionality coming soon')
                       }}
                     >
                       {t('blog.reportUser') || 'Пожаловаться'}

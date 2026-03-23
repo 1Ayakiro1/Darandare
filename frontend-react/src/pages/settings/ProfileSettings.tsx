@@ -535,7 +535,7 @@ export function ProfileSettings() {
                 type="button"
                 onClick={() => setEditingRealmSlug(r.slug)}
                 className={cn(
-                  'flex min-h-[32px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-1 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  'flex min-h-[28px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] px-2 py-1 text-center text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   isActive
                     ? 'bg-surface-hover text-foreground'
                     : 'text-muted-foreground hover:text-foreground'

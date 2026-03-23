@@ -199,12 +199,12 @@ export default function BlogPage() {
   }, [blog, user, queryClient, realmSlug, t]);
 
   const handleToggleNotifications = useCallback(() => {
-    toast.info(t('common.comingSoon') || 'Coming soon');
-  }, [t]);
+    // TODO: Implement notifications toggle
+  }, []);
 
   const handleInvite = useCallback(() => {
-    toast.info(t('common.comingSoon') || 'Coming soon');
-  }, [t]);
+    // TODO: Implement invite functionality
+  }, []);
 
   // TopBar: blog name + subscribers; right actions: search, (panel toggle in TopBar when rightPanelContent set), menu. Right panel content: channel info.
   useEffect(() => {
