@@ -17,7 +17,6 @@ import { toast } from 'sonner'
 
 export interface BlogInfoContentProps {
   blog: Blog
-  onShare?: () => void
   posts?: Post[]
   /** Realm slug for correct blog URL (e.g. /:realmSlug/community/blogs/:slug). When set, copy link and Discuss link use realm. */
   realmSlug?: string | null
@@ -45,7 +44,6 @@ export function BlogInfoContent({
   onSubscribe,
   onUnsubscribe,
   onReport,
-  onShare,
   posts,
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
@@ -76,28 +74,8 @@ export function BlogInfoContent({
     try {
       await navigator.clipboard.writeText(blogUrl)
       setQrCopied(true)
-      toast.success(t('blog.copyQrLink') || 'QR ссылка скопирована')
+      toast.success(t('blog.copyQrLink'))
       setTimeout(() => setQrCopied(false), 1500)
-    } catch {
-      toast.error(t('common.error'))
-    }
-  }
-
-  const handleShare = async () => {
-    if (onShare) {
-      onShare()
-      return
-    }
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: blog.name,
-          url: blogUrl,
-        })
-      } else {
-        await handleCopyLink()
-      }
     } catch {
       toast.error(t('common.error'))
     }
@@ -161,23 +139,23 @@ export function BlogInfoContent({
             </Button>
           )}
 
-          {isAdmin && onOpenSettings && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full min-h-[44px] rounded-lg"
-              onClick={onOpenSettings}
-            >
-              {t('blog.adminSettings') || 'Настройки группы'}
-            </Button>
-          )}
+      {isAdmin && onOpenSettings && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full min-h-[44px] rounded-lg"
+          onClick={onOpenSettings}
+        >
+          {t('blog.adminSettings')}
+        </Button>
+      )}
         </div>
       </div>
 
       {/* 4. Channel link + QR (single row) */}
       <div className="px-4 py-3">
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-          {t('blog.channelLink') || 'Ссылка канала'}
+          {t('blog.channelLink')}
         </h3>
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground truncate flex-1" title={blogUrl}>
@@ -187,8 +165,17 @@ export function BlogInfoContent({
             variant="ghost"
             size="icon"
             className="h-9 w-9 min-w-[44px] min-h-[44px]"
+            onClick={handleCopyLink}
+            aria-label={t('blog.copyLink')}
+          >
+            <Copy className="h-4 w-4" aria-hidden />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 min-w-[44px] min-h-[44px]"
             onClick={() => setIsQrOpen(true)}
-            aria-label={t('blog.openQr') || 'Открыть QR'}
+            aria-label={t('blog.openQr')}
           >
             <QrCode className="h-4 w-4" aria-hidden />
           </Button>
@@ -202,7 +189,7 @@ export function BlogInfoContent({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-base font-semibold text-foreground">{t('blog.qrTitle') || 'Get QR Code'}</h3>
+              <h3 className="text-base font-semibold text-foreground">{t('blog.qrTitle')}</h3>
               <button
                 type="button"
                 className="rounded-full p-1 text-muted-foreground hover:bg-muted"
@@ -216,16 +203,16 @@ export function BlogInfoContent({
             <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-3">
               <img
                 src={qrCodeSrc}
-                alt={t('blog.qrCodeAlt') || 'QR code'}
+                alt={t('blog.qrCodeAlt')}
                 className="h-64 w-64 rounded-lg bg-white"
               />
               <p className="text-center text-sm text-muted-foreground">
-                {t('blog.qrInstructions') || 'Наведите камеру на QR-код, чтобы открыть канал.'}
+                {t('blog.qrInstructions')}
               </p>
             </div>
 
             <div className="mt-4">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{t('blog.qrBackground') || 'Background'}</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{t('blog.qrBackground')}</p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -255,7 +242,7 @@ export function BlogInfoContent({
                 className="flex-1"
                 onClick={handleCopyQr}
               >
-                {qrCopied ? t('blog.copied') || 'Copied' : t('blog.copyQr') || 'Copy'}
+                {qrCopied ? t('blog.copied') : t('blog.copyQr')}
               </Button>
               <Button
                 variant="outline"
@@ -276,7 +263,7 @@ export function BlogInfoContent({
           {t('blog.description')}
         </h3>
         <p className="mt-1 text-sm text-foreground whitespace-pre-wrap">
-          {blog.description || t('blog.descriptionMissing') || 'Описание отсутствует.'}
+          {blog.description || t('blog.descriptionMissing')}
         </p>
       </div>
 
@@ -304,7 +291,7 @@ export function BlogInfoContent({
       {posts && posts.length > 0 && (
         <div>
           <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-            {t('blog.latestPosts') || 'Статьи блога'}
+            {t('blog.latestPosts')}
           </h3>
           <ul className="space-y-1">
             {posts.slice(0, 6).map((post) => (
@@ -358,22 +345,10 @@ export function BlogInfoContent({
             className="flex items-center gap-2 w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
             onClick={handleManage}
           >
-            <span>{t('blog.manage') || 'Настройки блога'}</span>
+            <span>{t('blog.manage')}</span>
           </button>
         )}
       </div>
-      {isAdmin && onOpenSettings && (
-        <div className="border-t border-border bg-background p-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={onOpenSettings}
-          >
-            {t('blog.adminSettings') || 'Settings'}
-          </Button>
-        </div>
-      )}
     </div>
     </div>
   )

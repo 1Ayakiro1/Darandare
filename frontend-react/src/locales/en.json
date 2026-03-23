@@ -6147,9 +6147,12 @@
     "createdSuccess": "Blog created"
   },
   "blog": {
+    "channelLink": "Channel link",
     "description": "Description",
+    "descriptionMissing": "No description.",
     "link": "Link",
     "copyLink": "Copy link",
+    "copyQrLink": "QR link copied",
     "leaveBlog": "Leave blog",
     "report": "Report",
     "discuss": "To feed",
@@ -6198,10 +6201,13 @@
     "adminSettings": "Group settings",
     "openQr": "Open QR",
     "qrTitle": "Get QR Code",
+    "qrCodeAlt": "QR code",
     "qrInstructions": "Scan the QR code with your camera to open the channel.",
     "qrBackground": "Background",
     "copyQr": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "latestPosts": "Recent posts",
+    "untitled": "Untitled"
   },
   "channel": {
     "description": "Description",
