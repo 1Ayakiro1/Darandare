@@ -155,7 +155,7 @@ export function BlogInfoContent({
         )}
 
         <div className="mt-3 space-y-2">
-          {isOwner && onOpenSettings ? (
+          {(isOwner || isAdmin) && onOpenSettings ? (
             <Button
               variant="secondary"
               size="sm"
@@ -258,14 +258,14 @@ export function BlogInfoContent({
       {isQrOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4" onClick={() => setIsQrOpen(false)}>
           <div
-            className="relative w-full max-w-sm rounded-2xl bg-primary p-6 shadow-2xl border border-primary-foreground/20"
+            className="relative w-full max-w-sm rounded-2xl bg-background p-6 shadow-2xl border border-border"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4">
-              <h3 className="text-base font-semibold text-primary-foreground">{t('blog.qrTitle')}</h3>
+              <h3 className="text-base font-semibold text-foreground">{t('blog.qrTitle')}</h3>
               <button
                 type="button"
-                className="rounded-full p-1 text-primary-foreground/80 hover:bg-primary-foreground/20 transition-colors"
+                className="rounded-full p-1 text-muted-foreground hover:bg-muted transition-colors"
                 onClick={() => setIsQrOpen(false)}
                 aria-label={t('common.close')}
               >
@@ -286,7 +286,7 @@ export function BlogInfoContent({
               </p>
             </div>
 
-            <div className="mt-6 flex gap-2">
+            <div className="flex gap-2 pt-4">
               <Button
                 variant="secondary"
                 size="sm"
