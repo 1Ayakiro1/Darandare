@@ -61,60 +61,66 @@ export function BlogInfoContent({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* 1. Banner (16:9 to match cropper) */}
-      {blog.banner_url && (
-        <div
-          className="relative w-full shrink-0 overflow-hidden aspect-[16/9] bg-muted rounded-t-lg flex items-center justify-center"
-          aria-hidden
-        >
+    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <div className="relative h-44 bg-muted">
+        {blog.banner_url ? (
           <img
             src={getR2ImageSrcForBlog(blog.banner_url) ?? ''}
-            alt=""
-            className="w-full h-full object-contain"
+            alt={blog.name}
+            className="h-full w-full object-cover"
           />
-        </div>
-      )}
+        ) : (
+          <div className="h-full w-full bg-gradient-to-r from-primary/20 via-transparent to-primary/10" aria-hidden />
+        )}
 
-      {/* 2. Profile header: avatar, name, subscribers */}
-      <div className={cn("flex flex-col items-center text-center px-4", blog.banner_url ? "-mt-10" : "pt-4")}>
-        <Avatar className="h-20 w-20 rounded-[var(--radius-md)] shrink-0 border-4 border-background bg-muted z-10">
-          <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
-          <AvatarFallback className="rounded-[var(--radius-md)] text-2xl">{initial}</AvatarFallback>
-        </Avatar>
-        <h2 className={cn("text-lg font-semibold text-foreground truncate max-w-full", blog.banner_url ? "mt-2" : "mt-3")}>{blog.name}</h2>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-transparent" aria-hidden />
+
+        <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2">
+          <Avatar className="h-20 w-20 rounded-xl border-4 border-background bg-muted">
+            <AvatarImage src={getR2ImageSrcForBlog(blog.avatar_url) ?? undefined} alt={blog.name} />
+            <AvatarFallback className="rounded-xl text-2xl">{initial}</AvatarFallback>
+          </Avatar>
+        </div>
+      </div>
+
+      <div className="pt-8 pb-4 px-4 text-center">
+        <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
         {blog.subscribers_count != null && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
           </p>
         )}
-      </div>
 
-      {/* 3. Action row */}
-      <div className="flex flex-wrap gap-2">
-        {(onSubscribe != null || onUnsubscribe != null) && (
+        <div className="mt-3 flex flex-wrap gap-2 justify-center">
+          {(onSubscribe != null || onUnsubscribe != null) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-[44px] flex-1 min-w-[110px] gap-2 rounded-lg bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40"
+              onClick={isSubscribed ? onUnsubscribe : onSubscribe}
+            >
+              {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
+            </Button>
+          )}
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
-            className="min-h-[44px] flex-1 min-w-0 gap-2 rounded-[var(--radius-sm)] bg-primary/5 text-primary font-semibold border border-transparent hover:bg-primary/10 hover:text-primary focus-visible:ring-primary/40"
-            onClick={isSubscribed ? onUnsubscribe : onSubscribe}
+            className="min-h-[44px] min-w-[110px] rounded-lg"
+            asChild
           >
-            {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
+            <Link to={blogsPath}>{t('blog.discuss')}</Link>
           </Button>
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-[44px] shrink-0"
-          asChild
-        >
-          <Link to={blogsPath}>{t('blog.discuss')}</Link>
-        </Button>
-        {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
-          <Button variant="outline" size="sm" className="min-h-[44px] shrink-0" onClick={handleManage}>
-            {t('blog.manage')}
-          </Button>
-        )}
+          {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] min-w-[110px] rounded-lg"
+              onClick={handleManage}
+            >
+              {t('blog.manage')}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* 4. Link (slug) */}
