@@ -193,7 +193,10 @@ export function BlogInfoContent({
             <button
               type="button"
               className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => setIsShareOpen(true)}
+              onClick={() => {
+                alert('Share button clicked! isShareOpen: ' + isShareOpen);
+                setIsShareOpen(true);
+              }}
               aria-label={t('common.share')}
               title={t('common.share')}
             >
@@ -516,6 +519,7 @@ export function BlogInfoContent({
       )}
 
       {/* Share Panel */}
+      {console.log('Rendering SharePanel with isShareOpen:', isShareOpen)}
       <SharePanel
         open={isShareOpen}
         onOpenChange={setIsShareOpen}
