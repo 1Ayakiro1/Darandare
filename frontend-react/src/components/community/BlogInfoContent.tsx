@@ -299,5 +299,6 @@ export function BlogInfoContent({
         </div>
       )}
     </div>
+    </div>
   )
 }
