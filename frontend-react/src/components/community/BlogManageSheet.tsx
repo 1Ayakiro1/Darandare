@@ -11,6 +11,7 @@ import {
   removeBlogEditor,
   banUserInBlog,
   unbanUserInBlog,
+  updateBlog,
   deleteBlog,
 } from '@/api/blogs';
 import { searchProfilesByTag } from '@/api/profile';
@@ -41,13 +42,16 @@ import {
 
 interface BlogManageSheetProps {
   blogId: string;
+  blog?: { name: string; description: string | null; is_private?: boolean } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after blog is successfully deleted (navigate and close). */
   onDeleted?: () => void;
+  /** Called after blog is successfully updated */
+  onUpdated?: () => void;
 }
 
-export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogManageSheetProps) {
+export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, onUpdated }: BlogManageSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [editorSearch, setEditorSearch] = useState('');
@@ -57,6 +61,12 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
   const [banSearchResults, setBanSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
+
+  // Settings form state
+  const [blogName, setBlogName] = useState(blog?.name ?? '');
+  const [blogDescription, setBlogDescription] = useState(blog?.description ?? '');
+  const [isPrivate, setIsPrivate] = useState(blog?.is_private ?? false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const editorsQuery = useQuery({
     queryKey: ['blog-editors', blogId],
@@ -122,6 +132,24 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
     }
   };
 
+  const handleSaveSettings = async () => {
+    try {
+      setIsSaving(true);
+      await updateBlog(blogId, {
+        name: blogName.trim(),
+        description: blogDescription.trim() || null,
+      });
+      queryClient.invalidateQueries({ queryKey: ['blog', blogId] });
+      queryClient.invalidateQueries({ queryKey: ['blog-by-slug'] });
+      toast.success(t('blog.settingsSaved') || 'Settings saved');
+      onUpdated?.();
+    } catch (e) {
+      toast.error({ title: t('blog.failedToSaveSettings') || 'Failed to save settings', description: e instanceof Error ? e.message : undefined });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleUnban = async (userId: string) => {
     try {
       await unbanUserInBlog(blogId, userId);
@@ -156,11 +184,73 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
         <SheetHeader>
           <SheetTitle>{t('blog.manage')}</SheetTitle>
         </SheetHeader>
-        <Tabs defaultValue="editors" className="flex-1 flex flex-col min-h-0 mt-4">
-          <TabsList className="grid w-full grid-cols-2">
+        <Tabs defaultValue="settings" className="flex-1 flex flex-col min-h-0 mt-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="settings">{t('blog.settings')}</TabsTrigger>
             <TabsTrigger value="editors">{t('blog.editors')}</TabsTrigger>
             <TabsTrigger value="bans">{t('blog.bans')}</TabsTrigger>
           </TabsList>
+          <TabsContent value="settings" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">{t('blog.name')}</label>
+                <Input
+                  value={blogName}
+                  onChange={(e) => setBlogName(e.target.value)}
+                  placeholder={t('blog.namePlaceholder')}
+                  maxLength={100}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">{t('blog.description')}</label>
+                <textarea
+                  value={blogDescription}
+                  onChange={(e) => setBlogDescription(e.target.value)}
+                  placeholder={t('blog.descriptionPlaceholder')}
+                  maxLength={500}
+                  className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+              <Button 
+                onClick={handleSaveSettings} 
+                disabled={isSaving || !blogName.trim()}
+                className="w-full"
+              >
+                {isSaving ? t('common.saving') : t('common.save')}
+              </Button>
+            </div>
+
+            {/* Danger zone: delete blog */}
+            <div className="mt-auto pt-6 border-t border-border/60">
+              <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                    <Warning size={16} aria-hidden />
+                    {t('blog.deleteBlog')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleDeleteBlog();
+                      }}
+                      disabled={isDeleting}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      {isDeleting ? t('common.deleting') : t('common.delete')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </TabsContent>
           <TabsContent value="editors" className="flex-1 flex flex-col min-h-0 mt-4 space-y-4">
             <div className="flex gap-2">
               <Input
@@ -275,37 +365,6 @@ export function BlogManageSheet({ blogId, open, onOpenChange, onDeleted }: BlogM
             </div>
           </TabsContent>
         </Tabs>
-
-        {/* Danger zone: delete blog */}
-        <div className="mt-6 pt-4 border-t border-border/60">
-          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
-                <Warning size={16} aria-hidden />
-                {t('blog.deleteBlog')}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
-                <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleDeleteBlog();
-                  }}
-                  disabled={isDeleting}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  {isDeleting ? t('common.deleting') : t('common.delete')}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
       </SheetContent>
     </Sheet>
   );

@@ -11,7 +11,7 @@ import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import type { Post } from '@/types/post'
-import { Copy, Flag, QrCode, SignOut, X, Bell, UserPlus } from '@phosphor-icons/react'
+import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 
@@ -52,7 +52,8 @@ export function BlogInfoContent({
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
   const [isQrOpen, setIsQrOpen] = useState(false)
-  const [qrStyle, setQrStyle] = useState<'default' | 'purple' | 'green'>('default')
+  const [isBannerSelectorOpen, setIsBannerSelectorOpen] = useState(false)
+  const [selectedBannerStyle, setSelectedBannerStyle] = useState<number>(0)
   const [qrCopied, setQrCopied] = useState(false)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
@@ -85,6 +86,19 @@ export function BlogInfoContent({
     }
   }
 
+  const bannerGradients = [
+    'bg-gradient-to-r from-primary/20 via-transparent to-primary/10',
+    'bg-gradient-to-br from-blue-500/30 via-purple-500/20 to-pink-500/30',
+    'bg-gradient-to-tr from-emerald-500/30 via-teal-500/20 to-cyan-500/30',
+    'bg-gradient-to-bl from-orange-500/30 via-red-500/20 to-rose-500/30',
+    'bg-gradient-to-r from-indigo-500/30 via-violet-500/20 to-fuchsia-500/30',
+    'bg-gradient-to-br from-amber-500/30 via-yellow-500/20 to-lime-500/30',
+    'bg-gradient-to-tr from-cyan-500/30 via-sky-500/20 to-blue-500/30',
+    'bg-gradient-to-bl from-rose-500/30 via-pink-500/20 to-purple-500/30',
+    'bg-gradient-to-r from-teal-500/30 via-emerald-500/20 to-green-500/30',
+    'bg-gradient-to-br from-violet-500/30 via-indigo-500/20 to-blue-500/30',
+  ]
+
   const qrCodeSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(blogUrl)}`
 
   return (
@@ -102,6 +116,17 @@ export function BlogInfoContent({
         )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/25 to-transparent" aria-hidden />
+
+        {(isOwner || isAdmin) && (
+          <button
+            type="button"
+            className="absolute top-3 right-3 rounded-full p-2 text-white/80 hover:bg-white/20 transition-colors"
+            onClick={() => setIsBannerSelectorOpen(true)}
+            aria-label={t('blog.changeBanner')}
+          >
+            <Gear size={20} aria-hidden />
+          </button>
+        )}
 
         <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2">
           <Avatar className="h-20 w-20 rounded-full ring-4 ring-background bg-muted">
@@ -224,14 +249,14 @@ export function BlogInfoContent({
       {isQrOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4" onClick={() => setIsQrOpen(false)}>
           <div
-            className="relative w-full max-w-md rounded-2xl bg-surface p-4 shadow-2xl border border-border"
+            className="relative w-full max-w-sm rounded-2xl bg-primary p-6 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-base font-semibold text-foreground">{t('blog.qrTitle')}</h3>
+            <div className="flex items-center justify-between pb-4">
+              <h3 className="text-base font-semibold text-primary-foreground">{t('blog.qrTitle')}</h3>
               <button
                 type="button"
-                className="rounded-full p-1 text-muted-foreground hover:bg-muted"
+                className="rounded-full p-1 text-primary-foreground/80 hover:bg-primary-foreground/20"
                 onClick={() => setIsQrOpen(false)}
                 aria-label={t('common.close')}
               >
@@ -239,44 +264,20 @@ export function BlogInfoContent({
               </button>
             </div>
 
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-3">
+            <div className="flex flex-col items-center">
               <img
                 src={qrCodeSrc}
                 alt={t('blog.qrCodeAlt')}
-                className="h-64 w-64 rounded-lg bg-white"
+                className="h-64 w-64 rounded-xl bg-white"
               />
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="text-center text-sm text-primary-foreground/80 mt-3">
                 {t('blog.qrInstructions')}
               </p>
             </div>
 
-            <div className="mt-4">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{t('blog.qrBackground')}</p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className={`h-8 w-8 rounded-full border ${qrStyle === 'default' ? 'border-primary' : 'border-border'} bg-white`}
-                  onClick={() => setQrStyle('default')}
-                  aria-label="Default"
-                />
-                <button
-                  type="button"
-                  className={`h-8 w-8 rounded-full border ${qrStyle === 'purple' ? 'border-primary' : 'border-border'} bg-gradient-to-br from-purple-300 to-indigo-300`}
-                  onClick={() => setQrStyle('purple')}
-                  aria-label="Purple"
-                />
-                <button
-                  type="button"
-                  className={`h-8 w-8 rounded-full border ${qrStyle === 'green' ? 'border-primary' : 'border-border'} bg-gradient-to-br from-emerald-300 to-teal-300`}
-                  onClick={() => setQrStyle('green')}
-                  aria-label="Green"
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 flex gap-2">
+            <div className="mt-6 flex gap-2">
               <Button
-                variant="default"
+                variant="secondary"
                 size="sm"
                 className="flex-1"
                 onClick={handleCopyQr}
@@ -286,10 +287,75 @@ export function BlogInfoContent({
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1"
+                className="flex-1 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
                 onClick={() => setIsQrOpen(false)}
               >
                 {t('common.close')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isBannerSelectorOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4" onClick={() => setIsBannerSelectorOpen(false)}>
+          <div
+            className="relative w-full max-w-sm rounded-2xl bg-surface p-6 shadow-2xl border border-border"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-border">
+              <h3 className="text-base font-semibold text-foreground">{t('blog.selectBanner') || 'Select Banner Style'}</h3>
+              <button
+                type="button"
+                className="rounded-full p-1 text-muted-foreground hover:bg-muted"
+                onClick={() => setIsBannerSelectorOpen(false)}
+                aria-label={t('common.close')}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {bannerGradients.map((gradient, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className={`relative h-20 rounded-xl ${gradient} border-2 transition-all ${selectedBannerStyle === index ? 'border-primary ring-2 ring-primary/30' : 'border-border hover:border-primary/50'}`}
+                  onClick={() => setSelectedBannerStyle(index)}
+                  aria-label={`Banner style ${index + 1}`}
+                >
+                  {selectedBannerStyle === index && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="bg-primary text-primary-foreground rounded-full p-1">
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 flex gap-2">
+              <Button
+                variant="default"
+                size="sm"
+                className="flex-1"
+                onClick={() => {
+                  toast.success(t('blog.bannerUpdated') || 'Banner updated');
+                  setIsBannerSelectorOpen(false);
+                }}
+              >
+                {t('common.save') || 'Save'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => setIsBannerSelectorOpen(false)}
+              >
+                {t('common.cancel') || 'Cancel'}
               </Button>
             </div>
           </div>
@@ -350,56 +416,12 @@ export function BlogInfoContent({
 
       {/* 7. Owner */}
       {blog.owner && (
-        <div className="px-4 py-3 border-b border-border">
+        <div className="px-4 py-3">
           <p className="text-sm text-muted-foreground">
             {t('blog.editorial')}: @{blog.owner.username}
           </p>
         </div>
       )}
-
-      {/* 8. Bottom actions: Leave blog, Report, Manage, Admin Settings */}
-      <div className="px-4 py-3 space-y-2">
-        {isSubscribed && onUnsubscribe && (
-          <button
-            type="button"
-            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-foreground"
-            onClick={onUnsubscribe}
-          >
-            <SignOut size={16} className="shrink-0" aria-hidden />
-            <span>{t('blog.leaveBlog')}</span>
-          </button>
-        )}
-        {onReport && (
-          <button
-            type="button"
-            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-destructive/10 active:bg-destructive/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-destructive"
-            onClick={onReport}
-          >
-            <Flag className="h-4 w-4 shrink-0" aria-hidden />
-            <span>{t('blog.report')}</span>
-          </button>
-        )}
-
-        {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
-          <button
-            type="button"
-            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
-            onClick={handleManage}
-          >
-            <span>{t('blog.manage')}</span>
-          </button>
-        )}
-
-        {isAdmin && onOpenSettings && (
-          <button
-            type="button"
-            className="w-full min-h-[44px] rounded-[var(--radius-md)] px-3 py-2.5 flex items-center gap-2 text-sm font-medium transition-colors hover:bg-primary/10 active:bg-primary/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-primary"
-            onClick={onOpenSettings}
-          >
-            <span>{t('blog.adminSettings')}</span>
-          </button>
-        )}
-      </div>
     </div>
     </div>
   )

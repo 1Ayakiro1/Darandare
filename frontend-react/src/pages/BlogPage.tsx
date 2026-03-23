@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/pagination';
 import { useAppShell } from '@/components/app-shell';
 import { toast } from 'sonner';
+import { useAdminRole } from '@/hooks/useAdminRole';
 
 const PAGE_SIZE = 20;
 
@@ -120,6 +121,7 @@ export default function BlogPage() {
   // Only the blog owner can publish posts. Editor publishing is not yet implemented.
   const isOwner = !!(user && blog && blog.owner_id === user.id);
   const canPublish = isOwner;
+  const { isAdmin: isGlobalAdmin } = useAdminRole();
 
   const subscribedQuery = useQuery({
     queryKey: ['blog-subscribed', blog?.id],
@@ -239,7 +241,7 @@ export default function BlogPage() {
           blog={blog}
           realmSlug={realmSlug}
           isOwner={!!isOwner}
-          isAdmin={!!isOwner}
+          isAdmin={isGlobalAdmin || !!isOwner}
           isSubscribed={isSubscribed}
           posts={posts}
           onSubscribe={handleSubscribe}
@@ -388,9 +390,13 @@ export default function BlogPage() {
         {isOwner && blog && (
           <BlogManageSheet
             blogId={blog.id}
+            blog={blog}
             open={showManageSheet}
             onOpenChange={setShowManageSheet}
             onDeleted={() => navigate(`${communityBase}/posts`)}
+            onUpdated={() => {
+              queryClient.invalidateQueries({ queryKey: queryKeys.blogBySlug(realmSlug, blog.slug) });
+            }}
           />
         )}
 
