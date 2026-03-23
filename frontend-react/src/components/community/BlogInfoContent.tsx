@@ -40,6 +40,8 @@ export function BlogInfoContent({
   onSubscribe,
   onUnsubscribe,
   onReport,
+  onShare,
+  posts,
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
