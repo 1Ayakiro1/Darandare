@@ -4,18 +4,20 @@
  * Used inside BlogInfoSheet and as right panel content in AppShell.
  */
 import { useTranslation } from '@/hooks/useTranslation'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
+import type { Post } from '@/types/post'
 import { Copy, Flag, SignOut } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 
 export interface BlogInfoContentProps {
   blog: Blog
+  onShare?: () => void
+  posts?: Post[]
   /** Realm slug for correct blog URL (e.g. /:realmSlug/community/blogs/:slug). When set, copy link and Discuss link use realm. */
   realmSlug?: string | null
   isOwner: boolean
@@ -60,6 +62,28 @@ export function BlogInfoContent({
     }
   }
 
+  const handleShare = async () => {
+    if (onShare) {
+      onShare()
+      return
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: blog.name,
+          url: blogUrl,
+        })
+      } else {
+        await handleCopyLink()
+      }
+    } catch {
+      toast.error(t('common.error'))
+    }
+  }
+
+  const qrCodeSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(blogUrl)}`
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
       <div className="relative h-44 bg-muted">
@@ -85,6 +109,7 @@ export function BlogInfoContent({
 
       <div className="pt-8 pb-4 px-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
+        <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
           <p className="text-sm text-muted-foreground mt-1">
             {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
@@ -123,7 +148,36 @@ export function BlogInfoContent({
         </div>
       </div>
 
-      {/* 4. Link (slug) */}
+      {/* 4. Channel link + QR */}
+      <div className="border-t border-border px-4 py-3">
+        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+          {t('blog.channelLink') || 'Ссылка канала'}
+        </h3>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-foreground truncate flex-1" title={blogUrl}>
+              {blogUrl}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 min-w-[44px] min-h-[44px]"
+              onClick={handleCopyLink}
+              aria-label={t('blog.copyLink')}
+            >
+              <Copy className="h-4 w-4" aria-hidden />
+            </Button>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <img src={qrCodeSrc} alt={t('blog.qrCodeAlt') || 'QR code'} className="h-32 w-32 rounded border border-border" />
+            <Button variant="outline" size="sm" onClick={handleShare}>
+              {t('blog.shareQr') || 'Поделиться QR'}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Link (slug) */}
       <div>
         <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
           {t('blog.link')}
@@ -168,6 +222,27 @@ export function BlogInfoContent({
                   className="text-sm text-primary hover:underline"
                 >
                   {getHubDisplayName(hub, t)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {posts && posts.length > 0 && (
+        <div>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
+            {t('blog.latestPosts') || 'Статьи блога'}
+          </h3>
+          <ul className="space-y-1">
+            {posts.slice(0, 6).map((post) => (
+              <li key={post.id}>
+                <Link
+                  to={realmSlug ? `/${realmSlug}/community/posts/${post.id}` : `/community/posts/${post.id}`}
+                  className="flex items-center justify-between text-sm text-foreground hover:text-primary hover:underline"
+                >
+                  <span className="truncate">{post.title || t('blog.untitled')}</span>
+                  <span className="text-xs text-muted-foreground">{new Date(post.published_at).toLocaleDateString()}</span>
                 </Link>
               </li>
             ))}

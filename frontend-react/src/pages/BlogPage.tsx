@@ -232,6 +232,8 @@ export default function BlogPage() {
           realmSlug={realmSlug}
           isOwner={!!isOwner}
           isSubscribed={isSubscribed}
+          posts={posts}
+          onShare={handleShareBlog}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
