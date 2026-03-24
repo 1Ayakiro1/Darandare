@@ -15,7 +15,6 @@ import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear, DotsThreeVertical, ShareNe
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { SharePanel } from './SharePanel'
 
 export interface BlogInfoContentProps {
   blog: Blog
@@ -65,7 +64,6 @@ export function BlogInfoContent({
   const [isBannerSelectorOpen, setIsBannerSelectorOpen] = useState(false)
   const [selectedBannerStyle, setSelectedBannerStyle] = useState<number>(0)
   const [qrCopied, setQrCopied] = useState(false)
-  const [isShareOpen, setIsShareOpen] = useState(false)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
   const handleManage = () => {
@@ -83,6 +81,25 @@ export function BlogInfoContent({
       toast.success(t('blog.copyLink'))
     } catch {
       toast.error(t('common.error'))
+    }
+  }
+
+  const handleShare = async () => {
+    // Mobile: use native share
+    if (typeof window !== 'undefined' && 'share' in navigator && window.innerWidth < 768) {
+      try {
+        await navigator.share({
+          title: blog.name,
+          text: blog.description || `Check out ${blog.name}`,
+          url: blogUrl,
+        })
+      } catch (error) {
+        // If native share fails, fall back to copy link
+        handleCopyLink()
+      }
+    } else {
+      // Desktop: just copy link
+      handleCopyLink()
     }
   }
 
@@ -193,10 +210,7 @@ export function BlogInfoContent({
             <button
               type="button"
               className="flex items-center justify-center h-10 rounded-[var(--radius-md)] bg-surface-hover hover:bg-muted transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => {
-                alert('Share button clicked! isShareOpen: ' + isShareOpen);
-                setIsShareOpen(true);
-              }}
+              onClick={handleShare}
               aria-label={t('common.share')}
               title={t('common.share')}
             >
@@ -518,15 +532,7 @@ export function BlogInfoContent({
         </div>
       )}
 
-      {/* Share Panel */}
-      {console.log('Rendering SharePanel with isShareOpen:', isShareOpen)}
-      <SharePanel
-        open={isShareOpen}
-        onOpenChange={setIsShareOpen}
-        url={typeof window !== 'undefined' ? `${window.location.origin}${realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`}` : `${realmSlug ? `/${realmSlug}/community/blogs/${blog.slug}` : `/community/blogs/${blog.slug}`}`}
-        title={blog.name}
-      />
-    </div>
+      </div>
     </div>
   )
 }

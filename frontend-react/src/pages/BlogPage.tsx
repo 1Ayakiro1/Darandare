@@ -139,7 +139,6 @@ export default function BlogPage() {
   const isSubscribed = subscribedQuery.data ?? false;
 
   const handleShareBlog = useCallback(() => {
-    alert('Share button clicked! Opening SharePanel...');
     setShowSharePanel(true);
   }, []);
 
