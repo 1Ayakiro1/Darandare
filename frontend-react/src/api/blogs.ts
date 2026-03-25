@@ -917,6 +917,11 @@ export async function unbanUserInBlog(blogId: string, userId: string): Promise<v
     logger.error('[blogs] unbanUserInBlog', error);
     throw error;
   }
+}
+
+/**
+ * Get blog subscribers (users who are subscribed to the blog)
+ */
 export async function getBlogSubscribers(blogId: string): Promise<Array<{
   id: string
   username: string
