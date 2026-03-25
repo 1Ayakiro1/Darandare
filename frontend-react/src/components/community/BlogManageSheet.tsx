@@ -18,6 +18,7 @@ import {
 } from '@/api/blogs';
 import { searchProfilesByTag } from '@/api/profile';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Sheet,
   SheetContent,
@@ -309,101 +310,111 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                       className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     />
                   </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="hide-users"
-                      checked={hideUsers}
-                      onChange={(e) => setHideUsers(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="hide-users" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.hideUsers')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="hide-administration"
-                      checked={hideAdministration}
-                      onChange={(e) => setHideAdministration(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="hide-administration" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.hideAdministration')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="allow-comments"
-                      checked={allowComments}
-                      onChange={(e) => setAllowComments(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="allow-comments" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.allowComments')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="allow-subscriptions"
-                      checked={allowSubscriptions}
-                      onChange={(e) => setAllowSubscriptions(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="allow-subscriptions" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.allowSubscriptions')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="private-blog"
-                      checked={isPrivate}
-                      onChange={(e) => setIsPrivate(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="private-blog" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.privateBlog')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="require-approval"
-                      checked={requireApprovalToJoin}
-                      onChange={(e) => setRequireApprovalToJoin(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="require-approval" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.requireApprovalToJoin')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="show-subscribers-count"
-                      checked={showSubscribersCount}
-                      onChange={(e) => setShowSubscribersCount(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="show-subscribers-count" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.showSubscribersCount')}
-                    </label>
-                  </div>
-                  <div className="flex items-center space-x-2 py-2">
-                    <input
-                      type="checkbox"
-                      id="show-members-list"
-                      checked={showMembersList}
-                      onChange={(e) => setShowMembersList(e.target.checked)}
-                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    />
-                    <label htmlFor="show-members-list" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {t('blog.showMembersList')}
-                    </label>
+                  <Button 
+                    onClick={handleSaveSettings} 
+                    disabled={isSaving || !blogName.trim()}
+                    className="w-full"
+                  >
+                    {isSaving ? t('common.saving') : t('common.save')}
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Privacy Section */}
+            <AccordionItem
+              value="privacy"
+              className="border border-border/60 rounded-[var(--radius-md)] px-0 bg-surface-subtle"
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">{t('blog.privacy')}</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 px-4 pb-4 pt-2">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="hide-users" className="text-sm font-medium cursor-pointer">
+                        {t('blog.hideUsers')}
+                      </label>
+                      <Checkbox
+                        id="hide-users"
+                        checked={hideUsers}
+                        onCheckedChange={(checked) => setHideUsers(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="hide-administration" className="text-sm font-medium cursor-pointer">
+                        {t('blog.hideAdministration')}
+                      </label>
+                      <Checkbox
+                        id="hide-administration"
+                        checked={hideAdministration}
+                        onCheckedChange={(checked) => setHideAdministration(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="allow-comments" className="text-sm font-medium cursor-pointer">
+                        {t('blog.allowComments')}
+                      </label>
+                      <Checkbox
+                        id="allow-comments"
+                        checked={allowComments}
+                        onCheckedChange={(checked) => setAllowComments(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="allow-subscriptions" className="text-sm font-medium cursor-pointer">
+                        {t('blog.allowSubscriptions')}
+                      </label>
+                      <Checkbox
+                        id="allow-subscriptions"
+                        checked={allowSubscriptions}
+                        onCheckedChange={(checked) => setAllowSubscriptions(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="private-blog" className="text-sm font-medium cursor-pointer">
+                        {t('blog.privateBlog')}
+                      </label>
+                      <Checkbox
+                        id="private-blog"
+                        checked={isPrivate}
+                        onCheckedChange={(checked) => setIsPrivate(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="require-approval" className="text-sm font-medium cursor-pointer">
+                        {t('blog.requireApprovalToJoin')}
+                      </label>
+                      <Checkbox
+                        id="require-approval"
+                        checked={requireApprovalToJoin}
+                        onCheckedChange={(checked) => setRequireApprovalToJoin(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="show-subscribers-count" className="text-sm font-medium cursor-pointer">
+                        {t('blog.showSubscribersCount')}
+                      </label>
+                      <Checkbox
+                        id="show-subscribers-count"
+                        checked={showSubscribersCount}
+                        onCheckedChange={(checked) => setShowSubscribersCount(checked === true)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <label htmlFor="show-members-list" className="text-sm font-medium cursor-pointer">
+                        {t('blog.showMembersList')}
+                      </label>
+                      <Checkbox
+                        id="show-members-list"
+                        checked={showMembersList}
+                        onCheckedChange={(checked) => setShowMembersList(checked === true)}
+                      />
+                    </div>
                   </div>
                   <Button 
                     onClick={handleSaveSettings} 
@@ -412,37 +423,53 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                   >
                     {isSaving ? t('common.saving') : t('common.save')}
                   </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
 
-                  {/* Danger zone: delete blog */}
-                  <div className="pt-4 border-t border-border/60">
-                    <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
-                          <Warning size={16} aria-hidden />
-                          {t('blog.deleteBlog')}
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
-                          <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleDeleteBlog();
-                            }}
-                            disabled={isDeleting}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                          >
-                            {isDeleting ? t('common.deleting') : t('common.delete')}
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+            {/* Danger Zone Section */}
+            <AccordionItem
+              value="danger"
+              className="border border-destructive/60 rounded-[var(--radius-md)] px-0 bg-destructive/5"
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <Warning className="w-4 h-4 text-destructive" />
+                  <span className="text-sm font-medium text-destructive">{t('blog.dangerZone')}</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 px-4 pb-4 pt-2">
+                  <div className="text-sm text-muted-foreground">
+                    {t('blog.dangerZoneDescription') || 'Необратимые действия для вашего блога'}
                   </div>
+                  <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                        <Warning size={16} aria-hidden />
+                        {t('blog.deleteBlog')}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                        <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleDeleteBlog();
+                          }}
+                          disabled={isDeleting}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isDeleting ? t('common.deleting') : t('common.delete')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </AccordionContent>
             </AccordionItem>
