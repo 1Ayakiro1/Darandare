@@ -14,7 +14,7 @@ import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, getBlogUsers } from '@/api/blogs';
 import { getPosts, getPost } from '@/api/posts';
 import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
@@ -138,6 +138,16 @@ export default function BlogPage() {
 
   const isSubscribed = subscribedQuery.data ?? false;
 
+  const usersQuery = useQuery({
+    queryKey: ['blog-users', blog?.id],
+    queryFn: () => (blog ? getBlogUsers(blog.id) : Promise.resolve([])),
+    enabled: !!blog?.id,
+    staleTime: DEFAULT_STALE_TIME,
+    gcTime: LONG_GC_TIME,
+  });
+
+  const blogUsers = usersQuery.data ?? [];
+
   const handleShareBlog = useCallback(() => {
     setShowSharePanel(true);
   }, []);
@@ -225,6 +235,7 @@ export default function BlogPage() {
           isAdmin={!!isGlobalAdmin}
           isSubscribed={isSubscribed}
           posts={posts}
+          users={blogUsers}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
@@ -321,7 +332,7 @@ export default function BlogPage() {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe, handleToggleNotifications, handleInvite]);
+  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe, handleToggleNotifications, handleInvite, blogUsers]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);

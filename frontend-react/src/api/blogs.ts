@@ -954,3 +954,38 @@ export async function getBlogSubscribers(blogId: string): Promise<Array<{
     avatar_url: sub.users.avatar_url,
   })) || [];
 }
+
+/**
+ * Get all users for a blog (owner, admins, editors, members)
+ */
+export async function getBlogUsers(blogId: string): Promise<Array<{
+  id: string
+  username: string
+  avatar_url?: string | null
+  role?: string
+}>> {
+  const { data, error } = await supabase
+    .from('blog_users')
+    .select(`
+      role,
+      user:profiles (id, username, avatar_url)
+    `)
+    .eq('blog_id', blogId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    // If the table doesn't exist yet, we silently return an empty array
+    // to prevent page crashes.
+    return [];
+  }
+
+  return (data || [])
+    .filter((row: any) => row.user) // Ensure profile exists
+    .map((row: any) => ({
+      id: row.user.id,
+      username: row.user.username,
+      avatar_url: row.user.avatar_url,
+      role: row.role,
+    }));
+}
+
