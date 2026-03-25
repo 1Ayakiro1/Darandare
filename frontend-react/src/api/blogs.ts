@@ -917,51 +917,6 @@ export async function unbanUserInBlog(blogId: string, userId: string): Promise<v
     logger.error('[blogs] unbanUserInBlog', error);
     throw error;
   }
-}
-
-/**
- * Get blog users with roles from blog_users table
- */
-export async function getBlogUsers(blogId: string): Promise<Array<{
-  id: string
-  username: string
-  avatar_url?: string | null
-  role?: string
-}>> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-
-  const { data, error } = await supabase
-    .from('blog_users')
-    .select(`
-      user_id,
-      role,
-      users (
-        id,
-        username,
-        avatar_url
-      )
-    `)
-    .eq('blog_id', blogId)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    throw error;
-  }
-
-  return data?.map((blogUser: any) => ({
-    id: blogUser.users.id,
-    username: blogUser.users.username,
-    avatar_url: blogUser.users.avatar_url,
-    role: blogUser.role,
-  })) || [];
-}
-
-/**
- * Get blog subscribers (users who are subscribed to the blog)
- */
 export async function getBlogSubscribers(blogId: string): Promise<Array<{
   id: string
   username: string

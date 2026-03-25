@@ -14,7 +14,7 @@ import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getBlogBySlug, getBlogUsers, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog } from '@/api/blogs';
 import { getPosts, getPost } from '@/api/posts';
 import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
@@ -159,16 +159,6 @@ export default function BlogPage() {
   const posts = postsQuery.data?.posts ?? [];
   const total = postsQuery.data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
-
-  // Get blog users with roles
-  const usersQuery = useQuery({
-    queryKey: ['blog-users', blog?.id],
-    queryFn: () => (blog ? getBlogUsers(blog.id) : Promise.resolve([])),
-    enabled: !!blog && !!user,
-    staleTime: 60 * 1000,
-  });
-
-  const users = usersQuery.data ?? [];
 
   useDocumentTitle(blog ? blog.name : t('appShell.title.blog'));
 
