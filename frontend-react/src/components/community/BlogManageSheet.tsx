@@ -415,52 +415,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
               </AccordionContent>
             </AccordionItem>
 
-            {/* Danger Zone Section */}
-            <AccordionItem
-              value="danger"
-              className="border border-destructive/60 rounded-[var(--radius-md)] px-0 bg-destructive/5"
-            >
-              <AccordionTrigger className="px-4 py-3 hover:no-underline">
-                <div className="flex items-center gap-2">
-                  <Warning className="w-4 h-4 text-destructive" />
-                  <span className="text-sm font-medium text-destructive">{t('blog.dangerZone')}</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-4 px-4 pb-4 pt-2">
-                  <div className="text-sm text-muted-foreground">
-                    {t('blog.dangerZoneDescription') || 'Необратимые действия для вашего блога'}
-                  </div>
-                  <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
-                        <Warning size={16} aria-hidden />
-                        {t('blog.deleteBlog')}
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
-                        <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleDeleteBlog();
-                          }}
-                          disabled={isDeleting}
-                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        >
-                          {isDeleting ? t('common.deleting') : t('common.delete')}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+
           </Accordion>
 
           <Accordion
