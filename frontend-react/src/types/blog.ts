@@ -72,6 +72,7 @@ export interface BlogEditor {
   user_id: string
   added_by: string
   created_at: string
+  role: 'admin' | 'editor'
   user?: { id: string; username: string; nickname: string; avatar_url: string | null }
 }
 
