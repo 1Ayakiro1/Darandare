@@ -7,8 +7,9 @@ import { Users, Shield } from '@phosphor-icons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getBlogEditors } from '@/api/blogs';
+import { getBlogMembers } from '@/api/blogs';
 import type { Blog } from '@/types/blog';
+import { logger } from '@/lib/logger';
 
 interface BlogMembersSectionProps {
   blog: Blog;
@@ -19,8 +20,8 @@ export function BlogMembersSection({ blog, blogId }: BlogMembersSectionProps) {
   const { t } = useTranslation();
 
   const editorsQuery = useQuery({
-    queryKey: ['blog-editors', blogId],
-    queryFn: () => getBlogEditors(blogId),
+    queryKey: ['blog-members', blogId],
+    queryFn: () => getBlogMembers(blogId),
     enabled: !!blogId,
     staleTime: 2 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -30,10 +31,60 @@ export function BlogMembersSection({ blog, blogId }: BlogMembersSectionProps) {
   const admins = editors.filter((e) => e.role === 'admin');
   const blogEditors = editors.filter((e) => e.role === 'editor');
 
+  // Debug logging
+  console.log('%c[Component] BlogMembersSection RENDER', 'color: #9333ea; font-weight: bold', {
+    blogId,
+    isLoading: editorsQuery.isLoading,
+    isError: editorsQuery.isError,
+    error: editorsQuery.error,
+    editorsCountTotal: editors.length,
+    adminsCount: admins.length,
+    editorsCount: blogEditors.length,
+    hideAdministration: (blog as any).hide_administration,
+    owner: blog.owner,
+  });
+  
+  logger.debug('[BlogMembersSection]', {
+    blogId,
+    isLoading: editorsQuery.isLoading,
+    isError: editorsQuery.isError,
+    error: editorsQuery.error,
+    editorsCountTotal: editors.length,
+    adminsCount: admins.length,
+    editorsCount: blogEditors.length,
+    owner: blog.owner,
+  });
+
   // Show owner and admins
+  // If administration is hidden by blog owner, don't show members section
+  if ((blog as any).hide_administration) {
+    console.log('%c[Component] BlogMembersSection HIDDEN (hide_administration=true)', 'color: #f59e0b; font-weight: bold', { blogId });
+    logger.debug('[BlogMembersSection] Administration hidden by blog owner');
+    return (
+      <div className="px-4 py-3 border-b border-border">
+        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+          {t('blog.members')}
+        </h3>
+        <p className="text-sm text-muted-foreground">{t('blog.administrationHidden')}</p>
+      </div>
+    );
+  }
+
   const hasMembers = !!blog.owner || admins.length > 0 || blogEditors.length > 0;
 
-  if (!hasMembers) return null;
+  if (!hasMembers && !editorsQuery.isLoading) {
+    console.log('%c[Component] BlogMembersSection NO MEMBERS', 'color: #f59e0b', { blogId, hasOwner: !!blog.owner, adminsCount: admins.length, editorsCount: blogEditors.length });
+    logger.debug('[BlogMembersSection] No members to show');
+    return null;
+  }
+
+  console.log('%c[Component] BlogMembersSection RENDERING MEMBERS SECTION', 'color: #16a34a; font-weight: bold', { 
+    blogId, 
+    hasOwner: !!blog.owner, 
+    adminsCount: admins.length, 
+    editorsCount: blogEditors.length,
+    isLoading: editorsQuery.isLoading 
+  });
 
   return (
     <div className="px-4 py-3 border-b border-border">
