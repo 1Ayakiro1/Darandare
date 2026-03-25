@@ -968,7 +968,7 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
     .from('blog_users')
     .select(`
       role,
-      user:profiles (id, username, avatar_url)
+      user:profiles!blog_users_user_id_fkey (id, username, avatar_url)
     `)
     .eq('blog_id', blogId)
     .order('created_at', { ascending: true });
