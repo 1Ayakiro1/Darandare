@@ -4,6 +4,7 @@
  * Used inside BlogInfoSheet and as right panel content in AppShell.
  */
 import { useState } from 'react'
+import { BlogUserManageDialog } from '@/components/community/BlogUserManageDialog'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -31,6 +32,7 @@ export interface BlogInfoContentProps {
   onSubscribe?: () => void
   onUnsubscribe?: () => void
   onReport?: () => void
+  onReportUser?: (userId: string, username: string) => void
   onToggleNotifications?: () => void
   /** Users list for the blog */
   users?: Array<{
@@ -53,6 +55,7 @@ export function BlogInfoContent({
   onSubscribe,
   onUnsubscribe,
   onReport,
+  onReportUser,
   onToggleNotifications,
   posts,
   users = [],
@@ -62,6 +65,7 @@ export function BlogInfoContent({
   const [isBannerSelectorOpen, setIsBannerSelectorOpen] = useState(false)
   const [selectedBannerStyle, setSelectedBannerStyle] = useState<number>(0)
   const [qrCopied, setQrCopied] = useState(false)
+  const [manageUser, setManageUser] = useState<{ id: string; username: string; avatar_url?: string | null; role?: string } | null>(null)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
   const handleManage = () => {
@@ -443,13 +447,21 @@ export function BlogInfoContent({
       )}
 
       {/* 7. Administration */}
-      {users && users.length > 0 ? (
-        <div className="px-4 py-3 border-t border-border">
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            {t('blog.administration') || 'Администрация'}
-          </h3>
-          <div className="space-y-2">
-            {users.filter(user => user.role === 'admin' || user.role === 'owner').map((user) => (
+      {(() => {
+        const admins = users?.filter(u => u.role === 'admin' || u.role === 'owner') || [];
+        const isHidden = blog.hide_administration && !isOwner && !isAdmin;
+        return (
+          <div className="px-4 py-3 border-t border-border">
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              {t('blog.administration') || 'Администрация'}
+            </h3>
+            {isHidden || admins.length === 0 ? (
+              <div className="text-sm text-muted-foreground text-center py-2">
+                {t('blog.administrationHidden') || 'Администрация скрыта владельцем блога'}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {admins.map((user) => (
               <div key={user.id} className="flex items-center justify-between p-2 rounded-lg bg-muted/30 border border-border/50">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
@@ -476,6 +488,16 @@ export function BlogInfoContent({
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
+                    {(isOwner || isAdmin) && (
+                      <DropdownMenuItem
+                        className="gap-2"
+                        onClick={() => {
+                          setManageUser(user)
+                        }}
+                      >
+                        {t('blog.manageUser') || 'Управлять пользователем'}
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       className="gap-2"
                       onClick={() => {
@@ -494,36 +516,44 @@ export function BlogInfoContent({
                     >
                       {t('blog.copyUserId') || 'Копировать ID'}
                     </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ))}
-            {users.filter(user => user.role === 'admin' || user.role === 'owner').length === 0 && (
-              <div className="text-sm text-muted-foreground text-center py-2">
-                {t('blog.administrationHidden') || 'Администрация скрыта владельцем блога'}
-              </div>
+                    {user.role !== 'owner' && (
+                      <DropdownMenuItem
+                        className="gap-2 text-destructive focus:text-destructive"
+                        onClick={() => onReportUser?.(user.id, user.username)}
+                      >
+                        {t('blog.reportUser') || 'Пожаловаться'}
+                      </DropdownMenuItem>
+                    )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ))}
+            </div>
             )}
           </div>
-        </div>
-      ) : (
-        <div className="px-4 py-3 border-t border-border">
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            {t('blog.administration') || 'Администрация'}
-          </h3>
-          <div className="text-sm text-muted-foreground text-center py-2">
-            {t('blog.administrationHidden') || 'Администрация скрыта владельцем блога'}
-          </div>
-        </div>
-      )}
+        )
+      })()}
 
       {/* 8. Users List */}
-      {users && users.length > 0 && (
-        <div className="px-4 py-3 border-t border-border">
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            {t('blog.members') || 'Участники'} ({users.filter(user => user.role !== 'admin' && user.role !== 'owner').length})
-          </h3>
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {users.filter(user => user.role !== 'admin' && user.role !== 'owner').map((user) => (
+      {(() => {
+        const members = users?.filter(u => u.role !== 'admin' && u.role !== 'owner') || [];
+        // show_members_list defaults to true. hide_users overrides it if present.
+        const shouldHide = (blog.hide_users || blog.show_members_list === false) && !isOwner && !isAdmin;
+        
+        if (members.length === 0 && !shouldHide) return null;
+        
+        return (
+          <div className="px-4 py-3 border-t border-border">
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              {t('blog.members') || 'Участники'} {shouldHide ? '' : `(${members.length})`}
+            </h3>
+            {shouldHide ? (
+              <div className="text-sm text-muted-foreground text-center py-2">
+                {t('blog.membersHidden') || 'Список участников скрыт'}
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {members.map((user) => (
               <div key={user.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
@@ -561,9 +591,9 @@ export function BlogInfoContent({
                     </DropdownMenuItem>
                     {(isOwner || isAdmin) && (
                       <DropdownMenuItem
-                        className="gap-2 text-destructive focus:text-destructive"
+                        className="gap-2"
                         onClick={() => {
-                          // TODO: Open manage user dialog
+                          setManageUser(user)
                         }}
                       >
                         {t('blog.manageUser') || 'Управлять пользователем'}
@@ -581,7 +611,7 @@ export function BlogInfoContent({
                     <DropdownMenuItem
                       className="gap-2 text-destructive focus:text-destructive"
                       onClick={() => {
-                        // TODO: Open report user dialog
+                        onReportUser?.(user.id, user.username)
                       }}
                     >
                       {t('blog.reportUser') || 'Пожаловаться'}
@@ -591,7 +621,19 @@ export function BlogInfoContent({
               </div>
             ))}
           </div>
+            )}
         </div>
+        )
+      })()}
+
+      {manageUser && (
+        <BlogUserManageDialog
+          open={!!manageUser}
+          onOpenChange={(open) => !open && setManageUser(null)}
+          blogId={blog.id}
+          user={manageUser}
+          isCurrentUserOwner={isOwner}
+        />
       )}
 
       </div>

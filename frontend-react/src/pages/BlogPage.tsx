@@ -239,6 +239,7 @@ export default function BlogPage() {
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
+          onReportUser={(userId, username) => setReportTarget({ type: 'user', id: userId, label: username })}
           onOpenSettings={(isOwner || isGlobalAdmin) ? () => setShowManageSheet(true) : undefined}
           onOpenManage={() => setShowManageSheet(true)}
           onOpenManageFromPanel={() => {
