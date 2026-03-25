@@ -53,7 +53,18 @@ import { cn } from '@/lib/utils';
 
 interface BlogManageSheetProps {
   blogId: string;
-  blog?: { name: string; description: string | null; is_private?: boolean } | null;
+  blog?: { 
+    name: string; 
+    description: string | null; 
+    is_private?: boolean;
+    hide_users?: boolean;
+    hide_administration?: boolean;
+    allow_comments?: boolean;
+    allow_subscriptions?: boolean;
+    require_approval_to_join?: boolean;
+    show_subscribers_count?: boolean;
+    show_members_list?: boolean;
+  } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after blog is successfully deleted (navigate and close). */
@@ -78,6 +89,14 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
   // Settings form state
   const [blogName, setBlogName] = useState(blog?.name ?? '');
   const [blogDescription, setBlogDescription] = useState(blog?.description ?? '');
+  const [hideUsers, setHideUsers] = useState(blog?.hide_users ?? false);
+  const [hideAdministration, setHideAdministration] = useState(blog?.hide_administration ?? false);
+  const [allowComments, setAllowComments] = useState(blog?.allow_comments ?? true);
+  const [allowSubscriptions, setAllowSubscriptions] = useState(blog?.allow_subscriptions ?? true);
+  const [isPrivate, setIsPrivate] = useState(blog?.is_private ?? false);
+  const [requireApprovalToJoin, setRequireApprovalToJoin] = useState(blog?.require_approval_to_join ?? false);
+  const [showSubscribersCount, setShowSubscribersCount] = useState(blog?.show_subscribers_count ?? true);
+  const [showMembersList, setShowMembersList] = useState(blog?.show_members_list ?? true);
   const [isSaving, setIsSaving] = useState(false);
 
   const editorsQuery = useQuery({
@@ -150,9 +169,18 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
       await updateBlog(blogId, {
         name: blogName.trim(),
         description: blogDescription.trim() || null,
+        hide_users: hideUsers,
+        hide_administration: hideAdministration,
+        allow_comments: allowComments,
+        allow_subscriptions: allowSubscriptions,
+        is_private: isPrivate,
+        require_approval_to_join: requireApprovalToJoin,
+        show_subscribers_count: showSubscribersCount,
+        show_members_list: showMembersList,
       });
       queryClient.invalidateQueries({ queryKey: ['blog', blogId] });
       queryClient.invalidateQueries({ queryKey: ['blog-by-slug'] });
+      queryClient.invalidateQueries({ queryKey: ['blog-users', blogId] });
       toast.success(t('blog.settingsSaved') || 'Settings saved');
       onUpdated?.();
     } catch (e) {
@@ -280,6 +308,102 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                       maxLength={500}
                       className="w-full min-h-[100px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     />
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="hide-users"
+                      checked={hideUsers}
+                      onChange={(e) => setHideUsers(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="hide-users" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.hideUsers')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="hide-administration"
+                      checked={hideAdministration}
+                      onChange={(e) => setHideAdministration(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="hide-administration" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.hideAdministration')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="allow-comments"
+                      checked={allowComments}
+                      onChange={(e) => setAllowComments(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="allow-comments" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.allowComments')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="allow-subscriptions"
+                      checked={allowSubscriptions}
+                      onChange={(e) => setAllowSubscriptions(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="allow-subscriptions" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.allowSubscriptions')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="private-blog"
+                      checked={isPrivate}
+                      onChange={(e) => setIsPrivate(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="private-blog" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.privateBlog')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="require-approval"
+                      checked={requireApprovalToJoin}
+                      onChange={(e) => setRequireApprovalToJoin(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="require-approval" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.requireApprovalToJoin')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="show-subscribers-count"
+                      checked={showSubscribersCount}
+                      onChange={(e) => setShowSubscribersCount(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="show-subscribers-count" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.showSubscribersCount')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2 py-2">
+                    <input
+                      type="checkbox"
+                      id="show-members-list"
+                      checked={showMembersList}
+                      onChange={(e) => setShowMembersList(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background text-primary focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    />
+                    <label htmlFor="show-members-list" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {t('blog.showMembersList')}
+                    </label>
                   </div>
                   <Button 
                     onClick={handleSaveSettings} 

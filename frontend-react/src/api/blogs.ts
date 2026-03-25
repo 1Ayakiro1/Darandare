@@ -47,6 +47,15 @@ function transformBlog(raw: unknown): Blog {
             avatar_url: ((r.owner as Record<string, unknown>).avatar_url as string) || null,
           }
         : undefined,
+    // Privacy and visibility settings
+    hide_users: r.hide_users != null ? Boolean(r.hide_users) : undefined,
+    hide_administration: r.hide_administration != null ? Boolean(r.hide_administration) : undefined,
+    allow_comments: r.allow_comments != null ? Boolean(r.allow_comments) : undefined,
+    allow_subscriptions: r.allow_subscriptions != null ? Boolean(r.allow_subscriptions) : undefined,
+    is_private: r.is_private != null ? Boolean(r.is_private) : undefined,
+    require_approval_to_join: r.require_approval_to_join != null ? Boolean(r.require_approval_to_join) : undefined,
+    show_subscribers_count: r.show_subscribers_count != null ? Boolean(r.show_subscribers_count) : undefined,
+    show_members_list: r.show_members_list != null ? Boolean(r.show_members_list) : undefined,
   };
 }
 
@@ -217,6 +226,17 @@ export async function updateBlog(blogId: string, input: UpdateBlogInput): Promis
   if (input.description !== undefined) updatePayload.description = input.description || null;
   if (input.avatar_url !== undefined) updatePayload.avatar_url = input.avatar_url;
   if (input.banner_url !== undefined) updatePayload.banner_url = input.banner_url;
+  
+  // Privacy and visibility settings
+  if (input.hide_users !== undefined) updatePayload.hide_users = input.hide_users;
+  if (input.hide_administration !== undefined) updatePayload.hide_administration = input.hide_administration;
+  if (input.allow_comments !== undefined) updatePayload.allow_comments = input.allow_comments;
+  if (input.allow_subscriptions !== undefined) updatePayload.allow_subscriptions = input.allow_subscriptions;
+  if (input.is_private !== undefined) updatePayload.is_private = input.is_private;
+  if (input.require_approval_to_join !== undefined) updatePayload.require_approval_to_join = input.require_approval_to_join;
+  if (input.show_subscribers_count !== undefined) updatePayload.show_subscribers_count = input.show_subscribers_count;
+  if (input.show_members_list !== undefined) updatePayload.show_members_list = input.show_members_list;
+  
   updatePayload.updated_at = new Date().toISOString();
 
   const { data, error } = await supabase

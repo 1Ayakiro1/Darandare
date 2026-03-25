@@ -18,6 +18,15 @@ export interface Blog {
   hubs?: { id: string; name: string; slug: string }[]
   /** Owner profile (optional) */
   owner?: { id: string; username: string; nickname: string; avatar_url: string | null }
+  /** Privacy and visibility settings */
+  hide_users?: boolean
+  hide_administration?: boolean
+  allow_comments?: boolean
+  allow_subscriptions?: boolean
+  is_private?: boolean
+  require_approval_to_join?: boolean
+  show_subscribers_count?: boolean
+  show_members_list?: boolean
 }
 
 export interface CreateBlogInput {
@@ -36,6 +45,15 @@ export interface UpdateBlogInput {
   avatar_url?: string | null
   banner_url?: string | null
   hubIds?: string[]
+  /** Privacy and visibility settings */
+  hide_users?: boolean
+  hide_administration?: boolean
+  allow_comments?: boolean
+  allow_subscriptions?: boolean
+  is_private?: boolean
+  require_approval_to_join?: boolean
+  show_subscribers_count?: boolean
+  show_members_list?: boolean
 }
 
 export interface BlogsQueryParams {
