@@ -6308,9 +6308,17 @@
     "dangerZoneDescription": "Необратимые действия для вашего блога",
     "viewProfile": "Профиль",
     "manageUser": "Управлять пользователем",
+    "manageUserDesc": "Изменение роли или ограничение доступа для участника.",
     "copyUserId": "Копировать ID",
     "userIdCopied": "ID скопирован",
-    "reportUser": "Пожаловаться"
+    "reportUser": "Пожаловаться",
+    "membersHidden": "Список участников скрыт",
+    "promoteToAdmin": "Повысить до администратора",
+    "demoteToMember": "Понизить до участника",
+    "banUser": "Заблокировать пользователя",
+    "confirmBan": "Подтвердить блокировку",
+    "settingsSaved": "Настройки сохранены",
+    "failedToSaveSettings": "Не удалось сохранить настройки"
   },
   "channel": {
     "description": "Описание",

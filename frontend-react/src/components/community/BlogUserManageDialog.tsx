@@ -102,7 +102,7 @@ export function BlogUserManageDialog({ open, onOpenChange, blogId, user, isCurre
           </Avatar>
           <div>
             <div className="font-semibold">@{user.username}</div>
-            <div className="text-sm text-muted-foreground capitalize">{user.role || 'Member'}</div>
+            <div className="text-sm text-muted-foreground capitalize">{user.role || t('common.member')}</div>
           </div>
         </div>
 

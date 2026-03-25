@@ -97,7 +97,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
   const [isPrivate, setIsPrivate] = useState(blog?.is_private ?? false);
   const [requireApprovalToJoin, setRequireApprovalToJoin] = useState(blog?.require_approval_to_join ?? false);
   const [showSubscribersCount, setShowSubscribersCount] = useState(blog?.show_subscribers_count ?? true);
-  const [showMembersList, setShowMembersList] = useState(blog?.show_members_list ?? true);
   const [isSaving, setIsSaving] = useState(false);
 
   const editorsQuery = useQuery({
@@ -177,7 +176,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
         is_private: isPrivate,
         require_approval_to_join: requireApprovalToJoin,
         show_subscribers_count: showSubscribersCount,
-        show_members_list: showMembersList,
       });
       queryClient.invalidateQueries({ queryKey: ['blog', blogId] });
       queryClient.invalidateQueries({ queryKey: ['blog-by-slug'] });
@@ -405,16 +403,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                         onCheckedChange={(checked) => setShowSubscribersCount(checked === true)}
                       />
                     </div>
-                    <div className="flex items-center justify-between py-2">
-                      <label htmlFor="show-members-list" className="text-sm font-medium cursor-pointer">
-                        {t('blog.showMembersList')}
-                      </label>
-                      <Checkbox
-                        id="show-members-list"
-                        checked={showMembersList}
-                        onCheckedChange={(checked) => setShowMembersList(checked === true)}
-                      />
-                    </div>
                   </div>
                   <Button 
                     onClick={handleSaveSettings} 
@@ -473,7 +461,13 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                 </div>
               </AccordionContent>
             </AccordionItem>
+          </Accordion>
 
+          <Accordion
+            type="single"
+            collapsible
+            className="space-y-3"
+          >
             {/* Editors Section */}
             <AccordionItem
               value="editors"
@@ -626,11 +620,59 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                 </div>
               </AccordionContent>
             </AccordionItem>
+
+            {/* Danger Zone Section */}
+            <AccordionItem
+              value="danger"
+              className="border border-destructive/60 rounded-[var(--radius-md)] px-0 bg-destructive/5"
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <Warning className="w-4 h-4 text-destructive" />
+                  <span className="text-sm font-medium text-destructive">{t('blog.dangerZone')}</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 px-4 pb-4 pt-2">
+                  <div className="text-sm text-muted-foreground">
+                    {t('blog.dangerZoneDescription') || 'Необратимые действия для вашего блога'}
+                  </div>
+                  <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm" className="w-full gap-2" disabled={isDeleting}>
+                        <Warning size={16} aria-hidden />
+                        {t('blog.deleteBlog')}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t('blog.deleteBlogTitle')}</AlertDialogTitle>
+                        <AlertDialogDescription>{t('blog.deleteBlogConfirm')}</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleDeleteBlog();
+                          }}
+                          disabled={isDeleting}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isDeleting ? t('common.deleting') : t('common.delete')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
           </Accordion>
         </div>
       </div>
     </>
   );
+
 
   if (isMobile) {
     return (

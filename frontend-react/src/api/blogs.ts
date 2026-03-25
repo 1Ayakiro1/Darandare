@@ -699,7 +699,7 @@ export async function isBlogOwnerOrEditor(blogId: string): Promise<boolean> {
 }
 
 /**
- * Get editors of a blog (owner only)
+ * Get editors/admins of a blog (owner only) — reads from blog_users table
  */
 export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
   const {
@@ -713,14 +713,15 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
   }
 
   const { data, error } = await supabase
-    .from('blog_editors')
+    .from('blog_users')
     .select(
       `
-      blog_id, user_id, added_by, created_at,
-      user:profiles!channel_editors_user_id_fkey (id, username, nickname, avatar_url)
+      blog_id, user_id, added_by, created_at, role,
+      user:profiles!blog_users_user_id_fkey (id, username, nickname, avatar_url)
     `
     )
     .eq('blog_id', blogId)
+    .in('role', ['admin', 'editor'])
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -736,6 +737,7 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
       user_id: String(row.user_id),
       added_by: String(row.added_by),
       created_at: String(row.created_at),
+      role: String(row.role) as 'admin' | 'editor',
       user: u
         ? {
             id: String(u.id),
@@ -749,7 +751,7 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
 }
 
 /**
- * Add editor to blog (owner only)
+ * Add editor/admin to blog (owner only) — uses blog_users table
  */
 export async function addBlogEditor(blogId: string, userId: string): Promise<void> {
   const {
@@ -765,11 +767,15 @@ export async function addBlogEditor(blogId: string, userId: string): Promise<voi
     throw new Error('Owner is already the blog owner');
   }
 
-  const { error } = await supabase.from('blog_editors').insert({
-    blog_id: blogId,
-    user_id: userId,
-    added_by: user.id,
-  });
+  const { error } = await supabase.from('blog_users').upsert(
+    {
+      blog_id: blogId,
+      user_id: userId,
+      role: 'admin',
+      added_by: user.id,
+    },
+    { onConflict: 'blog_id,user_id' }
+  );
   if (error) {
     if (error.code === '23505') return;
     logger.error('[blogs] addBlogEditor', error);
@@ -778,7 +784,7 @@ export async function addBlogEditor(blogId: string, userId: string): Promise<voi
 }
 
 /**
- * Remove editor from blog (owner only)
+ * Remove editor/admin from blog (owner only) — uses blog_users table
  */
 export async function removeBlogEditor(blogId: string, userId: string): Promise<void> {
   const {
@@ -792,10 +798,11 @@ export async function removeBlogEditor(blogId: string, userId: string): Promise<
   }
 
   const { error } = await supabase
-    .from('blog_editors')
-    .delete()
+    .from('blog_users')
+    .update({ role: 'member' })
     .eq('blog_id', blogId)
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .in('role', ['admin', 'editor']);
   if (error) {
     logger.error('[blogs] removeBlogEditor', error);
     throw error;
@@ -803,7 +810,7 @@ export async function removeBlogEditor(blogId: string, userId: string): Promise<
 }
 
 /**
- * Get banned users in blog (owner or editor)
+ * Get banned users in blog (owner or admin) — uses blog_users table
  */
 export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
   const {
@@ -813,13 +820,14 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
 
   const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
   const isOwner = blog && (blog as { owner_id: string }).owner_id === user.id;
-  const { data: editor } = await supabase
-    .from('blog_editors')
-    .select('user_id')
+  const { data: adminRow } = await supabase
+    .from('blog_users')
+    .select('role')
     .eq('blog_id', blogId)
     .eq('user_id', user.id)
+    .in('role', ['admin', 'editor'])
     .maybeSingle();
-  if (!isOwner && !editor) throw new Error('Only owner or editors can list bans');
+  if (!isOwner && !adminRow) throw new Error('Only owner or admins can list bans');
 
   const { data, error } = await supabase
     .from('blog_bans')
@@ -861,7 +869,7 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
 }
 
 /**
- * Ban user in blog (owner or editor). Banned user cannot subscribe or comment.
+ * Ban user in blog (owner or admin) — uses blog_users table
  */
 export async function banUserInBlog(blogId: string, userId: string, reason?: string, expiresAt?: string): Promise<void> {
   const {
@@ -871,13 +879,14 @@ export async function banUserInBlog(blogId: string, userId: string, reason?: str
 
   const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
   const isOwner = blog && (blog as { owner_id: string }).owner_id === user.id;
-  const { data: editor } = await supabase
-    .from('blog_editors')
-    .select('user_id')
+  const { data: adminRow } = await supabase
+    .from('blog_users')
+    .select('role')
     .eq('blog_id', blogId)
     .eq('user_id', user.id)
+    .in('role', ['admin', 'editor'])
     .maybeSingle();
-  if (!isOwner && !editor) throw new Error('Only owner or editors can ban users');
+  if (!isOwner && !adminRow) throw new Error('Only owner or admins can ban users');
   if ((blog as { owner_id: string }).owner_id === userId) {
     throw new Error('Cannot ban the blog owner');
   }

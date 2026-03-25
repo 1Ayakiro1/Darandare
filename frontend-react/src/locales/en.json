@@ -6234,9 +6234,17 @@
     "dangerZoneDescription": "Irreversible actions for your blog",
     "viewProfile": "View Profile",
     "manageUser": "Manage User",
+    "manageUserDesc": "Change role or restrict access for this member.",
     "copyUserId": "Copy User ID",
     "userIdCopied": "User ID copied",
-    "reportUser": "Report User"
+    "reportUser": "Report User",
+    "membersHidden": "Members list is hidden",
+    "promoteToAdmin": "Promote to Admin",
+    "demoteToMember": "Demote to Member",
+    "banUser": "Ban User",
+    "confirmBan": "Confirm Ban",
+    "settingsSaved": "Settings saved",
+    "failedToSaveSettings": "Failed to save settings"
   },
   "channel": {
     "description": "Description",
