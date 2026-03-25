@@ -310,7 +310,7 @@ function AppShellLeftClusterInner({
                         }
                       }}
                       className={cn(
-                        'group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
+                        'group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent transition-transform duration-150',
                         'text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                       )}
                       style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
@@ -333,7 +333,7 @@ function AppShellLeftClusterInner({
                         style={{ transformOrigin: 'center center' }}
                       >
                         <Gear
-                          className="h-6 w-6 shrink-0"
+                          className="h-5 w-5 shrink-0"
                           weight={isSettingsPage ? 'fill' : 'regular'}
                           aria-hidden
                         />
@@ -387,7 +387,7 @@ function AppShellLeftClusterInner({
                   <Link
                     to={`${communityBase}/settings`}
                     className={cn(
-                      'group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent text-foreground transition-transform duration-150',
+                      'group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-transparent text-foreground transition-transform duration-150',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
                     )}
                     style={{ transform: gearPressed ? 'scale(0.98)' : undefined }}
@@ -400,7 +400,7 @@ function AppShellLeftClusterInner({
                       className="pointer-events-none absolute inset-0 z-0 rounded-[var(--radius-md)] bg-transparent transition-colors group-hover:bg-surface-hover group-active:bg-muted/80"
                       aria-hidden
                     />
-                    <Gear className="relative z-10 h-6 w-6 shrink-0" aria-hidden />
+                    <Gear className="relative z-10 h-5 w-5 shrink-0" aria-hidden />
                   </Link>
                   </div>
                 </div>

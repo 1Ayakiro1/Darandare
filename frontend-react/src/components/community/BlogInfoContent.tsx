@@ -175,7 +175,7 @@ export function BlogInfoContent({
             <Button
               variant="secondary"
               size="sm"
-              className="w-full min-h-[44px] rounded-lg font-semibold"
+              className="w-full min-h-[38px] rounded-lg font-semibold"
               onClick={onOpenSettings}
             >
               {t('blog.settings')}
@@ -184,7 +184,7 @@ export function BlogInfoContent({
             <Button
               variant="secondary"
               size="sm"
-              className="w-full min-h-[44px] rounded-lg font-semibold"
+              className="w-full min-h-[38px] rounded-lg font-semibold"
               onClick={isSubscribed ? onUnsubscribe : onSubscribe}
             >
               {isSubscribed ? t('blog.unsubscribe') : t('blog.subscribe')}
