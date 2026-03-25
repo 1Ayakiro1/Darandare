@@ -225,7 +225,6 @@ export default function BlogPage() {
           isAdmin={!!isGlobalAdmin}
           isSubscribed={isSubscribed}
           posts={posts}
-          users={users}
           onSubscribe={handleSubscribe}
           onUnsubscribe={handleUnsubscribe}
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
