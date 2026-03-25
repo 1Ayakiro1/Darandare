@@ -443,7 +443,7 @@ export function BlogInfoContent({
       )}
 
       {/* 7. Administration */}
-      {users && users.length > 0 && (
+      {users && users.length > 0 ? (
         <div className="px-4 py-3 border-t border-border">
           <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
             {t('blog.administration') || 'Администрация'}
@@ -498,6 +498,20 @@ export function BlogInfoContent({
                 </DropdownMenu>
               </div>
             ))}
+            {users.filter(user => user.role === 'admin' || user.role === 'owner').length === 0 && (
+              <div className="text-sm text-muted-foreground text-center py-2">
+                {t('blog.administrationHidden') || 'Администрация скрыта владельцем блога'}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="px-4 py-3 border-t border-border">
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+            {t('blog.administration') || 'Администрация'}
+          </h3>
+          <div className="text-sm text-muted-foreground text-center py-2">
+            {t('blog.administrationHidden') || 'Администрация скрыта владельцем блога'}
           </div>
         </div>
       )}

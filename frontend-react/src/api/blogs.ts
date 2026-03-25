@@ -319,7 +319,7 @@ export async function getBlogBySlug(slug: string, options?: { realmId?: string |
     blog.hubs = hubs
       .filter((r) => (r as { hubs: unknown }).hubs)
       .map((r) => {
-        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs;
+        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs as { id: string; name: string; slug: string };
         return { id: h.id, name: h.name, slug: h.slug };
       });
   }
@@ -356,7 +356,7 @@ export async function getBlogById(id: string): Promise<Blog> {
     blog.hubs = hubRows
       .filter((r) => (r as { hubs: unknown }).hubs)
       .map((r) => {
-        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs;
+        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs as { id: string; name: string; slug: string };
         return { id: h.id, name: h.name, slug: h.slug };
       });
   }
@@ -897,6 +897,46 @@ export async function unbanUserInBlog(blogId: string, userId: string): Promise<v
     logger.error('[blogs] unbanUserInBlog', error);
     throw error;
   }
+}
+
+/**
+ * Get blog users with roles from blog_users table
+ */
+export async function getBlogUsers(blogId: string): Promise<Array<{
+  id: string
+  username: string
+  avatar_url?: string | null
+  role?: string
+}>> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data, error } = await supabase
+    .from('blog_users')
+    .select(`
+      user_id,
+      role,
+      users (
+        id,
+        username,
+        avatar_url
+      )
+    `)
+    .eq('blog_id', blogId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
+
+  return data?.map((blogUser: any) => ({
+    id: blogUser.users.id,
+    username: blogUser.users.username,
+    avatar_url: blogUser.users.avatar_url,
+    role: blogUser.role,
+  })) || [];
 }
 
 /**
