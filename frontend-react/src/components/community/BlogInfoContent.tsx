@@ -11,7 +11,7 @@ import { getR2ImageSrcForBlog } from '@/lib/r2-url-helper'
 import { getHubDisplayName } from '@/lib/hub-i18n'
 import type { Blog } from '@/types/blog'
 import type { Post } from '@/types/post'
-import { Copy, Flag, QrCode, X, Bell, UserPlus, Gear, DotsThreeVertical, ShareNetwork } from '@phosphor-icons/react'
+import { Copy, Flag, QrCode, X, Bell, Gear, DotsThreeVertical, ShareNetwork } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -32,7 +32,6 @@ export interface BlogInfoContentProps {
   onUnsubscribe?: () => void
   onReport?: () => void
   onToggleNotifications?: () => void
-  onInvite?: () => void
   /** Users list for the blog */
   users?: Array<{
     id: string
@@ -55,7 +54,6 @@ export function BlogInfoContent({
   onUnsubscribe,
   onReport,
   onToggleNotifications,
-  onInvite,
   posts,
   users = [],
 }: BlogInfoContentProps) {
@@ -166,7 +164,6 @@ export function BlogInfoContent({
 
       <div className="px-4 pt-12 pb-4 text-center">
         <h2 className="text-lg font-semibold text-foreground truncate">{blog.name}</h2>
-        <p className="text-xs text-muted-foreground mt-1">ID: {blog.id}</p>
         {blog.subscribers_count != null && (
           <p className="text-sm text-muted-foreground mt-1">
             {blog.subscribers_count.toLocaleString()} {t('blog.subscribers')}
@@ -445,12 +442,63 @@ export function BlogInfoContent({
         </div>
       )}
 
-      {/* 7. Owner */}
-      {blog.owner && (
-        <div className="px-4 py-3">
-          <p className="text-sm text-muted-foreground">
-            {t('blog.editorial')}: @{blog.owner.username}
-          </p>
+      {/* 7. Administration */}
+      {users && users.length > 0 && (
+        <div className="px-4 py-3 border-t border-border">
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+            {t('blog.administration') || 'Администрация'}
+          </h3>
+          <div className="space-y-2">
+            {users.filter(user => user.role === 'admin' || user.role === 'owner').map((user) => (
+              <div key={user.id} className="flex items-center justify-between p-2 rounded-lg bg-muted/30 border border-border/50">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user.avatar_url ?? undefined} alt={user.username} />
+                    <AvatarFallback className="text-xs">
+                      {user.username?.[0]?.toUpperCase() || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-foreground">@{user.username}</span>
+                    <span className="text-xs text-primary font-medium">
+                      {user.role === 'owner' ? (t('blog.owner') || 'Владелец') : (t('blog.administrator') || 'Администратор')}
+                    </span>
+                  </div>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="h-8 w-8 rounded-md p-0 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      aria-label="More options"
+                    >
+                      <DotsThreeVertical size={16} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem
+                      className="gap-2"
+                      onClick={() => {
+                        const profileUrl = realmSlug ? `/${realmSlug}/profile/${user.username}` : `/profile/${user.username}`
+                        window.open(profileUrl, '_blank')
+                      }}
+                    >
+                      {t('blog.viewProfile') || 'Профиль'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="gap-2"
+                      onClick={() => {
+                        navigator.clipboard.writeText(user.id)
+                        toast.success(t('blog.userIdCopied') || 'ID скопирован')
+                      }}
+                    >
+                      {t('blog.copyUserId') || 'Копировать ID'}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -458,10 +506,10 @@ export function BlogInfoContent({
       {users && users.length > 0 && (
         <div className="px-4 py-3 border-t border-border">
           <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            {t('blog.members') || 'Участники'} ({users.length})
+            {t('blog.members') || 'Участники'} ({users.filter(user => user.role !== 'admin' && user.role !== 'owner').length})
           </h3>
           <div className="space-y-2 max-h-64 overflow-y-auto">
-            {users.map((user) => (
+            {users.filter(user => user.role !== 'admin' && user.role !== 'owner').map((user) => (
               <div key={user.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">

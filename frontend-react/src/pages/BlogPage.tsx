@@ -181,7 +181,7 @@ export default function BlogPage() {
       queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
       toast.success(t('blog.subscribe'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToSubscribe'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToSubscribe'));
     }
   }, [blog, user, queryClient, realmSlug, t]);
 
@@ -194,7 +194,7 @@ export default function BlogPage() {
       queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
       toast.success(t('blog.unsubscribe'));
     } catch (e) {
-      toast.error({ title: t('blog.failedToUnsubscribe'), description: e instanceof Error ? e.message : undefined });
+      toast.error(t('blog.failedToUnsubscribe'));
     }
   }, [blog, user, queryClient, realmSlug, t]);
 
@@ -246,7 +246,6 @@ export default function BlogPage() {
             setShowManageSheet(true);
           }}
           onToggleNotifications={handleToggleNotifications}
-          onInvite={handleInvite}
         />
       </div>
     );
