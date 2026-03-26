@@ -443,27 +443,27 @@ export function BlogUserManageSheet({
                       {t('blog.noBannedUsers', { defaultValue: 'Нет забаненных пользователей' })}
                     </div>
                   ) : (
-                    bannedUsers.map((user) => (
-                      <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border bg-card">
+                    bannedUsers.map((ban) => (
+                      <div key={ban.id} className="flex items-center justify-between p-2 rounded-lg border bg-card">
                         <div className="flex items-center gap-3">
                           <Avatar className="h-10 w-10">
-                            <AvatarImage src={user.avatar_url || undefined} />
-                            <AvatarFallback>{user.username?.[0]?.toUpperCase()}</AvatarFallback>
+                            <AvatarImage src={ban.user?.avatar_url || undefined} />
+                            <AvatarFallback>{(ban.user?.username || ban.user_id)[0]?.toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <div className="flex flex-col">
-                            <span className="text-sm font-medium">@{user.username}</span>
+                            <span className="text-sm font-medium">@{ban.user?.username || ban.user_id}</span>
                             <span className="text-xs text-muted-foreground">
-                              {user.reason || t('blog.noReason', { defaultValue: 'Без причины' })}
+                              {ban.reason || t('blog.noReason', { defaultValue: 'Без причины' })}
                             </span>
                           </div>
                         </div>
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleUnbanUser(user.id)}
-                          disabled={actionLoading === user.id}
+                          onClick={() => handleUnbanUser(ban.user_id)}
+                          disabled={actionLoading === ban.user_id}
                         >
-                          {actionLoading === user.id ? t('common.processing') : t('blog.unban', { defaultValue: 'Разбанить' })}
+                          {actionLoading === ban.user_id ? t('common.processing') : t('blog.unban', { defaultValue: 'Разбанить' })}
                         </Button>
                       </div>
                     ))
