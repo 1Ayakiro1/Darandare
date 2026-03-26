@@ -16,6 +16,8 @@ import { Copy, Flag, QrCode, X, Bell, Gear, DotsThreeVertical, ShareNetwork } fr
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { MagnifyingGlass } from '@phosphor-icons/react'
 
 export interface BlogInfoContentProps {
   blog: Blog
@@ -65,6 +67,7 @@ export function BlogInfoContent({
   const [isBannerSelectorOpen, setIsBannerSelectorOpen] = useState(false)
   const [selectedBannerStyle, setSelectedBannerStyle] = useState<number>(0)
   const [qrCopied, setQrCopied] = useState(false)
+  const [memberSearchQuery, setMemberSearchQuery] = useState('')
   const [manageUser, setManageUser] = useState<{ id: string; username: string; avatar_url?: string | null; role?: string } | null>(null)
   const initial = blog.name?.[0]?.toUpperCase() ?? '?'
 
@@ -541,88 +544,113 @@ export function BlogInfoContent({
         const shouldHide = (blog.hide_users || blog.show_members_list === false) && !isOwner && !isAdmin;
         
         if (members.length === 0 && !shouldHide) return null;
+
+        const filteredMembers = memberSearchQuery.trim()
+          ? members.filter(u => u.username.toLowerCase().includes(memberSearchQuery.toLowerCase()))
+          : members;
         
         return (
-          <div className="px-4 py-3 border-t border-border">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-              {t('blog.members') || 'Участники'} {shouldHide ? '' : `(${members.length})`}
-            </h3>
+          <div className="px-4 py-3 border-t border-border flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t('blog.members') || 'Участники'} {shouldHide ? '' : `(${members.length})`}
+              </h3>
+            </div>
+            
             {shouldHide ? (
               <div className="text-sm text-muted-foreground text-center py-2">
                 {t('blog.membersHidden') || 'Список участников скрыт'}
               </div>
             ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {members.map((user) => (
-              <div key={user.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={user.avatar_url ?? undefined} alt={user.username} />
-                    <AvatarFallback className="text-xs">
-                      {user.username?.[0]?.toUpperCase() || '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium text-foreground">@{user.username}</span>
-                    {user.role && (
-                      <span className="text-xs text-muted-foreground">{user.role}</span>
-                    )}
-                  </div>
+              <>
+                <div className="relative">
+                  <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={14} />
+                  <Input
+                    placeholder={t('blog.searchLocalUsers', { defaultValue: 'Поиск среди участников блога...' })}
+                    value={memberSearchQuery}
+                    onChange={(e) => setMemberSearchQuery(e.target.value)}
+                    className="pl-9 h-8 text-xs"
+                  />
                 </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="h-8 w-8 rounded-md p-0 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                      aria-label="More options"
-                    >
-                      <DotsThreeVertical size={16} />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem
-                      className="gap-2"
-                      onClick={() => {
-                        const profileUrl = realmSlug ? `/${realmSlug}/profile/${user.username}` : `/profile/${user.username}`
-                        window.open(profileUrl, '_blank')
-                      }}
-                    >
-                      {t('blog.viewProfile') || 'Профиль'}
-                    </DropdownMenuItem>
-                    {(isOwner || isAdmin) && (
-                      <DropdownMenuItem
-                        className="gap-2"
-                        onClick={() => {
-                          setManageUser(user)
-                        }}
-                      >
-                        {t('blog.manageUser') || 'Управлять пользователем'}
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem
-                      className="gap-2"
-                      onClick={() => {
-                        navigator.clipboard.writeText(user.id)
-                        toast.success(t('blog.userIdCopied') || 'ID скопирован')
-                      }}
-                    >
-                      {t('blog.copyUserId') || 'Копировать ID'}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="gap-2 text-destructive focus:text-destructive"
-                      onClick={() => {
-                        onReportUser?.(user.id, user.username)
-                      }}
-                    >
-                      {t('blog.reportUser') || 'Пожаловаться'}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ))}
-          </div>
+                
+                {filteredMembers.length === 0 ? (
+                  <div className="text-sm text-muted-foreground text-center py-4">
+                    {t('blog.noUsersFound', { defaultValue: 'Пользователи не найдены' })}
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1 -mr-1 custom-scrollbar">
+                    {filteredMembers.map((user) => (
+                      <div key={user.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <Avatar className="h-8 w-8 shrink-0">
+                            <AvatarImage src={user.avatar_url ?? undefined} alt={user.username} />
+                            <AvatarFallback className="text-xs">
+                              {user.username?.[0]?.toUpperCase() || '?'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-sm font-medium text-foreground truncate">@{user.username}</span>
+                            {user.role && (
+                              <span className="text-xs text-muted-foreground truncate">{user.role}</span>
+                            )}
+                          </div>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              className="h-8 w-8 shrink-0 rounded-md p-0 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-1"
+                              aria-label="More options"
+                            >
+                              <DotsThreeVertical size={16} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem
+                              className="gap-2"
+                              onClick={() => {
+                                const profileUrl = realmSlug ? `/${realmSlug}/profile/${user.username}` : `/profile/${user.username}`
+                                window.open(profileUrl, '_blank')
+                              }}
+                            >
+                              {t('blog.viewProfile') || 'Профиль'}
+                            </DropdownMenuItem>
+                            {(isOwner || isAdmin) && (
+                              <DropdownMenuItem
+                                className="gap-2"
+                                onClick={() => {
+                                  setManageUser(user)
+                                }}
+                              >
+                                {t('blog.manageUser') || 'Управлять пользователем'}
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem
+                              className="gap-2"
+                              onClick={() => {
+                                navigator.clipboard.writeText(user.id)
+                                toast.success(t('blog.userIdCopied') || 'ID скопирован')
+                              }}
+                            >
+                              {t('blog.copyUserId') || 'Копировать ID'}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="gap-2 text-destructive focus:text-destructive"
+                              onClick={() => {
+                                onReportUser?.(user.id, user.username)
+                              }}
+                            >
+                              {t('blog.reportUser') || 'Пожаловаться'}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
-        </div>
+          </div>
         )
       })()}
 

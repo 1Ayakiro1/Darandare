@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from '@/hooks/useTranslation'
 import { Shield, BookOpen, ChatCircle, Users, Gear, Pencil, Eye, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -111,6 +112,7 @@ export function UserRoleManageSheet({
   isOwner,
   isAdmin 
 }: UserRoleManageSheetProps) {
+  const { t } = useTranslation()
   const [selectedRole, setSelectedRole] = useState(currentRole || 'member')
   const [permissions, setPermissions] = useState<UserPermissions>(
     rolePermissions[currentRole] || defaultPermissions
@@ -149,39 +151,39 @@ export function UserRoleManageSheet({
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Shield size={20} />
-            Управление ролью пользователя
+            {t('blog.roleManageTitle', { defaultValue: 'Управление ролью пользователя' })}
           </SheetTitle>
           <SheetDescription>
-            Настройте роль и индивидуальные права для @{user.username}
+            {t('blog.roleManageDescription', { username: user.username, defaultValue: `Настройте роль и индивидуальные права для @${user.username}` })}
           </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
           {/* Role Selection */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Роль пользователя</Label>
+            <Label className="text-sm font-medium">{t('blog.userRole', { defaultValue: 'Роль пользователя' })}</Label>
             <Select value={selectedRole} onValueChange={handleRoleChange} disabled={!canEditRole}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="member">Участник</SelectItem>
-                <SelectItem value="moderator">Модератор</SelectItem>
-                <SelectItem value="editor">Редактор</SelectItem>
-                {(isOwner || isAdmin) && <SelectItem value="admin">Администратор</SelectItem>}
+                <SelectItem value="member">{t('blog.member', { defaultValue: 'Участник' })}</SelectItem>
+                <SelectItem value="moderator">{t('blog.moderator', { defaultValue: 'Модератор' })}</SelectItem>
+                <SelectItem value="editor">{t('blog.editor', { defaultValue: 'Редактор' })}</SelectItem>
+                {(isOwner || isAdmin) && <SelectItem value="admin">{t('blog.administrator', { defaultValue: 'Администратор' })}</SelectItem>}
               </SelectContent>
             </Select>
           </div>
 
           {/* Permissions */}
           <div className="space-y-4">
-            <Label className="text-sm font-medium">Индивидуальные права доступа</Label>
+            <Label className="text-sm font-medium">{t('blog.individualPermissions', { defaultValue: 'Индивидуальные права доступа' })}</Label>
             
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Pencil size={16} />
-                  <span className="text-sm">Публиковать посты</span>
+                  <span className="text-sm">{t('blog.canPublishPosts', { defaultValue: 'Публиковать посты' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canPublishPosts}
@@ -193,7 +195,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BookOpen size={16} />
-                  <span className="text-sm">Редактировать посты</span>
+                  <span className="text-sm">{t('blog.canEditPosts', { defaultValue: 'Редактировать посты' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canEditPosts}
@@ -205,7 +207,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Trash size={16} />
-                  <span className="text-sm">Удалять посты</span>
+                  <span className="text-sm">{t('blog.canDeletePosts', { defaultValue: 'Удалять посты' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canDeletePosts}
@@ -217,7 +219,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ChatCircle size={16} />
-                  <span className="text-sm">Управлять комментариями</span>
+                  <span className="text-sm">{t('blog.canManageComments', { defaultValue: 'Управлять комментариями' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canManageComments}
@@ -229,7 +231,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Eye size={16} />
-                  <span className="text-sm">Просматривать статистику</span>
+                  <span className="text-sm">{t('blog.canViewStats', { defaultValue: 'Просматривать статистику' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canViewStats}
@@ -241,7 +243,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users size={16} />
-                  <span className="text-sm">Управлять пользователями</span>
+                  <span className="text-sm">{t('blog.canManageUsersPerm', { defaultValue: 'Управлять пользователями' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canManageUsers}
@@ -253,7 +255,7 @@ export function UserRoleManageSheet({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Gear size={16} />
-                  <span className="text-sm">Редактировать настройки блога</span>
+                  <span className="text-sm">{t('blog.canEditBlogSettings', { defaultValue: 'Редактировать настройки блога' })}</span>
                 </div>
                 <Switch
                   checked={permissions.canEditBlogSettings}
@@ -267,7 +269,7 @@ export function UserRoleManageSheet({
           {/* Posts Limit */}
           <div className="space-y-2">
             <Label className="text-sm font-medium">
-              Максимум постов в день: {permissions.maxPostsPerDay}
+              {t('blog.maxPostsPerDay', { count: permissions.maxPostsPerDay, defaultValue: `Максимум постов в день: ${permissions.maxPostsPerDay}` })}
             </Label>
             <Slider
               value={[permissions.maxPostsPerDay]}
@@ -288,10 +290,10 @@ export function UserRoleManageSheet({
           {/* Action Buttons */}
           <div className="flex gap-2 pt-4">
             <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
-              Отмена
+              {t('common.cancel', { defaultValue: 'Отмена' })}
             </Button>
             <Button onClick={handleSave} disabled={loading || !canEditRole} className="flex-1">
-              {loading ? 'Сохранение...' : 'Сохранить'}
+              {loading ? t('common.saving', { defaultValue: 'Сохранение...' }) : t('common.save', { defaultValue: 'Сохранить' })}
             </Button>
           </div>
         </div>
