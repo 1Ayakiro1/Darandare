@@ -1007,14 +1007,20 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   }> = [];
 
   // Add owner if blog and owner exist
-  if (blog && blog.owner && !blogError) {
-    const owner = (blog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
-    users.push({
-      id: owner.id,
-      username: owner.username,
-      avatar_url: owner.avatar_url,
-      role: 'owner',
-    });
+  if (blog && blog.owner && !blogError && Array.isArray(blog.owner) === false) {
+    try {
+      const owner = (blog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
+      if (owner && owner.id && owner.username) {
+        users.push({
+          id: owner.id,
+          username: owner.username,
+          avatar_url: owner.avatar_url,
+          role: 'owner',
+        });
+      }
+    } catch (error) {
+      logger.warn('[blogs] Failed to process blog owner:', error);
+    }
   }
 
   // Add other users from blog_users table

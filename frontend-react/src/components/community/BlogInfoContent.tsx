@@ -58,6 +58,7 @@ export function BlogInfoContent({
   onOpenSettings,
   onOpenManage,
   onOpenManageFromPanel,
+  onToggleNotifications,
 }: BlogInfoContentProps) {
   const { t } = useTranslation()
   const [isQrOpen, setIsQrOpen] = useState(false)
@@ -447,7 +448,7 @@ export function BlogInfoContent({
 
       {/* 7. Administration */}
       {(() => {
-        const admins = users?.filter(u => u.role === 'admin' || u.role === 'owner') || [];
+        const admins = (users || []).filter(u => u.role === 'admin' || u.role === 'owner') || [];
         const isHidden = blog.hide_administration && !isOwner && !isAdmin;
         return (
           <div className="px-4 py-3 border-t border-border">
@@ -535,7 +536,7 @@ export function BlogInfoContent({
 
       {/* 8. Users List */}
       {(() => {
-        const members = users?.filter(u => u.role !== 'admin' && u.role !== 'owner') || [];
+        const members = (users || []).filter(u => u.role !== 'admin' && u.role !== 'owner') || [];
         // show_members_list defaults to true. hide_users overrides it if present.
         const shouldHide = (blog.hide_users || blog.show_members_list === false) && !isOwner && !isAdmin;
         
