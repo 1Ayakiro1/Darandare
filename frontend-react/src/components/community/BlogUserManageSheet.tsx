@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from '@/hooks/useTranslation'
 import { MagnifyingGlass, UserPlus, UserMinus, Shield, Prohibit, Gear } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,10 +48,11 @@ export function BlogUserManageSheet({
   isOwner, 
   isAdmin 
 }: BlogUserManageSheetProps) {
+  const { t } = useTranslation()
   const [users, setUsers] = useState<BlogUser[]>([])
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<BlogUser[]>([])
+  const [filteredUsers, setFilteredUsers] = useState<BlogUser[]>([])
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [selectedUser, setSelectedUser] = useState<BlogUser | null>(null)
   const [showRoleManage, setShowRoleManage] = useState(false)
@@ -74,31 +76,17 @@ export function BlogUserManageSheet({
     }
   }
 
-  // Search users
+  // Search users - filter local blog users
   useEffect(() => {
     if (searchQuery.trim()) {
-      searchUsers()
+      const filtered = users.filter(user => 
+        user.username.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+      setFilteredUsers(filtered)
     } else {
-      setSearchResults([])
+      setFilteredUsers(users)
     }
-  }, [searchQuery])
-
-  const searchUsers = async () => {
-    try {
-      const results = await searchProfilesByTag(searchQuery.trim())
-      const filteredResults = results
-        .filter((profile: any) => !users.some(user => user.id === profile.id))
-        .map((profile: any) => ({
-          id: profile.id,
-          username: profile.username,
-          avatar_url: profile.avatar_url,
-          role: undefined
-        }))
-      setSearchResults(filteredResults.slice(0, 10)) // Limit to 10 results
-    } catch (error) {
-      logger.error('[BlogUserManageSheet] Failed to search users:', error)
-    }
-  }
+  }, [searchQuery, users])
 
   const handleAddUser = async (user: BlogUser) => {
     setActionLoading(user.id)
@@ -106,7 +94,7 @@ export function BlogUserManageSheet({
       await addBlogEditor(blog.id, user.id)
       await loadUsers() // Reload users list
       setSearchQuery('') // Clear search
-      setSearchResults([])
+      setFilteredUsers([])
     } catch (error) {
       logger.error('[BlogUserManageSheet] Failed to add user:', error)
     } finally {
@@ -173,12 +161,12 @@ export function BlogUserManageSheet({
 
   const getRoleLabel = (role?: string) => {
     switch (role) {
-      case 'owner': return 'Владелец'
-      case 'admin': return 'Администратор'
-      case 'moderator': return 'Модератор'
-      case 'editor': return 'Редактор'
-      case 'member': return 'Участник'
-      default: return 'Пользователь'
+      case 'owner': return t('blog.owner', { defaultValue: 'Владелец' })
+      case 'admin': return t('blog.administrator', { defaultValue: 'Администратор' })
+      case 'moderator': return t('blog.moderator', { defaultValue: 'Модератор' })
+      case 'editor': return t('blog.editor', { defaultValue: 'Редактор' })
+      case 'member': return t('blog.member', { defaultValue: 'Участник' })
+      default: return t('blog.user', { defaultValue: 'Пользователь' })
     }
   }
 
@@ -191,10 +179,10 @@ export function BlogUserManageSheet({
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               <Shield size={20} />
-              Управление пользователями
+              {t('blog.manageUsers', { defaultValue: 'Управление пользователями' })}
             </SheetTitle>
             <SheetDescription>
-              Управляйте участниками блога, их ролями и доступом
+              {t('blog.manageUsersDescription', { defaultValue: 'Управляйте участниками блога, их ролями и доступом' })}
             </SheetDescription>
           </SheetHeader>
 
@@ -204,7 +192,7 @@ export function BlogUserManageSheet({
               <div className="relative mb-4">
                 <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={16} />
                 <Input
-                  placeholder="Поиск пользователей..."
+                  placeholder={t('blog.searchLocalUsers', { defaultValue: 'Поиск среди участников блога...' })}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -212,48 +200,19 @@ export function BlogUserManageSheet({
               </div>
             )}
 
-            {/* Search Results */}
-            {searchResults.length > 0 && canManageUsers && (
-              <div className="mb-4">
-                <h4 className="text-sm font-medium mb-2">Результаты поиска</h4>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {searchResults.map((user) => (
-                    <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.avatar_url || undefined} />
-                          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">@{user.username}</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleAddUser(user)}
-                        disabled={actionLoading === user.id}
-                      >
-                        <UserPlus size={14} className="mr-1" />
-                        Добавить
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Users List */}
-            <ScrollArea className="flex-1">
-              <div className="space-y-2">
-                {loading ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    Загрузка...
-                  </div>
-                ) : users.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    Нет пользователей
-                  </div>
-                ) : (
-                  users.map((user) => (
+          <ScrollArea className="flex-1">
+            <div className="space-y-2">
+              {loading ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  {t('common.loading', { defaultValue: 'Загрузка...' })}
+                </div>
+              ) : filteredUsers.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  {searchQuery ? t('blog.noUsersFound', { defaultValue: 'Пользователи не найдены' }) : t('blog.noUsers', { defaultValue: 'Нет пользователей' })}
+                </div>
+              ) : (
+                filteredUsers.map((user) => (
                     <div key={user.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
@@ -278,24 +237,24 @@ export function BlogUserManageSheet({
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleManageRole(user)}>
                               <Shield size={16} className="mr-2" />
-                              Управлять ролью
+                              {t('blog.manageRole', { defaultValue: 'Управлять ролью' })}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             {user.role === 'member' ? (
                               <>
                                 <DropdownMenuItem onClick={() => handleAddUser(user)}>
                                   <UserPlus size={16} className="mr-2" />
-                                  Назначить модератором
+                                  {t('blog.makeModerator', { defaultValue: 'Назначить модератором' })}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleAddUser(user)}>
                                   <UserPlus size={16} className="mr-2" />
-                                  Назначить редактором
+                                  {t('blog.makeEditor', { defaultValue: 'Назначить редактором' })}
                                 </DropdownMenuItem>
                               </>
                             ) : (
                               <DropdownMenuItem onClick={() => handleRemoveUser(user)}>
                                 <UserMinus size={16} className="mr-2" />
-                                Снять роль
+                                {t('blog.removeRole', { defaultValue: 'Снять роль' })}
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuSeparator />
@@ -304,7 +263,7 @@ export function BlogUserManageSheet({
                               className="text-red-600"
                             >
                               <Prohibit size={16} className="mr-2" />
-                              Забанить пользователя
+                              {t('blog.banUser', { defaultValue: 'Забанить пользователя' })}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

@@ -237,7 +237,7 @@ export function BlogInfoContent({
               className="w-full min-h-[44px] rounded-lg"
               onClick={handleManage}
             >
-              {t('blog.manageUsers') || 'Управление пользователями'}
+              {t('blog.manageUsers', { defaultValue: 'Управление пользователями' })}
             </Button>
           )}
         </div>
