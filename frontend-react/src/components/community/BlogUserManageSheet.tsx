@@ -363,12 +363,12 @@ export function BlogUserManageSheet({
                 <div className="text-center py-8 text-muted-foreground">
                   {t('common.loading', { defaultValue: 'Загрузка...' })}
                 </div>
-              ) : filteredUsers.length === 0 ? (
+              ) : filteredUsers.filter(u => !bannedUsers.some(b => b.user_id === u.id)).length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   {searchQuery ? t('blog.noUsersFound', { defaultValue: 'Пользователи не найдены' }) : t('blog.noUsers', { defaultValue: 'Нет пользователей' })}
                 </div>
               ) : (
-                filteredUsers.map((user) => (
+                filteredUsers.filter(u => !bannedUsers.some(b => b.user_id === u.id)).map((user) => (
                     <div key={user.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">

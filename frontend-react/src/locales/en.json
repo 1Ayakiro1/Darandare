@@ -6159,7 +6159,7 @@
     "makeModerator": "Make moderator",
     "makeEditor": "Make editor",
     "removeRole": "Remove role",
-    "banUser": "Ban user",
+    "banUser": "Ban User",
     "bannedDescription": "You have been banned in this blog and can no longer view its content.",
     "roleUpdated": "User role updated successfully",
     "failedToUpdateRole": "Failed to update user role",
@@ -6252,8 +6252,6 @@
     "changeBanner": "Change banner background",
     "members": "Members",
     "administration": "Administration",
-    "administrator": "Administrator",
-    "owner": "Owner",
     "administrationHidden": "Administration hidden by blog owner",
     "hideUsers": "Hide users list",
     "hideAdministration": "Hide administration",
@@ -6275,10 +6273,12 @@
     "membersHidden": "Members list is hidden",
     "promoteToAdmin": "Promote to Admin",
     "demoteToMember": "Demote to Member",
-    "banUser": "Ban User",
     "confirmBan": "Confirm Ban",
     "settingsSaved": "Settings saved",
-    "failedToSaveSettings": "Failed to save settings"
+    "failedToSaveSettings": "Failed to save settings",
+    "noBannedUsers": "No banned users",
+    "banDescription": "Are you sure you want to ban user @",
+    "banReasonPlaceholder": "Specify reason for the user..."
   },
   "channel": {
     "description": "Description",

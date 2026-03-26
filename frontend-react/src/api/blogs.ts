@@ -916,8 +916,8 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
     .from('blog_bans')
     .select(
       `
-      blog_id, user_id, banned_by, reason, expires_at, created_at,
-      user:profiles!user_id (id, username, nickname, avatar_url)
+      *,
+      user:profiles!channel_bans_user_id_fkey(id, username, nickname, avatar_url)
     `
     )
     .eq('blog_id', blogId)
@@ -932,9 +932,11 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
   return (data || []).map((r) => {
     const row = r as Record<string, unknown>;
     const u = row.user as Record<string, unknown> | null;
+    const resolvedUserId = String(row.user_id || (u ? u.id : ''));
     return {
+      id: String(row.id || `${row.blog_id}_${resolvedUserId}`),
       blog_id: String(row.blog_id),
-      user_id: String(row.user_id),
+      user_id: resolvedUserId,
       banned_by: String(row.banned_by),
       reason: (row.reason as string) || null,
       expires_at: (row.expires_at as string) || null,
@@ -1091,6 +1093,15 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
     logger.error('[blogs] getBlogUsers error:', error);
   }
 
+  // Get active bans to filter out banned users
+  const { data: bans } = await supabase
+    .from('blog_bans')
+    .select('user_id')
+    .eq('blog_id', blogId)
+    .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString());
+    
+  const bannedUserIds = new Set((bans || []).map(b => b.user_id));
+
   const users: Array<{
     id: string
     username: string
@@ -1102,7 +1113,7 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   if (finalBlog && finalBlog.owner && Array.isArray(finalBlog.owner) === false) {
     try {
       const owner = (finalBlog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
-      if (owner && owner.id && owner.username) {
+      if (owner && owner.id && owner.username && !bannedUserIds.has(owner.id)) {
         users.push({
           id: owner.id,
           username: owner.username,
@@ -1119,9 +1130,9 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   const otherUsers = (data || [])
     .filter((row: any) => row.user) // Ensure profile exists
     .filter((row: any) => {
-      // Exclude users that are already in the list (to prevent duplicates)
+      // Exclude users that are already in the list (to prevent duplicates) and banned users
       const userId = row.user.id;
-      return !users.some(u => u.id === userId);
+      return !users.some(u => u.id === userId) && !bannedUserIds.has(userId);
     })
     .map((row: any) => ({
       id: row.user.id,
@@ -1147,7 +1158,7 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
     .filter((row: any) => row.users)
     .filter((row: any) => {
       const userId = row.users.id;
-      return !users.some(u => u.id === userId) && !otherUsers.some(u => u.id === userId);
+      return !users.some(u => u.id === userId) && !otherUsers.some(u => u.id === userId) && !bannedUserIds.has(userId);
     })
     .map((row: any) => ({
       id: row.users.id,
