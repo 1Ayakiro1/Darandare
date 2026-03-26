@@ -117,7 +117,7 @@ export function PostCard({
   const { isAdmin, isModerator } = useAdminRole();
   const isBlogOwner =
     isBlogOwnerOverride ??
-    (!!user && !!localPost.blog?.owner_id && String(user.id) === String(localPost.blog.owner_id));
+    (!!user && !!localPost.blog?.owner_id && localPost.blog.owner_id === user.uuid);
   const canManagePost = isBlogOwner || isAdmin || isModerator;
 
   const shareUrl =

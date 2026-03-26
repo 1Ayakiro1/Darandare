@@ -121,7 +121,7 @@ export default function BlogPage() {
   }, [location.state?.editPostId, blog?.id, communityBase, navigate, queryClient, realmSlug, slug]);
 
   // Only the blog owner can publish posts. Editor publishing is not yet implemented.
-  const isOwner = !!(user && blog && blog.owner_id === user.id);
+  const isOwner = !!(user && blog && blog.owner_id === user.uuid);
   const canPublish = isOwner;
   const { isAdmin: isGlobalAdmin } = useAdminRole();
 
