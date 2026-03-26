@@ -4,13 +4,12 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery } from '@tanstack/react-query'
 import { PencilSimple } from '@phosphor-icons/react'
 import { getArticles, type ArticleSortOption } from '@/api/articles'
-import { useAuthStore } from '@/stores/authStore'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ArticleCard } from '@/components/ArticleCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getRoleByUuid } from '@/config/admins'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import {
   Pagination,
   PaginationContent,
@@ -25,12 +24,11 @@ export default function ChangesPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
-  const user = useAuthStore((state) => state.user)
   const [page, setPage] = useState(1)
   const pageSize = 10
 
   // Проверка, является ли пользователь админом
-  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin' || (user?.uuid && (getRoleByUuid(user.uuid) === 'owner' || getRoleByUuid(user.uuid) === 'main_admin'))
+  const { isAdmin } = useAdminRole()
 
   const { data: articlesData, isLoading, error: articlesError } = useQuery({
     queryKey: ['articles', 'changes', page, pageSize],

@@ -339,7 +339,7 @@ export async function getBlogBySlug(slug: string, options?: { realmId?: string |
     blog.hubs = hubs
       .filter((r) => (r as { hubs: unknown }).hubs)
       .map((r) => {
-        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs as { id: string; name: string; slug: string };
+        const h = ((r as { hubs: unknown }).hubs as unknown) as { id: string; name: string; slug: string };
         return { id: h.id, name: h.name, slug: h.slug };
       });
   }
@@ -376,7 +376,7 @@ export async function getBlogById(id: string): Promise<Blog> {
     blog.hubs = hubRows
       .filter((r) => (r as { hubs: unknown }).hubs)
       .map((r) => {
-        const h = (r as { hubs: { id: string; name: string; slug: string } }).hubs as { id: string; name: string; slug: string };
+        const h = ((r as { hubs: unknown }).hubs as unknown) as { id: string; name: string; slug: string };
         return { id: h.id, name: h.name, slug: h.slug };
       });
   }
@@ -973,6 +973,17 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   avatar_url?: string | null
   role?: string
 }>> {
+  // Get blog owner first
+  const { data: blog, error: blogError } = await supabase
+    .from('blogs')
+    .select(`
+      owner_id,
+      owner:profiles!channels_owner_id_fkey (id, username, avatar_url)
+    `)
+    .eq('id', blogId)
+    .single();
+
+  // Get blog users from blog_users table
   const { data, error } = await supabase
     .from('blog_users')
     .select(`
@@ -988,7 +999,26 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
     return [];
   }
 
-  return (data || [])
+  const users: Array<{
+    id: string
+    username: string
+    avatar_url?: string | null
+    role?: string
+  }> = [];
+
+  // Add owner if blog and owner exist
+  if (blog && blog.owner && !blogError) {
+    const owner = (blog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
+    users.push({
+      id: owner.id,
+      username: owner.username,
+      avatar_url: owner.avatar_url,
+      role: 'owner',
+    });
+  }
+
+  // Add other users from blog_users table
+  const otherUsers = (data || [])
     .filter((row: any) => row.user) // Ensure profile exists
     .map((row: any) => ({
       id: row.user.id,
@@ -996,5 +1026,7 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
       avatar_url: row.user.avatar_url,
       role: row.role,
     }));
+
+  return [...users, ...otherUsers];
 }
 
