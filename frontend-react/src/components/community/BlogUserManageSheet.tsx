@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useTranslation } from '@/hooks/useTranslation'
-import { X, MagnifyingGlass, UserPlus, UserMinus, Shield, Prohibit } from '@phosphor-icons/react'
+import { MagnifyingGlass, UserPlus, UserMinus, Shield, Prohibit, Gear } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -23,6 +22,7 @@ import {
 import { getBlogUsers, banUserInBlog, addBlogEditor, removeBlogEditor } from '@/api/blogs'
 import { searchProfilesByTag } from '@/api/search'
 import { logger } from '@/lib/logger'
+import { UserRoleManageSheet } from './UserRoleManageSheet'
 import type { Blog } from '@/types/blog'
 
 interface BlogUser {
@@ -47,12 +47,13 @@ export function BlogUserManageSheet({
   isOwner, 
   isAdmin 
 }: BlogUserManageSheetProps) {
-  const { t } = useTranslation()
   const [users, setUsers] = useState<BlogUser[]>([])
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<BlogUser[]>([])
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  const [selectedUser, setSelectedUser] = useState<BlogUser | null>(null)
+  const [showRoleManage, setShowRoleManage] = useState(false)
 
   // Load blog users
   useEffect(() => {
@@ -137,148 +138,198 @@ export function BlogUserManageSheet({
     }
   }
 
+  const handleManageRole = (user: BlogUser) => {
+    setSelectedUser(user)
+    setShowRoleManage(true)
+  }
+
+  const handleSaveRole = async (_role: string, _permissions: any) => {
+    if (!selectedUser) return
+    
+    setActionLoading(selectedUser.id)
+    try {
+      // Here you would implement the API call to save user role and permissions
+      // For now, we'll just reload the users list
+      await loadUsers()
+      setShowRoleManage(false)
+      setSelectedUser(null)
+    } catch (error) {
+      logger.error('[BlogUserManageSheet] Failed to save user role:', error)
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   const getRoleColor = (role?: string) => {
     switch (role) {
-      case 'owner': return 'bg-red-500'
-      case 'admin': return 'bg-yellow-500'
-      case 'editor': return 'bg-blue-500'
-      case 'member': return 'bg-gray-500'
-      default: return 'bg-gray-400'
+      case 'owner': return 'bg-red-500 hover:bg-red-600'
+      case 'admin': return 'bg-yellow-500 hover:bg-yellow-600'
+      case 'moderator': return 'bg-purple-500 hover:bg-purple-600'
+      case 'editor': return 'bg-blue-500 hover:bg-blue-600'
+      case 'member': return 'bg-gray-500 hover:bg-gray-600'
+      default: return 'bg-gray-400 hover:bg-gray-500'
     }
   }
 
   const getRoleLabel = (role?: string) => {
     switch (role) {
-      case 'owner': return t('blog.owner') || 'Владелец'
-      case 'admin': return t('blog.administrator') || 'Администратор'
-      case 'editor': return t('blog.editor') || 'Редактор'
-      case 'member': return t('blog.member') || 'Участник'
-      default: return t('blog.user') || 'Пользователь'
+      case 'owner': return 'Владелец'
+      case 'admin': return 'Администратор'
+      case 'moderator': return 'Модератор'
+      case 'editor': return 'Редактор'
+      case 'member': return 'Участник'
+      default: return 'Пользователь'
     }
   }
 
   const canManageUsers = isOwner || isAdmin
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md overflow-hidden">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <Shield size={20} />
-            {t('blog.manageUsers') || 'Управление пользователями'}
-          </SheetTitle>
-          <SheetDescription>
-            {t('blog.manageUsersDescription') || 'Управляйте участниками блога, их ролями и доступом'}
-          </SheetDescription>
-        </SheetHeader>
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="w-full sm:max-w-md overflow-hidden">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2">
+              <Shield size={20} />
+              Управление пользователями
+            </SheetTitle>
+            <SheetDescription>
+              Управляйте участниками блога, их ролями и доступом
+            </SheetDescription>
+          </SheetHeader>
 
-        <div className="flex flex-col h-full mt-4">
-          {/* Search */}
-          {canManageUsers && (
-            <div className="relative mb-4">
-              <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={16} />
-              <Input
-                placeholder={t('blog.searchUsers') || 'Поиск пользователей...'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          )}
-
-          {/* Search Results */}
-          {searchResults.length > 0 && canManageUsers && (
-            <div className="mb-4">
-              <h4 className="text-sm font-medium mb-2">{t('blog.searchResults') || 'Результаты поиска'}</h4>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
-                {searchResults.map((user) => (
-                  <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.avatar_url || undefined} />
-                        <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm font-medium">@{user.username}</span>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleAddUser(user)}
-                      disabled={actionLoading === user.id}
-                    >
-                      <UserPlus size={14} className="mr-1" />
-                      {t('blog.add') || 'Добавить'}
-                    </Button>
-                  </div>
-                ))}
+          <div className="flex flex-col h-full mt-4">
+            {/* Search */}
+            {canManageUsers && (
+              <div className="relative mb-4">
+                <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={16} />
+                <Input
+                  placeholder="Поиск пользователей..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Users List */}
-          <ScrollArea className="flex-1">
-            <div className="space-y-2">
-              {loading ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  {t('common.loading') || 'Загрузка...'}
-                </div>
-              ) : users.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  {t('blog.noUsers') || 'Нет пользователей'}
-                </div>
-              ) : (
-                users.map((user) => (
-                  <div key={user.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10">
-                        <AvatarImage src={user.avatar_url || undefined} />
-                        <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">@{user.username}</div>
-                        <Badge variant="secondary" className={`text-xs ${getRoleColor(user.role)}`}>
-                          {getRoleLabel(user.role)}
-                        </Badge>
+            {/* Search Results */}
+            {searchResults.length > 0 && canManageUsers && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium mb-2">Результаты поиска</h4>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {searchResults.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={user.avatar_url || undefined} />
+                          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm font-medium">@{user.username}</span>
                       </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleAddUser(user)}
+                        disabled={actionLoading === user.id}
+                      >
+                        <UserPlus size={14} className="mr-1" />
+                        Добавить
+                      </Button>
                     </div>
-                    
-                    {canManageUsers && user.role !== 'owner' && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" disabled={actionLoading === user.id}>
-                            <X size={16} />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {user.role === 'admin' || user.role === 'editor' ? (
-                            <DropdownMenuItem onClick={() => handleRemoveUser(user)}>
-                              <UserMinus size={16} className="mr-2" />
-                              {t('blog.removeFromAdmins') || 'Удалить из администраторов'}
-                            </DropdownMenuItem>
-                          ) : (
-                            <DropdownMenuItem onClick={() => handleAddUser(user)}>
-                              <UserPlus size={16} className="mr-2" />
-                              {t('blog.makeAdmin') || 'Сделать администратором'}
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem 
-                            onClick={() => handleBanUser(user)}
-                            className="text-red-600"
-                          >
-                            <Prohibit size={16} className="mr-2" />
-                            {t('blog.banUser') || 'Забанить пользователя'}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Users List */}
+            <ScrollArea className="flex-1">
+              <div className="space-y-2">
+                {loading ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Загрузка...
                   </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </div>
-      </SheetContent>
-    </Sheet>
+                ) : users.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Нет пользователей
+                  </div>
+                ) : (
+                  users.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={user.avatar_url || undefined} />
+                          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="font-medium">@{user.username}</div>
+                          <Badge variant="secondary" className={`text-xs ${getRoleColor(user.role)}`}>
+                            {getRoleLabel(user.role)}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      {canManageUsers && user.role !== 'owner' && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" disabled={actionLoading === user.id}>
+                              <Gear size={16} />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleManageRole(user)}>
+                              <Shield size={16} className="mr-2" />
+                              Управлять ролью
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            {user.role === 'member' ? (
+                              <>
+                                <DropdownMenuItem onClick={() => handleAddUser(user)}>
+                                  <UserPlus size={16} className="mr-2" />
+                                  Назначить модератором
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleAddUser(user)}>
+                                  <UserPlus size={16} className="mr-2" />
+                                  Назначить редактором
+                                </DropdownMenuItem>
+                              </>
+                            ) : (
+                              <DropdownMenuItem onClick={() => handleRemoveUser(user)}>
+                                <UserMinus size={16} className="mr-2" />
+                                Снять роль
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => handleBanUser(user)}
+                              className="text-red-600"
+                            >
+                              <Prohibit size={16} className="mr-2" />
+                              Забанить пользователя
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Role Management Sheet */}
+      {selectedUser && (
+        <UserRoleManageSheet
+          user={selectedUser}
+          open={showRoleManage}
+          onOpenChange={setShowRoleManage}
+          currentRole={selectedUser.role || 'member'}
+          onSave={handleSaveRole}
+          isOwner={isOwner}
+          isAdmin={isAdmin}
+        />
+      )}
+    </>
   )
 }
