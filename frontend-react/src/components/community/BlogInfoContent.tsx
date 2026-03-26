@@ -519,6 +519,16 @@ export function BlogInfoContent({
                     >
                       {t('blog.copyUserId') || 'Копировать ID'}
                     </DropdownMenuItem>
+                    {(isOwner || isAdmin) && user.role !== 'owner' && (
+                      <DropdownMenuItem
+                        className="gap-2 text-destructive focus:text-destructive"
+                        onClick={() => {
+                          setManageUser(user)
+                        }}
+                      >
+                        {t('blog.banUser') || 'Забанить'}
+                      </DropdownMenuItem>
+                    )}
                     {user.role !== 'owner' && (
                       <DropdownMenuItem
                         className="gap-2 text-destructive focus:text-destructive"
@@ -634,6 +644,16 @@ export function BlogInfoContent({
                             >
                               {t('blog.copyUserId') || 'Копировать ID'}
                             </DropdownMenuItem>
+                            {(isOwner || isAdmin) && user.role !== 'owner' && (
+                              <DropdownMenuItem
+                                className="gap-2 text-destructive focus:text-destructive"
+                                onClick={() => {
+                                  setManageUser(user)
+                                }}
+                              >
+                                {t('blog.banUser') || 'Забанить'}
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                               className="gap-2 text-destructive focus:text-destructive"
                               onClick={() => {

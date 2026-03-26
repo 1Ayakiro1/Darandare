@@ -154,6 +154,8 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
     try {
       await banUserInBlog(blogId, userId, banReason.trim() || undefined);
       queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
+      queryClient.invalidateQueries({ queryKey: ['blog-users', blogId] });
+      queryClient.invalidateQueries({ queryKey: ['blog-members', blogId] });
       setBanSearch('');
       setBanReason('');
       setBanSearchResults([]);

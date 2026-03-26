@@ -988,6 +988,12 @@ export async function banUserInBlog(blogId: string, userId: string, reason?: str
     logger.error('[blogs] banUserInBlog', error);
     throw error;
   }
+
+  // Also remove them from blog_users if they are there
+  await supabase.from('blog_users').delete().eq('blog_id', blogId).eq('user_id', userId);
+  
+  // And remove their subscription so they are no longer in the blog
+  await supabase.from('blog_subscriptions').delete().eq('blog_id', blogId).eq('user_id', userId);
 }
 
 /**

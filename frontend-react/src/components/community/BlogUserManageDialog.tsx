@@ -70,6 +70,8 @@ export function BlogUserManageDialog({ open, onOpenChange, blogId, user, isCurre
       await banUserInBlog(blogId, user.id, banReason.trim() || undefined);
       queryClient.invalidateQueries({ queryKey: ['blog-users', blogId] });
       queryClient.invalidateQueries({ queryKey: ['blog-bans', blogId] });
+      queryClient.invalidateQueries({ queryKey: ['blog-members', blogId] });
+      queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blogId] });
       toast.success(t('blog.userBanned') || 'User has been banned');
       onOpenChange(false);
     } catch (e) {
