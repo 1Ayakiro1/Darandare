@@ -241,6 +241,25 @@ export default function BlogPage() {
       setRightPanelOpen(false);
       return;
     }
+
+    if (isBanned) {
+      setCustomTitle(
+        <div className="flex flex-col justify-center gap-0.5 min-w-0 py-0.5">
+          <span className="truncate text-sm font-medium text-foreground text-destructive">
+            {t('banned.title') || 'Доступ ограничен'}
+          </span>
+        </div>
+      );
+      setRightPanelContent(null);
+      setRightActions(null);
+      return () => {
+        setCustomTitle(null);
+        setRightActions(null);
+        setRightPanelContent(null);
+        setRightPanelOpen(false);
+      };
+    }
+
     const subs = blog.subscribers_count ?? 0;
     setCustomTitle(
       <div className="flex flex-col justify-center gap-0.5 min-w-0 py-0.5">
@@ -359,7 +378,7 @@ export default function BlogPage() {
       setRightPanelContent(null);
       setRightPanelOpen(false);
     };
-  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe, handleToggleNotifications, handleInvite, blogUsers]);
+  }, [blog, realmSlug, t, setCustomTitle, setRightActions, setRightPanelContent, setRightPanelOpen, setCommandPaletteOpen, hasBottomBar, isOwner, canPublish, isSubscribed, handleSubscribe, handleUnsubscribe, handleToggleNotifications, handleInvite, blogUsers, isBanned]);
 
   const handlePostCreated = () => {
     setShowPostEditor(false);
@@ -401,67 +420,65 @@ export default function BlogPage() {
     );
   }
 
-  if (isBanned && !isOwner && !isGlobalAdmin) {
+  if (isBanned && !isOwner && !isGlobalAdmin && !banQuery.isLoading) {
     return (
-      <main className="flex min-h-full flex-col">
-        <div className="container min-h-0 flex-1 py-12 px-4 sm:px-6 flex justify-center">
-          <Card className="max-w-md w-full border-destructive/50 bg-surface-subtle">
-            <CardContent className="pt-8 pb-8 text-center space-y-6">
-              <div className="flex justify-center">
-                <div className="rounded-full bg-destructive/10 p-4">
-                  <ShieldWarning size={40} className="text-destructive" />
-                </div>
+      <main className="flex min-h-[calc(100vh-var(--topbar-height))] flex-col items-center justify-center p-4">
+        <Card className="max-w-md w-full border-destructive/20 bg-destructive/5 shadow-sm">
+          <CardContent className="pt-10 pb-10 text-center space-y-6">
+            <div className="flex justify-center">
+              <div className="rounded-full bg-destructive/10 p-5 ring-1 ring-destructive/20">
+                <ShieldWarning size={48} className="text-destructive" weight="duotone" />
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">
-                  {t('banned.title') || 'Вы забанены'}
-                </h1>
-                <p className="text-muted-foreground">
-                  {t('blog.bannedDescription') || 'Вы были забанены в этом блоге и больше не можете просматривать его контент.'}
-                </p>
-              </div>
+            <div className="space-y-3">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {t('banned.title') || 'Доступ ограничен'}
+              </h1>
+              <p className="text-sm text-muted-foreground px-4">
+                {t('blog.bannedDescription') || 'Вам был ограничен доступ к этому блогу его администрацией.'}
+              </p>
+            </div>
 
-              {banInfo && (
-                <div className="space-y-4 text-left bg-background rounded-lg p-4 border border-border/50">
-                  {banInfo.reason && (
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-                        {t('banned.reason') || 'Причина'}
-                      </p>
-                      <p className="text-sm">{banInfo.reason}</p>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-                        {t('banned.duration') || 'Срок'}
-                      </p>
-                    </div>
-                    {banInfo.expires_at ? (
-                      <Badge variant="outline" className="text-xs">
-                        {t('banned.until') || 'До'} {new Date(banInfo.expires_at).toLocaleDateString()}{' '}
-                        {new Date(banInfo.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </Badge>
-                    ) : (
-                      <Badge variant="destructive" className="text-xs">
-                        {t('admin.users.permanent') || 'Навсегда'}
-                      </Badge>
-                    )}
+            {banInfo && (
+              <div className="space-y-4 text-left bg-background/50 rounded-xl p-5 border border-border/50 backdrop-blur-sm mx-2">
+                {banInfo.reason && (
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                      {t('banned.reason') || 'Причина блокировки'}
+                    </p>
+                    <p className="text-sm text-foreground leading-relaxed">{banInfo.reason}</p>
                   </div>
+                )}
+                <div className="flex items-center justify-between pt-1">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    {t('banned.duration') || 'Срок ограничения'}
+                  </p>
+                  {banInfo.expires_at ? (
+                    <Badge variant="secondary" className="text-xs font-medium bg-background">
+                      {t('banned.until') || 'До'} {new Date(banInfo.expires_at).toLocaleDateString()}{' '}
+                      {new Date(banInfo.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </Badge>
+                  ) : (
+                    <Badge variant="destructive" className="text-xs font-medium">
+                      {t('admin.users.permanent') || 'Навсегда'}
+                    </Badge>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
 
+            <div className="pt-4">
               <Button
-                variant="outline"
-                className="w-full"
+                variant="default"
+                className="w-full sm:w-auto min-w-[200px]"
                 onClick={() => navigate(`${communityBase}/posts`)}
               >
-                {t('common.back') || 'Назад'}
+                {t('common.back') || 'Вернуться назад'}
               </Button>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </main>
     );
   }

@@ -2,6 +2,7 @@
  * Sheet for blog owner: manage editors and banned users.
  * Uses Accordion like PostsFiltersDrawer for consistent style.
  */
+
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -85,7 +86,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
   const [banSearchResults, setBanSearchResults] = useState<Array<{ id: string; username: string; nickname?: string; tag?: string }>>([]);
-  const [accordionOpen, setAccordionOpen] = useState<string | undefined>(undefined);
+  const [accordionOpen, setAccordionOpen] = useState<string | undefined>();
 
   // Settings form state
   const [blogName, setBlogName] = useState(blog?.name ?? '');
@@ -416,7 +417,6 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                 </div>
               </AccordionContent>
             </AccordionItem>
-
 
           </Accordion>
 

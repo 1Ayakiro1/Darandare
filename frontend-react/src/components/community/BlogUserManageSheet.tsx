@@ -22,7 +22,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getBlogUsers, banUserInBlog, addBlogEditor, removeBlogEditor, updateBlogUserRole } from '@/api/blogs'
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs'
+import { getBlogUsers, banUserInBlog, unbanUserInBlog, addBlogEditor, removeBlogEditor, updateBlogUserRole, getBlogBans } from '@/api/blogs'
 import { searchProfilesByTag } from '@/api/search'
 import { logger } from '@/lib/logger'
 import { UserRoleManageSheet } from './UserRoleManageSheet'
@@ -82,11 +88,14 @@ export function BlogUserManageSheet({
   const [banReason, setBanReason] = useState('')
   const [banDuration, setBanDuration] = useState('24h')
   const [customHours, setCustomHours] = useState('')
+  const [bannedUsers, setBannedUsers] = useState<any[]>([])
+  const [loadingBans, setLoadingBans] = useState(false)
 
   // Load blog users
   useEffect(() => {
     if (open && blog?.id) {
       loadUsers()
+      loadBannedUsers()
     }
   }, [open, blog?.id])
 
@@ -99,6 +108,19 @@ export function BlogUserManageSheet({
       logger.error('[BlogUserManageSheet] Failed to load users:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Load banned users
+  const loadBannedUsers = async () => {
+    try {
+      setLoadingBans(true)
+      const data = await getBlogBans(blog.id)
+      setBannedUsers(data)
+    } catch (error) {
+      logger.error('[BlogUserManageSheet] Failed to load banned users:', error)
+    } finally {
+      setLoadingBans(false)
     }
   }
 
@@ -189,12 +211,31 @@ export function BlogUserManageSheet({
 
       await banUserInBlog(blog.id, userToBan.id, banReason.trim() || undefined, expiresAt || undefined)
       await loadUsers() // Reload users list
+      await loadBannedUsers()
       queryClient.invalidateQueries({ queryKey: ['blog-bans', blog.id] });
+      queryClient.invalidateQueries({ queryKey: ['blog-users', blog.id] });
       queryClient.invalidateQueries({ queryKey: ['blog-members', blog.id] });
       setBanDialogOpen(false)
       setUserToBan(null)
+      toast.success(t('blog.userBanned', { defaultValue: 'Пользователь забанен' }))
     } catch (error) {
       logger.error('[BlogUserManageSheet] Failed to ban user:', error)
+      toast.error(t('common.error', { defaultValue: 'Произошла ошибка' }))
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleUnbanUser = async (userId: string) => {
+    setActionLoading(userId)
+    try {
+      await unbanUserInBlog(blog.id, userId)
+      await loadBannedUsers()
+      queryClient.invalidateQueries({ queryKey: ['blog-bans', blog.id] });
+      toast.success(t('blog.userUnbanned', { defaultValue: 'Пользователь разбанен' }))
+    } catch (error) {
+      logger.error('[BlogUserManageSheet] Failed to unban user:', error)
+      toast.error(t('common.error', { defaultValue: 'Произошла ошибка' }))
     } finally {
       setActionLoading(null)
     }
@@ -262,50 +303,61 @@ export function BlogUserManageSheet({
           </SheetHeader>
 
           <div className="flex flex-col h-full mt-4">
-            {/* Search */}
-            {canManageUsers && (
-              <div className="relative mb-4">
-                <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={16} />
-                <Input
-                  placeholder={t('blog.searchLocalUsers', { defaultValue: 'Поиск среди участников блога...' })}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            )}
+            <Tabs defaultValue="local" className="w-full flex-1 flex flex-col min-h-0">
+              <TabsList className="w-full grid grid-cols-2 mb-4">
+                <TabsTrigger value="local">
+                  {t('blog.members', { defaultValue: 'Участники' })}
+                </TabsTrigger>
+                <TabsTrigger value="banned">
+                  {t('blog.bannedUsers', { defaultValue: 'Забаненные' })}
+                </TabsTrigger>
+              </TabsList>
 
-            {/* Search Results */}
-            {searchResults.length > 0 && canManageUsers && (
-              <div className="mb-4">
-                <h4 className="text-sm font-medium mb-2">{t('blog.searchResults', { defaultValue: 'Результаты поиска' })}</h4>
-                <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
-                  {searchResults.map((user) => (
-                    <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.avatar_url || undefined} />
-                          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">@{user.username}</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleAddUser(user)}
-                        disabled={actionLoading === user.id}
-                      >
-                        <UserPlus size={14} className="mr-1" />
-                        {t('common.add', { defaultValue: 'Добавить' })}
-                      </Button>
+              <TabsContent value="local" className="flex-1 flex flex-col min-h-0 data-[state=active]:flex m-0">
+                {/* User Search */}
+                {canManageUsers && (
+                  <div className="relative mb-4">
+                    <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={16} />
+                    <Input
+                      placeholder={t('blog.searchLocalUsers', { defaultValue: 'Поиск среди участников блога...' })}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                )}
+
+                {/* Search Results */}
+                {searchResults.length > 0 && canManageUsers && (
+                  <div className="mb-4">
+                    <h4 className="text-sm font-medium mb-2">{t('blog.searchResults', { defaultValue: 'Результаты поиска' })}</h4>
+                    <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                      {searchResults.map((user) => (
+                        <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={user.avatar_url || undefined} />
+                              <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm font-medium">@{user.username}</span>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleAddUser(user)}
+                            disabled={actionLoading === user.id}
+                          >
+                            <UserPlus size={14} className="mr-1" />
+                            {t('common.add', { defaultValue: 'Добавить' })}
+                          </Button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                  </div>
+                )}
 
-            {/* Users List */}
-          <ScrollArea className="flex-1">
+                {/* Users List */}
+                <ScrollArea className="flex-1">
             <div className="space-y-2">
               {loading ? (
                 <div className="text-center py-8 text-muted-foreground">
@@ -377,6 +429,49 @@ export function BlogUserManageSheet({
                 )}
               </div>
             </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="banned" className="flex-1 flex flex-col min-h-0 data-[state=active]:flex m-0">
+              <ScrollArea className="flex-1">
+                <div className="space-y-2">
+                  {loadingBans ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      {t('common.loading', { defaultValue: 'Загрузка...' })}
+                    </div>
+                  ) : bannedUsers.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      {t('blog.noBannedUsers', { defaultValue: 'Нет забаненных пользователей' })}
+                    </div>
+                  ) : (
+                    bannedUsers.map((user) => (
+                      <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border bg-card">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={user.avatar_url || undefined} />
+                            <AvatarFallback>{user.username?.[0]?.toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">@{user.username}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {user.reason || t('blog.noReason', { defaultValue: 'Без причины' })}
+                            </span>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleUnbanUser(user.id)}
+                          disabled={actionLoading === user.id}
+                        >
+                          {actionLoading === user.id ? t('common.processing') : t('blog.unban', { defaultValue: 'Разбанить' })}
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
           </div>
         </SheetContent>
       </Sheet>
