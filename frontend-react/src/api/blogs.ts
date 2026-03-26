@@ -98,7 +98,7 @@ export async function createBlog(input: CreateBlogInput): Promise<Blog> {
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `
     )
     .single();
@@ -151,7 +151,7 @@ export async function createBlogWithoutMedia(params: {
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `,
     )
     .single();
@@ -247,7 +247,7 @@ export async function updateBlog(blogId: string, input: UpdateBlogInput): Promis
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `
     )
     .single();
@@ -316,7 +316,7 @@ export async function getBlogBySlug(slug: string, options?: { realmId?: string |
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `
     )
     .eq('slug', slug);
@@ -356,7 +356,7 @@ export async function getBlogById(id: string): Promise<Blog> {
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `
     )
     .eq('id', id)
@@ -407,7 +407,7 @@ export async function getBlogs(params: BlogsQueryParams = {}): Promise<{ blogs: 
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `,
       { count: 'exact' }
     )
@@ -552,7 +552,7 @@ export async function getBlogsWhereUserCanPublish(realmId?: string | null): Prom
     .select(
       `
       *,
-      owner:profiles!channels_owner_id_fkey (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, nickname, avatar_url)
     `
     )
     .eq('owner_id', user.id)
@@ -750,7 +750,7 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
     .select(
       `
       blog_id, user_id, added_by, created_at, role,
-      user:profiles!blog_users_user_id_fkey (id, username, nickname, avatar_url)
+      user:profiles!user_id (id, username, nickname, avatar_url)
     `
     )
     .eq('blog_id', blogId)
@@ -912,7 +912,7 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
     .select(
       `
       blog_id, user_id, banned_by, reason, expires_at, created_at,
-      user:profiles!channel_bans_user_id_fkey (id, username, nickname, avatar_url)
+      user:profiles!user_id (id, username, nickname, avatar_url)
     `
     )
     .eq('blog_id', blogId)
@@ -1056,25 +1056,28 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
     .from('blogs')
     .select(`
       owner_id,
-      owner:profiles!channels_owner_id_fkey (id, username, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `)
     .eq('id', blogId)
     .single();
+
+  const finalBlog = blog;
+  if (blogError) {
+    logger.error('[blogs] getBlogOwner error:', blogError);
+  }
 
   // Get blog users from blog_users table
   const { data, error } = await supabase
     .from('blog_users')
     .select(`
       role,
-      user:profiles!blog_users_user_id_fkey (id, username, avatar_url)
+      user:profiles!user_id (id, username, avatar_url)
     `)
     .eq('blog_id', blogId)
     .order('created_at', { ascending: true });
 
   if (error) {
-    // If the table doesn't exist yet, we silently return an empty array
-    // to prevent page crashes.
-    return [];
+    logger.error('[blogs] getBlogUsers error:', error);
   }
 
   const users: Array<{
@@ -1085,9 +1088,9 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   }> = [];
 
   // Add owner if blog and owner exist
-  if (blog && blog.owner && !blogError && Array.isArray(blog.owner) === false) {
+  if (finalBlog && finalBlog.owner && Array.isArray(finalBlog.owner) === false) {
     try {
-      const owner = (blog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
+      const owner = (finalBlog.owner as unknown) as { id: string; username: string; avatar_url: string | null };
       if (owner && owner.id && owner.username) {
         users.push({
           id: owner.id,
@@ -1116,6 +1119,32 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
       role: row.role,
     }));
 
-  return [...users, ...otherUsers];
+  // Add subscribed users who might not be in blog_users yet
+  const { data: subscribers, error: subError } = await supabase
+    .from('blog_subscriptions')
+    .select(`
+      users:profiles!user_id (id, username, avatar_url)
+    `)
+    .eq('blog_id', blogId);
+
+  const finalSubscribers = subscribers;
+  if (subError) {
+    logger.error('[blogs] getBlogUsers subError:', subError);
+  }
+    
+  const subscriberUsers = (finalSubscribers || [])
+    .filter((row: any) => row.users)
+    .filter((row: any) => {
+      const userId = row.users.id;
+      return !users.some(u => u.id === userId) && !otherUsers.some(u => u.id === userId);
+    })
+    .map((row: any) => ({
+      id: row.users.id,
+      username: row.users.username,
+      avatar_url: row.users.avatar_url,
+      role: 'member', // Default role for subscribers
+    }));
+
+  return [...users, ...otherUsers, ...subscriberUsers];
 }
 

@@ -54,6 +54,7 @@ export function BlogUserManageSheet({
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filteredUsers, setFilteredUsers] = useState<BlogUser[]>([])
+  const [searchResults, setSearchResults] = useState<BlogUser[]>([])
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [selectedUser, setSelectedUser] = useState<BlogUser | null>(null)
   const [showRoleManage, setShowRoleManage] = useState(false)
@@ -77,17 +78,36 @@ export function BlogUserManageSheet({
     }
   }
 
-  // Search users - filter local blog users
+  // Search users - filter local blog users and search globally
   useEffect(() => {
     if (searchQuery.trim()) {
       const filtered = users.filter(user => 
         user.username.toLowerCase().includes(searchQuery.toLowerCase())
       )
       setFilteredUsers(filtered)
+      searchGlobalUsers()
     } else {
       setFilteredUsers(users)
+      setSearchResults([])
     }
   }, [searchQuery, users])
+
+  const searchGlobalUsers = async () => {
+    try {
+      const results = await searchProfilesByTag(searchQuery.trim())
+      const filteredResults = results
+        .filter((profile: any) => !users.some(user => user.id === profile.id))
+        .map((profile: any) => ({
+          id: profile.id,
+          username: profile.username,
+          avatar_url: profile.avatar_url,
+          role: undefined
+        }))
+      setSearchResults(filteredResults.slice(0, 10)) // Limit to 10 results
+    } catch (error) {
+      logger.error('[BlogUserManageSheet] Failed to search users:', error)
+    }
+  }
 
   const handleAddUser = async (user: BlogUser) => {
     setActionLoading(user.id)
@@ -199,6 +219,35 @@ export function BlogUserManageSheet({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
                 />
+              </div>
+            )}
+
+            {/* Search Results */}
+            {searchResults.length > 0 && canManageUsers && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium mb-2">{t('blog.searchResults', { defaultValue: 'Результаты поиска' })}</h4>
+                <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                  {searchResults.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-2 rounded-lg border">
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={user.avatar_url || undefined} />
+                          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm font-medium">@{user.username}</span>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleAddUser(user)}
+                        disabled={actionLoading === user.id}
+                      >
+                        <UserPlus size={14} className="mr-1" />
+                        {t('common.add', { defaultValue: 'Добавить' })}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
