@@ -594,7 +594,12 @@ export async function subscribeToBlog(blogId: string): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  const { data: blog } = await supabase.from('blogs').select('is_private, require_approval_to_join, allow_subscriptions').eq('id', blogId).single();
+  const { data: blog, error: blogError } = await supabase.from('blogs').select('is_private, require_approval_to_join, allow_subscriptions').eq('id', blogId).single();
+  
+  if (blogError) {
+    logger.error('[blogs] subscribeToBlog fetch blog error:', blogError);
+    throw new Error('Blog not found');
+  }
   if (!blog) throw new Error('Blog not found');
 
   if (blog.allow_subscriptions === false) {
@@ -616,9 +621,9 @@ export async function subscribeToBlog(blogId: string): Promise<void> {
   });
 
   if (error) {
-    if (error.code === '23505') return;
-    logger.error('[blogs] subscribeToBlog', error);
-    throw new Error('Failed to subscribe to blog');
+    if (error.code === '23505') return; // Already subscribed
+    logger.error('[blogs] subscribeToBlog error:', error);
+    throw new Error('Failed to subscribe to blog: ' + error.message);
   }
 }
 
@@ -638,7 +643,7 @@ export async function unsubscribeFromBlog(blogId: string): Promise<void> {
     .eq('blog_id', blogId);
 
   if (error) {
-    logger.error('[blogs] unsubscribeFromBlog', error);
+    logger.error('[blogs] unsubscribeFromBlog error:', error);
     throw error;
   }
 }

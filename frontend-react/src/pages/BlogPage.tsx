@@ -15,6 +15,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
 import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, getBlogUsers, getBlogBanInfo } from '@/api/blogs';
+import { logger } from '@/lib/logger';
 import { getPosts, getPost } from '@/api/posts';
 import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
@@ -194,8 +195,10 @@ export default function BlogPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
       queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+      queryClient.invalidateQueries({ queryKey: ['blog-users', blog.id] });
       toast.success(t('blog.subscribe'));
     } catch (e: any) {
+      logger.error('Subscribe error:', e);
       if (e.message === 'This blog requires approval to join') {
         toast.info(t('blog.requiresApproval') || 'Для вступления в этот блог требуется одобрение');
       } else if (e.message === 'Subscriptions are disabled for this blog') {
@@ -213,8 +216,10 @@ export default function BlogPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogsPrefix() });
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
       queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
+      queryClient.invalidateQueries({ queryKey: ['blog-users', blog.id] });
       toast.success(t('blog.unsubscribe'));
-    } catch (e) {
+    } catch (e: any) {
+      logger.error('Unsubscribe error:', e);
       toast.error(t('blog.failedToUnsubscribe'));
     }
   }, [blog, user, queryClient, realmSlug, t]);
