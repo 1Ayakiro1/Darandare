@@ -14,11 +14,13 @@ import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore';
-import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, getBlogUsers } from '@/api/blogs';
+import { getBlogBySlug, subscribeToBlog, unsubscribeFromBlog, isSubscribedToBlog, getBlogUsers, getBlogBanInfo } from '@/api/blogs';
 import { getPosts, getPost } from '@/api/posts';
 import type { Post } from '@/types/post';
 import { queryKeys, DEFAULT_STALE_TIME, LONG_GC_TIME } from '@/lib/queryConstants';
 import { cn } from '@/lib/utils';
+import { ShieldWarning } from '@phosphor-icons/react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -150,6 +152,17 @@ export default function BlogPage() {
 
   const blogUsers = usersQuery.data ?? [];
 
+  // Check ban status
+  const banQuery = useQuery({
+    queryKey: ['blog-ban-status', blog?.id, user?.uuid],
+    queryFn: () => (blog && user && user.uuid ? getBlogBanInfo(blog.id, user.uuid) : Promise.resolve(null)),
+    enabled: !!blog?.id && !!user?.uuid,
+    staleTime: DEFAULT_STALE_TIME,
+  });
+  
+  const banInfo = banQuery.data;
+  const isBanned = !!banInfo;
+
   const handleShareBlog = useCallback(() => {
     setShowSharePanel(true);
   }, []);
@@ -182,8 +195,14 @@ export default function BlogPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
       queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
       toast.success(t('blog.subscribe'));
-    } catch (e) {
-      toast.error(t('blog.failedToSubscribe'));
+    } catch (e: any) {
+      if (e.message === 'This blog requires approval to join') {
+        toast.info(t('blog.requiresApproval') || 'Для вступления в этот блог требуется одобрение');
+      } else if (e.message === 'Subscriptions are disabled for this blog') {
+        toast.error(t('blog.subscriptionsDisabled') || 'Подписки отключены для этого блога');
+      } else {
+        toast.error(t('blog.failedToSubscribe'));
+      }
     }
   }, [blog, user, queryClient, realmSlug, t]);
 
@@ -373,6 +392,71 @@ export default function BlogPage() {
             </Button>
           </CardContent>
         </Card>
+      </main>
+    );
+  }
+
+  if (isBanned && !isOwner && !isGlobalAdmin) {
+    return (
+      <main className="flex min-h-full flex-col">
+        <div className="container min-h-0 flex-1 py-12 px-4 sm:px-6 flex justify-center">
+          <Card className="max-w-md w-full border-destructive/50 bg-surface-subtle">
+            <CardContent className="pt-8 pb-8 text-center space-y-6">
+              <div className="flex justify-center">
+                <div className="rounded-full bg-destructive/10 p-4">
+                  <ShieldWarning size={40} className="text-destructive" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-2xl font-bold tracking-tight">
+                  {t('banned.title') || 'Вы забанены'}
+                </h1>
+                <p className="text-muted-foreground">
+                  {t('blog.bannedDescription') || 'Вы были забанены в этом блоге и больше не можете просматривать его контент.'}
+                </p>
+              </div>
+
+              {banInfo && (
+                <div className="space-y-4 text-left bg-background rounded-lg p-4 border border-border/50">
+                  {banInfo.reason && (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                        {t('banned.reason') || 'Причина'}
+                      </p>
+                      <p className="text-sm">{banInfo.reason}</p>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                        {t('banned.duration') || 'Срок'}
+                      </p>
+                    </div>
+                    {banInfo.expires_at ? (
+                      <Badge variant="outline" className="text-xs">
+                        {t('banned.until') || 'До'} {new Date(banInfo.expires_at).toLocaleDateString()}{' '}
+                        {new Date(banInfo.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </Badge>
+                    ) : (
+                      <Badge variant="destructive" className="text-xs">
+                        {t('admin.users.permanent') || 'Навсегда'}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => navigate(`${communityBase}/posts`)}
+              >
+                {t('common.back') || 'Назад'}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     );
   }

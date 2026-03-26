@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
+import { toast } from 'sonner'
 import { MagnifyingGlass, UserPlus, UserMinus, Shield, Prohibit, Gear } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getBlogUsers, banUserInBlog, addBlogEditor, removeBlogEditor } from '@/api/blogs'
+import { getBlogUsers, banUserInBlog, addBlogEditor, removeBlogEditor, updateBlogUserRole } from '@/api/blogs'
 import { searchProfilesByTag } from '@/api/search'
 import { logger } from '@/lib/logger'
 import { UserRoleManageSheet } from './UserRoleManageSheet'
@@ -131,18 +132,19 @@ export function BlogUserManageSheet({
     setShowRoleManage(true)
   }
 
-  const handleSaveRole = async (_role: string, _permissions: any) => {
+  const handleSaveRole = async (role: string, permissions: any) => {
     if (!selectedUser) return
     
     setActionLoading(selectedUser.id)
     try {
-      // Here you would implement the API call to save user role and permissions
-      // For now, we'll just reload the users list
+      await updateBlogUserRole(blog.id, selectedUser.id, role, permissions)
       await loadUsers()
       setShowRoleManage(false)
       setSelectedUser(null)
+      toast.success(t('blog.roleUpdated') || 'Роль пользователя обновлена')
     } catch (error) {
       logger.error('[BlogUserManageSheet] Failed to save user role:', error)
+      toast.error(t('blog.failedToUpdateRole') || 'Не удалось обновить роль')
     } finally {
       setActionLoading(null)
     }

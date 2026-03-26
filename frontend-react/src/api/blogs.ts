@@ -586,7 +586,7 @@ export async function isBlogOwner(blogId: string): Promise<boolean> {
 }
 
 /**
- * Subscribe to a blog. Fails if user is banned in the blog.
+ * Subscribe to a blog. Fails if user is banned in the blog or if it's private.
  */
 export async function subscribeToBlog(blogId: string): Promise<void> {
   const {
@@ -594,8 +594,21 @@ export async function subscribeToBlog(blogId: string): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  const { data: blog } = await supabase.from('blogs').select('is_private, require_approval_to_join, allow_subscriptions').eq('id', blogId).single();
+  if (!blog) throw new Error('Blog not found');
+
+  if (blog.allow_subscriptions === false) {
+    throw new Error('Subscriptions are disabled for this blog');
+  }
+
   const banned = await isUserBannedInBlog(blogId, user.id);
   if (banned) throw new Error('You cannot subscribe to this blog');
+
+  if (blog.require_approval_to_join || blog.is_private) {
+    // For now, if it requires approval or is private, we'll just throw an error
+    // In the future, this should create a join request instead
+    throw new Error('This blog requires approval to join');
+  }
 
   const { error } = await supabase.from('blog_subscriptions').insert({
     user_id: user.id,
@@ -605,7 +618,7 @@ export async function subscribeToBlog(blogId: string): Promise<void> {
   if (error) {
     if (error.code === '23505') return;
     logger.error('[blogs] subscribeToBlog', error);
-    throw error;
+    throw new Error('Failed to subscribe to blog');
   }
 }
 
@@ -661,6 +674,26 @@ export async function isUserBannedInBlog(blogId: string, userId: string): Promis
     .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
     .maybeSingle();
   return !!data;
+}
+
+/**
+ * Get ban info for a user in a blog
+ */
+export async function getBlogBanInfo(blogId: string, userId: string): Promise<BlogBan | null> {
+  const { data, error } = await supabase
+    .from('blog_bans')
+    .select('*')
+    .eq('blog_id', blogId)
+    .eq('user_id', userId)
+    .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+    .maybeSingle();
+
+  if (error) {
+    logger.error('[blogs] getBlogBanInfo', error);
+    return null;
+  }
+  
+  return data as BlogBan | null;
 }
 
 /**
@@ -779,6 +812,51 @@ export async function addBlogEditor(blogId: string, userId: string): Promise<voi
   if (error) {
     if (error.code === '23505') return;
     logger.error('[blogs] addBlogEditor', error);
+    throw error;
+  }
+}
+
+/**
+ * Update blog user role (owner or admin)
+ */
+export async function updateBlogUserRole(blogId: string, userId: string, role: string, permissions?: any): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: blog } = await supabase.from('blogs').select('owner_id').eq('id', blogId).single();
+  const isOwner = blog && (blog as { owner_id: string }).owner_id === user.id;
+  
+  const { data: adminRow } = await supabase
+    .from('blog_users')
+    .select('role')
+    .eq('blog_id', blogId)
+    .eq('user_id', user.id)
+    .in('role', ['admin', 'owner'])
+    .maybeSingle();
+    
+  if (!isOwner && !adminRow) throw new Error('Only owner or admins can update user roles');
+  
+  if (blog && (blog as { owner_id: string }).owner_id === userId) {
+    throw new Error('Cannot change the role of the blog owner');
+  }
+
+  // Update or insert into blog_users
+  const { error } = await supabase.from('blog_users').upsert(
+    {
+      blog_id: blogId,
+      user_id: userId,
+      role: role,
+      added_by: user.id,
+      // If permissions column is added to blog_users table in the future, it can be saved here
+      // permissions: permissions
+    },
+    { onConflict: 'blog_id,user_id' }
+  );
+  
+  if (error) {
+    logger.error('[blogs] updateBlogUserRole', error);
     throw error;
   }
 }
