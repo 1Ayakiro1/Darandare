@@ -32,6 +32,7 @@ import { PostCard } from '@/components/community/PostCard';
 import { PostCardSkeleton } from '@/components/skeletons/PostCardSkeleton';
 import { BlogPostEditor } from '@/components/community/BlogPostEditor';
 import { BlogManageSheet } from '@/components/community/BlogManageSheet';
+import { BlogUserManageSheet } from '@/components/community/BlogUserManageSheet';
 import { SharePanel } from '@/components/community/SharePanel';
 import { BlogInfoContent } from '@/components/community/BlogInfoContent';
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog';
@@ -70,6 +71,7 @@ export default function BlogPage() {
   const [showPostEditor, setShowPostEditor] = useState(false);
   const [editPost, setEditPost] = useState<Post | null>(null);
   const [showManageSheet, setShowManageSheet] = useState(false);
+  const [showUserManageSheet, setShowUserManageSheet] = useState(false);
   const [showSharePanel, setShowSharePanel] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
     type: ReportTargetType;
@@ -241,10 +243,10 @@ export default function BlogPage() {
           onReport={() => blog && setReportTarget({ type: 'blog', id: blog.id, label: blog.name })}
           onReportUser={(userId, username) => setReportTarget({ type: 'user', id: userId, label: username })}
           onOpenSettings={(isOwner || isGlobalAdmin) ? () => setShowManageSheet(true) : undefined}
-          onOpenManage={() => setShowManageSheet(true)}
+          onOpenManage={() => setShowUserManageSheet(true)}
           onOpenManageFromPanel={() => {
             setRightPanelOpen(false);
-            setShowManageSheet(true);
+            setShowUserManageSheet(true);
           }}
           onToggleNotifications={handleToggleNotifications}
         />
@@ -389,6 +391,17 @@ export default function BlogPage() {
             onUpdated={() => {
               queryClient.invalidateQueries({ queryKey: queryKeys.blogBySlug(realmSlug, blog.slug) });
             }}
+          />
+        )}
+
+        {/* Manage users (owner or admin) */}
+        {(isOwner || isGlobalAdmin) && blog && (
+          <BlogUserManageSheet
+            blog={blog}
+            open={showUserManageSheet}
+            onOpenChange={setShowUserManageSheet}
+            isOwner={isOwner}
+            isAdmin={isGlobalAdmin}
           />
         )}
 

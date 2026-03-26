@@ -1026,6 +1026,11 @@ export async function getBlogUsers(blogId: string): Promise<Array<{
   // Add other users from blog_users table
   const otherUsers = (data || [])
     .filter((row: any) => row.user) // Ensure profile exists
+    .filter((row: any) => {
+      // Exclude users that are already in the list (to prevent duplicates)
+      const userId = row.user.id;
+      return !users.some(u => u.id === userId);
+    })
     .map((row: any) => ({
       id: row.user.id,
       username: row.user.username,

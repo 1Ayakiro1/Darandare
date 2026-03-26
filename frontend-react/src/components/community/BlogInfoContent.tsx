@@ -230,14 +230,14 @@ export function BlogInfoContent({
             )}
           </div>
 
-          {isOwner && (onOpenManage != null || onOpenManageFromPanel != null) && (
+          {(isOwner || isAdmin) && (onOpenManage != null || onOpenManageFromPanel != null) && (
             <Button
               variant="outline"
               size="sm"
               className="w-full min-h-[44px] rounded-lg"
               onClick={handleManage}
             >
-              {t('blog.manage')}
+              {t('blog.manageUsers') || 'Управление пользователями'}
             </Button>
           )}
         </div>
