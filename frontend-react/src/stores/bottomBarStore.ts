@@ -9,7 +9,7 @@ interface BottomBarState {
 export const useBottomBarStore = create<BottomBarState>()(
   persist(
     (set) => ({
-      showLabels: true,
+      showLabels: false,
       setShowLabels: (show) => set({ showLabels: show }),
     }),
     { name: 'bottom-bar-settings' }

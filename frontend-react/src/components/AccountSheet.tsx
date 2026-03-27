@@ -382,7 +382,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
                         </Badge>
                       )}
                     </NavItem>
-                    <NavItem onClick={() => navigate(`${communityBase}/settings`, { state: { from: location.pathname } })}>
+                    <NavItem onClick={() => navigate(isMobile ? `${communityBase}/settings` : `${communityBase}/settings/profile`, { state: { from: location.pathname } })}>
                       <Gear className="h-4 w-4 shrink-0 text-muted-foreground" />
                       {t('accountSheet.settings')}
                     </NavItem>
