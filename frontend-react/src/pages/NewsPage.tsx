@@ -13,22 +13,14 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { useThemeStore } from '@/stores/themeStore'
 import { useReducedMotion } from 'motion/react'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
 
 export default function NewsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
-  const [page, setPage] = useState(1)
-  const pageSize = 10
+  // Using page 1 and a larger pageSize (e.g. 100) since pagination is removed
+  const [page] = useState(1)
+  const pageSize = 100
 
   // Проверка, является ли пользователь админом
   const { isAdmin } = useAdminRole()
@@ -57,44 +49,6 @@ export default function NewsPage() {
   })
 
   const articles = articlesData?.data || []
-  const totalRecords = articlesData?.total || 0
-  const totalPages = Math.ceil(totalRecords / pageSize)
-  const hasMultiplePages = totalPages > 1
-
-  const paginationPages = useCallback(() => {
-    const pages: (number | 'ellipsis')[] = []
-    const maxVisible = 5
-    
-    if (totalPages <= maxVisible) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i)
-      }
-    } else {
-      if (page <= 3) {
-        for (let i = 1; i <= 4; i++) {
-          pages.push(i)
-        }
-        pages.push('ellipsis')
-        pages.push(totalPages)
-      } else if (page >= totalPages - 2) {
-        pages.push(1)
-        pages.push('ellipsis')
-        for (let i = totalPages - 3; i <= totalPages; i++) {
-          pages.push(i)
-        }
-      } else {
-        pages.push(1)
-        pages.push('ellipsis')
-        for (let i = page - 1; i <= page + 1; i++) {
-          pages.push(i)
-        }
-        pages.push('ellipsis')
-        pages.push(totalPages)
-      }
-    }
-    
-    return pages
-  }, [totalPages, page])
 
   const handleArticleClick = useCallback((articleId: string) => {
     navigate(`${communityBase}/articles/${articleId}`)
@@ -169,60 +123,6 @@ export default function NewsPage() {
               )}
             />
 
-            {hasMultiplePages && (
-              <div className="pt-6" onClick={(e) => e.stopPropagation()}>
-                <Pagination>
-                  <PaginationContent className="flex-wrap gap-2">
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          setPage(Math.max(1, page - 1))
-                          window.scrollTo({ top: 0, behavior: 'smooth' })
-                        }}
-                        disabled={page === 1}
-                      />
-                    </PaginationItem>
-                    {paginationPages().map((item, idx) =>
-                      item === 'ellipsis' ? (
-                        <PaginationItem key={`ellipsis-${idx}`} className="hidden sm:flex">
-                          <PaginationEllipsis />
-                        </PaginationItem>
-                      ) : (
-                        <PaginationItem key={item}>
-                          <PaginationLink
-                            isActive={page === item}
-                            onClick={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              const pageNum = item as number
-                              if (pageNum !== page) {
-                                setPage(pageNum)
-                                window.scrollTo({ top: 0, behavior: 'smooth' })
-                              }
-                            }}
-                          >
-                            {item}
-                          </PaginationLink>
-                        </PaginationItem>
-                      )
-                    )}
-                    <PaginationItem>
-                      <PaginationNext
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          setPage(Math.min(totalPages, page + 1))
-                          window.scrollTo({ top: 0, behavior: 'smooth' })
-                        }}
-                        disabled={page === totalPages}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
-            )}
           </>
         )}
       </main>
