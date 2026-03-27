@@ -8,7 +8,7 @@ import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { FloppyDisk, Eye, Plus, ArrowClockwise, XCircle, Crop, CaretRight, CaretLeft, FileText, Tag, Image, TextT, User, Clock, WarningCircle, CheckCircle, Link as LinkIcon, X } from '@phosphor-icons/react'
+import { FloppyDisk, Eye, Plus, ArrowClockwise, XCircle, Crop, CaretRight, CaretLeft, FileText, Tag, Image, TextT, User, Clock, WarningCircle, CheckCircle, Link as LinkIcon, X, Type, AlertCircle } from '@phosphor-icons/react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -111,6 +111,12 @@ export default function EditArticlePage() {
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [isExternalImageDialogOpen, setIsExternalImageDialogOpen] = useState(false)
   const [externalImageUrl, setExternalImageUrl] = useState('')
+  
+  // Основные переменные состояния для контента
+  const [content, setContent] = useState('')
+  const [contentJSON, setContentJSON] = useState<any>(null)
+  const editorRef = useRef<any>(null)
+  
   const excerptTextareaRef = useRef<HTMLTextAreaElement | null>(null)
   const contentPreviewRef = useRef<HTMLDivElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -131,11 +137,12 @@ export default function EditArticlePage() {
 
   const blocker = useBlocker(
     useCallback(
-      ({ currentLocation, nextLocation }) =>
-        hasUnsavedChanges() &&
+      ({ currentLocation, nextLocation }: { currentLocation: any; nextLocation: any }) => {
+        return hasUnsavedChanges() &&
         (currentLocation.pathname !== nextLocation.pathname ||
           currentLocation.search !== nextLocation.search ||
-          currentLocation.hash !== nextLocation.hash),
+          currentLocation.hash !== nextLocation.hash)
+      },
       [hasUnsavedChanges],
     ),
   )
@@ -396,20 +403,20 @@ export default function EditArticlePage() {
             
             // Преобразуем контент в формат BlockNote
             if (article.blockNoteBlocks && article.blockNoteBlocks.length > 0) {
-              setBlocks(article.blockNoteBlocks)
+              setBlocks(article.blockNoteBlocks as any)
             } else if (article.content) {
               try {
                 const raw = article.content
                 if (Array.isArray(raw)) {
-                  setBlocks(slateToBlockNote(raw))
+                  setBlocks(slateToBlockNote(raw) as any)
                 } else if (typeof raw === 'string') {
                    const s = raw.trim()
                    if (s.startsWith('[') || s.startsWith('{')) {
                       const parsed = JSON.parse(s)
                       if (Array.isArray(parsed)) {
-                        setBlocks(slateToBlockNote(parsed))
+                        setBlocks(slateToBlockNote(parsed) as any)
                       } else if (parsed && parsed.format === 'blocknote' && Array.isArray(parsed.blocks)) {
-                        setBlocks(parsed.blocks)
+                        setBlocks(parsed.blocks as any)
                       }
                    }
                 }
@@ -614,7 +621,7 @@ export default function EditArticlePage() {
         }
       }
       
-      const hasContent = currentTitle.trim() || currentContent.trim() || currentExcerpt.trim()
+      const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
       if (hasContent) {
         const previewImage = resolvePreviewUrl()
         const localStorageKey = `draft_${currentDraftId || 'new'}`
@@ -624,7 +631,7 @@ export default function EditArticlePage() {
           tags: currentTags,
           difficulty: currentDifficulty,
           previewImage: previewImage || undefined,
-          contentHTML: currentContent,
+          contentHTML: content,
           contentJSON: currentContentJSON,
           draftId: currentDraftId,
           savedAt: new Date().toISOString(),
@@ -708,7 +715,7 @@ export default function EditArticlePage() {
             tags: currentTags,
             difficulty: currentDifficulty,
             previewImage: currentPreviewImage || undefined,
-            contentHTML: currentContent, // Сохраняем HTML для быстрого восстановления
+            contentHTML: currentContentJSON, // Сохраняем HTML для быстрого восстановления
             contentJSON: finalContentJSON, // Сохраняем JSON для точного восстановления
             draftId: currentDraftId,
             savedAt: new Date().toISOString(),
@@ -1383,9 +1390,10 @@ export default function EditArticlePage() {
           } else {
             // Нужно преобразовать в формат TipTap
             try {
-              const { slateToProseMirror } = await import('@/lib/slate-to-prosemirror')
-              tipTapContentJSON = slateToProseMirror(draft.contentJSON)
-              logger.debug('[CreateArticlePage] Converted contentJSON to TipTap format')
+              // const { slateToProseMirror } = await import('@/lib/slate-to-prosemirror') // Removed - TipTap dependencies deleted
+              // tipTapContentJSON = slateToProseMirror(draft.contentJSON)
+              tipTapContentJSON = { type: 'doc', content: [] }; // Empty ProseMirror doc since TipTap is removed
+              logger.debug('[CreateArticlePage] Using empty ProseMirror doc (TipTap removed)')
             } catch (e) {
               logger.warn('[CreateArticlePage] Failed to convert contentJSON to TipTap format:', e)
               // Если не удалось преобразовать, пробуем использовать как есть
@@ -1394,8 +1402,9 @@ export default function EditArticlePage() {
           
           setContentJSON(tipTapContentJSON)
           // Конвертируем в HTML для отображения
-          const { slateToHtml } = await import('@/lib/slate-to-html')
-          const html = slateToHtml(draft.contentJSON)
+          // const { slateToHtml } = await import('@/lib/slate-to-html') // Removed - TipTap dependencies deleted
+          // const html = slateToHtml(draft.contentJSON)
+          const html = '' // Empty HTML since slate-to-html is removed
           setContent(html)
         } else if (draft.content) {
           logger.debug('[CreateArticlePage] Converting content to normalized format')
@@ -1498,7 +1507,7 @@ export default function EditArticlePage() {
         }
       }
       
-      const hasContent = currentTitle.trim() || currentContent.trim() || currentExcerpt.trim()
+      const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
       if (!hasContent) {
         return
       }
@@ -1511,7 +1520,7 @@ export default function EditArticlePage() {
         tags: currentTags,
         difficulty: currentDifficulty,
         previewImage: previewImage || undefined,
-        contentHTML: currentContent,
+        contentHTML: currentContentJSON,
         contentJSON: currentContentJSON,
         draftId: currentDraftId,
         savedAt: new Date().toISOString(),
@@ -1595,7 +1604,7 @@ export default function EditArticlePage() {
           }
         }
         
-        const hasContent = currentTitle.trim() || currentContent.trim() || currentExcerpt.trim()
+        const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
         if (hasContent) {
           const previewImage = resolvePreviewUrl()
           const localStorageKey = `draft_${currentDraftId || 'new'}`
@@ -1605,7 +1614,7 @@ export default function EditArticlePage() {
             tags: currentTags,
             difficulty: currentDifficulty,
             previewImage: previewImage || undefined,
-            contentHTML: currentContent,
+            contentHTML: currentContentJSON,
             contentJSON: currentContentJSON,
             draftId: currentDraftId,
             savedAt: new Date().toISOString(),
@@ -1644,7 +1653,7 @@ export default function EditArticlePage() {
             }
           }
           
-          const hasContent = currentTitle.trim() || currentContent.trim() || currentExcerpt.trim()
+          const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
           if (!hasContent) {
             return
           }
@@ -2398,8 +2407,10 @@ export default function EditArticlePage() {
                           )}
                         >
                         {contentJSON ? (
-                          // Используем TipTap для отображения (сохраняет все атрибуты узлов)
-                          <ArticleContent content={contentJSON} />
+                          // Используем HTML fallback поскольку ArticleContent удален
+                          <div className="prose prose-neutral dark:prose-invert max-w-none">
+                          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} />
+                          </div>
                         ) : (
                           // Fallback на HTML
                           <div className="prose prose-neutral dark:prose-invert max-w-none">

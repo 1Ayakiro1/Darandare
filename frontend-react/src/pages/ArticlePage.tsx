@@ -114,7 +114,7 @@ import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { ReportDialog, type ReportTargetType } from '@/components/ReportDialog'
-import { ArticleContentSkeleton, ArticleSharePanel, ArticleComments } from '@/components/article-page'
+import { ArticleSharePanel, ArticleComments } from '@/components/article-page'
 
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
@@ -222,7 +222,7 @@ export default function ArticlePage() {
 
   // Всегда запрашиваем полную статью (getArticle), чтобы контент гарантированно подгружался. Из списка показываем кэш как placeholder до прихода полных данных.
   const { data: article, isLoading, isFetching, error } = useQuery({
-    queryKey: queryKeys.article(id!, user?.id),
+    queryKey: queryKeys.article(id!, user?.id?.toString()),
     queryFn: () => getArticle(id as string, { realmId: realmId ?? undefined }),
     enabled: !!id,
     placeholderData: cachedArticle ?? undefined,
@@ -285,10 +285,10 @@ export default function ArticlePage() {
     viewedArticleIdRef.current.add(id)
 
     const timer = setTimeout(() => {
-      incrementArticleViews(article.id, user?.id)
+      incrementArticleViews(article.id, user?.id?.toString())
         .then(() => {
           const nextViews = (article.views ?? 0) + 1
-          queryClient.setQueryData<Article>(queryKeys.article(id!, user?.id), { ...article, views: nextViews })
+          queryClient.setQueryData<Article>(queryKeys.article(id!, user?.id?.toString()), { ...article, views: nextViews })
           queryClient.setQueriesData<{ data: Article[]; total: number }>(
             { queryKey: queryKeys.articlesPrefix(), exact: false },
             (old) => {
@@ -305,7 +305,7 @@ export default function ArticlePage() {
     }, 10000)
 
     return () => clearTimeout(timer)
-  }, [article?.id, id, user?.id, article, queryClient])
+  }, [article?.id, id, user?.id?.toString(), article, queryClient])
 
   const authorName = useMemo(
     () =>
@@ -333,7 +333,7 @@ export default function ArticlePage() {
     return () => {
       clearTimeout(timer);
     }
-  }, [article?.id, user?.id])
+  }, [article?.id, user?.id?.toString()])
 
   // Рефетчим статью и комментарии после загрузки пользователя, чтобы получить userReaction
   useEffect(() => {
@@ -369,7 +369,7 @@ export default function ArticlePage() {
       
       return () => clearTimeout(timeoutId)
     }
-  }, [user?.id, id, queryClient])
+  }, [user?.id?.toString(), id, queryClient])
 
   // Обработка кнопок копирования кода
   useEffect(() => {
@@ -486,7 +486,7 @@ export default function ArticlePage() {
   // Check if article is bookmarked (стабильный строковый id для ключа кеша)
   const articleIdStr = article?.id != null ? String(article.id) : undefined
   const { data: isSaved = false, isFetched: bookmarkFetched } = useQuery({
-    queryKey: ['bookmark', articleIdStr, user?.id],
+    queryKey: ['bookmark', articleIdStr, user?.id?.toString()],
     queryFn: () => (articleIdStr ? isBookmarked(articleIdStr) : Promise.resolve(false)),
     enabled: !!articleIdStr && !!user,
     staleTime: 0, // Всегда проверяем свежесть данных
@@ -507,7 +507,7 @@ export default function ArticlePage() {
     },
     onMutate: async ({ currentlySaved, articleId }) => {
       // Optimistic update: сразу обновляем состояние в кеше
-      const queryKey = ['bookmark', articleId, user?.id]
+      const queryKey = ['bookmark', articleId, user?.id?.toString()]
       await queryClient.cancelQueries({ queryKey })
       const previousValue = queryClient.getQueryData(queryKey) ?? false
       // Инвертируем текущее состояние
@@ -516,7 +516,7 @@ export default function ArticlePage() {
       return { previousValue, queryKey, newValue }
     },
     onSuccess: async (_data, variables, context) => {
-      const queryKey = ['bookmark', variables.articleId, user?.id]
+      const queryKey = ['bookmark', variables.articleId, user?.id?.toString()]
       const newValue = context?.newValue ?? !variables.currentlySaved
 
       if (variables.currentlySaved === false) registerActivity('add_bookmark')
@@ -528,7 +528,7 @@ export default function ArticlePage() {
       queryClient.setQueryData(queryKey, newValue)
       
       // Также обновляем кеш для конкретной статьи, если она есть
-      queryClient.invalidateQueries({ queryKey: queryKeys.article(variables.articleId, user?.id), refetchType: 'none' })
+      queryClient.invalidateQueries({ queryKey: queryKeys.article(variables.articleId, user?.id?.toString()), refetchType: 'none' })
     },
     onError: (error, _variables, context) => {
       // Откатываем optimistic update при ошибке
@@ -547,7 +547,7 @@ export default function ArticlePage() {
   })
   // Collection IDs that contain this article (for "Save to" button accent state)
   const { data: collectionIdsContainingArticle = [], isFetched: collectionsContainingFetched } = useQuery({
-    queryKey: ['collections-containing-article', articleIdStr, user?.id],
+    queryKey: ['collections-containing-article', articleIdStr, user?.id?.toString()],
     queryFn: () => (articleIdStr ? getCollectionIdsContainingArticle(articleIdStr) : Promise.resolve([])),
     enabled: !!user && !!articleIdStr,
     staleTime: 2 * 60 * 1000,
@@ -867,40 +867,6 @@ export default function ArticlePage() {
     })
   }
 
-  // Функция для извлечения текста из Slate document
-  const extractTextFromSlate = (content: any): string => {
-    if (typeof content === 'string') {
-      return content
-    }
-    
-    // Если это объект Slate document
-    if (content && typeof content === 'object') {
-      // Проверяем формат Slate: { document: [...] }
-      const document = content.document || content
-      
-      if (Array.isArray(document)) {
-        const extractText = (node: any): string => {
-          if (typeof node === 'string') {
-            return node
-          }
-          if (node?.text) {
-            return node.text
-          }
-          if (node?.children && Array.isArray(node.children)) {
-            return node.children.map(extractText).join(' ')
-          }
-          if (node?.content && Array.isArray(node.content)) {
-            return node.content.map(extractText).join(' ')
-          }
-          return ''
-        }
-        return document.map(extractText).join(' ')
-      }
-    }
-    
-    return ''
-  }
-
   const getReadMinutes = () => {
     const source = effectiveArticle ?? article
     if (!source) return 1
@@ -980,7 +946,7 @@ export default function ArticlePage() {
                   <Button
                     variant="outline"
                     onClick={() => {
-                      queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, user?.id) })
+                      queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, user?.id?.toString()) })
                     }}
                     className="h-10 sm:h-10 text-sm sm:text-sm"
                   >
@@ -1395,7 +1361,7 @@ export default function ArticlePage() {
           <ResponsiveModal open={addToCollectionOpen} onOpenChange={(open) => {
             setAddToCollectionOpen(open)
             if (open && articleIdStr) {
-              queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleIdStr, user?.id] })
+              queryClient.invalidateQueries({ queryKey: ['collections-containing-article', articleIdStr, user?.id?.toString()] })
             }
             if (!open) {
               setShowCreateCollectionForm(false)

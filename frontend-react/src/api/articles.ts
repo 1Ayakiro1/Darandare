@@ -8,7 +8,7 @@ import { queryKeys } from '@/lib/queryConstants';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 /** Slate converters are used only for legacy article content stored in Slate format; new content is stored as BlockNote. */
-import { slateToProseMirror } from '@/lib/slate-to-prosemirror';
+// import { slateToProseMirror } from '@/lib/slate-to-prosemirror'; // Removed - TipTap dependencies deleted
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
 import { CONTENT_MAX_LENGTH, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants';
@@ -247,8 +247,9 @@ function normalizeArticleContent(rawContent: any): {
         );
         
         if (isSlateFormat) {
-          contentJSON = slateToProseMirror(parsed);
+          // contentJSON = slateToProseMirror(parsed); // Removed - TipTap dependencies deleted
           blockNoteBlocks = slateToBlockNote(parsed);
+          contentJSON = { type: 'doc', content: [] }; // Empty ProseMirror doc since TipTap is removed
         } else {
           // Не Slate - оборачиваем как есть
           contentJSON = { type: 'doc', content: parsed };
@@ -276,8 +277,9 @@ function normalizeArticleContent(rawContent: any): {
       
       if (isSlateFormat) {
         try {
-          contentJSON = slateToProseMirror(rawContent);
+          // contentJSON = slateToProseMirror(rawContent); // Removed - TipTap dependencies deleted
           blockNoteBlocks = slateToBlockNote(rawContent);
+          contentJSON = { type: 'doc', content: [] }; // Empty ProseMirror doc since TipTap is removed
         } catch (e) {
           // Fallback: оборачиваем в ProseMirror doc без конвертации
           contentJSON = { type: 'doc', content: rawContent };
@@ -726,7 +728,7 @@ export async function getArticleContent(
     const readTimeMinutes =
       typeof dbMinutes === 'number' && dbMinutes > 0 && dbMinutes <= 60
         ? dbMinutes
-        : computeReadTimeMinutes({ content, excerpt: '' } as any);
+        : computeReadTimeMinutes({ content, excerpt: '' } as any) || 1;
 
     return { content, contentJSON, blockNoteBlocks, readTimeMinutes };
   } catch (error: any) {
