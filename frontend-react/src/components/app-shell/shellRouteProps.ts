@@ -40,7 +40,12 @@ export function getBackTarget(pathnameNormalized: string): string | null {
   )
     return null
   // Detail / create / edit: parent section
-  if (base.startsWith('/community/articles/')) return '/community/articles'
+  if (base.startsWith('/community/articles/')) {
+    // Return custom state if the state indicates we came from news
+    // Note: getBackTarget is purely path-based, but we can't read state here easily.
+    // However, ArticlePage passes a fallback navigation anyway. We'll handle it there.
+    return '/community/articles'
+  }
   if (base.startsWith('/community/posts/')) return '/community/posts'
   if (base.startsWith('/community/discussions/')) return '/community/discussions'
   if (base.startsWith('/community/blogs/')) return '/community/posts'

@@ -51,8 +51,8 @@ export default function NewsPage() {
   const articles = articlesData?.data || []
 
   const handleArticleClick = useCallback((articleId: string) => {
-    navigate(`${communityBase}/articles/${articleId}`)
-  }, [navigate])
+    navigate(`${communityBase}/articles/${articleId}`, { state: { fromNews: true } })
+  }, [navigate, communityBase])
 
   const handleTagClick = (_tag: string) => {
     // В будущем можно добавить фильтрацию по тегам

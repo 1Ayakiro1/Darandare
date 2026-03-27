@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Icon, IconProps } from '@phosphor-icons/react'
-import { useParams, useNavigate } from 'react-router'
+import { useParams, useNavigate, useLocation } from 'react-router'
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 import { useAdminRole } from '@/hooks/useAdminRole'
 import { getProfilePath } from '@/lib/realms'
@@ -119,6 +119,7 @@ import { ArticleSharePanel, ArticleComments } from '@/components/article-page'
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const communityBase = useCommunityBasePath()
   const realmSlug = useRealmSlugOrDefault()
   const realmId = useRealmId()
@@ -271,12 +272,31 @@ export default function ArticlePage() {
   // Drive TopBar title (back button from AppShellTopBar when !leftActions)
   useEffect(() => {
     setPageTitle(article?.title ?? t('article.pageTitle'))
+    
+    const isFromNews = location.state?.fromNews
+    
+    if (isFromNews) {
+      setLeftActions(
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-10 min-h-[44px] min-w-[44px] shrink-0 rounded-md active:scale-[0.98] active:opacity-90 mr-2"
+          onClick={() => navigate(`${communityBase}/more`)}
+          aria-label={t('common.back')}
+        >
+          <CaretLeft size={24} weight="bold" className="shrink-0" aria-hidden />
+        </Button>
+      )
+    } else {
+      setLeftActions(null)
+    }
+
     return () => {
       setPageTitle(null)
       setLeftActions(null)
       setRightActions(null)
     }
-  }, [article?.title, t, setPageTitle, setLeftActions, setRightActions])
+  }, [article?.title, t, setPageTitle, setLeftActions, setRightActions, location.state, navigate, communityBase])
 
   const viewedArticleIdRef = useRef<Set<string>>(new Set())
   useEffect(() => {

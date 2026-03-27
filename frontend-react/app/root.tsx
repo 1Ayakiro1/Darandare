@@ -28,6 +28,7 @@ import { PreloaderDismiss } from '@/components/PreloaderDismiss'
 import { PwaPrefetch } from '@/components/PwaPrefetch'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useTranslation } from '@/hooks/useTranslation'
+import { CookieConsent } from '@/components/CookieConsent'
 
 /** Shell shown by server / before hydration so server HTML matches client and no hydration mismatch. */
 export function HydrateFallback() {
@@ -213,6 +214,7 @@ export default function Root() {
           </main>
           <GamificationActivityTracker />
           <ConditionalFooter />
+          <CookieConsent />
           <Toaster />
           <ReloadPrompt />
         </div>
