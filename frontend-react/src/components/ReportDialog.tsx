@@ -93,8 +93,8 @@ export function ReportDialog({
 
   return (
     <ResponsiveModal open={open} onOpenChange={onOpenChange}>
-      <ResponsiveModal.Content className="max-w-[min(500px,calc(100vw-2rem))] w-[calc(100vw-2rem)] sm:w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto gap-4 sm:gap-5">
-        <ResponsiveModal.Header className="flex flex-col justify-start gap-2 pb-3 sm:pb-4 border-b border-border/60">
+      <ResponsiveModal.Content className="max-w-[min(500px,calc(100vw-2rem))] w-[calc(100vw-2rem)] sm:w-full p-0 overflow-hidden flex flex-col gap-0 max-h-[90vh]">
+        <ResponsiveModal.Header className="flex flex-col justify-start gap-2 p-4 sm:p-6 pb-4 sm:pb-5 border-b border-border/60 shrink-0 bg-background/50 backdrop-blur-md sticky top-0 z-10">
           <ResponsiveModal.Title className="flex items-center gap-2 text-base sm:text-lg leading-tight text-left pr-6">
             <Flag size={20} className="text-destructive shrink-0" weight="regular" />
             {t('report.title')}
@@ -106,11 +106,11 @@ export function ReportDialog({
           </ResponsiveModal.Description>
         </ResponsiveModal.Header>
 
-        <div className="space-y-5 py-2">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 space-y-6">
           <div className="space-y-2">
             <Label className="text-sm font-medium">{t('report.reason')}</Label>
             <Select value={reason} onValueChange={(v) => setReason(v as ReportReason)}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full h-11 bg-surface-subtle border-transparent focus:border-border hover:bg-surface-hover transition-colors">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -131,20 +131,20 @@ export function ReportDialog({
           <div className="space-y-2">
             <Label className="text-sm font-medium">{t('report.details')}</Label>
             <Textarea
-              className="resize-none"
+              className="resize-none min-h-[120px] bg-surface-subtle border-transparent focus:border-border hover:bg-surface-hover transition-colors p-3"
               placeholder={t('report.detailsPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              rows={3}
+              rows={4}
             />
           </div>
         </div>
 
-        <ResponsiveModal.Footer className="flex flex-col-reverse sm:flex-row gap-2 pt-3 sm:pt-4 border-t border-border/60">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting} className="w-full sm:w-auto min-h-11">
+        <ResponsiveModal.Footer className="flex flex-col-reverse sm:flex-row gap-2 p-4 sm:p-6 pt-4 sm:pt-4 border-t border-border/60 shrink-0 bg-background/50 backdrop-blur-md sticky bottom-0 z-10">
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting} className="w-full sm:w-auto min-h-11 border-border/60 hover:bg-surface-hover">
             {t('common.cancel')}
           </Button>
-          <Button variant="destructive" onClick={handleSubmit} disabled={submitting} className="w-full sm:w-auto min-h-11">
+          <Button variant="destructive" onClick={handleSubmit} disabled={submitting} className="w-full sm:w-auto min-h-11 bg-destructive/90 hover:bg-destructive">
             {submitting ? (
               <>
                 <CircleNotch size={16} className="mr-1.5 animate-spin" />

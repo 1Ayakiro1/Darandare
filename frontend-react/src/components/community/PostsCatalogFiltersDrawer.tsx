@@ -208,18 +208,6 @@ export function PostsCatalogFiltersDrawer({
             className="space-y-3"
           >
             <div className="space-y-1.5">
-              <button
-                type="button"
-                onClick={() => setLocalHubIds([])}
-                className={cn(
-                  'w-full text-left rounded-[var(--radius-md)] px-4 py-2.5 text-sm font-medium transition-colors',
-                  localHubIds.length === 0
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
-                )}
-              >
-                {t('posts.catalogAllHubs')}
-              </button>
               {hubGroups.map((group) => (
                 <AccordionItem
                   key={group.id}
