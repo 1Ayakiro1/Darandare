@@ -302,12 +302,12 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
               onClick={() => setIsOpen(false)}
               aria-hidden
             />
-            <motion.div
+              <motion.div
               ref={panelRef}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{
                 position: 'fixed',
                 ...(panelPos.bottom != null
@@ -321,7 +321,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
               className={cn(
                 'flex flex-col overflow-hidden rounded-[var(--radius-lg)] border shadow-sm',
                 triggerVariant === 'sidebar'
-                  ? 'border-border/60 bg-surface-subtle text-foreground transition-all duration-300'
+                  ? 'border-border/60 bg-surface-subtle text-foreground'
                   : 'border-border bg-popover text-popover-foreground shadow-lg'
               )}
             >

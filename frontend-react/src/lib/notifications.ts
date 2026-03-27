@@ -38,7 +38,7 @@ export function getNotificationIcon(type: NotificationType): Icon {
     case 'discussion_reply':
     case 'discussion_reply_accepted':
     case 'discussion_mention':
-      return MessageCircle
+      return ChatCircle
     case 'poll_ended':
       return Bell
     default:
