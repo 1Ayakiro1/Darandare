@@ -8,7 +8,7 @@ import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { sanitizeHtml } from '@/lib/sanitize'
-import { FloppyDisk, Eye, Plus, ArrowClockwise, XCircle, Crop, CaretRight, CaretLeft, FileText, Tag, Image, TextT, User, Clock, WarningCircle, CheckCircle, Link as LinkIcon, X, Type, AlertCircle } from '@phosphor-icons/react'
+import { FloppyDisk, Eye, Plus, ArrowClockwise, XCircle, Crop, CaretRight, CaretLeft, FileText, Tag, Image, User, Clock, WarningCircle, CheckCircle, Link as LinkIcon, X } from '@phosphor-icons/react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -213,6 +213,11 @@ export default function EditArticlePage() {
     const result = await uploadImage(file, 'articles', undefined, currentArticleId ? Number(currentArticleId) : undefined)
     return result.url
   }, [user, articleToEdit])
+
+  // Обертка с правильной сигнатурой для EditArticleStepContent
+  const handleUpload = useCallback(async (file: File): Promise<string> => {
+    return handleUploadMedia(file, 'image')
+  }, [handleUploadMedia])
 
   const uploadPreviewImageAsset = useCallback(async (): Promise<string | null> => {
     // Временно отключаем загрузку в наше хранилище
@@ -716,7 +721,7 @@ export default function EditArticlePage() {
             difficulty: currentDifficulty,
             previewImage: currentPreviewImage || undefined,
             contentHTML: currentContentJSON, // Сохраняем HTML для быстрого восстановления
-            contentJSON: finalContentJSON, // Сохраняем JSON для точного восстановления
+            contentJSON: currentContentJSON, // Сохраняем JSON для точного восстановления
             draftId: currentDraftId,
             savedAt: new Date().toISOString(),
           }
@@ -2001,7 +2006,7 @@ export default function EditArticlePage() {
     {
       id: 0,
       label: t('createArticle.steps.basicInfo'),
-      icon: Type,
+      icon: FileText,
       description: t('createArticle.steps.basicInfoDescription'),
     },
     {
@@ -2031,7 +2036,7 @@ export default function EditArticlePage() {
     {
       id: 5,
       label: t('createArticle.steps.guidelines'),
-      icon: AlertCircle,
+      icon: WarningCircle,
       description: t('createArticle.steps.guidelinesDescription'),
     },
   ]
@@ -2153,7 +2158,7 @@ export default function EditArticlePage() {
                   publishedSuccessfullyRef.current = false
                   userHasEditedRef.current = true
                 }}
-                onUploadMedia={handleUploadMedia}
+                onUploadMedia={handleUpload}
               />
             )}
             {currentStep === 2 && (
