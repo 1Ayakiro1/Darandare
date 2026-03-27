@@ -6,10 +6,13 @@ import { PencilSimple } from '@phosphor-icons/react'
 import { getArticles, type ArticleSortOption } from '@/api/articles'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ArticleCard } from '@/components/ArticleCard'
+import { ArticleCardSquare } from '@/components/ArticleCardSquare'
+import { TwoColumnMasonry } from '@/components/TwoColumnMasonry'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAdminRole } from '@/hooks/useAdminRole'
+import { useThemeStore } from '@/stores/themeStore'
+import { useReducedMotion } from 'motion/react'
 import {
   Pagination,
   PaginationContent,
@@ -29,6 +32,10 @@ export default function NewsPage() {
 
   // Проверка, является ли пользователь админом
   const { isAdmin } = useAdminRole()
+
+  const themeMotion = useThemeStore((s) => s.motion)
+  const prefersReducedMotion = useReducedMotion()
+  const shouldReduceMotion = prefersReducedMotion || themeMotion === 'reduced'
 
   const { data: articlesData, isLoading, error: articlesError } = useQuery({
     queryKey: ['articles', 'news', page, pageSize],
@@ -146,16 +153,21 @@ export default function NewsPage() {
           </Card>
         ) : (
           <>
-            <div className="space-y-4">
-              {articles.map((article) => (
-                <ArticleCard
-                  key={article.id}
+            <TwoColumnMasonry
+              articles={articles}
+              shouldReduceMotion={shouldReduceMotion}
+              placeholderText={t('news.moreComingSoon') || "Больше новостей впереди..."}
+              renderItem={(article) => (
+                <ArticleCardSquare
                   article={article}
                   onTagClick={handleTagClick}
                   onArticleClick={handleArticleClick}
+                  hideTags
+                  hideDifficulty
+                  hidePublicationType
                 />
-              ))}
-            </div>
+              )}
+            />
 
             {hasMultiplePages && (
               <div className="pt-6" onClick={(e) => e.stopPropagation()}>

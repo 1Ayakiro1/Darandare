@@ -749,7 +749,8 @@ export default function ArticlePage() {
       ((article.author.id != null && String(article.author.id) === String(user.id)) ||
         (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
         (article.author.username && user.nickname && article.author.username === user.nickname))
-    const canManageArticle = isAuthor || isAdmin || isModerator;
+    const canEditArticle = isAuthor;
+    const canDeleteArticle = isAuthor || isAdmin || isModerator;
     setRightActions(
       <div className="flex shrink-0 items-center gap-1.5">
         <Button
@@ -785,7 +786,7 @@ export default function ArticlePage() {
               <Gear size={16} />
               <span className="flex-1 truncate">{t('article.displaySettings')}</span>
             </DropdownMenuItem>
-            {canManageArticle && (
+            {canEditArticle && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -795,6 +796,11 @@ export default function ArticlePage() {
                   <PencilSimple size={16} />
                   <span className="flex-1 truncate">{t('article.edit') || 'Редактировать'}</span>
                 </DropdownMenuItem>
+              </>
+            )}
+            {canDeleteArticle && (
+              <>
+                {!canEditArticle && <DropdownMenuSeparator />}
                 <DropdownMenuItem
                   onSelect={(e) => { e.preventDefault(); setIsDeleteArticleDialogOpen(true) }}
                   className="gap-2 text-destructive focus:text-destructive"
@@ -804,7 +810,7 @@ export default function ArticlePage() {
                 </DropdownMenuItem>
               </>
             )}
-            {user && article && !canManageArticle && (
+            {user && article && !canDeleteArticle && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

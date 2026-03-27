@@ -52,120 +52,7 @@ import { SidebarTopAuthors } from '@/components/community/sidebar/SidebarTopAuth
 import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopularTags'
 import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
 
-function TwoColumnMasonry({ 
-  articles, 
-  shouldReduceMotion, 
-  handleTagClick, 
-  handleArticleClick, 
-  placeholderText 
-}: { 
-  articles: Article[], 
-  shouldReduceMotion: boolean,
-  handleTagClick: (tag: string) => void,
-  handleArticleClick: (id: string) => void,
-  placeholderText: string
-}) {
-  const leftInnerRef = useRef<HTMLDivElement>(null)
-  const rightInnerRef = useRef<HTMLDivElement>(null)
-  const [shorterCol, setShorterCol] = useState<1 | 2 | null>(null)
-  const [placeholderGap, setPlaceholderGap] = useState(0)
-
-  const leftArticles = articles.filter((_, i) => i % 2 === 0)
-  const rightArticles = articles.filter((_, i) => i % 2 === 1)
-
-  useEffect(() => {
-    if (!leftInnerRef.current || !rightInnerRef.current) return
-    
-    const observer = new ResizeObserver(() => {
-      const h1 = leftInnerRef.current?.offsetHeight || 0
-      const h2 = rightInnerRef.current?.offsetHeight || 0
-      
-      // Показываем заглушку только если разница в высоте существенная (> 50px)
-      const diff = Math.abs(h1 - h2)
-      setPlaceholderGap(diff)
-      if (diff < 50) {
-        setShorterCol(null)
-      } else {
-        const shorterIsLeft = h1 < h2
-        setShorterCol(shorterIsLeft ? 1 : 2)
-      }
-    })
-
-    observer.observe(leftInnerRef.current)
-    observer.observe(rightInnerRef.current)
-
-    return () => observer.disconnect()
-  }, [articles])
-
-  const renderPlaceholder = (hasArticlesBefore: boolean) => {
-    // Если перепад высот небольшой, показываем более компактную заглушку без иконки —
-    // иначе она визуально «тянет» блок и делает рассинхрон заметнее.
-    // Порог подобран эмпирически: при diff < ~200px карточка достаточно низкая.
-    // 0 означает, что перепада нет, и заглушка вообще не должна показаться.
-    const isCompact = placeholderGap > 0 && placeholderGap < 200
-
-    return (
-      <div
-        className={cn(
-          "flex-1 box-border rounded-[var(--radius-lg)] border-2 border-dashed border-border/40 bg-surface-subtle/20 flex flex-col items-center justify-center text-muted-foreground/60 p-6 text-center select-none mt-4"
-        )}
-      >
-        {!isCompact && (
-          <div className="rounded-full bg-surface-subtle p-3 mb-3">
-            <Sparkle className="w-5 h-5 text-primary/60" />
-          </div>
-        )}
-        <span className={cn("text-sm font-medium", isCompact && "mt-1")}>
-          {placeholderText}
-        </span>
-      </div>
-    )
-  }
-
-  const renderArticle = (article: Article, idx: number) => (
-    <motion.div
-      key={article.id}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        shouldReduceMotion
-          ? { duration: 0 }
-          : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
-      }
-    >
-      <ArticleCardSquare
-        article={article}
-        onTagClick={handleTagClick}
-        onArticleClick={handleArticleClick}
-      />
-    </motion.div>
-  )
-
-  return (
-    <div className="flex items-stretch gap-4">
-      <div className="flex-1 min-w-0">
-        <div className="flex h-full flex-col min-w-0">
-          {leftArticles.length > 0 && (
-            <div className="flex flex-col gap-4" ref={leftInnerRef}>
-              {leftArticles.map((article, idx) => renderArticle(article, idx * 2))}
-            </div>
-          )}
-          {shorterCol === 1 && renderPlaceholder(leftArticles.length > 0)}
-        </div>
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex h-full flex-col min-w-0">
-          {rightArticles.length > 0 && (
-            <div className="flex flex-col gap-4" ref={rightInnerRef}>
-              {rightArticles.map((article, idx) => renderArticle(article, idx * 2 + 1))}
-            </div>
-          )}
-          {shorterCol === 2 && renderPlaceholder(rightArticles.length > 0)}
-        </div>
-      </div>
-    </div>
-  )
-}
+import { TwoColumnMasonry } from '@/components/TwoColumnMasonry'
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -184,7 +71,7 @@ export default function HomePage() {
   const shouldReduceMotion = prefersReducedMotion || themeMotion === 'reduced'
 
   const viewModeOptions = useMemo<
-    Array<{ id: 'default' | 'square'; label: string; icon: LucideIcon }>
+    Array<{ id: 'default' | 'square'; label: string; icon: Icon }>
   >(
     () => [
       { id: 'default', label: t('home.viewModes.standardCards'), icon: Square },
@@ -305,7 +192,7 @@ export default function HomePage() {
   })
 
   const { data: trendingArticles = [], isLoading: loadingTrending } = useQuery({
-    queryKey: queryKeys.trendingArticlesSnapshot(realmSlug, 'week', user?.id),
+    queryKey: queryKeys.trendingArticlesSnapshot(realmSlug, 'week', user?.id ? String(user.id) : undefined),
     queryFn: () => getTrendingArticles(user?.id ? String(user.id) : undefined, 20, 'week'),
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
@@ -882,9 +769,14 @@ export default function HomePage() {
                     <TwoColumnMasonry
                       articles={articles}
                       shouldReduceMotion={shouldReduceMotion}
-                      handleTagClick={handleTagClick}
-                      handleArticleClick={handleArticleClick}
                       placeholderText={t('home.articles.moreComingSoon') || "Больше интересного впереди..."}
+                      renderItem={(article) => (
+                        <ArticleCardSquare
+                          article={article}
+                          onTagClick={handleTagClick}
+                          onArticleClick={handleArticleClick}
+                        />
+                      )}
                     />
                   ) : (
                     <div className="flex flex-col gap-4">

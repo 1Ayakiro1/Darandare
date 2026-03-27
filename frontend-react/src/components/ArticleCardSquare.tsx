@@ -33,6 +33,9 @@ interface ArticleCardSquareProps {
   onTagClick?: (tag: string) => void
   onArticleClick?: (articleId: string) => void
   onMouseEnter?: () => void
+  hideTags?: boolean
+  hideDifficulty?: boolean
+  hidePublicationType?: boolean
 }
 
 export const ArticleCardSquare = memo(function ArticleCardSquare({
@@ -40,6 +43,9 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
   onTagClick,
   onArticleClick,
   onMouseEnter,
+  hideTags,
+  hideDifficulty,
+  hidePublicationType,
 }: ArticleCardSquareProps) {
   const { t } = useTranslation()
   const realmSlug = useRealmSlugOrDefault()
@@ -265,7 +271,12 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
         )}
 
         <div className="flex items-center gap-4 flex-wrap">
-          {article.difficulty && (
+          {!hidePublicationType && article.publicationType && (
+            <Badge className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10">
+              {t(`createArticle.publicationTypeOptions.${article.publicationType}`)}
+            </Badge>
+          )}
+          {!hideDifficulty && article.difficulty && (
             <Badge
               variant="secondary"
               className="bg-primary/5 text-primary text-[10px] sm:text-xs px-2.5 py-0.5 font-semibold capitalize border border-transparent hover:bg-primary/10"
@@ -317,12 +328,14 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
           noPreviewLabel={t('article.noPreview')}
         />
 
-        <ArticleCardTags
-          tags={article.tags}
-          maxVisible={3}
-          onTagClick={onTagClick}
-          ariaLabelForTag={(tag) => t('article.filterByTag', { tag }) || `Tag: ${tag}`}
-        />
+        {!hideTags && (
+          <ArticleCardTags
+            tags={article.tags}
+            maxVisible={3}
+            onTagClick={onTagClick}
+            ariaLabelForTag={(tag) => t('article.filterByTag', { tag }) || `Tag: ${tag}`}
+          />
+        )}
       </div>
 
       {/* Footer — ReactionBar, same as ArticleCard */}
