@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
 import { Flag, CircleNotch, EnvelopeSimple, ProhibitInset, Warning, Newspaper, DotsThree } from '@phosphor-icons/react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ResponsiveModal } from '@/components/ui/responsive-modal';
 import {
   Select,
   SelectContent,
@@ -99,25 +92,25 @@ export function ReportDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Flag size={16} className="text-destructive" />
+    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
+      <ResponsiveModal.Content className="max-w-[min(500px,calc(100vw-2rem))] w-[calc(100vw-2rem)] sm:w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto gap-4 sm:gap-5">
+        <ResponsiveModal.Header className="flex flex-col justify-start gap-2 pb-3 sm:pb-4 border-b border-border/60">
+          <ResponsiveModal.Title className="flex items-center gap-2 text-base sm:text-lg leading-tight text-left pr-6">
+            <Flag size={20} className="text-destructive shrink-0" weight="regular" />
             {t('report.title')}
-          </DialogTitle>
-          <DialogDescription>
+          </ResponsiveModal.Title>
+          <ResponsiveModal.Description className="text-sm text-left text-muted-foreground">
             {targetLabel
               ? t('report.descriptionWithTarget', { target: targetLabel })
               : t('report.description')}
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveModal.Description>
+        </ResponsiveModal.Header>
 
-        <div className="space-y-4 py-2">
-          <div>
-            <Label>{t('report.reason')}</Label>
+        <div className="space-y-5 py-2">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">{t('report.reason')}</Label>
             <Select value={reason} onValueChange={(v) => setReason(v as ReportReason)}>
-              <SelectTrigger className="mt-1.5">
+              <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -135,10 +128,10 @@ export function ReportDialog({
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>{t('report.details')}</Label>
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">{t('report.details')}</Label>
             <Textarea
-              className="mt-1.5"
+              className="resize-none"
               placeholder={t('report.detailsPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -147,11 +140,11 @@ export function ReportDialog({
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+        <ResponsiveModal.Footer className="flex flex-col-reverse sm:flex-row gap-2 pt-3 sm:pt-4 border-t border-border/60">
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting} className="w-full sm:w-auto min-h-11">
             {t('common.cancel')}
           </Button>
-          <Button variant="destructive" onClick={handleSubmit} disabled={submitting}>
+          <Button variant="destructive" onClick={handleSubmit} disabled={submitting} className="w-full sm:w-auto min-h-11">
             {submitting ? (
               <>
                 <CircleNotch size={16} className="mr-1.5 animate-spin" />
@@ -161,8 +154,8 @@ export function ReportDialog({
               t('report.submit')
             )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ResponsiveModal.Footer>
+      </ResponsiveModal.Content>
+    </ResponsiveModal>
   );
 }
