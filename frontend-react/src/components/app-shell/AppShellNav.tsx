@@ -119,7 +119,7 @@ function AppShellNavInner({
               'flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
               isDrawer
                 ? 'min-h-[44px] min-w-[44px] justify-start rounded-[var(--radius-md)] px-4 py-2.5 text-left hover:bg-surface-hover active:bg-muted/80 active:scale-[0.98]'
-                : 'h-14 w-14 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-subtle text-primary hover:bg-surface-hover active:scale-[0.98]'
+                : 'h-12 w-12 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-subtle text-primary hover:bg-surface-hover active:scale-[0.98]'
             )}
           >
             <button type="button" aria-label={t('realms.switchRealm')}>
