@@ -18,6 +18,10 @@ import { SplittingText } from '@/components/SplittingText'
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions'
 import { HubTrendingArticles } from '@/components/community/HubTrendingArticles'
 import { HubBookmarksPreview } from '@/components/community/HubBookmarksPreview'
+import { HubExpertise } from '@/components/community/HubExpertise'
+import { HubDraftsIdeas } from '@/components/community/HubDraftsIdeas'
+import { HubTopicOfWeek } from '@/components/community/HubTopicOfWeek'
+import { HubDailyQuests } from '@/components/community/HubDailyQuests'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuthStore } from '@/stores/authStore'
@@ -95,17 +99,43 @@ export default function CommunityHubPage() {
             </div>
           </section>
 
-          {/* Activity widgets */}
+          {/* Bento Grid: Overview */}
           <section>
-            <div
-              className={cn(
-                'grid gap-4 grid-cols-1 md:grid-cols-2',
-                user && 'lg:grid-cols-3'
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[minmax(180px,auto)]">
+              {/* Main prominent block: Topic of the week */}
+              <div className="md:col-span-2 lg:col-span-2 row-span-2 h-full">
+                <HubTopicOfWeek />
+              </div>
+              
+              {/* For Your Expertise */}
+              <div className="md:col-span-1 lg:col-span-2 h-full">
+                <HubExpertise />
+              </div>
+
+              {/* Activity & Quests */}
+              <div className="md:col-span-1 lg:col-span-1 h-full">
+                <HubDailyQuests />
+              </div>
+
+              {/* Drafts & Ideas */}
+              <div className="md:col-span-1 lg:col-span-1 h-full">
+                <HubDraftsIdeas />
+              </div>
+
+              {/* Existing Widgets (integrated into the bento grid) */}
+              <div className="md:col-span-2 lg:col-span-2 h-full">
+                <HubTrendingArticles />
+              </div>
+              
+              <div className="md:col-span-3 lg:col-span-2 h-full">
+                <HubRecentDiscussions />
+              </div>
+
+              {user && (
+                <div className="md:col-span-3 lg:col-span-4 h-full">
+                  <HubBookmarksPreview />
+                </div>
               )}
-            >
-              <HubRecentDiscussions />
-              <HubTrendingArticles />
-              {user && <HubBookmarksPreview />}
             </div>
           </section>
         </div>

@@ -6426,7 +6426,11 @@
       "viewAllTrending": "Full stats",
       "viewAllBookmarks": "All bookmarks",
       "noBookmarks": "Add articles to your reading list and they'll appear here.",
-      "viewFeed": "Go to feed"
+      "viewFeed": "Go to feed",
+      "expertise": "For Your Expertise",
+      "drafts": "Drafts & Ideas",
+      "topicOfWeek": "Topic of the Week",
+      "quests": "Daily Streak & Quests"
     },
     "articles": {
       "title": "Articles",
