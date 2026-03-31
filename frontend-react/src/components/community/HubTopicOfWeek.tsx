@@ -3,33 +3,47 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { Star, Fire } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import { getTrendingArticles } from '@/api/articles'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function HubTopicOfWeek() {
   const { t } = useTranslation()
   const communityBase = useCommunityBasePath()
   
-  // Hardcoded for presentation
-  const topic = {
-    title: 'Будущее AI',
-    description: 'Обсуждаем влияние искусственного интеллекта на повседневную жизнь, работу и творчество. Собрали лучшие материалы за неделю.',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400',
-    articlesCount: 12,
-    discussionsCount: 34
+  const { data: articles, isLoading, isError } = useQuery({
+    queryKey: ['trending-articles', 'week', 1],
+    queryFn: () => getTrendingArticles(undefined, 1, 'week'),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  })
+
+  const topArticle = articles?.[0]
+
+  if (isLoading) {
+    return <Skeleton className="h-full min-h-[300px] w-full rounded-[var(--radius-lg)]" />
   }
+
+  if (isError || !topArticle) {
+    return null
+  }
+
+  // Fallback image if article has no cover
+  const imageUrl = topArticle.coverUrl || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400'
 
   return (
     <section 
       className={cn(
         "flex flex-col h-full rounded-[var(--radius-lg)] border-0 overflow-hidden",
-        "relative group"
+        "relative group min-h-[300px]"
       )}
       aria-label="Topic of the Week"
     >
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <img 
-          src={topic.image} 
-          alt={topic.title} 
+          src={imageUrl} 
+          alt={topArticle.title} 
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
@@ -44,27 +58,20 @@ export function HubTopicOfWeek() {
         </div>
 
         <div className="mt-auto pt-12">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight">
-            {topic.title}
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight line-clamp-2">
+            {topArticle.title}
           </h2>
           <p className="text-sm text-white/80 line-clamp-2 mb-4 max-w-[90%]">
-            {topic.description}
+            {topArticle.excerpt || t('communityHub.widgets.trendingArticles')}
           </p>
           
           <div className="flex items-center gap-4">
             <Link
-              to={`${communityBase}/articles?tag=${topic.title}`}
+              to={`${communityBase}/articles/${topArticle.id}`}
               className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors"
             >
               <Fire className="text-primary" weight="fill" />
-              {topic.articlesCount} статей
-            </Link>
-            <Link
-              to={`${communityBase}/discussions?tag=${topic.title}`}
-              className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors"
-            >
-              <Star className="text-primary" weight="fill" />
-              {topic.discussionsCount} обсуждений
+              Читать статью
             </Link>
           </div>
         </div>

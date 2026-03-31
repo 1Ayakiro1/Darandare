@@ -99,40 +99,41 @@ export default function CommunityHubPage() {
             </div>
           </section>
 
-          {/* Bento Grid: Overview */}
+          {/* Masonry-like Bento Grid: Overview */}
           <section>
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[minmax(180px,auto)]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-min">
               {/* Main prominent block: Topic of the week */}
-              <div className="md:col-span-2 lg:col-span-2 row-span-2 h-full">
+              <div className="md:col-span-2 lg:col-span-2 row-span-2 h-full min-h-[300px]">
                 <HubTopicOfWeek />
               </div>
               
               {/* For Your Expertise */}
-              <div className="md:col-span-1 lg:col-span-2 h-full">
+              <div className="md:col-span-2 lg:col-span-2 h-full">
                 <HubExpertise />
               </div>
 
-              {/* Activity & Quests */}
-              <div className="md:col-span-1 lg:col-span-1 h-full">
+              {/* Activity & Quests - Made bigger and wider */}
+              <div className="md:col-span-2 lg:col-span-2 h-full">
                 <HubDailyQuests />
               </div>
 
-              {/* Drafts & Ideas */}
-              <div className="md:col-span-1 lg:col-span-1 h-full">
-                <HubDraftsIdeas />
-              </div>
-
-              {/* Existing Widgets (integrated into the bento grid) */}
-              <div className="md:col-span-2 lg:col-span-2 h-full">
+              {/* Trending Articles - Stretched horizontally */}
+              <div className="md:col-span-2 lg:col-span-4 h-full">
                 <HubTrendingArticles />
               </div>
               
-              <div className="md:col-span-3 lg:col-span-2 h-full">
+              {/* Recent Discussions */}
+              <div className="md:col-span-1 lg:col-span-2 h-full">
                 <HubRecentDiscussions />
               </div>
 
+              {/* Drafts & Ideas */}
+              <div className="md:col-span-1 lg:col-span-2 h-full">
+                <HubDraftsIdeas />
+              </div>
+
               {user && (
-                <div className="md:col-span-3 lg:col-span-4 h-full">
+                <div className="md:col-span-2 lg:col-span-4 h-full">
                   <HubBookmarksPreview />
                 </div>
               )}

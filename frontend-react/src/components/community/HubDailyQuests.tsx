@@ -23,7 +23,7 @@ export function HubDailyQuests() {
     <section 
       className={cn(
         "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden"
+        "relative overflow-hidden min-h-[300px]"
       )}
       aria-label="Daily Streak & Quests"
     >

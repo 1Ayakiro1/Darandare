@@ -4,26 +4,44 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { Lightbulb, CaretRight } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
+import { useQuery } from '@tanstack/react-query'
+import { getDiscussions } from '@/api/discussions'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function HubExpertise() {
   const { t } = useTranslation()
   const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user)
   
+  // В реальном приложении здесь должен быть запрос интересов пользователя
+  const expertiseTags = ['React', 'TypeScript', 'Frontend']
+  
+  // Запрашиваем дискуссии, фильтруя по тегам экспертизы (пока просто берем последние)
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['expertise-discussions', 'latest', 3],
+    queryFn: () => getDiscussions({ limit: 3, sort: 'newest' }),
+    staleTime: 5 * 60 * 1000,
+  })
+
   if (!user) return null
 
-  // Hardcoded for now as per requirement (in real implementation, would fetch from API)
-  const expertiseTags = ['React', 'Physics']
-  const questions = [
-    { id: '1', title: 'Как правильно использовать useEffect в React 18?', tag: 'React', time: '2h ago' },
-    { id: '2', title: 'Помогите с задачей по квантовой механике (эффект Комптона)', tag: 'Physics', time: '5h ago' },
-  ]
+  const discussions = data?.data ?? []
+
+  if (isError) {
+    return null
+  }
+
+  if (isLoading) {
+    return <Skeleton className="h-[300px] w-full rounded-[var(--radius-lg)]" />
+  }
+
+  if (discussions.length === 0) return null;
 
   return (
     <section 
       className={cn(
         "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden"
+        "relative overflow-hidden min-h-[300px]"
       )}
       aria-label="For Your Expertise"
     >
@@ -41,8 +59,8 @@ export function HubExpertise() {
         </div>
       </div>
 
-      <div className="flex-1 space-y-3">
-        {questions.map((q) => (
+      <div className="flex-1 space-y-3 flex flex-col justify-center">
+        {discussions.map((q) => (
           <Link
             key={q.id}
             to={`${communityBase}/discussions/${q.id}`}
@@ -55,10 +73,12 @@ export function HubExpertise() {
               <CaretRight size={14} className="shrink-0 text-muted-foreground group-hover:text-primary mt-0.5" />
             </div>
             <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center rounded-sm bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                {q.tag}
-              </span>
-              <span>{q.time}</span>
+              {q.tags && q.tags.length > 0 && (
+                <span className="inline-flex items-center rounded-sm bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                  {q.tags[0]}
+                </span>
+              )}
+              <span>{q.repliesCount || 0} ответов</span>
             </div>
           </Link>
         ))}
