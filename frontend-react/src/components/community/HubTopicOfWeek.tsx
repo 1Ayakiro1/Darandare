@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { getTrendingArticles } from '@/api/articles'
 import { Skeleton } from '@/components/ui/skeleton'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 
 export function HubTopicOfWeek() {
   const { t } = useTranslation()
@@ -29,7 +30,7 @@ export function HubTopicOfWeek() {
   }
 
   // Fallback image if article has no cover
-  const imageUrl = topArticle.coverUrl || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400'
+  const imageUrl = topArticle.coverUrl ? normalizeR2Url(topArticle.coverUrl) : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400'
 
   return (
     <section 
@@ -51,7 +52,7 @@ export function HubTopicOfWeek() {
 
       <div className="relative z-10 flex flex-col h-full justify-between p-4 sm:p-5">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-xs font-semibold text-primary-foreground backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] bg-primary/90 px-3 py-1 text-xs font-semibold text-primary-foreground backdrop-blur-md">
             <Star weight="fill" size={14} />
             {t('communityHub.widgets.topicOfWeek')}
           </span>
@@ -68,7 +69,7 @@ export function HubTopicOfWeek() {
           <div className="flex items-center gap-4">
             <Link
               to={`${communityBase}/articles/${topArticle.id}`}
-              className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-[var(--radius-sm)] w-fit"
             >
               <Fire className="text-primary" weight="fill" />
               Читать статью

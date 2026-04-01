@@ -9,6 +9,7 @@ import { useCommunityBasePath } from '@/hooks/useRealm';
 import { getTrendingArticles } from '@/api/articles';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { normalizeR2Url } from '@/lib/r2-url-helper';
 
 export function HubTrendingArticles() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export function HubTrendingArticles() {
   return (
     <div className="flex flex-col gap-4 h-full">
       {trendingArticles.map((article, index) => {
-        const imageUrl = article.coverUrl || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400';
+        const imageUrl = article.coverUrl ? normalizeR2Url(article.coverUrl) : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400';
         
         return (
           <Link
@@ -57,7 +58,7 @@ export function HubTrendingArticles() {
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               {index === 0 && (
-                <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground backdrop-blur-md">
+                <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-[var(--radius-full)] bg-primary/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground backdrop-blur-md">
                   <Fire weight="fill" size={12} />
                   Trending #1
                 </div>

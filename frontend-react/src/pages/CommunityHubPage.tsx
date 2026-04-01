@@ -1,20 +1,11 @@
 /**
  * Community Hub Page — dashboard-style entry for the Community section (with realm).
- * Shows greeting, "For you" shortcut, section cards, CTAs, and activity widgets.
+ * Shows greeting, section cards, CTAs, and activity widgets.
  * All community links use communityBase (e.g. /it/community) for current realm.
  */
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
-import {
-  ListBullets,
-  SquaresFour,
-  ChatCircle,
-  PlusCircle,
-  FileText,
-  Heart,
-  CaretRight,
-} from '@phosphor-icons/react'
-import { SplittingText } from '@/components/SplittingText'
+import { Heart, CaretRight } from '@phosphor-icons/react'
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions'
 import { HubTrendingArticles } from '@/components/community/HubTrendingArticles'
 import { HubBookmarksPreview } from '@/components/community/HubBookmarksPreview'
@@ -22,18 +13,18 @@ import { HubExpertise } from '@/components/community/HubExpertise'
 import { HubDraftsIdeas } from '@/components/community/HubDraftsIdeas'
 import { HubTopicOfWeek } from '@/components/community/HubTopicOfWeek'
 import { HubDailyQuests } from '@/components/community/HubDailyQuests'
+import { HubNotifications } from '@/components/community/HubNotifications'
+import { HubStreak } from '@/components/community/HubStreak'
+import { HubSubscription } from '@/components/community/HubSubscription'
+import { HubAchievements } from '@/components/community/HubAchievements'
+import { HubSocial } from '@/components/community/HubSocial'
+import { HubLatestNews } from '@/components/community/HubLatestNews'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuthStore } from '@/stores/authStore'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { cn } from '@/lib/utils'
 import { useAppShell } from '@/components/app-shell'
-
-const sections = [
-  { id: 'articles' as const, icon: ListBullets, path: '/community/articles', titleKey: 'communityHub.articles.title', descKey: 'communityHub.articles.description' },
-  { id: 'posts' as const, icon: SquaresFour, path: '/community/posts', titleKey: 'communityHub.posts.title', descKey: 'communityHub.posts.description' },
-  { id: 'discussions' as const, icon: ChatCircle, path: '/community/discussions', titleKey: 'communityHub.discussions.title', descKey: 'communityHub.discussions.description' },
-];
 
 const HUB_WELCOME_VARIANT_COUNT = 10;
 
@@ -71,14 +62,14 @@ export default function CommunityHubPage() {
       <main
         id="main"
         className={cn(
-          'container mx-auto px-4 pb-24 pt-4 sm:px-6 sm:pb-24 sm:pt-6',
+          'w-full px-4 pb-24 pt-4 sm:px-6 sm:pb-24 sm:pt-6',
           'space-y-6 sm:space-y-8'
         )}
       >
-        <div className="mx-auto w-full max-w-[var(--feed-max-width)] space-y-6 sm:space-y-8">
+        <div className="w-full space-y-6 sm:space-y-8">
           {/* Quick access: For you (global feed only) */}
           <section>
-            <div className="grid grid-cols-1 max-w-[420px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               <Link
                 to="/for-you"
                 className={cn(cardBase, 'bg-primary/5 hover:bg-primary/10 focus-visible:ring-primary')}
@@ -91,7 +82,7 @@ export default function CommunityHubPage() {
                     {t('forYou.title')}
                   </span>
                   <span className="block truncate text-xs text-foreground/80 mt-0.5">
-                    {t('forYou.description')}
+                    {t('forYou.description', 'Ваша персональная лента из всех разделов')}
                   </span>
                 </div>
                 <CaretRight size={16} className="shrink-0 text-primary" aria-hidden />
@@ -101,42 +92,72 @@ export default function CommunityHubPage() {
 
           {/* Masonry-like Bento Grid: Overview */}
           <section>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-min">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 auto-rows-min">
               {/* Main prominent block: Topic of the week */}
-              <div className="md:col-span-2 lg:col-span-2 row-span-2 h-full min-h-[300px]">
+              <div className="md:col-span-2 lg:col-span-2 xl:col-span-4 row-span-2 h-full min-h-[300px]">
                 <HubTopicOfWeek />
               </div>
               
-              {/* For Your Expertise */}
-              <div className="md:col-span-2 lg:col-span-2 h-full">
-                <HubExpertise />
+              {/* Daily Streak */}
+              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+                <HubStreak />
               </div>
 
-              {/* Activity & Quests - Made bigger and wider */}
-              <div className="md:col-span-2 lg:col-span-2 h-full">
-                <HubDailyQuests />
+              {/* Notifications */}
+              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 row-span-2 h-full min-h-[300px]">
+                <HubNotifications />
+              </div>
+              
+              {/* Subscription / Premium */}
+              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+                <HubSubscription />
               </div>
 
               {/* Trending Articles - Stretched horizontally */}
-              <div className="md:col-span-2 lg:col-span-4 h-full">
+              <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
                 <HubTrendingArticles />
               </div>
               
-              {/* Recent Discussions */}
-              <div className="md:col-span-1 lg:col-span-2 h-full">
-                <HubRecentDiscussions />
+              {/* Activity & Quests */}
+              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+                <HubDailyQuests />
+              </div>
+
+              {/* For Your Expertise */}
+              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+                <HubExpertise />
               </div>
 
               {/* Drafts & Ideas */}
-              <div className="md:col-span-1 lg:col-span-2 h-full">
+              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
                 <HubDraftsIdeas />
+              </div>
+              
+              {/* Achievements */}
+              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+                <HubAchievements />
+              </div>
+
+              {/* Recent Discussions */}
+              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+                <HubRecentDiscussions />
+              </div>
+
+              {/* Latest News */}
+              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+                <HubLatestNews />
               </div>
 
               {user && (
-                <div className="md:col-span-2 lg:col-span-4 h-full">
+                <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
                   <HubBookmarksPreview />
                 </div>
               )}
+
+              {/* Social Media */}
+              <div className="md:col-span-2 lg:col-span-4 xl:col-span-2 h-full">
+                <HubSocial />
+              </div>
             </div>
           </section>
         </div>

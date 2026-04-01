@@ -6428,9 +6428,46 @@
       "noBookmarks": "Add articles to your reading list and they'll appear here.",
       "viewFeed": "Go to feed",
       "expertise": "For Your Expertise",
-      "drafts": "Drafts & Ideas",
+      "drafts": {
+        "title": "Drafts & Ideas",
+        "untitled": "Untitled draft",
+        "empty": "You don't have any drafts yet.",
+        "continue": "Continue writing",
+        "create": "Create new draft"
+      },
       "topicOfWeek": "Topic of the Week",
-      "quests": "Daily Streak & Quests"
+      "quests": {
+        "title": "Daily Quests",
+        "completed": "Completed",
+        "markComplete": "Mark as complete"
+      },
+      "streak": {
+        "title": "Daily Streak"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "unread": "{count} unread",
+        "allRead": "All caught up",
+        "empty": "No new notifications right now.",
+        "viewAll": "View all"
+      },
+      "subscription": {
+        "title": "Premium",
+        "active": "You are a premium member.",
+        "promo": "Unlock exclusive features and support the platform."
+      },
+      "achievements": {
+        "title": "Achievements",
+        "empty": "Complete quests to earn achievements",
+        "viewAll": "View all"
+      },
+      "news": {
+        "title": "Latest News",
+        "empty": "No recent news."
+      },
+      "social": {
+        "title": "Join our community"
+      }
     },
     "articles": {
       "title": "Articles",
