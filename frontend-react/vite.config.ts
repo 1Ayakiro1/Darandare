@@ -229,30 +229,24 @@ export default defineConfig(({ command, mode }) => {
                 if (
                   id.includes('/node_modules/react/') ||
                   id.includes('/node_modules/react-dom/') ||
-                  id.includes('/node_modules/scheduler/')
-                ) return 'vendor-react'
-                if (id.includes('/@tanstack/')) return 'vendor-react'
-                // Keep React-dependent libs in vendor-react so Worker never runs a chunk that needs React before it's initialized
-                if (
+                  id.includes('/node_modules/scheduler/') ||
+                  id.includes('/@tanstack/') ||
                   id.includes('/node_modules/react-helmet-async/') ||
                   id.includes('/node_modules/sonner/') ||
-                  id.includes('/node_modules/zustand/')
-                )
-                  return 'vendor-react'
-                if (id.includes('/react-router') || id.includes('/@react-router/')) return 'vendor-react'
-                if (id.includes('/@supabase/')) return 'vendor-supabase'
-                // Cloudflare Worker can load chunks in arbitrary order; keep all React-dependent code in vendor-react to avoid "Cannot access 'React' before initialization"
-                if (
+                  id.includes('/node_modules/zustand/') ||
+                  id.includes('/react-router') || 
+                  id.includes('/@react-router/') ||
                   id.includes('/@radix-ui/') ||
                   id.includes('/node_modules/vaul/') ||
                   id.includes('/node_modules/cmdk/') ||
-                  id.includes('/node_modules/@floating-ui/')
-                ) return 'vendor-react'
-                if (id.includes('/@phosphor-icons/')) return 'vendor-icons'
-                if (
+                  id.includes('/node_modules/@floating-ui/') ||
                   id.includes('/node_modules/motion/') ||
                   id.includes('/node_modules/framer-motion/')
                 ) return 'vendor-react'
+                
+                if (id.includes('/@supabase/')) return 'vendor-supabase'
+                if (id.includes('/@phosphor-icons/')) return 'vendor-icons'
+                
                 if (
                   id.includes('/node_modules/nanoid/') ||
                   id.includes('/node_modules/clsx/') ||
