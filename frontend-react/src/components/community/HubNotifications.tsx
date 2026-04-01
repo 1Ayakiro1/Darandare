@@ -28,8 +28,8 @@ export function HubNotifications() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden shadow-sm"
       )}
       aria-label="Notifications"
     >
@@ -44,12 +44,12 @@ export function HubNotifications() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground leading-tight">
-              {t('communityHub.widgets.notifications.title', 'Notifications')}
+              {t('communityHub.widgets.notifications.title', { defaultValue: 'Notifications' })}
             </h3>
             <p className="text-xs text-muted-foreground">
               {unreadCount > 0 
-                ? t('communityHub.widgets.notifications.unread', { count: unreadCount }, `${unreadCount} unread`)
-                : t('communityHub.widgets.notifications.allRead', 'All caught up')}
+                ? t('communityHub.widgets.notifications.unread', { count: unreadCount, defaultValue: `${unreadCount} unread` })
+                : t('communityHub.widgets.notifications.allRead', { defaultValue: 'All caught up' })}
             </p>
           </div>
         </div>
@@ -57,14 +57,14 @@ export function HubNotifications() {
 
       <div className="flex-1 flex flex-col gap-3">
         {notifications.length > 0 ? (
-          notifications.slice(0, 3).map((n) => (
+          notifications.slice(0, 3).map((n: any) => (
             <div key={n.id} className={cn("text-sm line-clamp-2", n.isRead ? "text-muted-foreground" : "text-foreground font-medium")}>
-              {formatNotificationMessage(n, t)}
+              {formatNotificationMessage(n, t as any)}
             </div>
           ))
         ) : (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground text-center">
-            {t('communityHub.widgets.notifications.empty', 'No new notifications right now.')}
+            {t('communityHub.widgets.notifications.empty', { defaultValue: 'No new notifications right now.' })}
           </div>
         )}
       </div>
@@ -73,7 +73,7 @@ export function HubNotifications() {
         to="/community/notifications"
         className="mt-4 text-xs font-medium text-primary hover:underline w-fit"
       >
-        {t('communityHub.widgets.notifications.viewAll', 'View all')}
+        {t('communityHub.widgets.notifications.viewAll', { defaultValue: 'View all' })}
       </Link>
     </section>
   )

@@ -21,8 +21,8 @@ export function HubLatestNews() {
   return (
     <section 
       className={cn(
-        "flex flex-col justify-between h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden group min-h-[160px]"
+        "flex flex-col justify-between h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden group min-h-[160px] shadow-sm"
       )}
       aria-label="Latest News"
     >
@@ -35,7 +35,7 @@ export function HubLatestNews() {
           <Newspaper weight="fill" className="h-4 w-4" aria-hidden />
         </div>
         <h3 className="text-sm font-bold text-foreground">
-          {t('communityHub.widgets.news.title', 'Latest News')}
+          {t('communityHub.widgets.news.title', { defaultValue: 'Latest News' })}
         </h3>
       </div>
 
@@ -49,13 +49,13 @@ export function HubLatestNews() {
               to={`${communityBase}/articles/${latestNews.id}`}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[var(--radius-sm)] w-fit"
             >
-              {t('common.continueReading', 'Read more')}
+              {t('common.continueReading', { defaultValue: 'Read more' })}
               <ArrowRight size={12} />
             </Link>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {t('communityHub.widgets.news.empty', 'No recent news.')}
+            {t('communityHub.widgets.news.empty', { defaultValue: 'No recent news.' })}
           </p>
         )}
       </div>

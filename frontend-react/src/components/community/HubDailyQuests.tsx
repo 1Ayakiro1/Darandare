@@ -18,8 +18,8 @@ export function HubDailyQuests() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden min-h-[300px]"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden min-h-[200px] shadow-sm"
       )}
       aria-label="Daily Streak & Quests"
     >
@@ -30,7 +30,7 @@ export function HubDailyQuests() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground leading-tight">
-              {t('communityHub.widgets.quests.title', 'Daily Quests')}
+              {t('communityHub.widgets.quests.title', { defaultValue: 'Daily Quests' })}
             </h3>
             <p className="text-xs text-muted-foreground">
               {completedCount} {t('common.of')} {totalQuests} {t('common.complete')}
@@ -40,7 +40,7 @@ export function HubDailyQuests() {
       </div>
 
       <div className="flex-1 space-y-3">
-        {quests.map((q) => (
+        {quests.map((q: any) => (
           <div key={q.id} className="flex items-center gap-3">
             <button 
               onClick={() => !q.completed && completeQuest(q.id)}
@@ -59,7 +59,7 @@ export function HubDailyQuests() {
                 "text-sm truncate",
                 q.completed ? "text-muted-foreground line-through" : "text-foreground"
               )}>
-                {t(`quests.${q.id}.title`, q.title)}
+                {t(`quests.${q.id}.title`, { defaultValue: q.title })}
               </p>
               {/* If quests had progress, we would show it here, but they don't natively in this store. */}
             </div>

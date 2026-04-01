@@ -67,16 +67,16 @@ export function HubTopicOfWeek() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 overflow-hidden",
-        "relative group min-h-[300px]"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 overflow-hidden",
+        "relative group min-h-[300px] transition-all duration-200 hover:border-primary/50 shadow-md"
       )}
       aria-label="Topic of the Week"
     >
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <img 
-          src={finalImageUrl} 
-          alt={topArticle.title} 
+          src={finalImageUrl as string} 
+          alt={topArticle.title as string} 
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />

@@ -3,7 +3,7 @@
  * Shows greeting, section cards, CTAs, and activity widgets.
  * All community links use communityBase (e.g. /it/community) for current realm.
  */
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Heart, CaretRight } from '@phosphor-icons/react'
 import { HubRecentDiscussions } from '@/components/community/HubRecentDiscussions'
@@ -22,7 +22,6 @@ import { HubLatestNews } from '@/components/community/HubLatestNews'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuthStore } from '@/stores/authStore'
-import { useCommunityBasePath } from '@/hooks/useRealm'
 import { cn } from '@/lib/utils'
 import { useAppShell } from '@/components/app-shell'
 
@@ -37,17 +36,14 @@ const cardBase =
 
 export default function CommunityHubPage() {
   const { t } = useTranslation()
-  const communityBase = useCommunityBasePath()
   const user = useAuthStore((s) => s.user)
   const { setPageTitle } = useAppShell()
+  const gridRef = useRef<HTMLDivElement | null>(null)
   // Fixed initial so server and first client render match (avoids hydration #418); random in useEffect.
   const [welcomeIndex, setWelcomeIndex] = useState(0)
   useEffect(() => {
     setWelcomeIndex(pickHubWelcomeIndex())
   }, [])
-  const toCommunity = (p: string) =>
-    p.startsWith('/community') ? communityBase + p.slice('/community'.length) : p
-
   useDocumentTitle(t('communityHub.title'))
 
   // Sync dynamic welcome title with AppShell TopBar title
@@ -56,6 +52,44 @@ export default function CommunityHubPage() {
     setPageTitle(title)
     return () => setPageTitle(null)
   }, [welcomeIndex, t, setPageTitle])
+
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+
+    let raf = 0
+
+    const measure = () => {
+      const style = window.getComputedStyle(grid)
+      const rowHeight = Number.parseFloat(style.gridAutoRows || '0')
+      const rowGap = Number.parseFloat(style.rowGap || '0')
+      if (!Number.isFinite(rowHeight) || rowHeight <= 0) return
+
+      const items = Array.from(grid.querySelectorAll<HTMLElement>('[data-masonry-item]'))
+      for (const item of items) {
+        const height = item.getBoundingClientRect().height
+        const span = Math.max(1, Math.ceil((height + rowGap) / (rowHeight + rowGap)))
+        item.style.gridRowEnd = `span ${span}`
+      }
+    }
+
+    const schedule = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(measure)
+    }
+
+    const ro = new ResizeObserver(schedule)
+    ro.observe(grid)
+    for (const item of Array.from(grid.querySelectorAll<HTMLElement>('[data-masonry-item]'))) {
+      ro.observe(item)
+    }
+    schedule()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
+  }, [user])
 
   return (
     <div className="min-h-screen bg-background">
@@ -82,7 +116,7 @@ export default function CommunityHubPage() {
                     {t('forYou.title')}
                   </span>
                   <span className="block truncate text-xs text-foreground/80 mt-0.5">
-                    {t('forYou.description', 'Ваша персональная лента из всех разделов')}
+                    {t('forYou.description', { defaultValue: 'Ваша персональная лента из всех разделов' })}
                   </span>
                 </div>
                 <CaretRight size={16} className="shrink-0 text-primary" aria-hidden />
@@ -90,72 +124,75 @@ export default function CommunityHubPage() {
             </div>
           </section>
 
-          {/* Masonry-like Bento Grid: Overview */}
+          {/* Bento Grid: Overview */}
           <section>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 auto-rows-min">
+            <div
+              ref={gridRef}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 auto-rows-[8px] grid-flow-row-dense"
+            >
               {/* Main prominent block: Topic of the week */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-4 row-span-2 h-full min-h-[300px]">
+              <div data-masonry-item className="md:col-span-2 lg:col-span-2 xl:col-span-4">
                 <HubTopicOfWeek />
               </div>
               
               {/* Daily Streak */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-1 xl:col-span-1">
                 <HubStreak />
               </div>
 
               {/* Notifications */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 row-span-2 h-full min-h-[300px]">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-1 xl:col-span-1">
                 <HubNotifications />
               </div>
               
               {/* Subscription / Premium */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-1 xl:col-span-1">
                 <HubSubscription />
               </div>
 
               {/* Trending Articles - Stretched horizontally */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
+              <div data-masonry-item className="md:col-span-2 lg:col-span-4 xl:col-span-4">
                 <HubTrendingArticles />
               </div>
               
               {/* Activity & Quests */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-2 lg:col-span-2 xl:col-span-2">
                 <HubDailyQuests />
               </div>
 
               {/* For Your Expertise */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-2 lg:col-span-2 xl:col-span-2">
                 <HubExpertise />
               </div>
 
               {/* Drafts & Ideas */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-2 xl:col-span-2">
                 <HubDraftsIdeas />
               </div>
               
               {/* Achievements */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-2 xl:col-span-2">
                 <HubAchievements />
               </div>
 
               {/* Recent Discussions */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-2 xl:col-span-2">
                 <HubRecentDiscussions />
               </div>
 
               {/* Latest News */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-1 lg:col-span-2 xl:col-span-2">
                 <HubLatestNews />
               </div>
 
               {user && (
-                <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
+                <div data-masonry-item className="md:col-span-2 lg:col-span-4 xl:col-span-4">
                   <HubBookmarksPreview />
                 </div>
               )}
 
               {/* Social Media */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-2 h-full">
+              <div data-masonry-item className="md:col-span-2 lg:col-span-4 xl:col-span-2">
                 <HubSocial />
               </div>
             </div>

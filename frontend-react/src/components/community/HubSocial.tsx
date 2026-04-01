@@ -15,14 +15,14 @@ export function HubSocial() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden shadow-sm"
       )}
       aria-label="Social Media"
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-foreground leading-tight">
-          {t('communityHub.widgets.social.title', 'Join our community')}
+          {t('communityHub.widgets.social.title', { defaultValue: 'Join our community' })}
         </h3>
       </div>
 
