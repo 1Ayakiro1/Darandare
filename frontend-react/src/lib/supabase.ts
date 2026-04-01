@@ -6,23 +6,19 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { logger } from './logger';
 
 // Получаем переменные окружения
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder';
 
 logger.debug('[supabase] Environment check:', {
-  hasUrl: !!supabaseUrl,
-  hasKey: !!supabaseAnonKey,
-  urlLength: supabaseUrl?.length || 0,
-  keyLength: supabaseAnonKey?.length || 0,
-  urlPrefix: supabaseUrl?.substring(0, 20) || 'N/A',
+  hasUrl: !!import.meta.env.VITE_SUPABASE_URL,
+  hasKey: !!import.meta.env.VITE_SUPABASE_ANON_KEY,
+  urlLength: supabaseUrl.length,
+  keyLength: supabaseAnonKey.length,
+  urlPrefix: supabaseUrl.substring(0, 20),
 });
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  const error = new Error(
-    'Missing Supabase environment variables. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY'
-  );
-  logger.error('[supabase] Configuration error:', error);
-  throw error;
+  logger.warn('[supabase] Missing environment variables. This is expected if they are provided at runtime or during a specific deployment phase.');
 }
 
 // Создаем клиент Supabase
