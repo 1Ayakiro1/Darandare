@@ -87,6 +87,11 @@ export interface ProfileUser {
   role?: string
   location?: string | null
   website?: string | null
+  promo_enabled?: boolean
+  promo_title?: string | null
+  promo_description?: string | null
+  promo_link_url?: string | null
+  promo_banner_url?: string | null
   /** Legacy / API snake_case variants */
   avatar?: string | null
   avatar_url?: string | null
@@ -105,5 +110,4 @@ export interface UserProfile {
   comments: ProfileComment[]
   bookmarks: ProfileBookmark[]
 }
-
 

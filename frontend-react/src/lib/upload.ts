@@ -108,11 +108,11 @@ async function deleteOldSupabaseFiles(
 
     // Фильтруем файлы, исключая новый файл
     const filesToDelete = files
-      .filter((file) => {
+      .filter((file: { name: string }) => {
         const fullPath = `${prefix}${file.name}`;
         return fullPath !== excludePath;
       })
-      .map((file) => `${prefix}${file.name}`);
+      .map((file: { name: string }) => `${prefix}${file.name}`);
 
     if (filesToDelete.length === 0) {
       return;
@@ -187,6 +187,7 @@ const UPLOAD_MAX_BY_FOLDER: Record<string, number> = {
   articles: POST_PREVIEW_IMAGE_MAX_SIZE,
   avatars: BLOG_AVATAR_MAX_SIZE,
   covers: POST_PREVIEW_IMAGE_MAX_SIZE,
+  'profile-ads': POST_PREVIEW_IMAGE_MAX_SIZE,
 };
 
 /**
@@ -194,7 +195,7 @@ const UPLOAD_MAX_BY_FOLDER: Record<string, number> = {
  */
 export async function uploadImage(
   file: File,
-  folder: 'avatars' | 'covers' | 'articles' | 'blogs' | 'blog-banners' = 'articles',
+  folder: 'avatars' | 'covers' | 'articles' | 'blogs' | 'blog-banners' | 'profile-ads' = 'articles',
   provider?: StorageProvider,
   articleId?: string | number, // ID статьи (только для folder === 'articles')
   blogId?: string // ID блога для превью поста (folder === 'blogs' → blogs/{blogId}/...)
@@ -422,4 +423,3 @@ export async function deleteImage(path: string, provider?: StorageProvider): Pro
     return false;
   }
 }
-

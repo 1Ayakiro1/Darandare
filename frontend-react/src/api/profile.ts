@@ -228,16 +228,23 @@ export async function getUserProfile(
         };
         const { data: profileRow } = await supabase
           .from('profiles')
-          .select('role, followers_count')
+          .select('role, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url')
           .eq('id', profileUuid)
           .maybeSingle();
         role = (profileRow as any)?.role;
         followersCountFromProfile = (profileRow as any)?.followers_count ?? null;
+        profile.promo_enabled = (profileRow as any)?.promo_enabled ?? false;
+        profile.promo_title = (profileRow as any)?.promo_title ?? null;
+        profile.promo_description = (profileRow as any)?.promo_description ?? null;
+        profile.promo_link_url = (profileRow as any)?.promo_link_url ?? null;
+        profile.promo_banner_url = (profileRow as any)?.promo_banner_url ?? null;
       }
       if (!profile) {
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
-          .select('id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url')
+          .select(
+            'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+          )
           .eq('id', profileUuid)
           .maybeSingle();
         if (profileError) throw new Error(`Database error: ${profileError.message}`);
@@ -249,7 +256,9 @@ export async function getUserProfile(
     } else {
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url')
+        .select(
+          'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+        )
         .eq('id', profileUuid)
         .maybeSingle();
       profile = profileData;
@@ -279,7 +288,9 @@ export async function getUserProfile(
         if (!createdProfile) throw new Error('User not found');
         const { data: newProfile } = await supabase
           .from('profiles')
-          .select('id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url')
+          .select(
+            'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+          )
           .eq('id', profileUuid)
           .maybeSingle();
         if (!newProfile) throw new Error('User not found');
@@ -876,6 +887,34 @@ export async function updateUserProfile(
   await updateProfile(input, undefined, realmId);
 }
 
+export async function updateProfilePromo(input: {
+  promoEnabled?: boolean;
+  promoTitle?: string | null;
+  promoDescription?: string | null;
+  promoLinkUrl?: string | null;
+  promoBannerUrl?: string | null;
+}): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const updateData: Record<string, any> = {};
+  if (input.promoEnabled !== undefined) updateData.promo_enabled = input.promoEnabled;
+  if (input.promoTitle !== undefined) updateData.promo_title = input.promoTitle;
+  if (input.promoDescription !== undefined) updateData.promo_description = input.promoDescription;
+  if (input.promoLinkUrl !== undefined) updateData.promo_link_url = input.promoLinkUrl;
+  if (input.promoBannerUrl !== undefined) {
+    updateData.promo_banner_url = stripBlobUrlForApi(input.promoBannerUrl) ?? input.promoBannerUrl;
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update(updateData)
+    .eq('id', user.id);
+  if (error) throw error;
+}
+
 /**
  * Поиск пользователей по тегу (для приглашения в коллекции)
  * tag — точное совпадение или начало строки (например "algo" найдёт "algowizard")
@@ -958,7 +997,7 @@ export async function getProfileHeader(userId: string, realmId?: string | null):
   const full = await getUserProfile(userId, realmId, { lists: false });
 
   // Best-effort subscription flag; failure should not break profile rendering.
-  const hasActiveSubscription = await getUserHasActiveSubscription(full.user.uuid);
+  const hasActiveSubscription = await getUserHasActiveSubscription(userId);
 
   return {
     user: {

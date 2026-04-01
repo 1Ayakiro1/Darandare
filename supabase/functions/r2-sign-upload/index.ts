@@ -78,7 +78,7 @@ const awsClient = new AwsClient({
   service: "s3",
 });
 
-type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners";
+type UploadFolder = "avatars" | "covers" | "articles" | "blogs" | "blog-banners" | "profile-ads";
 
 interface SignUploadRequest {
   folder?: UploadFolder;
@@ -207,7 +207,8 @@ Deno.serve(async (req: Request) => {
       folder !== "covers" &&
       folder !== "articles" &&
       folder !== "blogs" &&
-      folder !== "blog-banners"
+      folder !== "blog-banners" &&
+      folder !== "profile-ads"
     ) {
       console.log("[r2-sign-upload] Invalid folder:", folder);
       return errorResponse("Invalid folder", 400);

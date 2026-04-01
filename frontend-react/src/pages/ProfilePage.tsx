@@ -975,6 +975,61 @@ export default function ProfilePage() {
               </div>
             )}
 
+            {(() => {
+              const promoEnabled = Boolean(u?.promo_enabled)
+              const promoTitle = (u as any)?.promo_title as string | null | undefined
+              const promoDescription = (u as any)?.promo_description as string | null | undefined
+              const promoLinkUrl = (u as any)?.promo_link_url as string | null | undefined
+              const promoBannerUrl = (u as any)?.promo_banner_url as string | null | undefined
+
+              if (!promoEnabled) return null
+              if (!promoTitle && !promoDescription && !promoBannerUrl) return null
+
+              const hrefRaw =
+                promoLinkUrl && promoLinkUrl.trim()
+                  ? promoLinkUrl.startsWith('http://') || promoLinkUrl.startsWith('https://')
+                    ? promoLinkUrl
+                    : `https://${promoLinkUrl}`
+                  : null
+              const href = hrefRaw ? getSafeHrefUrl(hrefRaw) : null
+              const promoBannerSrc = promoBannerUrl ? normalizeR2Url(promoBannerUrl) : null
+
+              const content = (
+                <div className="mt-4 rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle overflow-hidden transition-all duration-200 hover:border-foreground/25 hover:bg-surface-hover/40">
+                  {promoBannerSrc ? (
+                    <div className="relative w-full aspect-[3/1] bg-muted">
+                      <img
+                        loading="lazy"
+                        src={promoBannerSrc}
+                        alt={promoTitle || ''}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="p-4">
+                    {promoTitle ? (
+                      <div className="text-sm font-semibold text-foreground line-clamp-1">{promoTitle}</div>
+                    ) : null}
+                    {promoDescription ? (
+                      <div className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                        {promoDescription}
+                      </div>
+                    ) : null}
+                    {href ? (
+                      <div className="mt-3 text-xs font-medium text-primary">{t('profile.openLink', { defaultValue: 'Перейти' })}</div>
+                    ) : null}
+                  </div>
+                </div>
+              )
+
+              if (!href) return content
+              return (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="block">
+                  {content}
+                </a>
+              )
+            })()}
+
             <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               {displayLocation && (
                 <span className="inline-flex items-center gap-1.5">
@@ -1041,7 +1096,7 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedArticles.map((art) => (
+                        {displayedArticles.map((art: any) => (
                           <ArticleCard
                             key={art.id}
                             article={art}
@@ -1066,7 +1121,7 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedPosts.map((post) => (
+                        {displayedPosts.map((post: any) => (
                           <PostCard key={post.id} post={post} />
                         ))}
                       </div>
@@ -1086,7 +1141,7 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedDiscussions.map((d) => (
+                        {displayedDiscussions.map((d: any) => (
                           <DiscussionCard key={d.id} discussion={d} />
                         ))}
                       </div>

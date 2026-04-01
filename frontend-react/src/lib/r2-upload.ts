@@ -29,7 +29,7 @@ function checkR2Config(): void {
 /**
  * Загрузить изображение в Cloudflare R2
  */
-export type R2Folder = 'avatars' | 'covers' | 'articles' | 'blogs' | 'blog-banners';
+export type R2Folder = 'avatars' | 'covers' | 'articles' | 'blogs' | 'blog-banners' | 'profile-ads';
 
 export async function uploadToR2(
   file: File,

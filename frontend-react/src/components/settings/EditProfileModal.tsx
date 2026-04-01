@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { createCroppedImageBlob } from '@/lib/image-crop'
 import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
+import { useSubscription } from '@/hooks/useSubscription'
 
 const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
@@ -59,6 +60,7 @@ export function EditProfileModal({
 }: EditProfileModalProps) {
   const avatarInputRef = useRef<HTMLInputElement | null>(null)
   const coverInputRef = useRef<HTMLInputElement | null>(null)
+  const { isVoyager } = useSubscription()
 
   const [avatarCropSource, setAvatarCropSource] = useState<string | null>(null)
   const [coverCropSource, setCoverCropSource] = useState<string | null>(null)
@@ -115,6 +117,31 @@ export function EditProfileModal({
       return
     }
 
+    const isAnimatedCandidate = file.type === 'image/gif' || file.type === 'image/webp'
+    if (isAnimatedCandidate) {
+      if (!isVoyager) {
+        alert(
+          t('settings.profile.animatedImagesPremiumOnly', {
+            defaultValue: 'Анимированные аватары доступны только с подпиской.',
+          })
+        )
+        event.target.value = ''
+        return
+      }
+
+      const url = URL.createObjectURL(file)
+      if (localAvatarPreview && localAvatarPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(localAvatarPreview)
+      }
+      setAvatarSourceUrl(file.name)
+      setLocalAvatarPreview(url)
+      onAvatarChange(file, false)
+      setIsAvatarCropOpen(false)
+      setAvatarCropSource(null)
+      event.target.value = ''
+      return
+    }
+
     const url = URL.createObjectURL(file)
     setAvatarSourceUrl(file.name) // Сохраняем имя файла для отображения
     setAvatarCropSource(url)
@@ -137,6 +164,31 @@ export function EditProfileModal({
 
     if (file.size > MAX_IMAGE_SIZE) {
       alert(t('settings.profile.imageTooLarge', { size: '2MB' }))
+      event.target.value = ''
+      return
+    }
+
+    const isAnimatedCandidate = file.type === 'image/gif' || file.type === 'image/webp'
+    if (isAnimatedCandidate) {
+      if (!isVoyager) {
+        alert(
+          t('settings.profile.animatedImagesPremiumOnly', {
+            defaultValue: 'Анимированные баннеры доступны только с подпиской.',
+          })
+        )
+        event.target.value = ''
+        return
+      }
+
+      const url = URL.createObjectURL(file)
+      if (localCoverPreview && localCoverPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(localCoverPreview)
+      }
+      setCoverSourceUrl(file.name)
+      setLocalCoverPreview(url)
+      onCoverChange(file, false)
+      setIsCoverCropOpen(false)
+      setCoverCropSource(null)
       event.target.value = ''
       return
     }
