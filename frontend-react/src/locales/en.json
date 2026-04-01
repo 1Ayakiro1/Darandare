@@ -522,7 +522,22 @@
     "unknown": "Unknown",
     "imageUnavailable": "Image unavailable",
     "share": "Share",
-    "copied": "Copied"
+    "copied": "Copied",
+    "subscribe": "Subscribe",
+    "continueReading": "Read article",
+    "views": "views",
+    "replies": "replies"
+  },
+  "quests": {
+    "write-ideas": {
+      "title": "Draft new ideas"
+    },
+    "share-feedback": {
+      "title": "Give feedback"
+    },
+    "update-profile": {
+      "title": "Polish your profile"
+    }
   },
   "time": {
     "justNow": "just now",
@@ -6428,6 +6443,8 @@
       "noBookmarks": "Add articles to your reading list and they'll appear here.",
       "viewFeed": "Go to feed",
       "expertise": "For Your Expertise",
+      "expertiseDesc": "Unanswered questions where your knowledge can help the community.",
+      "helpCommunity": "Help the community",
       "drafts": {
         "title": "Drafts & Ideas",
         "untitled": "Untitled draft",

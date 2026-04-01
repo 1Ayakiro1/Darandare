@@ -11,6 +11,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 
+// Helper to extract first image from BlockNote blocks
+function extractFirstImageFromBlocks(blocks: any[] | undefined | null): string | null {
+  if (!blocks || !Array.isArray(blocks)) return null;
+  
+  for (const block of blocks) {
+    if (block.type === 'image' && block.props?.url) {
+      return block.props.url;
+    }
+    if (block.children && Array.isArray(block.children)) {
+      const found = extractFirstImageFromBlocks(block.children);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 export function HubTrendingArticles() {
   const { t } = useTranslation();
   const communityBase = useCommunityBasePath();
@@ -37,8 +53,24 @@ export function HubTrendingArticles() {
 
   return (
     <div className="flex flex-col gap-4 h-full">
-      {trendingArticles.map((article, index) => {
-        const imageUrl = article.coverUrl ? normalizeR2Url(article.coverUrl) : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400';
+      {trendingArticles.map((article: any, index: number) => {
+        let extractedImage = null;
+        if (!article.coverUrl) {
+          try {
+            const content = article.content;
+            if (content && typeof content === 'object' && content.format === 'blocknote') {
+              extractedImage = extractFirstImageFromBlocks(content.blocks);
+            }
+          } catch (e) {
+            // ignore
+          }
+        }
+      
+        const imageUrl = article.coverUrl 
+          ? normalizeR2Url(article.coverUrl) 
+          : extractedImage 
+            ? normalizeR2Url(extractedImage)
+            : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400';
         
         return (
           <Link
@@ -76,8 +108,8 @@ export function HubTrendingArticles() {
               
               <div className="mt-auto flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  {article.views?.toLocaleString() ?? 0} просмотров
-                </span>
+                    {article.views?.toLocaleString() ?? 0} {t('common.views', { defaultValue: 'views' })}
+                  </span>
                 <CaretRight className="text-muted-foreground group-hover:text-primary transition-colors" size={16} />
               </div>
             </div>

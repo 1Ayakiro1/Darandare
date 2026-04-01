@@ -74,7 +74,7 @@ export function HubRecentDiscussions() {
                   {q.tags[0]}
                 </span>
               )}
-              <span>{q.repliesCount || 0} ответов</span>
+              <span>{q.repliesCount || 0} {t('common.replies', { defaultValue: 'replies' })}</span>
             </div>
           </Link>
         ))}

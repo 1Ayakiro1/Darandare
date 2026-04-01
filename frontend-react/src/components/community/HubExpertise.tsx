@@ -30,7 +30,7 @@ export function HubExpertise() {
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mt-2 max-w-[90%]">
-          Вопросы без ответа, где ваши знания могут помочь сообществу.
+          {t('communityHub.widgets.expertiseDesc', { defaultValue: 'Unanswered questions where your knowledge can help the community.' })}
         </p>
       </div>
 
@@ -38,7 +38,7 @@ export function HubExpertise() {
         to={`${communityBase}/discussions?tab=unanswered`}
         className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[var(--radius-sm)] w-fit"
       >
-        Помочь сообществу
+        {t('communityHub.widgets.helpCommunity', { defaultValue: 'Help the community' })}
         <ArrowRight size={14} />
       </Link>
     </section>

@@ -8,6 +8,22 @@ import { getTrendingArticles } from '@/api/articles'
 import { Skeleton } from '@/components/ui/skeleton'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 
+// Helper to extract first image from BlockNote blocks
+function extractFirstImageFromBlocks(blocks: any[] | undefined | null): string | null {
+  if (!blocks || !Array.isArray(blocks)) return null;
+  
+  for (const block of blocks) {
+    if (block.type === 'image' && block.props?.url) {
+      return block.props.url;
+    }
+    if (block.children && Array.isArray(block.children)) {
+      const found = extractFirstImageFromBlocks(block.children);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 export function HubTopicOfWeek() {
   const { t } = useTranslation()
   const communityBase = useCommunityBasePath()
@@ -29,8 +45,24 @@ export function HubTopicOfWeek() {
     return null
   }
 
-  // Fallback image if article has no cover
-  const imageUrl = topArticle.coverUrl ? normalizeR2Url(topArticle.coverUrl) : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400'
+  // Try to find image: 1. coverUrl, 2. first image in content, 3. fallback
+  let extractedImage = null;
+  if (!topArticle.coverUrl) {
+    try {
+      const content = topArticle.content;
+      if (content && typeof content === 'object' && content.format === 'blocknote') {
+        extractedImage = extractFirstImageFromBlocks(content.blocks);
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  const finalImageUrl = topArticle.coverUrl 
+    ? normalizeR2Url(topArticle.coverUrl) 
+    : extractedImage 
+      ? normalizeR2Url(extractedImage)
+      : 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800&h=400'
 
   return (
     <section 
@@ -43,7 +75,7 @@ export function HubTopicOfWeek() {
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <img 
-          src={imageUrl} 
+          src={finalImageUrl} 
           alt={topArticle.title} 
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
@@ -72,7 +104,7 @@ export function HubTopicOfWeek() {
               className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-[var(--radius-sm)] w-fit"
             >
               <Fire className="text-primary" weight="fill" />
-              Читать статью
+              {t('common.continueReading')}
             </Link>
           </div>
         </div>
