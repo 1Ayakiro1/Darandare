@@ -39,8 +39,8 @@ export function HubRecentDiscussions() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden min-h-[300px]"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden min-h-[200px] shadow-sm"
       )}
       aria-label={t('communityHub.widgets.recentDiscussions')}
     >
@@ -56,11 +56,11 @@ export function HubRecentDiscussions() {
       </div>
 
       <div className="flex-1 space-y-3 flex flex-col justify-center">
-        {discussions.map((q) => (
+        {discussions.map((q: any) => (
           <Link
             key={q.id}
             to={`${communityBase}/discussions/${q.id}`}
-            className="group block rounded-[var(--radius-md)] border border-border/40 bg-background/50 p-3 transition-colors hover:bg-surface-hover/80 hover:border-primary/30"
+            className="group block rounded-[var(--radius-md)] border border-border/40 bg-background/50 p-3 transition-all duration-200 hover:bg-surface-hover/80 hover:border-primary/30"
           >
             <div className="flex justify-between items-start gap-2">
               <h4 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">

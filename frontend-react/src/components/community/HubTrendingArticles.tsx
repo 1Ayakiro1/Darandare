@@ -77,10 +77,10 @@ export function HubTrendingArticles() {
             key={article.id}
             to={`${communityBase}/articles/${article.id}`}
             className={cn(
-              "flex flex-col sm:flex-row h-full sm:h-[140px] rounded-[var(--radius-lg)] border-0 overflow-hidden",
-              "relative group bg-surface-subtle transition-all hover:ring-2 hover:ring-primary/50"
+              "flex flex-col sm:flex-row h-full sm:h-[140px] rounded-[var(--radius-lg)] border border-border/50 overflow-hidden",
+              "relative group bg-surface-subtle transition-all duration-200 hover:border-primary/50 hover:bg-surface-hover/40 shadow-sm"
             )}
-            aria-label={article.title}
+            aria-label={article.title as string}
           >
             {/* Background Image (left side on desktop) */}
             <div className="w-full sm:w-1/3 h-32 sm:h-full relative shrink-0 overflow-hidden">

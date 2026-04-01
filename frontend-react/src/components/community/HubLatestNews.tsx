@@ -21,8 +21,8 @@ export function HubLatestNews() {
   return (
     <section 
       className={cn(
-        "flex flex-col justify-between h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden group min-h-[160px]"
+        "flex flex-col justify-between h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden group min-h-[160px] shadow-sm"
       )}
       aria-label="Latest News"
     >

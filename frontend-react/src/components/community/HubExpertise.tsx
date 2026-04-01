@@ -11,8 +11,8 @@ export function HubExpertise() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full justify-between rounded-[var(--radius-lg)] border border-primary/20 bg-primary/5 p-4 transition-colors hover:bg-primary/10",
-        "relative overflow-hidden group"
+        "flex flex-col h-full justify-between rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 group relative overflow-hidden shadow-sm"
       )}
       aria-label="For Your Expertise"
     >

@@ -90,72 +90,72 @@ export default function CommunityHubPage() {
             </div>
           </section>
 
-          {/* Bento Grid: Overview */}
+          {/* Masonry Bento Grid: Overview */}
           <section>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4 [&>div]:break-inside-avoid">
               {/* Main prominent block: Topic of the week */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-4 row-span-2 min-h-[400px]">
+              <div>
                 <HubTopicOfWeek />
               </div>
               
               {/* Daily Streak */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 min-h-[160px]">
+              <div>
                 <HubStreak />
               </div>
 
               {/* Notifications */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 row-span-2 min-h-[340px]">
+              <div>
                 <HubNotifications />
               </div>
               
               {/* Subscription / Premium */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 min-h-[160px]">
+              <div>
                 <HubSubscription />
               </div>
 
-              {/* Trending Articles - Stretched horizontally */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 min-h-[300px]">
+              {/* Trending Articles */}
+              <div>
                 <HubTrendingArticles />
               </div>
               
               {/* Activity & Quests */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 min-h-[300px]">
+              <div>
                 <HubDailyQuests />
               </div>
 
               {/* For Your Expertise */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 min-h-[180px]">
+              <div>
                 <HubExpertise />
               </div>
 
               {/* Drafts & Ideas */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 min-h-[180px]">
+              <div>
                 <HubDraftsIdeas />
               </div>
               
               {/* Achievements */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 min-h-[180px]">
+              <div>
                 <HubAchievements />
               </div>
 
               {/* Recent Discussions */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 min-h-[300px]">
+              <div>
                 <HubRecentDiscussions />
               </div>
 
               {/* Latest News */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 min-h-[180px]">
+              <div>
                 <HubLatestNews />
               </div>
 
               {user && (
-                <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 min-h-[200px]">
+                <div>
                   <HubBookmarksPreview />
                 </div>
               )}
 
               {/* Social Media */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-2 min-h-[120px]">
+              <div>
                 <HubSocial />
               </div>
             </div>

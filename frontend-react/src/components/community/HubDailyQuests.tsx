@@ -18,8 +18,8 @@ export function HubDailyQuests() {
   return (
     <section 
       className={cn(
-        "flex flex-col h-full rounded-[var(--radius-lg)] border-0 bg-surface-subtle shadow-none p-4",
-        "relative overflow-hidden min-h-[300px]"
+        "flex flex-col h-full rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle p-4 transition-all duration-200",
+        "hover:border-primary/50 hover:bg-surface-hover/40 relative overflow-hidden min-h-[200px] shadow-sm"
       )}
       aria-label="Daily Streak & Quests"
     >
@@ -40,7 +40,7 @@ export function HubDailyQuests() {
       </div>
 
       <div className="flex-1 space-y-3">
-        {quests.map((q) => (
+        {quests.map((q: any) => (
           <div key={q.id} className="flex items-center gap-3">
             <button 
               onClick={() => !q.completed && completeQuest(q.id)}
