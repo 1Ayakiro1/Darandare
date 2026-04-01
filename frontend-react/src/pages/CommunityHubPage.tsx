@@ -82,7 +82,7 @@ export default function CommunityHubPage() {
                     {t('forYou.title')}
                   </span>
                   <span className="block truncate text-xs text-foreground/80 mt-0.5">
-                    {t('forYou.description', 'Ваша персональная лента из всех разделов')}
+                    {t('forYou.description', { defaultValue: 'Ваша персональная лента из всех разделов' })}
                   </span>
                 </div>
                 <CaretRight size={16} className="shrink-0 text-primary" aria-hidden />
@@ -92,70 +92,70 @@ export default function CommunityHubPage() {
 
           {/* Masonry-like Bento Grid: Overview */}
           <section>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 auto-rows-min">
+            <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4 [&>div]:break-inside-avoid">
               {/* Main prominent block: Topic of the week */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-4 row-span-2 h-full min-h-[300px]">
+              <div className="w-full">
                 <HubTopicOfWeek />
               </div>
               
               {/* Daily Streak */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+              <div className="w-full">
                 <HubStreak />
               </div>
 
               {/* Notifications */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 row-span-2 h-full min-h-[300px]">
+              <div className="w-full">
                 <HubNotifications />
               </div>
               
               {/* Subscription / Premium */}
-              <div className="md:col-span-1 lg:col-span-1 xl:col-span-1 h-full min-h-[140px]">
+              <div className="w-full">
                 <HubSubscription />
               </div>
 
               {/* Trending Articles - Stretched horizontally */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
+              <div className="w-full">
                 <HubTrendingArticles />
               </div>
               
               {/* Activity & Quests */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubDailyQuests />
               </div>
 
               {/* For Your Expertise */}
-              <div className="md:col-span-2 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubExpertise />
               </div>
 
               {/* Drafts & Ideas */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubDraftsIdeas />
               </div>
               
               {/* Achievements */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubAchievements />
               </div>
 
               {/* Recent Discussions */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubRecentDiscussions />
               </div>
 
               {/* Latest News */}
-              <div className="md:col-span-1 lg:col-span-2 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubLatestNews />
               </div>
 
               {user && (
-                <div className="md:col-span-2 lg:col-span-4 xl:col-span-4 h-full">
+                <div className="w-full">
                   <HubBookmarksPreview />
                 </div>
               )}
 
               {/* Social Media */}
-              <div className="md:col-span-2 lg:col-span-4 xl:col-span-2 h-full">
+              <div className="w-full">
                 <HubSocial />
               </div>
             </div>

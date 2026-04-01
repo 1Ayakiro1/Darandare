@@ -31,10 +31,10 @@ export function HubAchievements() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground leading-tight">
-              {t('communityHub.widgets.achievements.title', 'Achievements')}
+              {t('communityHub.widgets.achievements.title', { defaultValue: 'Achievements' })}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {unlockedCount} {t('common.of')} {totalCount} {t('common.complete', 'unlocked')}
+              {unlockedCount} {t('common.of')} {totalCount} {t('common.complete', { defaultValue: 'unlocked' })}
             </p>
           </div>
         </div>
@@ -48,13 +48,13 @@ export function HubAchievements() {
                 <Trophy size={12} className="text-primary" weight="fill" />
               </div>
               <span className="text-sm font-medium text-foreground truncate">
-                {t(`achievements.${a.id}.title`, a.title)}
+                {t(`achievements.${a.id}.title`, { defaultValue: a.title })}
               </span>
             </div>
           ))
         ) : (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground text-center">
-            {t('communityHub.widgets.achievements.empty', 'Complete quests to earn achievements')}
+            {t('communityHub.widgets.achievements.empty', { defaultValue: 'Complete quests to earn achievements' })}
           </div>
         )}
       </div>
@@ -63,7 +63,7 @@ export function HubAchievements() {
         to={`/profile/${user.id}?tab=achievements`}
         className="mt-4 text-xs font-medium text-primary hover:underline w-fit relative z-10"
       >
-        {t('communityHub.widgets.achievements.viewAll', 'View all')}
+        {t('communityHub.widgets.achievements.viewAll', { defaultValue: 'View all' })}
       </Link>
       
       <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">

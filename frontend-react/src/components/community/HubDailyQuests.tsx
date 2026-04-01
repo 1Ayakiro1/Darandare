@@ -30,7 +30,7 @@ export function HubDailyQuests() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground leading-tight">
-              {t('communityHub.widgets.quests.title', 'Daily Quests')}
+              {t('communityHub.widgets.quests.title', { defaultValue: 'Daily Quests' })}
             </h3>
             <p className="text-xs text-muted-foreground">
               {completedCount} {t('common.of')} {totalQuests} {t('common.complete')}
@@ -59,7 +59,7 @@ export function HubDailyQuests() {
                 "text-sm truncate",
                 q.completed ? "text-muted-foreground line-through" : "text-foreground"
               )}>
-                {t(`quests.${q.id}.title`, q.title)}
+                {t(`quests.${q.id}.title`, { defaultValue: q.title })}
               </p>
               {/* If quests had progress, we would show it here, but they don't natively in this store. */}
             </div>

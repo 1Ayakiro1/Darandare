@@ -44,12 +44,12 @@ export function HubNotifications() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground leading-tight">
-              {t('communityHub.widgets.notifications.title', 'Notifications')}
+              {t('communityHub.widgets.notifications.title', { defaultValue: 'Notifications' })}
             </h3>
             <p className="text-xs text-muted-foreground">
               {unreadCount > 0 
-                ? t('communityHub.widgets.notifications.unread', { count: unreadCount }, `${unreadCount} unread`)
-                : t('communityHub.widgets.notifications.allRead', 'All caught up')}
+                ? t('communityHub.widgets.notifications.unread', { count: unreadCount, defaultValue: `${unreadCount} unread` })
+                : t('communityHub.widgets.notifications.allRead', { defaultValue: 'All caught up' })}
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export function HubNotifications() {
           ))
         ) : (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground text-center">
-            {t('communityHub.widgets.notifications.empty', 'No new notifications right now.')}
+            {t('communityHub.widgets.notifications.empty', { defaultValue: 'No new notifications right now.' })}
           </div>
         )}
       </div>
@@ -73,7 +73,7 @@ export function HubNotifications() {
         to="/community/notifications"
         className="mt-4 text-xs font-medium text-primary hover:underline w-fit"
       >
-        {t('communityHub.widgets.notifications.viewAll', 'View all')}
+        {t('communityHub.widgets.notifications.viewAll', { defaultValue: 'View all' })}
       </Link>
     </section>
   )

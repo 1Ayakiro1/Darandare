@@ -29,10 +29,10 @@ export function HubStreak() {
         </div>
         <div>
           <h3 className="text-sm font-semibold text-foreground leading-tight">
-            {t('communityHub.widgets.streak.title', 'Daily Streak')}
+            {t('communityHub.widgets.streak.title', { defaultValue: 'Daily Streak' })}
           </h3>
           <p className="text-2xl font-bold text-primary mt-1">
-            {streakDays} {t('common.dayShort', 'd')}
+            {streakDays} {t('common.dayShort', { defaultValue: 'd' })}
           </p>
         </div>
       </div>

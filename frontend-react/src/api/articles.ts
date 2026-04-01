@@ -1342,6 +1342,7 @@ export async function getTrendingArticlesFromSnapshot(
       score,
       articles (
         *,
+        content,
         author:profiles!articles_author_id_fkey (
           id,
           username,
@@ -1446,6 +1447,7 @@ async function getTrendingArticlesLegacy(
     .select(
       `
         *,
+        content,
         author:profiles!articles_author_id_fkey (
           id,
           username,

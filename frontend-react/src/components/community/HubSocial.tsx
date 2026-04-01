@@ -22,7 +22,7 @@ export function HubSocial() {
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-foreground leading-tight">
-          {t('communityHub.widgets.social.title', 'Join our community')}
+          {t('communityHub.widgets.social.title', { defaultValue: 'Join our community' })}
         </h3>
       </div>
 

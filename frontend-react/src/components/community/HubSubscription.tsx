@@ -31,13 +31,13 @@ export function HubSubscription() {
             <Sparkle weight="fill" className="h-4 w-4" aria-hidden />
           </div>
           <h3 className="text-sm font-bold text-foreground">
-            {t('communityHub.widgets.subscription.title', 'Premium')}
+            {t('communityHub.widgets.subscription.title', { defaultValue: 'Premium' })}
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mt-2 max-w-[90%]">
           {isSubscribed 
-            ? t('communityHub.widgets.subscription.active', 'You are a premium member.')
-            : t('communityHub.widgets.subscription.promo', 'Unlock exclusive features and support the platform.')}
+            ? t('communityHub.widgets.subscription.active', { defaultValue: 'You are a premium member.' })
+            : t('communityHub.widgets.subscription.promo', { defaultValue: 'Unlock exclusive features and support the platform.' })}
         </p>
       </div>
 
@@ -46,7 +46,7 @@ export function HubSubscription() {
           to="/settings/subscription"
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-[var(--radius-sm)] w-fit relative z-10"
         >
-          {t('common.subscribe', 'Subscribe')}
+          {t('common.subscribe', { defaultValue: 'Subscribe' })}
           <ArrowRight size={14} />
         </Link>
       )}
