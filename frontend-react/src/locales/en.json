@@ -6476,7 +6476,19 @@
       "achievements": {
         "title": "Achievements",
         "empty": "Complete quests to earn achievements",
-        "viewAll": "View all"
+        "viewAll": "View all",
+        "first_comment": {
+          "title": "First Word",
+          "description": "Leave your very first comment."
+        },
+        "comment_5_times": {
+          "title": "Conversationalist",
+          "description": "Leave 5 comments."
+        },
+        "comment_10_times": {
+          "title": "Active Member",
+          "description": "Leave 10 comments."
+        }
       },
       "news": {
         "title": "Latest News",
