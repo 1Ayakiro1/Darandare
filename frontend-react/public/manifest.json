@@ -1,7 +1,7 @@
 {
-  "name": "Aetheris",
-  "short_name": "Aetheris",
-  "description": "Aetheris IT Forum",
+  "name": "Darandare",
+  "short_name": "Darandare",
+  "description": "Darandare IT Forum",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "theme_color": "#1a1a1a",
   "icons": [
     {
-      "src": "/aetheris_logo.svg",
+      "src": "/darandare_logo.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     },

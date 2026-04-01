@@ -2,7 +2,7 @@
 
 **Цель:** полная замена текущей системы тостов на Sonner без костылей, техдолга и временных решений.  
 **Статус:** миграция выполнена. Тосты: Sonner (`import { toast } from 'sonner'`), тема из themeStore, richColors=false, стили только из переменных темы (см. `@/components/ui/sonner.tsx` и стили `[data-sonner-toast]` в index.css).  
-**Источники:** [Sonner](https://sonner.emilkowal.ski/), [shadcn Sonner](https://ui.shadcn.com/docs/components/radix/sonner), [Context7 emilkowalski/sonner](https://context7.com/emilkowalski/sonner), Radix Dialog + Sonner [issue #2690](https://github.com/radix-ui/primitives/issues/2690), текущий код Aetheris.
+**Источники:** [Sonner](https://sonner.emilkowal.ski/), [shadcn Sonner](https://ui.shadcn.com/docs/components/radix/sonner), [Context7 emilkowalski/sonner](https://context7.com/emilkowalski/sonner), Radix Dialog + Sonner [issue #2690](https://github.com/radix-ui/primitives/issues/2690), текущий код Darandare.
 
 ---
 

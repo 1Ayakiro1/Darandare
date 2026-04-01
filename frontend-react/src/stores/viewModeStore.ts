@@ -9,7 +9,7 @@ interface ViewModeState {
   initialize: () => void
 }
 
-const STORAGE_KEY = 'aetheris:view-mode'
+const STORAGE_KEY = 'darandare:view-mode'
 
 function loadStoredMode(): ViewMode {
   if (typeof window === 'undefined') return 'default'

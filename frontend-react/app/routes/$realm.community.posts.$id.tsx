@@ -38,12 +38,12 @@ function getBaseUrl(): string {
 
 export const meta: MetaFunction = ({ data }) => {
   const p = (data as { post?: Post } | undefined)?.post
-  if (!p) return [{ title: 'Post | Aetheris' }]
+  if (!p) return [{ title: 'Post | Darandare' }]
   const title = p.title ?? p.content?.slice(0, 60) ?? 'Post'
   const description = (p.content ?? '').slice(0, 160)
   const url = `${getBaseUrl()}/community/posts/${p.id}`
   return [
-    { title: `${title} | Aetheris` },
+    { title: `${title} | Darandare` },
     { name: 'description', content: description || title },
     { property: 'og:title', content: title },
     { property: 'og:description', content: description || title },

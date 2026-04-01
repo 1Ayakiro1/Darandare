@@ -31,6 +31,6 @@ def extract_toasts(directory):
     return results
 
 if __name__ == "__main__":
-    src_dir = '/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src'
+    src_dir = '/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src'
     data = extract_toasts(src_dir)
     print(json.dumps(data, indent=2, ensure_ascii=False))

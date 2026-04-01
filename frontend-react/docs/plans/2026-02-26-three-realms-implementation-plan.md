@@ -199,7 +199,7 @@ git commit -m "feat(realms): add REALMS constant and RealmSlug type"
 
 **Step 1: Add key and helpers**
 
-- Constant `LAST_REALM_STORAGE_KEY = 'aetheris_last_realm'`.
+- Constant `LAST_REALM_STORAGE_KEY = 'darandare_last_realm'`.
 - `getLastRealmSlug(): RealmSlug | null` — read from localStorage, validate with isValidRealmSlug, return or null.
 - `setLastRealmSlug(slug: RealmSlug): void` — write to localStorage.
 

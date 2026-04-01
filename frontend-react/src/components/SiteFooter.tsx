@@ -52,8 +52,8 @@ const legalItems = [
 const contactItems = [
   { key: 'discord' as const, href: communityLinks[0].href, brandIcon: siDiscord },
   { key: 'telegram' as const, href: communityLinks[1].href, brandIcon: siTelegram },
-  { key: 'boosty' as const, href: 'https://boosty.to/aetheris', brandIcon: siBoosty },
-  { key: 'youtube' as const, href: 'https://youtube.com/@aetheris', brandIcon: siYoutube },
+  { key: 'boosty' as const, href: 'https://boosty.to/darandare', brandIcon: siBoosty },
+  { key: 'youtube' as const, href: 'https://youtube.com/@darandare', brandIcon: siYoutube },
 ]
 
 function FooterLink({
@@ -127,9 +127,9 @@ export function SiteFooter() {
             <Link
               to="/"
               className="text-base font-semibold text-foreground w-fit rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:underline underline-offset-2"
-              aria-label="Aetheris"
+              aria-label="Darandare"
             >
-              Aetheris
+              Darandare
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
               {t('footer.description')}

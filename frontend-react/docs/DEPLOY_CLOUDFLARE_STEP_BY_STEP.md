@@ -1,4 +1,4 @@
-# Деплой Aetheris на Cloudflare — пошаговая инструкция
+# Деплой Darandare на Cloudflare — пошаговая инструкция
 
 Пошаговый гайд: от регистрации в Cloudflare до первого рабочего деплоя твоего приложения (React Router 7 + SSR на Workers). Опирается на документацию Cloudflare (в т.ч. MCP), best practices и текущую настройку проекта.
 

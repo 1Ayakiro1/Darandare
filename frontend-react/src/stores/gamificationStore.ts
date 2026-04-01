@@ -176,7 +176,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'reach_level_2',
     title: 'Momentum Rising',
-    description: 'Reach level 2 by actively participating in Aetheris.',
+    description: 'Reach level 2 by actively participating in Darandare.',
   },
   {
     id: 'reach_level_5',
@@ -185,7 +185,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   },
   {
     id: 'reach_level_10',
-    title: 'Aetheris Luminary',
+    title: 'Darandare Luminary',
     description: 'Reach level 10 and unlock the luminary badge.',
   },
   {
@@ -228,7 +228,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'publish_first_article',
     title: 'First Steps',
-    description: 'Publish your first article on Aetheris.',
+    description: 'Publish your first article on Darandare.',
   },
   {
     id: 'publish_10_articles',
@@ -238,7 +238,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'publish_25_articles',
     title: 'Content Creator',
-    description: 'Share 25 articles with the Aetheris community.',
+    description: 'Share 25 articles with the Darandare community.',
   },
   {
     id: 'publish_50_articles',
@@ -343,12 +343,12 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'join_community',
     title: 'Welcome Aboard',
-    description: 'Join the Aetheris community and complete onboarding.',
+    description: 'Join the Darandare community and complete onboarding.',
   },
   {
     id: 'early_adopter',
     title: 'Early Adopter',
-    description: 'Be among the first members of the Aetheris community.',
+    description: 'Be among the first members of the Darandare community.',
   },
   // Milestone achievements
   {
@@ -370,7 +370,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'publish_5_articles',
     title: 'Getting Started',
-    description: 'Publish your first 5 articles on Aetheris.',
+    description: 'Publish your first 5 articles on Darandare.',
   },
   {
     id: 'publish_250_articles',
@@ -454,7 +454,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   },
   {
     id: 'reach_level_30',
-    title: 'Aetheris Legend',
+    title: 'Darandare Legend',
     description: 'Reach level 30 and become a true legend of the platform.',
   },
   // Additional streak achievements
@@ -483,7 +483,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'first_week_active',
     title: 'Week One',
-    description: 'Stay active for your first week on Aetheris.',
+    description: 'Stay active for your first week on Darandare.',
   },
   {
     id: 'first_month_active',
@@ -493,7 +493,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'first_year_active',
     title: 'Year One',
-    description: 'Celebrate your first year on Aetheris.',
+    description: 'Celebrate your first year on Darandare.',
   },
   // Reading achievements
   {
@@ -520,7 +520,7 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   {
     id: 'follow_first_user',
     title: 'First Connection',
-    description: 'Follow your first user on Aetheris.',
+    description: 'Follow your first user on Darandare.',
   },
   {
     id: 'follow_10_users',
@@ -585,8 +585,8 @@ const ACHIEVEMENT_DEFINITIONS: Array<Omit<GamificationAchievement, 'unlocked' | 
   },
   {
     id: 'ambassador',
-    title: 'Aetheris Ambassador',
-    description: 'Be selected as an official Aetheris ambassador.',
+    title: 'Darandare Ambassador',
+    description: 'Be selected as an official Darandare ambassador.',
   },
 ]
 
@@ -627,7 +627,7 @@ export const LEVEL_MILESTONES: LevelMilestone[] = [
   },
   {
     level: 10,
-    title: 'Aetheris luminary',
+    title: 'Darandare luminary',
     description: 'Join the invite-only creator council guiding the roadmap.',
     reward: 'Creator council badge',
   },

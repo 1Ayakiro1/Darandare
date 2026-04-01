@@ -45,7 +45,7 @@
 |--------|------------|--------|
 | `clearServerInjectedAssets()` / `clearRoot()` | Очистка head/root перед монтированием в «не-нормальном» режиме (Tauri dev, браузер с `?tauri=1`). | Костыль: дублирует логику плагина, усложняет рассуждение о первом кадре. |
 | `isTauriEnv`, `hasTauriParam`, `isTauriDev`, `isTauriBuildRevisit`, `isNormalBrowser`, `shouldRunApp` | Разделение сценариев: браузер без tauri, браузер с tauri=1, Tauri dev (localhost:5173), Tauri build, возврат в build после OAuth на 5173. | Высокий долг: много состояний, хрупкая эвристика (hostname + port + sessionStorage). |
-| `sessionStorage.aetheris_tauri_build` | Запоминание «мы уже заходили из Tauri build», чтобы при переходе на localhost:5173 (OAuth callback) не показывать плашку «Tauri dev». | Костыль: зависит от порядка навигации и того, что первый заход в сборке не на 5173. |
+| `sessionStorage.darandare_tauri_build` | Запоминание «мы уже заходили из Tauri build», чтобы при переходе на localhost:5173 (OAuth callback) не показывать плашку «Tauri dev». | Костыль: зависит от порядка навигации и того, что первый заход в сборке не на 5173. |
 | Редирект при `!isTauriEnv && hasTauriParam` | Убрать `?tauri=1` из URL в браузере, чтобы сервер отдал «нормальный» документ. | Разумный workaround, но часть общей «войны» с URL и кэшем. |
 | `hydrateApp()` | createRoot + HydratedRouter, ранний `import('@/lib/supabase')` для detectSessionInUrl. | Отход от доки: не hydrateRoot(document), а createRoot(root). Ранний импорт Supabase — workaround под OAuth. |
 | `mount()` | Показ плашки «Tauri dev» или «Откройте без ?tauri=1» при отсутствии __reactRouterContext или в «подсказочном» режиме. | Временное решение: вместо единого пути — второй путь с UI-подсказкой. |
@@ -82,7 +82,7 @@
 |--------|------------|--------|
 | `getOAuthRedirectOrigin()` в `src/lib/tauri.ts` | В Tauri использовать `VITE_FRONTEND_URL` (например http://localhost:5173), чтобы Supabase редиректил на наш callback, а не на supabase.co. | Необходимо из-за ограничений провайдеров (только http(s)), но заставляет после OAuth открывать localhost:5173 в WebView сборки → срабатывает логика «Tauri + 5173» и плашка. |
 | `authStore.initialize()` всегда вызывает `getCurrentUser()` | Восстановление сессии из Supabase (localStorage) даже без cookie. | Исправление прошлой логики «только cookie»; уменьшает долг. |
-| sessionStorage `aetheris_tauri_build` в entry.client | Обход показа плашки после OAuth, когда редирект ведёт на 5173. | Прямое следствие выбора redirect URL; хрупко (зависит от первого захода не с 5173). |
+| sessionStorage `darandare_tauri_build` в entry.client | Обход показа плашки после OAuth, когда редирект ведёт на 5173. | Прямое следствие выбора redirect URL; хрупко (зависит от первого захода не с 5173). |
 
 ### 3.6. Сборка и скрипты
 
@@ -132,7 +132,7 @@
 ### 6.1. Краткосрочно (снижение хрупкости без смены архитектуры)
 
 - **OAuth в Tauri build:** Рассмотреть redirect URL не на localhost:5173, а на выделенный callback (например отдельный порт или tauri-plugin-oauth), чтобы после логина WebView не попадал на «страницу 5173» и не требовался sessionStorage-флаг.
-- **Документировать флаги:** Явно описать в коде или в docs смысл `aetheris_tauri_build`, `isTauriDev`, `shouldRunApp` и сценарии (первый заход, OAuth, dev vs build).
+- **Документировать флаги:** Явно описать в коде или в docs смысл `darandare_tauri_build`, `isTauriDev`, `shouldRunApp` и сценарии (первый заход, OAuth, dev vs build).
 - **Единый источник «режима»:** Вынести определение окружения (browser / tauri-dev / tauri-build) в один модуль и использовать его и в entry, и при необходимости в плагине, чтобы не дублировать эвристики.
 
 ### 6.2. Среднесрочно (упрощение entry и плагина)

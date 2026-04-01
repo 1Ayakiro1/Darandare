@@ -1,8 +1,8 @@
 [package]
 name = "aetheris-desktop"
 version = "0.1.0"
-description = "Aetheris IT Forum desktop app"
-authors = ["Aetheris"]
+description = "Darandare IT Forum desktop app"
+authors = ["Darandare"]
 edition = "2021"
 rust-version = "1.70"
 

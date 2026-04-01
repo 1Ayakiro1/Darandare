@@ -39,9 +39,9 @@ function getBaseUrl(): string {
 export const meta: MetaFunction = ({ data, params }) => {
   const p = (data as { profile?: ProfileHeaderResult; realm?: string } | undefined)?.profile
   const realm = (data as { realm?: string } | undefined)?.realm ?? params?.realm ?? 'it'
-  if (!p) return [{ title: 'Profile | Aetheris' }]
+  if (!p) return [{ title: 'Profile | Darandare' }]
   const name = p.user?.nickname ?? p.user?.username ?? 'Profile'
-  const title = `${name} — Aetheris`
+  const title = `${name} — Darandare`
   const description = (p.user?.bio ?? '').slice(0, 160)
   const url = `${getBaseUrl()}/${realm}/profile/${p.user?.uuid ?? p.user?.id}`
   return [

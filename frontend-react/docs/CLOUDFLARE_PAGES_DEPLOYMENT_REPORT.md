@@ -1,6 +1,6 @@
-# Отчёт: деплой Aetheris (React/Vite) на Cloudflare Pages
+# Отчёт: деплой Darandare (React/Vite) на Cloudflare Pages
 
-**Цель:** развернуть фронтенд Aetheris на Cloudflare Pages с учётом текущего стека (React Router 7, Vite, Supabase, R2, Turnstile), best practices и возможностей плагина Cloudflare.
+**Цель:** развернуть фронтенд Darandare на Cloudflare Pages с учётом текущего стека (React Router 7, Vite, Supabase, R2, Turnstile), best practices и возможностей плагина Cloudflare.
 
 > **Глубокий анализ (2025-02):** см. **[CLOUDFLARE_PAGES_DEPLOY_ANALYSIS.md](./CLOUDFLARE_PAGES_DEPLOY_ANALYSIS.md)** — разбор проекта, документации Cloudflare (в т.ч. через MCP), практик, рисков и чеклист без написания кода. Этот файл остаётся пошаговой инструкцией и чеклистом; анализ дополняет его контекстом и источниками.
 
@@ -39,7 +39,7 @@
 ### 2.1 Обязательные шаги (без кода)
 
 - **Подключить репозиторий к Pages**  
-  Dashboard → Workers & Pages → Create application → Pages → Connect to Git (GitHub/GitLab). Выбрать репозиторий Aetheris.
+  Dashboard → Workers & Pages → Create application → Pages → Connect to Git (GitHub/GitLab). Выбрать репозиторий Darandare.
 
 - **Корневая директория (Root directory)**  
   Если фронт лежит в подпапке (например, `frontend-react/`), в настройках проекта указать **Root directory** = `frontend-react`. Тогда и `npm install`, и `npm run build` будут выполняться из этой папки.

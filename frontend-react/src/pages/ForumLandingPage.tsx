@@ -326,7 +326,7 @@ export default function ForumLandingPage() {
                 animationStyle="from-center"
                 videoSrc="https://www.youtube.com/embed/HD9I4L5klGo?autoplay=1"
                 thumbnailSrc="https://img.youtube.com/vi/HD9I4L5klGo/maxresdefault.jpg"
-                thumbnailAlt="Aetheris Demo"
+                thumbnailAlt="Darandare Demo"
               />
             </div>
 

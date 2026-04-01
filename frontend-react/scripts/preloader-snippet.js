@@ -19,8 +19,8 @@ export const PRELOADER_STYLES = `
     #app-preloader .preloader-logo {
       width: 100px !important; height: 100px !important;
       background-color: hsl(var(--preloader-color)) !important;
-      -webkit-mask: url(./aetheris_logo.svg) center/contain no-repeat;
-      mask: url(./aetheris_logo.svg) center/contain no-repeat;
+      -webkit-mask: url(./darandare_logo.svg) center/contain no-repeat;
+      mask: url(./darandare_logo.svg) center/contain no-repeat;
       animation: preloader-enter 0.5s ease-out forwards !important;
     }
     @keyframes preloader-enter { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }

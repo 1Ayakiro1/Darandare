@@ -1,4 +1,4 @@
-# Testing (Aetheris frontend-react)
+# Testing (Darandare frontend-react)
 
 ## Unit tests (Vitest)
 

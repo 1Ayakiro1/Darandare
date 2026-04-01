@@ -1,5 +1,5 @@
 /**
- * Handles Tauri deep link URLs (e.g. OAuth callback com.aetheris.forum://auth/callback#...).
+ * Handles Tauri deep link URLs (e.g. OAuth callback com.darandare.forum://auth/callback#...).
  * Navigates to /auth/callback with the same hash/query so AuthCallbackPage can set the session.
  */
 import { useEffect } from 'react'
@@ -15,7 +15,7 @@ export function useTauriDeepLink() {
     if (!deepLink) return
 
     const handleUrl = (url: string) => {
-      // com.aetheris.forum://auth/callback#access_token=... or ...?...
+      // com.darandare.forum://auth/callback#access_token=... or ...?...
       if (!url.includes('/auth/callback')) return
       const rest = url.replace(/^[^:]+:\/\/[^/]*/, '') // after scheme://host -> /auth/callback#... or ?...
       const path = rest.startsWith('/') ? rest.split('?')[0].split('#')[0] : '/auth/callback'

@@ -23,7 +23,7 @@ import { hslStringToHex, normalizeHex } from '@/theme/colorUtils'
 import { ACCENT_COLORS, generateDestructiveColor, getCustomAccentTones } from '@/theme/accentPresets'
 import { SURFACE_PRESETS, SURFACE_STYLE_VALUES } from '@/theme/surfacePresets'
 
-const STORAGE_KEY = 'aetheris:appearance'
+const STORAGE_KEY = 'darandare:appearance'
 
 // Единая «тема по умолчанию»: первый заход, кнопка «Сбросить по умолчанию» и карточка в галерее тем.
 // Требования продукта:
@@ -207,14 +207,14 @@ export function savePreferencesImmediate(preferences: StoredPreferences) {
   const surfacePreset = SURFACE_PRESETS[preferences.surface]
   if (surfacePreset?.values?.[resolved]) {
     const vals = surfacePreset.values[resolved]
-    window.localStorage.setItem('aetheris:preloader-bg', vals.background)
-    window.localStorage.setItem('aetheris:preloader-color', vals.foreground)
+    window.localStorage.setItem('darandare:preloader-bg', vals.background)
+    window.localStorage.setItem('darandare:preloader-color', vals.foreground)
   }
   const accentVars = getPreloaderAccentVars(preferences)
   if (accentVars) {
-    window.localStorage.setItem('aetheris:preloader-primary', accentVars.primary)
-    window.localStorage.setItem('aetheris:preloader-destructive', accentVars.destructive)
-    window.localStorage.setItem('aetheris:preloader-destructive-foreground', accentVars.destructiveForeground)
+    window.localStorage.setItem('darandare:preloader-primary', accentVars.primary)
+    window.localStorage.setItem('darandare:preloader-destructive', accentVars.destructive)
+    window.localStorage.setItem('darandare:preloader-destructive-foreground', accentVars.destructiveForeground)
   }
 }
 

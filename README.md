@@ -1,11 +1,11 @@
-# Aetheris Community Platform
+# Darandare Community Platform
 
 Платформа для сообщества разработчиков: статьи, курсы, нетворкинг, геймификация.
 
 ## Структура проекта
 
 ```
-Aetheris-web/
+Darandare-web/
 ├── frontend-react/           # React SPA
 │   ├── src/
 │   │   ├── api/             # Supabase: articles, auth, bookmarks, comments, drafts, follow, gamification, notifications, profile
@@ -105,7 +105,7 @@ npm run dev    # запуск приложения (поднимается Vite,
 npm run build  # сборка бинарника в src-tauri/target/release/
 ```
 
-**Авторизация в десктопе:** в **Supabase Dashboard** откройте Authentication → URL Configuration → **Redirect URLs** и добавьте `com.aetheris.forum://auth/callback`. Без этого URL вход через Google/GitHub в Tauri-приложении не сработает.
+**Авторизация в десктопе:** в **Supabase Dashboard** откройте Authentication → URL Configuration → **Redirect URLs** и добавьте `com.darandare.forum://auth/callback`. Без этого URL вход через Google/GitHub в Tauri-приложении не сработает.
 
 ## Возможности
 

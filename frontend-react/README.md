@@ -1,4 +1,4 @@
-# 🎨 Aetheris React
+# 🎨 Darandare React
 
 Современная платформа для статей, построенная с **React**, **TypeScript** и **shadcn/ui**.
 

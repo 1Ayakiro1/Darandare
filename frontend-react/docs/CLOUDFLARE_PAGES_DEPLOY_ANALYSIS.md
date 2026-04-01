@@ -1,4 +1,4 @@
-# Глубокий анализ: деплой Aetheris на Cloudflare Pages
+# Глубокий анализ: деплой Darandare на Cloudflare Pages
 
 **Дата:** 2025-02  
 **Цель:** подготовка к деплою frontend-react на Cloudflare Pages без написания кода — только анализ проекта, документации, практик и инструментов (MCP Cloudflare, Context7, веб).
@@ -90,7 +90,7 @@ Vite вшивает в бандл только переменные с преф�
 
 - **Источник:** [Monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/) (fetch).
 - Поддерживается несколько проектов из одного репозитория; у каждого свой Root directory и при необходимости свой Build command / Build output directory.
-- Для Aetheris: один проект Pages, Root directory = `frontend-react`, Build output directory = `dist/client`. При желании можно настроить Build watch paths, чтобы не собирать при изменениях вне `frontend-react`.
+- Для Darandare: один проект Pages, Root directory = `frontend-react`, Build output directory = `dist/client`. При желании можно настроить Build watch paths, чтобы не собирать при изменениях вне `frontend-react`.
 
 ### 3.5 Single-page application (Workers)
 

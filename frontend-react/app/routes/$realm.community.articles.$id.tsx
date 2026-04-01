@@ -50,13 +50,13 @@ function getBaseUrl(): string {
 
 export const meta: MetaFunction = ({ data }) => {
   const a = (data as { article?: Article } | undefined)?.article
-  if (!a) return [{ title: 'Article | Aetheris' }]
+  if (!a) return [{ title: 'Article | Darandare' }]
   const title = a.title ?? 'Article'
   const description = (a.excerpt ?? '').slice(0, 160)
   const image = a.previewImage ?? (a.author as any)?.coverImageUrl ?? ''
   const url = `${getBaseUrl()}/community/articles/${a.id}`
   return [
-    { title: `${title} | Aetheris` },
+    { title: `${title} | Darandare` },
     { name: 'description', content: description || title },
     ...(image ? [{ property: 'og:image', content: image }] : []),
     { property: 'og:title', content: title },

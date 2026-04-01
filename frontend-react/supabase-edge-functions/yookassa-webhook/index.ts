@@ -105,7 +105,7 @@ async function sendEmail(
     return;
   }
 
-  const fromDomain = Deno.env.get("EMAIL_FROM") || "Aetheris <onboarding@resend.dev>";
+  const fromDomain = Deno.env.get("EMAIL_FROM") || "Darandare <onboarding@resend.dev>";
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -419,8 +419,8 @@ Deno.serve(async (req: Request) => {
           await sendEmail(
             email,
             isRenewal
-              ? "Voyager subscription renewed — Aetheris"
-              : "Welcome to Voyager — Aetheris",
+              ? "Voyager subscription renewed — Darandare"
+              : "Welcome to Voyager — Darandare",
             `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 16px;">
               <h2 style="margin: 0 0 16px; font-size: 20px; color: #1a1a1a;">
@@ -555,7 +555,7 @@ Deno.serve(async (req: Request) => {
               if (email) {
                 await sendEmail(
                   email,
-                  "Payment refunded — Aetheris",
+                  "Payment refunded — Darandare",
                   `
                   <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 16px;">
                     <h2 style="margin: 0 0 16px; font-size: 20px; color: #1a1a1a;">Payment Refunded</h2>

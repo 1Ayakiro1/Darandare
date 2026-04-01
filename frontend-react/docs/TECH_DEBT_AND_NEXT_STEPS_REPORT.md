@@ -2,7 +2,7 @@
 
 **Для кого:** разработчик или другая нейросеть, возвращающаяся к проекту и нуждающаяся в полном контексте.  
 **Дата:** 2025-02  
-**Проект:** Aetheris IT Forum (frontend-react), стек: React 18, Vite, TypeScript, React Router 7, Tauri, Supabase, shadcn/ui, Zustand, TanStack Query.
+**Проект:** Darandare IT Forum (frontend-react), стек: React 18, Vite, TypeScript, React Router 7, Tauri, Supabase, shadcn/ui, Zustand, TanStack Query.
 
 ---
 

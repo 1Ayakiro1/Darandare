@@ -1,10 +1,10 @@
 {
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/SiteHeader.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/SiteHeader.tsx": [
     {
       "title": "t('common.inDevelopment')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/DraftRecoveryDialog.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/DraftRecoveryDialog.tsx": [
     {
       "title": "t('draftRecovery.deleted')",
       "description": "t('draftRecovery.deletedDescription')"
@@ -24,19 +24,19 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/RichTextEditor.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/RichTextEditor.tsx": [
     {
       "title": "t('settings.hotkeys.reassigned')",
       "description": "t('settings.hotkeys.reassignedDescription', { other: t(`editor.hotkey${(prev[0] as string).charAt(0).toUpperCase() + (prev[0] as string).slice(1)}`)"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/AccountSheet.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/AccountSheet.tsx": [
     {
       "title": "t('common.inDevelopment')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/ui/use-toast.ts": [],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/components/settings/ThemeBuilderModal.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/ui/use-toast.ts": [],
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/components/settings/ThemeBuilderModal.tsx": [
     {
       "title": "t('settings.appearance.enterThemeName') || 'Enter a theme name'",
       "variant": "'destructive'"
@@ -63,7 +63,7 @@
       "title": "t('settings.appearance.themeExported') || 'Exported'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ProfilePage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/ProfilePage.tsx": [
     {
       "title": "t('common.rateLimitExceeded')",
       "description": "error.waitTime > 0"
@@ -92,7 +92,7 @@
       "title": "t('profile.report'), description: t('profile.reportDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/EditArticlePage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/EditArticlePage.tsx": [
     {
       "title": "t('common.error') || 'Ошибка'",
       "description": "t('createArticle.invalidImageUrl') || 'Укажите корректную ссылку (http/https)'",
@@ -244,7 +244,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/NotificationsPage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/NotificationsPage.tsx": [
     {
       "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
       "description": "waitTime === 1"
@@ -255,7 +255,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/CreateArticlePage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/CreateArticlePage.tsx": [
     {
       "title": "t('draftRecovery.saved')",
       "description": "t('draftRecovery.savedDescription')"
@@ -425,7 +425,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ReadingListPage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/ReadingListPage.tsx": [
     {
       "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
       "description": "waitTime === 1"
@@ -454,7 +454,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/DraftsPage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/DraftsPage.tsx": [
     {
       "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
       "description": "waitTime === 1"
@@ -483,7 +483,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/OnboardingPage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/OnboardingPage.tsx": [
     {
       "title": "'Invalid avatar URL'",
       "description": "'Use a full http/https link'",
@@ -509,7 +509,7 @@
       "variant": "'destructive'"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/ArticlePage.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/ArticlePage.tsx": [
     {
       "title": "t('common.rateLimitExceeded') || 'Слишком много запросов'",
       "description": "waitTime === 1"
@@ -640,7 +640,7 @@
       "description": "t('article.commentTooLongDescription', { maxLength: MAX_COMMENT_LENGTH"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/SessionsSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/SessionsSettings.tsx": [
     {
       "title": "t('settings.sessions.sessionRevoked')",
       "description": "t('settings.sessions.sessionRevokedDescription')"
@@ -650,7 +650,7 @@
       "description": "t('settings.sessions.otherSessionsSignedOutDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/PrivacySettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/PrivacySettings.tsx": [
     {
       "title": "t('settings.privacy.preferencesSaved')",
       "description": "t('settings.privacy.preferencesSavedDescription')"
@@ -660,7 +660,7 @@
       "description": "t('settings.privacy.requestSubmittedDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/NotificationsSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/NotificationsSettings.tsx": [
     {
       "title": "t('settings.notifications.preferencesSaved')",
       "description": "t('settings.notifications.preferencesSavedDescription')"
@@ -670,13 +670,13 @@
       "description": "t('settings.notifications.quietHoursUpdatedDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/BillingSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/BillingSettings.tsx": [
     {
       "title": "type === 'manage' ? t('settings.billing.subscriptionPortal') : t('settings.billing.paymentMethod')",
       "description": "t('settings.billing.actionDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/HotkeysSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/HotkeysSettings.tsx": [
     {
       "title": "t('settings.hotkeys.reassigned')",
       "description": "t('settings.hotkeys.reassignedDescription', { other: t('settings.hotkeys.' + prev[0])"
@@ -686,7 +686,7 @@
       "description": "t('settings.hotkeys.resetDoneDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/ProfileSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/ProfileSettings.tsx": [
     {
       "title": "t('settings.profile.nicknameTooShort')",
       "description": "t('settings.profile.nicknameTooShortDescription')",
@@ -719,7 +719,7 @@
       "description": "t('settings.profile.description')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/AppearanceSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/AppearanceSettings.tsx": [
     {
       "title": "t('settings.appearance.themeRemovedFromFavorites')",
       "description": "t('settings.appearance.themeRemovedFromFavoritesDescription')"
@@ -755,7 +755,7 @@
       "description": "t('settings.appearance.themeResetDescription')"
     }
   ],
-  "/Users/zimbazo/Documents/Cursor/Aetheris IT Forum/Aetheris-web/frontend-react/src/pages/settings/LanguageSettings.tsx": [
+  "/Users/zimbazo/Documents/Cursor/Darandare IT Forum/Darandare-web/frontend-react/src/pages/settings/LanguageSettings.tsx": [
     {
       "title": "t('settings.language.languageSaved')",
       "description": "t('settings.language.languageDescription')"

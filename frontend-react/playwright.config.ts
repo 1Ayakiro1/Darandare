@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Playwright E2E config for Aetheris frontend.
+ * Playwright E2E config for Darandare frontend.
  *
  * Run all browsers:      npx playwright test
  * Run specific browser:  npx playwright test --project=webkit

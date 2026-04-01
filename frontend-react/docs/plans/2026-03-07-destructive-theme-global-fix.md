@@ -71,12 +71,12 @@ export function getPreloaderAccentVars(preferences: StoredPreferences): {
 
 **Шаги:**
 
-1. В `savePreferencesImmediate` после записи `aetheris:preloader-bg` и `aetheris:preloader-color` добавить:
+1. В `savePreferencesImmediate` после записи `darandare:preloader-bg` и `darandare:preloader-color` добавить:
    - вызов `getPreloaderAccentVars(preferences)`;
    - если результат не `null`, записать:
-     - `window.localStorage.setItem('aetheris:preloader-primary', vals.primary)`;
-     - `window.localStorage.setItem('aetheris:preloader-destructive', vals.destructive)`;
-     - `window.localStorage.setItem('aetheris:preloader-destructive-foreground', vals.destructiveForeground)`.
+     - `window.localStorage.setItem('darandare:preloader-primary', vals.primary)`;
+     - `window.localStorage.setItem('darandare:preloader-destructive', vals.destructive)`;
+     - `window.localStorage.setItem('darandare:preloader-destructive-foreground', vals.destructiveForeground)`.
 
 2. Запустить тесты:  
    `npm run test -- --testPathPattern=themeStoreUtils|themeStore --run`  
@@ -114,13 +114,13 @@ export function getPreloaderAccentVars(preferences: StoredPreferences): {
 
 **Шаги:**
 
-1. После блока с `preloaderPrimary` (сейчас скрипт только читает `aetheris:preloader-primary` и при наличии ставит `--primary`):
-   - читать также `aetheris:preloader-destructive` и `aetheris:preloader-destructive-foreground`;
+1. После блока с `preloaderPrimary` (сейчас скрипт только читает `darandare:preloader-primary` и при наличии ставит `--primary`):
+   - читать также `darandare:preloader-destructive` и `darandare:preloader-destructive-foreground`;
    - если есть `preloaderPrimary` — `r.style.setProperty('--primary', preloaderPrimary)` (как сейчас);
    - если есть кэшированные destructive — выставить `--destructive` и `--destructive-foreground`;
    - если кэша нет (первый заход): выставить `--primary` и `--destructive` / `--destructive-foreground` из дефолтных констант для `resolved` (dark/light), введённых в Task 1.3.
 
-2. Проверить вручную: очистить localStorage по ключу `aetheris:appearance` и `aetheris:preloader-*`, перезагрузить страницу с темой dark — до гидрации фон и primary/destructive должны соответствовать dark; после смены темы и сохранения при следующей загрузке кэш должен подхватываться.
+2. Проверить вручную: очистить localStorage по ключу `darandare:appearance` и `darandare:preloader-*`, перезагрузить страницу с темой dark — до гидрации фон и primary/destructive должны соответствовать dark; после смены темы и сохранения при следующей загрузке кэш должен подхватываться.
 
 3. Коммит: `fix(theme): apply primary and destructive in THEME_SCRIPT from cache or defaults`
 

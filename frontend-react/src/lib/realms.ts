@@ -19,7 +19,7 @@ export function isValidRealmSlug(slug: string): slug is RealmSlug {
 export const DEFAULT_REALM_SLUG: RealmSlug = 'it'
 
 /** localStorage key for last selected realm */
-export const LAST_REALM_STORAGE_KEY = 'aetheris_last_realm'
+export const LAST_REALM_STORAGE_KEY = 'darandare_last_realm'
 
 /** Read last selected realm from localStorage; returns null if missing or invalid */
 export function getLastRealmSlug(): RealmSlug | null {

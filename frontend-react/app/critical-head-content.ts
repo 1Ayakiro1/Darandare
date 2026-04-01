@@ -6,7 +6,7 @@
 export const THEME_SCRIPT = `(function () {
   try {
     var r = document.documentElement;
-    var raw = localStorage.getItem('aetheris:appearance');
+    var raw = localStorage.getItem('darandare:appearance');
     var pref = null;
     var theme = null;
     var trustPreloaderCache = false;
@@ -34,7 +34,7 @@ export const THEME_SCRIPT = `(function () {
       if (pref) {
         pref.theme = theme;
         try {
-          localStorage.setItem('aetheris:appearance', JSON.stringify(pref));
+          localStorage.setItem('darandare:appearance', JSON.stringify(pref));
         } catch (_) { }
       }
     }
@@ -76,26 +76,26 @@ export const THEME_SCRIPT = `(function () {
     }
 
     // Only trust cached preloader colors when the theme was explicitly light/dark.
-    var preloaderBg = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-bg') : null;
+    var preloaderBg = trustPreloaderCache ? localStorage.getItem('darandare:preloader-bg') : null;
     if (!preloaderBg) {
       preloaderBg = resolved === 'dark' ? '0 0% 8%' : '0 0% 96%';
     }
     r.style.setProperty('--preloader-bg', preloaderBg);
 
-    var preloaderPrimary = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-primary') : null;
+    var preloaderPrimary = trustPreloaderCache ? localStorage.getItem('darandare:preloader-primary') : null;
     if (preloaderPrimary) {
       r.style.setProperty('--primary', preloaderPrimary);
     } else {
       r.style.setProperty('--primary', resolved === 'dark' ? DEFAULT_PRIMARY_DARK : DEFAULT_PRIMARY_LIGHT);
     }
-    var preloaderDestructive = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-destructive') : null;
-    var preloaderDestructiveFg = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-destructive-foreground') : null;
+    var preloaderDestructive = trustPreloaderCache ? localStorage.getItem('darandare:preloader-destructive') : null;
+    var preloaderDestructiveFg = trustPreloaderCache ? localStorage.getItem('darandare:preloader-destructive-foreground') : null;
     if (preloaderDestructive) r.style.setProperty('--destructive', preloaderDestructive);
     else r.style.setProperty('--destructive', resolved === 'dark' ? DEFAULT_DESTRUCTIVE_DARK : DEFAULT_DESTRUCTIVE_LIGHT);
     if (preloaderDestructiveFg) r.style.setProperty('--destructive-foreground', preloaderDestructiveFg);
     else r.style.setProperty('--destructive-foreground', DEFAULT_DESTRUCTIVE_FG);
 
-    var preloaderColor = trustPreloaderCache ? localStorage.getItem('aetheris:preloader-color') : null;
+    var preloaderColor = trustPreloaderCache ? localStorage.getItem('darandare:preloader-color') : null;
     if (!preloaderColor) {
       preloaderColor = resolved === 'dark' ? '0 0% 98%' : '0 0% 10%';
     }
@@ -122,4 +122,4 @@ export const THEME_SCRIPT = `(function () {
 /** Preloader styles for hydration. Must match scripts/preloader-snippet.js (post-build inject).
  * body background here avoids white flash when preloader fades: app CSS (index.css) loads with JS,
  * so without this, body stays browser-default white until the bundle applies. */
-export const PRELOADER_STYLES = `html:has(#app-preloader:not([data-hidden])){overflow:hidden}html.preloader-active{overflow:hidden}body{background:hsl(var(--preloader-bg, 0 0% 93%))!important}#app-preloader,#app-preloader *{box-sizing:border-box!important;margin:0!important;padding:0!important}#app-preloader{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;background:hsl(var(--preloader-bg, 0 0% 93%))!important;transition:opacity .35s ease-out,visibility .35s ease-out!important;contain:layout style paint!important}#app-preloader[data-hidden]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}#app-preloader .preloader-brand{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.75rem!important;margin-bottom:1.5rem!important}#app-preloader .preloader-logo{width:100px!important;height:100px!important;max-width:100px!important;min-width:100px!important;min-height:100px!important;flex-shrink:0!important;display:block!important;margin:0!important;background-color:hsl(var(--preloader-color))!important;-webkit-mask-image:url(/aetheris_logo.svg);mask-image:url(/aetheris_logo.svg);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:preloader-enter .5s ease-out forwards!important}#app-preloader .preloader-text,#app-preloader .preloader-spinner{display:none!important}@keyframes preloader-enter{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}`
+export const PRELOADER_STYLES = `html:has(#app-preloader:not([data-hidden])){overflow:hidden}html.preloader-active{overflow:hidden}body{background:hsl(var(--preloader-bg, 0 0% 93%))!important}#app-preloader,#app-preloader *{box-sizing:border-box!important;margin:0!important;padding:0!important}#app-preloader{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;background:hsl(var(--preloader-bg, 0 0% 93%))!important;transition:opacity .35s ease-out,visibility .35s ease-out!important;contain:layout style paint!important}#app-preloader[data-hidden]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}#app-preloader .preloader-brand{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.75rem!important;margin-bottom:1.5rem!important}#app-preloader .preloader-logo{width:100px!important;height:100px!important;max-width:100px!important;min-width:100px!important;min-height:100px!important;flex-shrink:0!important;display:block!important;margin:0!important;background-color:hsl(var(--preloader-color))!important;-webkit-mask-image:url(/darandare_logo.svg);mask-image:url(/darandare_logo.svg);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:preloader-enter .5s ease-out forwards!important}#app-preloader .preloader-text,#app-preloader .preloader-spinner{display:none!important}@keyframes preloader-enter{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}`

@@ -3,7 +3,7 @@ import ForumLandingPage from '@/pages/ForumLandingPage'
 // Landing page is part of the critical path, so we import it eagerly instead of lazy + Suspense
 
 // Same meta on server and client to avoid head hydration mismatch (no Helmet on page).
-const SEO_TITLE = 'Aetheris — IT Forum'
+const SEO_TITLE = 'Darandare — IT Forum'
 const SEO_DESCRIPTION =
   'Our community is the embodiment of eternity, boundless and multifaceted. Articles, tutorials, gamification. Join developers, scientists, gamers.'
 
@@ -17,7 +17,7 @@ function getLandingBaseUrl(): string {
 const SEO_OG_IMAGE_PATH = '/icon-512x512.png'
 const SEO_OG_IMAGE_WIDTH = 512
 const SEO_OG_IMAGE_HEIGHT = 512
-const SEO_OG_IMAGE_ALT = 'Aetheris — IT Forum'
+const SEO_OG_IMAGE_ALT = 'Darandare — IT Forum'
 
 export const meta: MetaFunction = () => {
   const base = getLandingBaseUrl()
@@ -55,7 +55,7 @@ function LandingJsonLd() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Aetheris',
+    name: 'Darandare',
     url: base,
     description: SEO_DESCRIPTION,
   }

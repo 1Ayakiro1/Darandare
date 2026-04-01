@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const DEFAULT_TITLE = 'Aetheris'
+const DEFAULT_TITLE = 'Darandare'
 
 /**
  * Устанавливает document.title при монтировании и восстанавливает предыдущий при размонтировании.

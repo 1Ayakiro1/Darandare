@@ -4,7 +4,7 @@ test.describe('Realm picker and community', () => {
   test('realm picker page shows title and three realm cards', async ({ page }) => {
     await page.goto('/realm-picker')
     await expect(page).toHaveURL(/\/realm-picker/)
-    await expect(page).toHaveTitle(/Aetheris/i)
+    await expect(page).toHaveTitle(/Darandare/i)
     // Title or subtitle (i18n: "Choose a community" / "Выберите сообщество")
     await expect(
       page.getByRole('heading', { level: 1 }).or(page.locator('h1'))

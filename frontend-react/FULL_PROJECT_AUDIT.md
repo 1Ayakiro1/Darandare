@@ -1,4 +1,4 @@
-# Полный аудит проекта Aetheris-web
+# Полный аудит проекта Darandare-web
 
 **Дата:** 2026-02-07  
 **Источники:** анализ исходного кода (`frontend-react/src`), Supabase MCP (security advisors, SQL-запросы к pg_tables, pg_policies, pg_proc, pg_indexes).

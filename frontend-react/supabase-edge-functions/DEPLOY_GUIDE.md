@@ -11,7 +11,7 @@ Go to **Supabase Dashboard > Project Settings > Edge Functions > Secrets** and a
 | `RESEND_API_KEY` | Your key from [resend.com/api-keys](https://resend.com/api-keys) | Free tier: 3000 emails/month. Use test domain until you verify your domain. |
 | `ALLOWED_ORIGIN` | `*` | Change to `https://yourdomain.com` when domain is purchased |
 | `ENVIRONMENT` | `production` | **CRITICAL**: Must be `production` for live deployment. Use `development` only for test project. |
-| `EMAIL_FROM` | `Aetheris <onboarding@resend.dev>` | Change to `Aetheris <noreply@yourdomain.com>` after verifying domain in Resend |
+| `EMAIL_FROM` | `Darandare <onboarding@resend.dev>` | Change to `Darandare <noreply@yourdomain.com>` after verifying domain in Resend |
 
 **Remove** (if previously set):
 - `YOOKASSA_SKIP_IP_CHECK` — replaced by `ENVIRONMENT` guard
@@ -60,7 +60,7 @@ All Edge Functions read it from `Deno.env.get('ALLOWED_ORIGIN')`.
 2. Get API key from Dashboard > API Keys
 3. Initially emails can only be sent to your own email (test mode)
 4. To send to any user: add and verify your domain in Resend > Domains
-5. Update `EMAIL_FROM` secret to `Aetheris <noreply@yourdomain.com>`
+5. Update `EMAIL_FROM` secret to `Darandare <noreply@yourdomain.com>`
 
 ## What Changed (Summary)
 

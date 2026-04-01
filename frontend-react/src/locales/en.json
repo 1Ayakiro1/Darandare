@@ -635,7 +635,7 @@
       "socialProfiles": "Social profiles",
       "socialProfilesDescription": "Display external profiles on your public page. Add full URLs for best results.",
       "professionalProfile": "Professional profile",
-      "professionalProfileDescription": "Curate how Aetheris introduces you in newsletters, listings, and profile summaries.",
+      "professionalProfileDescription": "Curate how Darandare introduces you in newsletters, listings, and profile summaries.",
       "focusVisibility": "Focus & visibility",
       "focusVisibilityDescription": "Highlight the work you are excited about and how collaborators should reach out.",
       "availability": "Availability",
@@ -896,7 +896,7 @@
       "pickAccentColorDark": "Pick accent color for dark theme",
       "livePreviewTitle": "Live preview",
       "livePreviewSubtitle": "Review how your appearance choices influence the interface.",
-      "aetherisCommunity": "Aetheris community",
+      "darandareCommunity": "Darandare community",
       "headerChromeAdapts": "Header chrome adapts to your accent ({accent}).",
       "newPost": "New post",
       "surface": "surface",
@@ -3246,7 +3246,7 @@
         "canceled": "Canceled"
       },
       "needHelp": "Need help with billing?",
-      "needHelpDescription": "Email billing@aetheris.dev and we'll respond within one business day."
+      "needHelpDescription": "Email billing@darandare.dev and we'll respond within one business day."
     },
     "language": {
       "title": "Interface Language",
@@ -3700,8 +3700,8 @@
     "shareOnYouTubeDescription": "Share on YouTube",
     "shareOnGitHub": "Share on GitHub",
     "shareOnGitHubDescription": "Share on GitHub",
-    "shareTitle": "{title} on Aetheris",
-    "shareTitleDefault": "Check out this article on Aetheris",
+    "shareTitle": "{title} on Darandare",
+    "shareTitleDefault": "Check out this article on Darandare",
     "thisArticle": "this article",
     "info": "Info",
     "replyTo": "Reply to @{username}",
@@ -4062,7 +4062,7 @@
   "auth": {
     "title": "Sign In",
     "pageTitle": "Authorization",
-    "minimalTitle": "Sign in to Aetheris",
+    "minimalTitle": "Sign in to Darandare",
     "minimalSubtitle": "One account. Write, read, and grow with the community.",
     "panelTitle": "Welcome back.",
     "panelSubtitle": "Join developers who share knowledge, discover insights, and build together.",
@@ -4073,7 +4073,7 @@
       },
       {
         "title": "Hey!",
-        "subtitle": "Sign in to Aetheris — articles, posts, discussions!"
+        "subtitle": "Sign in to Darandare — articles, posts, discussions!"
       },
       {
         "title": "Nice to see you!",
@@ -4097,7 +4097,7 @@
       },
       {
         "title": "Good to see you!",
-        "subtitle": "Sign in to Aetheris!"
+        "subtitle": "Sign in to Darandare!"
       },
       {
         "title": "Hey!",
@@ -4125,7 +4125,7 @@
       },
       {
         "title": "Hey!",
-        "subtitle": "Aetheris — articles and discussions!"
+        "subtitle": "Darandare — articles and discussions!"
       },
       {
         "title": "Make yourself at home!",
@@ -4161,7 +4161,7 @@
       },
       {
         "title": "Hello!",
-        "subtitle": "Sign in to Aetheris — articles, posts, discussions!"
+        "subtitle": "Sign in to Darandare — articles, posts, discussions!"
       },
       {
         "title": "Welcome!",
@@ -4189,7 +4189,7 @@
       }
     ],
     "description": "Sign in to sync your reading list, publish stories, and keep track of your stats.",
-    "accountTitle": "Aetheris Account",
+    "accountTitle": "Darandare Account",
     "secureOAuth": "Secure OAuth",
     "signIn": "Sign In",
     "signingIn": "Signing in...",
@@ -4199,7 +4199,7 @@
     "oauthOpenedExternally": "Sign in opened in new window",
     "completeAuthInBrowser": "Complete authentication in the opened browser window",
     "signedInSuccess": "You're signed in",
-    "signedInSuccessDescription": "Welcome to Aetheris",
+    "signedInSuccessDescription": "Welcome to Darandare",
     "completeCheckBelow": "Complete the check below to continue",
     "or": "or",
     "continueAsGuest": "Continue as guest",
@@ -4221,7 +4221,7 @@
     "whereYouLeftOff": "Where you left off",
     "whereYouLeftOffDescription": "We restore your reading list, in-progress drafts, and editor preferences on every device.",
     "inviteOnlyBeta": "Invite-only beta",
-    "inviteOnlyBetaDescription": "Using Aetheris during the beta ensures your feedback directly shapes the product. More integrations are rolling out soon.",
+    "inviteOnlyBetaDescription": "Using Darandare during the beta ensures your feedback directly shapes the product. More integrations are rolling out soon.",
     "whySignIn": "Why sign in?",
     "whySignInDescription": "A tailored experience with synced workspace, private drafts, and analytics tailored to your writing.",
     "syncedReadingList": "Synced reading list",
@@ -4242,7 +4242,7 @@
   "footer": {
     "createArticle": "Create article",
     "about": "About",
-    "aboutDescription": "Learn more about Aetheris",
+    "aboutDescription": "Learn more about Darandare",
     "help": "Help",
     "helpDescription": "Get help and support",
     "trending": "Trending",
@@ -4252,7 +4252,7 @@
     "privacyDescription": "Privacy policy",
     "terms": "Terms of Use",
     "termsDescription": "Terms of service",
-    "copyright": "© {year} Aetheris. All rights reserved.",
+    "copyright": "© {year} Darandare. All rights reserved.",
     "inn": "Tax ID (INN) 7707083893",
     "expand": "Expand footer",
     "expandHint": "Expand",
@@ -4368,8 +4368,8 @@
     "pinnedComingSoon": "Pinned articles coming soon",
     "linkCopiedDescription": "Profile link copied to clipboard",
     "copyError": "Failed to copy link",
-    "shareTitle": "Check out {username}'s profile on Aetheris",
-    "shareText": "View {username}'s articles and achievements on Aetheris",
+    "shareTitle": "Check out {username}'s profile on Darandare",
+    "shareText": "View {username}'s articles and achievements on Darandare",
     "reportDescription": "Report functionality will be implemented soon",
     "subscribe": "Subscribe",
     "unsubscribe": "Unsubscribe",
@@ -4396,7 +4396,7 @@
     "title": "Trending",
     "pageTitle": "Trending",
     "leaderboard": "Leaderboard",
-    "heading": "Hot reads across the Aetheris guild.",
+    "heading": "Hot reads across the Darandare guild.",
     "description": "Discover what the community canʼt stop discussing. Rankings refresh every few hours based on views, reactions, and meaningful replies.",
     "dismissHero": "Dismiss hero section",
     "timeframes": {
@@ -4706,7 +4706,7 @@
       "chat": "Chat with support",
       "chatDescription": "Average response under 5 minutes during business hours.",
       "chatAction": "Open chat",
-      "email": "Email hello@aetheris.dev",
+      "email": "Email hello@darandare.dev",
       "emailDescription": "Detailed requests, billing questions, or roadmap feedback.",
       "emailAction": "Send email",
       "escalate": "Escalate priority incident",
@@ -4847,7 +4847,7 @@
     "notifications": "Notifications",
     "reviewInbox": "Review inbox",
     "lifetimeExperience": "Lifetime experience:",
-    "xpEarned": "{xp} XP earned across Aetheris.",
+    "xpEarned": "{xp} XP earned across Darandare.",
     "quickActions": "Quick actions",
     "viewProfile": "View profile",
     "writeStory": "Write a story",
@@ -5016,11 +5016,11 @@
       "lastUpdated": "Last updated",
       "section1": {
         "title": "1. Acceptance of Terms",
-        "content": "Welcome to Aetheris! By using our service, you agree to comply with these Terms of Service. If you do not agree with any of these terms, please do not use our service."
+        "content": "Welcome to Darandare! By using our service, you agree to comply with these Terms of Service. If you do not agree with any of these terms, please do not use our service."
       },
       "section2": {
         "title": "2. Use of Service",
-        "content": "You agree to use Aetheris only for lawful purposes and in accordance with these Terms. In particular, you agree:",
+        "content": "You agree to use Darandare only for lawful purposes and in accordance with these Terms. In particular, you agree:",
         "item1": "Not to infringe on the intellectual property rights of other users",
         "item2": "Not to post content that is illegal, offensive, or violates the rights of others",
         "item3": "Not to use the service for spam or unsolicited messages",
@@ -5028,7 +5028,7 @@
       },
       "section3": {
         "title": "3. User Content",
-        "content": "You retain all rights to the content you post on Aetheris. However, by posting content, you grant us a license to use, display, and distribute it within our service. You are solely responsible for all content you post.",
+        "content": "You retain all rights to the content you post on Darandare. However, by posting content, you grant us a license to use, display, and distribute it within our service. You are solely responsible for all content you post.",
         "item1": "You warrant that you have all necessary rights to the content you post",
         "item2": "You agree not to post content that infringes on third-party rights",
         "item3": "We reserve the right to remove any content that violates our rules",
@@ -5036,7 +5036,7 @@
       },
       "section4": {
         "title": "4. Intellectual Property",
-        "content": "All materials, including design, logos, text, and software of Aetheris, are protected by copyright and other intellectual property laws. You may not copy, modify, or distribute these materials without our written permission."
+        "content": "All materials, including design, logos, text, and software of Darandare, are protected by copyright and other intellectual property laws. You may not copy, modify, or distribute these materials without our written permission."
       },
       "section5": {
         "title": "5. Termination",
@@ -5044,7 +5044,7 @@
       },
       "section6": {
         "title": "6. Disclaimer",
-        "content": "Aetheris is provided \"as is\" without any warranties. We do not guarantee that the service will operate without interruption or errors. We are not liable for any damages arising from the use or inability to use our service."
+        "content": "Darandare is provided \"as is\" without any warranties. We do not guarantee that the service will operate without interruption or errors. We are not liable for any damages arising from the use or inability to use our service."
       },
       "section7": {
         "title": "7. Changes to Terms",
@@ -5052,16 +5052,16 @@
       },
       "section8": {
         "title": "8. Contact Information",
-        "content": "If you have any questions about these Terms of Service, please contact us at hello@aetheris.dev."
+        "content": "If you have any questions about these Terms of Service, please contact us at hello@darandare.dev."
       },
-      "contact": "For questions regarding these Terms of Service, please contact us at hello@aetheris.dev"
+      "contact": "For questions regarding these Terms of Service, please contact us at hello@darandare.dev"
     },
     "privacyPolicy": {
       "title": "Privacy Policy",
       "lastUpdated": "Last updated",
       "section1": {
         "title": "1. Introduction",
-        "content": "We at Aetheris take your privacy seriously. This Privacy Policy explains how we collect, use, and protect your personal information when you use our service."
+        "content": "We at Darandare take your privacy seriously. This Privacy Policy explains how we collect, use, and protect your personal information when you use our service."
       },
       "section2": {
         "title": "2. Information We Collect",
@@ -5099,7 +5099,7 @@
         "title": "8. Policy Changes",
         "content": "We may periodically update this Privacy Policy. We will notify you of significant changes by posting a new version on this page."
       },
-      "contact": "For privacy-related questions, please contact us at hello@aetheris.dev"
+      "contact": "For privacy-related questions, please contact us at hello@darandare.dev"
     }
   },
   "editor": {
@@ -5465,7 +5465,7 @@
     },
     "cta": {
       "title": "Ready to start?",
-      "subtitle": "Join thousands of users who are already building the future on Aetheris",
+      "subtitle": "Join thousands of users who are already building the future on Darandare",
       "startFree": "Start free",
       "viewForum": "View forum"
     },
@@ -5489,7 +5489,7 @@
   },
   "forumLanding": {
     "hero": {
-      "title": "Aetheris",
+      "title": "Darandare",
       "subtitle": "Where ideas are born",
       "description": "Articles, blogs, forums, and gamification. Three realms — like three worlds. Share what you know, find answers, discuss.",
       "audience": "For scientists • developers • gamers • students • freelancers",
@@ -5708,7 +5708,7 @@
     },
     "apps": {
       "title": "Apps for all your devices",
-      "subtitle": "Aetheris feels like a native app on desktop and stays comfortable to use on your phone.",
+      "subtitle": "Darandare feels like a native app on desktop and stays comfortable to use on your phone.",
       "desktop": {
         "title": "Desktop clients"
       },
@@ -5729,11 +5729,11 @@
       "watchDemo": "Watch demo"
     },
     "seo": {
-      "title": "Aetheris — IT Forum",
-      "description": "Aetheris: community for IT, Science, and Life. Articles, tutorials, gamification. Join developers, scientists, and creators."
+      "title": "Darandare — IT Forum",
+      "description": "Darandare: community for IT, Science, and Life. Articles, tutorials, gamification. Join developers, scientists, and creators."
     },
     "footer": {
-      "text": "© 2025 Aetheris. Made with ❤️ for the community.",
+      "text": "© 2025 Darandare. Made with ❤️ for the community.",
       "rights": "All rights reserved",
       "privacy": "Privacy",
       "terms": "Terms of Service"
@@ -6518,7 +6518,7 @@
   },
   "pwa": {
     "updateAvailable": "Update available",
-    "updateDescription": "A new version of Aetheris is ready. Reload to get the latest features.",
+    "updateDescription": "A new version of Darandare is ready. Reload to get the latest features.",
     "reload": "Reload"
   },
   "admin": {

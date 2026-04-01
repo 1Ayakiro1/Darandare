@@ -101,9 +101,9 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
             type="button"
             className="text-lg sm:text-xl font-semibold tracking-tight shrink-0"
             onClick={() => navigate(user ? '/community' : '/')}
-            aria-label="Go to Aetheris home"
+            aria-label="Go to Darandare home"
           >
-            Aetheris
+            Darandare
           </button>
 
           {!isLandingPage && showBackButton && (

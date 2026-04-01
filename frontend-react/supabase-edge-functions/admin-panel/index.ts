@@ -889,7 +889,7 @@ async function handleNotificationsBroadcast(
     user_id: uid,
     type: "system_announcement",
     actor_id: null,
-    metadata: { title, message, is_system: true, from: "Aetheris" },
+    metadata: { title, message, is_system: true, from: "Darandare" },
   }));
 
   // Insert in chunks of 100

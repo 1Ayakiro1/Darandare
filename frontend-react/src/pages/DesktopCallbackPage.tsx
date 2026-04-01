@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowSquareOut, WarningCircle, Globe } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-const DEEP_LINK_SCHEME = 'com.aetheris.forum://auth/callback'
+const DEEP_LINK_SCHEME = 'com.darandare.forum://auth/callback'
 
 export default function DesktopCallbackPage() {
   const [searchParams] = useSearchParams()
@@ -70,12 +70,12 @@ export default function DesktopCallbackPage() {
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="flex flex-col items-center gap-6 text-center max-w-md">
           <p className="text-muted-foreground">
-            Открываем приложение Aetheris…
+            Открываем приложение Darandare…
           </p>
           {deepLinkUrl && (
             <div className="flex flex-col gap-4 w-full">
               <p className="text-sm text-muted-foreground">
-                Убедитесь, что приложение Aetheris установлено и запущено. Затем нажмите кнопку ниже — приложение откроется и завершит вход.
+                Убедитесь, что приложение Darandare установлено и запущено. Затем нажмите кнопку ниже — приложение откроется и завершит вход.
               </p>
               <Button asChild size="lg" className="w-full">
                 <a href={deepLinkUrl} className="inline-flex items-center justify-center gap-2">

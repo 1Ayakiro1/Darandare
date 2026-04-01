@@ -1,4 +1,4 @@
-# Полный список тостов и уведомлений на сайте Aetheris
+# Полный список тостов и уведомлений на сайте Darandare
 
 **Источник:** Sonner — `import { toast } from 'sonner'`. Рендер: `<Toaster />` из `@/components/ui/sonner` в `app/root.tsx`. Типы: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`. Description передаётся только где уже был или нужен (например текст ошибки).
 
