@@ -10,7 +10,6 @@ import { Toaster } from '@/components/ui/sonner'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
 import { useSessionGuard } from '@/hooks/useSessionGuard'
 import { useNotificationRealtime } from '@/hooks/useNotificationRealtime'
-import { SiteFooter } from '@/components/SiteFooter'
 import { BottomBar } from '@/components/BottomBar'
 import { RootLoadingFallback } from '@/components/RootLoadingFallback'
 import { useAuthStore } from '@/stores/authStore'
@@ -193,19 +192,6 @@ export default function Root() {
           <SearchCommandPalette />
           <GearAnimationPortal />
           <main id="main" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden" style={{ background: 'hsl(var(--preloader-bg, 0 0% 8%))' }}>
-            {isNavigating && !showPreloaderFromLanding && (
-              <div
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px]"
-                aria-live="polite"
-                aria-busy="true"
-              >
-                <div
-                  className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent"
-                  aria-hidden
-                />
-                <p className="mt-4 text-sm font-medium text-muted-foreground">{t('common.loading')}</p>
-              </div>
-            )}
             <Suspense fallback={<RootLoadingFallback label={t('common.loading')} />}>
               <ErrorBoundary>
                 <Outlet />

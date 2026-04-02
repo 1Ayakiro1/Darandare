@@ -74,6 +74,42 @@ export function BlockNoteArticleViewer({
     }
   }, [editor, displayBlocks]);
 
+  // Fix for floating buttons positioning on initial load
+  useEffect(() => {
+    if (!editor) return;
+    
+    const fixFloatingPosition = () => {
+      // Force re-render of BlockNote to recalculate floating positions
+      const editorElement = document.querySelector('.bn-editor');
+      if (editorElement) {
+        // Simulate a click to trigger position recalculation
+        const clickEvent = new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          view: window
+        });
+        editorElement.dispatchEvent(clickEvent);
+        
+        // Force a re-render by updating the document
+        if (editor.document) {
+          const currentBlocks = editor.document;
+          editor.replaceBlocks(editor.document, currentBlocks);
+        }
+      }
+    };
+
+    // Multiple attempts to ensure positioning is correct
+    const timer1 = setTimeout(fixFloatingPosition, 100);
+    const timer2 = setTimeout(fixFloatingPosition, 300);
+    const timer3 = setTimeout(fixFloatingPosition, 500);
+    
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+    };
+  }, [editor]);
+
   // Handle anchor links
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
@@ -120,6 +156,7 @@ export function BlockNoteArticleViewer({
         editor={editor}
         editable={false}
         theme={resolvedTheme}
+        data-fix-floating-position="true"
         className="bn-viewer w-full [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-block-group]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_input[type='checkbox']]:pointer-events-none [&_input[type='checkbox']]:cursor-default"
       />
     </div>

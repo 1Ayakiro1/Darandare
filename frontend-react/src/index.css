@@ -1052,6 +1052,34 @@
   background: hsl(var(--code-block-bg));
 }
 
+/* Fix for BlockNote floating buttons positioning on initial load */
+[data-fix-floating-position="true"] .bn-floating-toolbar,
+[data-fix-floating-position="true"] .bn-side-menu,
+[data-fix-floating-position="true"] [data-floating="true"] {
+  position: absolute !important;
+  transform: translate3d(0, 0, 0) !important;
+  will-change: transform !important;
+}
+
+/* Force recalculation of floating positions after load */
+[data-fix-floating-position="true"] .bn-editor {
+  contain: layout style !important;
+}
+
+/* Specific fix for image download/upload buttons positioning */
+[data-fix-floating-position="true"] .bn-block-content[data-content-type="image"] .bn-image-caption,
+[data-fix-floating-position="true"] .bn-block-content[data-content-type="image"] [data-floating="true"],
+[data-fix-floating-position="true"] .bn-block-content[data-content-type="file"] .bn-file-caption,
+[data-fix-floating-position="true"] .bn-block-content[data-content-type="file"] [data-floating="true"] {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 8px !important;
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  z-index: 10 !important;
+}
+
 .toolbar-drag-handle {
   user-select: none;
 }
