@@ -170,17 +170,12 @@ function AppShellNavInner({
       )}
 
       {/* Nav items: rail = icon + label below (Slack-style), drawer = icon + label beside */}
-      {APP_SHELL_NAV_ITEMS.map((item, index) => {
+      {APP_SHELL_NAV_ITEMS.map((item) => {
         const Icon = item.icon
         const sectionForItem = getSectionFromPath(item.path)
         const isActiveByPath =
-          item.path === '/community'
-            ? (
-                pathnameNormalized === '/community' ||
-                pathnameNormalized === '/community/' ||
-                // Treat /for-you as part of the home/overview section so the "Обзор" rail item stays active
-                pathnameNormalized === '/for-you'
-              )
+          item.path === '/for-you'
+            ? pathnameNormalized === '/for-you'
             : item.path === '/community/more'
               ? isMoreSectionPath(pathnameNormalized)
               : pathnameNormalized === item.path || pathnameNormalized.startsWith(item.path + '/')

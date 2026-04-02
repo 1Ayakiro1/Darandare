@@ -30,19 +30,19 @@ export function CookieConsent() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-[9999]"
+          className="fixed bottom-4 left-4 right-4 z-[9999] mx-auto max-w-lg"
         >
-          <div className="bg-popover border border-border shadow-2xl rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div className="bg-background border border-border shadow-lg rounded-[var(--radius-lg)] p-4 gap-3">
             <div className="flex gap-3 items-start">
-              <div className="mt-0.5 bg-primary/10 text-primary p-2 rounded-full shrink-0">
+              <div className="text-primary shrink-0">
                 <Cookie size={20} weight="duotone" />
               </div>
-              <p className="text-[13px] sm:text-sm text-muted-foreground leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed flex-1">
                 {t('cookieConsent.message') || 'Мы используем файлы cookie для обеспечения правильной работы сайта...'}
               </p>
             </div>
-            <div className="flex justify-end">
-              <Button onClick={handleAccept} className="w-full sm:w-auto font-medium">
+            <div className="flex justify-end mt-3">
+              <Button onClick={handleAccept} className="w-full font-medium">
                 {t('cookieConsent.accept') || 'Понятно'}
               </Button>
             </div>

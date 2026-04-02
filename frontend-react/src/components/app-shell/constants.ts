@@ -129,7 +129,7 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
 
 /** Main nav: Home, Articles, Posts, Discussions, More (Ещё). */
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
-  { path: '/community', labelKey: 'appShell.nav.overview', icon: SquaresFour },
+  { path: '/for-you', labelKey: 'appShell.nav.overview', icon: SquaresFour },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
   { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
@@ -393,6 +393,7 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
   const base = normalizeCommunityPathname(pathname).split('?')[0]
   if (base.startsWith('/admin')) return 'admin'
   if (base.startsWith('/profile/')) return 'home'
+  if (base === '/for-you') return 'home'
   if (base === '/community' || base === '/community/') return 'home'
   if (base === '/community/feed-settings') return 'articles'
   if (base === '/community/bookmarks') return 'home'
