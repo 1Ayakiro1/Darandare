@@ -184,7 +184,7 @@ function AppShellNavInner({
           onRailItemClick && mobileSelectedSection != null
             ? mobileSelectedSection === sectionForItem
             : isActiveByPath
-        const isDisabled = item.disabled
+        const isDisabled = item.disabled || (item.disabledForNonAdmins && !isModerator)
         
         if (isDrawer) {
           return (

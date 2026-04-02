@@ -57,12 +57,14 @@ export interface AppShellNavItem {
   labelKey: string
   icon: Icon
   disabled?: boolean
+  disabledForNonAdmins?: boolean
 }
 
 export interface SecondPanelItem {
   path: string
   labelKey: string
   icon: Icon
+  disabledForNonAdmins?: boolean
 }
 
 export type AdminPanelLevel = 'owner' | 'admin' | 'moderator'
@@ -132,7 +134,7 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
   { path: '/for-you', labelKey: 'appShell.nav.overview', icon: SquaresFour },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
-  { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple, disabled: true },
+  { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple, disabledForNonAdmins: true },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
   { path: '/community/more', labelKey: 'appShell.nav.more', icon: DotsThreeCircle },
 ]
@@ -254,7 +256,7 @@ export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
     { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
-    { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour },
+    { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour, disabledForNonAdmins: true },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
@@ -293,10 +295,10 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
   ],
   more: [
-    { path: '/news', labelKey: 'header.news', icon: Newspaper },
+    { path: '/news', labelKey: 'header.news', icon: Newspaper, disabledForNonAdmins: true },
     { path: '/rules', labelKey: 'header.rules', icon: Scales },
     { path: '/faq', labelKey: 'header.faq', icon: Question },
-    { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset },
+    { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset, disabledForNonAdmins: true },
     { path: '/social', labelKey: 'header.socialNetworks', icon: ShareNetwork },
   ],
   admin: [],

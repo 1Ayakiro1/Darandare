@@ -137,6 +137,26 @@ function AppShellSecondPanelInner({
   const renderItem = (item: (typeof items)[0], isActive: boolean) => {
     const Icon = item.icon
     const to = toFullPathWithSearch(item.path)
+    const isDisabled = item.disabledForNonAdmins && !canAccess('moderator')
+    
+    if (isDisabled) {
+      return (
+        <div
+          key={item.path}
+          className={cn(linkBase, 'opacity-50 cursor-not-allowed')}
+          title="Доступно только для администраторов"
+        >
+          <Icon
+            size={20}
+            weight="regular"
+            className="shrink-0 text-muted-foreground/50"
+            aria-hidden
+          />
+          <span className="text-muted-foreground/50 truncate">{t(item.labelKey)}</span>
+        </div>
+      )
+    }
+    
     return (
       <Link
         key={item.path}

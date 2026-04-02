@@ -7079,12 +7079,170 @@
   "reactions": {
     "categories": {
       "common": "Основные",
-      "hype": "Эмоции",
-      "signals": "Сигналы"
-    }
-  },
-  "cookieConsent": {
-    "message": "Мы используем файлы cookie для обеспечения правильной работы сайта. <Подробнее...>",
-    "accept": "Понятно"
   }
+},
+"news": {
+  "title": "Управление новостями",
+  "description": "Создание и управление новостями",
+  "create": "Создать новость",
+  "managementInfo": "Управление новостями",
+  "managementDesc": "Создавайте новости через редактор статей. Опубликованные новости появляются на странице Новости.",
+  "viewPublished": "Посмотреть новости"
+},
+"notifications": {
+  "title": "Уведомления",
+  "description": "Отправка объявлений пользователям",
+  "newBroadcast": "Новая рассылка",
+  "broadcastDesc": "Отправить уведомление всем или выбранной аудитории",
+  "notificationTitle": "Заголовок",
+  "titlePlaceholder": "Заголовок уведомления...",
+  "message": "Сообщение",
+  "messagePlaceholder": "Текст сообщения...",
+  "audience": "Аудитория",
+  "allUsers": "Все пользователи",
+  "subscribersOnly": "Только подписчики",
+  "send": "Отправить рассылку",
+  "sent": "Рассылка отправлена",
+  "sentTo": "Отправлено",
+  "users": "пользователям",
+  "searchPlaceholder": "Поиск уведомлений...",
+  "filterAll": "Все типы",
+  "filterSystem": "Системные",
+  "filterLike": "Лайки",
+  "filterComment": "Комментарии",
+  "filterFollow": "Подписки",
+  "filterMention": "Упоминания",
+  "type": "Тип",
+  "recipient": "Получатель",
+  "content": "Содержание",
+  "readStatus": "Статус",
+  "date": "Дата",
+  "read": "Прочитано",
+  "unread": "Не прочитано",
+  "unknownUser": "Неизвестно",
+  "types": {
+    "system_announcement": "Система",
+    "like": "Лайк",
+    "comment": "Комментарий",
+    "follow": "Подписка",
+    "mention": "Упоминание"
+  }
+},
+"feedback": {
+  "title": "Обратная связь",
+  "description": "Отзывы и предложения пользователей",
+  "allStatuses": "Все статусы",
+  "open": "Открыто",
+  "inProgress": "В работе",
+  "resolved": "Решено",
+  "closed": "Закрыто",
+  "status": "Статус",
+  "adminNote": "Заметка администратора",
+  "adminNotePlaceholder": "Внутренняя заметка...",
+  "updated": "Обратная связь обновлена",
+  "types": {
+    "bug": "Баг",
+    "feature": "Функция",
+    "improvement": "Улучшение",
+    "other": "Другое"
+  },
+  "statuses": {
+    "open": "Открыто",
+    "in_progress": "В работе",
+    "resolved": "Решено",
+    "closed": "Закрыто"
+  }
+},
+"settings": {
+  "title": "Настройки системы",
+  "description": "Конфигурация платформы",
+  "contentModeration": "Модерация контента",
+  "contentModerationDesc": "Управление публикацией нового контента",
+  "preModerationEnabled": "Пре-модерация включена",
+  "preModerationDesc": "Новые статьи и посты требуют одобрения администратора",
+  "systemInfo": "Информация о системе",
+  "maintenanceMode": "Режим обслуживания",
+  "enabled": "Включено",
+  "disabled": "Выключено",
+  "saved": "Настройка сохранена",
+  "settingsCount": "Активных настроек"
+},
+"tasks": {
+  "title": "Задачи",
+  "description": "Управление задачами команды",
+  "create": "Новая задача",
+  "createTitle": "Создать задачу",
+  "allStatuses": "Все статусы",
+  "taskTitle": "Название",
+  "taskDescription": "Описание",
+  "searchPlaceholder": "Поиск задач...",
+  "status": "Статус",
+  "priority": "Приоритет",
+  "label": "Метка",
+  "assignee": "Исполнитель",
+  "createdAt": "Создано",
+  "created": "Задача создана",
+  "deleted": "Задача удалена",
+  "statusUpdated": "Статус обновлён",
+  "statuses": {
+    "todo": "К выполнению",
+    "in_progress": "В работе",
+    "done": "Готово",
+    "cancelled": "Отменено"
+  },
+  "priorities": {
+    "low": "Низкий",
+    "medium": "Средний",
+    "high": "Высокий",
+    "urgent": "Срочный"
+  },
+  "labels": {
+    "bug": "Баг",
+    "feature": "Функция",
+    "documentation": "Документация",
+    "improvement": "Улучшение",
+    "other": "Другое"
+  }
+}
+},
+"report": {
+  "title": "Пожаловаться",
+  "description": "Опишите причину жалобы",
+  "descriptionWithTarget": "Жалоба на «{target}»",
+  "reason": "Причина",
+  "reasons": {
+    "spam": "Спам",
+    "harassment": "Оскорбление / травля",
+    "inappropriate": "Неприемлемый контент",
+    "misinformation": "Дезинформация",
+    "other": "Другое"
+  },
+  "details": "Подробности",
+  "detailsPlaceholder": "Опишите проблему подробнее (необязательно)",
+  "submit": "Отправить жалобу",
+  "submitted": "Жалоба отправлена",
+  "submittedDescription": "Мы рассмотрим вашу жалобу в ближайшее время.",
+  "loginRequired": "Для отправки жалобы необходимо войти в аккаунт"
+},
+"banned": {
+  "title": "Аккаунт заблокирован",
+  "description": "Ваш аккаунт был заблокирован администрацией платформы.",
+  "reason": "Причина",
+  "duration": "Оставшееся время",
+  "until": "До",
+  "redirecting": "Перенаправление",
+  "goToLogin": "Перейти на страницу входа",
+  "banExpired": "Бан истёк"
+},
+"reactions": {
+  "categories": {
+    "common": "Основные",
+    "hype": "Эмоции",
+    "signals": "Сигналы"
+  }
+},
+"cookieConsent": {
+  "message": "Мы используем файлы cookie для обеспечения правильной работы сайта. <Подробнее>",
+  "accept": "Понятно"
+}
 }
