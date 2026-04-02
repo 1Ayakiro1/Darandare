@@ -50,7 +50,7 @@ export function CookieConsent() {
             'fixed z-[9999]',
             isMobileLayout 
               ? 'bottom-4 left-4 right-4' 
-              : 'bottom-6 left-1/2 -translate-x-1/2 w-[calc(100vw-2rem)] max-w-lg'
+              : 'bottom-6 right-6 w-[calc(100vw-2rem)] max-w-lg'
           )}
         >
           <div className="bg-background border border-border shadow-lg rounded-[var(--radius-lg)] p-4 gap-3">
