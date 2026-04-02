@@ -60,8 +60,6 @@ const PLANS: Array<{
 
 const FAQ_KEYS = ['changePlan', 'cancel', 'yearly'] as const
 
-const COMPARISON_ROW_KEYS = ['forum', 'articles', 'analytics', 'support', 'themes'] as const
-
 function formatPrice(amount: number, currency: string): string {
   return currency === '$' ? `${currency}${amount}` : `${amount}${currency}`
 }
@@ -85,7 +83,7 @@ export default function PricingPage() {
   useDocumentTitle(t('pricing.pageTitle'))
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const { isVoyager, subscription, fetchSubscription, daysLeft } = useSubscription()
+  const { isVoyager, subscription, fetchSubscription } = useSubscription()
 
   const currency = t('pricing.currency')
 
@@ -306,7 +304,6 @@ export default function PricingPage() {
               </h2>
               <div className="mx-auto grid max-w-4xl gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8">
             {PLANS.map((plan, idx) => {
-              const Icon = plan.icon
               const badge = plan.badgeKey ? t(plan.badgeKey) : null
               const { price, period, originalPrice } = getPriceDisplay(plan.id)
               const cardDiscount = getDiscountForPlan(plan.id)
@@ -373,16 +370,6 @@ export default function PricingPage() {
                       </motion.div>
                     )}
                     <CardHeader className="space-y-3 pb-3 pt-5 sm:pt-6 sm:pb-4">
-                      <div
-                        className={cn(
-                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] sm:h-11 sm:w-11',
-                          plan.popular
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-muted text-muted-foreground'
-                        )}
-                      >
-                        <Icon className="h-5 w-5 sm:h-5 sm:w-5" />
-                      </div>
                       <div>
                         <CardTitle className="text-lg font-bold sm:text-xl">
                           <SplittingText
