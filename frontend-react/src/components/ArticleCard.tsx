@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
 import { ArticleCardActions } from '@/components/article-card/ArticleCardActions'
-import { HubCardPopover } from '@/components/community/HubCardPopover'
 import { UserCardPopover } from '@/components/community/UserCardPopover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,10 +34,6 @@ interface ArticleCardProps {
   onArticleClick?: (articleId: string) => void
   onMouseEnter?: () => void
   hidePreview?: boolean
-  /** Subscribed hub IDs (to show Subscribe only for unsubscribed hubs) */
-  subscribedHubIds?: string[]
-  /** Called when user clicks Subscribe to hub; use to toggle subscription and show toast */
-  onSubscribeToHub?: (hub: { id: string; name: string; slug: string }) => void
   /** When set (e.g. on For You page), use for profile link and show realm badge */
   realmSlugOverride?: string
 }
@@ -49,8 +44,6 @@ export const ArticleCard = memo(function ArticleCard({
   onArticleClick,
   onMouseEnter,
   hidePreview = false,
-  subscribedHubIds = [],
-  onSubscribeToHub,
   realmSlugOverride,
 }: ArticleCardProps) {
   const { t } = useTranslation()
@@ -176,7 +169,6 @@ export const ArticleCard = memo(function ArticleCard({
   const handleShareFromCard = useCallback(async () => {
     if (typeof window === 'undefined') return
     const url = `${window.location.origin}/community/articles/${article.id}`
-    const shareTitle = t('article.shareTitle', { title: article.title })
     try {
       if (navigator.share) {
         await navigator.share({
@@ -237,15 +229,15 @@ export const ArticleCard = memo(function ArticleCard({
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <Link
-              to={article.author?.uuid ? getProfilePath(realmSlug, article.author.uuid) : '#'}
+              to={article.author?.uuid ? getProfilePath(realmSlug as any, article.author.uuid) : '#'}
               className="shrink-0 rounded-[var(--radius-sm)] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               onClick={(e) => e.stopPropagation()}
             >
-              <Avatar className="h-10 w-10 rounded-[var(--radius-sm)] border border-border/60">
+              <Avatar className="h-10 w-10 rounded-[var(--radius-md)] border border-border/60">
                 {article.author?.avatar ? (
-                  <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-sm)]" />
+                  <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
                 ) : null}
-                <AvatarFallback className="rounded-[var(--radius-sm)] text-sm font-medium text-muted-foreground">
+                <AvatarFallback className="rounded-[var(--radius-md)] text-sm font-medium text-muted-foreground">
                   {authorName.slice(0, 2).toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>

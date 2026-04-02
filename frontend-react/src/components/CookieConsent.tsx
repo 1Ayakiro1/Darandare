@@ -27,9 +27,10 @@ export function CookieConsent() {
     setShow(false)
   }
 
-  // Parse message to make "Подробнее" clickable
+  // Parse message to make "Подробнее" or "Learn more" clickable
   const message = t('cookieConsent.message') || 'Мы используем файлы cookie для обеспечения правильной работы сайта. <Подробнее>'
-  const parts = message.split('<Подробнее>')
+  const moreText = message.includes('<Подробнее>') ? 'Подробнее' : 'Learn more'
+  const parts = message.split(`<${moreText}>`)
   
   const handleMoreInfo = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -65,7 +66,7 @@ export function CookieConsent() {
                     className="text-primary hover:underline underline-offset-4 transition-colors"
                     type="button"
                   >
-                    Подробнее
+                    {moreText}
                   </button>
                 )}
               </p>

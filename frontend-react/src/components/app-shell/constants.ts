@@ -297,7 +297,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
   more: [
     { path: '/news', labelKey: 'header.news', icon: Newspaper, disabledForNonAdmins: true },
     { path: '/rules', labelKey: 'header.rules', icon: Scales },
-    { path: '/faq', labelKey: 'header.faq', icon: Question },
+    { path: '/faq', labelKey: 'header.faq', icon: Question, disabledForNonAdmins: true },
     { path: '/help', labelKey: 'accountSheet.helpCenter', icon: Headset, disabledForNonAdmins: true },
     { path: '/social', labelKey: 'header.socialNetworks', icon: ShareNetwork },
   ],
