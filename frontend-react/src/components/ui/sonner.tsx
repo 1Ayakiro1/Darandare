@@ -26,11 +26,12 @@ function Toaster(props: Omit<ToasterProps, 'theme'>) {
       toastOptions={{
         classNames: {
           toast:
-            '!bg-background !text-foreground !border-border !shadow-lg',
-          description: '!text-muted-foreground',
-          actionButton: '!bg-primary !text-primary-foreground',
-          cancelButton: '!bg-muted !text-muted-foreground',
-          closeButton: '!border-border !bg-background !text-foreground',
+            '!bg-background !text-foreground !border-border !shadow-lg !w-[calc(100vw-2rem)] md:!w-96 !rounded-[var(--radius-lg)] !p-4 !gap-3',
+          description: '!text-muted-foreground !text-sm !mt-1',
+          actionButton: '!bg-primary !text-primary-foreground !rounded-[var(--radius-sm)] !px-3 !py-1.5 !text-sm !font-medium !h-auto !border-0',
+          cancelButton: '!bg-muted !text-muted-foreground !rounded-[var(--radius-sm)] !px-3 !py-1.5 !text-sm !font-medium !h-auto !border-0',
+          closeButton: '!border-border !bg-background !text-foreground !rounded-[var(--radius-sm)] !h-6 !w-6 !p-0 !flex !items-center !justify-center',
+          icon: '!shrink-0 !m-0',
         },
       }}
       offset={isMobileLayout ? 16 : 32}

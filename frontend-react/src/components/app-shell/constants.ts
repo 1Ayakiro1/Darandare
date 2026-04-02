@@ -252,8 +252,8 @@ export const CREATE_ARTICLE_STEPS: SecondPanelItem[] = [
 /** Second panel: items per section (contextual sub-nav). "Обзор" only in Articles. */
 export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> = {
   home: [
-    { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour },
     { path: '/for-you', labelKey: 'forYou.title', icon: Heart },
+    { path: '/community', labelKey: 'appShell.secondPanel.home.dashboard', icon: SquaresFour },
     { path: '/community/discussions?sort=active', labelKey: 'appShell.secondPanel.home.active', icon: Users },
   ],
   articles: [
@@ -413,6 +413,7 @@ export function getDefaultPathForSection(section: AppShellSectionId): string {
   const items = SECOND_PANEL_CONFIG[section]
   if (items && items.length > 0) return items[0].path
   if (section === 'admin') return '/admin'
+  if (section === 'home') return '/for-you'
   return '/community'
 }
 
