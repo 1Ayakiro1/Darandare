@@ -56,6 +56,7 @@ export interface AppShellNavItem {
   path: string
   labelKey: string
   icon: Icon
+  disabled?: boolean
 }
 
 export interface SecondPanelItem {
@@ -131,7 +132,7 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
 export const APP_SHELL_NAV_ITEMS: AppShellNavItem[] = [
   { path: '/for-you', labelKey: 'appShell.nav.overview', icon: SquaresFour },
   { path: '/community/articles', labelKey: 'home.sections.articles', icon: Newspaper },
-  { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple },
+  { path: '/community/posts', labelKey: 'home.sections.posts', icon: MegaphoneSimple, disabled: true },
   { path: '/community/discussions', labelKey: 'home.sections.discussions', icon: ChatsTeardrop },
   { path: '/community/more', labelKey: 'appShell.nav.more', icon: DotsThreeCircle },
 ]

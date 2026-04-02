@@ -471,7 +471,7 @@ function AppShellSecondPanelInner({
                   className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1 px-3 py-1"
                   role="presentation"
                 >
-                  {t('appShell.secondPanel.home.realmSection', 'Текущий реалм')}
+                  {t('appShell.secondPanel.home.realmSection')}
                 </div>
                 <div className="px-1">
                   <RealmSwitcher />
@@ -528,7 +528,8 @@ function AppShellSecondPanelInner({
                         isActive =
                           pathname === toFullPath('/community/notifications') &&
                           filterMatch &&
-                          (currentCategory === itemCategory || (typeParam === itemType && !categoryParam))
+                          currentCategory === itemCategory &&
+                          (!typeParam || typeParam === itemType)
                       } else {
                         isActive = pathname + search === fullTo
                       }

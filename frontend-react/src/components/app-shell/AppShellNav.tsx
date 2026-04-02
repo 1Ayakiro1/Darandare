@@ -184,16 +184,20 @@ function AppShellNavInner({
           onRailItemClick && mobileSelectedSection != null
             ? mobileSelectedSection === sectionForItem
             : isActiveByPath
+        const isDisabled = item.disabled
+        
         if (isDrawer) {
           return (
             <button
               key={item.path}
               type="button"
-              onClick={() => handleClick(item.path)}
+              onClick={() => !isDisabled && handleClick(item.path)}
+              disabled={isDisabled}
               className={cn(
                 navLinkClass,
                 'justify-start px-4',
-                isActive && 'bg-surface-subtle'
+                isActive && 'bg-surface-subtle',
+                isDisabled && 'opacity-50 cursor-not-allowed'
               )}
               aria-current={isActive ? 'page' : undefined}
               aria-label={t(item.labelKey)}
@@ -201,10 +205,10 @@ function AppShellNavInner({
               <Icon
                 size={20}
                 weight={isActive ? 'fill' : 'regular'}
-                className={cn('shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground')}
+                className={cn('shrink-0', isActive ? 'text-foreground' : isDisabled ? 'text-muted-foreground/50' : 'text-muted-foreground')}
                 aria-hidden
               />
-              <span className="text-foreground text-sm font-medium">{t(item.labelKey)}</span>
+              <span className={cn('text-sm font-medium', isDisabled ? 'text-muted-foreground/50' : 'text-foreground')}>{t(item.labelKey)}</span>
             </button>
           )
         }
@@ -212,14 +216,15 @@ function AppShellNavInner({
           <button
             key={item.path}
             type="button"
-            onClick={() => handleRailClick(item.path)}
-            onDoubleClick={() => handleRailDoubleClick(sectionForItem)}
-            className={cn(railItemClass, isActive && 'relative')}
+            onClick={() => !isDisabled && handleRailClick(item.path)}
+            onDoubleClick={() => !isDisabled && handleRailDoubleClick(sectionForItem)}
+            disabled={isDisabled}
+            className={cn(railItemClass, isActive && 'relative', isDisabled && 'opacity-50 cursor-not-allowed')}
             aria-current={isActive ? 'page' : undefined}
             aria-label={t(item.labelKey)}
           >
             {/* Indicator strip: no hover/active reaction */}
-            {isActive && (
+            {isActive && !isDisabled && (
               <span
                 className="absolute -left-[18px] top-1.5 h-11 w-0.5 rounded-full bg-primary pointer-events-none"
                 aria-hidden
@@ -229,17 +234,18 @@ function AppShellNavInner({
               className={cn(
                 'flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-[color,background-color,transform] duration-200 ease-out',
                 'group-active:scale-[0.88]',
-                isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover'
+                isActive ? 'bg-surface-subtle' : 'group-hover:bg-surface-hover',
+                isDisabled && '!bg-transparent !cursor-not-allowed'
               )}
             >
               <Icon
                 size={24}
                 weight={isActive ? 'fill' : 'regular'}
-                className={cn('shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')}
+                className={cn('shrink-0', isActive ? 'text-primary' : isDisabled ? 'text-muted-foreground/30' : 'text-muted-foreground')}
                 aria-hidden
               />
             </span>
-            <span className={cn('block min-w-0 max-w-[56px] text-[11px] leading-tight text-center line-clamp-2', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+            <span className={cn('block min-w-0 max-w-[56px] text-[11px] leading-tight text-center line-clamp-2', isActive ? 'text-foreground font-medium' : isDisabled ? 'text-muted-foreground/30' : 'text-muted-foreground')}>
               {t(item.labelKey)}
             </span>
           </button>
