@@ -400,7 +400,8 @@ export function transformArticle(article: any, _userId?: string): Article {
       return dbMinutes;
     }
     // Если поле пустое или некорректное, рассчитываем
-    return computeReadTimeMinutes(article);
+    const computed = computeReadTimeMinutes(article);
+    return typeof computed === 'number' && computed > 0 ? computed : 0;
   })();
   const views =
     article.views ??
