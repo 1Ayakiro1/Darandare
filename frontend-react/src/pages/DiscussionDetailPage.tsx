@@ -7,8 +7,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   ChatCircle,
-  Question,
-  ChartBar,
   Share,
   Eye,
   Flag,
@@ -20,7 +18,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -41,6 +38,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { deleteDiscussion } from '@/api/discussions';
 
 /** Get discussion from list cache when navigating from /discussions so we don't refetch the topic */
@@ -97,6 +104,8 @@ export default function DiscussionDetailPage() {
     id: string;
     label?: string;
   } | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const cachedDiscussion = useMemo(
     () => (id ? getDiscussionFromListCache(queryClient, id) : null),
     [queryClient, id]
@@ -111,7 +120,7 @@ export default function DiscussionDetailPage() {
 
   const pollQuery = useQuery({
     queryKey: ['discussion-poll', id],
-    queryFn: () => getDiscussionPoll(id!, user?.id),
+    queryFn: () => getDiscussionPoll(id!, user?.id?.toString()),
     enabled: !!id && discussionQuery.data?.type === 'poll',
   });
 
@@ -168,7 +177,6 @@ export default function DiscussionDetailPage() {
     );
   }
 
-  const TypeIcon = discussion.type === 'poll' ? ChartBar : ChatCircle;
   const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
   const { isAdmin, isModerator } = useAdminRole();
   const isAuthor =
@@ -194,16 +202,23 @@ export default function DiscussionDetailPage() {
 
   const handleDeleteDiscussion = async () => {
     if (!id || !canManageDiscussion) return;
-    const confirmed = window.confirm(t('community.deleteDiscussionConfirm') ?? 'Удалить обсуждение?');
-    if (!confirmed) return;
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!id || !canManageDiscussion) return;
+    setIsDeleting(true);
     try {
       await deleteDiscussion(id);
       toast.success(t('community.discussionDeleted') ?? 'Обсуждение удалено');
+      setDeleteConfirmOpen(false);
       await queryClient.invalidateQueries({ queryKey: ['discussions'] });
       navigate(`${communityBase}/discussions`);
     } catch (err) {
       logger.error('[DiscussionDetailPage] deleteDiscussion failed', err);
       toast.error(t('community.deleteDiscussionError') ?? 'Не удалось удалить обсуждение');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -361,6 +376,31 @@ export default function DiscussionDetailPage() {
           />
         </div>
       </div>
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('community.deleteDiscussion') ?? 'Удалить обсуждение'}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('community.deleteDiscussionConfirm') ?? 'Удалить обсуждение?'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t('common.cancel') ?? 'Отмена'}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDeleteConfirm();
+              }}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? (t('common.deleting') ?? 'Удаление...') : (t('community.deleteDiscussion') ?? 'Удалить обсуждение')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {reportTarget && (
         <ReportDialog
           open={reportOpen}
