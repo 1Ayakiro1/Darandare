@@ -196,8 +196,8 @@ const computeReadTimeMinutes = (article: any): number | undefined => {
       const minutes = Math.max(1, Math.round((estimatedWords / wpm) * 2) / 2);
       return Math.min(minutes, 10); // cap at 10 minutes for safety
     }
-    // For very short content, use a minimum read time
-    return 1;
+    // For very short content, return undefined to hide reading time
+    return undefined;
   }
 
   const language = article.language || article.locale;
@@ -213,9 +213,9 @@ const computeReadTimeMinutes = (article: any): number | undefined => {
 
   const minutes = baseSeconds / 60;
 
-  // round to nearest 0.5, min 1 min, max reasonable limit
-  const rounded = Math.max(1, Math.min(60, Math.round(minutes * 2) / 2));
-  return Number.isFinite(rounded) ? rounded : 1;
+  // round to nearest 0.5, min 0.5 min for very short content, max reasonable limit
+  const rounded = Math.max(0.5, Math.min(60, Math.round(minutes * 2) / 2));
+  return Number.isFinite(rounded) ? rounded : undefined;
 };
 
 function normalizeArticleContent(rawContent: any): {
@@ -728,7 +728,7 @@ export async function getArticleContent(
     const readTimeMinutes =
       typeof dbMinutes === 'number' && dbMinutes > 0 && dbMinutes <= 60
         ? dbMinutes
-        : computeReadTimeMinutes({ content, excerpt: '' } as any) || 1;
+        : computeReadTimeMinutes({ content, excerpt: '' } as any) || 0;
 
     return { content, contentJSON, blockNoteBlocks, readTimeMinutes };
   } catch (error: any) {

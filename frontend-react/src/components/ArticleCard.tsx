@@ -135,9 +135,28 @@ export const ArticleCard = memo(function ArticleCard({
       (article as any).readTime ??
       undefined
     const apiMinutesNum = Number(apiMinutesRaw)
-    return Number.isFinite(apiMinutesNum) && apiMinutesNum > 0
-      ? Math.max(1, Math.round(apiMinutesNum * 2) / 2)
-      : 1
+    if (Number.isFinite(apiMinutesNum) && apiMinutesNum > 0) {
+      return Math.max(1, Math.round(apiMinutesNum * 2) / 2)
+    }
+
+    // Если API не предоставляет время, попробуем оценить по контенту
+    const content = article.content || article.excerpt || ''
+    if (typeof content === 'string' && content.trim()) {
+      const words = content.trim().split(/\s+/).length
+      const language = article.language || 'en'
+      const wpm = language === 'ru' ? 180 : 200
+      const estimatedMinutes = words / wpm
+      
+      if (estimatedMinutes < 0.5) {
+        // Для очень короткого контента не показываем время
+        return 0
+      }
+      
+      return Math.max(1, Math.round(estimatedMinutes * 2) / 2)
+    }
+
+    // Для статей без контента не показываем время чтения
+    return 0
   }
 
   const formatReadMinutes = (minutes: number) => (Number.isInteger(minutes) ? minutes : minutes.toFixed(1))
@@ -313,10 +332,12 @@ export const ArticleCard = memo(function ArticleCard({
                 {t(`createArticle.difficultyOptions.${getDifficultyKey(article.difficulty)}`)}
               </Badge>
             )}
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4 shrink-0" />
-              <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
-            </div>
+            {getReadMinutes() > 0 && (
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4 shrink-0" />
+                <span>{formatReadMinutes(getReadMinutes())} {t('article.readTime')}</span>
+              </div>
+            )}
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Eye className="h-4 w-4 shrink-0" />
               <span className="font-medium">{viewsCount}</span>
