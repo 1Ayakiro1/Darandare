@@ -32,7 +32,7 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
   const Icon = getNotificationIcon(notification.type)
   const isSystemAnnouncement = notification.type === 'system_announcement'
   const isUnread = notification.isUnread ?? !notification.isRead
-  const message = notification.message ?? formatNotificationMessage(notification, t)
+  const message = notification.message ?? formatNotificationMessage(notification, t as (key: string, params?: Record<string, unknown>) => string)
   const sourceTitle = getSourceTitle(notification)
 
   const handleKeyDown = useCallback(
@@ -65,16 +65,16 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
         >
           <header className="flex items-start gap-3">
             {isSystemAnnouncement ? (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-primary/5 ring-1 ring-border/20">
-                <AvatarImage src="/darandare_app_logo.png" alt="Aetheris" className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="rounded-[var(--radius-md)] bg-primary/5 text-primary">
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-sm)] border-0 bg-primary/5 ring-1 ring-border/20">
+                <AvatarImage src="/darandare_app_logo.png" alt="Aetheris" className="rounded-[var(--radius-sm)]" />
+                <AvatarFallback className="rounded-[var(--radius-sm)] bg-primary/5 text-primary">
                   <Megaphone className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
             ) : (
-              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border-0 bg-muted/40 ring-1 ring-border/20">
-                <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} className="rounded-[var(--radius-md)]" />
-                <AvatarFallback className="rounded-[var(--radius-md)] bg-muted/40 text-muted-foreground">
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-sm)] border-0 bg-muted/40 ring-1 ring-border/20">
+                <AvatarImage src={notification.actor.avatar || undefined} alt={notification.actor.username} className="rounded-[var(--radius-sm)]" />
+                <AvatarFallback className="rounded-[var(--radius-sm)] bg-muted/40 text-muted-foreground">
                   <Icon className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
@@ -105,7 +105,7 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
                   </Badge>
                 )}
                 <span className="text-xs text-muted-foreground shrink-0 ml-auto">
-                  {timeAgo(notification.createdAt, t, { omitAgo: true })}
+                  {timeAgo(notification.createdAt, t as (key: string, params?: Record<string, unknown>) => string, { omitAgo: true })}
                 </span>
               </div>
               {/* Line 2: action text + «Title» (single line, truncate) */}

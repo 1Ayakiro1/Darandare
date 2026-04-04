@@ -27,7 +27,7 @@ function BrandIcon({ icon }: { icon: { path: string; title: string } }) {
 
 /** Platform: main entry points — home, articles, posts, discussions (mirror sidebar), pricing */
 const platformItems = [
-  { path: '/community', labelKey: 'appShell.nav.home' as const },
+  { path: '/', labelKey: 'appShell.nav.home' as const },
   { path: '/community/articles', labelKey: 'home.sections.articles' as const },
   { path: '/community/posts', labelKey: 'home.sections.posts' as const },
   { path: '/community/discussions', labelKey: 'home.sections.discussions' as const },

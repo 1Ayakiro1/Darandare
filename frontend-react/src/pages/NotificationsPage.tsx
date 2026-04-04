@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useEffect, useRef, memo } from 'react'
+import { useMemo, useCallback, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Bell, CircleNotch, CaretDown } from '@phosphor-icons/react'
@@ -19,7 +19,6 @@ import type { Notification, NotificationType } from '@/types/notification'
 import { NOTIFICATION_TYPES } from '@/types/notification'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
 import type { GetNotificationsOptions } from '@/api/notifications'
-import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
 import { useAuthStore } from '@/stores/authStore'
@@ -40,6 +39,11 @@ import {
   filterNotificationsByUiCategory,
   getUiCategoryForType,
 } from '@/lib/notificationCategories'
+
+type EnrichedNotification = Omit<Notification, 'category'> & {
+  message: string
+  category: 'today' | 'yesterday' | string
+}
 
 const STATUS_OPTIONS: { value: NotificationStatusFilter; translationKey: string }[] = [
   { value: 'all', translationKey: 'notifications.filters.all' },
@@ -264,14 +268,13 @@ export default function NotificationsPage() {
   const enrichedNotifications = useMemo(() => {
     return filteredNotifications.map((notification) => ({
       ...notification,
-      message: formatNotificationMessage(notification, t),
-      category: getNotificationCategory(notification.createdAt),
-      isUnread: !notification.isRead,
+      message: formatNotificationMessage(notification, t as (key: string, params?: Record<string, unknown>) => string),
+      category: getNotificationCategory(notification.createdAt) as 'today' | 'yesterday' | string,
     }))
   }, [filteredNotifications, t])
 
   const groupedNotifications = useMemo(() => {
-    return enrichedNotifications.reduce<Record<string, Notification[]>>(
+    return enrichedNotifications.reduce<Record<string, EnrichedNotification[]>>(
       (acc, notification) => {
         const category = notification.category ?? ''
         if (!acc[category]) acc[category] = []
@@ -313,22 +316,6 @@ export default function NotificationsPage() {
     }
   }, [unreadCount])
 
-  const handleStatusChange = useCallback(
-    (next: NotificationStatusFilter) => {
-      if (!VALID_STATUS_VALUES.has(next)) return
-      setSearchParams((prev) => {
-        const nextParams = new URLSearchParams(prev)
-        if (next === 'all') {
-          nextParams.delete('filter')
-        } else {
-          nextParams.set('filter', next)
-        }
-        return nextParams
-      })
-    },
-    [setSearchParams]
-  )
-
   const handleCategoryChange = useCallback(
     (next: NotificationUiCategory) => {
       if (!VALID_CATEGORY_VALUES.has(next)) return
@@ -336,10 +323,11 @@ export default function NotificationsPage() {
         const nextParams = new URLSearchParams(prev)
         if (next === 'all') {
           nextParams.delete('category')
+          nextParams.delete('type')
         } else {
           nextParams.set('category', next)
+          nextParams.delete('type')
         }
-        nextParams.delete('type')
         return nextParams
       })
     },
@@ -488,12 +476,12 @@ export default function NotificationsPage() {
                     {notifications.map((notification) => (
                       <NotificationCard
                         key={notification.id}
-                        notification={notification}
+                        notification={notification as Notification}
                         onActivate={() => {
-                          if (notification.isUnread ?? !notification.isRead) {
+                          if (!notification.isRead) {
                             handleMarkRead(notification.id)
                           }
-                          navigate(getNotificationNavigationPath(notification))
+                          navigate(getNotificationNavigationPath(notification as Notification))
                         }}
                       />
                     ))}
