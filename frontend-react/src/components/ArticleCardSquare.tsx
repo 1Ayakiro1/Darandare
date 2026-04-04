@@ -127,6 +127,8 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
       article.readTimeMinutes ??
       (article as any).read_time_minutes ??
       (article as any).read_time ??
+      (article as any).read_minutes ??
+      (article as any).readTime ??
       undefined
     const num = Number(raw)
     return Number.isFinite(num) && num > 0 ? Math.max(1, Math.round(num * 2) / 2) : 1

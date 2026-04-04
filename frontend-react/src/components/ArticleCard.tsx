@@ -131,6 +131,8 @@ export const ArticleCard = memo(function ArticleCard({
       article.readTimeMinutes ??
       article.read_time_minutes ??
       article.read_time ??
+      (article as any).read_minutes ??
+      (article as any).readTime ??
       undefined
     const apiMinutesNum = Number(apiMinutesRaw)
     return Number.isFinite(apiMinutesNum) && apiMinutesNum > 0
