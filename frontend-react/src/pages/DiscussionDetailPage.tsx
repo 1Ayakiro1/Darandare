@@ -178,7 +178,7 @@ export default function DiscussionDetailPage() {
   }
 
   const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
-  const { isAdmin, isModerator } = useAdminRole();
+  const { isAdmin = false, isModerator = false } = useAdminRole() || {};
   const isAuthor =
     user && discussion && String((user as unknown as Record<string, unknown>).id) === discussion.author_id;
   const canManageDiscussion = isAuthor || isAdmin || isModerator;

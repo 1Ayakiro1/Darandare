@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { supabase } from '@/lib/supabase'
-import { getTokenFromCookie, deleteTokenCookie, cancelAllRequests } from '@/lib/authCookies'
+import { deleteTokenCookie, cancelAllRequests } from '@/lib/authCookies'
 import { getCurrentUser, signOut } from '@/api/auth'
 import type { User } from '@/types/user'
 import { useGamificationStore } from '@/stores/gamificationStore'
@@ -36,12 +36,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   initializing: false,
   setUser: (user) => {
-    persistUser(user)
-    set({ user, isAuthenticated: !!user })
     try {
-      useGamificationStore.getState().hydrateFromUser(user)
+      persistUser(user)
+      set({ user, isAuthenticated: !!user })
+      try {
+        useGamificationStore.getState().hydrateFromUser(user)
+      } catch (error) {
+        logger.warn('Failed to hydrate gamification store from user:', error)
+      }
     } catch (error) {
-      logger.warn('Failed to hydrate gamification store from user:', error)
+      logger.warn('Failed to set user:', error)
     }
   },
   loadFromStorage: () => {
