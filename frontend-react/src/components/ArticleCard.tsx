@@ -207,7 +207,7 @@ export const ArticleCard = memo(function ArticleCard({
   return (
     <div className="flex w-full items-stretch gap-2">
       <Card
-        className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-150 cursor-pointer hover:bg-surface-hover/60 active:scale-[0.99] active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+        className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-0 cursor-pointer hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         style={{ borderRadius: 'var(--radius-md)' }}
         tabIndex={0}
         role="article"
