@@ -1,6 +1,5 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import type { Icon, IconProps } from '@phosphor-icons/react'
 import { useParams, useNavigate, useLocation } from 'react-router'
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
@@ -222,21 +221,21 @@ export default function ArticlePage() {
   )
 
   // Всегда запрашиваем полную статью (getArticle), чтобы контент гарантированно подгружался. Из списка показываем кэш как placeholder до прихода полных данных.
-  const { data: article, isLoading, isFetching, error } = useQuery({
+  const { data: article, isLoading, error } = useQuery({
     queryKey: queryKeys.article(id!, user?.id?.toString()),
     queryFn: () => getArticle(id as string, { realmId: realmId ?? undefined }),
     enabled: !!id,
     placeholderData: cachedArticle ?? undefined,
-    staleTime: 10 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    staleTime: 2 * 60 * 1000, // Уменьшаем время до 2 минут для более свежих данных
+    gcTime: 30 * 60 * 1000, // Уменьшаем до 30 минут
     refetchOnMount: true,
     retry: (failureCount, err: any) => {
       const status = getHttpStatus(err)
       if (status === 404) return false
       if (status != null && status >= 400 && status < 500) return false
-      return failureCount < 3
+      return failureCount < 2 // Уменьшаем количество попыток
     },
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    retryDelay: (attemptIndex) => Math.min(500 * 2 ** attemptIndex, 5000), // Уменьшаем задержку между попытками
   })
 
   const effectiveArticle = article
@@ -509,11 +508,10 @@ export default function ArticlePage() {
     queryKey: ['bookmark', articleIdStr, user?.id?.toString()],
     queryFn: () => (articleIdStr ? isBookmarked(articleIdStr) : Promise.resolve(false)),
     enabled: !!articleIdStr && !!user,
-    staleTime: 0, // Всегда проверяем свежесть данных
-    refetchOnMount: 'always', // Всегда обновляем при монтировании компонента
-    refetchOnWindowFocus: true, // Обновляем при фокусе окна
-    refetchOnReconnect: true, // Обновляем при переподключении
-    gcTime: 5 * 60 * 1000, // Кешируем 5 минут для оптимизации
+    staleTime: 30 * 1000, // Кешируем на 30 секунд
+    refetchOnMount: false, // Не обновляем при монтировании для скорости
+    refetchOnWindowFocus: false, // Не обновляем при фокусе для скорости
+    gcTime: 2 * 60 * 1000, // Кешируем 2 минуты
   })
 
   // Bookmark mutation
@@ -570,7 +568,8 @@ export default function ArticlePage() {
     queryKey: ['collections-containing-article', articleIdStr, user?.id?.toString()],
     queryFn: () => (articleIdStr ? getCollectionIdsContainingArticle(articleIdStr) : Promise.resolve([])),
     enabled: !!user && !!articleIdStr,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 60 * 1000, // Кешируем на 1 минуту
+    refetchOnMount: false, // Не обновляем при монтировании для скорости
   })
   // Показываем «сохранено» только после успешного ответа запросов, чтобы не светить кнопку из кеша другой статьи
   const isInReadingListOrCollection =

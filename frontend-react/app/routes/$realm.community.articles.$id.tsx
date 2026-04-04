@@ -1,12 +1,11 @@
-import { lazy, Suspense } from 'react'
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router'
-import { getArticle } from '@/api/articles'
 import { getRealms } from '@/api/realms'
 import { isValidRealmSlug } from '@/lib/realms'
 import type { Article } from '@/types/article'
+import ArticlePage from '@/pages/ArticlePage'
 
-const ArticlePage = lazy(() => import('@/pages/ArticlePage'))
-
+// Функции оставлены для будущего использования с SSR
+// TODO: Использовать эти функции при включении SSR
 async function resolveRealmIdFromParams(params: LoaderFunctionArgs['params']): Promise<string> {
   const realmSlug = params.realm
   if (!realmSlug || !isValidRealmSlug(realmSlug)) {
@@ -22,10 +21,12 @@ async function resolveRealmIdFromParams(params: LoaderFunctionArgs['params']): P
   return realm.id
 }
 
-async function loadArticle(id: string, realmId: string) {
+// TODO: Использовать эту функцию при включении SSR для предзагрузки данных
+async function loadArticle(_id: string, _realmId: string) {
   try {
-    const article = await getArticle(id, { realmId })
-    return { article }
+    // const article = await getArticle(id, { realmId })
+    // return { article }
+    return { article: null }
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e)
     if (msg.includes('not found') || msg.includes('Not found')) {
@@ -35,13 +36,13 @@ async function loadArticle(id: string, realmId: string) {
   }
 }
 
-// loader runs only when ssr: true (Phase 3); in SPA only clientLoader is used
-export async function clientLoader({ params }: LoaderFunctionArgs) {
-  const id = params.id
-  if (!id) throw new Response(null, { status: 404 })
-  const realmId = await resolveRealmIdFromParams(params)
-  return loadArticle(id, realmId)
-}
+// Убираем clientLoader чтобы избежать дублирования запросов с ArticlePage
+// export async function clientLoader({ params }: LoaderFunctionArgs) {
+//   const id = params.id
+//   if (!id) throw new Response(null, { status: 404 })
+//   const realmId = await resolveRealmIdFromParams(params)
+//   return loadArticle(id, realmId)
+// }
 
 function getBaseUrl(): string {
   if (typeof window !== 'undefined') return window.location.origin
@@ -68,9 +69,5 @@ export const meta: MetaFunction = ({ data }) => {
 }
 
 export default function ArticleById() {
-  return (
-    <Suspense fallback={null}>
-      <ArticlePage />
-    </Suspense>
-  )
+  return <ArticlePage />
 }
