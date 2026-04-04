@@ -415,16 +415,16 @@ export default function NotificationsPage() {
       })()}
       <div className={COMMUNITY_PAGE_CONTENT_CLASS} role="region" aria-label={t('notifications.title')}>
         <div className={FEED_CONTENT_WRAPPER_CLASS}>
-          {showCategoryTabs && (
+          <div className="space-y-6 sm:space-y-8 lg:space-y-10">
+            {/* Status filters (All/Unread/Read) */}
             <div className="relative -mx-2 px-2 sm:mx-0 sm:px-0">
               <div
                 className="flex gap-2 overflow-x-auto pb-3 scrollbar-hide"
                 role="tablist"
-                aria-label={t('notifications.title')}
+                aria-label={t('notifications.filterByStatus')}
               >
-                {CATEGORY_OPTIONS.map((option) => {
-                  const isActive = selectedCategory === option.value
-                  const count = categoryCounts[option.value] ?? 0
+                {STATUS_OPTIONS.map((option) => {
+                  const isActive = statusFilter === option.value
                   return (
                     <button
                       key={option.value}
@@ -433,31 +433,72 @@ export default function NotificationsPage() {
                       aria-selected={isActive}
                       className={cn(
                         'relative shrink-0 min-h-[32px] rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200',
-                      isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
-                    )}
-                    onClick={() => handleCategoryChange(option.value)}
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
+                      )}
+                      onClick={() => {
+                        setSearchParams((prev) => {
+                          const nextParams = new URLSearchParams(prev)
+                          if (option.value === 'all') {
+                            nextParams.delete('filter')
+                          } else {
+                            nextParams.set('filter', option.value)
+                          }
+                          return nextParams
+                        })
+                      }}
                     >
-                      <span className="inline-flex items-center gap-1.5">
-                        <span>{t(option.translationKey)}</span>
-                        <span
-                          className={cn(
-                            'text-[10px]',
-                            isActive ? 'opacity-90' : 'opacity-70'
-                          )}
-                        >
-                          {count}
-                        </span>
-                      </span>
+                      <span>{t(option.translationKey)}</span>
                     </button>
                   )
                 })}
               </div>
             </div>
-          )}
 
-          <div className="space-y-6 sm:space-y-8 lg:space-y-10">
+            {/* Category tabs */}
+            {showCategoryTabs && (
+              <div className="relative -mx-2 px-2 sm:mx-0 sm:px-0">
+                <div
+                  className="flex gap-2 overflow-x-auto pb-3 scrollbar-hide"
+                  role="tablist"
+                  aria-label={t('notifications.filterByCategory')}
+                >
+                  {CATEGORY_OPTIONS.map((option) => {
+                    const isActive = selectedCategory === option.value
+                    const count = categoryCounts[option.value] ?? 0
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={cn(
+                          'relative shrink-0 min-h-[32px] rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200',
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
+                      )}
+                      onClick={() => handleCategoryChange(option.value)}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>{t(option.translationKey)}</span>
+                          <span
+                            className={cn(
+                              'text-[10px]',
+                              isActive ? 'opacity-90' : 'opacity-70'
+                            )}
+                          >
+                            {count}
+                          </span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             {orderedGroupKeys.map((categoryKey) => {
               const notifications = groupedNotifications[categoryKey]
               if (!notifications || notifications.length === 0) {

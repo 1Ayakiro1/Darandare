@@ -994,18 +994,26 @@ async function getUserHasActiveSubscription(userId: string): Promise<boolean> {
  * Use with getProfileArticles, getProfilePosts, getProfileDiscussions, getProfileUnifiedComments for tab data.
  */
 export async function getProfileHeader(userId: string, realmId?: string | null): Promise<ProfileHeaderResult> {
-  const full = await getUserProfile(userId, realmId, { lists: false });
+  // Запускаем оба запроса параллельно для лучшей производительности
+  const [profile, hasActiveSubscription] = await Promise.allSettled([
+    getUserProfile(userId, realmId, { lists: false }),
+    getUserHasActiveSubscription(userId).catch(() => false) // Ошибки не должны ломать загрузку профиля
+  ]);
 
-  // Best-effort subscription flag; failure should not break profile rendering.
-  const hasActiveSubscription = await getUserHasActiveSubscription(userId);
+  const profileData = profile.status === 'fulfilled' ? profile.value : null;
+  const subscriptionData = hasActiveSubscription.status === 'fulfilled' ? hasActiveSubscription.value : false;
+
+  if (!profileData) {
+    throw new Error('Profile not found');
+  }
 
   return {
     user: {
-      ...full.user,
-      hasActiveSubscription,
+      ...profileData.user,
+      hasActiveSubscription: subscriptionData,
     },
-    stats: full.stats,
-    highlights: full.highlights,
+    stats: profileData.stats,
+    highlights: profileData.highlights,
   };
 }
 

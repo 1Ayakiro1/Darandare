@@ -4718,6 +4718,8 @@
     "title": "Уведомления",
     "filterAll": "Все",
     "filterUnread": "Непрочитанные",
+    "filterByStatus": "Фильтр по статусу",
+    "filterByCategory": "Фильтр по категории",
     "filters": {
       "status": "Статус",
       "all": "Все",

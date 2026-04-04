@@ -229,7 +229,7 @@ export default function ArticlePage() {
     placeholderData: cachedArticle ?? undefined,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
-    refetchOnMount: true,
+    refetchOnMount: false,
     retry: (failureCount, err: any) => {
       const status = getHttpStatus(err)
       if (status === 404) return false
@@ -379,11 +379,11 @@ export default function ArticlePage() {
         if (needsArticleRefetch) {
           // Инвалидируем старый кеш без userId и рефетчим с userId
           queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, undefined) })
-          queryClient.refetchQueries({ queryKey: queryKeys.article(id!, user.id) })
+          queryClient.refetchQueries({ queryKey: queryKeys.article(id!, user.id?.toString()) })
         }
         
         if (needsCommentsRefetch) {
-          queryClient.refetchQueries({ queryKey: ['article-comments', id, user.id] })
+          queryClient.refetchQueries({ queryKey: ['article-comments', id, user.id?.toString()] })
         }
       }, 100) // Небольшая задержка для стабилизации
       

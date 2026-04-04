@@ -623,7 +623,7 @@ export async function getArticle(
       }
     }
 
-    // Фолбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
+    // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
     let query = supabase
       .from('articles')
       .select(
@@ -635,6 +635,16 @@ export async function getArticle(
             nickname,
             tag,
             avatar
+          ),
+          article_hubs!inner (
+            hubs!inner (
+              id,
+              name,
+              slug
+            )
+          ),
+          article_reactions!left (
+            reaction
           )
         `
       )
@@ -642,6 +652,11 @@ export async function getArticle(
 
     if (options?.realmId) {
       query = query.eq('realm_id', options.realmId)
+    }
+
+    // Фильтруем reactions только для текущего пользователя, если он авторизован
+    if (userId) {
+      query = query.eq('article_reactions.user_id', userId)
     }
 
     const { data, error } = await query.maybeSingle()
@@ -664,32 +679,28 @@ export async function getArticle(
       }
     }
 
-    // Прямой select не возвращает hubs — подгружаем из article_hubs + hubs
-    const { data: hubRows } = await supabase
-      .from('article_hubs')
-      .select('hubs!inner(id, name, slug)')
-      .eq('article_id', articleId)
-    const hubs = Array.isArray(hubRows)
-      ? hubRows.map((r: any) => ({
+    // Извлекаем hubs из вложенной структуры
+    const hubs = Array.isArray((data as any).article_hubs)
+      ? (data as any).article_hubs.map((r: any) => ({
           id: String(r.hubs?.id ?? r.hub_id),
           name: String(r.hubs?.name ?? ''),
           slug: String(r.hubs?.slug ?? ''),
         }))
       : []
 
-    // Прямой select не включает user_reaction — подгружаем из article_reactions
-    let userReaction: string | null = null
-    if (userId) {
-      const { data: reactionRow } = await supabase
-        .from('article_reactions')
-        .select('reaction')
-        .eq('article_id', articleId)
-        .eq('user_id', userId)
-        .maybeSingle()
-      userReaction = (reactionRow?.reaction as string) || null
-    }
+    // Извлекаем user_reaction из вложенной структуры
+    const userReaction = Array.isArray((data as any).article_reactions) && (data as any).article_reactions.length > 0
+      ? (data as any).article_reactions[0]?.reaction ?? null
+      : null
 
-    const dataWithHubs = { ...data, hubs, user_reaction: userReaction }
+    const dataWithHubs = { 
+      ...data, 
+      hubs, 
+      user_reaction: userReaction,
+      // Удаляем временные поля чтобы не засорять объект
+      article_hubs: undefined,
+      article_reactions: undefined 
+    }
 
     return transformArticle(dataWithHubs, userId)
   } catch (error: any) {
