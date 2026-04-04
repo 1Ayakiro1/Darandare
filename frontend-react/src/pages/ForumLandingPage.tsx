@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router'
 import { useAuthStore } from '@/stores/authStore'
 import { getLastRealmSlug } from '@/lib/realms'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence } from 'motion/react'
 import { SplittingText } from '@/components/SplittingText'
 import { LightRays } from '@/components/magicui/light-rays'
 import { ShimmerButton } from '@/components/magicui/shimmer-button'
@@ -70,7 +70,7 @@ export default function ForumLandingPage() {
   })()
 
   const handleMainCTA = () => {
-    navigate(communityTarget)
+    navigate('/for-you')
   }
 
   // Feature texts for cycling display
@@ -83,14 +83,6 @@ export default function ForumLandingPage() {
 
   const [featureIndex, setFeatureIndex] = useState(0)
   const heroHeadingRef = useRef<HTMLHeadingElement>(null)
-  const { scrollYProgress } = useScroll()
-  // Parallax tilt: нет вращения на самом верху, заметный наклон при скролле, возвращаемся к 0 ближе к низу страницы.
-  const heroCardRotateX = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.4, 0.7, 1],
-    [0, -35, 0, 35, 0]
-  )
-  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     const interval = setInterval(() => {

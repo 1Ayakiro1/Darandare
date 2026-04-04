@@ -6,7 +6,7 @@ export function HubSocial() {
   const { t } = useTranslation()
 
   const socials = [
-    { id: 'telegram', icon: TelegramLogo, url: 'https://t.me/aetheris', label: 'Telegram' },
+    { id: 'telegram', icon: TelegramLogo, url: 'https://t.me/Darandare', label: 'Telegram' },
     { id: 'discord', icon: DiscordLogo, url: 'https://discord.gg/aetheris', label: 'Discord' },
     { id: 'twitter', icon: TwitterLogo, url: 'https://twitter.com/aetheris', label: 'Twitter' },
     { id: 'github', icon: GithubLogo, url: 'https://github.com/aetheris', label: 'GitHub' },
