@@ -417,7 +417,13 @@ export function getSectionFromPath(pathname: string): AppShellSectionId {
 /** Default (first) path for a section; used e.g. for rail double-click to open section default page. */
 export function getDefaultPathForSection(section: AppShellSectionId): string {
   const items = SECOND_PANEL_CONFIG[section]
-  if (items && items.length > 0) return items[0].path
+  if (items && items.length > 0) {
+    // Находим первый доступный элемент (не заблокированный для не-админов)
+    const accessibleItem = items.find(item => !item.disabledForNonAdmins)
+    if (accessibleItem) return accessibleItem.path
+    // Если все элементы заблокированы, возвращаем первый (он покажет "В разработке")
+    return items[0].path
+  }
   if (section === 'admin') return '/admin'
   if (section === 'home') return '/for-you'
   return '/community'
