@@ -23,6 +23,7 @@ import {
   DISCUSSION_TAG_MAX_LENGTH,
 } from '@/lib/discussion-constants';
 import { cn } from '@/lib/utils';
+import { logger } from '@/lib/logger';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAuthStore } from '@/stores/authStore';
@@ -240,8 +241,9 @@ export default function CreateDiscussionPage() {
       }
 
       navigate(`${communityBase}/discussions/${discussion.id}`);
-    } catch {
-      // Error handling in API layer
+    } catch (err) {
+      logger.error('[CreateDiscussionPage] handleSubmit failed:', err);
+      // Don't re-throw - let the UI continue working
     } finally {
       setIsSubmitting(false);
     }
