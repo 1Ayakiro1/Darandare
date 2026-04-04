@@ -229,7 +229,7 @@ export default function ArticlePage() {
     placeholderData: cachedArticle ?? undefined,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
-    refetchOnMount: false,
+    refetchOnMount: true,
     retry: (failureCount, err: any) => {
       const status = getHttpStatus(err)
       if (status === 404) return false

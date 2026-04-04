@@ -77,11 +77,15 @@ export default function NotificationsPage() {
   const typeParam = searchParams.get('type')
   const categoryParam = searchParams.get('category') as NotificationUiCategory | null
 
-  const statusFilter: NotificationStatusFilter = VALID_STATUS_VALUES.has(
-    (filterParam as NotificationStatusFilter) || 'all'
-  )
-    ? ((filterParam as NotificationStatusFilter) || 'all')
+  const statusFilter: NotificationStatusFilter = 
+  filterParam && VALID_STATUS_VALUES.has(filterParam as NotificationStatusFilter)
+    ? (filterParam as NotificationStatusFilter)
     : 'all'
+
+  // Отладка: следим за изменениями фильтра
+  useEffect(() => {
+    console.log('Status filter changed:', { filterParam, statusFilter })
+  }, [filterParam, statusFilter])
 
   let selectedCategory: NotificationUiCategory = 'all'
   if (categoryParam && VALID_CATEGORY_VALUES.has(categoryParam)) {
@@ -425,6 +429,7 @@ export default function NotificationsPage() {
               >
                 {STATUS_OPTIONS.map((option) => {
                   const isActive = statusFilter === option.value
+                  console.log(`Button ${option.value}:`, { isActive, statusFilter, optionValue: option.value })
                   return (
                     <button
                       key={option.value}
