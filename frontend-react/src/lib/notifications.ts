@@ -133,7 +133,9 @@ export function formatNotificationDateKey(dateKey: string): string {
 }
 
 export function getNotificationNavigationPath(notification: Notification): string {
+  // Используем realmSlug только если он существует, иначе не добавляем префикс
   const realmPrefix = notification.realmSlug ? `/${notification.realmSlug}` : ''
+  
   switch (notification.type) {
     case 'comment':
     case 'comment_reply':
@@ -141,37 +143,46 @@ export function getNotificationNavigationPath(notification: Notification): strin
         return `${realmPrefix}/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
       if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
-      return '/'
+      return `${realmPrefix}/community/articles`
+      
     case 'article_like':
     case 'article_published':
     case 'article_added_to_collection':
       if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
-      return '/'
+      return `${realmPrefix}/community/articles`
+      
     case 'comment_like':
       if (notification.article?.id && notification.comment?.id) {
         return `${realmPrefix}/community/articles/${notification.article.id}#comment-${notification.comment.id}`
       }
       if (notification.article?.id) return `${realmPrefix}/community/articles/${notification.article.id}`
-      return '/'
+      return `${realmPrefix}/community/articles`
+      
     case 'follow':
       if (notification.actor?.id) return `${realmPrefix}/profile/${notification.actor.id}`
-      return '/'
+      return `${realmPrefix}/community`
+      
     case 'system_announcement':
-      return `${realmPrefix || ''}/community/notifications` || '/community/notifications'
+      // Для системных уведомлений всегда используем /community/notifications без префикса realm
+      return '/community/notifications'
+      
     case 'post_comment':
     case 'post_reaction':
     case 'blog_new_post':
       if (notification.post?.id) return `${realmPrefix}/community/posts/${notification.post.id}`
-      return '/'
+      return `${realmPrefix}/community/posts`
+      
     case 'discussion_reply':
     case 'discussion_reply_accepted':
     case 'discussion_mention':
       if (notification.discussion?.id) return `${realmPrefix}/community/discussions/${notification.discussion.id}`
-      return '/'
+      return `${realmPrefix}/community/discussions`
+      
     case 'poll_ended':
-      return '/'
+      return `${realmPrefix}/community`
+      
     default:
-      return '/'
+      return `${realmPrefix}/community`
   }
 }
 

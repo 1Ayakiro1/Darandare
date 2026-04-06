@@ -13,6 +13,17 @@ export function useAdminRole() {
   try {
     const user = useAuthStore((s) => s.user);
 
+    // Если пользователя нет, возвращаем значения по умолчанию
+    if (!user) {
+      return {
+        effectiveRole: '',
+        isOwner: false,
+        isAdmin: false,
+        isModerator: false,
+        canAccess: () => false,
+      };
+    }
+
     const dbRole = user?.role || '';
     const overrideRole = getRoleByUuid(user?.uuid) || '';
     const effectiveRole = MOD_ROLES.includes(dbRole) ? dbRole : overrideRole;

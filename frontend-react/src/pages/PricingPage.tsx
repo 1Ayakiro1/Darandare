@@ -85,50 +85,79 @@ export default function PricingPage() {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const { isVoyager, subscription, fetchSubscription } = useSubscription()
+  
+  // Проверяем роль администратора только если пользователь авторизован
   const { isAdmin } = useAdminRole()
+
+  // Если пользователь не авторизован, перенаправляем на страницу авторизации
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+            <WarningCircle size={32} className="text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
+            {t('common.pageInDevelopment')}
+          </h1>
+          <p className="text-lg text-muted-foreground mb-4">
+            {t('common.inDevelopment')}
+          </p>
+          <p className="text-muted-foreground mb-6 max-w-md">
+            {t('common.developmentDescription')}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              onClick={() => navigate('/auth?redirect=' + encodeURIComponent('/pricing'))}
+              className="min-h-[44px] px-6"
+            >
+              {t('auth.signIn')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/community')}
+              className="min-h-[44px] px-6"
+            >
+              {t('common.goToCommunity')}
+            </Button>
+          </div>
+        </main>
+      </div>
+    )
+  }
 
   // Если пользователь не администратор, показываем уведомление о разработке
   if (!isAdmin) {
     return (
-      <div className="min-h-full bg-background">
-        <main className="container mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center space-y-6"
-          >
-            <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-              <WarningCircle size={32} className="text-muted-foreground" />
-            </div>
-            <div className="space-y-3">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {t('common.pageInDevelopment')}
-              </h1>
-              <p className="text-muted-foreground text-lg">
-                {t('common.inDevelopment')}
-              </p>
-              <p className="text-muted-foreground">
-                {t('common.developmentDescription')}
-              </p>
-            </div>
-            <div className="space-y-3">
-              <Button
-                onClick={() => navigate('/community')}
-                className="min-h-[44px] px-8"
-              >
-                {t('common.goToCommunity')}
-              </Button>
-              <div className="text-center">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  {t('common.back')}
-                </Button>
-              </div>
-            </div>
-          </motion.div>
+      <div className="min-h-screen bg-background">
+        <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+            <WarningCircle size={32} className="text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
+            {t('common.pageInDevelopment')}
+          </h1>
+          <p className="text-lg text-muted-foreground mb-4">
+            {t('common.inDevelopment')}
+          </p>
+          <p className="text-muted-foreground mb-6 max-w-md">
+            {t('common.developmentDescription')}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              onClick={() => navigate('/community')}
+              className="min-h-[44px] px-6"
+            >
+              {t('common.goToCommunity')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate(-1)}
+              className="min-h-[44px] px-6"
+            >
+              {t('common.back')}
+            </Button>
+          </div>
         </main>
       </div>
     )

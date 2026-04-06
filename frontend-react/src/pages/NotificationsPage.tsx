@@ -527,7 +527,19 @@ export default function NotificationsPage() {
                           if (!notification.isRead) {
                             handleMarkRead(notification.id)
                           }
-                          navigate(getNotificationNavigationPath(notification as Notification))
+                          const navigationPath = getNotificationNavigationPath(notification as Notification)
+                          console.log('Notification clicked:', {
+                            type: notification.type,
+                            id: notification.id,
+                            navigationPath,
+                            articleId: notification.article?.id,
+                            commentId: notification.comment?.id,
+                            postId: notification.post?.id,
+                            discussionId: notification.discussion?.id,
+                            actorId: notification.actor?.id,
+                            realmSlug: notification.realmSlug
+                          })
+                          navigate(navigationPath)
                         }}
                       />
                     ))}

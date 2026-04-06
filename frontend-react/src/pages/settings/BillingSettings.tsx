@@ -30,7 +30,6 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useSubscription } from '@/hooks/useSubscription'
 import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
 import { useAdminRole } from '@/hooks/useAdminRole'
-import { motion } from 'motion/react'
 export function BillingSettings() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -43,33 +42,37 @@ export function BillingSettings() {
   // Если пользователь не администратор, показываем уведомление о разработке
   if (!isAdmin) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center gap-4 py-12 text-center"
-      >
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-          <WarningCircle size={32} className="text-muted-foreground" />
-        </div>
-        <div className="space-y-2 max-w-md">
-          <h3 className="text-lg font-semibold text-foreground">
+      <div className="min-h-screen bg-background">
+        <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+            <WarningCircle size={32} className="text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
             {t('common.pageInDevelopment')}
-          </h3>
-          <p className="text-sm text-muted-foreground">
+          </h1>
+          <p className="text-lg text-muted-foreground mb-4">
             {t('common.inDevelopment')}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground mb-6 max-w-md">
             {t('common.developmentDescription')}
           </p>
-        </div>
-        <Button
-          variant="outline"
-          onClick={() => navigate('/settings')}
-          className="mt-2"
-        >
-          {t('common.back')}
-        </Button>
-      </motion.div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              onClick={() => navigate('/auth?redirect=' + encodeURIComponent('/settings/billing'))}
+              className="min-h-[44px] px-6"
+            >
+              {t('auth.signIn')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/settings')}
+              className="min-h-[44px] px-6"
+            >
+              {t('common.back')}
+            </Button>
+          </div>
+        </main>
+      </div>
     )
   }
 
