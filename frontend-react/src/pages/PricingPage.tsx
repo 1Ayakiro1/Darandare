@@ -108,7 +108,7 @@ export default function PricingPage() {
                 {t('common.inDevelopment')}
               </p>
               <p className="text-muted-foreground">
-                Эта функция временно недоступна. Мы работаем над улучшением системы подписок.
+                {t('common.developmentDescription')}
               </p>
             </div>
             <div className="space-y-3">
@@ -116,7 +116,7 @@ export default function PricingPage() {
                 onClick={() => navigate('/community')}
                 className="min-h-[44px] px-8"
               >
-                Перейти в сообщество
+                {t('common.goToCommunity')}
               </Button>
               <div className="text-center">
                 <Button

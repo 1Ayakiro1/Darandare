@@ -469,6 +469,8 @@
     "skipToMainContent": "Skip to main content",
     "pageInDevelopment": "This page is under development",
     "inDevelopment": "In development",
+    "developmentDescription": "This feature is temporarily unavailable. We are working on improving the subscription system.",
+    "goToCommunity": "Go to Community",
     "next": "Next",
     "previous": "Previous",
     "loading": "Loading...",
@@ -4664,7 +4666,23 @@
     "unlocked": "Unlocked",
     "inProgress": "In progress",
     "locked": "Locked",
-    "xpReward": "{xp} XP reward"
+    "xpReward": "{xp} XP reward",
+    "first_comment": {
+      "title": "First Word",
+      "description": "Leave your very first comment."
+    },
+    "comment_5_times": {
+      "title": "Conversationalist",
+      "description": "Leave 5 comments."
+    },
+    "comment_10_times": {
+      "title": "Active Member",
+      "description": "Leave 10 comments."
+    },
+    "publish_first_article": {
+      "title": "First Publication",
+      "description": "Publish your first article."
+    }
   },
   "help": {
     "title": "Help Center",
@@ -7066,23 +7084,5 @@
   "cookieConsent": {
     "message": "We use cookies to ensure our site works properly. <Learn more>",
     "accept": "Got it"
-  },
-  "achievements": {
-    "first_comment": {
-      "title": "First Word",
-      "description": "Leave your very first comment."
-    },
-    "comment_5_times": {
-      "title": "Conversationalist",
-      "description": "Leave 5 comments."
-    },
-    "comment_10_times": {
-      "title": "Active Member",
-      "description": "Leave 10 comments."
-    },
-    "publish_first_article": {
-      "title": "First Publication",
-      "description": "Publish your first article."
-    }
   }
 }

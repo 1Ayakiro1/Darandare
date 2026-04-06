@@ -59,7 +59,7 @@ export function BillingSettings() {
             {t('common.inDevelopment')}
           </p>
           <p className="text-sm text-muted-foreground">
-            Функция управления подписками временно недоступна. Мы работаем над улучшением системы.
+            {t('common.developmentDescription')}
           </p>
         </div>
         <Button
