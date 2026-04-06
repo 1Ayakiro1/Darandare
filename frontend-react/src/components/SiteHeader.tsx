@@ -1,11 +1,12 @@
 import { useLocation, useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useState, useEffect } from 'react'
-import { Compass, ChatsCircle, Users, GraduationCap, Code, Sword, ArrowLeft, ShieldCheck, ListBullets, SquaresFour } from '@phosphor-icons/react'
+import { Compass, ChatsCircle, Users, GraduationCap, Code, ArrowLeft, ShieldCheck, ListBullets, SquaresFour } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { AccountSheet } from '@/components/AccountSheet'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +44,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const communityBase = useCommunityBasePath()
   const user = useAuthStore((state) => state.user)
   const { t } = useTranslation()
+  const { isAdmin } = useAdminRole()
   const [isScrolled, setIsScrolled] = useState(false)
 
   // Track scroll position for transparent header
@@ -205,7 +207,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {isLandingPage && (
+          {isLandingPage && isAdmin && (
             <Button
               size="sm"
               variant="ghost"

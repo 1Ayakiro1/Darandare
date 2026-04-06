@@ -5,6 +5,7 @@
 import { Link } from 'react-router'
 import { siDiscord, siTelegram, siBoosty, siYoutube } from 'simple-icons'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import { cn } from '@/lib/utils'
 import { communityLinks } from '@/lib/community-links'
 
@@ -24,15 +25,6 @@ function BrandIcon({ icon }: { icon: { path: string; title: string } }) {
     </svg>
   )
 }
-
-/** Platform: main entry points — home, articles, posts, discussions (mirror sidebar), pricing */
-const platformItems = [
-  { path: '/', labelKey: 'appShell.nav.home' as const },
-  { path: '/community/articles', labelKey: 'home.sections.articles' as const },
-  { path: '/community/posts', labelKey: 'home.sections.posts' as const },
-  { path: '/community/discussions', labelKey: 'home.sections.discussions' as const },
-  { path: '/pricing', labelKey: 'header.pricing' as const },
-]
 
 /** Resources: news, rules, help, trending, achievements */
 const resourceItems = [
@@ -111,7 +103,17 @@ const linkClass =
 
 export function SiteFooter() {
   const { t } = useTranslation()
+  const { isAdmin } = useAdminRole()
   const year = new Date().getFullYear()
+
+  // Фильтруем ссылки в зависимости от роли пользователя
+  const platformItems = [
+    { path: '/', labelKey: 'appShell.nav.home' as const },
+    { path: '/community/articles', labelKey: 'home.sections.articles' as const },
+    { path: '/community/posts', labelKey: 'home.sections.posts' as const },
+    { path: '/community/discussions', labelKey: 'home.sections.discussions' as const },
+    ...(isAdmin ? [{ path: '/pricing', labelKey: 'header.pricing' as const }] : []),
+  ]
 
   return (
     <footer

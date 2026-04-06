@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
-import { Sparkle, Rocket, Check, CircleNotch } from '@phosphor-icons/react'
+import { Sparkle, Rocket, Check, CircleNotch, WarningCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SplittingText } from '@/components/SplittingText'
@@ -23,6 +23,7 @@ import { useSubscription } from '@/hooks/useSubscription'
 import { createPayment } from '@/api/subscription'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { toast } from 'sonner'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import type { BillingPeriod } from '@/types/subscription'
 
 type PlanId = 'free' | 'voyager'
@@ -84,6 +85,54 @@ export default function PricingPage() {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const { isVoyager, subscription, fetchSubscription } = useSubscription()
+  const { isAdmin } = useAdminRole()
+
+  // Если пользователь не администратор, показываем уведомление о разработке
+  if (!isAdmin) {
+    return (
+      <div className="min-h-full bg-background">
+        <main className="container mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center space-y-6"
+          >
+            <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+              <WarningCircle size={32} className="text-muted-foreground" />
+            </div>
+            <div className="space-y-3">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                {t('common.pageInDevelopment')}
+              </h1>
+              <p className="text-muted-foreground text-lg">
+                {t('common.inDevelopment')}
+              </p>
+              <p className="text-muted-foreground">
+                Эта функция временно недоступна. Мы работаем над улучшением системы подписок.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <Button
+                onClick={() => navigate('/community')}
+                className="min-h-[44px] px-8"
+              >
+                Перейти в сообщество
+              </Button>
+              <div className="text-center">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(-1)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  {t('common.back')}
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        </main>
+      </div>
+    )
+  }
 
   const currency = t('pricing.currency')
 

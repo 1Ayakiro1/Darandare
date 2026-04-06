@@ -29,6 +29,8 @@ import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useSubscription } from '@/hooks/useSubscription'
 import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
+import { useAdminRole } from '@/hooks/useAdminRole'
+import { motion } from 'motion/react'
 export function BillingSettings() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -36,6 +38,40 @@ export function BillingSettings() {
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  const { isAdmin } = useAdminRole()
+
+  // Если пользователь не администратор, показываем уведомление о разработке
+  if (!isAdmin) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col items-center gap-4 py-12 text-center"
+      >
+        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+          <WarningCircle size={32} className="text-muted-foreground" />
+        </div>
+        <div className="space-y-2 max-w-md">
+          <h3 className="text-lg font-semibold text-foreground">
+            {t('common.pageInDevelopment')}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {t('common.inDevelopment')}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Функция управления подписками временно недоступна. Мы работаем над улучшением системы.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => navigate('/settings')}
+          className="mt-2"
+        >
+          {t('common.back')}
+        </Button>
+      </motion.div>
+    )
+  }
 
   // Fetch subscription on mount — uses staleTime cache (5 min) to avoid unnecessary requests
   useEffect(() => {
@@ -124,9 +160,6 @@ export function BillingSettings() {
         return null
     }
   }
-
-  const supportEmail =
-    import.meta.env.VITE_BILLING_SUPPORT_EMAIL ?? 'billing@aetheris.dev'
 
   if (isLoading) {
     return (
