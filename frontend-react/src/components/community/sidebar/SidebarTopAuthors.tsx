@@ -19,7 +19,7 @@ import { SidebarCard, SidebarCardHeader } from './SidebarCard';
 function authorName(a: Record<string, unknown> | null): string {
   if (!a) return '—';
   return (
-    String(a.tag || a.nickname || a.username || '—').trim() || '—'
+    String(a.tag || a.username || '—').trim() || '—'
   );
 }
 

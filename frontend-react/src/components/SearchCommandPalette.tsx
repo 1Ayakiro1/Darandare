@@ -391,7 +391,7 @@ export function SearchSurface({ open, onClose, autoFocus = true, variant = 'over
                       {!post.title && post.content.length > 80 ? '…' : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {post.blog?.name ?? post.author?.nickname ?? post.author?.username}
+                      {post.blog?.name ?? post.author?.username}
                     </p>
                   </div>
                 </div>
@@ -430,7 +430,7 @@ export function SearchSurface({ open, onClose, autoFocus = true, variant = 'over
                       {discussion.content.length > 80 ? '…' : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {discussion.author?.nickname || discussion.author?.username}
+                      {discussion.author?.username}
                     </p>
                     {discussion.realmId && getRealmNameById(discussion.realmId, realmsList) && (
                       <span className="inline-block mt-1 text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">

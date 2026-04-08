@@ -62,7 +62,7 @@ export function SidebarUnanswered() {
                 {q.title}
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                {q.author.nickname || q.author.tag}
+                {q.author.tag}
               </p>
             </button>
           ))}

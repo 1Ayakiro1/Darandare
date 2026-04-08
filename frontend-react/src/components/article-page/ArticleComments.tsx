@@ -71,7 +71,7 @@ function postCommentToUnified(pc: PostComment): UnifiedComment {
     updatedAt: pc.updated_at,
     author: {
       id: pc.author.id,
-      username: pc.author.nickname || pc.author.username || '',
+      username: pc.author.username || '',
       avatar: pc.author.avatar_url ?? undefined,
       uuid: pc.author.id,
     },
@@ -92,7 +92,7 @@ function discussionReplyToUnified(dr: DiscussionReply): UnifiedComment {
     updatedAt: dr.updated_at,
     author: {
       id: dr.author.id,
-      username: dr.author.nickname || dr.author.username || '',
+      username: dr.author.username || '',
       avatar: dr.author.avatar_url ?? undefined,
       uuid: dr.author.id,
     },

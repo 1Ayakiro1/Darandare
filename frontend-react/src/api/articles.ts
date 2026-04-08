@@ -344,7 +344,6 @@ export function transformArticle(article: any, _userId?: string): Article {
     : {
         id: article.author_id,
         username: article.author_username || '',
-        nickname: article.author_nickname || '',
         tag: article.author_tag || '',
         avatar: null,
       };
@@ -365,6 +364,8 @@ export function transformArticle(article: any, _userId?: string): Article {
   };
 
   const authorUsername =
+    // Приоритет: актуальный username из объекта author
+    author.username ||
     (typeof authorSource === 'string' ? authorSourceString : '') ||
     pickUsername(author) ||
     article.author_username ||
@@ -424,7 +425,6 @@ export function transformArticle(article: any, _userId?: string): Article {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: authorUsername,
-      nickname: author.nickname || '',
       tag: author.tag || '',
       avatar: author.avatar || null,
       coverImage: author.cover_image || author.cover_url || null,

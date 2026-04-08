@@ -621,8 +621,8 @@
       "changeAvatar": "Change avatar",
       "uploadAvatar": "Upload avatar",
       "useUrl": "Use URL",
-      "nickname": "Nickname",
-      "nicknamePlaceholder": "Enter your nickname",
+      "username": "Nickname",
+      "usernamePlaceholder": "Enter your username",
       "bio": "Bio",
       "charactersLeft": "characters left",
       "bioPlaceholder": "Share a short introduction to let readers know who you are.",
@@ -691,7 +691,7 @@
       "basicInfo": "Basic information",
       "newsletterName": "Newsletter name",
       "newsletterUrl": "Newsletter link",
-      "noNickname": "No nickname",
+      "noNickname": "No username",
       "name": "Name",
       "pasteUrl": "Paste URL",
       "invalidImageFormat": "Invalid image format. Use JPG, PNG, WEBP or GIF.",
@@ -717,10 +717,10 @@
       "focusVisibilitySaved": "Focus & visibility saved",
       "profileUpdated": "Profile updated",
       "profileUpdateFailed": "Update failed",
-      "nicknameTooShort": "Nickname too short",
-      "nicknameTooShortDescription": "Nickname must be at least 3 characters long.",
-      "nicknameTooLong": "Nickname too long",
-      "nicknameTooLongDescription": "Nickname must be at most 24 characters.",
+      "usernameTooShort": "Nickname too short",
+      "usernameTooShortDescription": "Nickname must be at least 3 characters long.",
+      "usernameTooLong": "Nickname too long",
+      "usernameTooLongDescription": "Nickname must be at most 24 characters.",
       "bioTooLong": "Bio is too long",
       "bioTooLongDescription": "Bio must be {limit} characters or less.",
       "tagInvalid": "Invalid tag",
@@ -3358,7 +3358,7 @@
     "sections": "Rules sections",
     "general": {
       "title": "General rules",
-      "body": "By registering on the forum, users agree to follow these rules. Ignorance of the rules does not exempt from responsibility. The rules may be changed or amended. In some forum sections, some of these rules may not apply.\n\n1. You may not have more than one forum account.\n\n2. Transferring your forum account to others is prohibited.\n\n3. The use of nicknames containing profanity or insults is prohibited.\n\n4. The use of nicknames containing advertising for third-party resources is prohibited.\n\n5. The use of nationalist symbolism in nicknames is prohibited.\n\n6. The use of nicknames consisting entirely of capital letters is prohibited.\n\n7. The use of clone nicknames (e.g. \"second forum user name\", \"third forum user name\") is prohibited.\n\n8. The use of avatars of an offensive or pornographic nature is prohibited.\n\n9. The use of avatars containing nationalist symbolism is prohibited.\n\n10. Creating threads with meaningless titles is prohibited. Examples: \"Admin look urgently\", \"oops\", \"qq all\", etc.\n\n11. Posting messages that do not match the theme of the section or thread is prohibited.\n\n12. Posting messages containing links to third-party resources for advertising purposes or implying such is prohibited.\n\n13. Using pornographic images in messages is prohibited, unless the material is in the context of the thread or research.\n\n14. Posting meaningless messages in threads is prohibited. Examples: \"xD\", \"I was here\", \"up\", etc.\n\n15. Posting or creating threads containing the same information is prohibited.\n\n16. The use of profanity and insults in thread titles and messages is prohibited.\n\n17. Posting messages and creating threads written in all caps is prohibited.\n\n18. Posting messages containing slander or false information is prohibited.\n\n19. Creating threads addressed to a specific person is prohibited (exception: complaints to the administration).\n\n20. Posting messages that incite ethnic or religious hatred is prohibited.\n\n21. Mentioning or insulting users' relatives is prohibited.\n\n22. Off-topic posting is prohibited.\n\n23. Insulting forum users is prohibited.\n\n24. Publishing personal information of users or the administration (photos, etc.) is prohibited.\n\n25. The use of bots or scripts to artificially inflate reactions is prohibited.\n\n26. Deceiving users and the administration is prohibited.\n\nThe forum administration reserves the right to delete or edit any published content without explanation. The forum administration reserves the right to take any action against any account."
+      "body": "By registering on the forum, users agree to follow these rules. Ignorance of the rules does not exempt from responsibility. The rules may be changed or amended. In some forum sections, some of these rules may not apply.\n\n1. You may not have more than one forum account.\n\n2. Transferring your forum account to others is prohibited.\n\n3. The use of usernames containing profanity or insults is prohibited.\n\n4. The use of usernames containing advertising for third-party resources is prohibited.\n\n5. The use of nationalist symbolism in usernames is prohibited.\n\n6. The use of usernames consisting entirely of capital letters is prohibited.\n\n7. The use of clone usernames (e.g. \"second forum user name\", \"third forum user name\") is prohibited.\n\n8. The use of avatars of an offensive or pornographic nature is prohibited.\n\n9. The use of avatars containing nationalist symbolism is prohibited.\n\n10. Creating threads with meaningless titles is prohibited. Examples: \"Admin look urgently\", \"oops\", \"qq all\", etc.\n\n11. Posting messages that do not match the theme of the section or thread is prohibited.\n\n12. Posting messages containing links to third-party resources for advertising purposes or implying such is prohibited.\n\n13. Using pornographic images in messages is prohibited, unless the material is in the context of the thread or research.\n\n14. Posting meaningless messages in threads is prohibited. Examples: \"xD\", \"I was here\", \"up\", etc.\n\n15. Posting or creating threads containing the same information is prohibited.\n\n16. The use of profanity and insults in thread titles and messages is prohibited.\n\n17. Posting messages and creating threads written in all caps is prohibited.\n\n18. Posting messages containing slander or false information is prohibited.\n\n19. Creating threads addressed to a specific person is prohibited (exception: complaints to the administration).\n\n20. Posting messages that incite ethnic or religious hatred is prohibited.\n\n21. Mentioning or insulting users' relatives is prohibited.\n\n22. Off-topic posting is prohibited.\n\n23. Insulting forum users is prohibited.\n\n24. Publishing personal information of users or the administration (photos, etc.) is prohibited.\n\n25. The use of bots or scripts to artificially inflate reactions is prohibited.\n\n26. Deceiving users and the administration is prohibited.\n\nThe forum administration reserves the right to delete or edit any published content without explanation. The forum administration reserves the right to take any action against any account."
     }
   },
   "home": {
@@ -5093,7 +5093,7 @@
       "section3": {
         "title": "3. Composition of Personal Data Subject to Collection and Processing",
         "content": "The Operator collects and processes the following categories of personal data:",
-        "item1": "Identification data: unique user identifier (UUID), hashed email address, username, display name (nickname)",
+        "item1": "Identification data: unique user identifier (UUID), hashed email address, username, display name (username)",
         "item2": "Contact data: hashed email address (irreversibly hashed using SHA-256 algorithm with salt)",
         "item3": "Technical data: IP address (in anonymized form, with last octet masked), browser User-Agent, operating system type and version data, screen resolution, time zone",
         "item4": "Usage data: time and date of visit, viewed pages, time spent on site, user actions on the platform, search history",

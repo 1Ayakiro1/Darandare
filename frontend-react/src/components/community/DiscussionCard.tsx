@@ -77,7 +77,7 @@ export function DiscussionCard({
 
   const status = statusConfig[discussion.status] || statusConfig.open;
   const authorName =
-    discussion.author.username || discussion.author.nickname || 'User';
+    discussion.author.username || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   const contentPreview =
@@ -107,7 +107,6 @@ export function DiscussionCard({
             user={{
               id: discussion.author.id,
               username: authorName,
-              nickname: discussion.author.nickname ?? undefined,
               tag: discussion.author.tag ?? undefined,
               avatar: discussion.author.avatar_url ?? undefined,
             }}

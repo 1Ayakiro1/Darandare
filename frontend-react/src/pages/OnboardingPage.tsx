@@ -20,7 +20,7 @@ import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
-import { NICKNAME_MIN_LENGTH, NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
+import { USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { OnboardingHubsSelector } from '@/components/onboarding/OnboardingHubsSelector'
 import { OnboardingProfileImages } from '@/components/onboarding/OnboardingProfileImages'
@@ -39,7 +39,7 @@ export default function OnboardingPage() {
   /** Step 0: selected realm (IT / Science / Life); null until user picks one (blocks "Далее"). */
   const [selectedRealmSlug, setSelectedRealmSlug] = useState<RealmSlug | null>(null)
   const [step, setStep] = useState<Step>(0)
-  const [nickname, setNickname] = useState('')
+  const [username, setUsername] = useState('')
   const [tag, setTag] = useState('')
   const [bio, setBio] = useState('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
@@ -59,9 +59,9 @@ export default function OnboardingPage() {
   }, [authUser, navigate])
 
   const isValid = useMemo(() => {
-    // Разрешаем сохранить, если заполнен никнейм (тег опционален)
-    return nickname.trim().length >= NICKNAME_MIN_LENGTH
-  }, [nickname])
+    // Разрешаем сохранить, если заполнен username (тег опционален)
+    return username.trim().length >= USERNAME_MIN_LENGTH
+  }, [username])
 
   const uploadIfNeeded = async (file: File | null, bucket: 'avatars' | 'covers') => {
     if (!file) return null
@@ -75,9 +75,9 @@ export default function OnboardingPage() {
       return
     }
 
-    const nicknameTrimmed = nickname.trim()
-    if (nicknameTrimmed.length > NICKNAME_MAX_LENGTH) {
-      toast.error(t('settings.profile.nicknameTooLong'))
+    const usernameTrimmed = username.trim()
+    if (usernameTrimmed.length > USERNAME_MAX_LENGTH) {
+      toast.error(t('settings.profile.usernameTooLong'))
       return
     }
 
@@ -89,7 +89,7 @@ export default function OnboardingPage() {
 
       await updateProfile(
         {
-          username: nicknameTrimmed,
+          username: usernameTrimmed,
           bio: bioValue || undefined,
           tag: tagTrimmed,
         },
@@ -412,13 +412,13 @@ export default function OnboardingPage() {
     >
       <div className="space-y-4">
         <section className="space-y-2">
-          <Label htmlFor="onboarding-nickname" className="text-xs text-muted-foreground">{t('settings.profile.nickname')}</Label>
+          <Label htmlFor="onboarding-username" className="text-xs text-muted-foreground">{t('settings.profile.username')}</Label>
           <Input
-            id="onboarding-nickname"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder={t('settings.profile.nicknamePlaceholder')}
-            maxLength={NICKNAME_MAX_LENGTH}
+            id="onboarding-username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder={t('settings.profile.usernamePlaceholder')}
+            maxLength={USERNAME_MAX_LENGTH}
             className="h-10"
           />
         </section>

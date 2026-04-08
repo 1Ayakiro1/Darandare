@@ -87,7 +87,6 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
 
   const authorName =
     article.author?.username?.trim() ||
-    article.author?.nickname?.trim() ||
     (article as any).author_username?.trim() ||
     (article as any).username?.trim() ||
     ''
@@ -201,7 +200,6 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
             uuid: article.author?.uuid != null ? String(article.author.uuid) : undefined,
             id: article.author?.id != null ? String(article.author.id) : article.author?.uuid != null ? String(article.author.uuid) : undefined,
             username: authorName || article.author?.username || '',
-            nickname: article.author?.nickname,
             tag: article.author?.tag,
             avatar: article.author?.avatar,
           }}

@@ -459,7 +459,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                     <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
                       {searchResults.map((u) => (
                         <li key={u.id} className="flex items-center justify-between gap-2 py-1">
-                          <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                          <span className="text-sm truncate">{u.username || u.tag || u.id}</span>
                           <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0" onClick={() => handleAddEditor(u.id)}>
                             <UserPlus className="h-3.5 w-3.5" />
                             {t('blog.addEditor')}
@@ -481,9 +481,9 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                             <div className="flex items-center gap-2 min-w-0">
                               <Avatar className="h-8 w-8 shrink-0">
                                 <AvatarImage src={e.user?.avatar_url ?? undefined} />
-                                <AvatarFallback className="text-xs">{(e.user?.nickname || '?')[0]}</AvatarFallback>
+                                <AvatarFallback className="text-xs">{(e.user?.username || '?')[0]}</AvatarFallback>
                               </Avatar>
-                              <span className="text-sm truncate">{e.user?.nickname || e.user?.username || e.user_id}</span>
+                              <span className="text-sm truncate">{e.user?.username || e.user_id}</span>
                             </div>
                             <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" onClick={() => handleRemoveEditor(e.user_id)}>
                               <Trash size={16} />
@@ -537,7 +537,7 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                     <ul className="space-y-1 border rounded-md p-2 max-h-40 overflow-auto">
                       {banSearchResults.map((u) => (
                         <li key={u.id} className="flex items-center justify-between gap-2 py-1">
-                          <span className="text-sm truncate">{u.nickname || u.username || u.tag || u.id}</span>
+                          <span className="text-sm truncate">{u.username || u.tag || u.id}</span>
                           <Button size="sm" variant="ghost" className="h-7 gap-1 shrink-0 text-destructive" onClick={() => handleBanUser(u.id)}>
                             <Prohibit size={14} />
                             {t('blog.ban')}

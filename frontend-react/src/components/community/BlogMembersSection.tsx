@@ -103,12 +103,12 @@ export function BlogMembersSection({ blog, blogId }: BlogMembersSectionProps) {
             <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
               <AvatarImage src={blog.owner.avatar_url ?? undefined} alt={blog.owner.username} />
               <AvatarFallback className="rounded-[var(--radius-sm)] text-xs">
-                {(blog.owner.nickname || blog.owner.username || '?')[0].toUpperCase()}
+                {(blog.owner.username || '?')[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-foreground truncate">
-                {blog.owner.nickname || blog.owner.username}
+                {blog.owner.username}
               </p>
               {blog.owner.username && (
                 <p className="text-xs text-muted-foreground truncate">@{blog.owner.username}</p>
@@ -145,12 +145,12 @@ export function BlogMembersSection({ blog, blogId }: BlogMembersSectionProps) {
                     <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
                       <AvatarImage src={editor.user?.avatar_url ?? undefined} alt="" />
                       <AvatarFallback className="rounded-[var(--radius-sm)] text-xs">
-                        {(editor.user?.nickname || editor.user?.username || '?')[0].toUpperCase()}
+                        {(editor.user?.username || '?')[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground truncate">
-                        {editor.user?.nickname || editor.user?.username || editor.user_id}
+                        {editor.user?.username || editor.user_id}
                       </p>
                       {editor.user?.username && (
                         <p className="text-xs text-muted-foreground truncate">@{editor.user.username}</p>
@@ -174,12 +174,12 @@ export function BlogMembersSection({ blog, blogId }: BlogMembersSectionProps) {
                     <Avatar className="h-8 w-8 shrink-0 rounded-[var(--radius-sm)]">
                       <AvatarImage src={editor.user?.avatar_url ?? undefined} alt="" />
                       <AvatarFallback className="rounded-[var(--radius-sm)] text-xs">
-                        {(editor.user?.nickname || editor.user?.username || '?')[0].toUpperCase()}
+                        {(editor.user?.username || '?')[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground truncate">
-                        {editor.user?.nickname || editor.user?.username || editor.user_id}
+                        {editor.user?.username || editor.user_id}
                       </p>
                       {editor.user?.username && (
                         <p className="text-xs text-muted-foreground truncate">@{editor.user.username}</p>

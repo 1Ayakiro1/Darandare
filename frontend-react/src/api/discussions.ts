@@ -32,13 +32,12 @@ export function transformDiscussion(raw: unknown): Discussion {
     author: authorRaw
       ? {
           id: String(authorRaw.id),
-          nickname: String(authorRaw.nickname || ''),
           username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), username: '', tag: null, avatar_url: null, role: 'user' },
     title: String(r.title || ''),
     content: String(r.content || ''),
     tags: (r.tags as string[]) || [],
@@ -76,13 +75,12 @@ function transformReply(raw: unknown): DiscussionReply {
     author: authorRaw
       ? {
           id: String(authorRaw.id),
-          nickname: String(authorRaw.nickname || ''),
           username: String(authorRaw.username || ''),
           tag: (authorRaw.tag as string) || null,
           avatar_url: (authorRaw.avatar_url as string) || null,
           role: String(authorRaw.role || 'user'),
         }
-      : { id: String(r.author_id), nickname: '', username: '', tag: null, avatar_url: null, role: 'user' },
+      : { id: String(r.author_id), username: '', tag: null, avatar_url: null, role: 'user' },
     content: String(r.content || ''),
     parent_id: (r.parent_id as string) || null,
     is_accepted: Boolean(r.is_accepted),

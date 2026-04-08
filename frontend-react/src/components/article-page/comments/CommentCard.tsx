@@ -129,7 +129,7 @@ export function CommentCard({
     currentUser &&
     (String(comment.author.id) === String(currentUser.id) ||
       (comment.author as { uuid?: string }).uuid === currentUser.uuid ||
-      comment.author.username === currentUser.nickname ||
+      comment.author.username === currentUser.username ||
       isAdmin ||
       isModerator)
   const initials = getInitials(comment.author.username)

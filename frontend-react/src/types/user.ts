@@ -1,7 +1,7 @@
 export interface User {
   id: number
   uuid?: string // Оригинальный UUID из базы данных для запросов
-  nickname: string
+  username: string
   tag?: string
   email?: string // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Email опциональный (скрыт для безопасности)
   avatar?: string
@@ -50,7 +50,7 @@ export interface User {
 
 export interface PublicUser {
   id: number
-  nickname: string
+  username: string
   avatar?: string
   role: string
   isVerified: boolean
@@ -66,7 +66,7 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  nickname: string
+  username: string
   email: string
   password: string
   confirmPassword: string

@@ -10,7 +10,6 @@ export interface AuthorRef {
   id?: string
   uuid?: string
   username: string
-  nickname?: string
   tag?: string
   avatar?: string
 }

@@ -3,7 +3,7 @@
  * Shows type badge, realm badge, title, snippet, author, stats; links to detail page.
  */
 import { useNavigate } from 'react-router';
-import { FileText, ChatCircle, ChatCircle } from '@phosphor-icons/react';
+import { FileText, ChatCircle } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -34,7 +34,7 @@ export function ForYouCard({ item, realmSlug }: ForYouCardProps) {
   const navigate = useNavigate();
   const config = typeConfig[item.type];
   const Icon = config.icon;
-  const displayName = item.author?.nickname || item.author?.username || 'User';
+  const displayName = item.author?.username || 'User';
   const initial = displayName[0]?.toUpperCase() || '?';
   const path = getDetailPath(realmSlug, item.type, item.id);
 

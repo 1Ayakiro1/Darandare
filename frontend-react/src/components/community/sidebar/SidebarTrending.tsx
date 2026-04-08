@@ -81,7 +81,7 @@ export function SidebarTrending() {
               </p>
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                 <span className="truncate max-w-[100px]">
-                  {article.author?.nickname || article.author?.username}
+                  {article.author?.username}
                 </span>
                 <span className="text-border shrink-0">&bull;</span>
                 <span className="shrink-0">

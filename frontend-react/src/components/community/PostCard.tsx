@@ -221,7 +221,7 @@ export function PostCard({
   };
 
   // Display name: username (site-chosen name) > nickname (auto-generated) > 'User'
-  const authorName = localPost.author.username || localPost.author.nickname || 'User';
+  const authorName = localPost.author.username || 'User';
   const authorInitial = authorName[0]?.toUpperCase() || '?';
 
   const formatRelativeTime = (date: string) => {
@@ -293,7 +293,6 @@ export function PostCard({
               user={{
                 id: String(localPost.author.id),
                 username: authorName,
-                nickname: localPost.author.nickname ?? undefined,
                 tag: localPost.author.tag ?? undefined,
                 avatar: localPost.author.avatar_url ?? undefined,
               }}

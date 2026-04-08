@@ -85,10 +85,9 @@ export const ArticleCard = memo(function ArticleCard({
     setIsBookmarked(article.isBookmarked)
   }, [article.isBookmarked])
 
-  // Author display name: normalized Article has author.username; fallbacks for legacy/raw API shape
+  // Author display name: используем только username, fallbacks для legacy API
   const authorName =
     article.author?.username?.trim() ||
-    article.author?.nickname?.trim() ||
     article.author_username?.trim() ||
     article.username?.trim() ||
     ''
@@ -231,7 +230,6 @@ export const ArticleCard = memo(function ArticleCard({
             uuid: article.author?.uuid != null ? String(article.author.uuid) : undefined,
             id: article.author?.id != null ? String(article.author.id) : article.author?.uuid != null ? String(article.author.uuid) : undefined,
             username: authorName || article.author?.username || '',
-            nickname: article.author?.nickname,
             tag: article.author?.tag,
             avatar: article.author?.avatar,
           }}

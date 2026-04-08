@@ -105,7 +105,7 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
   }
 
   const { user, stats } = header;
-  const displayName = user.nickname?.trim() || user.username?.trim() || '';
+  const displayName = user.username?.trim() || '';
   const handle = user.tag ? `@${user.tag}` : (user.username ? `@${user.username}` : '');
   const avatarUrl = normalizeR2Url(user.avatarUrl ?? user.avatar ?? '') ?? undefined;
   const initials = displayName.slice(0, 2).toUpperCase() || '?';
@@ -189,7 +189,7 @@ export function UserCardPopover({ user, children, className }: UserCardPopoverPr
   const userId = getUserProfileId(user);
   const open = openUserId === userId && openTriggerId === triggerId;
 
-  const displayName = user.nickname?.trim() || user.username?.trim() || '';
+  const displayName = user.username?.trim() || '';
 
   const trigger =
     children ?? (
