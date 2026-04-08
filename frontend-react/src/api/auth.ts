@@ -4,7 +4,7 @@
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
-import { NICKNAME_MAX_LENGTH } from '@/lib/profile-constants';
+import { USERNAME_MAX_LENGTH } from '@/lib/profile-constants';
 import type { User } from '@/types/user';
 import { getGamification } from '@/api/gamification';
 import { calculateLevelInfo } from '@/lib/gamification';
@@ -37,7 +37,7 @@ function buildMinimalUserFromAuthUser(authUser: { id: string; created_at?: strin
   return {
     id: uuidToNumber(authUser.id),
     uuid: authUser.id,
-    nickname: '',
+    username: '',
     email: '',
     avatar: undefined,
     coverImage: undefined,
@@ -92,14 +92,13 @@ export async function getCurrentUser(): Promise<User | null> {
       
       // Используем рандомный username вместо данных из Google (обрезаем по лимиту БД)
       const usernameFromMeta = generateRandomUsername(authUser.id)
-      const safeNickname = usernameFromMeta.slice(0, NICKNAME_MAX_LENGTH)
+      const safeUsername = usernameFromMeta.slice(0, USERNAME_MAX_LENGTH)
       // Не используем аватарку из Google - всегда null
       const avatarFromMeta = null
 
     const buildFallbackProfile = () => ({
       id: authUser.id,
-      username: safeNickname,
-      nickname: safeNickname,
+      username: safeUsername,
       avatar: avatarFromMeta,
       avatar_url: avatarFromMeta,
       tag: null,
@@ -129,8 +128,7 @@ export async function getCurrentUser(): Promise<User | null> {
         .from('profiles')
         .insert({
           id: authUser.id,
-          username: safeNickname,
-          nickname: safeNickname,
+          username: safeUsername,
           avatar: avatarFromMeta, // null - не используем данные из Google
           avatar_url: avatarFromMeta, // null - не используем данные из Google
         })
@@ -210,7 +208,7 @@ export async function getCurrentUser(): Promise<User | null> {
     const user: User = {
       id: profile.id ? uuidToNumber(profile.id) : 0,
       uuid: profile.id, // Сохраняем оригинальный UUID для запросов к базе 
-      nickname: profile.username || '',
+      username: profile.username || '',
       email: '',
       avatar: profile.avatar || profile.avatar_url || undefined,
       coverImage: profile.cover_image || profile.cover_url || undefined,

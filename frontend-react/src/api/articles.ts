@@ -1422,7 +1422,6 @@ export async function getTrendingAuthorsFromSnapshot(
           id,
           uuid: typeof p.id === 'string' ? p.id : undefined,
           username: (p.username as string) ?? '',
-          nickname: (p.nickname as string) ?? '',
           tag: (p.tag as string) ?? '',
           avatar: (p.avatar as string) ?? undefined,
           coverImage: (p.cover_image as string) ?? undefined,

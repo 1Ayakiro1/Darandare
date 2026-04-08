@@ -21,14 +21,50 @@ WHERE (username IS NULL OR username = '' OR username = 'null')
   AND nickname != '';
 
 -- ============================================================================
--- STEP 3: Remove nickname columns
+-- STEP 3: Find and remove dependent objects before dropping nickname columns
 -- ============================================================================
 
--- Remove nickname column from profiles table
+-- First, let's find all objects that depend on nickname columns
+-- This will help us identify what needs to be dropped
+
+-- Drop any triggers that depend on nickname column
+DO $$
+DECLARE
+    trigger_record RECORD;
+BEGIN
+    -- Drop triggers on realm_profiles that reference nickname
+    FOR trigger_record IN 
+        SELECT trigger_name, event_object_table
+        FROM information_schema.triggers 
+        WHERE event_object_table IN ('profiles', 'realm_profiles')
+        AND trigger_name ILIKE '%nickname%'
+        OR trigger_name ILIKE '%sync%'
+    LOOP
+        EXECUTE 'DROP TRIGGER IF EXISTS ' || trigger_record.trigger_name || 
+                ' ON ' || trigger_record.event_object_table;
+        RAISE NOTICE 'Dropped trigger: %', trigger_record.trigger_name;
+    END LOOP;
+    
+    -- Drop the specific trigger mentioned in the error
+    EXECUTE 'DROP TRIGGER IF EXISTS tr_sync_realm_profile_display_name_to_profiles ON public.realm_profiles';
+    
+    -- Drop corresponding functions
+    FOR trigger_record IN 
+        SELECT routine_name
+        FROM information_schema.routines 
+        WHERE routine_name ILIKE '%sync%'
+        AND routine_name ILIKE '%nickname%'
+        OR routine_name = 'sync_realm_profile_display_name_to_profiles'
+    LOOP
+        EXECUTE 'DROP FUNCTION IF EXISTS ' || trigger_record.routine_name || '()';
+        RAISE NOTICE 'Dropped function: %', trigger_record.routine_name;
+    END LOOP;
+END $$;
+
+-- Now safely remove nickname columns
 ALTER TABLE public.profiles 
 DROP COLUMN IF EXISTS nickname;
 
--- Remove nickname column from realm_profiles table  
 ALTER TABLE public.realm_profiles
 DROP COLUMN IF EXISTS nickname;
 
@@ -244,17 +280,26 @@ CREATE INDEX IF NOT EXISTS idx_realm_profiles_username ON public.realm_profiles(
 -- ============================================================================
 
 -- Verify nickname columns are gone
--- SELECT column_name FROM information_schema.columns WHERE table_name = 'profiles' AND column_name = 'nickname';
--- SELECT column_name FROM information_schema.columns WHERE table_name = 'realm_profiles' AND column_name = 'nickname';
+SELECT column_name FROM information_schema.columns WHERE table_name = 'profiles' AND column_name = 'nickname';
+SELECT column_name FROM information_schema.columns WHERE table_name = 'realm_profiles' AND column_name = 'nickname';
+
+-- Verify no nickname-related triggers remain
+SELECT trigger_name, event_object_table FROM information_schema.triggers 
+WHERE event_object_table IN ('profiles', 'realm_profiles')
+AND (trigger_name ILIKE '%nickname%' OR trigger_name ILIKE '%sync%');
+
+-- Verify no nickname-related functions remain  
+SELECT routine_name FROM information_schema.routines 
+WHERE routine_name ILIKE '%nickname%' OR routine_name ILIKE '%sync%';
 
 -- Verify all profiles have usernames
--- SELECT COUNT(*) FROM public.profiles WHERE username IS NULL OR username = '';
+SELECT COUNT(*) as empty_usernames FROM public.profiles WHERE username IS NULL OR username = '';
 
 -- Verify get_display_profile function works
--- SELECT * FROM public.get_display_profile(your_user_id, your_realm_id) LIMIT 1;
+SELECT * FROM public.get_display_profile((SELECT id FROM public.profiles LIMIT 1), NULL) LIMIT 1;
 
 -- Test random username generation
--- SELECT public.generate_random_username();
+SELECT public.generate_random_username();
 
 -- ============================================================================
 -- CLEANUP

@@ -5,7 +5,7 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
-import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants';
+import { USERNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants';
 import type { UserProfile, ProfileUnifiedComment } from '@/types/profile';
 import type { Article } from '@/types/article';
 import type { Post } from '@/types/post';
@@ -735,8 +735,8 @@ export async function updateProfile(
     if (!effectiveUserId) throw new Error('Not authenticated');
 
     const trimmedUsername = input.username !== undefined ? input.username.trim() : undefined;
-    if (trimmedUsername !== undefined && trimmedUsername.length > NICKNAME_MAX_LENGTH) {
-      throw new Error('Nickname must be at most 24 characters');
+    if (trimmedUsername !== undefined && trimmedUsername.length > USERNAME_MAX_LENGTH) {
+      throw new Error('Username must be at most 24 characters');
     }
 
     if (realmId) {
@@ -745,7 +745,6 @@ export async function updateProfile(
         user_id: effectiveUserId,
         realm_id: realmId,
         username: null,
-        nickname: null,
         tag: null,
         bio: null,
         avatar: null,
@@ -757,7 +756,6 @@ export async function updateProfile(
         user_id: effectiveUserId,
         realm_id: realmId,
         username: trimmedUsername !== undefined ? trimmedUsername : (base.username ?? null),
-        nickname: trimmedUsername !== undefined ? trimmedUsername : (base.nickname ?? base.username ?? null),
         tag: base.tag ?? null,
         bio: input.bio !== undefined ? input.bio : (base.bio ?? null),
         avatar: input.avatar !== undefined ? input.avatar : (base.avatar ?? null),

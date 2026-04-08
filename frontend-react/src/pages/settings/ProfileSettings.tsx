@@ -30,7 +30,7 @@ import { ProfilePreviewCard } from '@/components/settings/ProfilePreviewCard'
 import { EditProfileModal } from '@/components/settings/EditProfileModal'
 import { SocialLinksModal } from '@/components/settings/SocialLinksModal'
 import { ProfessionalDetailsModal } from '@/components/settings/ProfessionalDetailsModal'
-import { NICKNAME_MAX_LENGTH } from '@/lib/profile-constants'
+import { USERNAME_MAX_LENGTH } from '@/lib/profile-constants'
 
 const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
@@ -102,7 +102,7 @@ export function ProfileSettings() {
   const [isProfessionalOpen, setIsProfessionalOpen] = useState(false)
 
   // Basic profile state
-  const [nickname, setNickname] = useState(user?.nickname ?? '')
+  const [nickname, setNickname] = useState(user?.username ?? '')
   const [bio, setBio] = useState(user?.bio ?? '')
   const [tag, setTag] = useState((user as any)?.tag ?? '')
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatar ?? null)
@@ -152,7 +152,7 @@ export function ProfileSettings() {
   const [professionalSaving, setProfessionalSaving] = useState(false)
 
   // Initial values refs
-  const initialNickname = user?.nickname ?? ''
+  const initialNickname = user?.username ?? ''
   const initialBio = user?.bio ?? ''
   const initialTag = (user as any)?.tag ?? ''
   
@@ -252,7 +252,7 @@ export function ProfileSettings() {
       toast.error(t('settings.profile.nicknameTooShort'))
       return
     }
-    if (trimmedNickname.length > NICKNAME_MAX_LENGTH) {
+    if (trimmedNickname.length > USERNAME_MAX_LENGTH) {
       toast.error(t('settings.profile.nicknameTooLong'))
       return
     }
@@ -315,7 +315,7 @@ export function ProfileSettings() {
         setCoverFile(null)
         setAvatarRemoved(false)
         setCoverRemoved(false)
-        setNickname(currentUser.nickname)
+        setNickname(currentUser.username)
         setBio(currentUser.bio ?? '')
         setAvatarPreview(currentUser.avatar ?? null)
         setCoverPreview(currentUser.coverImage ?? null)
@@ -506,7 +506,7 @@ export function ProfileSettings() {
     officeHours.trim() !== professionalInitialRef.current.officeHours ||
     collaborationNotes.trim() !== professionalInitialRef.current.collaborationNotes
 
-  const colorClass = avatarPreview ? 'bg-muted/60' : getAvatarColor(nickname || user?.nickname || 'A')
+  const colorClass = avatarPreview ? 'bg-muted/60' : getAvatarColor(nickname || user?.username || 'A')
 
   // Get profile summary for tooltip
   const profileSummary = useMemo(() => {
@@ -565,7 +565,7 @@ export function ProfileSettings() {
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-base font-semibold text-white">
-                {(nickname || user?.nickname || 'A').charAt(0).toUpperCase()}
+                {(nickname || user?.username || 'A').charAt(0).toUpperCase()}
               </div>
             )}
           </div>
@@ -573,7 +573,7 @@ export function ProfileSettings() {
           {/* Profile info */}
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">
-              {nickname || user?.nickname || t('settings.profile.noNickname')}
+              {nickname || user?.username || t('settings.profile.noNickname')}
             </p>
             <Tooltip delayDuration={300}>
               <TooltipTrigger asChild>

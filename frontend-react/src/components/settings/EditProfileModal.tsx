@@ -11,7 +11,7 @@ import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { createCroppedImageBlob } from '@/lib/image-crop'
-import { NICKNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
+import { USERNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { useSubscription } from '@/hooks/useSubscription'
 
 const BIO_LIMIT = 280
@@ -455,12 +455,12 @@ export function EditProfileModal({
                       onFocus={() => setIsNicknameFocused(true)}
                       onBlur={() => setIsNicknameFocused(false)}
                       placeholder=""
-                      maxLength={NICKNAME_MAX_LENGTH}
+                      maxLength={USERNAME_MAX_LENGTH}
                       className={cn("h-10", isNicknameFocused ? "pr-12" : "pr-3")}
                     />
                     {isNicknameFocused && (
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                        {NICKNAME_MAX_LENGTH - nickname.length}
+                        {USERNAME_MAX_LENGTH - nickname.length}
                       </span>
                     )}
                   </div>
