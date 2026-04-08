@@ -177,7 +177,7 @@ export default function DiscussionDetailPage() {
     );
   }
 
-  const authorInitial = (discussion.author.nickname || '?')[0]?.toUpperCase();
+  const authorInitial = (discussion.author.username || '?')[0]?.toUpperCase();
   const { isAdmin = false, isModerator = false } = useAdminRole() || {};
   const isAuthor =
     user && discussion && String((user as unknown as Record<string, unknown>).id) === discussion.author_id;
@@ -240,7 +240,7 @@ export default function DiscussionDetailPage() {
                 >
                   <AvatarImage
                     src={normalizeR2Url(discussion.author.avatar_url || '') ?? undefined}
-                    alt={discussion.author.nickname}
+                    alt={discussion.author.username}
                   />
                   <AvatarFallback className="text-xs rounded-[var(--radius-md)]">
                     {authorInitial}
@@ -248,7 +248,7 @@ export default function DiscussionDetailPage() {
                 </Avatar>
                 <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                   <span className="text-sm font-semibold text-foreground truncate leading-tight">
-                    {discussion.author.nickname || discussion.author.tag || 'User'}
+                    {discussion.author.username || discussion.author.tag || 'User'}
                   </span>
                   <span className="text-xs text-muted-foreground leading-tight">
                     {timeAgo(discussion.published_at, t)}

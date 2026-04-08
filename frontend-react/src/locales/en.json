@@ -3588,6 +3588,7 @@
     "loading": "Loading article...",
     "error": "Error loading article",
     "errorDescription": "The article could not be loaded. Please try again later.",
+    "retry": "Retry",
     "wait": "Please wait",
     "waitDescription": "The article hasn't loaded yet. Please try again in a moment.",
     "reactionRecorded": "Your reaction has been recorded",

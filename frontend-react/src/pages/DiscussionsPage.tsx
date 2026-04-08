@@ -342,7 +342,7 @@ export default function DiscussionsPage() {
                   {q.title}
                 </p>
                 <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                  {q.author.nickname || q.author.tag}
+                  {q.author.username || q.author.tag}
                 </p>
               </button>
             ))}
@@ -440,7 +440,7 @@ export default function DiscussionsPage() {
                     {q.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                    {q.author.nickname || q.author.tag}
+                    {q.author.username || q.author.tag}
                   </p>
                 </button>
               ))
@@ -690,8 +690,8 @@ export default function DiscussionsPage() {
               >
                 {t(
                   `discussions.filter.${
-                    typeFilter === 'question'
-                      ? 'questions'
+                    typeFilter === 'discussion'
+                      ? 'discussions'
                       : typeFilter === 'poll'
                         ? 'polls'
                         : 'discussions'

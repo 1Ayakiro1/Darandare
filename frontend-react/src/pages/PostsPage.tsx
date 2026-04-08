@@ -102,7 +102,7 @@ export default function PostsPage() {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: [
-      ...queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id),
+      ...queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id?.toString()),
       'feed',
       feedBlogIdsList,
     ],
@@ -235,7 +235,7 @@ export default function PostsPage() {
                   </p>
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                     <span className="truncate max-w-[100px]">
-                      {post.author.nickname || post.author.tag}
+                      {post.author.username || post.author.tag}
                     </span>
                     <span className="text-border shrink-0">&bull;</span>
                     <span className="flex items-center gap-0.5">
@@ -360,7 +360,7 @@ export default function PostsPage() {
                 </p>
                 <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                   <span className="truncate max-w-[100px]">
-                    {post.author.nickname || post.author.tag}
+                    {post.author.username || post.author.tag}
                   </span>
                   <span className="text-border shrink-0">&bull;</span>
                   <span className="flex items-center gap-0.5">
@@ -513,7 +513,7 @@ export default function PostsPage() {
                   setReportOpen(true);
                 }}
                 onDeleted={() => {
-                  queryClient.invalidateQueries({ queryKey: queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id) });
+                  queryClient.invalidateQueries({ queryKey: queryKeys.postsList(realmSlug, page, PAGE_SIZE, sort, '', tagFilter ?? null, user?.id?.toString()) });
                   queryClient.invalidateQueries({ queryKey: queryKeys.postsPrefix() });
                 }}
               />
