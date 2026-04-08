@@ -351,7 +351,7 @@ export default function EditArticlePage() {
             const isAuthor =
               (userIdStr && authorIdStr && userIdStr === authorIdStr) ||
               (article.author?.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
-              (article.author?.username && user.nickname && article.author.username === user.nickname)
+              (article.author?.username && user.username && article.author.username === user.username)
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
@@ -2371,7 +2371,7 @@ export default function EditArticlePage() {
                   <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      <span className="font-medium">{user?.nickname || user?.email || 'You'}</span>
+                      <span className="font-medium">{user?.username || user?.email || 'You'}</span>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

@@ -45,10 +45,9 @@ async function getRealmProfileRow(
 }
 
 /** Map profiles row or realm_profiles row to minimal shape (id = user id for links). */
-function toMinimalShape(row: { id?: string; user_id?: string; username?: string | null; nickname?: string | null; tag?: string | null; avatar?: string | null }): {
+function toMinimalShape(row: { id?: string; user_id?: string; username?: string | null; tag?: string | null; avatar?: string | null }): {
   id: string;
   username: string;
-  nickname: string;
   tag?: string;
   avatar?: string;
 } {
@@ -56,7 +55,6 @@ function toMinimalShape(row: { id?: string; user_id?: string; username?: string 
   return {
     id,
     username: row.username ?? '',
-    nickname: row.nickname ?? row.username ?? '',
     tag: row.tag ?? undefined,
     avatar: row.avatar ?? undefined,
   };
@@ -156,7 +154,7 @@ export async function getUserProfileMinimal(
       if (row) return toMinimalShape(row);
       const { data } = await supabase
         .from('profiles')
-        .select('id, username, nickname, tag, avatar')
+        .select('id, username, tag, avatar')
         .eq('id', userIdStr)
         .maybeSingle();
       return data ? toMinimalShape(data) : null;
@@ -164,7 +162,7 @@ export async function getUserProfileMinimal(
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, nickname, tag, avatar')
+      .select('id, username, tag, avatar')
       .eq('id', userIdStr)
       .maybeSingle();
 
@@ -217,7 +215,6 @@ export async function getUserProfile(
         profile = {
           id: realmRow.user_id,
           username: realmRow.username ?? '',
-          nickname: realmRow.nickname ?? realmRow.username ?? '',
           tag: realmRow.tag,
           bio: realmRow.bio,
           avatar: realmRow.avatar,

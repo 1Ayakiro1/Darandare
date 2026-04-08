@@ -364,7 +364,7 @@ export default function ProfilePage() {
     staleTime: 2 * 60 * 1000,
   })
 
-  useDocumentTitle(profile?.user?.nickname || profile?.user?.username || t('accountSheet.profile'))
+  useDocumentTitle(profile?.user?.username || t('accountSheet.profile'))
 
   const { level, xpIntoLevel, xpForLevel, streakDays, achievements, recentActivity, setStatsForAchievements } =
     useGamificationStore(
@@ -439,7 +439,7 @@ export default function ProfilePage() {
   const coverSrc = coverError ? null : normalizeR2Url(rawCover)
   const displayTag = profile?.user?.tag ?? (currentUser as { tag?: string })?.tag ?? null
   const displayUsername = isOwnProfile
-    ? currentUser?.nickname ?? (currentUser as { username?: string })?.username ?? currentUser?.email?.split('@')[0] ?? 'User'
+    ? currentUser?.username ?? currentUser?.email?.split('@')[0] ?? 'User'
     : profile?.user.username || t('profile.unknownNickname')
 
   useEffect(() => {

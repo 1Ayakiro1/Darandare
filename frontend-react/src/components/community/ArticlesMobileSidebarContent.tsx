@@ -18,9 +18,9 @@ import { cn } from '@/lib/utils';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import type { Article } from '@/types/article';
 
-function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
+function authorDisplay(a: { tag?: string; username?: string } | null | undefined): string {
   if (!a) return '—';
-  return (a.tag || a.nickname || a.username || '—').trim() || '—';
+  return (a.tag || a.username || '—').trim() || '—';
 }
 
 function getAuthorBanner(author: Article['author'] | null | undefined): string | null {

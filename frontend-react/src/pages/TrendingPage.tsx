@@ -23,9 +23,9 @@ const PERIODS: { id: TrendingPeriod; labelKey: string }[] = [
 ]
 
 /** Отображаемое имя: сначала никнейм (tag), затем nickname, затем username. */
-function authorDisplay(a: { tag?: string; nickname?: string; username?: string } | null | undefined): string {
+function authorDisplay(a: { tag?: string; username?: string } | null | undefined): string {
   if (!a) return '—'
-  return (a.tag || a.nickname || a.username || '—').trim() || '—'
+  return (a.tag || a.username || '—').trim() || '—'
 }
 
 function formatDateShort(value: string | undefined): string {

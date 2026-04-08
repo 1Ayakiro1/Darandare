@@ -767,7 +767,7 @@ export default function ArticlePage() {
       article.author &&
       ((article.author.id != null && String(article.author.id) === String(user.id)) ||
         (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
-        (article.author.username && user.nickname && article.author.username === user.nickname))
+        (article.author.username && user.username && article.author.username === user.username))
     const canEditArticle = isAuthor;
     const canDeleteArticle = isAuthor || isAdmin || isModerator;
     setRightActions(

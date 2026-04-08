@@ -1,6 +1,4 @@
 import type { Article } from '@/types/article'
-import type { Post } from '@/types/post'
-import type { Discussion } from '@/types/discussion'
 
 /**
  * Minimal author shape for UserCardPopover trigger (article/post/discussion/comment author).
@@ -77,7 +75,6 @@ export interface ProfileUser {
   id: number
   uuid?: string
   username: string
-  nickname?: string
   tag?: string
   bio?: string | null
   memberSince: string

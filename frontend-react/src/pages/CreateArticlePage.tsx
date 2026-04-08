@@ -532,7 +532,7 @@ export default function CreateArticlePage() {
             const isAuthor =
               (userIdStr && authorIdStr && userIdStr === authorIdStr) ||
               (article.author?.uuid && userIdStr && String(article.author.uuid) === userIdStr) ||
-              (article.author?.username && user.nickname && article.author.username === user.nickname)
+              (article.author?.username && user.username && article.author.username === user.username)
 
             if (!isAuthor) {
               toast.error(t('createArticle.editNotAuthorized') || 'Not authorized')
