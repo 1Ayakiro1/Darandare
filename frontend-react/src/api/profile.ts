@@ -24,14 +24,13 @@ async function getRealmProfileRow(
   username: string | null;
   tag: string | null;
   bio: string | null;
-  avatar: string | null;
   cover_image: string | null;
   created_at: string;
   updated_at: string;
 } | null> {
   const { data, error } = await supabase
     .from('realm_profiles')
-    .select('user_id, realm_id, username, tag, bio, avatar, cover_image, created_at, updated_at')
+    .select('user_id, realm_id, username, tag, bio, cover_image, created_at, updated_at')
     .eq('user_id', userId)
     .eq('realm_id', realmId)
     .maybeSingle();
@@ -44,18 +43,17 @@ async function getRealmProfileRow(
 }
 
 /** Map profiles row or realm_profiles row to minimal shape (id = user id for links). */
-function toMinimalShape(row: { id?: string; user_id?: string; username?: string | null; tag?: string | null; avatar?: string | null }): {
+function toMinimalShape(row: { id?: string; user_id?: string; username?: string | null; tag?: string | null; avatar_url?: string | null }): {
   id: string;
   username: string;
-  tag?: string;
-  avatar?: string;
+  tag: string | null;
+  avatar?: string | null;
 } {
-  const id = (row as any).id ?? (row as any).user_id ?? '';
   return {
-    id,
+    id: row.id ?? row.user_id!,
     username: row.username ?? '',
-    tag: row.tag ?? undefined,
-    avatar: row.avatar ?? undefined,
+    tag: row.tag,
+    avatar: row.avatar_url ?? null,
   };
 }
 
@@ -141,8 +139,8 @@ export async function getUserProfileMinimal(
 ): Promise<{
   id: string;
   username: string;
-  tag?: string;
-  avatar?: string;
+  tag: string | null;
+  avatar?: string | null;
 } | null> {
   try {
     const userIdStr = typeof userId === 'number' ? userId.toString() : userId;
@@ -152,7 +150,7 @@ export async function getUserProfileMinimal(
       if (row) return toMinimalShape(row);
       const { data } = await supabase
         .from('profiles')
-        .select('id, username, tag, avatar')
+        .select('id, username, tag, avatar_url')
         .eq('id', userIdStr)
         .maybeSingle();
       return data ? toMinimalShape(data) : null;
@@ -160,7 +158,7 @@ export async function getUserProfileMinimal(
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, tag, avatar')
+      .select('id, username, tag, avatar_url')
       .eq('id', userIdStr)
       .maybeSingle();
 
@@ -210,22 +208,24 @@ export async function getUserProfile(
     if (realmId) {
       const realmRow = await getRealmProfileRow(profileUuid, realmId);
       if (realmRow) {
+        // Получаем avatar_url из основной таблицы profiles
+        const { data: profileRow } = await supabase
+          .from('profiles')
+          .select('avatar_url, role, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url')
+          .eq('id', profileUuid)
+          .maybeSingle();
+          
         profile = {
           id: realmRow.user_id,
           username: realmRow.username ?? '',
           tag: realmRow.tag,
           bio: realmRow.bio,
-          avatar: realmRow.avatar,
+          avatar: (profileRow as any)?.avatar_url, // Используем avatar_url из profiles
           cover_image: realmRow.cover_image,
           created_at: realmRow.created_at,
-          avatar_url: realmRow.avatar,
+          avatar_url: (profileRow as any)?.avatar_url, // Используем avatar_url из profiles
           cover_url: realmRow.cover_image,
         };
-        const { data: profileRow } = await supabase
-          .from('profiles')
-          .select('role, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url')
-          .eq('id', profileUuid)
-          .maybeSingle();
         role = (profileRow as any)?.role;
         followersCountFromProfile = (profileRow as any)?.followers_count ?? null;
         profile.promo_enabled = (profileRow as any)?.promo_enabled ?? false;
@@ -238,7 +238,7 @@ export async function getUserProfile(
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select(
-            'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+            'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
           )
           .eq('id', profileUuid)
           .maybeSingle();
@@ -252,7 +252,7 @@ export async function getUserProfile(
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select(
-          'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+          'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
         )
         .eq('id', profileUuid)
         .maybeSingle();
@@ -284,7 +284,7 @@ export async function getUserProfile(
         const { data: newProfile } = await supabase
           .from('profiles')
           .select(
-            'id, username, role, bio, tag, avatar, cover_image, created_at, followers_count, avatar_url, cover_url, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+            'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
           )
           .eq('id', profileUuid)
           .maybeSingle();
@@ -391,19 +391,15 @@ export async function getUserProfile(
       const normalizeStr = (value: any) => (typeof value === 'string' && value.trim().length > 0 ? value.trim() : null);
       const normalizedTag = typeof profile.tag === 'string' ? profile.tag : null;
       const normalizedAvatar =
-        normalizeStr(profile.avatar) ||
         normalizeStr(profile.avatar_url) ||
         normalizeStr((profile as any).avatarUrl) ||
         normalizeStr((profile as any).avatar_url) ||
-        normalizeStr((profile as any).avatar) ||
         normalizeStr((profile as any).photo_url) ||
         null;
       const normalizedCover =
-        normalizeStr(profile.cover_image) ||
         normalizeStr(profile.cover_url) ||
         normalizeStr((profile as any).coverImageUrl) ||
         normalizeStr((profile as any).coverImage) ||
-        normalizeStr((profile as any).cover_image) ||
         normalizeStr((profile as any).coverUrl) ||
         normalizeStr((profile as any).cover) ||
         normalizeStr((profile as any).banner_url) ||
@@ -607,20 +603,16 @@ export async function getUserProfile(
     const normalizedTag = typeof profile.tag === 'string' ? profile.tag : null
 
     const normalizedAvatar =
-      normalizeStr(profile.avatar) ||
       normalizeStr(profile.avatar_url) ||
       normalizeStr((profile as any).avatarUrl) ||
       normalizeStr((profile as any).avatar_url) ||
-      normalizeStr((profile as any).avatar) ||
       normalizeStr((profile as any).photo_url) ||
       null
 
     const normalizedCover =
-      normalizeStr(profile.cover_image) ||
       normalizeStr(profile.cover_url) ||
       normalizeStr((profile as any).coverImageUrl) ||
       normalizeStr((profile as any).coverImage) ||
-      normalizeStr((profile as any).cover_image) ||
       normalizeStr((profile as any).coverUrl) ||
       normalizeStr((profile as any).cover) ||
       normalizeStr((profile as any).banner_url) ||
@@ -753,7 +745,7 @@ export async function updateProfile(
         username: trimmedUsername !== undefined ? trimmedUsername : (base.username ?? null),
         tag: base.tag ?? null,
         bio: input.bio !== undefined ? input.bio : (base.bio ?? null),
-        avatar: input.avatar !== undefined ? input.avatar : (base.avatar ?? null),
+        // avatar поле удалено из realm_profiles
         cover_image: input.coverImage !== undefined ? stripBlobUrlForApi(input.coverImage) ?? null : (base.cover_image ?? null),
         created_at: base.created_at,
         updated_at: new Date().toISOString(),
@@ -792,11 +784,23 @@ export async function updateProfile(
         logger.error('Error updating realm_profiles', error);
         throw error;
       }
-      // Display name is also synced to profiles by DB trigger (064_sync_realm_profile_display_name_to_profiles) so comments, notifications, posts use the new name. Client update below is a fallback if trigger not yet applied.
+
+      // Обновляем avatar_url в основной таблице profiles если нужно
+      if (input.avatar !== undefined) {
+        const { error: avatarError } = await supabase
+          .from('profiles')
+          .update({ avatar_url: input.avatar })
+          .eq('id', effectiveUserId);
+        if (avatarError) {
+          logger.error('Error updating avatar_url in profiles', avatarError);
+          throw avatarError;
+        }
+      }
+      // Display name is also synced to profiles by DB trigger so comments, notifications, posts use the new name. Client update below is a fallback if trigger not yet applied.
       if (trimmedUsername !== undefined) {
         const { error: profileSyncError } = await supabase
           .from('profiles')
-          .update({ username: trimmedUsername, nickname: trimmedUsername })
+          .update({ username: trimmedUsername }) // nickname поле удалено
           .eq('id', effectiveUserId);
         if (profileSyncError) {
           logger.warn('Failed to sync display name to profiles (realm update succeeded; trigger may still have synced)', profileSyncError);
