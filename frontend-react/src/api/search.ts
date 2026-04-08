@@ -4,7 +4,6 @@ import { logger } from '@/lib/logger'
 export interface Profile {
   id: string
   username: string
-  nickname: string
   avatar_url?: string | null
 }
 

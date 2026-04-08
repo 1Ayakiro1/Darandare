@@ -497,7 +497,7 @@ export function ArticleComments({
   const commentMaxDepth = useCommentMaxDepth()
 
   const currentUserForCard = user
-    ? { id: String(user.id), nickname: user.nickname, uuid: user.uuid }
+    ? { id: String(user.id), username: user.username, uuid: user.uuid }
     : null
 
   const commentsList = isCommentsLoading || isCommentsRefetching ? (

@@ -633,7 +633,6 @@ export async function getArticle(
           author:profiles!articles_author_id_fkey (
             id,
             username,
-            nickname,
             tag,
             avatar
           )
@@ -923,7 +922,6 @@ export async function createArticle(input: {
           author:profiles!articles_author_id_fkey (
             id,
             username,
-            nickname,
             tag,
             avatar
           )
@@ -1391,7 +1389,6 @@ export async function getTrendingAuthorsFromSnapshot(
       profiles (
         id,
         username,
-        nickname,
         tag,
         avatar,
         cover_image,

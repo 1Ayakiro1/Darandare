@@ -189,7 +189,7 @@ export function UserCardPopover({ user, children, className }: UserCardPopoverPr
   const userId = getUserProfileId(user);
   const open = openUserId === userId && openTriggerId === triggerId;
 
-  const displayName = user.username?.trim() || '';
+  const displayName = user.username?.trim() || user.tag?.trim() || `User ${user.id || user.uuid || ''}`;
 
   const trigger =
     children ?? (

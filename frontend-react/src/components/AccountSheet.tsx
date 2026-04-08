@@ -118,7 +118,7 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const displayNickname =
     (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
       ? realmProfileUser.username
-      : null) ?? user?.nickname ?? ''
+      : null) ?? user?.username ?? ''
   const displayAvatar =
     (realmProfileUser && (realmProfileUser as any).avatarUrl
       ? (realmProfileUser as any).avatarUrl

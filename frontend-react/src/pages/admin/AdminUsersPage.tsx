@@ -34,7 +34,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
-import { useEffect } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAppShell } from '@/components/app-shell';
 import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
@@ -269,8 +268,7 @@ export default function AdminUsersPage() {
                         </Avatar>
                         <div>
                           <p className="font-medium text-sm">{user.username}</p>
-                          {user.nickname && <p className="text-xs text-muted-foreground">{user.nickname}</p>}
-                        </div>
+                                                  </div>
                       </div>
                     </TableCell>
                     <TableCell>

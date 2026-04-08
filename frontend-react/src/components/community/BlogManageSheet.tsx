@@ -559,10 +559,10 @@ export function BlogManageSheet({ blogId, blog, open, onOpenChange, onDeleted, o
                             <div className="flex items-center gap-2 min-w-0">
                               <Avatar className="h-8 w-8 shrink-0">
                                 <AvatarImage src={b.user?.avatar_url ?? undefined} />
-                                <AvatarFallback className="text-xs">{(b.user?.nickname || '?')[0]}</AvatarFallback>
+                                <AvatarFallback className="text-xs">{(b.user?.username || '?')[0]}</AvatarFallback>
                               </Avatar>
                               <div className="min-w-0">
-                                <span className="text-sm truncate block">{b.user?.nickname || b.user?.username || b.user_id}</span>
+                                <span className="text-sm truncate block">{b.user?.username || b.user_id}</span>
                                 {b.reason && <span className="text-xs text-muted-foreground truncate block">{b.reason}</span>}
                               </div>
                             </div>

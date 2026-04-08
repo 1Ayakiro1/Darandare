@@ -43,7 +43,7 @@ function transformBlog(raw: unknown): Blog {
         ? {
             id: String((r.owner as Record<string, unknown>).id),
             username: String((r.owner as Record<string, unknown>).username ?? ''),
-            nickname: String((r.owner as Record<string, unknown>).nickname ?? ''),
+            nickname: String((r.owner as Record<string, unknown>).username ?? ''),
             avatar_url: ((r.owner as Record<string, unknown>).avatar_url as string) || null,
           }
         : undefined,
@@ -780,7 +780,7 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
         ? {
             id: String(u.id),
             username: String(u.username ?? ''),
-            nickname: String(u.nickname ?? ''),
+            nickname: String(u.username ?? ''),
             avatar_url: (u.avatar_url as string) || null,
           }
         : undefined,
@@ -945,7 +945,7 @@ export async function getBlogBans(blogId: string): Promise<BlogBan[]> {
         ? {
             id: String(u.id),
             username: String(u.username ?? ''),
-            nickname: String(u.nickname ?? ''),
+            nickname: String(u.username ?? ''),
             avatar_url: (u.avatar_url as string) || null,
           }
         : undefined,

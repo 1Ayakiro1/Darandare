@@ -93,7 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       logger.debug('🔐 Building user from session...')
       const user = await getCurrentUser()
       if (user) {
-        logger.debug('🔐 Setting user:', user.nickname)
+        logger.debug('🔐 Setting user:', user.username)
         get().setUser(user)
         useSubscriptionStore.getState().fetchSubscription().catch((err) => {
           const msg = err instanceof Error ? err.message : String(err)

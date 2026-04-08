@@ -577,11 +577,11 @@ export default function AdminSubscriptionsPage() {
                       className={`w-full text-left px-3 py-1.5 text-sm hover:bg-accent cursor-pointer ${selectedUserId === u.id ? 'bg-primary/5 font-medium' : ''}`}
                       onClick={() => {
                         setSelectedUserId(u.id)
-                        setCreateUserSearch(u.username || u.nickname || u.id)
+                        setCreateUserSearch(u.username || u.id)
                         setCreateUsers([])
                       }}
                     >
-                      {u.username} {u.nickname ? `(${u.nickname})` : ''}
+                      {u.username}
                     </button>
                   ))}
                 </div>

@@ -102,7 +102,7 @@ function AppShellLeftClusterInner({
   const displayNickname =
     (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
       ? realmProfileUser.username
-      : null) ?? user?.nickname ?? ''
+      : null) ?? user?.username ?? ''
   const displayTag =
     (realmProfileUser && (realmProfileUser as any).tag
       ? (realmProfileUser as any).tag

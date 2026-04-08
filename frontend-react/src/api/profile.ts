@@ -22,7 +22,6 @@ async function getRealmProfileRow(
   user_id: string;
   realm_id: string;
   username: string | null;
-  nickname: string | null;
   tag: string | null;
   bio: string | null;
   avatar: string | null;
@@ -32,7 +31,7 @@ async function getRealmProfileRow(
 } | null> {
   const { data, error } = await supabase
     .from('realm_profiles')
-    .select('user_id, realm_id, username, nickname, tag, bio, avatar, cover_image, created_at, updated_at')
+    .select('user_id, realm_id, username, tag, bio, avatar, cover_image, created_at, updated_at')
     .eq('user_id', userId)
     .eq('realm_id', realmId)
     .maybeSingle();
@@ -142,7 +141,6 @@ export async function getUserProfileMinimal(
 ): Promise<{
   id: string;
   username: string;
-  nickname: string;
   tag?: string;
   avatar?: string;
 } | null> {
@@ -917,7 +915,6 @@ export async function updateProfilePromo(input: {
 export async function searchProfilesByTag(tagQuery: string, limit: number = 20): Promise<Array<{
   id: string;
   username: string;
-  nickname?: string;
   tag?: string;
   avatar?: string;
 }>> {
@@ -927,7 +924,7 @@ export async function searchProfilesByTag(tagQuery: string, limit: number = 20):
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, nickname, tag, avatar')
+      .select('id, username, tag, avatar')
       .not('tag', 'is', null)
       .or(`tag.ilike.%${q}%,username.ilike.%${q}%`)
       .limit(limit);
@@ -939,7 +936,6 @@ export async function searchProfilesByTag(tagQuery: string, limit: number = 20):
     return (data || []).map((p: any) => ({
       id: p.id,
       username: p.username || '',
-      nickname: p.nickname,
       tag: p.tag,
       avatar: p.avatar || p.avatar_url,
     }));

@@ -71,7 +71,6 @@ export const useLocalCommentsStore = create<LocalCommentsState>()(
               id: Number(comment.author?.id ?? 0),
               username:
                 comment.author?.username ??
-                comment.author?.nickname ??
                 'You',
               avatar: comment.author?.avatar,
             },

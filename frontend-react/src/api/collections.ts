@@ -165,7 +165,6 @@ export async function getCollectionWithArticles(
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          nickname,
           tag,
           avatar
         )

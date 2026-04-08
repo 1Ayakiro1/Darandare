@@ -174,7 +174,7 @@ export async function getDiscussionsByAuthor(
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `,
         { count: 'exact' }
@@ -232,7 +232,7 @@ export async function getDiscussion(
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -391,7 +391,7 @@ export async function createDiscussion(input: CreateDiscussionInput): Promise<Di
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -489,7 +489,7 @@ export async function updateDiscussion(
         `
         *,
         author:profiles!discussions_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -566,7 +566,7 @@ export async function getDiscussionReplies(discussionId: string): Promise<Discus
         `
         *,
         author:profiles!discussion_replies_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -628,7 +628,7 @@ export async function createReply(
         `
         *,
         author:profiles!discussion_replies_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )

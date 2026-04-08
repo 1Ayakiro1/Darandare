@@ -103,8 +103,7 @@ export default function AdminUserDetailPage() {
               </Badge>
                 {profile.blocked && <Badge variant="destructive">{t('admin.users.banned')}</Badge>}
               </div>
-              {profile.nickname && <p className="text-sm text-muted-foreground">{profile.nickname}</p>}
-              <p className="text-sm text-muted-foreground">
+                            <p className="text-sm text-muted-foreground">
                 {t('admin.users.joined')}: {new Date(profile.created_at).toLocaleDateString()}
               </p>
             </div>

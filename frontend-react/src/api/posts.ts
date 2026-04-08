@@ -118,7 +118,7 @@ const postSelectWithBlog = `
   *,
   blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url, owner_id),
   author:profiles!posts_author_id_fkey (
-    id, nickname, username, tag, avatar_url, role
+    id, username, tag, avatar_url, role
   )
 `;
 
@@ -354,7 +354,7 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
         *,
         blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url),
         author:profiles!posts_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -397,7 +397,7 @@ export async function updatePost(postId: string, input: UpdatePostInput): Promis
         *,
         blog:blogs!posts_blog_id_fkey(id, name, slug, avatar_url),
         author:profiles!posts_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -553,7 +553,7 @@ export async function getPostComments(postId: string): Promise<PostComment[]> {
         `
         *,
         author:profiles!post_comments_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -626,7 +626,7 @@ export async function createPostComment(
         `
         *,
         author:profiles!post_comments_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
@@ -684,7 +684,7 @@ export async function updatePostComment(commentId: string, content: string): Pro
         `
         *,
         author:profiles!post_comments_author_id_fkey (
-          id, nickname, username, tag, avatar_url, role
+          id, username, tag, avatar_url, role
         )
       `
       )
