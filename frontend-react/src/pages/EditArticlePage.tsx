@@ -707,7 +707,6 @@ export default function EditArticlePage() {
         if (currentPreviewImage) {
           draftData.previewImage = currentPreviewImage
           draftData.preview_image = currentPreviewImage // snake_case
-          draftData.cover_url = currentPreviewImage // полное имя поля в базе
         }
 
         // ВАЖНО: Сначала сохраняем в localStorage для быстрого восстановления при потере соединения
@@ -950,7 +949,6 @@ export default function EditArticlePage() {
             if (retryPreviewImage) {
               retryDraftData.previewImage = retryPreviewImage
               retryDraftData.preview_image = retryPreviewImage
-              retryDraftData.cover_url = retryPreviewImage
             }
             
             const newDraft = await createDraft(retryDraftData)
@@ -1084,7 +1082,6 @@ export default function EditArticlePage() {
       if (previewImageUrl) {
         draftData.previewImage = previewImageUrl
         draftData.preview_image = previewImageUrl // snake_case для бэка
-        draftData.cover_url = previewImageUrl // явное поле в таблице
       }
 
       let saved: Article
@@ -1692,7 +1689,6 @@ export default function EditArticlePage() {
           if (previewImage) {
             draftData.previewImage = previewImage
             draftData.preview_image = previewImage
-            draftData.cover_url = previewImage
           }
 
           // Пытаемся сохранить на бэкенд (не блокируем размонтирование)
@@ -1847,7 +1843,6 @@ export default function EditArticlePage() {
       if (previewImageUrl) {
         articleData.previewImage = previewImageUrl
         articleData.preview_image = previewImageUrl // snake_case для бэка
-        articleData.cover_url = previewImageUrl // поле в таблице
       }
 
       logger.debug('[CreateArticlePage] Article data prepared:', {

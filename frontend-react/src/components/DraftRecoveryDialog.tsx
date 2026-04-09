@@ -155,7 +155,6 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
       if (previewImage && !isBlobUrl(previewImage)) {
         draftPayload.previewImage = previewImage
         draftPayload.preview_image = previewImage
-        draftPayload.cover_url = previewImage
       }
 
       // Проверяем, есть ли уже черновик с таким ID
@@ -288,7 +287,7 @@ export function DraftRecoveryDialog({ draftData, localStorageKey, onClose, onPro
             disabled={isDeleting || isSaving}
             className="w-full sm:w-auto min-h-11"
           >
-            <Save className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+            <FloppyDisk className="mr-2 h-4 w-4 shrink-0" aria-hidden />
             {isSaving ? t('common.loading') : t('draftRecovery.saveToDraft')}
           </Button>
         </ResponsiveModal.Footer>

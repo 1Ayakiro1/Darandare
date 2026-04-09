@@ -258,7 +258,7 @@ export default function ArticlePage() {
   const previewSrc = useMemo(() => {
     if (!article) return null
     const raw =
-      (article as any).previewImage ?? (article as any).preview_image ?? (article as any).cover_url ?? null
+      (article as any).previewImage ?? (article as any).preview_image ?? null
     return normalizeR2Url(raw) ?? null
   }, [article])
 

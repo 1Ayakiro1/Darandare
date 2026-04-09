@@ -432,16 +432,19 @@ export function transformArticle(article: any, _userId?: string): Article {
       bio: author?.bio || null,
     },
     previewImage: (() => {
-      const preview = article.cover_url || article.preview_image || article.previewImage || null;
+      const preview = article.preview_image || null;
       if (article.id) {
         console.log(`[transformArticle] Article ${article.id}:`, {
           preview_image: article.preview_image,
-          previewImage: article.previewImage,
-          cover_url: article.cover_url,
+          preview_image_type: typeof article.preview_image,
+          preview_image_length: article.preview_image?.length,
           finalPreview: preview,
-          usedField: preview === article.cover_url ? 'cover_url' : 
-                     preview === article.preview_image ? 'preview_image' : 
-                     preview === article.previewImage ? 'previewImage' : 'none'
+          hasOriginalPreview: !!article.preview_image,
+          previewIsNull: preview === null,
+          previewIsEmpty: preview === '',
+          previewStartsWith: article.preview_image?.substring(0, 50),
+          previewIsUrl: article.preview_image?.startsWith('http'),
+          previewHasSlash: article.preview_image?.includes('/')
         });
       }
       return preview;
@@ -501,6 +504,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const minReadMinutes = typeof params?.minReadMinutes === 'number' ? params?.minReadMinutes : undefined;
     const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
   const minViews = typeof params?.minViews === 'number' ? params?.minViews : undefined;
+  const realmId = params?.realmId?.trim() || undefined;
   // const hubIds = params?.hubIds?.length ? params.hubIds : undefined; // Временно не используется в прямом запросе
 
   try {
@@ -514,24 +518,13 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     }
     const userId = user?.id;
 
-    // Используем рабочий запрос как в getArticle
-    let query = supabase
-      .from('articles')
-      .select(
-        `
-          *,
-          author:profiles!articles_author_id_fkey (
-            id,
-            username,
-            tag,
-            avatar_url
-          )
-        `,
-        { count: 'exact' }
-      )
-      .not('published_at', 'is', null)
-      .order('published_at', { ascending: false })
-      .range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1);
+    // Временно используем RPC функцию как в getArticle для тестирования
+    let query = supabase.rpc('search_articles', {
+      p_user_id: userId,
+      p_realm_id: realmId ?? null,
+      p_skip: (page - 1) * pageSize,
+      p_take: pageSize
+    });
 
     console.log('[getArticles] Using working query like in getArticle');
     console.log('[getArticles] Params received:', params);
@@ -557,6 +550,8 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     console.log('[getArticles] Raw data from Supabase:', data);
     if (data && data.length > 0) {
       console.log('[getArticles] First article raw data:', data[0]);
+      console.log('[getArticles] First article preview_image:', data[0].preview_image);
+      console.log('[getArticles] First article all fields:', Object.keys(data[0]));
     }
 
     if (error) {

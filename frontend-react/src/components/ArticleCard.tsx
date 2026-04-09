@@ -59,8 +59,14 @@ export const ArticleCard = memo(function ArticleCard({
   // Логирование для отладки
   console.log(`[ArticleCard] Article ${article.id}:`, {
     previewImage: article.previewImage,
+    previewImage_type: typeof article.previewImage,
+    previewImage_length: article.previewImage?.length,
     previewSrc,
-    title: article.title?.substring(0, 30)
+    previewSrc_type: typeof previewSrc,
+    previewSrc_before_normalize: article.previewImage,
+    title: article.title?.substring(0, 30),
+    r2PublicUrl: import.meta.env.VITE_R2_PUBLIC_URL,
+    r2BucketName: import.meta.env.VITE_R2_BUCKET_NAME
   });
 
   const reactMutation = useArticleReactionMutation(article.id, { currentArticle: article })

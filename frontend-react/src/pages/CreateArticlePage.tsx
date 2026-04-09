@@ -206,7 +206,7 @@ export default function CreateArticlePage() {
   const bodyCharCount = useMemo(() => getPlainTextFromBlocks(blocks).length, [blocks])
 
   // Функция для загрузки медиа в редактор через R2
-  const handleUploadMedia = useCallback(async (file: File, _type: 'image' | 'video' | 'audio'): Promise<string> => {
+  const handleUploadMedia = useCallback(async (file: File): Promise<string> => {
     if (!user) {
       throw new Error('Пользователь не авторизован')
     }
@@ -253,7 +253,7 @@ export default function CreateArticlePage() {
 
   const blocker = useBlocker(
     useCallback(
-      ({ currentLocation, nextLocation }) => {
+      ({ currentLocation, nextLocation }: { currentLocation: any; nextLocation: any }) => {
         if (!hasUnsavedChanges()) return false
         if (currentLocation.pathname !== nextLocation.pathname) return true
         if (currentLocation.hash !== nextLocation.hash) return true
@@ -1339,7 +1339,6 @@ export default function CreateArticlePage() {
           if (rawPreview && !isBlobUrl(rawPreview)) {
             draftData.previewImage = rawPreview
             draftData.preview_image = rawPreview
-            draftData.cover_url = rawPreview
           }
 
           // Пытаемся сохранить на бэкенд (не блокируем размонтирование)

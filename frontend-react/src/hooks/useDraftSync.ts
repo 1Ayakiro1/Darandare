@@ -151,7 +151,6 @@ export function useDraftSync(params: UseDraftSyncParams) {
       if (previewImage) {
         ;(draftData as any).previewImage = previewImage
         ;(draftData as any).preview_image = previewImage
-        ;(draftData as any).cover_url = previewImage
       }
 
       let saved: Article

@@ -68,10 +68,29 @@ export function stripBlobUrlForApi(url: string | null | undefined): string | nul
  * Иначе возвращает исходную строку (например Supabase Storage URL).
  */
 export function normalizeR2Url(url: string | null | undefined): string | null {
-  if (!url || typeof url !== 'string') return null;
+  console.log('[normalizeR2Url] Input:', {
+    url,
+    url_type: typeof url,
+    url_length: url?.length,
+    r2PublicUrl,
+    r2BucketName
+  });
+  
+  if (!url || typeof url !== 'string') {
+    console.log('[normalizeR2Url] Returning null - invalid input');
+    return null;
+  }
+  
   const trimmed = url.trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith('blob:')) return null;
+  if (!trimmed) {
+    console.log('[normalizeR2Url] Returning null - empty after trim');
+    return null;
+  }
+  
+  if (trimmed.startsWith('blob:')) {
+    console.log('[normalizeR2Url] Returning null - blob URL');
+    return null;
+  }
 
   const base = r2PublicUrl ? r2PublicUrl.replace(/\/$/, '') : '';
 
@@ -104,7 +123,13 @@ export function normalizeR2Url(url: string | null | undefined): string | null {
     return `${base}/${path}`;
   }
 
-  return trimmed;
+  const result = trimmed;
+  console.log('[normalizeR2Url] Final result:', {
+    result,
+    result_type: typeof result,
+    result_length: result?.length
+  });
+  return result;
 }
 
 /**

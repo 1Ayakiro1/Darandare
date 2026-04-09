@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
+import DebugArticleData from '@/components/DebugArticleData'
 import { useAppShell } from '@/components/app-shell'
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
 import {
@@ -764,6 +765,7 @@ export default function HomePage() {
               </Card>
             ) : (
               <>
+                <DebugArticleData />
                 {effectiveViewMode === 'square' ? (
                   isDesktopMdOrUp ? (
                     <TwoColumnMasonry
