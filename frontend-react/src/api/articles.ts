@@ -365,7 +365,7 @@ export function transformArticle(article: any, _userId?: string): Article {
 
   const authorUsername =
     // Приоритет: актуальный username из объекта author
-    author.username ||
+    author?.username ||
     (typeof authorSource === 'string' ? authorSourceString : '') ||
     pickUsername(author) ||
     article.author_username ||
@@ -425,20 +425,23 @@ export function transformArticle(article: any, _userId?: string): Article {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: authorUsername,
-      tag: author.tag || '',
-      avatar_url: author.avatar_url || null,
-      coverImage: author.cover_url || null,
-      coverImageUrl: author.cover_url || null,
-      bio: author.bio || null,
+      tag: author?.tag || '',
+      avatar_url: author?.avatar_url || null,
+      coverImage: author?.cover_url || null,
+      coverImageUrl: author?.cover_url || null,
+      bio: author?.bio || null,
     },
     previewImage: (() => {
-      const preview = article.preview_image || article.previewImage || article.cover_url || null;
+      const preview = article.cover_url || article.preview_image || article.previewImage || null;
       if (article.id) {
         console.log(`[transformArticle] Article ${article.id}:`, {
           preview_image: article.preview_image,
           previewImage: article.previewImage,
           cover_url: article.cover_url,
-          finalPreview: preview
+          finalPreview: preview,
+          usedField: preview === article.cover_url ? 'cover_url' : 
+                     preview === article.preview_image ? 'preview_image' : 
+                     preview === article.previewImage ? 'previewImage' : 'none'
         });
       }
       return preview;
