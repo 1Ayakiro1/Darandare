@@ -24,13 +24,12 @@ async function getRealmProfileRow(
   username: string | null;
   tag: string | null;
   bio: string | null;
-  cover_image: string | null;
   created_at: string;
   updated_at: string;
 } | null> {
   const { data, error } = await supabase
     .from('realm_profiles')
-    .select('user_id, realm_id, username, tag, bio, cover_image, created_at, updated_at')
+    .select('user_id, realm_id, username, tag, bio, created_at, updated_at')
     .eq('user_id', userId)
     .eq('realm_id', realmId)
     .maybeSingle();
@@ -50,9 +49,9 @@ function toMinimalShape(row: { id?: string; user_id?: string; username?: string 
   avatar?: string | null;
 } {
   return {
-    id: row.id ?? row.user_id!,
+    id: row.id ?? row.user_id ?? '',
     username: row.username ?? '',
-    tag: row.tag,
+    tag: row.tag ?? null,
     avatar: row.avatar_url ?? null,
   };
 }
@@ -220,11 +219,9 @@ export async function getUserProfile(
           username: realmRow.username ?? '',
           tag: realmRow.tag,
           bio: realmRow.bio,
-          avatar: (profileRow as any)?.avatar_url, // Используем avatar_url из profiles
-          cover_image: realmRow.cover_image,
+          avatar_url: (profileRow as any)?.avatar_url,
+          cover_url: (profileRow as any)?.cover_url ?? null,
           created_at: realmRow.created_at,
-          avatar_url: (profileRow as any)?.avatar_url, // Используем avatar_url из profiles
-          cover_url: realmRow.cover_image,
         };
         role = (profileRow as any)?.role;
         followersCountFromProfile = (profileRow as any)?.followers_count ?? null;
@@ -271,7 +268,6 @@ export async function getUserProfile(
             {
               id: profileUuid,
               username: usernameFromUuid,
-              nickname: usernameFromUuid,
               role: 'user',
               created_at: new Date().toISOString(),
             },
@@ -311,7 +307,7 @@ export async function getUserProfile(
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         ),
         comments:comments!comments_article_id_fkey (
           id
@@ -734,8 +730,6 @@ export async function updateProfile(
         username: null,
         tag: null,
         bio: null,
-        avatar: null,
-        cover_image: null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -745,8 +739,6 @@ export async function updateProfile(
         username: trimmedUsername !== undefined ? trimmedUsername : (base.username ?? null),
         tag: base.tag ?? null,
         bio: input.bio !== undefined ? input.bio : (base.bio ?? null),
-        // avatar поле удалено из realm_profiles
-        cover_image: input.coverImage !== undefined ? stripBlobUrlForApi(input.coverImage) ?? null : (base.cover_image ?? null),
         created_at: base.created_at,
         updated_at: new Date().toISOString(),
       };
@@ -813,16 +805,13 @@ export async function updateProfile(
     const updateData: any = {};
     if (trimmedUsername !== undefined) {
       updateData.username = trimmedUsername;
-      updateData.nickname = trimmedUsername;
     }
     if (input.bio !== undefined) updateData.bio = input.bio;
     if (input.avatar !== undefined) {
-      updateData.avatar = input.avatar;
       updateData.avatar_url = input.avatar;
     }
     if (input.coverImage !== undefined) {
       const safe = stripBlobUrlForApi(input.coverImage) ?? null;
-      updateData.cover_image = safe;
       updateData.cover_url = safe;
     }
     if (input.tag !== undefined) {

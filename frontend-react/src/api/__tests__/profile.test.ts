@@ -19,7 +19,6 @@ vi.mock('@/lib/supabase', () => ({
         const profileRow = {
           id: mockUserId,
           username: 'testuser',
-          nickname: 'Test User',
           role: 'user',
           bio: '',
           tag: null,
@@ -44,7 +43,6 @@ vi.mock('@/lib/supabase', () => ({
           user_id: mockUserId,
           realm_id: mockRealmId,
           username: 'realmuser',
-          nickname: 'Realm User',
           tag: 'realmtag',
           bio: null,
           avatar: null,
@@ -110,7 +108,6 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     const profile = await getUserProfileMinimal(mockUserId)
     expect(profile).toBeDefined()
     expect(profile?.username).toBe('testuser')
-    expect(profile?.nickname).toBe('Test User')
   })
 
   it('getUserProfile returns UserProfile for valid userId', async () => {
@@ -128,7 +125,6 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     const profile = await getUserProfileMinimal(mockUserId, mockRealmId)
     expect(profile).toBeDefined()
     expect(profile?.username).toBe('realmuser')
-    expect(profile?.nickname).toBe('Realm User')
     expect(profile?.id).toBe(mockUserId)
   })
 
@@ -181,6 +177,6 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
   it('updateProfile throws when username exceeds 24 characters', async () => {
     await expect(
       updateProfile({ username: 'a'.repeat(25) }, mockUserId, null)
-    ).rejects.toThrow('Nickname must be at most 24 characters')
+    ).rejects.toThrow('Username must be at most 24 characters')
   })
 })

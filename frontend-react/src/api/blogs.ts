@@ -43,7 +43,6 @@ function transformBlog(raw: unknown): Blog {
         ? {
             id: String((r.owner as Record<string, unknown>).id),
             username: String((r.owner as Record<string, unknown>).username ?? ''),
-            nickname: String((r.owner as Record<string, unknown>).username ?? ''),
             avatar_url: ((r.owner as Record<string, unknown>).avatar_url as string) || null,
           }
         : undefined,
@@ -98,7 +97,7 @@ export async function createBlog(input: CreateBlogInput): Promise<Blog> {
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `
     )
     .single();
@@ -151,7 +150,7 @@ export async function createBlogWithoutMedia(params: {
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `,
     )
     .single();
@@ -247,7 +246,7 @@ export async function updateBlog(blogId: string, input: UpdateBlogInput): Promis
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `
     )
     .single();
@@ -316,7 +315,7 @@ export async function getBlogBySlug(slug: string, options?: { realmId?: string |
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `
     )
     .eq('slug', slug);
@@ -356,7 +355,7 @@ export async function getBlogById(id: string): Promise<Blog> {
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `
     )
     .eq('id', id)
@@ -407,7 +406,7 @@ export async function getBlogs(params: BlogsQueryParams = {}): Promise<{ blogs: 
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `,
       { count: 'exact' }
     )
@@ -552,7 +551,7 @@ export async function getBlogsWhereUserCanPublish(realmId?: string | null): Prom
     .select(
       `
       *,
-      owner:profiles!owner_id (id, username, nickname, avatar_url)
+      owner:profiles!owner_id (id, username, avatar_url)
     `
     )
     .eq('owner_id', user.id)
@@ -755,7 +754,7 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
     .select(
       `
       blog_id, user_id, added_by, created_at, role,
-      user:profiles!user_id (id, username, nickname, avatar_url)
+      user:profiles!user_id (id, username, avatar_url)
     `
     )
     .eq('blog_id', blogId)
@@ -780,7 +779,6 @@ export async function getBlogEditors(blogId: string): Promise<BlogEditor[]> {
         ? {
             id: String(u.id),
             username: String(u.username ?? ''),
-            nickname: String(u.username ?? ''),
             avatar_url: (u.avatar_url as string) || null,
           }
         : undefined,

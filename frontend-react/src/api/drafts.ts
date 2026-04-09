@@ -60,7 +60,7 @@ function transformDraft(draft: any, _userId?: string): Article {
     author: draft.author || {
       id: draft.author_id,
       username: draft.author?.username || '',
-      avatar: draft.author?.avatar || undefined,
+      avatar: draft.author?.avatar_url || undefined,
     },
     likes: 0, // Черновики не имеют лайков
     dislikes: 0,
@@ -91,7 +91,7 @@ export async function getDrafts(skip: number = 0, take: number = 100): Promise<A
         author:profiles (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .eq('author_id', user.id)
@@ -128,7 +128,7 @@ export async function getDraft(id: string): Promise<Article> {
         author:profiles (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .eq('id', id)
@@ -194,7 +194,7 @@ export async function createDraft(data: {
         author:profiles (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .single();
@@ -275,7 +275,7 @@ export async function updateDraft(
         author:profiles (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .single();

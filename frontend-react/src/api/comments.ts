@@ -65,7 +65,7 @@ function transformComment(raw: any, _userId?: string): Comment {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: author.username || '',
-      avatar: author.avatar || undefined,
+      avatar: author.avatar_url || author.avatar || undefined,
       tag: author.tag || undefined,
     },
     parentId: raw.parent_id ? String(raw.parent_id) : null,
@@ -98,7 +98,7 @@ export async function getArticleComments(
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar,
+          avatar_url,
           tag
         )
       `)
@@ -179,7 +179,7 @@ export async function createComment(data: {
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar,
+          avatar_url,
           tag
         )
       `)
@@ -235,7 +235,7 @@ export async function updateComment(
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .single();
@@ -328,7 +328,7 @@ export async function reactToComment(
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar,
+          avatar_url,
           tag
         )
         `
@@ -443,7 +443,7 @@ export async function getTopComment(
         author:profiles!comments_author_id_fkey (
           id,
           username,
-          avatar,
+          avatar_url,
           tag
         ),
         article:articles!comments_article_id_fkey (

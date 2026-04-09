@@ -345,7 +345,7 @@ export function transformArticle(article: any, _userId?: string): Article {
         id: article.author_id,
         username: article.author_username || '',
         tag: article.author_tag || '',
-        avatar: null,
+        avatar_url: article.author_avatar_url || null,
       };
 
   // Fallbacks: RPC/joins may surface username under different nested keys
@@ -426,9 +426,9 @@ export function transformArticle(article: any, _userId?: string): Article {
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: authorUsername,
       tag: author.tag || '',
-      avatar: author.avatar || null,
-      coverImage: author.cover_image || author.cover_url || null,
-      coverImageUrl: author.cover_image || author.cover_url || null,
+      avatar: author.avatar_url || author.avatar || null,
+      coverImage: author.cover_url || null,
+      coverImageUrl: author.cover_url || null,
       bio: author.bio || null,
     },
     previewImage: article.preview_image || article.previewImage || article.cover_url || null,
@@ -634,7 +634,7 @@ export async function getArticle(
             id,
             username,
             tag,
-            avatar
+            avatar_url
           )
         `
       )
@@ -905,9 +905,8 @@ export async function createArticle(input: {
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          nickname,
           tag,
-          avatar
+          avatar_url
         )
       `)
       .single();
@@ -923,7 +922,7 @@ export async function createArticle(input: {
             id,
             username,
             tag,
-            avatar
+            avatar_url
           )
         `)
         .single();
@@ -1046,7 +1045,7 @@ export async function updateArticle(
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .single();
@@ -1062,7 +1061,7 @@ export async function updateArticle(
           author:profiles!articles_author_id_fkey (
             id,
             username,
-            avatar
+            avatar_url
           )
         `)
         .single();
@@ -1345,10 +1344,8 @@ export async function getTrendingArticlesFromSnapshot(
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          nickname,
           tag,
-          avatar,
-          cover_image,
+          avatar_url,
           cover_url,
           bio
         )
@@ -1390,8 +1387,7 @@ export async function getTrendingAuthorsFromSnapshot(
         id,
         username,
         tag,
-        avatar,
-        cover_image,
+        avatar_url,
         cover_url,
         bio
       )
@@ -1420,9 +1416,9 @@ export async function getTrendingAuthorsFromSnapshot(
           uuid: typeof p.id === 'string' ? p.id : undefined,
           username: (p.username as string) ?? '',
           tag: (p.tag as string) ?? '',
-          avatar: (p.avatar as string) ?? undefined,
-          coverImage: (p.cover_image as string) ?? undefined,
-          coverImageUrl: (p.cover_image as string) ?? (p.cover_url as string) ?? undefined,
+          avatar: (p.avatar_url as string) ?? undefined,
+          coverImage: (p.cover_url as string) ?? undefined,
+          coverImageUrl: (p.cover_url as string) ?? undefined,
           bio: (p.bio as string) ?? undefined,
         },
         score,
@@ -1448,10 +1444,8 @@ async function getTrendingArticlesLegacy(
         author:profiles!articles_author_id_fkey (
           id,
           username,
-          nickname,
           tag,
-          avatar,
-          cover_image,
+          avatar_url,
           cover_url,
           bio
         )

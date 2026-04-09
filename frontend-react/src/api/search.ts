@@ -8,7 +8,7 @@ export interface Profile {
 }
 
 /**
- * Search profiles by username or nickname
+ * Search profiles by username
  */
 export async function searchProfilesByTag(query: string): Promise<Profile[]> {
   if (!query.trim()) return []
@@ -16,8 +16,8 @@ export async function searchProfilesByTag(query: string): Promise<Profile[]> {
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, nickname, avatar_url')
-      .or(`username.ilike.%${query}%,nickname.ilike.%${query}%`)
+      .select('id, username, avatar_url')
+      .or(`username.ilike.%${query}%`)
       .limit(20)
 
     if (error) {

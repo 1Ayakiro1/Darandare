@@ -17,7 +17,7 @@ export interface Blog {
   /** Hubs the blog is linked to */
   hubs?: { id: string; name: string; slug: string }[]
   /** Owner profile (optional) */
-  owner?: { id: string; username: string; nickname: string; avatar_url: string | null }
+  owner?: { id: string; username: string; avatar_url: string | null }
   /** Privacy and visibility settings */
   hide_users?: boolean
   hide_administration?: boolean
@@ -73,7 +73,7 @@ export interface BlogEditor {
   added_by: string
   created_at: string
   role: 'admin' | 'editor'
-  user?: { id: string; username: string; nickname: string; avatar_url: string | null }
+  user?: { id: string; username: string; avatar_url: string | null }
 }
 
 /** Ban record: user cannot subscribe or comment in blog */
@@ -84,5 +84,5 @@ export interface BlogBan {
   reason: string | null
   expires_at: string | null
   created_at: string
-  user?: { id: string; username: string; nickname: string; avatar_url: string | null }
+  user?: { id: string; username: string; avatar_url: string | null }
 }

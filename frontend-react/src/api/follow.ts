@@ -163,7 +163,7 @@ export async function getFollowing(userId: string): Promise<any[]> {
         following:profiles!follows_following_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .eq('follower_id', validatedUserId);
@@ -194,7 +194,7 @@ export async function getFollowers(userId: string): Promise<any[]> {
         follower:profiles!follows_follower_id_fkey (
           id,
           username,
-          avatar
+          avatar_url
         )
       `)
       .eq('following_id', validatedUserId);

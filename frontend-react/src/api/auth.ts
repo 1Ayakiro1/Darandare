@@ -99,7 +99,6 @@ export async function getCurrentUser(): Promise<User | null> {
     const buildFallbackProfile = () => ({
       id: authUser.id,
       username: safeUsername,
-      avatar: avatarFromMeta,
       avatar_url: avatarFromMeta,
       tag: null,
       bio: null,
@@ -129,7 +128,6 @@ export async function getCurrentUser(): Promise<User | null> {
         .insert({
           id: authUser.id,
           username: safeUsername,
-          avatar: avatarFromMeta, // null - не используем данные из Google
           avatar_url: avatarFromMeta, // null - не используем данные из Google
         })
         .select()
@@ -210,8 +208,8 @@ export async function getCurrentUser(): Promise<User | null> {
       uuid: profile.id, // Сохраняем оригинальный UUID для запросов к базе 
       username: profile.username || '',
       email: '',
-      avatar: profile.avatar || profile.avatar_url || undefined,
-      coverImage: profile.cover_image || profile.cover_url || undefined,
+      avatar: profile.avatar_url || undefined,
+      coverImage: profile.cover_url || undefined,
       tag: profile.tag || undefined,
       bio: profile.bio || undefined,
       role: (profile.role || 'user') as 'user' | 'moderator' | 'admin' | 'super_admin',
@@ -221,9 +219,9 @@ export async function getCurrentUser(): Promise<User | null> {
       viewsReceived: 0,
       createdAt: profile.created_at || new Date().toISOString(),
       updatedAt: profile.updated_at || undefined,
-      status: profile.blocked ? 'banned' : 'active',
+      status: 'active',
       isVerified: false,
-      confirmed: !!profile.confirmed,
+      confirmed: true,
       isProfilePublic: true,
       showEmail: false,
       showLastSeen: false,
@@ -516,8 +514,7 @@ export async function signInWithOAuth(provider: OAuthProvider, captchaToken?: st
     }
     
     // Fallback
-    window.location.href = data.url;
-    return { success: true };
+    return { success: false, message: 'OAuth is not supported in this environment (window is undefined).' };
   } catch (error: any) {
     logger.error(`Unexpected OAuth sign in error with ${provider}`, error);
     return {
