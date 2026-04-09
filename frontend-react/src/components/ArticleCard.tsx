@@ -53,20 +53,19 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
-  const previewSrc = normalizeR2Url(article.previewImage) ?? undefined
+  const previewSrc = normalizeR2Url(
+    (article as any).previewImage ?? (article as any).preview_image ?? null
+  ) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   // Логирование для отладки
+  const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
   console.log(`[ArticleCard] Article ${article.id}:`, {
     previewImage: article.previewImage,
-    previewImage_type: typeof article.previewImage,
-    previewImage_length: article.previewImage?.length,
+    preview_image: (article as any).preview_image,
+    rawPreview,
     previewSrc,
-    previewSrc_type: typeof previewSrc,
-    previewSrc_before_normalize: article.previewImage,
-    title: article.title?.substring(0, 30),
-    r2PublicUrl: import.meta.env.VITE_R2_PUBLIC_URL,
-    r2BucketName: import.meta.env.VITE_R2_BUCKET_NAME
+    title: article.title?.substring(0, 30)
   });
 
   const reactMutation = useArticleReactionMutation(article.id, { currentArticle: article })

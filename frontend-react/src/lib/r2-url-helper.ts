@@ -68,10 +68,12 @@ export function stripBlobUrlForApi(url: string | null | undefined): string | nul
  * Иначе возвращает исходную строку (например Supabase Storage URL).
  */
 export function normalizeR2Url(url: string | null | undefined): string | null {
+  console.log('[normalizeR2Url] === FUNCTION CALLED ===');
   console.log('[normalizeR2Url] Input:', {
     url,
     url_type: typeof url,
     url_length: url?.length,
+    url_preview: url?.substring(0, 100),
     r2PublicUrl,
     r2BucketName
   });
@@ -93,6 +95,13 @@ export function normalizeR2Url(url: string | null | undefined): string | null {
   }
 
   const base = r2PublicUrl ? r2PublicUrl.replace(/\/$/, '') : '';
+
+  console.log('[normalizeR2Url] Checking HTTP/HTTPS URL:', {
+    startsWithHttp: trimmed.startsWith('http://'),
+    startsWithHttps: trimmed.startsWith('https://'),
+    includesSupabase: trimmed.includes('supabase.co/storage/v1'),
+    trimmed: trimmed
+  });
 
   // Full R2 or any http(s) URL — use as-is (legacy channels/ keys stay valid in R2)
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
