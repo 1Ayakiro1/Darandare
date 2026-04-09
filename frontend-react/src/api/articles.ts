@@ -511,15 +511,27 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     }
     const userId = user?.id;
 
-    // Используем максимально простой запрос для проверки
+    // Используем рабочий запрос как в getArticle
     let query = supabase
       .from('articles')
-      .select('*', { count: 'exact' })
+      .select(
+        `
+          *,
+          author:profiles!articles_author_id_fkey (
+            id,
+            username,
+            tag,
+            avatar_url
+          )
+        `,
+        { count: 'exact' }
+      )
       .not('published_at', 'is', null)
-      .limit(3); // Временно ограничим для теста
+      .order('published_at', { ascending: false })
+      .range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1);
 
-    // Временно убираем все фильтры для простого теста
-    console.log('[getArticles] Using simple query without filters');
+    console.log('[getArticles] Using working query like in getArticle');
+    console.log('[getArticles] Params received:', params);
 
     const { data, error, count } = await query;
 
@@ -545,6 +557,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     }
 
     if (error) {
+      console.error('[getArticles] Supabase error:', error);
       logger.error('Error fetching articles', error);
       throw error;
     }
