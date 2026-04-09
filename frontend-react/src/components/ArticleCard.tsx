@@ -55,6 +55,20 @@ export const ArticleCard = memo(function ArticleCard({
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
   const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
   const previewSrc = normalizeR2Url(rawPreview) ?? undefined;
+  const [urlStatus, setUrlStatus] = useState<string>('checking...');
+  
+  // Проверяем URL
+  useEffect(() => {
+    if (previewSrc) {
+      fetch(previewSrc, { method: 'HEAD' })
+        .then(response => {
+          setUrlStatus(`${response.status} ${response.statusText}`);
+        })
+        .catch(error => {
+          setUrlStatus(`ERROR: ${error.message}`);
+        });
+    }
+  }, [previewSrc]);
   
   // ВРЕМЕННЫЙ ТЕСТ - покажем что у нас есть
   console.log('=== ARTICLE CARD DEBUG ===');
@@ -228,7 +242,12 @@ export const ArticleCard = memo(function ArticleCard({
       }}>
         DEBUG: {article.id}<br/>
         Raw: {rawPreview?.substring(0, 50)}...<br/>
-        Src: {previewSrc?.substring(0, 50)}...
+        Src: {previewSrc?.substring(0, 50)}...<br/>
+        HidePreview: {hidePreview ? 'TRUE' : 'FALSE'}<br/>
+        Loaded: {previewLoaded ? 'TRUE' : 'FALSE'}<br/>
+        Error: {previewError ? 'TRUE' : 'FALSE'}<br/>
+        URL Status: {urlStatus}<br/>
+        Full URL: {previewSrc}
       </div>
       <Card
         className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-0 cursor-pointer hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
@@ -378,18 +397,29 @@ export const ArticleCard = memo(function ArticleCard({
           )}
 
           {!hidePreview && (
-            <ArticleCardPreview
-              src={previewSrc}
-              alt=""
-              title={article.title}
-              loaded={previewLoaded}
-              error={previewError}
-              onLoad={() => setPreviewLoaded(true)}
-              onError={() => setPreviewError(true)}
-              compact={false}
-              loadErrorLabel={t('article.previewLoadError')}
-              noPreviewLabel={t('article.noPreview')}
-            />
+            <>
+              {/* ВРЕМЕННЫЙ ТЕСТ - максимально простой img */}
+              <img 
+                src={previewSrc} 
+                alt="test"
+                width="200"
+                height="200"
+              />
+              {/* Оригинальный компонент */}
+              {/*
+              <ArticleCardPreview
+                src={previewSrc}
+                alt=""
+                title={article.title}
+                loaded={previewLoaded}
+                error={previewError}
+                onLoad={() => setPreviewLoaded(true)}
+                onError={() => setPreviewError(true)}
+                compact={false}
+                showTime={false}
+              />
+              */}
+            </>
           )}
 
           <ArticleCardTags
