@@ -68,52 +68,22 @@ export function stripBlobUrlForApi(url: string | null | undefined): string | nul
  * Иначе возвращает исходную строку (например Supabase Storage URL).
  */
 export function normalizeR2Url(url: string | null | undefined): string | null {
-  console.log('[normalizeR2Url] === FUNCTION CALLED ===');
-  console.log('[normalizeR2Url] Input:', {
-    url,
-    url_type: typeof url,
-    url_length: url?.length,
-    url_preview: url?.substring(0, 100),
-    r2PublicUrl,
-    r2BucketName
-  });
-  
-  if (!url || typeof url !== 'string') {
-    console.log('[normalizeR2Url] Returning null - invalid input');
-    return null;
-  }
-  
+  if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
-  if (!trimmed) {
-    console.log('[normalizeR2Url] Returning null - empty after trim');
-    return null;
-  }
-  
-  if (trimmed.startsWith('blob:')) {
-    console.log('[normalizeR2Url] Returning null - blob URL');
-    return null;
-  }
+  if (!trimmed) return null;
+  if (trimmed.startsWith('blob:')) return null;
 
   const base = r2PublicUrl ? r2PublicUrl.replace(/\/$/, '') : '';
-
-  console.log('[normalizeR2Url] Checking HTTP/HTTPS URL:', {
-    startsWithHttp: trimmed.startsWith('http://'),
-    startsWithHttps: trimmed.startsWith('https://'),
-    includesSupabase: trimmed.includes('supabase.co/storage/v1'),
-    trimmed: trimmed
-  });
 
   // Full R2 or any http(s) URL — use as-is (legacy channels/ keys stay valid in R2)
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     // Supabase Storage URLs - используем как есть
     if (trimmed.includes('supabase.co/storage/v1')) {
-      console.log('[normalizeR2Url] Supabase Storage URL detected, using as-is:', trimmed);
       return trimmed;
     }
     // R2 URLs с нашим base
     if (base && trimmed.includes(base)) return trimmed;
     // Другие http(s) URL - используем как есть
-    console.log('[normalizeR2Url] Other HTTP URL, using as-is:', trimmed);
     return trimmed;
   }
 
@@ -140,13 +110,7 @@ export function normalizeR2Url(url: string | null | undefined): string | null {
     return `${base}/${path}`;
   }
 
-  const result = trimmed;
-  console.log('[normalizeR2Url] Final result:', {
-    result,
-    result_type: typeof result,
-    result_length: result?.length
-  });
-  return result;
+  return trimmed;
 }
 
 /**

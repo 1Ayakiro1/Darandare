@@ -431,24 +431,7 @@ export function transformArticle(article: any, _userId?: string): Article {
       coverImageUrl: author?.cover_url || null,
       bio: author?.bio || null,
     },
-    previewImage: (() => {
-      const preview = article.preview_image || null;
-      if (article.id) {
-        console.log(`[transformArticle] Article ${article.id}:`, {
-          preview_image: article.preview_image,
-          preview_image_type: typeof article.preview_image,
-          preview_image_length: article.preview_image?.length,
-          finalPreview: preview,
-          hasOriginalPreview: !!article.preview_image,
-          previewIsNull: preview === null,
-          previewIsEmpty: preview === '',
-          previewStartsWith: article.preview_image?.substring(0, 50),
-          previewIsUrl: article.preview_image?.startsWith('http'),
-          previewHasSlash: article.preview_image?.includes('/')
-        });
-      }
-      return preview;
-    })(),
+    previewImage: article.preview_image || null,
     tags: Array.isArray(article.tags) ? article.tags : [],
     difficulty: (article.difficulty || 'medium') as ArticleDifficulty,
     likes: article.likes_count || 0,
@@ -489,7 +472,6 @@ export function transformArticle(article: any, _userId?: string): Article {
  * Использует Database Function search_articles
  */
 export async function getArticles(params?: ArticleQueryParams): Promise<ArticlesResponse> {
-  console.log('=== getArticles FUNCTION CALLED ===', params);
   const page = params?.page || 1;
   const pageSize = params?.pageSize || 10;
   const sort = params?.sort || 'newest';
@@ -502,57 +484,21 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const publishedFrom = params?.publishedFrom || undefined;
   const publishedTo = params?.publishedTo || undefined;
   const minReadMinutes = typeof params?.minReadMinutes === 'number' ? params?.minReadMinutes : undefined;
-    const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
+  const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
   const minViews = typeof params?.minViews === 'number' ? params?.minViews : undefined;
   const realmId = params?.realmId?.trim() || undefined;
-  // const hubIds = params?.hubIds?.length ? params.hubIds : undefined; // Временно не используется в прямом запросе
 
   try {
-    logger.info('[getArticles] Starting request with params:', { page, pageSize, sort, difficulty, tags, search });
-    console.log('[getArticles] API called with params:', { page, pageSize, sort, difficulty, tags, search });
-
-    // Получаем текущего пользователя
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError) {
-      logger.error('[getArticles] Auth error:', authError);
-    }
+    const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
 
-    // Временно используем RPC функцию как в getArticle для тестирования
-    let query = supabase.rpc('search_articles', {
+    // Используем RPC функцию как в getArticle
+    const { data, error, count } = await supabase.rpc('search_articles', {
       p_user_id: userId,
       p_realm_id: realmId ?? null,
       p_skip: (page - 1) * pageSize,
       p_take: pageSize
     });
-
-    console.log('[getArticles] Using working query like in getArticle');
-    console.log('[getArticles] Params received:', params);
-
-    const { data, error, count } = await query;
-
-    logger.debug('[getArticles] Direct query response:', { 
-      dataCount: data?.length ?? 0, 
-      error: error?.message,
-      totalCount: count,
-      firstItem: data?.[0] ? { 
-        id: data[0].id, 
-        title: data[0].title?.substring(0, 30), 
-        category: data[0].category,
-        preview_image: data[0].preview_image,
-        likes_count: data[0].likes_count,
-        reaction_counts: data[0].reaction_counts,
-        author: data[0].author
-      } : null,
-    });
-
-    // Дополнительное логирование в консоль браузера
-    console.log('[getArticles] Raw data from Supabase:', data);
-    if (data && data.length > 0) {
-      console.log('[getArticles] First article raw data:', data[0]);
-      console.log('[getArticles] First article preview_image:', data[0].preview_image);
-      console.log('[getArticles] First article all fields:', Object.keys(data[0]));
-    }
 
     if (error) {
       console.error('[getArticles] Supabase error:', error);

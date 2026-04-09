@@ -58,16 +58,7 @@ export const ArticleCard = memo(function ArticleCard({
   ) ?? undefined
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
-  // Логирование для отладки
-  const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
-  console.log(`[ArticleCard] Article ${article.id}:`, {
-    previewImage: article.previewImage,
-    preview_image: (article as any).preview_image,
-    rawPreview,
-    previewSrc,
-    title: article.title?.substring(0, 30)
-  });
-
+  
   const reactMutation = useArticleReactionMutation(article.id, { currentArticle: article })
   const handleReaction = useCallback(
     (code: string) => {
