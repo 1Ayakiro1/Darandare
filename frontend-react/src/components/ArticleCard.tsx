@@ -53,9 +53,16 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
-  const previewSrc = normalizeR2Url(
-    (article as any).previewImage ?? (article as any).preview_image ?? null
-  ) ?? undefined
+  const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
+  const previewSrc = normalizeR2Url(rawPreview) ?? undefined;
+  
+  // ВРЕМЕННЫЙ ТЕСТ - покажем что у нас есть
+  console.log('=== ARTICLE CARD DEBUG ===');
+  console.log('Article ID:', article.id);
+  console.log('Raw preview:', rawPreview);
+  console.log('Preview src:', previewSrc);
+  console.log('Article object keys:', Object.keys(article));
+  console.log('=========================');
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   
@@ -208,6 +215,21 @@ export const ArticleCard = memo(function ArticleCard({
 
   return (
     <div className="flex w-full items-stretch gap-2">
+      {/* ВРЕМЕННЫЙ БЛОК ДЛЯ ОТЛАДКИ */}
+      <div style={{ 
+        position: 'fixed', 
+        top: '10px', 
+        right: '10px', 
+        background: 'red', 
+        color: 'white', 
+        padding: '10px', 
+        zIndex: 9999,
+        fontSize: '12px'
+      }}>
+        DEBUG: {article.id}<br/>
+        Raw: {rawPreview?.substring(0, 50)}...<br/>
+        Src: {previewSrc?.substring(0, 50)}...
+      </div>
       <Card
         className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-0 cursor-pointer hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         style={{ borderRadius: 'var(--radius-md)' }}
