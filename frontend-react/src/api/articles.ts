@@ -472,6 +472,7 @@ export function transformArticle(article: any, _userId?: string): Article {
  * Использует Database Function search_articles
  */
 export async function getArticles(params?: ArticleQueryParams): Promise<ArticlesResponse> {
+  console.log('=== getArticles FUNCTION CALLED ===', params);
   const page = params?.page || 1;
   const pageSize = params?.pageSize || 10;
   const sort = params?.sort || 'newest';
@@ -486,10 +487,11 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const minReadMinutes = typeof params?.minReadMinutes === 'number' ? params?.minReadMinutes : undefined;
     const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
   const minViews = typeof params?.minViews === 'number' ? params?.minViews : undefined;
-  const hubIds = params?.hubIds?.length ? params.hubIds : undefined;
+  // const hubIds = params?.hubIds?.length ? params.hubIds : undefined; // Временно не используется в прямом запросе
 
   try {
     logger.info('[getArticles] Starting request with params:', { page, pageSize, sort, difficulty, tags, search });
+    console.log('[getArticles] API called with params:', { page, pageSize, sort, difficulty, tags, search });
 
     // Получаем текущего пользователя
     const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -498,27 +500,63 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     }
     const userId = user?.id;
 
-    // Используем Database Function для поиска
-    const rpcPayload: Record<string, any> = {
-      p_search: search || null,
-      p_tags: tags || null,
-      p_difficulty: difficulty || null,
-      p_sort: sort,
-      p_skip: (page - 1) * pageSize,
-      p_take: pageSize,
-      p_user_id: userId || null,
-      p_hub_ids: hubIds || null,
-      p_include_content: false,
-      p_realm_id: params?.realmId ?? null,
-      p_all_realms: params?.allRealms ?? false,
-    };
+    // Используем прямой запрос как в getArticle для получения всех полей
+    let query = supabase
+      .from('articles')
+      .select(
+        `
+          *,
+          author:profiles!articles_author_id_fkey (
+            id,
+            username,
+            tag,
+            avatar_url
+          )
+        `,
+        { count: 'exact' }
+      )
+      .not('published_at', 'is', null);
 
-    const { data, error } = await supabase.rpc('search_articles', rpcPayload as any);
+    // Применяем realm фильтр
+    if (params?.realmId) {
+      query = query.eq('realm_id', params.realmId);
+    }
 
-    logger.debug('[getArticles] RPC response:', { 
+    // Применяем сортировку
+    if (sort === 'newest') {
+      query = query.order('published_at', { ascending: false });
+    } else if (sort === 'oldest') {
+      query = query.order('published_at', { ascending: true });
+    } else if (sort === 'popular') {
+      query = query.order('views', { ascending: false });
+    }
+
+    // Применяем пагинацию
+    query = query.range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1);
+
+    // Применяем фильтры
+    if (search) {
+      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+    }
+    if (tags && tags.length > 0) {
+      query = query.contains('tags', tags);
+    }
+    if (difficulty && difficulty !== 'all' as ArticleDifficulty) {
+      query = query.eq('difficulty', difficulty);
+    }
+    if (category) {
+      query = query.eq('category', category);
+    }
+    if (authorId) {
+      query = query.eq('author_id', authorId);
+    }
+
+    const { data, error, count } = await query;
+
+    logger.debug('[getArticles] Direct query response:', { 
       dataCount: data?.length ?? 0, 
       error: error?.message,
-      rpcPayload,
+      totalCount: count,
       firstItem: data?.[0] ? { 
         id: data[0].id, 
         title: data[0].title?.substring(0, 30), 
@@ -539,8 +577,8 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       return { data: [], total: 0 };
     }
 
-    // Извлекаем total_count из первой строки результата (COUNT(*) OVER() возвращает одинаковое значение для всех строк)
-    const totalCountFromRPC = data[0]?.total_count ? Number(data[0].total_count) : 0;
+    // Извлекаем total из count параметра Supabase
+    const totalCountFromRPC = count || 0;
 
     // Трансформируем данные
     const articles = data.map((item: any) => {
@@ -566,7 +604,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     const filtered = applyClientFilters(articles, clientFilters);
 
     logger.debug('[getArticles] Pipeline:', {
-      rpcCount: data.length,
+      queryCount: data.length,
       afterTransform: articles.length,
       afterFilter: filtered.length,
       clientFilters,

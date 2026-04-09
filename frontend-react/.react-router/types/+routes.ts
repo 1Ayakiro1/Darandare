@@ -44,6 +44,9 @@ type Pages = {
   "/notifications": {
     params: {};
   };
+  "/test-articles": {
+    params: {};
+  };
   "/reading-list": {
     params: {};
   };
@@ -384,7 +387,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/collections" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/courses/:slug" | "/create" | "/notifications" | "/reading-list" | "/realm-picker" | "/article/:id" | "/developers" | "/networking" | "/onboarding" | "/changes" | "/legal/privacy" | "/social" | "/achievements" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq" | "/for-you" | "/pricing" | "/community" | "/community/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/:realm" | "/:realm/profile/:id" | "/:realm/community" | "/:realm/community/collections" | "/:realm/community/collections/:id" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/reading-list" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/bookmarks" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/drafts" | "/:realm/community/search" | "/:realm/community/blogs" | "/:realm/community/blogs/create" | "/:realm/community/blogs/:slug" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/create" | "/:realm/community/posts/:id" | "/:realm/community/more" | "/banned" | "/drafts" | "/search" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth/desktop-callback" | "/auth/callback" | "/*";
+    page: "/" | "/collections" | "/create/discussion" | "/collections/:id" | "/courses" | "/discussion/:id" | "/courses/:slug" | "/create" | "/notifications" | "/test-articles" | "/reading-list" | "/realm-picker" | "/article/:id" | "/developers" | "/networking" | "/onboarding" | "/changes" | "/legal/privacy" | "/social" | "/achievements" | "/rules" | "/auth" | "/help" | "/legal/terms" | "/news" | "/profile/:id" | "/faq" | "/for-you" | "/pricing" | "/community" | "/community/*" | "/edit/:id" | "/post/:id" | "/register" | "/settings" | "/settings/:section" | "/trending" | "/:realm" | "/:realm/profile/:id" | "/:realm/community" | "/:realm/community/collections" | "/:realm/community/collections/:id" | "/:realm/community/feed-settings" | "/:realm/community/hubs/:hubSlug" | "/:realm/community/notifications" | "/:realm/community/reading-list" | "/:realm/community/discussions" | "/:realm/community/discussions/create" | "/:realm/community/discussions/:id" | "/:realm/community/bookmarks" | "/:realm/community/articles" | "/:realm/community/articles/trending" | "/:realm/community/articles/create" | "/:realm/community/articles/:id" | "/:realm/community/articles/:id/edit" | "/:realm/community/channels" | "/:realm/community/channels/create" | "/:realm/community/channels/:slug" | "/:realm/community/settings" | "/:realm/community/settings/:section" | "/:realm/community/drafts" | "/:realm/community/search" | "/:realm/community/blogs" | "/:realm/community/blogs/create" | "/:realm/community/blogs/:slug" | "/:realm/community/posts" | "/:realm/community/posts/catalog" | "/:realm/community/posts/create" | "/:realm/community/posts/:id" | "/:realm/community/more" | "/banned" | "/drafts" | "/search" | "/admin" | "/admin/notifications" | "/admin/subscriptions" | "/admin/users" | "/admin/moderation" | "/admin/dashboard" | "/admin/users/:id" | "/admin/settings" | "/admin/content" | "/admin/finance" | "/admin/reports" | "/admin/audit" | "/admin/tasks" | "/admin/news" | "/forum" | "/auth/desktop-callback" | "/auth/callback" | "/*";
   };
   "routes/collections._index.tsx": {
     id: "routes/collections._index";
@@ -417,6 +420,10 @@ type RouteFiles = {
   "routes/notifications.tsx": {
     id: "routes/notifications";
     page: "/notifications";
+  };
+  "routes/test-articles.tsx": {
+    id: "routes/test-articles";
+    page: "/test-articles";
   };
   "routes/reading-list.tsx": {
     id: "routes/reading-list";
@@ -790,6 +797,7 @@ type RouteModules = {
   "routes/courses.$slug": typeof import("./app/routes/courses.$slug.tsx");
   "routes/create._index": typeof import("./app/routes/create._index.tsx");
   "routes/notifications": typeof import("./app/routes/notifications.tsx");
+  "routes/test-articles": typeof import("./app/routes/test-articles.tsx");
   "routes/reading-list": typeof import("./app/routes/reading-list.tsx");
   "routes/realm-picker": typeof import("./app/routes/realm-picker.tsx");
   "routes/article.$id": typeof import("./app/routes/article.$id.tsx");
