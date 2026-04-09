@@ -431,7 +431,18 @@ export function transformArticle(article: any, _userId?: string): Article {
       coverImageUrl: author.cover_url || null,
       bio: author.bio || null,
     },
-    previewImage: article.preview_image || article.previewImage || article.cover_url || null,
+    previewImage: (() => {
+      const preview = article.preview_image || article.previewImage || article.cover_url || null;
+      if (article.id) {
+        console.log(`[transformArticle] Article ${article.id}:`, {
+          preview_image: article.preview_image,
+          previewImage: article.previewImage,
+          cover_url: article.cover_url,
+          finalPreview: preview
+        });
+      }
+      return preview;
+    })(),
     tags: Array.isArray(article.tags) ? article.tags : [],
     difficulty: (article.difficulty || 'medium') as ArticleDifficulty,
     likes: article.likes_count || 0,
@@ -500,56 +511,15 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     }
     const userId = user?.id;
 
-    // Используем прямой запрос как в getArticle для получения всех полей
+    // Используем максимально простой запрос для проверки
     let query = supabase
       .from('articles')
-      .select(
-        `
-          *,
-          author:profiles!articles_author_id_fkey (
-            id,
-            username,
-            tag,
-            avatar_url
-          )
-        `,
-        { count: 'exact' }
-      )
-      .not('published_at', 'is', null);
+      .select('*', { count: 'exact' })
+      .not('published_at', 'is', null)
+      .limit(3); // Временно ограничим для теста
 
-    // Применяем realm фильтр
-    if (params?.realmId) {
-      query = query.eq('realm_id', params.realmId);
-    }
-
-    // Применяем сортировку
-    if (sort === 'newest') {
-      query = query.order('published_at', { ascending: false });
-    } else if (sort === 'oldest') {
-      query = query.order('published_at', { ascending: true });
-    } else if (sort === 'popular') {
-      query = query.order('views', { ascending: false });
-    }
-
-    // Применяем пагинацию
-    query = query.range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1);
-
-    // Применяем фильтры
-    if (search) {
-      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
-    }
-    if (tags && tags.length > 0) {
-      query = query.contains('tags', tags);
-    }
-    if (difficulty && difficulty !== 'all' as ArticleDifficulty) {
-      query = query.eq('difficulty', difficulty);
-    }
-    if (category) {
-      query = query.eq('category', category);
-    }
-    if (authorId) {
-      query = query.eq('author_id', authorId);
-    }
+    // Временно убираем все фильтры для простого теста
+    console.log('[getArticles] Using simple query without filters');
 
     const { data, error, count } = await query;
 
@@ -567,6 +537,12 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
         author: data[0].author
       } : null,
     });
+
+    // Дополнительное логирование в консоль браузера
+    console.log('[getArticles] Raw data from Supabase:', data);
+    if (data && data.length > 0) {
+      console.log('[getArticles] First article raw data:', data[0]);
+    }
 
     if (error) {
       logger.error('Error fetching articles', error);
