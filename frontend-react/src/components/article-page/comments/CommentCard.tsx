@@ -129,7 +129,6 @@ export function CommentCard({
     currentUser &&
     (String(comment.author.id) === String(currentUser.id) ||
       (comment.author as { uuid?: string }).uuid === currentUser.uuid ||
-      comment.author.username === currentUser.username ||
       isAdmin ||
       isModerator)
   const initials = getInitials(comment.author.username)
@@ -240,8 +239,8 @@ export function CommentCard({
           {/* Avatar + thread line */}
           <div className="flex flex-col items-center shrink-0">
             <Avatar className="size-7 sm:size-8 ring-2 ring-background">
-              {comment.author.avatar ? (
-                <AvatarImage src={comment.author.avatar} alt={comment.author.username} />
+              {comment.author.avatar_url ? (
+                <AvatarImage src={comment.author.avatar_url} alt={comment.author.username} />
               ) : null}
               <AvatarFallback className="text-[10px] sm:text-[11px] font-semibold bg-secondary text-muted-foreground">
                 {initials}
@@ -267,7 +266,7 @@ export function CommentCard({
                   id: String(comment.author.id),
                   uuid: (comment.author as { uuid?: string }).uuid,
                   username: comment.author.username,
-                  avatar: comment.author.avatar,
+                  avatar_url: comment.author.avatar_url,
                 }}
               >
                 <Link

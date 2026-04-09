@@ -65,7 +65,7 @@ function transformComment(raw: any, _userId?: string): Comment {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: author.username || '',
-      avatar: author.avatar_url || author.avatar || undefined,
+      avatar_url: author.avatar_url || undefined,
       tag: author.tag || undefined,
     },
     parentId: raw.parent_id ? String(raw.parent_id) : null,

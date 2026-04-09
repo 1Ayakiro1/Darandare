@@ -930,7 +930,7 @@ export async function searchProfilesByTag(tagQuery: string, limit: number = 20):
       id: p.id,
       username: p.username || '',
       tag: p.tag,
-      avatar: p.avatar || p.avatar_url,
+      avatar_url: p.avatar_url,
     }));
   } catch (e) {
     logger.warn('[searchProfilesByTag] Unexpected error:', e);

@@ -5,7 +5,7 @@
 export interface CommentAuthor {
   id: string | number
   username: string
-  avatar?: string
+  avatar_url?: string
   uuid?: string
   tag?: string
 }

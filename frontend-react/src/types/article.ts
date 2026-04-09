@@ -2,7 +2,7 @@ export interface Author {
   id: number | string // Может быть UUID (string) или числовой ID
   username: string
   tag?: string
-  avatar?: string
+  avatar_url?: string
   coverImage?: string
   coverImageUrl?: string
   bio?: string
@@ -21,7 +21,7 @@ export interface Article {
     uuid?: string // UUID для навигации к профилю
     username: string
     tag?: string
-    avatar?: string
+    avatar_url?: string
     coverImage?: string
     coverImageUrl?: string
     bio?: string

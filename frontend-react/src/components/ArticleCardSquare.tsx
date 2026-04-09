@@ -201,7 +201,7 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
             id: article.author?.id != null ? String(article.author.id) : article.author?.uuid != null ? String(article.author.uuid) : undefined,
             username: authorName || article.author?.username || '',
             tag: article.author?.tag,
-            avatar: article.author?.avatar,
+            avatar_url: article.author?.avatar_url,
           }}
           className="flex min-w-0 flex-1 items-center gap-3"
         >
@@ -212,8 +212,8 @@ export const ArticleCardSquare = memo(function ArticleCardSquare({
             onClick={(e) => e.stopPropagation()}
           >
             <Avatar className="h-9 w-9 rounded-[var(--radius-md)] border border-border/60">
-              {article.author?.avatar ? (
-                <AvatarImage src={article.author.avatar} alt="" className="rounded-[var(--radius-md)]" />
+              {article.author?.avatar_url ? (
+                <AvatarImage src={article.author.avatar_url} alt="" className="rounded-[var(--radius-md)]" />
               ) : null}
               <AvatarFallback className="rounded-[var(--radius-md)] text-xs font-medium text-muted-foreground">
                 {authorName.slice(0, 2).toUpperCase() || '?'}

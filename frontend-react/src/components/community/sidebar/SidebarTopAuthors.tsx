@@ -116,7 +116,7 @@ export function SidebarTopAuthors({ hideAction, period = DEFAULT_TOP_AUTHORS_PER
                   <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
                     <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
                       <AvatarImage
-                        src={(raw?.avatar as string) ?? undefined}
+                        src={(raw?.avatar as string) ? normalizeR2Url(raw?.avatar as string) ?? undefined : undefined}
                         alt=""
                       />
                       <AvatarFallback className="text-xs bg-surface-subtle">

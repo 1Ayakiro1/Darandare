@@ -1102,8 +1102,8 @@ export default function ArticlePage() {
                         className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
                       >
                         <Avatar className="h-5 w-5 sm:h-6 sm:w-6 ring-2 ring-background">
-                          {article.author.avatar ? (
-                            <AvatarImage src={article.author.avatar} alt={authorName} />
+                          {article.author.avatar_url ? (
+                            <AvatarImage src={article.author.avatar_url} alt={authorName} />
                           ) : null}
                           <AvatarFallback className="text-[10px] sm:text-xs">
                             {authorName
@@ -1534,8 +1534,8 @@ export default function ArticlePage() {
                   className="flex items-center gap-1.5 sm:gap-2 hover:opacity-80 transition-opacity"
                 >
                   <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
-                    {article.author.avatar ? (
-                      <AvatarImage src={article.author.avatar} alt={authorName} />
+                    {article.author.avatar_url ? (
+                      <AvatarImage src={article.author.avatar_url} alt={authorName} />
                     ) : null}
                     <AvatarFallback className="text-[10px] sm:text-xs">
                       {authorName

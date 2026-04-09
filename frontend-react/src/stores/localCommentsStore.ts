@@ -72,7 +72,7 @@ export const useLocalCommentsStore = create<LocalCommentsState>()(
               username:
                 comment.author?.username ??
                 'You',
-              avatar: comment.author?.avatar,
+              avatar_url: comment.author?.avatar_url,
             },
           }))
         })

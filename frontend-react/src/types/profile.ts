@@ -2,14 +2,14 @@ import type { Article } from '@/types/article'
 
 /**
  * Minimal author shape for UserCardPopover trigger (article/post/discussion/comment author).
- * Use id or uuid for profile link and API; avatar can be from avatar_url in some APIs.
+ * Use id or uuid for profile link and API; avatar_url should be used for avatar.
  */
 export interface AuthorRef {
   id?: string
   uuid?: string
   username: string
   tag?: string
-  avatar?: string
+  avatar_url?: string
 }
 
 /**
@@ -89,7 +89,6 @@ export interface ProfileUser {
   promo_link_url?: string | null
   promo_banner_url?: string | null
   /** Legacy / API snake_case variants */
-  avatar?: string | null
   avatar_url?: string | null
   cover_image?: string | null
   cover_url?: string | null

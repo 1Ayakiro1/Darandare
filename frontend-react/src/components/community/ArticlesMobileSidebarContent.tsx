@@ -259,7 +259,7 @@ function TopAuthorItem({
         )}
         <span className="relative z-0 flex items-center gap-3 w-full min-w-0">
           <Avatar className="h-8 w-8 shrink-0 ring-2 ring-background/80">
-            <AvatarImage src={author?.avatar ?? undefined} alt="" />
+            <AvatarImage src={author?.avatar_url ? normalizeR2Url(author.avatar_url) ?? undefined : undefined} alt="" />
             <AvatarFallback className="text-xs bg-surface-subtle">{initial}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
