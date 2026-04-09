@@ -426,7 +426,7 @@ export function transformArticle(article: any, _userId?: string): Article {
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: authorUsername,
       tag: author.tag || '',
-      avatar: author.avatar_url || author.avatar || null,
+      avatar_url: author.avatar_url || null,
       coverImage: author.cover_url || null,
       coverImageUrl: author.cover_url || null,
       bio: author.bio || null,
@@ -489,6 +489,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const hubIds = params?.hubIds?.length ? params.hubIds : undefined;
 
   try {
+    logger.info('[getArticles] Starting request with params:', { page, pageSize, sort, difficulty, tags, search });
 
     // Получаем текущего пользователя
     const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -518,7 +519,15 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       dataCount: data?.length ?? 0, 
       error: error?.message,
       rpcPayload,
-      firstItem: data?.[0] ? { id: data[0].id, title: data[0].title?.substring(0, 30), category: data[0].category } : null,
+      firstItem: data?.[0] ? { 
+        id: data[0].id, 
+        title: data[0].title?.substring(0, 30), 
+        category: data[0].category,
+        preview_image: data[0].preview_image,
+        likes_count: data[0].likes_count,
+        reaction_counts: data[0].reaction_counts,
+        author: data[0].author
+      } : null,
     });
 
     if (error) {
@@ -561,6 +570,14 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       afterTransform: articles.length,
       afterFilter: filtered.length,
       clientFilters,
+      firstTransformed: articles[0] ? {
+        id: articles[0].id,
+        title: articles[0].title?.substring(0, 30),
+        previewImage: articles[0].previewImage,
+        author: articles[0].author,
+        likes: articles[0].likes,
+        reaction_counts: articles[0].reaction_counts
+      } : null,
     });
 
     const sorted = sortClientArticles(filtered, sort);
@@ -1416,7 +1433,7 @@ export async function getTrendingAuthorsFromSnapshot(
           uuid: typeof p.id === 'string' ? p.id : undefined,
           username: (p.username as string) ?? '',
           tag: (p.tag as string) ?? '',
-          avatar: (p.avatar_url as string) ?? undefined,
+          avatar_url: (p.avatar_url as string) ?? undefined,
           coverImage: (p.cover_url as string) ?? undefined,
           coverImageUrl: (p.cover_url as string) ?? undefined,
           bio: (p.bio as string) ?? undefined,
