@@ -1,31 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useNavigate, useSearchParams, useLocation, Link, useBlocker } from 'react-router'
-import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { useNavigate, useSearchParams, useLocation, useBlocker } from 'react-router'
+import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { isBlobUrl } from '@/lib/r2-url-helper'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 // sanitizeHtml no longer needed with BlockNote
-import { FloppyDisk, Eye, Plus, ArrowClockwise, X, XCircle, Crop, CaretRight, CaretLeft, FileText, Image, WarningCircle, CheckCircle, Link as LinkIcon } from '@phosphor-icons/react'
+import { FloppyDisk, Eye, X, CaretRight, CaretLeft, FileText, Image } from '@phosphor-icons/react'
 import type { Area } from 'react-easy-crop'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
 
-import { BlockNoteArticleEditor } from '@/components/BlockNoteArticleEditor'
-import { BlockNoteArticleViewer } from '@/components/BlockNoteArticleViewer'
 import { getWelcomeBlocks } from '@/lib/blocknoteWelcomeContent'
 import { slateToBlockNote } from '@/lib/slate-to-blocknote'
 import type { Block } from '@blocknote/core'
 import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
 import { useAuthStore } from '@/stores/authStore'
-import { useGamificationStore } from '@/stores/gamificationStore'
 import {
   Dialog,
   DialogContent,
@@ -45,27 +39,24 @@ import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import {
   CONTENT_MAX_LENGTH,
-  EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
   TAG_MAX_LENGTH,
   DRAFT_SAVE_COOLDOWN,
   UPLOAD_PREVIEW_ENABLED,
-  MAX_IMAGE_SIZE,
   MAX_TAGS,
 } from '@/pages/create-edit/constants'
 import { StickyFormBar } from '@/components/StickyFormBar'
 import { CreateArticleStepContent, CreateArticleStepMeta, CreateArticleStepPreview } from '@/pages/create-edit'
 import { createCroppedImageBlob, getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CropPreviewDialog } from '@/components/article-editor/CropPreviewDialog'
-import { ArticleEditorMetaFields } from '@/components/article-editor/ArticleEditorMetaFields'
 
 export default function CreateArticlePage() {
   const navigate = useNavigate()
   const communityBase = useCommunityBasePath()
   const realmId = useRealmId()
+  const realmSlug = useRealmSlugOrDefault()
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
-  const registerActivity = useGamificationStore((s) => s.registerActivity)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -185,7 +176,6 @@ export default function CreateArticlePage() {
   const initialEditId =
     (searchParams.get('edit') || searchParams.get('articleId') || searchParams.get('id') || '').trim() ||
     null
-  const [editArticleId, setEditArticleId] = useState<string | null>(initialEditId)
   const editArticleIdRef = useRef<string | null>(initialEditId)
   useEffect(() => {
     const raw =
@@ -196,12 +186,10 @@ export default function CreateArticlePage() {
     const normalized = raw && raw.trim() ? raw.trim() : null
     if (normalized && normalized !== editArticleIdRef.current) {
       editArticleIdRef.current = normalized
-      setEditArticleId(normalized)
     }
   }, [searchParams])
   const [isLoadingArticle, setIsLoadingArticle] = useState(false)
   const [articleToEdit, setArticleToEdit] = useState<any>(null)
-  const isEditing = Boolean(editArticleIdRef.current || articleToEdit?.id)
 
   const bodyCharCount = useMemo(() => getPlainTextFromBlocks(blocks).length, [blocks])
 
@@ -634,13 +622,6 @@ export default function CreateArticlePage() {
     }
   }, [currentStep])
 
-  const estimateReadTime = (blocks: Block[]) => {
-    const text = getPlainTextFromBlocks(blocks)
-    const wordsPerMinute = 200
-    const words = text.split(/\s+/).length
-    return Math.ceil(words / wordsPerMinute) || 1
-  }
-
   const handleSaveDraft = async () => {
     setShowExitDialog(false)
     logger.debug('[handleSaveDraft] Starting draft save with full context:', {
@@ -669,7 +650,7 @@ export default function CreateArticlePage() {
     const timeSinceLastSave = now - lastDraftSaveTime
     if (timeSinceLastSave < DRAFT_SAVE_COOLDOWN) {
       const remainingTime = Math.ceil((DRAFT_SAVE_COOLDOWN - timeSinceLastSave) / 1000)
-      toast.warning(t('createArticle.saveCooldown') || 'Please wait')
+      toast.warning(t('createArticle.saveCooldown', { seconds: remainingTime }) || `Please wait ${remainingTime}s`)
       return
     }
 
@@ -1438,6 +1419,17 @@ export default function CreateArticlePage() {
         blocks: blocks
       }
 
+      // Проверяем realmId перед созданием статьи
+      if (!realmId) {
+        logger.error('[CreateArticlePage] No realmId available for article creation', {
+          realmId,
+          realmSlug,
+          communityBase
+        });
+        toast.error(t('createArticle.error.realmRequired') || 'Realm is required for article creation');
+        return;
+      }
+
       const articleData = {
         title: title.trim(),
         content: contentPayload,
@@ -1449,7 +1441,7 @@ export default function CreateArticlePage() {
         publicationType,
         publishedAt: new Date().toISOString(),
         hubIds: selectedHubIds.length > 0 ? selectedHubIds : undefined,
-        realmId: realmId ?? '',
+        realmId: realmId,
       }
 
       let resultArticle: Article;
@@ -1503,7 +1495,9 @@ export default function CreateArticlePage() {
       else if (code === '23502' && typeof msg === 'string' && msg.includes('realm_id')) {
         toast.error(t('createArticle.error.realmRequired') || t('createArticle.publicationFailed'))
       } else {
-        toast.error({ title: t('createArticle.publicationFailed'), description: msg || undefined })
+        toast.error(t('createArticle.publicationFailed'), {
+          description: msg || undefined
+        })
       }
     } finally {
       setIsPublishing(false)
@@ -1559,7 +1553,7 @@ export default function CreateArticlePage() {
               <CreateArticleStepContent
                 blocks={blocks}
                 onBlocksChange={(newBlocks) => {
-                  setBlocks(newBlocks)
+                  setBlocks(newBlocks as Block[])
                   userHasEditedRef.current = true
                 }}
                 title={title}
@@ -1569,7 +1563,7 @@ export default function CreateArticlePage() {
                 }}
                 onUploadMedia={handleUploadMedia}
                 onMarkEdited={() => { userHasEditedRef.current = true }}
-                getWelcomeBlocks={getWelcomeBlocks}
+                getWelcomeBlocks={getWelcomeBlocks as (t: (key: string) => string) => Block[]}
                 t={t}
               />
             )}

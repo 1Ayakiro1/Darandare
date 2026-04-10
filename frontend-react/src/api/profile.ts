@@ -328,10 +328,11 @@ export async function getUserProfile(
         .select('id', { count: 'exact', head: true })
         .eq('author_id', profileUuid)
         .not('published_at', 'is', null);
-      const articlesCountQueryRealm = realmId ? articlesCountQuery.eq('realm_id', realmId) : articlesCountQuery;
+      // Временно отключаем фильтрацию по realm для статистики, чтобы соответствовать getProfileArticles
+      // const articlesCountQueryRealm = realmId ? articlesCountQuery.eq('realm_id', realmId) : articlesCountQuery;
 
       const [articlesCountRes, followingRes, followersRes] = await Promise.all([
-        articlesCountQueryRealm,
+        articlesCountQuery,
         supabase
           .from('follows')
           .select(`
