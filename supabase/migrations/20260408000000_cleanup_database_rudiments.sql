@@ -310,7 +310,6 @@ COMMENT ON TABLE public.blog_users IS 'Участники блогов с рол
 -- ============================================================================
 
 -- Проверочные запросы для верификации (можно выполнить после миграции)
-/*
 -- Проверить отсутствие nickname полей
 SELECT column_name FROM information_schema.columns WHERE table_name IN ('profiles', 'realm_profiles') AND column_name = 'nickname';
 
@@ -324,7 +323,6 @@ SELECT id, name, subscribers_count FROM public.blogs ORDER BY subscribers_count 
 SELECT 'blog_hubs orphaned' as check_name, count(*) as count FROM public.blog_hubs WHERE blog_id NOT IN (SELECT id FROM public.blogs)
 UNION ALL
 SELECT 'blog_users orphaned', count(*) FROM public.blog_users WHERE blog_id NOT IN (SELECT id FROM public.blogs);
-*/
 
 -- Миграция успешно завершена!
 -- База данных очищена от рудиментарных элементов и оптимизирована.

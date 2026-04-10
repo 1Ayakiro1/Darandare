@@ -53,30 +53,9 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
-  const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
-  const previewSrc = normalizeR2Url(rawPreview) ?? undefined;
-  const [urlStatus, setUrlStatus] = useState<string>('checking...');
-  
-  // Проверяем URL
-  useEffect(() => {
-    if (previewSrc) {
-      fetch(previewSrc, { method: 'HEAD' })
-        .then(response => {
-          setUrlStatus(`${response.status} ${response.statusText}`);
-        })
-        .catch(error => {
-          setUrlStatus(`ERROR: ${error.message}`);
-        });
-    }
-  }, [previewSrc]);
-  
-  // ВРЕМЕННЫЙ ТЕСТ - покажем что у нас есть
-  console.log('=== ARTICLE CARD DEBUG ===');
-  console.log('Article ID:', article.id);
-  console.log('Raw preview:', rawPreview);
-  console.log('Preview src:', previewSrc);
-  console.log('Article object keys:', Object.keys(article));
-  console.log('=========================');
+  const previewSrc = normalizeR2Url(
+    (article as any).previewImage ?? (article as any).preview_image ?? null
+  ) ?? undefined;
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   
@@ -229,27 +208,7 @@ export const ArticleCard = memo(function ArticleCard({
 
   return (
     <div className="flex w-full items-stretch gap-2">
-      {/* ВРЕМЕННЫЙ БЛОК ДЛЯ ОТЛАДКИ */}
-      <div style={{ 
-        position: 'fixed', 
-        top: '10px', 
-        right: '10px', 
-        background: 'red', 
-        color: 'white', 
-        padding: '10px', 
-        zIndex: 9999,
-        fontSize: '12px'
-      }}>
-        DEBUG: {article.id}<br/>
-        Raw: {rawPreview?.substring(0, 50)}...<br/>
-        Src: {previewSrc?.substring(0, 50)}...<br/>
-        HidePreview: {hidePreview ? 'TRUE' : 'FALSE'}<br/>
-        Loaded: {previewLoaded ? 'TRUE' : 'FALSE'}<br/>
-        Error: {previewError ? 'TRUE' : 'FALSE'}<br/>
-        URL Status: {urlStatus}<br/>
-        Full URL: {previewSrc}
-      </div>
-      <Card
+            <Card
         className="group relative flex-1 min-w-0 overflow-hidden rounded-[var(--radius-md)] border-0 bg-surface-subtle shadow-none transition-colors duration-0 cursor-pointer hover:bg-surface-hover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         style={{ borderRadius: 'var(--radius-md)' }}
         tabIndex={0}
@@ -397,29 +356,18 @@ export const ArticleCard = memo(function ArticleCard({
           )}
 
           {!hidePreview && (
-            <>
-              {/* ВРЕМЕННЫЙ ТЕСТ - максимально простой img */}
-              <img 
-                src={previewSrc} 
-                alt="test"
-                width="200"
-                height="200"
-              />
-              {/* Оригинальный компонент */}
-              {/*
-              <ArticleCardPreview
-                src={previewSrc}
-                alt=""
-                title={article.title}
-                loaded={previewLoaded}
-                error={previewError}
-                onLoad={() => setPreviewLoaded(true)}
-                onError={() => setPreviewError(true)}
-                compact={false}
-                showTime={false}
-              />
-              */}
-            </>
+            <ArticleCardPreview
+              src={previewSrc}
+              alt=""
+              title={article.title}
+              loaded={previewLoaded}
+              error={previewError}
+              onLoad={() => setPreviewLoaded(true)}
+              onError={() => setPreviewError(true)}
+              compact={false}
+              loadErrorLabel={t('article.previewLoadError')}
+              noPreviewLabel={t('article.noPreview')}
+            />
           )}
 
           <ArticleCardTags
