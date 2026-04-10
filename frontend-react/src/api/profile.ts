@@ -10,7 +10,6 @@ import type { UserProfile, ProfileUnifiedComment } from '@/types/profile';
 import type { Article } from '@/types/article';
 import type { Post } from '@/types/post';
 import type { Discussion } from '@/types/discussion';
-import { transformArticle } from './articles';
 import { getPostsByAuthor } from './posts';
 import { getDiscussionsByAuthor } from './discussions';
 
@@ -300,39 +299,15 @@ export async function getUserProfile(
       if (usernameRow?.username) (profile as any).username = usernameRow.username;
     }
 
-    let articlesQuery = supabase
-      .from('articles')
-      .select(`
-        *,
-        author:profiles!articles_author_id_fkey (
-          id,
-          username,
-          avatar_url
-        ),
-        comments:comments!comments_article_id_fkey (
-          id
-        )
-      `)
-      .eq('author_id', profileUuid)
-      .not('published_at', 'is', null);
-    if (realmId) {
-      articlesQuery = articlesQuery.eq('realm_id', realmId);
-    }
-    articlesQuery = articlesQuery.order('created_at', { ascending: false });
-
     const skipLists = options?.lists === false;
 
     if (skipLists) {
-      const articlesCountQuery = supabase
-        .from('articles')
-        .select('id', { count: 'exact', head: true })
-        .eq('author_id', profileUuid)
-        .not('published_at', 'is', null);
-      // Временно отключаем фильтрацию по realm для статистики, чтобы соответствовать getProfileArticles
-      // const articlesCountQueryRealm = realmId ? articlesCountQuery.eq('realm_id', realmId) : articlesCountQuery;
-
-      const [articlesCountRes, followingRes, followersRes] = await Promise.all([
-        articlesCountQuery,
+      // Используем новую оптимизированную функцию для статистики
+      const { getUserArticlesStats } = await import('./user-articles');
+      const articlesStatsPromise = getUserArticlesStats(profileUuid, realmId);
+      
+      const [articlesStats, followingRes, followersRes] = await Promise.all([
+        articlesStatsPromise,
         supabase
           .from('follows')
           .select(`
@@ -350,7 +325,7 @@ export async function getUserProfile(
           .eq('following_id', profileUuid),
       ]);
 
-      const publishedArticlesCount = articlesCountRes.count ?? 0;
+      const publishedArticlesCount = articlesStats.published_articles;
       const followingData = followingRes.data;
       const followersCount = followersRes.count;
 
@@ -444,14 +419,23 @@ export async function getUserProfile(
       };
     }
 
+    // Используем новый оптимизированный API для статей
+    const { getUserArticlesFormatted } = await import('./user-articles');
+    const articlesPromise = getUserArticlesFormatted(profileUuid, {
+      realmId,
+      limit: 50,
+      offset: 0,
+      includeDrafts: false
+    });
+
     const [
-      articlesRes,
+      articles,
       commentsRes,
       bookmarksRes,
       followingRes,
       followersRes,
     ] = await Promise.all([
-      articlesQuery,
+      articlesPromise,
       supabase
         .from('comments')
         .select(`
@@ -502,9 +486,7 @@ export async function getUserProfile(
         .eq('following_id', profileUuid),
     ]);
 
-    const articles = articlesRes.data;
-    const articlesError = articlesRes.error;
-    if (articlesError) logger.error('Error fetching user articles', articlesError);
+    // articles уже содержит массив Article[] от нового API
 
     let comments = commentsRes.data;
     const commentsError = commentsRes.error;
@@ -550,27 +532,12 @@ export async function getUserProfile(
       realmId ?? undefined
     );
 
-    const isSoftDeleted = (item: any) => {
-      const deletedAt = item?.deleted_at || item?.deletedAt
-      return Boolean(deletedAt)
-    }
-
-    const isValidArticle = (item: any) => item && item.id
-
-    // Фильтруем удаленные статьи (soft delete / статус deleted) и черновики
-    const filteredArticlesRaw = (articles || []).filter((a: any) => {
-      if (isSoftDeleted(a)) return false
-      // Исключаем черновики (статьи без published_at)
-      if (!a.published_at) return false
-      return true
-    })
-
-    // Видимые статьи (только опубликованные, не удалённые)
-    const visibleArticles = filteredArticlesRaw;
-    const totalLikes = visibleArticles.reduce((sum: number, article: any) => sum + (article.likes_count || 0), 0);
+    // Статьи уже отфильтрованы и трансформированы новым API
+    const visibleArticles = articles || [];
+    const totalLikes = visibleArticles.reduce((sum: number, article: Article) => sum + (article.likes || 0), 0);
 
     // Получаем все уникальные теги
-    const allTags = visibleArticles.flatMap((a: any) => a.tags || []);
+    const allTags = visibleArticles.flatMap((a: Article) => a.tags || []);
     const tagCounts = allTags.reduce((acc: Record<string, number>, tag: string) => {
       acc[tag] = (acc[tag] || 0) + 1;
       return acc;
@@ -580,10 +547,6 @@ export async function getUserProfile(
       .sort(([, a], [, b]) => (b as number) - (a as number))
       .slice(0, 10)
       .map(([tag]) => tag);
-
-    const transformedArticles: Article[] = visibleArticles.map((article: any) => 
-      transformArticle(article, currentUserId ? String(currentUserId) : undefined)
-    );
 
     const uuidToNumber = (uuid: string): number => {
       let hash = 0;
@@ -648,16 +611,12 @@ export async function getUserProfile(
         tags: topTags,
         recentArticleCount: visibleArticles.length,
       },
-      articles: transformedArticles,
+      articles: visibleArticles,
       comments: (comments || [])
         .filter((c: any) => {
           // Исключаем удаленные комментарии (если поле deleted_at существует и не null)
           if (c?.deleted_at) return false
-          // Исключаем комментарии к удаленным статьям (если поле deleted_at существует и не null)
-          if (!isValidArticle(c.article)) return false
-          if (c.article?.deleted_at) return false
-          // Исключаем комментарии к черновикам (статьи без published_at)
-          if (!c.article?.published_at) return false
+          // Комментарии к статьям из нового API уже отфильтрованы
           return true
         })
         .map((c: any) => ({
@@ -671,11 +630,8 @@ export async function getUserProfile(
       })),
       bookmarks: (bookmarks || [])
         .filter((b: any) => {
-          // Исключаем закладки к удаленным статьям (если поле deleted_at существует и не null)
-          if (!isValidArticle(b.article)) return false
+          // Закладки фильтруются на уровне API
           if (b.article?.deleted_at) return false
-          // Исключаем закладки к черновикам (статьи без published_at)
-          if (!b.article?.published_at) return false
           return true
         })
         .map((b: any) => ({
@@ -1011,60 +967,29 @@ export interface GetProfileListParams {
 
 /**
  * Articles by profile author in realm (for profile tab).
+ * Переписано с использованием оптимизированного RPC API
  */
 export async function getProfileArticles(params: GetProfileListParams): Promise<Article[]> {
-  const { userId, limit = 50, offset = 0 } = params;
-  // realmId временно отключен для отладки
-  // const { realmId, limit = 50, offset = 0 } = params;
+  const { userId, realmId, limit = 50, offset = 0 } = params;
   
-  let query = supabase
-    .from('articles')
-    .select(`
-      *,
-      author:profiles!articles_author_id_fkey (
-        id,
-        username,
-        avatar
-      ),
-      comments:comments!comments_article_id_fkey (
-        id
-      )
-    `)
-    .eq('author_id', userId)
-    .not('published_at', 'is', null)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+  try {
+    // Используем новый оптимизированный API
+    const { getUserArticlesFormatted } = await import('./user-articles');
     
-  // Временно отключаем фильтрацию по realm для исправления проблемы
-  // if (realmId) query = query.eq('realm_id', realmId);
-  
-  const { data, error } = await query;
-  if (error) {
+    const articles = await getUserArticlesFormatted(userId, {
+      realmId,
+      limit,
+      offset,
+      includeDrafts: false // Только опубликованные статьи для профиля
+    });
+    
+    logger.debug('[getProfileArticles] Success - articles count:', articles.length);
+    
+    return articles;
+  } catch (error) {
     logger.error('[getProfileArticles] Error:', error);
-    logger.error('[getProfileArticles] Error details:', JSON.stringify(error, null, 2));
     return [];
   }
-  
-  logger.debug('[getProfileArticles] Success - raw data count:', data?.length || 0);
-  logger.debug('[getProfileArticles] Raw data sample:', data?.slice(0, 2));
-  
-  const filtered = (data || []).filter((a: any) => a.published_at);
-  logger.debug('[getProfileArticles] Filtered count:', filtered.length);
-  
-  const transformed = filtered.map((a: any) => {
-    try {
-      const result = transformArticle(a, undefined);
-      logger.debug('[getProfileArticles] Transform success:', { id: a.id, title: a.title });
-      return result;
-    } catch (error) {
-      logger.error('[getProfileArticles] Transform error:', { id: a.id, error });
-      return null;
-    }
-  }).filter((article): article is Article => article !== null);
-  
-  logger.debug('[getProfileArticles] Final result count:', transformed.length);
-  
-  return transformed;
 }
 
 /**

@@ -72,7 +72,7 @@ export const queryKeys = {
   ownedBlogs: (realmKey?: RealmKey) => ['owned-blogs', R(realmKey)] as const,
   ownedBlogsPrefix: () => ['owned-blogs'] as const,
   subscribedHubs: (realmKey?: RealmKey) => ['subscribed-hubs', R(realmKey)] as const,
-  article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]) as const,
+  article: (id: string, userId?: string | null) => (userId ? ['article', id, userId] : ['article', id]),
   trendingArticlesSnapshot: (realmKey: RealmKey | undefined, period: string, userId?: string | null) =>
     ['trending-articles-snapshot', R(realmKey), period, userId] as const,
   trendingAuthorsSnapshot: (realmKey: RealmKey | undefined, period: string) =>
@@ -82,7 +82,7 @@ export const queryKeys = {
   trendingAuthorsSnapshotPrefix: (realmKey?: RealmKey) => ['trending-authors-snapshot', R(realmKey)] as const,
   /** Prefix for invalidation (matches all realm variants) */
   articlesPrefix: () => ['articles'] as const,
-  forYou: (page?: number) => (page != null ? ['for-you', page] : ['for-you']) as const,
+  forYou: (page?: number) => (page != null ? ['for-you', page] : ['for-you']),
   postsPrefix: () => ['posts'] as const,
   hubGroupsWithHubsPrefix: () => ['hub-groups-with-hubs'] as const,
   subscribedHubIdsPrefix: () => ['subscribed-hub-ids'] as const,
@@ -96,4 +96,16 @@ export const queryKeys = {
   profileHeader: (userId: string, realmKey?: RealmKey) => ['profile-header', userId, R(realmKey)] as const,
   /** Current user's follow status for another user; for Follow button in user hover card. */
   followStatus: (followingId: string) => ['follow-status', followingId] as const,
+  /** User articles - raw format from RPC */
+  userArticles: (userId: string | undefined, options?: any) => 
+    userId ? ['user-articles', userId, options ?? {}] as const : ['user-articles'] as const,
+  /** User articles - formatted as Article type */
+  userArticlesFormatted: (userId: string | undefined, options?: any) => 
+    userId ? ['user-articles-formatted', userId, options ?? {}] as const : ['user-articles-formatted'] as const,
+  /** User articles stats */
+  userArticlesStats: (userId: string | undefined, realmId?: string | null) => 
+    userId ? ['user-articles-stats', userId, realmId ?? 'all'] as const : ['user-articles-stats'] as const,
+  /** User articles complete (articles + stats) */
+  userArticlesComplete: (userId: string | undefined, options?: any) => 
+    userId ? ['user-articles-complete', userId, options ?? {}] as const : ['user-articles-complete'] as const,
 } as const;
