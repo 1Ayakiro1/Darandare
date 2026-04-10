@@ -32,6 +32,7 @@ import {
   UserPlus,
 } from '@phosphor-icons/react'
 import { useAuthStore } from '@/stores/authStore'
+import { supabase } from '@/lib/supabase'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
 import {
   getProfileHeader,
@@ -343,6 +344,34 @@ export default function ProfilePage() {
     queryKey: ['profile-articles', profileId, realmId ?? ''],
     queryFn: () => {
       console.log('[ProfilePage] Loading articles for:', { profileId, realmId, activeTab });
+      
+      // Тестовый запрос: проверим все статьи в базе
+      supabase
+        .from('articles')
+        .select('id, title, author_id, published_at, created_at')
+        .limit(5)
+        .then(({ data, error }) => {
+          console.log('[ProfilePage] Test - All articles (limit 5):', { 
+            count: data?.length || 0, 
+            data: data?.map(a => ({ id: a.id, title: a.title, author_id: a.author_id, published: !!a.published_at })),
+            error 
+          });
+        });
+      
+      // Тестовый запрос: проверим опубликованные статьи
+      supabase
+        .from('articles')
+        .select('id, title, author_id, published_at')
+        .not('published_at', 'is', null)
+        .limit(5)
+        .then(({ data, error }) => {
+          console.log('[ProfilePage] Test - Published articles (limit 5):', { 
+            count: data?.length || 0, 
+            data: data?.map(a => ({ id: a.id, title: a.title, author_id: a.author_id })),
+            error 
+          });
+        });
+      
       return getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined });
     },
     enabled: !!profileId && profileIdValid && activeTab === 'articles',
@@ -431,7 +460,7 @@ export default function ProfilePage() {
 
   const u = profile?.user
   const rawAvatar = isOwnProfile
-    ? u?.avatarUrl ?? currentUser?.avatarUrl ?? currentUser?.avatar ?? null
+    ? u?.avatarUrl ?? currentUser?.avatar ?? null
     : u?.avatarUrl ?? null
 
   const rawCover = isOwnProfile
