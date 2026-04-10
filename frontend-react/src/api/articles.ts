@@ -431,7 +431,7 @@ export function transformArticle(article: any, _userId?: string): Article {
       coverImageUrl: author?.cover_url || null,
       bio: author?.bio || null,
     },
-    previewImage: article.cover_url || article.preview_image || null,
+    previewImage: article.preview_image || null,
     tags: Array.isArray(article.tags) ? article.tags : [],
     difficulty: (article.difficulty || 'medium') as ArticleDifficulty,
     likes: article.likes_count || 0,
@@ -508,6 +508,16 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
 
     if (!data || data.length === 0) {
       return { data: [], total: 0 };
+    }
+
+    // СРАВНЕНИЕ: логируем поля из search_articles
+    if (data && data.length > 0) {
+      console.log('=== search_articles RPC DATA ===');
+      console.log('First article raw data:', data[0]);
+      console.log('Available fields:', Object.keys(data[0]));
+      console.log('preview_image:', data[0].preview_image);
+      console.log('cover_url:', data[0].cover_url);
+      console.log('================================');
     }
 
     // Извлекаем total из count параметра Supabase
@@ -608,6 +618,14 @@ export async function getArticle(
       if (error) {
         logger.warn('RPC get_article_with_details failed, falling back to direct select', error)
       } else if (data && data.length > 0) {
+        // СРАВНЕНИЕ: логируем поля из get_article_with_details
+        console.log('=== get_article_with_details RPC DATA ===');
+        console.log('Article raw data:', data[0]);
+        console.log('Available fields:', Object.keys(data[0]));
+        console.log('preview_image:', data[0].preview_image);
+        console.log('cover_url:', data[0].cover_url);
+        console.log('===========================================');
+        
         return transformArticle(data[0], userId)
       }
     }
