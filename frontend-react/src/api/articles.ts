@@ -31,6 +31,10 @@ export function getArticleFromListCache(queryClient: QueryClient, articleId: str
 // Re-export types
 export type { ArticleDifficulty, ArticleSortOption } from '@/types/article';
 
+// Примечание: оптимизированные функции доступны в articles-optimized.ts
+// Для использования импортируйте оттуда:
+// import { getArticlesOptimized, getArticleOptimized } from './articles-optimized'
+
 interface ArticlesResponse {
   data: Article[];
   total: number;
@@ -404,13 +408,7 @@ export function transformArticle(article: any, _userId?: string): Article {
     const computed = computeReadTimeMinutes(article);
     return typeof computed === 'number' && computed > 0 ? computed : 0;
   })();
-  const views =
-    article.views ??
-    article.views_count ??
-    (article as any)?.view_count ??
-    (article as any)?.viewsCount ??
-    (article as any)?.stats?.views ??
-    0;
+  const views = article.views || 0;
 
 
 
@@ -444,12 +442,9 @@ export function transformArticle(article: any, _userId?: string): Article {
     language: article.language || article.locale || undefined,
     readTimeMinutes,
     reactionsCount,
-    commentsCount: article.comments_count ?? 0,
-    userReaction: article.user_reaction ?? null,
-    reaction_counts:
-      typeof article.reaction_counts === 'object' && article.reaction_counts !== null
-        ? (article.reaction_counts as Record<string, number>)
-        : undefined,
+    commentsCount: article.comments_count || 0,
+    userReaction: article.user_reaction || null,
+    reaction_counts: article.reaction_counts || {},
     isBookmarked: false, // Будет загружено отдельно если нужно
     status: article.published_at ? 'published' : 'draft',
     hubs: Array.isArray(article.hubs)
@@ -487,17 +482,37 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
   const minReactions = typeof params?.minReactions === 'number' ? params?.minReactions : undefined;
   const minViews = typeof params?.minViews === 'number' ? params?.minViews : undefined;
   const realmId = params?.realmId?.trim() || undefined;
+  const hubIds = params?.hubIds || undefined;
+  const searchAllRealms = params?.searchAllRealms || undefined;
 
   try {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
 
-    // Используем RPC функцию как в getArticle
+    // Используем оптимизированную RPC функцию с полными параметрами
     const { data, error, count } = await supabase.rpc('search_articles', {
-      p_user_id: userId,
-      p_realm_id: realmId ?? null,
+      p_search: search,
+      p_category: category,
+      p_author_id: authorId,
+      p_language: language,
+      p_difficulty: difficulty,
+      p_tags: tags,
+      p_published_from: publishedFrom,
+      p_published_to: publishedTo,
+      p_min_read_minutes: minReadMinutes,
+      p_min_reactions: minReactions,
+      p_min_views: minViews,
+      p_sort: sort === 'newest' ? 'published_at_desc' : 
+              sort === 'popular' ? 'likes_desc' : 
+              sort === 'views_desc' ? 'views_desc' : 
+              sort === 'oldest' ? 'published_at_asc' : 'published_at_desc',
       p_skip: (page - 1) * pageSize,
-      p_take: pageSize
+      p_take: pageSize,
+      p_user_id: userId,
+      p_hub_ids: hubIds?.map(id => id) || null,
+      p_include_content: false, // Не включаем контент для списков
+      p_realm_id: realmId ?? null,
+      p_all_realms: searchAllRealms || false
     });
 
     if (error) {
@@ -514,7 +529,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     // Извлекаем total из count параметра Supabase
     const totalCountFromRPC = count || 0;
 
-    // Трансформируем данные
+    // Трансформируем данные (без лишних фильтров - всё делается на уровне БД)
     const articles = data.map((item: any) => {
       try {
         return transformArticle(item, userId);
@@ -524,24 +539,9 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       }
     }).filter(Boolean) as Article[];
 
-    const clientFilters = {
-      category,
-      authorId,
-      language,
-      publishedFrom,
-      publishedTo,
-      minReadMinutes,
-      minReactions,
-      minViews,
-    };
-
-    const filtered = applyClientFilters(articles, clientFilters);
-
     logger.debug('[getArticles] Pipeline:', {
       queryCount: data.length,
       afterTransform: articles.length,
-      afterFilter: filtered.length,
-      clientFilters,
       firstTransformed: articles[0] ? {
         id: articles[0].id,
         title: articles[0].title?.substring(0, 30),
@@ -552,7 +552,8 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       } : null,
     });
 
-    const sorted = sortClientArticles(filtered, sort);
+    // Сортировка больше не нужна - делается на уровне БД
+    const sorted = articles;
 
     // Используем total_count из RPC, но если после клиентской фильтрации количество изменилось,
     // используем большее значение для корректной пагинации
@@ -582,45 +583,33 @@ export async function getArticle(
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
 
-    // Поддерживаем UUID и числовые ID
-    const normalizeId = (rawId: string): string | number => {
+    // Работаем только с UUID (база данных использует UUID)
+    const normalizeId = (rawId: string): string => {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const uuidNoDashesRegex = /^[0-9a-f]{32}$/i;
-      const numericRegex = /^\d+$/;
       if (!rawId || typeof rawId !== 'string') {
         throw new Error(`Invalid article ID: ${rawId}`);
       }
-      if (uuidRegex.test(rawId) || uuidNoDashesRegex.test(rawId)) return rawId;
-      if (numericRegex.test(rawId)) return Number(rawId);
-      throw new Error(`Invalid article ID format (expected UUID or numeric): ${rawId}`);
+      if (uuidRegex.test(rawId)) return rawId;
+      if (uuidNoDashesRegex.test(rawId)) {
+        // Добавляем тире для UUID без тире
+        return rawId.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
+      }
+      throw new Error(`Invalid article ID format (expected UUID): ${rawId}`);
     };
 
     const articleId = normalizeId(id);
 
-    // Для числовых ID используем search_articles, для UUID - get_article_with_details
-    let articleData, articleError;
+    // Используем оптимизированную get_article_with_details
+    const result = await supabase.rpc('get_article_with_details', {
+      p_article_id: articleId,
+      p_user_id: userId,
+      p_increment_views: false,
+      p_realm_id: options?.realmId ?? null,
+    });
     
-    if (typeof articleId === 'number') {
-      // Используем search_articles для числовых ID
-      const result = await supabase.rpc('search_articles', {
-        p_user_id: userId,
-        p_realm_id: options?.realmId ?? null,
-        p_skip: 0,
-        p_take: 1
-      });
-      articleData = result.data;
-      articleError = result.error;
-    } else {
-      // Используем get_article_with_details для UUID
-      const result = await supabase.rpc('get_article_with_details', {
-        p_article_id: articleId,
-        p_user_id: userId,
-        p_increment_views: false,
-        p_realm_id: options?.realmId ?? null,
-      });
-      articleData = result.data;
-      articleError = result.error;
-    }
+    const articleData = result.data;
+    const articleError = result.error;
 
     if (articleError) {
       logger.warn('RPC get_article_with_details failed, falling back to direct select', articleError)
@@ -793,47 +782,37 @@ export async function incrementArticleView(
  * Защита от накрутки просмотров
  */
 export async function incrementArticleViews(
-  id: string | number | undefined,
-  userId: string | number | undefined
+  id: string | undefined,
+  userId: string | undefined
 ): Promise<void> {
   try {
-    if (id === undefined || id === null) {
+    if (!id) {
       return;
     }
 
-    const normalizeId = (rawId: string | number): string | null => {
-      const raw = typeof rawId === 'number' ? rawId.toString() : rawId
-      // Проверяем, является ли строка UUID
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      if (uuidRegex.test(raw)) return raw;
-      return null;
+    // Нормализуем UUID
+    const normalizeId = (rawId: string): string => {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const uuidNoDashesRegex = /^[0-9a-f]{32}$/i;
+      
+      if (uuidRegex.test(rawId)) return rawId;
+      if (uuidNoDashesRegex.test(rawId)) {
+        return rawId.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
+      }
+      throw new Error(`Invalid UUID format: ${rawId}`);
     };
 
     const articleId = normalizeId(id);
 
-    if (articleId === null) {
-      return;
-    }
+    // Используем get_article_with_details с инкрементом просмотров
+    const { error } = await supabase.rpc('get_article_with_details', {
+      p_article_id: articleId,
+      p_user_id: userId,
+      p_increment_views: true,
+    });
 
-    const userIdStr =
-      userId === undefined || userId === null
-        ? null
-        : typeof userId === 'number'
-          ? String(userId)
-          : userId
-
-    // Вызываем RPC функцию для инкремента просмотров
-    try {
-      const { error } = await supabase.rpc('increment_article_views', {
-        p_article_id: articleId,
-        p_user_id: userIdStr,
-      });
-
-      if (error) {
-        logger.warn('[incrementArticleViews] RPC failed', error);
-      }
-    } catch (rpcError) {
-      logger.warn('[incrementArticleViews] RPC call failed - function may not exist yet', rpcError);
+    if (error) {
+      logger.warn('[incrementArticleViews] RPC failed', error);
     }
   } catch (error) {
     logger.warn('[incrementArticleViews] unexpected error', error);
