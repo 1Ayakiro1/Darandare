@@ -607,25 +607,25 @@ export async function getArticle(
     const articleId = normalizeId(id);
 
     // Используем RPC для всех типов ID (числа и UUID)
-    const { data, error } = await supabase.rpc('get_article_with_details', {
+    const { data: articleData, error: articleError } = await supabase.rpc('get_article_with_details', {
       p_article_id: articleId,
       p_user_id: userId,
       p_increment_views: false,
       p_realm_id: options?.realmId ?? null,
     })
 
-    if (error) {
-      logger.warn('RPC get_article_with_details failed, falling back to direct select', error)
-    } else if (data && data.length > 0) {
+    if (articleError) {
+      logger.warn('RPC get_article_with_details failed, falling back to direct select', articleError)
+    } else if (articleData && articleData.length > 0) {
       // СРАВНЕНИЕ: логируем поля из get_article_with_details
       console.log('=== get_article_with_details RPC DATA ===');
-      console.log('Article raw data:', data[0]);
-      console.log('Available fields:', Object.keys(data[0]));
-      console.log('preview_image:', data[0].preview_image);
-      console.log('cover_url:', data[0].cover_url);
+      console.log('Article raw data:', articleData[0]);
+      console.log('Available fields:', Object.keys(articleData[0]));
+      console.log('preview_image:', articleData[0].preview_image);
+      console.log('cover_url:', articleData[0].cover_url);
       console.log('===========================================');
       
-      return transformArticle(data[0], userId)
+      return transformArticle(articleData[0], userId)
     }
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
@@ -648,22 +648,22 @@ export async function getArticle(
       query = query.eq('realm_id', options.realmId)
     }
 
-    const { data, error } = await query.maybeSingle()
+    const { data: fallbackData, error: fallbackError } = await query.maybeSingle()
 
-    if (error) {
-      logger.error('Error fetching article', error)
-      throw error
+    if (fallbackError) {
+      logger.error('Error fetching article', fallbackError)
+      throw fallbackError
     }
 
-    if (data == null) {
+    if (fallbackData == null) {
       const notFound = new Error('Article not found') as Error & { code?: string }
       notFound.code = 'PGRST116'
       throw notFound
     }
 
     // Проверяем, что черновики видны только автору
-    if (!data.published_at) {
-      if (!userId || data.author_id !== userId) {
+    if (!fallbackData.published_at) {
+      if (!userId || fallbackData.author_id !== userId) {
         throw new Error('Article not found')
       }
     }
@@ -693,7 +693,7 @@ export async function getArticle(
       userReaction = (reactionRow?.reaction as string) || null
     }
 
-    const dataWithHubs = { ...data, hubs, user_reaction: userReaction }
+    const dataWithHubs = { ...fallbackData, hubs, user_reaction: userReaction }
 
     return transformArticle(dataWithHubs, userId)
   } catch (error: any) {
