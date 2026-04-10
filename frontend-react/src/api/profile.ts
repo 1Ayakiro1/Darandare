@@ -185,8 +185,9 @@ export interface GetUserProfileOptions {
 export async function getUserProfile(
   userId: string,
   realmId?: string | null,
-  options?: GetUserProfileOptions
+  options?: { lists?: boolean }
 ): Promise<UserProfile> {
+  console.log('[getUserProfile] Called with:', { userId, realmId, options });
   try {
     const { data: { user: currentUser } } = await supabase.auth.getUser();
     const currentUserId = currentUser ? currentUser.id : undefined;
@@ -326,6 +327,7 @@ export async function getUserProfile(
       ]);
 
       const publishedArticlesCount = articlesStats.published_articles;
+      console.log('[Profile API skipLists] publishedArticlesCount:', publishedArticlesCount, 'from stats:', articlesStats);
       const followingData = followingRes.data;
       const followersCount = followersRes.count;
 
@@ -534,6 +536,7 @@ export async function getUserProfile(
 
     // Статьи уже отфильтрованы и трансформированы новым API
     const visibleArticles = articles || [];
+    console.log('[Profile API full] visibleArticles.length:', visibleArticles.length, 'articles:', articles);
     const totalLikes = visibleArticles.reduce((sum: number, article: Article) => sum + (article.likes || 0), 0);
 
     // Получаем все уникальные теги

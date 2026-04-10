@@ -32,7 +32,6 @@ import {
   UserPlus,
 } from '@phosphor-icons/react'
 import { useAuthStore } from '@/stores/authStore'
-import { supabase } from '@/lib/supabase'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
 import {
   getProfileHeader,
@@ -334,9 +333,9 @@ export default function ProfilePage() {
     queryKey: ['profile', profileId, realmId ?? ''],
     queryFn: () => getProfileHeader(profileId!, realmId ?? undefined),
     enabled: !!profileId && profileIdValid,
-    refetchOnMount: false,
+    refetchOnMount: true, // Обновляем при монтировании для получения свежих данных
     refetchOnWindowFocus: true,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 30 * 1000, // Уменьшаем время жизни кэша до 30 секунд
     gcTime: 10 * 60 * 1000,
   })
 
@@ -589,6 +588,28 @@ export default function ProfilePage() {
           likes={profile.stats.totalLikes}
           comments={profile.stats.totalComments}
         />
+        {/* Отладочная информация */}
+        {process.env.NODE_ENV === 'development' && (
+          <>
+            <div className="text-xs text-muted-foreground p-2 bg-muted/50 rounded">
+              Debug: publishedArticles={profile.stats.publishedArticles}, 
+              totalLikes={profile.stats.totalLikes}, 
+              totalComments={profile.stats.totalComments}
+            </div>
+            <button 
+              onClick={() => {
+                window.queryClient?.invalidateQueries({ queryKey: ['profile'] })
+                window.queryClient?.invalidateQueries({ queryKey: ['profile-header'] })
+                window.queryClient?.invalidateQueries({ queryKey: ['user-articles-stats'] })
+                window.queryClient?.refetchQueries({ queryKey: ['profile', profileId, realmId ?? ''] })
+                console.log('Profile cache invalidated!')
+              }}
+              className="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+            >
+              Clear Profile Cache
+            </button>
+          </>
+        )}
         {otherRealms.length > 0 && (
           <div className={cn(SIDEBAR_CARD)}>
             <div className="p-4">

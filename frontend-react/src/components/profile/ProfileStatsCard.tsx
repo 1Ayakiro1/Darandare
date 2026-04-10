@@ -14,6 +14,10 @@ export interface ProfileStatsCardProps {
 
 export function ProfileStatsCard({ articles, likes, comments, fillHeight }: ProfileStatsCardProps) {
   const { t } = useTranslation()
+  
+  // Отладочное логирование
+  console.log('[ProfileStatsCard] articles count:', articles, 'type:', typeof articles)
+  
   const items = [
     { icon: NotePencil, value: articles, label: t('profile.articlesCount') },
     { icon: Heart, value: likes, label: t('profile.likesCount') },
