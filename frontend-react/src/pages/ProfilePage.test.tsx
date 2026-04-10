@@ -17,8 +17,6 @@ function renderWithProfileRoute(initialEntries: string[]) {
 vi.mock('@/api/profile', () => ({
   getProfileHeader: vi.fn(),
   getProfileArticles: vi.fn(),
-  getProfilePosts: vi.fn(),
-  getProfileDiscussions: vi.fn(),
   getProfileUnifiedComments: vi.fn(),
 }))
 

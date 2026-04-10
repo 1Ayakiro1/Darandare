@@ -8,10 +8,6 @@ import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
 import { USERNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants';
 import type { UserProfile, ProfileUnifiedComment } from '@/types/profile';
 import type { Article } from '@/types/article';
-import type { Post } from '@/types/post';
-import type { Discussion } from '@/types/discussion';
-import { getPostsByAuthor } from './posts';
-import { getDiscussionsByAuthor } from './discussions';
 
 /** Read one row from realm_profiles; returns null if not found. */
 async function getRealmProfileRow(
@@ -935,7 +931,7 @@ async function getUserHasActiveSubscription(userId: string): Promise<boolean> {
 
 /**
  * Get profile header and stats only (no article/comment/bookmark lists).
- * Use with getProfileArticles, getProfilePosts, getProfileDiscussions, getProfileUnifiedComments for tab data.
+ * Use with getProfileArticles, getProfileUnifiedComments for tab data.
  */
 export async function getProfileHeader(userId: string, realmId?: string | null): Promise<ProfileHeaderResult> {
   // Запускаем оба запроса параллельно для лучшей производительности
@@ -995,23 +991,6 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
   }
 }
 
-/**
- * Posts by profile author in realm (for profile tab).
- */
-export async function getProfilePosts(params: GetProfileListParams): Promise<Post[]> {
-  const { userId, realmId, limit = 50, offset = 0 } = params;
-  const { posts } = await getPostsByAuthor(userId, { realmId, limit, offset });
-  return posts;
-}
-
-/**
- * Discussions by profile author in realm (for profile tab).
- */
-export async function getProfileDiscussions(params: GetProfileListParams): Promise<Discussion[]> {
-  const { userId, realmId, limit = 50, offset = 0 } = params;
-  const { discussions } = await getDiscussionsByAuthor(userId, { realmId, limit, offset });
-  return discussions;
-}
 
 const PROFILE_COMMENTS_LIMIT = 50;
 

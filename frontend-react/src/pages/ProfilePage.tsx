@@ -35,11 +35,13 @@ import { useAuthStore } from '@/stores/authStore'
 import { useProfileDetailsStore, type ProfileDetails } from '@/stores/profileDetailsStore'
 import {
   getProfileHeader,
-  getProfileArticles,
-  getProfilePosts,
-  getProfileDiscussions,
   getProfileUnifiedComments,
 } from '@/api/profile'
+import {
+  useProfileBlogs,
+  useProfileDiscussions,
+  useProfileData,
+} from '@/hooks/useUserProfile'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { followUser, unfollowUser, checkFollowStatus } from '@/api/follow'
 import { logger } from '@/lib/logger'
@@ -47,7 +49,7 @@ import { Button } from '@/components/ui/button'
 import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ArticleCard } from '@/components/ArticleCard'
-import { PostCard } from '@/components/community/PostCard'
+import { BlogCard } from '@/components/community/BlogCard'
 import { DiscussionCard } from '@/components/community/DiscussionCard'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { ScrollableWithVerticalFade } from '@/components/ScrollableWithVerticalFade'
@@ -347,21 +349,16 @@ export default function ProfilePage() {
       console.log('[ProfilePage] useQuery received result:', { count: result.length, articles: result.map(a => ({ id: a.id, title: a.title })) });
       return result;
     },
-    enabled: !!profileId && profileIdValid && activeTab === 'articles',
-    staleTime: 2 * 60 * 1000,
+    enabled: !!profileId && profileIdValid,
+    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    staleTime: 5 * 60 * 1000,
   })
-  const { data: tabPosts, isLoading: loadingPosts } = useQuery({
-    queryKey: ['profile-posts', profileId, realmId ?? ''],
-    queryFn: () => getProfilePosts({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && profileIdValid && activeTab === 'posts',
-    staleTime: 2 * 60 * 1000,
-  })
-  const { data: tabDiscussions, isLoading: loadingDiscussions } = useQuery({
-    queryKey: ['profile-discussions', profileId, realmId ?? ''],
-    queryFn: () => getProfileDiscussions({ userId: profileId!, realmId: realmId ?? undefined }),
-    enabled: !!profileId && profileIdValid && activeTab === 'discussions',
-    staleTime: 2 * 60 * 1000,
-  })
+
+  // Используем новые хуки для блогов и обсуждений
+  const { data: tabBlogs, isLoading: loadingBlogs } = useProfileBlogs(profileId, realmId ?? undefined, 50, 0)
+  const { data: tabDiscussions, isLoading: loadingDiscussions } = useProfileDiscussions(profileId, realmId ?? undefined, 50, 0)
+
   const { data: tabComments, isLoading: loadingComments } = useQuery({
     queryKey: ['profile-comments', profileId, realmId ?? ''],
     queryFn: () => getProfileUnifiedComments({ userId: profileId!, realmId: realmId ?? undefined }),
@@ -551,12 +548,12 @@ export default function ProfilePage() {
 
   const comments = activeTab === 'comments' ? (tabComments ?? []) : []
   const displayedArticlesFromTab = tabArticles ?? []
-  const displayedPosts = tabPosts ?? []
+  const displayedBlogs = tabBlogs ?? []
   const displayedDiscussions = tabDiscussions ?? []
   
   const isLoadingTab =
     (activeTab === 'articles' && loadingArticles) ||
-    (activeTab === 'posts' && loadingPosts) ||
+    (activeTab === 'posts' && loadingBlogs) ||
     (activeTab === 'discussions' && loadingDiscussions) ||
     (activeTab === 'comments' && loadingComments)
   const activityFeed = useMemo(
@@ -590,25 +587,11 @@ export default function ProfilePage() {
         />
         {/* Отладочная информация */}
         {process.env.NODE_ENV === 'development' && (
-          <>
-            <div className="text-xs text-muted-foreground p-2 bg-muted/50 rounded">
-              Debug: publishedArticles={profile.stats.publishedArticles}, 
-              totalLikes={profile.stats.totalLikes}, 
-              totalComments={profile.stats.totalComments}
-            </div>
-            <button 
-              onClick={() => {
-                window.queryClient?.invalidateQueries({ queryKey: ['profile'] })
-                window.queryClient?.invalidateQueries({ queryKey: ['profile-header'] })
-                window.queryClient?.invalidateQueries({ queryKey: ['user-articles-stats'] })
-                window.queryClient?.refetchQueries({ queryKey: ['profile', profileId, realmId ?? ''] })
-                console.log('Profile cache invalidated!')
-              }}
-              className="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
-            >
-              Clear Profile Cache
-            </button>
-          </>
+          <div className="text-xs text-muted-foreground p-2 bg-muted/50 rounded">
+            Debug: publishedArticles={profile.stats.publishedArticles}, 
+            totalLikes={profile.stats.totalLikes}, 
+            totalComments={profile.stats.totalComments}
+          </div>
         )}
         {otherRealms.length > 0 && (
           <div className={cn(SIDEBAR_CARD)}>
@@ -1140,7 +1123,7 @@ export default function ProfilePage() {
                   <div className="space-y-3">
                     {isLoadingTab ? (
                       <div className={EMPTY_STATE}><p className="text-sm text-muted-foreground">{t('common.loading')}</p></div>
-                    ) : displayedPosts.length === 0 ? (
+                    ) : displayedBlogs.length === 0 ? (
                       <div className={EMPTY_STATE}>
                         <SquaresFour size={48} className="text-muted-foreground/40" />
                         <p className="mt-3 text-sm font-medium text-muted-foreground">
@@ -1149,8 +1132,8 @@ export default function ProfilePage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {displayedPosts.map((post: any) => (
-                          <PostCard key={post.id} post={post} />
+                        {displayedBlogs.map((blog: any) => (
+                          <BlogCard key={blog.id} blog={blog} />
                         ))}
                       </div>
                     )}

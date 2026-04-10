@@ -108,4 +108,34 @@ export const queryKeys = {
   /** User articles complete (articles + stats) */
   userArticlesComplete: (userId: string | undefined, options?: any) => 
     userId ? ['user-articles-complete', userId, options ?? {}] as const : ['user-articles-complete'] as const,
+  
+  /** User blogs - raw format from RPC */
+  userBlogs: (userId: string | undefined, options?: any) => 
+    userId ? ['user-blogs', userId, options ?? {}] as const : ['user-blogs'] as const,
+  /** User blogs stats */
+  userBlogsStats: (userId: string | undefined, realmId?: string | null, includeDrafts?: boolean) => 
+    userId ? ['user-blogs-stats', userId, realmId ?? 'all', includeDrafts ?? false] as const : ['user-blogs-stats'] as const,
+  /** User blogs complete (blogs + stats) */
+  userBlogsComplete: (userId: string | undefined, options?: any) => 
+    userId ? ['user-blogs-complete', userId, options ?? {}] as const : ['user-blogs-complete'] as const,
+  
+  /** User discussions - raw format from RPC */
+  userDiscussions: (userId: string | undefined, options?: any) => 
+    userId ? ['user-discussions', userId, options ?? {}] as const : ['user-discussions'] as const,
+  /** User discussions - formatted as Discussion type */
+  userDiscussionsFormatted: (userId: string | undefined, options?: any) => 
+    userId ? ['user-discussions-formatted', userId, options ?? {}] as const : ['user-discussions-formatted'] as const,
+  /** User discussions stats */
+  userDiscussionsStats: (userId: string | undefined, realmId?: string | null, includeDrafts?: boolean) => 
+    userId ? ['user-discussions-stats', userId, realmId ?? 'all', includeDrafts ?? false] as const : ['user-discussions-stats'] as const,
+  /** User discussions complete (discussions + stats) */
+  userDiscussionsComplete: (userId: string | undefined, options?: any) => 
+    userId ? ['user-discussions-complete', userId, options ?? {}] as const : ['user-discussions-complete'] as const,
+  
+  /** Complete user profile (articles + blogs + discussions) */
+  userProfileComplete: (userId: string | undefined, options?: any) => 
+    userId ? ['user-profile-complete', userId, options ?? {}] as const : ['user-profile-complete'] as const,
+  /** Complete user profile stats */
+  userProfileStats: (userId: string | undefined, realmId?: string | null, includeDrafts?: boolean) => 
+    userId ? ['user-profile-stats', userId, realmId ?? 'all', includeDrafts ?? false] as const : ['user-profile-stats'] as const,
 } as const;
