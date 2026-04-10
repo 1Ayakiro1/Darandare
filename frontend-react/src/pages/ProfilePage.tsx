@@ -342,7 +342,12 @@ export default function ProfilePage() {
 
   const { data: tabArticles, isLoading: loadingArticles } = useQuery({
     queryKey: ['profile-articles', profileId, realmId ?? ''],
-    queryFn: () => getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined }),
+    queryFn: async () => {
+      console.log('[ProfilePage] useQuery calling getProfileArticles for:', profileId);
+      const result = await getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined });
+      console.log('[ProfilePage] useQuery received result:', { count: result.length, articles: result.map(a => ({ id: a.id, title: a.title })) });
+      return result;
+    },
     enabled: !!profileId && profileIdValid && activeTab === 'articles',
     staleTime: 2 * 60 * 1000,
   })
