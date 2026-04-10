@@ -1017,6 +1017,7 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
   logger.debug('[getProfileArticles] Fetching articles:', { userId, realmId, limit, offset });
   logger.debug('[getProfileArticles] userId type:', typeof userId, 'userId length:', userId?.length);
   
+  // Временно убираем фильтрацию по realm_id для отладки
   let query = supabase
     .from('articles')
     .select(`
@@ -1034,7 +1035,10 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
     .not('published_at', 'is', null)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
-  if (realmId) query = query.eq('realm_id', realmId);
+  
+  // Временно комментируем фильтрацию по realm
+  // if (realmId) query = query.eq('realm_id', realmId);
+  logger.debug('[getProfileArticles] Realm filter temporarily disabled');
   
   logger.debug('[getProfileArticles] SQL query built, executing...');
   
