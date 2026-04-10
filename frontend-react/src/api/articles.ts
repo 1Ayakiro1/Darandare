@@ -606,6 +606,11 @@ export async function getArticle(
 
     const articleId = normalizeId(id);
 
+    console.log('=== getArticle START ===');
+    console.log('articleId:', articleId, 'type:', typeof articleId);
+    console.log('userId:', userId);
+    console.log('realmId:', options?.realmId);
+    
     // Используем RPC для всех типов ID (числа и UUID)
     const { data: articleData, error: articleError } = await supabase.rpc('get_article_with_details', {
       p_article_id: articleId,
@@ -614,7 +619,11 @@ export async function getArticle(
       p_realm_id: options?.realmId ?? null,
     })
 
+    console.log('RPC result:', { articleData, articleError });
+    console.log('articleData length:', articleData?.length);
+
     if (articleError) {
+      console.log('RPC ERROR, falling back to direct select:', articleError);
       logger.warn('RPC get_article_with_details failed, falling back to direct select', articleError)
     } else if (articleData && articleData.length > 0) {
       // СРАВНЕНИЕ: логируем поля из get_article_with_details
@@ -626,6 +635,8 @@ export async function getArticle(
       console.log('===========================================');
       
       return transformArticle(articleData[0], userId)
+    } else {
+      console.log('RPC returned no data, using fallback');
     }
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
