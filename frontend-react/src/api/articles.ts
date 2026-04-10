@@ -606,28 +606,26 @@ export async function getArticle(
 
     const articleId = normalizeId(id);
 
-    // Если id числовой, пытаемся вызвать RPC (без инкремента просмотров)
-    if (typeof articleId === 'number') {
-      const { data, error } = await supabase.rpc('get_article_with_details', {
-        p_article_id: articleId,
-        p_user_id: userId,
-        p_increment_views: false,
-        p_realm_id: options?.realmId ?? null,
-      })
+    // Используем RPC для всех типов ID (числа и UUID)
+    const { data, error } = await supabase.rpc('get_article_with_details', {
+      p_article_id: articleId,
+      p_user_id: userId,
+      p_increment_views: false,
+      p_realm_id: options?.realmId ?? null,
+    })
 
-      if (error) {
-        logger.warn('RPC get_article_with_details failed, falling back to direct select', error)
-      } else if (data && data.length > 0) {
-        // СРАВНЕНИЕ: логируем поля из get_article_with_details
-        console.log('=== get_article_with_details RPC DATA ===');
-        console.log('Article raw data:', data[0]);
-        console.log('Available fields:', Object.keys(data[0]));
-        console.log('preview_image:', data[0].preview_image);
-        console.log('cover_url:', data[0].cover_url);
-        console.log('===========================================');
-        
-        return transformArticle(data[0], userId)
-      }
+    if (error) {
+      logger.warn('RPC get_article_with_details failed, falling back to direct select', error)
+    } else if (data && data.length > 0) {
+      // СРАВНЕНИЕ: логируем поля из get_article_with_details
+      console.log('=== get_article_with_details RPC DATA ===');
+      console.log('Article raw data:', data[0]);
+      console.log('Available fields:', Object.keys(data[0]));
+      console.log('preview_image:', data[0].preview_image);
+      console.log('cover_url:', data[0].cover_url);
+      console.log('===========================================');
+      
+      return transformArticle(data[0], userId)
     }
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
