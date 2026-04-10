@@ -510,16 +510,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       return { data: [], total: 0 };
     }
 
-    // СРАВНЕНИЕ: логируем поля из search_articles
-    if (data && data.length > 0) {
-      console.log('=== search_articles RPC DATA ===');
-      console.log('First article raw data:', data[0]);
-      console.log('Available fields:', Object.keys(data[0]));
-      console.log('preview_image:', data[0].preview_image);
-      console.log('cover_url:', data[0].cover_url);
-      console.log('================================');
-    }
-
+    
     // Извлекаем total из count параметра Supabase
     const totalCountFromRPC = count || 0;
 
@@ -606,11 +597,6 @@ export async function getArticle(
 
     const articleId = normalizeId(id);
 
-    console.log('=== getArticle START ===');
-    console.log('articleId:', articleId, 'type:', typeof articleId);
-    console.log('userId:', userId);
-    console.log('realmId:', options?.realmId);
-    
     // Для числовых ID используем search_articles, для UUID - get_article_with_details
     let articleData, articleError;
     
@@ -636,24 +622,10 @@ export async function getArticle(
       articleError = result.error;
     }
 
-    console.log('RPC result:', { articleData, articleError });
-    console.log('articleData length:', articleData?.length);
-
     if (articleError) {
-      console.log('RPC ERROR, falling back to direct select:', articleError);
       logger.warn('RPC get_article_with_details failed, falling back to direct select', articleError)
     } else if (articleData && articleData.length > 0) {
-      // СРАВНЕНИЕ: логируем поля из get_article_with_details
-      console.log('=== get_article_with_details RPC DATA ===');
-      console.log('Article raw data:', articleData[0]);
-      console.log('Available fields:', Object.keys(articleData[0]));
-      console.log('preview_image:', articleData[0].preview_image);
-      console.log('cover_url:', articleData[0].cover_url);
-      console.log('===========================================');
-      
       return transformArticle(articleData[0], userId)
-    } else {
-      console.log('RPC returned no data, using fallback');
     }
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)

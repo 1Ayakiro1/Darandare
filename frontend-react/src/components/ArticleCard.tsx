@@ -57,14 +57,13 @@ export const ArticleCard = memo(function ArticleCard({
   const normalizedPreview = normalizeR2Url(rawPreview);
   const previewSrc = normalizedPreview ?? undefined;
   
-  // ВРЕМЕННАЯ ПРОВЕРКА
-  console.log(`[ArticleCard-${article.id}]`, {
-    previewImage: (article as any).previewImage,
-    preview_image: (article as any).preview_image,
-    rawPreview,
-    normalizedPreview,
-    previewSrc
-  });
+  // Принудительное обновление при изменении статьи
+  useEffect(() => {
+    if (previewSrc) {
+      setPreviewLoaded(false);
+      setPreviewError(false);
+    }
+  }, [previewSrc]);
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   
