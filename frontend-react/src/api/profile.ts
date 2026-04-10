@@ -1047,7 +1047,7 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
   logger.debug('[getProfileArticles] Success - raw data count:', data?.length || 0);
   logger.debug('[getProfileArticles] Raw data sample:', data?.slice(0, 2));
   
-  const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
+  const filtered = (data || []).filter((a: any) => a.published_at);
   logger.debug('[getProfileArticles] Filtered count:', filtered.length);
   
   const transformed = filtered.map((a: any) => {
