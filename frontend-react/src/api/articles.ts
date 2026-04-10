@@ -611,13 +611,30 @@ export async function getArticle(
     console.log('userId:', userId);
     console.log('realmId:', options?.realmId);
     
-    // Используем RPC для всех типов ID (числа и UUID)
-    const { data: articleData, error: articleError } = await supabase.rpc('get_article_with_details', {
-      p_article_id: articleId,
-      p_user_id: userId,
-      p_increment_views: false,
-      p_realm_id: options?.realmId ?? null,
-    })
+    // Для числовых ID используем search_articles, для UUID - get_article_with_details
+    let articleData, articleError;
+    
+    if (typeof articleId === 'number') {
+      // Используем search_articles для числовых ID
+      const result = await supabase.rpc('search_articles', {
+        p_user_id: userId,
+        p_realm_id: options?.realmId ?? null,
+        p_skip: 0,
+        p_take: 1
+      });
+      articleData = result.data;
+      articleError = result.error;
+    } else {
+      // Используем get_article_with_details для UUID
+      const result = await supabase.rpc('get_article_with_details', {
+        p_article_id: articleId,
+        p_user_id: userId,
+        p_increment_views: false,
+        p_realm_id: options?.realmId ?? null,
+      });
+      articleData = result.data;
+      articleError = result.error;
+    }
 
     console.log('RPC result:', { articleData, articleError });
     console.log('articleData length:', articleData?.length);
