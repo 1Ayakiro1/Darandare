@@ -1062,9 +1062,28 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
     samplePublished: (data || []).filter(a => a.published_at).slice(0, 2)
   });
   
-  const transformed = filtered.map((a: any) => transformArticle(a, undefined));
+  const transformed = filtered.map((a: any) => {
+    try {
+      const result = transformArticle(a, undefined);
+      logger.debug('[getProfileArticles] Transform success:', {
+        articleId: a.id,
+        articleTitle: a.title,
+        resultId: result.id,
+        resultTitle: result.title
+      });
+      return result;
+    } catch (error) {
+      logger.error('[getProfileArticles] Transform error:', {
+        articleId: a.id,
+        articleTitle: a.title,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return null;
+    }
+  }).filter((article): article is Article => article !== null);
   
   logger.debug('[getProfileArticles] Transformed count:', transformed.length);
+  logger.debug('[getProfileArticles] Final result sample:', transformed.slice(0, 2));
   
   return transformed;
 }
