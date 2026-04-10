@@ -1707,7 +1707,7 @@ export default function ArticlePage() {
           <div className="mt-3 sm:mt-4">
             <ReactionBar
               userReaction={article.userReaction ?? null}
-              reactionCounts={article.reaction_counts}
+              reactionCounts={article.reaction_counts || {}}
               onReact={handleReaction}
               disabled={reactMutation.isPending}
             />

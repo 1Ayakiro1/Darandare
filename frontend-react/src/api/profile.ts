@@ -1013,6 +1013,9 @@ export interface GetProfileListParams {
  */
 export async function getProfileArticles(params: GetProfileListParams): Promise<Article[]> {
   const { userId, realmId, limit = 50, offset = 0 } = params;
+  
+  logger.debug('[getProfileArticles] Fetching articles:', { userId, realmId, limit, offset });
+  
   let query = supabase
     .from('articles')
     .select(`
@@ -1031,13 +1034,24 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
   if (realmId) query = query.eq('realm_id', realmId);
+  
   const { data, error } = await query;
   if (error) {
     logger.error('[getProfileArticles] Error:', error);
     return [];
   }
+  
+  logger.debug('[getProfileArticles] Raw data count:', data?.length || 0);
+  
   const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
-  return filtered.map((a: any) => transformArticle(a, undefined));
+  
+  logger.debug('[getProfileArticles] Filtered count:', filtered.length);
+  
+  const transformed = filtered.map((a: any) => transformArticle(a, undefined));
+  
+  logger.debug('[getProfileArticles] Transformed count:', transformed.length);
+  
+  return transformed;
 }
 
 /**

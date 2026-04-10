@@ -85,5 +85,5 @@ export interface CreateArticleRequest {
 }
 
 export type ArticleDifficulty = 'beginner' | 'intermediate' | 'advanced'
-export type ArticleSortOption = 'newest' | 'oldest' | 'popular'
+export type ArticleSortOption = 'newest' | 'oldest' | 'popular' | 'views'
 

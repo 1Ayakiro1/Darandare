@@ -14,6 +14,37 @@ import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
 import { CONTENT_MAX_LENGTH, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
 
+/** Extract plain text from ProseMirror document structure */
+function extractTextFromProseMirror(content: any): string {
+  if (!Array.isArray(content)) return '';
+  
+  function extractFromNode(node: any): string {
+    let text = '';
+    
+    if (node.text) {
+      text += node.text;
+    }
+    
+    if (node.content && Array.isArray(node.content)) {
+      for (const child of node.content) {
+        text += extractFromNode(child);
+      }
+    }
+    
+    return text;
+  }
+  
+  let result = '';
+  for (const node of content) {
+    result += extractFromNode(node);
+    if (node.type === 'paragraph' || node.type === 'heading') {
+      result += '\n';
+    }
+  }
+  
+  return result.trim();
+}
+
 /** Get article from list cache when navigating from home/hub/feed so we don't refetch */
 export function getArticleFromListCache(queryClient: QueryClient, articleId: string): Article | null {
   if (!articleId) return null;
@@ -330,6 +361,17 @@ export function transformArticle(article: any, _userId?: string): Article {
     article.content ?? { document: [] }
   );
 
+  // Generate plain text content for excerpt and search
+  let plainTextContent = '';
+  if (blockNoteBlocks && blockNoteBlocks.length > 0) {
+    plainTextContent = getPlainTextFromBlocks(blockNoteBlocks);
+  } else if (contentJSON && contentJSON.content) {
+    // Try to extract text from ProseMirror format
+    plainTextContent = extractTextFromProseMirror(contentJSON.content);
+  } else if (typeof content === 'string') {
+    plainTextContent = content;
+  }
+
   // Преобразуем author из JSONB объекта/строки
   let parsedAuthor: any = null;
   if (typeof article.author === 'string') {
@@ -415,10 +457,10 @@ export function transformArticle(article: any, _userId?: string): Article {
   return {
     id: String(article.id),
     title: article.title || '',
-    content: content,
+    content: plainTextContent || content, // Use plain text for excerpt display
     contentJSON: contentJSON,
     blockNoteBlocks,
-    excerpt: article.excerpt || '',
+    excerpt: article.excerpt || plainTextContent.slice(0, 200) + (plainTextContent.length > 200 ? '...' : ''),
     author: {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
@@ -504,7 +546,7 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
       p_min_views: minViews,
       p_sort: sort === 'newest' ? 'published_at_desc' : 
               sort === 'popular' ? 'likes_desc' : 
-              sort === 'views_desc' ? 'views_desc' : 
+              sort === 'views' ? 'views_desc' : 
               sort === 'oldest' ? 'published_at_asc' : 'published_at_desc',
       p_skip: (page - 1) * pageSize,
       p_take: pageSize,

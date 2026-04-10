@@ -18,6 +18,7 @@ import { Smiley } from '@phosphor-icons/react';
 import { getGlobalReactionTypes, reactionTypesQueryOptions } from '@/api/reactions';
 import { ReactionIcon } from '@/components/ReactionIcon';
 import type { ReactionType } from '@/types/reactions';
+import type { User } from '@/types/user';
 import {
   Popover,
   PopoverContent,
@@ -27,19 +28,22 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
 
 export interface ReactionBarProps {
-  /** Current user's reaction code (or null). May be a legacy emoji unicode string. */
-  userReaction: string | null;
-  /** Per-code counts. Keys may be codes (e.g. "fire") or legacy emoji strings (e.g. "🔥"). */
-  reactionCounts?: Record<string, number>;
-  /** Called when user clicks a reaction pill or selects from picker. Always emits a code. */
-  onReact: (code: string) => void;
-  disabled?: boolean;
+  /** Currently authenticated user (optional - when not provided, reactions are disabled) */
+  user?: User | null
+  /** Current reaction of this user (null = no reaction) */
+  userReaction: string | null
+  /** Reaction counts object: { emoji: count } */
+  reactionCounts: Record<string, number>
+  /** Callback when user selects a reaction */
+  onReact: (code: string) => void
+  /** Disable the entire bar (loading state) */
+  disabled?: boolean
+  /** Show the "add reaction" button? Defaults to true when user is provided */
+  showAddButton?: boolean
   /** Optional: restrict picker to these codes */
   allowedCodes?: string[];
   /** Optional: always show this reaction first (e.g. 'heart') */
   primaryReactionCode?: string;
-  /** Show "+" picker button (default true). Pass false to hide for unauthenticated users. */
-  showAddButton?: boolean;
   className?: string;
   /** When true and there are pills: pills on first row, then (add button + actions) on second row. Use for comment card so "Reply" sits next to add reaction below pills. */
   stackWhenPills?: boolean;
@@ -265,32 +269,32 @@ export function ReactionBar({
     <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
       <PopoverTrigger asChild>
         <button
-          type="button"
-          className={cn(
-            stackWhenPills && !hasPills
-              ? replyLikeButtonClass
-              : 'inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-          )}
-          aria-label={t('common.addReaction')}
+            type="button"
+            className={cn(
+              stackWhenPills && !hasPills
+                ? replyLikeButtonClass
+                : 'inline-flex items-center justify-center size-[30px] rounded-[var(--radius-sm)] border border-dashed border-border/80 text-muted-foreground/40 hover:bg-secondary hover:text-muted-foreground hover:border-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            )}
+            aria-label={t('common.addReaction')}
+          >
+            <Smiley size={14} aria-hidden />
+            {stackWhenPills && !hasPills && (
+              <span className="hidden sm:inline">{t('common.reactAction')}</span>
+            )}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
+          sideOffset={6}
         >
-          <Smiley size={14} aria-hidden />
-          {stackWhenPills && !hasPills && (
-            <span className="hidden sm:inline">{t('common.reactAction')}</span>
-          )}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-auto p-0 rounded-[var(--radius-md)] shadow-lg"
-        sideOffset={6}
-      >
-        <ReactionPicker
-          types={displayTypes}
-          onSelect={handlePickerSelect}
-          disabled={disabled}
-        />
-      </PopoverContent>
-    </Popover>
+          <ReactionPicker
+            types={displayTypes}
+            onSelect={handlePickerSelect}
+            disabled={disabled}
+          />
+        </PopoverContent>
+      </Popover>
   );
 
   if (stackWhenPills) {

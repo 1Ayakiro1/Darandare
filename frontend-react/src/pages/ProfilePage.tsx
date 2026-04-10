@@ -341,7 +341,10 @@ export default function ProfilePage() {
 
   const { data: tabArticles, isLoading: loadingArticles } = useQuery({
     queryKey: ['profile-articles', profileId, realmId ?? ''],
-    queryFn: () => getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined }),
+    queryFn: () => {
+      console.log('[ProfilePage] Loading articles for:', { profileId, realmId, activeTab });
+      return getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined });
+    },
     enabled: !!profileId && profileIdValid && activeTab === 'articles',
     staleTime: 2 * 60 * 1000,
   })
@@ -428,8 +431,8 @@ export default function ProfilePage() {
 
   const u = profile?.user
   const rawAvatar = isOwnProfile
-    ? u?.avatarUrl ?? u?.avatar_url ?? u?.photo_url ?? currentUser?.avatarUrl ?? currentUser?.avatar_url ?? null
-    : u?.avatarUrl ?? u?.avatar_url ?? u?.photo_url ?? null
+    ? u?.avatarUrl ?? currentUser?.avatarUrl ?? currentUser?.avatar ?? null
+    : u?.avatarUrl ?? null
 
   const rawCover = isOwnProfile
     ? u?.coverImageUrl ?? u?.coverImage ?? u?.cover_image ?? u?.cover_url ?? u?.banner_url ?? currentUser?.coverImage ?? null
@@ -548,6 +551,17 @@ export default function ProfilePage() {
   const displayedArticlesFromTab = tabArticles ?? []
   const displayedPosts = tabPosts ?? []
   const displayedDiscussions = tabDiscussions ?? []
+  
+  // Debug logging
+  console.log('[ProfilePage] Articles data:', {
+    activeTab,
+    profileId,
+    profileIdValid,
+    loadingArticles,
+    tabArticlesCount: tabArticles?.length || 0,
+    displayedArticlesCount: displayedArticlesFromTab.length,
+    statsArticlesCount: profile?.stats?.publishedArticles || 0
+  })
   const isLoadingTab =
     (activeTab === 'articles' && loadingArticles) ||
     (activeTab === 'posts' && loadingPosts) ||

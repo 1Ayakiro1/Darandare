@@ -420,47 +420,7 @@ export default function NotificationsPage() {
       <div className={COMMUNITY_PAGE_CONTENT_CLASS} role="region" aria-label={t('notifications.title')}>
         <div className={FEED_CONTENT_WRAPPER_CLASS}>
           <div className="space-y-6 sm:space-y-8 lg:space-y-10">
-            {/* Status filters (All/Unread/Read) */}
-            <div className="relative -mx-2 px-2 sm:mx-0 sm:px-0">
-              <div
-                className="flex gap-2 overflow-x-auto pb-3 scrollbar-hide"
-                role="tablist"
-                aria-label={t('notifications.filterByStatus')}
-              >
-                {STATUS_OPTIONS.map((option) => {
-                  const isActive = statusFilter === option.value
-                  console.log(`Button ${option.value}:`, { isActive, statusFilter, optionValue: option.value })
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={cn(
-                        'relative shrink-0 min-h-[32px] rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200',
-                        isActive
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-surface-subtle text-muted-foreground hover:bg-surface-hover hover:text-foreground'
-                      )}
-                      onClick={() => {
-                        setSearchParams((prev) => {
-                          const nextParams = new URLSearchParams(prev)
-                          if (option.value === 'all') {
-                            nextParams.delete('filter')
-                          } else {
-                            nextParams.set('filter', option.value)
-                          }
-                          return nextParams
-                        })
-                      }}
-                    >
-                      <span>{t(option.translationKey)}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
+            
             {/* Category tabs */}
             {showCategoryTabs && (
               <div className="relative -mx-2 px-2 sm:mx-0 sm:px-0">
