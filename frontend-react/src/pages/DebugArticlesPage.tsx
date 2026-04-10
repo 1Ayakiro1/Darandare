@@ -59,14 +59,50 @@ export default function DebugArticlesPage() {
           setProfiles(profilesData || [])
         }
 
-        // 4. Тестируем getProfileArticles для первого профиля
+        // 4. Тестируем функцию подключения
+        console.log('Testing connection function...')
+        const { data: connectionTest, error: connectionError } = await supabase
+          .rpc('test_connection')
+          
+        console.log('Connection test result:', { data: connectionTest, error: connectionError })
+
+        // 5. Тестируем getProfileArticles для первого профиля
         if (profilesData && profilesData.length > 0) {
           const testProfileId = profilesData[0].id
           console.log(`Testing getProfileArticles for profile ${testProfileId}...`)
           
-          const response = await fetch(`/api/debug/profile-articles?userId=${testProfileId}`)
-          const result = await response.json()
-          console.log('getProfileArticles result:', result)
+          // 4a. Тестируем прямой запрос через Supabase клиент
+          console.log('Testing direct Supabase client query...')
+          const { data: directArticles, error: directError } = await supabase
+            .from('articles')
+            .select(`
+              id,
+              title,
+              author_id,
+              published_at,
+              author:profiles!articles_author_id_fkey (
+                id,
+                username
+              )
+            `)
+            .eq('author_id', testProfileId)
+            .not('published_at', 'is', null)
+            .limit(3)
+            
+          console.log('Direct Supabase query result:', { data: directArticles, error: directError })
+          
+          // 4b. Тестируем через API (если есть)
+          try {
+            const response = await fetch(`/api/debug/profile-articles?userId=${testProfileId}`)
+            if (response.ok) {
+              const result = await response.json()
+              console.log('getProfileArticles API result:', result)
+            } else {
+              console.log('API endpoint not available or error:', response.status)
+            }
+          } catch (apiError) {
+            console.log('API endpoint not available:', apiError)
+          }
         }
 
       } catch (err) {
@@ -175,6 +211,9 @@ export default function DebugArticlesPage() {
             <div><strong>Published Articles:</strong> {publishedArticles.length}</div>
             <div><strong>Profiles:</strong> {profiles.length}</div>
             <div><strong>Supabase URL:</strong> {import.meta.env.VITE_SUPABASE_URL}</div>
+            <div><strong>Expected URL:</strong> https://lublvnvoawndnmkgndct.supabase.co</div>
+            <div><strong>URL Match:</strong> {import.meta.env.VITE_SUPABASE_URL === 'https://lublvnvoawndnmkgndct.supabase.co' ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>Has Anon Key:</strong> {import.meta.env.VITE_SUPABASE_ANON_KEY ? '✅ YES' : '❌ NO'}</div>
             <div><strong>Environment:</strong> {import.meta.env.MODE}</div>
           </div>
           <div className="mt-4 p-4 bg-gray-100 rounded">
@@ -183,6 +222,9 @@ export default function DebugArticlesPage() {
             </p>
             <p className="text-sm mt-2">
               Click on "View Profile →" to test profile pages.
+            </p>
+            <p className="text-sm mt-2 font-semibold">
+              Check if Supabase URL matches expected URL!
             </p>
           </div>
         </div>
