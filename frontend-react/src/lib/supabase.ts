@@ -85,7 +85,7 @@ export type Database = {
       },
       articles: {
         Row: {
-          id: number;
+          id: string;
           title: string;
           content: any; // JSONB
           excerpt: string;
@@ -108,7 +108,7 @@ export type Database = {
         Row: {
           id: number;
           text: string;
-          article_id: number;
+          article_id: string;
           author_id: string;
           parent_id: number | null;
           likes_count: number;
@@ -122,7 +122,7 @@ export type Database = {
       article_reactions: {
         Row: {
           id: number;
-          article_id: number;
+          article_id: string;
           user_id: string;
           reaction: 'like' | 'dislike';
           created_at: string;
@@ -145,7 +145,7 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
-          article_id: number;
+          article_id: string;
           created_at: string;
         };
         Insert: Omit<Database['public']['Tables']['bookmarks']['Row'], 'id' | 'created_at'>;
@@ -167,7 +167,7 @@ export type Database = {
           user_id: string;
           type: string;
           actor_id: string | null;
-          article_id: number | null;
+          article_id: string | null;
           comment_id: number | null;
           post_id: string | null;
           is_read: boolean;
@@ -231,7 +231,7 @@ export type Database = {
       };
       get_article_with_details: {
         Args: {
-          p_article_id: number;
+          p_article_id: string;
           p_user_id?: string;
           p_increment_views?: boolean;
         };
@@ -256,12 +256,12 @@ export type Database = {
       };
       toggle_article_reaction: {
         Args: {
-          p_article_id: number;
+          p_article_id: string;
           p_user_id: string;
           p_reaction: 'like' | 'dislike';
         };
         Returns: {
-          article_id: number;
+          article_id: string;
           likes_count: number;
           dislikes_count: number;
           user_reaction: string | null;
@@ -269,7 +269,7 @@ export type Database = {
       };
       toggle_bookmark: {
         Args: {
-          p_article_id: number;
+          p_article_id: string;
           p_user_id: string;
         };
         Returns: {
