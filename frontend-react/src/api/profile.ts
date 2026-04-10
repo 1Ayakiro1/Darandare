@@ -1012,7 +1012,9 @@ export interface GetProfileListParams {
  * Articles by profile author in realm (for profile tab).
  */
 export async function getProfileArticles(params: GetProfileListParams): Promise<Article[]> {
-  const { userId, realmId, limit = 50, offset = 0 } = params;
+  const { userId, limit = 50, offset = 0 } = params;
+  // realmId временно отключен для отладки
+  // const { realmId, limit = 50, offset = 0 } = params;
   
   let query = supabase
     .from('articles')
@@ -1032,13 +1034,17 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
     
-  if (realmId) query = query.eq('realm_id', realmId);
+  // Временно отключаем фильтрацию по realm для исправления проблемы
+  // if (realmId) query = query.eq('realm_id', realmId);
   
   const { data, error } = await query;
   if (error) {
     logger.error('[getProfileArticles] Error:', error);
+    logger.error('[getProfileArticles] Error details:', JSON.stringify(error, null, 2));
     return [];
   }
+  
+  logger.debug('[getProfileArticles] Success - raw data count:', data?.length || 0);
   
   const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
   const transformed = filtered.map((a: any) => transformArticle(a, undefined));
