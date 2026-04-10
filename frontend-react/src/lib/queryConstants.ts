@@ -103,8 +103,8 @@ export const queryKeys = {
   userArticlesFormatted: (userId: string | undefined, options?: any) => 
     userId ? ['user-articles-formatted', userId, options ?? {}] as const : ['user-articles-formatted'] as const,
   /** User articles stats */
-  userArticlesStats: (userId: string | undefined, realmId?: string | null) => 
-    userId ? ['user-articles-stats', userId, realmId ?? 'all'] as const : ['user-articles-stats'] as const,
+  userArticlesStats: (userId: string | undefined, realmId?: string | null, includeDrafts?: boolean) => 
+    userId ? ['user-articles-stats', userId, realmId ?? 'all', includeDrafts ?? false] as const : ['user-articles-stats'] as const,
   /** User articles complete (articles + stats) */
   userArticlesComplete: (userId: string | undefined, options?: any) => 
     userId ? ['user-articles-complete', userId, options ?? {}] as const : ['user-articles-complete'] as const,

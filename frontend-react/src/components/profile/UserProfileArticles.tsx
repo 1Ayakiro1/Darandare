@@ -97,7 +97,7 @@ export function UserProfileArticlesStats({
     data: stats,
     isLoading,
     error
-  } = useUserArticlesStats(userId, realmId)
+  } = useUserArticlesStats(userId, realmId, false)
 
   if (isLoading || error || !stats) {
     return null

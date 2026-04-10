@@ -54,13 +54,14 @@ export function useUserArticlesFormatted(
  */
 export function useUserArticlesStats(
   userId: string | undefined,
-  realmId?: string | null
+  realmId?: string | null,
+  includeDrafts: boolean = false
 ) {
   return useQuery({
-    queryKey: queryKeys.userArticlesStats(userId, realmId),
+    queryKey: queryKeys.userArticlesStats(userId, realmId, includeDrafts),
     queryFn: () => {
       if (!userId) throw new Error('User ID is required')
-      return getUserArticlesStats(userId, realmId)
+      return getUserArticlesStats(userId, realmId, includeDrafts)
     },
     enabled: !!userId,
     staleTime: 10 * 60 * 1000, // 10 минут

@@ -100,12 +100,14 @@ export async function getUserArticles(
  */
 export async function getUserArticlesStats(
   userId: string,
-  realmId?: string | null
+  realmId?: string | null,
+  includeDrafts: boolean = false
 ): Promise<UserArticlesStats> {
   try {
     const { data, error } = await supabase.rpc('get_user_articles_stats', {
       p_user_id: userId,
-      p_realm_id: realmId || null
+      p_realm_id: realmId || null,
+      p_include_drafts: includeDrafts
     })
 
     if (error) {
@@ -212,7 +214,7 @@ export async function getUserArticlesComplete(
 }> {
   const [articles, stats] = await Promise.all([
     getUserArticlesFormatted(userId, options),
-    getUserArticlesStats(userId, options.realmId)
+    getUserArticlesStats(userId, options.realmId, options.includeDrafts || false)
   ])
 
   return {

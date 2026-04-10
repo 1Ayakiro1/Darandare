@@ -302,9 +302,9 @@ export async function getUserProfile(
     const skipLists = options?.lists === false;
 
     if (skipLists) {
-      // Используем новую оптимизированную функцию для статистики
+      // Используем новую оптимизированную функцию для статистики (только опубликованные)
       const { getUserArticlesStats } = await import('./user-articles');
-      const articlesStatsPromise = getUserArticlesStats(profileUuid, realmId);
+      const articlesStatsPromise = getUserArticlesStats(profileUuid, realmId, false);
       
       const [articlesStats, followingRes, followersRes] = await Promise.all([
         articlesStatsPromise,
