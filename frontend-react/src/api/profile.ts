@@ -1014,10 +1014,6 @@ export interface GetProfileListParams {
 export async function getProfileArticles(params: GetProfileListParams): Promise<Article[]> {
   const { userId, realmId, limit = 50, offset = 0 } = params;
   
-  logger.debug('[getProfileArticles] Fetching articles:', { userId, realmId, limit, offset });
-  logger.debug('[getProfileArticles] userId type:', typeof userId, 'userId length:', userId?.length);
-  
-  // Временно убираем фильтрацию по realm_id для отладки
   let query = supabase
     .from('articles')
     .select(`
@@ -1035,55 +1031,17 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
     .not('published_at', 'is', null)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
-  
-  // Временно комментируем фильтрацию по realm
-  // if (realmId) query = query.eq('realm_id', realmId);
-  logger.debug('[getProfileArticles] Realm filter temporarily disabled');
-  
-  logger.debug('[getProfileArticles] SQL query built, executing...');
+    
+  if (realmId) query = query.eq('realm_id', realmId);
   
   const { data, error } = await query;
   if (error) {
     logger.error('[getProfileArticles] Error:', error);
-    logger.error('[getProfileArticles] Error details:', JSON.stringify(error, null, 2));
     return [];
   }
   
-  logger.debug('[getProfileArticles] Raw data count:', data?.length || 0);
-  logger.debug('[getProfileArticles] Raw data sample:', data?.slice(0, 2));
-  
   const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
-  
-  logger.debug('[getProfileArticles] Filtered count:', filtered.length);
-  logger.debug('[getProfileArticles] Filter conditions:', {
-    hasDeletedAt: (data || []).some(a => a.deleted_at),
-    hasPublishedAt: (data || []).some(a => a.published_at),
-    sampleDeleted: (data || []).filter(a => a.deleted_at).slice(0, 2),
-    samplePublished: (data || []).filter(a => a.published_at).slice(0, 2)
-  });
-  
-  const transformed = filtered.map((a: any) => {
-    try {
-      const result = transformArticle(a, undefined);
-      logger.debug('[getProfileArticles] Transform success:', {
-        articleId: a.id,
-        articleTitle: a.title,
-        resultId: result.id,
-        resultTitle: result.title
-      });
-      return result;
-    } catch (error) {
-      logger.error('[getProfileArticles] Transform error:', {
-        articleId: a.id,
-        articleTitle: a.title,
-        error: error instanceof Error ? error.message : String(error)
-      });
-      return null;
-    }
-  }).filter((article): article is Article => article !== null);
-  
-  logger.debug('[getProfileArticles] Transformed count:', transformed.length);
-  logger.debug('[getProfileArticles] Final result sample:', transformed.slice(0, 2));
+  const transformed = filtered.map((a: any) => transformArticle(a, undefined));
   
   return transformed;
 }
