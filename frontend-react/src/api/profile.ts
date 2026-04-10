@@ -1045,9 +1045,23 @@ export async function getProfileArticles(params: GetProfileListParams): Promise<
   }
   
   logger.debug('[getProfileArticles] Success - raw data count:', data?.length || 0);
+  logger.debug('[getProfileArticles] Raw data sample:', data?.slice(0, 2));
   
   const filtered = (data || []).filter((a: any) => !a.deleted_at && a.published_at);
-  const transformed = filtered.map((a: any) => transformArticle(a, undefined));
+  logger.debug('[getProfileArticles] Filtered count:', filtered.length);
+  
+  const transformed = filtered.map((a: any) => {
+    try {
+      const result = transformArticle(a, undefined);
+      logger.debug('[getProfileArticles] Transform success:', { id: a.id, title: a.title });
+      return result;
+    } catch (error) {
+      logger.error('[getProfileArticles] Transform error:', { id: a.id, error });
+      return null;
+    }
+  }).filter((article): article is Article => article !== null);
+  
+  logger.debug('[getProfileArticles] Final result count:', transformed.length);
   
   return transformed;
 }
