@@ -53,9 +53,18 @@ export const ArticleCard = memo(function ArticleCard({
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
-  const previewSrc = normalizeR2Url(
-    (article as any).previewImage ?? (article as any).preview_image ?? null
-  ) ?? undefined;
+  const rawPreview = (article as any).previewImage ?? (article as any).preview_image ?? null;
+  const normalizedPreview = normalizeR2Url(rawPreview);
+  const previewSrc = normalizedPreview ?? undefined;
+  
+  // ВРЕМЕННАЯ ПРОВЕРКА
+  console.log(`[ArticleCard-${article.id}]`, {
+    previewImage: (article as any).previewImage,
+    preview_image: (article as any).preview_image,
+    rawPreview,
+    normalizedPreview,
+    previewSrc
+  });
   const lastPreviewUrlRef = useRef<string | undefined>(article.previewImage)
 
   

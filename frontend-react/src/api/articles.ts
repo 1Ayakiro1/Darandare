@@ -492,6 +492,23 @@ export async function getArticles(params?: ArticleQueryParams): Promise<Articles
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id;
 
+    // ВРЕМЕННЫЙ ТЕСТ: используем ту же RPC что и getArticle
+    const { data: singleArticle, error: singleError } = await supabase.rpc('get_article_with_details', {
+      p_article_id: 16, // тестовый ID
+      p_user_id: userId,
+      p_increment_views: false,
+      p_realm_id: realmId ?? null,
+    });
+    
+    if (singleError) {
+      console.error('Single article RPC error:', singleError);
+    }
+    
+    if (singleArticle && singleArticle.length > 0) {
+      console.log('Single article data:', singleArticle[0]);
+      console.log('Single article preview_image:', singleArticle[0].preview_image);
+    }
+    
     // Используем RPC функцию как в getArticle
     const { data, error, count } = await supabase.rpc('search_articles', {
       p_user_id: userId,
