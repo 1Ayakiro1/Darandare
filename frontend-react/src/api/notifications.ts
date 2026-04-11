@@ -5,7 +5,6 @@
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
 import type { Notification, NotificationType } from '@/types/notification';
-import type { RealmSlug } from '@/lib/realms';
 
 /**
  * Get current user UUID from Supabase auth.
@@ -27,21 +26,20 @@ async function getCurrentUserUuid() {
   return session.user.id;
 }
 
-function mapRealmSlug(raw: any): RealmSlug | null {
-  const realm = raw.realm as { slug?: string } | null | undefined;
-  const slug = realm?.slug;
-  if (slug === 'it' || slug === 'science' || slug === 'life') {
-    return slug;
-  }
-  return null;
-}
+// mapRealmSlug больше не используется, так как RPC функции возвращают realm_name напрямую
 
 function transformNotification(raw: any): Notification {
-  const actor = typeof raw.actor === 'object' && raw.actor !== null
-    ? raw.actor
-    : { id: raw.actor_id, username: '', avatar_url: null };
+  // RPC функции возвращают плоские поля с префиксами
+  const actor = {
+    id: raw.actor_id,
+    username: raw.actor_username || '',
+    avatar: raw.actor_avatar_url || undefined,
+  };
 
-  const realmSlug = mapRealmSlug(raw);
+  const realmSlug = raw.realm_name 
+    ? (raw.realm_name.toLowerCase() === 'it' ? 'it' : 
+       raw.realm_name.toLowerCase() === 'science' ? 'science' : 'life')
+    : null;
 
   return {
     id: String(raw.id),
@@ -49,30 +47,24 @@ function transformNotification(raw: any): Notification {
     realmId: raw.realm_id ? String(raw.realm_id) : null,
     realmSlug,
     actor: {
-      id: String(actor.id || raw.actor_id),
+      id: String(actor.id),
       username: actor.username || '',
-      avatar: actor.avatar_url || undefined,
+      avatar: actor.avatar || undefined,
     },
-    article: raw.article
+    article: raw.article_id
       ? {
-          id: String(raw.article.id || raw.article_id),
-          title: raw.article.title || '',
+          id: String(raw.article_id),
+          title: raw.article_title || '',
         }
       : undefined,
-    comment: raw.comment
+    comment: raw.comment_id
       ? {
-          id: String(raw.comment.id || raw.comment_id),
-          text: raw.comment.text || '',
+          id: String(raw.comment_id),
+          text: raw.comment_content || '',
         }
       : undefined,
-    post:
-      raw.post || raw.post_id
-        ? {
-            id: String((raw.post && raw.post.id) || raw.post_id),
-            title: raw.post?.title,
-            content: raw.post?.content,
-          }
-        : undefined,
+    // Поле post больше не используется в новой системе
+    post: undefined,
     isRead: raw.is_read || false,
     readAt: raw.read_at || undefined,
     metadata: raw.metadata || undefined,
@@ -86,7 +78,7 @@ export interface GetNotificationsOptions {
 }
 
 /**
- * Fetch notifications for the current user with offset pagination.
+ * Fetch notifications for the current user using optimized RPC function.
  * Optional filters: isRead (e.g. false for unread only), type (single NotificationType).
  */
 export async function getNotifications(
@@ -101,44 +93,14 @@ export async function getNotifications(
       throw new Error('Not authenticated');
     }
 
-    let query = supabase
-      .from('notifications')
-      .select(`
-        *,
-        actor:profiles!notifications_actor_id_fkey (
-          id,
-          username,
-          avatar_url
-        ),
-        article:articles!notifications_article_id_fkey (
-          id,
-          title
-        ),
-        comment:comments!notifications_comment_id_fkey (
-          id,
-          text
-        ),
-        post:posts!notifications_post_id_fkey (
-          id,
-          title,
-          content
-        ),
-        realm:realms!notifications_realm_id_fkey (
-          slug
-        )
-      `)
-      .eq('user_id', userUuid);
-
-    if (options?.isRead === false) {
-      query = query.eq('is_read', false);
-    }
-    if (options?.type != null) {
-      query = query.eq('type', options.type);
-    }
-
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .range(skip, skip + take - 1);
+    // Используем новую оптимизированную RPC функцию
+    const { data, error } = await supabase.rpc('get_user_notifications', {
+      p_user_id: userUuid,
+      p_limit: take,
+      p_offset: skip,
+      p_unread_only: options?.isRead === false,
+      p_types: options?.type ? [options.type] : null
+    });
 
     if (error) {
       logger.error('Error fetching notifications', error);
@@ -163,18 +125,18 @@ export async function getUnreadCount(): Promise<number> {
       return 0;
     }
 
-    const { count, error } = await supabase
-      .from('notifications')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userUuid)
-      .eq('is_read', false);
+    // Используем новую оптимизированную RPC функцию
+    const { data, error } = await supabase.rpc('get_unread_notifications_count', {
+      p_user_id: userUuid
+    });
 
     if (error) {
       logger.error('Error fetching unread count', error);
       return 0;
     }
 
-    return count || 0;
+    // Суммируем все непрочитанные уведомления
+    return (data || []).reduce((total: number, item: any) => total + Number(item.count), 0);
   } catch (error: any) {
     logger.error('Error in getUnreadCount', error);
     return 0;
@@ -192,28 +154,23 @@ export async function markAsRead(notificationId: string): Promise<{ id: string; 
       throw new Error('Not authenticated');
     }
 
-    const readAt = new Date().toISOString();
-
-    const { data, error } = await supabase
-      .from('notifications')
-      .update({
-        is_read: true,
-        read_at: readAt,
-      })
-      .eq('id', notificationId)
-      .eq('user_id', userUuid)
-      .select()
-      .single();
+    // Используем новую оптимизированную RPC функцию
+    const { error } = await supabase.rpc('mark_notifications_read', {
+      p_user_id: userUuid,
+      p_notification_ids: [notificationId]
+    });
 
     if (error) {
       logger.error('Error marking notification as read', error);
       throw error;
     }
 
+    const readAt = new Date().toISOString();
+
     return {
-      id: data.id,
-      isRead: data.is_read,
-      readAt: data.read_at || readAt,
+      id: notificationId,
+      isRead: true,
+      readAt,
     };
   } catch (error: any) {
     logger.error('Error in markAsRead', error);
@@ -232,35 +189,14 @@ export async function getRecentNotifications(limit: number = 8): Promise<Notific
       throw new Error('Not authenticated');
     }
 
-    const { data, error } = await supabase
-      .from('notifications')
-      .select(`
-        *,
-        actor:profiles!notifications_actor_id_fkey (
-          id,
-          username,
-          avatar_url
-        ),
-        article:articles!notifications_article_id_fkey (
-          id,
-          title
-        ),
-        comment:comments!notifications_comment_id_fkey (
-          id,
-          text
-        ),
-        post:posts!notifications_post_id_fkey (
-          id,
-          title,
-          content
-        ),
-        realm:realms!notifications_realm_id_fkey (
-          slug
-        )
-      `)
-      .eq('user_id', userUuid)
-      .order('created_at', { ascending: false })
-      .limit(limit);
+    // Используем новую оптимизированную RPC функцию
+    const { data, error } = await supabase.rpc('get_user_notifications', {
+      p_user_id: userUuid,
+      p_limit: limit,
+      p_offset: 0,
+      p_unread_only: false,
+      p_types: null
+    });
 
     if (error) {
       logger.error('Error fetching recent notifications', error);
@@ -285,16 +221,11 @@ export async function markAllAsRead(): Promise<void> {
       throw new Error('Not authenticated');
     }
 
-    const readAt = new Date().toISOString();
-
-    const { error } = await supabase
-      .from('notifications')
-      .update({
-        is_read: true,
-        read_at: readAt,
-      })
-      .eq('user_id', userUuid)
-      .eq('is_read', false);
+    // Используем новую оптимизированную RPC функцию
+    const { error } = await supabase.rpc('mark_notifications_read', {
+      p_user_id: userUuid,
+      p_notification_ids: null // Отмечаем все уведомления
+    });
 
     if (error) {
       logger.error('Error marking all notifications as read', error);
@@ -396,6 +327,116 @@ export async function updateNotificationPreferences(prefs: Partial<NotificationP
   if (error) {
     logger.error('Error updating notification preferences', error);
     throw error;
+  }
+}
+
+// ─── Новые функции на основе улучшенных RPC ───────────────────────────
+
+export interface NotificationFilters {
+  types?: NotificationType[];
+  dateFrom?: string;
+  dateTo?: string;
+  unreadOnly?: boolean;
+}
+
+/**
+ * Получить уведомления с расширенной фильтрацией
+ */
+export async function getNotificationsFiltered(
+  skip: number = 0,
+  take: number = 50,
+  filters: NotificationFilters = {}
+): Promise<Notification[]> {
+  try {
+    const userUuid = await getCurrentUserUuid();
+
+    if (!userUuid) {
+      throw new Error('Not authenticated');
+    }
+
+    const { data, error } = await supabase.rpc('get_notifications_filtered', {
+      p_user_id: userUuid,
+      p_limit: take,
+      p_offset: skip,
+      p_filters: {
+        types: filters.types || null,
+        date_from: filters.dateFrom || null,
+        date_to: filters.dateTo || null,
+        unread_only: filters.unreadOnly || false
+      }
+    });
+
+    if (error) {
+      logger.error('Error fetching filtered notifications', error);
+      throw error;
+    }
+
+    return (data || []).map(transformNotification);
+  } catch (error: any) {
+    logger.error('Error in getNotificationsFiltered', error);
+    throw error;
+  }
+}
+
+/**
+ * Массовые операции с уведомлениями
+ */
+export async function bulkNotificationOperations(
+  operation: 'mark_read' | 'mark_unread' | 'delete',
+  notificationIds: string[]
+): Promise<number> {
+  try {
+    const userUuid = await getCurrentUserUuid();
+
+    if (!userUuid) {
+      throw new Error('Not authenticated');
+    }
+
+    const { data, error } = await supabase.rpc('bulk_notification_operations', {
+      p_operation: operation,
+      p_notification_ids: notificationIds,
+      p_user_id: userUuid
+    });
+
+    if (error) {
+      logger.error('Error in bulk notification operations', error);
+      throw error;
+    }
+
+    return data || 0;
+  } catch (error: any) {
+    logger.error('Error in bulkNotificationOperations', error);
+    throw error;
+  }
+}
+
+/**
+ * Получить количество непрочитанных уведомлений по типам
+ */
+export async function getUnreadCountByType(): Promise<{ type: NotificationType; count: number }[]> {
+  try {
+    const userUuid = await getCurrentUserUuid();
+
+    if (!userUuid) {
+      return [];
+    }
+
+    const { data, error } = await supabase.rpc('get_unread_notifications_count', {
+      p_user_id: userUuid
+    });
+
+    if (error) {
+      logger.error('Error fetching unread count by type', error);
+      return [];
+    }
+
+    return (data || []).map((item: any) => ({
+      type: item.type as NotificationType,
+      count: Number(item.count)
+    }));
+  } catch (error: any) {
+    logger.error('Error in getUnreadCountByType', error);
+    return [];
   }
 }
 
