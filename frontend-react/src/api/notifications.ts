@@ -18,6 +18,24 @@ async function getSessionUser() {
   return session?.user ?? null;
 }
 
+/**
+ * Get current user UUID from auth store or session.
+ * This ensures we use the correct UUID for database queries.
+ */
+async function getCurrentUserUuid() {
+  // Try to get from auth store first (more reliable)
+  const { useAuthStore } = await import('@/stores/authStore');
+  const authUser = useAuthStore.getState().user;
+  
+  if (authUser?.uuid) {
+    return authUser.uuid;
+  }
+  
+  // Fallback to session
+  const sessionUser = await getSessionUser();
+  return sessionUser?.id || null;
+}
+
 function mapRealmSlug(raw: any): RealmSlug | null {
   const realm = raw.realm as { slug?: string } | null | undefined;
   const slug = realm?.slug;
@@ -86,9 +104,9 @@ export async function getNotifications(
   options?: GetNotificationsOptions
 ): Promise<Notification[]> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
 
-    if (!user) {
+    if (!userUuid) {
       throw new Error('Not authenticated');
     }
 
@@ -118,7 +136,7 @@ export async function getNotifications(
           slug
         )
       `)
-      .eq('user_id', user.id);
+      .eq('user_id', userUuid);
 
     if (options?.isRead === false) {
       query = query.eq('is_read', false);
@@ -148,16 +166,16 @@ export async function getNotifications(
  */
 export async function getUnreadCount(): Promise<number> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
     
-    if (!user) {
+    if (!userUuid) {
       return 0;
     }
 
     const { count, error } = await supabase
       .from('notifications')
       .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
+      .eq('user_id', userUuid)
       .eq('is_read', false);
 
     if (error) {
@@ -177,9 +195,9 @@ export async function getUnreadCount(): Promise<number> {
  */
 export async function markAsRead(notificationId: string): Promise<{ id: string; isRead: boolean; readAt: string }> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
     
-    if (!user) {
+    if (!userUuid) {
       throw new Error('Not authenticated');
     }
 
@@ -192,7 +210,7 @@ export async function markAsRead(notificationId: string): Promise<{ id: string; 
         read_at: readAt,
       })
       .eq('id', notificationId)
-      .eq('user_id', user.id)
+      .eq('user_id', userUuid)
       .select()
       .single();
 
@@ -217,9 +235,9 @@ export async function markAsRead(notificationId: string): Promise<{ id: string; 
  */
 export async function getRecentNotifications(limit: number = 8): Promise<Notification[]> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
     
-    if (!user) {
+    if (!userUuid) {
       throw new Error('Not authenticated');
     }
 
@@ -249,7 +267,7 @@ export async function getRecentNotifications(limit: number = 8): Promise<Notific
           slug
         )
       `)
-      .eq('user_id', user.id)
+      .eq('user_id', userUuid)
       .order('created_at', { ascending: false })
       .limit(limit);
 
@@ -270,9 +288,9 @@ export async function getRecentNotifications(limit: number = 8): Promise<Notific
  */
 export async function markAllAsRead(): Promise<void> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
     
-    if (!user) {
+    if (!userUuid) {
       throw new Error('Not authenticated');
     }
 
@@ -284,7 +302,7 @@ export async function markAllAsRead(): Promise<void> {
         is_read: true,
         read_at: readAt,
       })
-      .eq('user_id', user.id)
+      .eq('user_id', userUuid)
       .eq('is_read', false);
 
     if (error) {
@@ -302,9 +320,9 @@ export async function markAllAsRead(): Promise<void> {
  */
 export async function deleteNotification(notificationId: string): Promise<boolean> {
   try {
-    const user = await getSessionUser();
+    const userUuid = await getCurrentUserUuid();
     
-    if (!user) {
+    if (!userUuid) {
       throw new Error('Not authenticated');
     }
 
@@ -312,7 +330,7 @@ export async function deleteNotification(notificationId: string): Promise<boolea
       .from('notifications')
       .delete()
       .eq('id', notificationId)
-      .eq('user_id', user.id);
+      .eq('user_id', userUuid);
 
     if (error) {
       logger.error('Error deleting notification', error);
@@ -344,14 +362,14 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
  * Load current user's notification preferences. If no row exists, returns defaults without writing to DB.
  */
 export async function getNotificationPreferences(): Promise<NotificationPreferences> {
-  const user = await getSessionUser();
-  if (!user) {
+  const userUuid = await getCurrentUserUuid();
+  if (!userUuid) {
     throw new Error('Not authenticated');
   }
   const { data, error } = await supabase
     .from('notification_preferences')
     .select('push_comments, push_reactions, push_add_to_collection')
-    .eq('user_id', user.id)
+    .eq('user_id', userUuid)
     .maybeSingle();
   if (error) {
     logger.error('Error fetching notification preferences', error);
@@ -371,12 +389,12 @@ export async function getNotificationPreferences(): Promise<NotificationPreferen
  * Save notification preferences (upsert by user_id). RLS allows only own row.
  */
 export async function updateNotificationPreferences(prefs: Partial<NotificationPreferences>): Promise<void> {
-  const user = await getSessionUser();
-  if (!user) {
+  const userUuid = await getCurrentUserUuid();
+  if (!userUuid) {
     throw new Error('Not authenticated');
   }
   const payload = {
-    user_id: user.id,
+    user_id: userUuid,
     push_comments: prefs.push_comments ?? DEFAULT_PREFERENCES.push_comments,
     push_reactions: prefs.push_reactions ?? DEFAULT_PREFERENCES.push_reactions,
     push_add_to_collection: prefs.push_add_to_collection ?? DEFAULT_PREFERENCES.push_add_to_collection,
