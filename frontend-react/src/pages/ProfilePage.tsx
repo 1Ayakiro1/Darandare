@@ -540,6 +540,9 @@ export default function ProfilePage() {
   const displayedBlogs = tabBlogs ?? []
   const displayedDiscussions = tabDiscussions ?? []
   
+  // Счетчик блогов на основе полученных данных
+  const blogsCount = Array.isArray(tabBlogs) ? tabBlogs.length : 0
+  
   const isLoadingTab =
     (activeTab === 'articles' && loadingArticles) ||
     (activeTab === 'posts' && loadingBlogs) ||
@@ -689,6 +692,16 @@ export default function ProfilePage() {
   const discussionsCount = stats?.discussionsCount ?? 0
   const commentsCount = stats?.totalComments ?? 0
 
+  // Отладочное логирование для счетчиков
+  console.log('[ProfilePage] Counters:', { 
+    articlesCount, 
+    blogsCount, 
+    postsCount, 
+    discussionsCount,
+    tabBlogs: Array.isArray(tabBlogs) ? tabBlogs.length : 'not array',
+    tabBlogsData: tabBlogs
+  });
+
   const pillsOptions: Array<{ value: ProfileTab; label: React.ReactNode }> = [
     {
       value: 'articles',
@@ -710,9 +723,8 @@ export default function ProfilePage() {
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
           <SquaresFour size={14} className="sm:w-4 sm:h-4" />
           {t('profile.postsTab')}
-          {postsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
-              {postsCount}
+              {blogsCount}
             </Badge>
           )}
         </span>
