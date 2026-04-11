@@ -73,6 +73,7 @@ export function useNotificationRealtime() {
 
     function invalidate() {
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
+      queryClient.invalidateQueries({ queryKey: ['notifications', 'recent'] })
     }
 
     function startPollingWhenNeeded() {

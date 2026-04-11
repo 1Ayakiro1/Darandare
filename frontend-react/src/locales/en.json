@@ -4812,6 +4812,8 @@
     "popover": {
       "noUnread": "You're all caught up!",
       "nothingNew": "Nothing new!",
+      "noNotifications": "No notifications",
+      "recent": "Recent",
       "readAll": "Read all",
       "viewAll": "View all notifications",
       "justNow": "just now",

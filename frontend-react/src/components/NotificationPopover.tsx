@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { ArrowRight, CircleNotch } from '@phosphor-icons/react'
 import { Bell } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getNotifications, getUnreadCount, markAsRead } from '@/api/notifications'
+import { getNotifications, getUnreadCount, markAsRead, getRecentNotifications } from '@/api/notifications'
 import type { Notification } from '@/types/notification'
 import { cn } from '@/lib/utils'
 import { getNotificationNavigationPath } from '@/lib/notifications'
@@ -60,7 +60,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
 
   const listKeyAll = queryKeys.notificationsList({})
 
-  // ── data (popover always shows "all"; shares cache with page when page shows all) ──
+  // ── data (popover shows unread first, then recent if no unread) ──
   const { data: unreadCount = 0 } = useQuery({
     queryKey: queryKeys.notificationsUnreadCount(),
     queryFn: getUnreadCount,
@@ -70,7 +70,8 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     refetchOnWindowFocus: true,
   })
 
-  const { data: notifications = [], isLoading } = useQuery({
+  // Fetch all notifications for unread filtering
+  const { data: notifications = [], isLoading: isLoadingAll } = useQuery({
     queryKey: listKeyAll,
     queryFn: () => getNotifications(0, 100),
     staleTime: NOTIFICATIONS_STALE_TIME,
@@ -79,7 +80,27 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     refetchOnMount: true,
   })
 
-  const unreadNotifications = notifications.filter((n) => !n.isRead).slice(0, POPOVER_MAX_ITEMS)
+  // Fetch recent notifications only when no unread (optimization)
+  const { data: recentNotifications = [], isLoading: isLoadingRecent } = useQuery({
+    queryKey: ['notifications', 'recent', POPOVER_MAX_ITEMS],
+    queryFn: () => getRecentNotifications(POPOVER_MAX_ITEMS),
+    staleTime: NOTIFICATIONS_STALE_TIME,
+    gcTime: NOTIFICATIONS_GC_TIME,
+    enabled: isOpen && unreadCount === 0,
+    refetchOnMount: true,
+  })
+
+  // Show unread first, but if no unread, show recent notifications
+  const displayNotifications = (() => {
+    const unread = notifications.filter((n) => !n.isRead)
+    if (unread.length > 0) {
+      return unread.slice(0, POPOVER_MAX_ITEMS)
+    }
+    // No unread notifications - show recent ones
+    return recentNotifications.slice(0, POPOVER_MAX_ITEMS)
+  })()
+
+  const isLoading = isLoadingAll || (unreadCount === 0 && isLoadingRecent)
 
   // ── mutations (invalidate prefix so all list variants and page stay in sync) ──
   const markAsReadMutation = useMutation({
@@ -87,8 +108,10 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     onMutate: async (notificationId) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.notificationsPrefix() })
       await queryClient.cancelQueries({ queryKey: queryKeys.notificationsUnreadCount() })
+      await queryClient.cancelQueries({ queryKey: ['notifications', 'recent'] })
       const previousNotifications = queryClient.getQueryData<Notification[]>(listKeyAll)
       const previousUnreadCount = queryClient.getQueryData<number>(queryKeys.notificationsUnreadCount())
+      const previousRecent = queryClient.getQueryData<Notification[]>(['notifications', 'recent', POPOVER_MAX_ITEMS])
       if (previousNotifications) {
         const readAt = new Date().toISOString()
         queryClient.setQueryData<Notification[]>(listKeyAll, (old) =>
@@ -100,7 +123,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
           old === undefined ? 0 : Math.max(0, old - 1)
         )
       }
-      return { previousNotifications, previousUnreadCount }
+      return { previousNotifications, previousUnreadCount, previousRecent }
     },
     onError: (_err, _id, context) => {
       if (context?.previousNotifications) {
@@ -108,6 +131,9 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
       }
       if (context?.previousUnreadCount !== undefined) {
         queryClient.setQueryData(queryKeys.notificationsUnreadCount(), context.previousUnreadCount)
+      }
+      if (context?.previousRecent) {
+        queryClient.setQueryData(['notifications', 'recent', POPOVER_MAX_ITEMS], context.previousRecent)
       }
     },
     onSuccess: (updatedNotification, notificationId) => {
@@ -123,6 +149,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
         old === undefined ? 0 : Math.max(0, old - 1)
       )
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationsPrefix() })
+      queryClient.invalidateQueries({ queryKey: ['notifications', 'recent'] })
     },
   })
 
@@ -328,8 +355,12 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
               {/* Header */}
               <div className="px-2 py-2 font-semibold text-xs uppercase tracking-wide text-muted-foreground">
                 {t('notifications.title')}
-                {unreadCount > 0 && (
+                {unreadCount > 0 ? (
                   <span> · {unreadCount}</span>
+                ) : (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {t('notifications.popover.recent')}
+                  </span>
                 )}
               </div>
 
@@ -341,9 +372,12 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
                   <div className="flex items-center justify-center py-10">
                     <CircleNotch size={20} className="animate-spin text-muted-foreground" />
                   </div>
-                ) : unreadNotifications.length === 0 ? (
+                ) : displayNotifications.length === 0 ? (
                   <p className="px-2 py-4 text-center text-sm text-muted-foreground">
-                    {t('notifications.popover.nothingNew')}
+                    {unreadCount > 0 
+                      ? t('notifications.popover.nothingNew')
+                      : t('notifications.popover.noNotifications')
+                    }
                   </p>
                 ) : (
                   <div
@@ -354,7 +388,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
                         : cn('py-2 px-2', FEED_CARD_GAP_CLASS)
                     )}
                   >
-                    {unreadNotifications.map((notification) => (
+                    {displayNotifications.map((notification) => (
                       <NotificationCard
                         key={notification.id}
                         notification={{ ...notification, isUnread: !notification.isRead }}

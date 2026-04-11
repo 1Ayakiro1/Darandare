@@ -4780,6 +4780,8 @@
     "popover": {
       "noUnread": "Нет непрочитанных!",
       "nothingNew": "Ничего нового!",
+      "noNotifications": "Нет уведомлений",
+      "recent": "Последние",
       "readAll": "Прочитать все",
       "viewAll": "Все уведомления",
       "justNow": "только что",

@@ -123,7 +123,7 @@ export async function getNotifications(
     if (options?.isRead === false) {
       query = query.eq('is_read', false);
     }
-    if (options?.type != null && options.type !== '') {
+    if (options?.type != null) {
       query = query.eq('type', options.type);
     }
 
@@ -208,6 +208,59 @@ export async function markAsRead(notificationId: string): Promise<{ id: string; 
     };
   } catch (error: any) {
     logger.error('Error in markAsRead', error);
+    throw error;
+  }
+}
+
+/**
+ * Получить последние уведомления (для popover когда нет непрочитанных)
+ */
+export async function getRecentNotifications(limit: number = 8): Promise<Notification[]> {
+  try {
+    const user = await getSessionUser();
+    
+    if (!user) {
+      throw new Error('Not authenticated');
+    }
+
+    const { data, error } = await supabase
+      .from('notifications')
+      .select(`
+        *,
+        actor:profiles!notifications_actor_id_fkey (
+          id,
+          username,
+          avatar_url
+        ),
+        article:articles!notifications_article_id_fkey (
+          id,
+          title
+        ),
+        comment:comments!notifications_comment_id_fkey (
+          id,
+          text
+        ),
+        post:posts!notifications_post_id_fkey (
+          id,
+          title,
+          content
+        ),
+        realm:realms!notifications_realm_id_fkey (
+          slug
+        )
+      `)
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      logger.error('Error fetching recent notifications', error);
+      throw error;
+    }
+
+    return (data || []).map(transformNotification);
+  } catch (error: any) {
+    logger.error('Error in getRecentNotifications', error);
     throw error;
   }
 }
