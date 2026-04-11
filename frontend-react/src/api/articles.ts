@@ -1229,7 +1229,8 @@ export async function reactToArticle(
       throw new Error('Not authenticated');
     }
 
-    const validatedArticleId = normalizeArticleId(articleId);
+    // Временно убираем валидацию для теста
+    const validatedArticleId = articleId;
 
     const { data: existing, error: existingError } = await supabase
       .from('article_reactions')

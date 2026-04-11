@@ -57,7 +57,7 @@ function transformComment(raw: any, _userId?: string): Comment {
 
   return {
     id: String(raw.id),
-    text: raw.text || raw.content || '',
+    text: raw.content || raw.text || '', // content - основное поле
     createdAt: raw.created_at || new Date().toISOString(),
     updatedAt: raw.updated_at || undefined,
     author: {
@@ -166,9 +166,7 @@ export async function createComment(data: {
     const { data: comment, error } = await supabase
       .from('comments')
       .insert({
-        // Некоторые схемы используют "content" как not-null; дублируем в оба поля на всякий случай
-        text: data.text,
-        content: data.text,
+        content: data.text, // content - основное поле NOT NULL
         article_id: validateUuid(data.articleId),
         author_id: user.id,
         parent_id: data.parentId ? validateUuid(data.parentId) : null,
@@ -227,7 +225,7 @@ export async function updateComment(
 
     const { data: comment, error } = await supabase
       .from('comments')
-      .update({ text: data.text })
+      .update({ content: data.text })
       .eq('id', validateUuid(id))
       .select(`
         *,
