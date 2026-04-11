@@ -723,6 +723,7 @@ export default function ProfilePage() {
         <span className="inline-flex items-center gap-1.5 sm:gap-2">
           <SquaresFour size={14} className="sm:w-4 sm:h-4" />
           {t('profile.postsTab')}
+          {blogsCount > 0 && (
             <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 h-4 sm:h-5">
               {blogsCount}
             </Badge>
