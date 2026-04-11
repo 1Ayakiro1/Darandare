@@ -1194,24 +1194,24 @@ export async function deleteArticle(id: string): Promise<boolean> {
 type NormalizedArticleId = string | number;
 
 function normalizeArticleId(id: string): NormalizedArticleId {
-  // Поддерживаем UUID и числовые ID
+  // Проверяем только UUID - база данных принимает только UUID
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const uuidNoDashesRegex = /^[0-9a-f]{32}$/i;
-  const numericRegex = /^\d+$/;
 
   if (!id || typeof id !== 'string') {
     throw new Error(`Invalid article ID: ${id}`);
   }
 
-  if (uuidRegex.test(id) || uuidNoDashesRegex.test(id)) {
+  if (uuidRegex.test(id)) {
     return id;
   }
 
-  if (numericRegex.test(id)) {
-    return Number(id);
+  if (uuidNoDashesRegex.test(id)) {
+    // Добавляем тире для полного UUID формата
+    return id.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
   }
 
-  throw new Error(`Invalid article ID format (expected UUID or numeric): ${id}`);
+  throw new Error(`Invalid UUID format for article ID: ${id}`);
 }
 
 /**

@@ -7,11 +7,17 @@ import { logger } from '@/lib/logger';
 import type { TrendingPeriod } from '@/api/articles';
 
 function validateUuid(id: string): string {
-  // Временно убираем строгую валидацию - пропускаем любой ID
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  
   if (!id || typeof id !== 'string') {
     throw new Error(`Invalid ID: ${id}`);
   }
-  return id;
+
+  if (uuidRegex.test(id)) {
+    return id;
+  }
+
+  throw new Error(`Invalid UUID format: ${id}`);
 }
 
 export interface CommentAuthor {

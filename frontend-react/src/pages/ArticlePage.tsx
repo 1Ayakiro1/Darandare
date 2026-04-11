@@ -476,7 +476,7 @@ export default function ArticlePage() {
     return () => observer.disconnect()
   }, [id, contentLoading])
 
-  const reactMutation = useArticleReactionMutation(id!, { currentArticle: article ?? undefined })
+  const reactMutation = useArticleReactionMutation(article?.id || id!, { currentArticle: article ?? undefined })
 
   const handleReaction = (reaction: string) => {
     if (!user) {
@@ -1716,7 +1716,7 @@ export default function ArticlePage() {
           <Separator className="my-8" />
 
           <ArticleComments
-            articleId={id!}
+            articleId={article?.id || id!}
             enableQuery={shouldLoadComments}
             onAuthRequired={() => setIsAuthRequiredDialogOpen(true)}
             onReport={(target) => {
