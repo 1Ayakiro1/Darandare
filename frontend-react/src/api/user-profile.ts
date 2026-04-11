@@ -105,6 +105,8 @@ export async function getUserBlogs(
   options: GetUserContentOptions = {}
 ): Promise<UserBlog[]> {
   try {
+    console.log('[getUserBlogs API] Starting with:', { userId, options });
+    
     const { data, error } = await supabase.rpc('get_user_blogs', {
       p_user_id: userId,
       p_realm_id: options.realmId || null,
@@ -115,13 +117,22 @@ export async function getUserBlogs(
 
     if (error) {
       logger.error('[getUserBlogs] Error:', error)
+      console.error('[getUserBlogs API] RPC Error:', error);
       throw error
     }
 
-    logger.debug('[getUserBlogs] Success - blogs count:', data?.length || 0)
-    return data || []
+    const blogs = data || []
+    console.log('[getUserBlogs API] Got blogs from RPC:', { count: blogs.length });
+    logger.debug('[getUserBlogs] Success:', { 
+      userId, 
+      realmId: options.realmId,
+      count: blogs.length 
+    })
+
+    return blogs
   } catch (error) {
     logger.error('[getUserBlogs] Unexpected error:', error)
+    console.error('[getUserBlogs API] Unexpected error:', error);
     throw error
   }
 }

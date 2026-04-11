@@ -3,6 +3,7 @@
  * Используют оптимизированный RPC API через Supabase MCP
  */
 
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryConstants'
 import { 
@@ -38,15 +39,31 @@ export function useUserArticlesFormatted(
   userId: string | undefined,
   options: GetUserArticlesOptions = {}
 ) {
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.userArticlesFormatted(userId, options),
     queryFn: () => {
       if (!userId) throw new Error('User ID is required')
+      console.log('[useUserArticlesFormatted] Calling getUserArticlesFormatted with:', { userId, options });
       return getUserArticlesFormatted(userId, options)
     },
     enabled: !!userId,
     staleTime: 5 * 60 * 1000, // 5 минут
   })
+
+  // Логирование результатов через effect
+  React.useEffect(() => {
+    if (query.data) {
+      console.log('[useUserArticlesFormatted] Success:', { 
+        count: query.data.length, 
+        articles: query.data.map((a: any) => ({ id: a.id, title: a.title })) 
+      });
+    }
+    if (query.error) {
+      console.error('[useUserArticlesFormatted] Error:', query.error);
+    }
+  }, [query.data, query.error])
+
+  return query
 }
 
 /**

@@ -3,6 +3,7 @@
  * Используют оптимизированные RPC API
  */
 
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryConstants'
 import {
@@ -24,15 +25,31 @@ export function useUserBlogs(
   userId: string | undefined,
   options: GetUserContentOptions = {}
 ) {
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.userBlogs(userId, options),
     queryFn: () => {
       if (!userId) throw new Error('User ID is required')
+      console.log('[useUserBlogs] Calling getUserBlogs with:', { userId, options });
       return getUserBlogs(userId, options)
     },
     enabled: !!userId,
     staleTime: 5 * 60 * 1000, // 5 минут
   })
+
+  // Логирование результатов через effect
+  React.useEffect(() => {
+    if (query.data) {
+      console.log('[useUserBlogs] Success:', { 
+        count: query.data.length, 
+        blogs: query.data.map((b: any) => ({ id: b.id, name: b.name })) 
+      });
+    }
+    if (query.error) {
+      console.error('[useUserBlogs] Error:', query.error);
+    }
+  }, [query.data, query.error])
+
+  return query
 }
 
 export function useUserBlogsStats(

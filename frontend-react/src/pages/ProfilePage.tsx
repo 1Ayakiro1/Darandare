@@ -40,8 +40,8 @@ import {
 import {
   useProfileBlogs,
   useProfileDiscussions,
-  useProfileData,
 } from '@/hooks/useUserProfile'
+import { useProfileArticles } from '@/hooks/useUserArticles'
 import { getBookmarksCount } from '@/api/bookmarks'
 import { followUser, unfollowUser, checkFollowStatus } from '@/api/follow'
 import { logger } from '@/lib/logger'
@@ -341,19 +341,8 @@ export default function ProfilePage() {
     gcTime: 10 * 60 * 1000,
   })
 
-  const { data: tabArticles, isLoading: loadingArticles } = useQuery({
-    queryKey: ['profile-articles', profileId, realmId ?? ''],
-    queryFn: async () => {
-      console.log('[ProfilePage] useQuery calling getProfileArticles for:', profileId);
-      const result = await getProfileArticles({ userId: profileId!, realmId: realmId ?? undefined });
-      console.log('[ProfilePage] useQuery received result:', { count: result.length, articles: result.map(a => ({ id: a.id, title: a.title })) });
-      return result;
-    },
-    enabled: !!profileId && profileIdValid,
-    refetchOnMount: false,
-    refetchOnWindowFocus: true,
-    staleTime: 5 * 60 * 1000,
-  })
+  // Используем новый оптимизированный хук для статей
+  const { data: tabArticles, isLoading: loadingArticles } = useProfileArticles(profileId, realmId ?? undefined, 50, 0)
 
   // Используем новые хуки для блогов и обсуждений
   const { data: tabBlogs, isLoading: loadingBlogs } = useProfileBlogs(profileId, realmId ?? undefined, 50, 0)
@@ -692,7 +681,7 @@ export default function ProfilePage() {
 
   const roleStyle = effectiveRole && effectiveRole !== 'user' ? (roleStyles[effectiveRole] ?? { bg: 'bg-muted-foreground', label: effectiveRole }) : null
 
-  const displayedArticles = activeTab === 'articles' ? (displayedArticlesFromTab ?? []) : []
+  const displayedArticles = activeTab === 'articles' ? (Array.isArray(displayedArticlesFromTab) ? displayedArticlesFromTab : []) : []
 
   const stats = profile?.stats
   const articlesCount = stats?.publishedArticles ?? 0

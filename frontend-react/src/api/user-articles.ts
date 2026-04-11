@@ -66,31 +66,34 @@ export async function getUserArticles(
   options: GetUserArticlesOptions = {}
 ): Promise<UserArticle[]> {
   try {
-    const { realmId = null, limit = 50, offset = 0, includeDrafts = false } = options
-
+    console.log('[getUserArticles API] Starting with:', { userId, options });
+    
     const { data, error } = await supabase.rpc('get_user_articles', {
       p_user_id: userId,
-      p_realm_id: realmId,
-      p_limit: limit,
-      p_offset: offset,
-      p_include_drafts: includeDrafts
+      p_realm_id: options.realmId || null,
+      p_limit: options.limit || 50,
+      p_offset: options.offset || 0,
+      p_include_drafts: options.includeDrafts || false
     })
 
     if (error) {
       logger.error('[getUserArticles] Error:', error)
+      console.error('[getUserArticles API] RPC Error:', error);
       throw error
     }
 
+    const articles = data || []
+    console.log('[getUserArticles API] Got articles from RPC:', { count: articles.length });
     logger.debug('[getUserArticles] Success:', { 
       userId, 
-      count: data?.length || 0,
-      realmId,
-      includeDrafts 
+      realmId: options.realmId,
+      count: articles.length 
     })
 
-    return data || []
+    return articles
   } catch (error) {
     logger.error('[getUserArticles] Unexpected error:', error)
+    console.error('[getUserArticles API] Unexpected error:', error);
     throw error
   }
 }
@@ -185,9 +188,12 @@ export async function getUserArticlesFormatted(
   userId: string,
   options: GetUserArticlesOptions = {}
 ): Promise<Article[]> {
-  const userArticles = await getUserArticles(userId, options)
+  console.log('[getUserArticlesFormatted API] Starting with:', { userId, options });
   
-  return userArticles
+  const userArticles = await getUserArticles(userId, options)
+  console.log('[getUserArticlesFormatted API] Got user articles:', { count: userArticles.length });
+  
+  const transformed = userArticles
     .map(article => {
       try {
         return transformUserArticle(article)
@@ -200,6 +206,9 @@ export async function getUserArticlesFormatted(
       }
     })
     .filter((article): article is Article => article !== null)
+    
+  console.log('[getUserArticlesFormatted API] Transformed articles:', { count: transformed.length });
+  return transformed
 }
 
 /**
