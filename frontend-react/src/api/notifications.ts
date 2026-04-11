@@ -8,32 +8,23 @@ import type { Notification, NotificationType } from '@/types/notification';
 import type { RealmSlug } from '@/lib/realms';
 
 /**
- * Get current user from the local session cache.
- * Unlike getUser(), getSession() does NOT make a network request —
- * it reads from the in-memory/localStorage cache, making it safe
- * for high-frequency polling (every 10s).
- */
-async function getSessionUser() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return session?.user ?? null;
-}
-
-/**
- * Get current user UUID from auth store or session.
- * This ensures we use the correct UUID for database queries.
+ * Get current user UUID from Supabase auth.
+ * Uses the direct session approach for reliability.
  */
 async function getCurrentUserUuid() {
-  // Try to get from auth store first (more reliable)
-  const { useAuthStore } = await import('@/stores/authStore');
-  const authUser = useAuthStore.getState().user;
+  const { data: { session }, error } = await supabase.auth.getSession();
   
-  if (authUser?.uuid) {
-    return authUser.uuid;
+  if (error) {
+    logger.error('Error getting session:', error);
+    return null;
   }
   
-  // Fallback to session
-  const sessionUser = await getSessionUser();
-  return sessionUser?.id || null;
+  if (!session?.user?.id) {
+    logger.warn('No authenticated user found');
+    return null;
+  }
+  
+  return session.user.id;
 }
 
 function mapRealmSlug(raw: any): RealmSlug | null {
