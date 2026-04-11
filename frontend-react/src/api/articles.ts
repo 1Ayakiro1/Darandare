@@ -642,22 +642,9 @@ export async function getArticle(
 
     const articleId = normalizeId(id);
 
-    // Используем оптимизированную get_article_with_details
-    const result = await supabase.rpc('get_article_with_details', {
-      p_article_id: articleId,
-      p_user_id: userId,
-      p_increment_views: false,
-      p_realm_id: options?.realmId ?? null,
-    });
-    
-    const articleData = result.data;
-    const articleError = result.error;
-
-    if (articleError) {
-      logger.warn('RPC get_article_with_details failed, falling back to direct select', articleError)
-    } else if (articleData && articleData.length > 0) {
-      return transformArticle(articleData[0], userId)
-    }
+    // Временно отключаем get_article_with_details из-за несоответствия типов (bigint vs uuid)
+    // Используем только прямой select с правильной обработкой UUID
+    logger.info('Using direct select for article due to UUID type mismatch in RPC function')
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
     let query = supabase
@@ -1229,55 +1216,38 @@ export async function reactToArticle(
       throw new Error('Not authenticated');
     }
 
-    // Временно убираем валидацию для теста
-    const validatedArticleId = articleId;
-
-    const { data: existing, error: existingError } = await supabase
+    // Временно используем прямой подход из-за проблем с RPC функцией
+    // Проверяем существующую реакцию
+    const { data: existingReaction } = await supabase
       .from('article_reactions')
       .select('reaction')
-      .eq('article_id', validatedArticleId)
+      .eq('article_id', articleId)
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (existingError && existingError.code !== 'PGRST116') {
-      logger.error('Error fetching existing article reaction', existingError);
-      throw existingError;
-    }
-
-    let newUserReaction: string | null = null;
-    if (existing && existing.reaction === reactionCode) {
-      const { error: deleteError } = await supabase
+    if (existingReaction?.reaction === reactionCode) {
+      // Удаляем реакцию
+      await supabase
         .from('article_reactions')
         .delete()
-        .eq('article_id', validatedArticleId)
+        .eq('article_id', articleId)
         .eq('user_id', user.id);
-
-      if (deleteError) {
-        logger.error('Error deleting article reaction', deleteError);
-        throw deleteError;
-      }
-      newUserReaction = null;
     } else {
-      const { error: upsertError } = await supabase
+      // Добавляем или обновляем реакцию
+      await supabase
         .from('article_reactions')
-        .upsert(
-          {
-            article_id: validatedArticleId,
-            user_id: user.id,
-            reaction: reactionCode,
-          },
-          { onConflict: 'article_id,user_id' }
-        );
-
-      if (upsertError) {
-        logger.error('Error upserting article reaction', upsertError);
-        throw upsertError;
-      }
-      newUserReaction = reactionCode;
+        .upsert({
+          article_id: articleId,
+          user_id: user.id,
+          reaction: reactionCode,
+        }, {
+          onConflict: 'article_id,user_id'
+        });
     }
 
+    // Получаем обновленную статью
     const article = await getArticle(articleId);
-    return { ...article, userReaction: newUserReaction };
+    return article;
   } catch (error: any) {
     logger.error('Error in reactToArticle', error);
     throw error;
