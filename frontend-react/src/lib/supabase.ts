@@ -28,6 +28,11 @@ export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKe
     persistSession: true,
     detectSessionInUrl: true,
   },
+  global: {
+    headers: {
+      'X-Client-Info': 'aetheris-frontend/1.0.0',
+    },
+  },
 });
 
 // Типы для базы данных
