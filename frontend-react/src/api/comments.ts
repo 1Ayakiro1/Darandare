@@ -7,18 +7,11 @@ import { logger } from '@/lib/logger';
 import type { TrendingPeriod } from '@/api/articles';
 
 function validateUuid(id: string): string {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  const numericRegex = /^\d+$/;
-
+  // Временно убираем строгую валидацию - пропускаем любой ID
   if (!id || typeof id !== 'string') {
     throw new Error(`Invalid ID: ${id}`);
   }
-
-  if (uuidRegex.test(id) || numericRegex.test(id)) {
-    return id;
-  }
-
-  throw new Error(`Invalid ID format: ${id}`);
+  return id;
 }
 
 export interface CommentAuthor {
@@ -65,7 +58,7 @@ function transformComment(raw: any, _userId?: string): Comment {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: author.username || '',
-      avatar_url: author.avatar_url || undefined,
+      avatar: author.avatar_url || undefined,
       tag: author.tag || undefined,
     },
     parentId: raw.parent_id ? String(raw.parent_id) : null,
