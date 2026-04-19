@@ -1,8 +1,8 @@
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router'
+import { Outlet } from 'react-router'
 import { getRealms } from '@/api/realms'
 import { isValidRealmSlug } from '@/lib/realms'
 import type { Article } from '@/types/article'
-import ArticlePage from '@/pages/ArticlePage'
 
 // Функции оставлены для будущего использования с SSR
 // TODO: Использовать эти функции при включении SSR
@@ -68,6 +68,6 @@ export const meta: MetaFunction = ({ data }) => {
   ]
 }
 
-export default function ArticleById() {
-  return <ArticlePage />
+export default function ArticleByIdLayout() {
+  return <Outlet />
 }
