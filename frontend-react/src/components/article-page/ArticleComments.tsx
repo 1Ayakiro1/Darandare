@@ -12,15 +12,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getArticleComments,
   createComment,
-  updateComment,
   deleteComment,
   reactToComment,
+  transformComment,
 } from '@/api/comments'
 import type { Comment as RemoteComment } from '@/api/comments'
 import {
   getPostComments,
   createPostComment,
-  updatePostComment,
   deletePostComment,
   reactToPostComment,
 } from '@/api/posts'
@@ -130,10 +129,6 @@ export function ArticleComments({
   onCommentsChange,
   dateDisplay = 'relative',
 }: ArticleCommentsProps) {
-  // Для отладки в консоли браузера
-  if (typeof window !== 'undefined') {
-    (window as any).supabase = supabase
-  }
   const entityId = entityIdProp ?? articleIdProp ?? ''
   const isArticle = entityType === 'article'
   const isPost = entityType === 'post'
@@ -342,62 +337,46 @@ export function ArticleComments({
 
   const updateCommentMutation = useMutation({
     mutationFn: async ({ commentId, text }: { commentId: string; text: string }) => {
-      if (isArticle) return updateComment(commentId, { text })
-      if (isPost) return updatePostComment(commentId, text).then(postCommentToUnified)
-      if (isDiscussion) return Promise.resolve(null as unknown as RemoteComment)
-      throw new Error('Unsupported entityType')
-    },
-    onMutate: async ({ commentId, text }) => {
-      const previous = queryClient.getQueryData<ArticleCommentsQueryData>(queryKey)
-      if (!previous?.comments) return { previous }
+      // Получаем текущего пользователя для transformComment
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
 
-      const updateOne = (comments: RemoteComment[]): RemoteComment[] =>
-        comments.map((c) => {
-          if (c.id !== commentId) return c
-          return {
-            ...c,
-            text,
-            updatedAt: new Date().toISOString(),
-          }
+      // Простое обновление через Supabase
+      const { data, error } = await supabase
+        .from('comments')
+        .update({ 
+          content: text, 
+          text: text,
+          updated_at: new Date().toISOString()
         })
+        .eq('id', commentId)
+        .select(`
+          *,
+          author:profiles!comments_author_id_fkey (
+            id,
+            username,
+            avatar_url,
+            tag
+          )
+        `)
+        .single();
 
-      queryClient.setQueryData<ArticleCommentsQueryData>(queryKey, {
-        ...previous,
-        comments: updateOne(previous.comments),
-      })
-      return { previous }
-    },
-    onSuccess: (updatedComment) => {
-      if ((isArticle || isPost) && updatedComment) {
-        queryClient.setQueryData(
-          queryKey,
-          (old: ArticleCommentsQueryData | undefined) => {
-            if (!old?.comments) return old ?? { comments: [] }
-            const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] =>
-              comments.map((c) =>
-                c.id === updatedComment.id
-                  ? {
-                      ...updatedComment,
-                      author: c.author || updatedComment.author,
-                      parentId: c.parentId,
-                      createdAt: c.createdAt,
-                    }
-                  : c
-              )
-            return { ...old, comments: updateCommentInList(old.comments) }
-          }
-        )
-      } else {
-        queryClient.invalidateQueries({ queryKey })
+      if (error) {
+        console.error('Supabase update error:', error);
+        throw error;
       }
-      toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
+
+      // Трансформируем данные для совместимости с UI
+      return transformComment(data, user.id);
     },
-    onError: (error: unknown, _variables, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(queryKey, context.previous)
-      }
-      if (handleRateLimitError(error)) return
-      toast.error(getErrorMessage(error, t) || t('article.commentError'))
+    onSuccess: () => {
+      // Просто перезагружаем данные - надежно и просто
+      queryClient.invalidateQueries({ queryKey });
+      toast.success(t('article.commentUpdated') || 'Комментарий обновлен');
+    },
+    onError: (error: any) => {
+      console.error('Update comment error:', error);
+      toast.error(error?.message || 'Ошибка при обновлении комментария');
     },
   })
 

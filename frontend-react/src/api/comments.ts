@@ -47,7 +47,7 @@ interface CommentMeta {
   limit?: number;
 }
 
-function transformComment(raw: any, _userId?: string): Comment {
+export function transformComment(raw: any, _userId?: string): Comment {
   const author = typeof raw.author === 'object' && raw.author !== null
     ? raw.author
     : { id: raw.author_id, username: '', avatar: null };
