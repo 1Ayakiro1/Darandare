@@ -140,13 +140,6 @@ export function CommentCard({
     if (!isEditing) setEditText(comment.text)
   }, [comment.id, comment.text, isEditing])
 
-  // Закрываем режим редактирования после успешного обновления
-  useEffect(() => {
-    if (!isEditingPending && isEditing) {
-      setIsEditing(false)
-    }
-  }, [isEditingPending, isEditing])
-
   const handleReplySubmit = () => {
     const trimmed = replyText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
@@ -159,7 +152,7 @@ export function CommentCard({
     const trimmed = editText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
     onEdit(comment.id, trimmed)
-    // Не закрываем режим редактирования здесь - ждем успешного обновления
+    setIsEditing(false)
   }
 
   const handleEditKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -359,10 +352,10 @@ export function CommentCard({
                   <Button
                     size="sm"
                     onClick={handleSaveEdit}
-                    disabled={!editText.trim() || isEditingPending}
+                    disabled={!editText.trim()}
                     className="h-7 px-3 text-[11px] sm:text-xs"
                   >
-                    {isEditingPending ? t('common.saving') : t('common.save')}
+                    {t('common.save')}
                   </Button>
                   <Button
                     size="sm"
@@ -371,7 +364,6 @@ export function CommentCard({
                       setIsEditing(false)
                       setEditText(comment.text)
                     }}
-                    disabled={isEditingPending}
                     className="h-7 px-2.5 text-[11px] sm:text-xs text-muted-foreground"
                   >
                     {t('common.cancel')}
