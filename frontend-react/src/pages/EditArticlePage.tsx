@@ -602,7 +602,7 @@ export default function EditArticlePage() {
     // 3. Идет загрузка черновика
     // 4. Уже идет сохранение (чтобы избежать дубликатов)
     // 5. Идет размонтирование компонента
-    if (!user || (title.trim().length === 0 && getPlainTextFromBlocks(blocks).trim().length === 0) || isLoadingDraft || isSavingDraft || isUnmountingRef.current) {
+    if (!user || (title.trim().length === 0 && getPlainTextFromBlocks(blocks).trim().length === 0) || isLoadingDraft || isSavingDraft || isLoadingArticle || isUnmountingRef.current) {
       return
     }
 
@@ -626,7 +626,8 @@ export default function EditArticlePage() {
         }
       }
       
-      const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
+      const hasBlockContent = currentBlocks.length > 0 && (currentBlocks.length > 1 || (currentBlocks[0]?.content && Array.isArray(currentBlocks[0].content) && currentBlocks[0].content.length > 0))
+      const hasContent = currentTitle.trim() || (typeof currentContentJSON === 'string' ? currentContentJSON.trim() : false) || currentExcerpt.trim() || hasBlockContent
       if (hasContent) {
         const previewImage = resolvePreviewUrl()
         const localStorageKey = `draft_${currentDraftId || 'new'}`
@@ -638,6 +639,7 @@ export default function EditArticlePage() {
           previewImage: previewImage || undefined,
           contentHTML: content,
           contentJSON: currentContentJSON,
+          contentBlocks: currentBlocks,
           draftId: currentDraftId,
           savedAt: new Date().toISOString(),
         }
@@ -719,8 +721,9 @@ export default function EditArticlePage() {
             tags: currentTags,
             difficulty: currentDifficulty,
             previewImage: currentPreviewImage || undefined,
-            contentHTML: currentContentJSON, // Сохраняем HTML для быстрого восстановления
-            contentJSON: currentContentJSON, // Сохраняем JSON для точного восстановления
+            contentHTML: currentContentJSON,
+            contentJSON: currentContentJSON,
+            contentBlocks: currentBlocks,
             draftId: currentDraftId,
             savedAt: new Date().toISOString(),
           }
@@ -988,7 +991,7 @@ export default function EditArticlePage() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, content, contentJSON, excerpt, tags, difficulty, existingPreviewImageId, draftId, user, isLoadingDraft, isSavingDraft])
+  }, [title, content, contentJSON, excerpt, tags, difficulty, existingPreviewImageId, draftId, user, isLoadingDraft, isSavingDraft, isLoadingArticle])
 
 
   const estimateReadTime = (content: string) => {
@@ -1509,7 +1512,8 @@ export default function EditArticlePage() {
         }
       }
       
-      const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
+      const hasBlockContent = currentBlocks.length > 0 && (currentBlocks.length > 1 || (currentBlocks[0]?.content && Array.isArray(currentBlocks[0].content) && currentBlocks[0].content.length > 0))
+      const hasContent = currentTitle.trim() || (typeof currentContentJSON === 'string' ? currentContentJSON.trim() : false) || currentExcerpt.trim() || hasBlockContent
       if (!hasContent) {
         return
       }
@@ -1524,6 +1528,7 @@ export default function EditArticlePage() {
         previewImage: previewImage || undefined,
         contentHTML: currentContentJSON,
         contentJSON: currentContentJSON,
+        contentBlocks: currentBlocks,
         draftId: currentDraftId,
         savedAt: new Date().toISOString(),
       }
@@ -1606,7 +1611,8 @@ export default function EditArticlePage() {
           }
         }
         
-        const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
+        const hasBlockContent = currentBlocks.length > 0 && (currentBlocks.length > 1 || (currentBlocks[0]?.content && Array.isArray(currentBlocks[0].content) && currentBlocks[0].content.length > 0))
+        const hasContent = currentTitle.trim() || (typeof currentContentJSON === 'string' ? currentContentJSON.trim() : false) || currentExcerpt.trim() || hasBlockContent
         if (hasContent) {
           const previewImage = resolvePreviewUrl()
           const localStorageKey = `draft_${currentDraftId || 'new'}`
@@ -1618,6 +1624,7 @@ export default function EditArticlePage() {
             previewImage: previewImage || undefined,
             contentHTML: currentContentJSON,
             contentJSON: currentContentJSON,
+            contentBlocks: currentBlocks,
             draftId: currentDraftId,
             savedAt: new Date().toISOString(),
           }
@@ -1655,7 +1662,8 @@ export default function EditArticlePage() {
             }
           }
           
-          const hasContent = currentTitle.trim() || currentContentJSON.trim() || currentExcerpt.trim()
+          const hasBlockContent = currentBlocks.length > 0 && (currentBlocks.length > 1 || (currentBlocks[0]?.content && Array.isArray(currentBlocks[0].content) && currentBlocks[0].content.length > 0))
+          const hasContent = currentTitle.trim() || (typeof currentContentJSON === 'string' ? currentContentJSON.trim() : false) || currentExcerpt.trim() || hasBlockContent
           if (!hasContent) {
             return
           }

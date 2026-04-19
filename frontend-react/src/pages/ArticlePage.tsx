@@ -809,7 +809,7 @@ export default function ArticlePage() {
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={(e) => { e.preventDefault(); navigate(`${communityBase}/articles/create?edit=${article.id}`) }}
+                  onSelect={(e) => { e.preventDefault(); navigate(`${communityBase}/articles/${article.id}/edit`) }}
                   className="gap-2"
                 >
                   <PencilSimple size={16} />
