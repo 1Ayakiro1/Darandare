@@ -647,6 +647,45 @@ export async function createReply(
 }
 
 /**
+ * Update a discussion reply. Caller must be reply author.
+ */
+export async function updateReply(
+  replyId: string,
+  content: string
+): Promise<DiscussionReply> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const { data, error } = await supabase
+      .from('discussion_replies')
+      .update({ content })
+      .eq('id', replyId)
+      .select(
+        `
+        *,
+        author:profiles!discussion_replies_author_id_fkey (
+          id, username, tag, avatar_url, role
+        )
+      `
+      )
+      .single();
+
+    if (error) {
+      logger.error('[discussions] Error updating reply:', error);
+      throw error;
+    }
+
+    return transformReply(data);
+  } catch (err) {
+    logger.error('[discussions] updateReply failed:', err);
+    throw err;
+  }
+}
+
+/**
  * Delete a discussion reply
  */
 export async function deleteReply(replyId: string): Promise<void> {

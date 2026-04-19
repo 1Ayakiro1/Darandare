@@ -20,6 +20,7 @@ import type { Comment as RemoteComment } from '@/api/comments'
 import {
   getPostComments,
   createPostComment,
+  updatePostComment,
   deletePostComment,
   reactToPostComment,
 } from '@/api/posts'
@@ -27,6 +28,7 @@ import type { PostComment } from '@/types/post'
 import {
   getDiscussionReplies,
   createReply,
+  updateReply,
   deleteReply,
   reactToReply,
 } from '@/api/discussions'
@@ -337,40 +339,40 @@ export function ArticleComments({
 
   const updateCommentMutation = useMutation({
     mutationFn: async ({ commentId, text }: { commentId: string; text: string }) => {
-      // Получаем текущего пользователя для transformComment
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      if (isArticle) {
+        // Статьи → таблица comments
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('Not authenticated');
 
-      // Простое обновление через Supabase
-      const { data, error } = await supabase
-        .from('comments')
-        .update({ 
-          content: text, 
-          text: text,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', commentId)
-        .select(`
-          *,
-          author:profiles!comments_author_id_fkey (
-            id,
-            username,
-            avatar_url,
-            tag
-          )
-        `)
-        .single();
+        const { data, error } = await supabase
+          .from('comments')
+          .update({ content: text, text: text })
+          .eq('id', commentId)
+          .select(`
+            *,
+            author:profiles!comments_author_id_fkey (
+              id, username, avatar_url, tag
+            )
+          `)
+          .single();
 
-      if (error) {
-        console.error('Supabase update error:', error);
-        throw error;
+        if (error) throw error;
+        return transformComment(data, user.id);
       }
 
-      // Трансформируем данные для совместимости с UI
-      return transformComment(data, user.id);
+      if (isPost) {
+        // Посты → таблица post_comments
+        return updatePostComment(commentId, text).then(postCommentToUnified);
+      }
+
+      if (isDiscussion) {
+        // Форумы → таблица discussion_replies
+        return updateReply(commentId, text).then(discussionReplyToUnified);
+      }
+
+      throw new Error('Unsupported entityType');
     },
     onSuccess: () => {
-      // Просто перезагружаем данные - надежно и просто
       queryClient.invalidateQueries({ queryKey });
       toast.success(t('article.commentUpdated') || 'Комментарий обновлен');
     },
@@ -569,12 +571,8 @@ export function ArticleComments({
           onReplySubmit={(text, parentId) =>
             createCommentMutation.mutate({ text, parentId })
           }
-          onEdit={
-            isDiscussion
-              ? () => {}
-              : (commentId, text) => {
-                  updateCommentMutation.mutate({ commentId, text })
-                }
+          onEdit={(commentId, text) =>
+            updateCommentMutation.mutate({ commentId, text })
           }
           onDelete={setDeletingCommentId}
           onReport={
