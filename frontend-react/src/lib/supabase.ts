@@ -111,13 +111,15 @@ export type Database = {
       };
       comments: {
         Row: {
-          id: number;
+          id: string;
           text: string;
+          content: string;
           article_id: string;
           author_id: string;
-          parent_id: number | null;
+          parent_id: string | null;
           likes_count: number;
           dislikes_count: number;
+          reaction_counts: any;
           created_at: string;
           updated_at: string;
         };
@@ -137,8 +139,8 @@ export type Database = {
       };
       comment_reactions: {
         Row: {
-          id: number;
-          comment_id: number;
+          id: string;
+          comment_id: string;
           user_id: string;
           reaction: 'like' | 'dislike';
           created_at: string;
@@ -173,7 +175,7 @@ export type Database = {
           type: string;
           actor_id: string | null;
           article_id: string | null;
-          comment_id: number | null;
+          comment_id: string | null;
           post_id: string | null;
           is_read: boolean;
           read_at: string | null;

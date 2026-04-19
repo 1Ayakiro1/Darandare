@@ -342,12 +342,7 @@ export function ArticleComments({
 
   const updateCommentMutation = useMutation({
     mutationFn: async ({ commentId, text }: { commentId: string; text: string }) => {
-      console.log('🔧 Updating comment:', { commentId, text })
-      if (isArticle) {
-        const result = await updateComment(commentId, { text })
-        console.log('✅ Update result:', result)
-        return result
-      }
+      if (isArticle) return updateComment(commentId, { text })
       if (isPost) return updatePostComment(commentId, text).then(postCommentToUnified)
       if (isDiscussion) return Promise.resolve(null as unknown as RemoteComment)
       throw new Error('Unsupported entityType')
@@ -373,7 +368,6 @@ export function ArticleComments({
       return { previous }
     },
     onSuccess: (updatedComment) => {
-      console.log('🎉 Update success, updatedComment:', updatedComment)
       if ((isArticle || isPost) && updatedComment) {
         queryClient.setQueryData(
           queryKey,
@@ -390,13 +384,10 @@ export function ArticleComments({
                     }
                   : c
               )
-            const newData = { ...old, comments: updateCommentInList(old.comments) }
-            console.log('🔄 Updated cache data:', newData.comments.find(c => c.id === updatedComment.id))
-            return newData
+            return { ...old, comments: updateCommentInList(old.comments) }
           }
         )
       } else {
-        console.log('🔄 Invalidating queries instead')
         queryClient.invalidateQueries({ queryKey })
       }
       toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
