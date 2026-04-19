@@ -315,7 +315,12 @@ export function ArticleComments({
 
   const createCommentMutation = useMutation({
     mutationFn: async ({ text, parentId }: { text: string; parentId?: string | null }) => {
-      if (isArticle) return createComment({ articleId: entityId, text, parentId: parentId || null })
+      console.log('📝 Creating comment:', { entityType, entityId, text: text.substring(0, 50), parentId })
+      if (isArticle) {
+        const result = await createComment({ articleId: entityId, text, parentId: parentId || null })
+        console.log('✅ Comment created:', result.id)
+        return result
+      }
       if (isPost) return createPostComment(entityId, text, parentId ?? undefined).then(postCommentToUnified)
       if (isDiscussion) {
         const reply = await createReply(entityId, { content: text, parent_id: parentId ?? undefined })
@@ -324,6 +329,7 @@ export function ArticleComments({
       throw new Error('Unsupported entityType')
     },
     onSuccess: (_newComment, variables) => {
+      console.log('🎉 Comment success')
       registerActivity('add_comment')
       if (!variables.parentId) setCommentText('')
       queryClient.invalidateQueries({ queryKey })
@@ -331,6 +337,7 @@ export function ArticleComments({
       toast.success(t('article.commentSaved'))
     },
     onError: (error: unknown) => {
+      console.error('❌ Comment error:', error)
       if (handleRateLimitError(error)) return
       queryClient.invalidateQueries({ queryKey })
       toast.error(getErrorMessage(error, t) || t('article.commentError'))
