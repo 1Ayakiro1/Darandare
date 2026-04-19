@@ -1911,8 +1911,14 @@ export default function EditArticlePage() {
       )}>
         <div className="flex-1 min-h-0 flex flex-col w-full">
           <div className="flex-1 min-h-[50vh] transition-all duration-300 ease-in-out pb-24 sm:pb-20">
-            {currentStep === 0 && (
+            {currentStep === 0 && ((isLoadingArticle || (editArticleId && !articleToEdit)) ? (
+              <div className="flex items-center justify-center py-20 text-muted-foreground">
+                <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mr-3" />
+                {t('createArticle.loadingArticle') || 'Загрузка статьи...'}
+              </div>
+            ) : (
               <CreateArticleStepContent
+                key={editArticleId || 'new'}
                 blocks={blocks}
                 onBlocksChange={(newBlocks) => {
                   setBlocks(newBlocks as Block[])
@@ -1929,7 +1935,7 @@ export default function EditArticlePage() {
                 getWelcomeBlocks={getWelcomeBlocks as (t: (key: string) => string) => Block[]}
                 t={t}
               />
-            )}
+            ))}
             {currentStep === 1 && (
               <CreateArticleStepMeta
                 title={title}

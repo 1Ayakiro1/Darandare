@@ -460,7 +460,7 @@ export function transformArticle(article: any, _userId?: string): Article {
     content: plainTextContent || content, // Use plain text for excerpt display
     contentJSON: contentJSON,
     blockNoteBlocks,
-    excerpt: article.excerpt || plainTextContent.slice(0, 200) + (plainTextContent.length > 200 ? '...' : ''),
+    excerpt: article.excerpt || plainTextContent.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500),
     author: {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
