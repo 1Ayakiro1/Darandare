@@ -342,11 +342,55 @@ export function ArticleComments({
       if (isDiscussion) return Promise.resolve(null as unknown as RemoteComment)
       throw new Error('Unsupported entityType')
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey })
+    onMutate: async ({ commentId, text }) => {
+      const previous = queryClient.getQueryData<ArticleCommentsQueryData>(queryKey)
+      if (!previous?.comments) return { previous }
+
+      const updateOne = (comments: RemoteComment[]): RemoteComment[] =>
+        comments.map((c) => {
+          if (c.id !== commentId) return c
+          return {
+            ...c,
+            text,
+            updatedAt: new Date().toISOString(),
+          }
+        })
+
+      queryClient.setQueryData<ArticleCommentsQueryData>(queryKey, {
+        ...previous,
+        comments: updateOne(previous.comments),
+      })
+      return { previous }
+    },
+    onSuccess: (updatedComment) => {
+      if ((isArticle || isPost) && updatedComment) {
+        queryClient.setQueryData(
+          queryKey,
+          (old: ArticleCommentsQueryData | undefined) => {
+            if (!old?.comments) return old ?? { comments: [] }
+            const updateCommentInList = (comments: RemoteComment[]): RemoteComment[] =>
+              comments.map((c) =>
+                c.id === updatedComment.id
+                  ? {
+                      ...updatedComment,
+                      author: c.author || updatedComment.author,
+                      parentId: c.parentId,
+                      createdAt: c.createdAt,
+                    }
+                  : c
+              )
+            return { ...old, comments: updateCommentInList(old.comments) }
+          }
+        )
+      } else {
+        queryClient.invalidateQueries({ queryKey })
+      }
       toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
     },
-    onError: (error: unknown) => {
+    onError: (error: unknown, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(queryKey, context.previous)
+      }
       if (handleRateLimitError(error)) return
       toast.error(getErrorMessage(error, t) || t('article.commentError'))
     },
@@ -544,8 +588,9 @@ export function ArticleComments({
           onEdit={
             isDiscussion
               ? () => {}
-              : (commentId, text) =>
+              : (commentId, text) => {
                   updateCommentMutation.mutate({ commentId, text })
+                }
           }
           onDelete={setDeletingCommentId}
           onReport={
@@ -557,6 +602,7 @@ export function ArticleComments({
           onReact={handleCommentReaction}
           t={t}
           isReplyPending={createCommentMutation.isPending}
+          isEditingPending={updateCommentMutation.isPending}
           maxDepth={commentMaxDepth}
         />
       ))}

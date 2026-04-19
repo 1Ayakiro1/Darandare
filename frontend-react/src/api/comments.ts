@@ -225,7 +225,7 @@ export async function updateComment(
 
     const { data: comment, error } = await supabase
       .from('comments')
-      .update({ content: data.text })
+      .update({ content: data.text, text: data.text })
       .eq('id', validateUuid(id))
       .select(`
         *,

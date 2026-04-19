@@ -69,6 +69,7 @@ export interface CommentCardProps {
   onReact: (commentId: string, emojiOrCode: string) => void
   t: TFunction
   isReplyPending?: boolean
+  isEditingPending?: boolean
   /** Visual depth (0 = root). Incremented by parent until maxDepth is reached. */
   depth?: number
   /** Maximum visual nesting depth; beyond this children become DOM siblings (same indent). */
@@ -100,6 +101,7 @@ export function CommentCard({
   onReact,
   t,
   isReplyPending = false,
+  isEditingPending = false,
   depth = 0,
   maxDepth = 3,
 }: CommentCardProps) {
@@ -138,6 +140,13 @@ export function CommentCard({
     if (!isEditing) setEditText(comment.text)
   }, [comment.id, comment.text, isEditing])
 
+  // Закрываем режим редактирования после успешного обновления
+  useEffect(() => {
+    if (!isEditingPending && isEditing) {
+      setIsEditing(false)
+    }
+  }, [isEditingPending, isEditing])
+
   const handleReplySubmit = () => {
     const trimmed = replyText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
@@ -150,7 +159,7 @@ export function CommentCard({
     const trimmed = editText.trim()
     if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return
     onEdit(comment.id, trimmed)
-    setIsEditing(false)
+    // Не закрываем режим редактирования здесь - ждем успешного обновления
   }
 
   const handleEditKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -178,6 +187,7 @@ export function CommentCard({
     onReact,
     t,
     isReplyPending,
+    isEditingPending,
     maxDepth,
   }
 
@@ -349,10 +359,10 @@ export function CommentCard({
                   <Button
                     size="sm"
                     onClick={handleSaveEdit}
-                    disabled={!editText.trim()}
+                    disabled={!editText.trim() || isEditingPending}
                     className="h-7 px-3 text-[11px] sm:text-xs"
                   >
-                    {t('common.save')}
+                    {isEditingPending ? t('common.saving') : t('common.save')}
                   </Button>
                   <Button
                     size="sm"
@@ -361,6 +371,7 @@ export function CommentCard({
                       setIsEditing(false)
                       setEditText(comment.text)
                     }}
+                    disabled={isEditingPending}
                     className="h-7 px-2.5 text-[11px] sm:text-xs text-muted-foreground"
                   >
                     {t('common.cancel')}
