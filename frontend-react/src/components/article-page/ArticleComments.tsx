@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router'
 import { ChatCircle } from '@phosphor-icons/react'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath, type RealmSlug } from '@/lib/realms'
+import { supabase } from '@/lib/supabase'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getArticleComments,
@@ -129,6 +130,10 @@ export function ArticleComments({
   onCommentsChange,
   dateDisplay = 'relative',
 }: ArticleCommentsProps) {
+  // Для отладки в консоли браузера
+  if (typeof window !== 'undefined') {
+    (window as any).supabase = supabase
+  }
   const entityId = entityIdProp ?? articleIdProp ?? ''
   const isArticle = entityType === 'article'
   const isPost = entityType === 'post'
@@ -337,7 +342,12 @@ export function ArticleComments({
 
   const updateCommentMutation = useMutation({
     mutationFn: async ({ commentId, text }: { commentId: string; text: string }) => {
-      if (isArticle) return updateComment(commentId, { text })
+      console.log('🔧 Updating comment:', { commentId, text })
+      if (isArticle) {
+        const result = await updateComment(commentId, { text })
+        console.log('✅ Update result:', result)
+        return result
+      }
       if (isPost) return updatePostComment(commentId, text).then(postCommentToUnified)
       if (isDiscussion) return Promise.resolve(null as unknown as RemoteComment)
       throw new Error('Unsupported entityType')
@@ -363,6 +373,7 @@ export function ArticleComments({
       return { previous }
     },
     onSuccess: (updatedComment) => {
+      console.log('🎉 Update success, updatedComment:', updatedComment)
       if ((isArticle || isPost) && updatedComment) {
         queryClient.setQueryData(
           queryKey,
@@ -379,10 +390,13 @@ export function ArticleComments({
                     }
                   : c
               )
-            return { ...old, comments: updateCommentInList(old.comments) }
+            const newData = { ...old, comments: updateCommentInList(old.comments) }
+            console.log('🔄 Updated cache data:', newData.comments.find(c => c.id === updatedComment.id))
+            return newData
           }
         )
       } else {
+        console.log('🔄 Invalidating queries instead')
         queryClient.invalidateQueries({ queryKey })
       }
       toast.success(t('article.commentUpdated') || 'Комментарий обновлен')
