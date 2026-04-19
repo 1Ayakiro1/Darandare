@@ -23,7 +23,7 @@ function validateUuid(id: string): string {
 export interface CommentAuthor {
   id: number | string; // Может быть UUID (string) или числовой ID
   username: string;
-  avatar?: string;
+  avatar_url?: string;
   uuid?: string; // UUID для навигации к профилю
   tag?: string;
 }
@@ -64,7 +64,7 @@ export function transformComment(raw: any, _userId?: string): Comment {
       id: authorId, // UUID из базы данных
       uuid: typeof authorId === 'string' ? authorId : undefined, // Сохраняем UUID для навигации
       username: author.username || '',
-      avatar: author.avatar_url || undefined,
+      avatar_url: author.avatar_url || undefined,
       tag: author.tag || undefined,
     },
     parentId: raw.parent_id ? String(raw.parent_id) : null,

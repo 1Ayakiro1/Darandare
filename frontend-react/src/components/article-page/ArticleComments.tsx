@@ -74,7 +74,7 @@ function postCommentToUnified(pc: PostComment): UnifiedComment {
     author: {
       id: pc.author.id,
       username: pc.author.username || '',
-      avatar: pc.author.avatar_url ?? undefined,
+      avatar_url: pc.author.avatar_url ?? undefined,
       uuid: pc.author.id,
     },
     parentId: pc.parent_id ?? null,
@@ -95,7 +95,7 @@ function discussionReplyToUnified(dr: DiscussionReply): UnifiedComment {
     author: {
       id: dr.author.id,
       username: dr.author.username || '',
-      avatar: dr.author.avatar_url ?? undefined,
+      avatar_url: dr.author.avatar_url ?? undefined,
       uuid: dr.author.id,
     },
     parentId: dr.parent_id ?? null,
@@ -206,7 +206,7 @@ export function ArticleComments({
         author: {
           id: comment.author.id,
           username: comment.author.username,
-          avatar: comment.author.avatar,
+          avatar_url: comment.author.avatar,
         },
         parentId: comment.parentId ?? null,
         source: 'local' as const,
