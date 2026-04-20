@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MagnifyingGlass,
   SlidersHorizontal,
@@ -27,15 +27,6 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { ArticleCardSquare } from '@/components/ArticleCardSquare'
 import { useAppShell } from '@/components/app-shell'
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
 import { ArticleCardSkeleton } from '@/components/skeletons/ArticleCardSkeleton'
 import { ArticleCardSquareSkeleton } from '@/components/skeletons/ArticleCardSquareSkeleton'
 import { cn } from '@/lib/utils'
@@ -101,17 +92,12 @@ export default function HomePage() {
   const [minReadMinutes, setMinReadMinutes] = useState<number | ''>('')
   const [minReactions, setMinReactions] = useState<number | ''>('')
   const [minViews, setMinViews] = useState<number | ''>('')
-  const [page, setPage] = useState(1)
-  const pageRef = useRef(page)
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
   const [_isSpotlightDismissed, setIsSpotlightDismissed] = useState(false)
   const [showSearchResults, setShowSearchResults] = useState(false)
   const [searchInputFocused, setSearchInputFocused] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
 
-  // Синхронизируем ref с состоянием
-  useEffect(() => {
-    pageRef.current = page
-  }, [page])
   
   useEffect(() => {
     setIsMobileView(window.innerWidth < 768)
@@ -126,12 +112,17 @@ export default function HomePage() {
 
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT)
 
-  // Queries с оптимизированными настройками для высокой нагрузки
-  const { data: articlesData, isLoading, error: articlesError } = useQuery({
+  // Infinite query для бесконечной прокрутки
+  const {
+    data: articlesData,
+    isLoading,
+    error: articlesError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: [
       ...queryKeys.articles(realmSlug),
-      page,
-      pageSize,
       selectedTags.slice().sort().join(','),
       difficultyFilter,
       sortOption,
@@ -145,12 +136,12 @@ export default function HomePage() {
       typeof minReactions === 'number' ? minReactions : '',
       typeof minViews === 'number' ? minViews : '',
     ],
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
         const minReadMinutesSafe = typeof minReadMinutes === 'number' ? minReadMinutes : undefined
         const minReactionsSafe = typeof minReactions === 'number' ? minReactions : undefined
         const minViewsSafe = typeof minViews === 'number' ? minViews : undefined
         return await getArticles({
-          page,
+          page: pageParam,
           pageSize,
           tags: selectedTags.length ? selectedTags : undefined,
           difficulty: difficultyFilter,
@@ -167,16 +158,37 @@ export default function HomePage() {
           realmId: realmId ?? undefined,
         })
     },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      const totalLoaded = allPages.reduce((sum, p) => sum + p.data.length, 0)
+      if (totalLoaded >= lastPage.total) return undefined
+      return allPages.length + 1
+    },
     refetchOnWindowFocus: false,
     staleTime: DEFAULT_STALE_TIME,
     gcTime: LONG_GC_TIME,
-    // Retry только на сетевые ошибки
     retry: (failureCount, error: any) => {
       const status = getHttpStatus(error)
       if (status != null && status >= 400 && status < 500) return false
       return failureCount < 3
     },
   })
+
+  // IntersectionObserver для автозагрузки при скролле
+  useEffect(() => {
+    const sentinel = loadMoreRef.current
+    if (!sentinel || !hasNextPage) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage()
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   useHubSubscription()
 
@@ -258,8 +270,7 @@ export default function HomePage() {
   //     .join(' • ')
   // }, [trendingArticles])
 
-  const articles = articlesData?.data || []
-  const totalRecords = articlesData?.total || 0
+  const articles = articlesData?.pages.flatMap(p => p.data) || []
 
   const computedPopularTags = useMemo(() => {
     const tagCounts: Record<string, number> = {}
@@ -318,22 +329,6 @@ export default function HomePage() {
   const _sidebarLoadingTrending = loadingTrending
   const _sidebarLoadingTrendingAuthors = loadingTrendingAuthors
 
-  const rawTotalPages = Math.ceil(totalRecords / pageSize)
-  const totalPages = Math.max(1, rawTotalPages || 1)
-  const hasMultiplePages = totalRecords > pageSize
-
-  useEffect(() => {
-    // Не сбрасываем страницу во время загрузки или если данные еще не загружены
-    if (isLoading) {
-      return
-    }
-    // Сбрасываем только если данных действительно нет (не из-за загрузки)
-    if (totalRecords === 0 && page !== 1 && !isLoading) {
-      setPage(1)
-    } else if (page > totalPages && totalPages > 0) {
-      setPage(totalPages)
-    }
-  }, [page, totalPages, totalRecords, isLoading])
 
   useEffect(() => {
     const storedValue = typeof window !== 'undefined' ? localStorage.getItem('home-spotlight-dismissed') : null
@@ -350,7 +345,6 @@ export default function HomePage() {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     )
-    setPage(1)
   }
 
   // When inside App Shell, provide right panel content (Discover blocks: trending, tags, etc.).
@@ -381,29 +375,6 @@ export default function HomePage() {
     }
   }, [tagsKey, selectedTagsKey, setRightPanelContent, setRightPanelOpen])
 
-  const paginationPages = useMemo(() => {
-    const pages: Array<number | 'ellipsis'> = []
-    if (totalPages <= 7) {
-      for (let i = 1; i <= totalPages; i += 1) {
-        pages.push(i)
-      }
-    } else {
-      pages.push(1)
-      const start = Math.max(2, page - 1)
-      const end = Math.min(totalPages - 1, page + 1)
-      if (start > 2) {
-        pages.push('ellipsis')
-      }
-      for (let i = start; i <= end; i += 1) {
-        pages.push(i)
-      }
-      if (end < totalPages - 1) {
-        pages.push('ellipsis')
-      }
-      pages.push(totalPages)
-    }
-    return pages
-  }, [page, totalPages])
 
   // Show search results panel when focused and has query
   useEffect(() => {
@@ -447,7 +418,6 @@ export default function HomePage() {
 
   // Handlers (search UI removed — actions in TopBar via rightActions; keep for potential future use)
   const _handleSearch = useCallback(() => {
-    setPage(1)
   }, [])
 
   const _handleSearchInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -484,7 +454,6 @@ export default function HomePage() {
     setMinReadMinutes('')
     setMinReactions('')
     setMinViews('')
-    setPage(1)
   }
 
 
@@ -831,69 +800,12 @@ export default function HomePage() {
                   </div>
                 )}
 
-                {hasMultiplePages && (
-                  <div className="pt-6 sm:pt-6" onClick={(e) => e.stopPropagation()}>
-                    <Pagination>
-                      <PaginationContent className="flex-wrap gap-2 sm:gap-2">
-                      <PaginationItem>
-                        <PaginationPrevious
-                            onClick={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              const newPage = Math.max(1, page - 1)
-                              setPage(newPage)
-                              scrollToTop()
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation()
-                            }}
-                            disabled={page === 1}
-                          />
-                      </PaginationItem>
-                      {paginationPages.map((item, idx) =>
-                        item === 'ellipsis' ? (
-                            <PaginationItem key={`ellipsis-${idx}`} className="hidden sm:flex">
-                            <PaginationEllipsis />
-                          </PaginationItem>
-                        ) : (
-                          <PaginationItem key={item}>
-                            <PaginationLink
-                              isActive={page === item}
-                                onClick={(e) => {
-                                  e.preventDefault()
-                                  e.stopPropagation()
-                                  const pageNum = item as number
-                                  if (pageNum !== page) {
-                                    setPage(pageNum)
-                                    scrollToTop()
-                                  }
-                                }}
-                                onMouseDown={(e) => {
-                                  e.stopPropagation()
-                              }}
-                            >
-                              {item}
-                            </PaginationLink>
-                          </PaginationItem>
-                        )
-                      )}
-                      <PaginationItem>
-                        <PaginationNext
-                            onClick={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              const newPage = Math.min(totalPages, page + 1)
-                              setPage(newPage)
-                              scrollToTop()
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation()
-                            }}
-                            disabled={page === totalPages}
-                          />
-                      </PaginationItem>
-                    </PaginationContent>
-                  </Pagination>
+                {/* Sentinel для infinite scroll */}
+                {hasNextPage && (
+                  <div ref={loadMoreRef} className="flex items-center justify-center py-8">
+                    {isFetchingNextPage && (
+                      <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
+                    )}
                   </div>
                 )}
               </>
@@ -944,7 +856,6 @@ export default function HomePage() {
           setMinReadMinutes(readMinutes)
           setMinReactions(reactions)
           setMinViews(views)
-          setPage(1)
         }}
         onClear={handleClearFilters}
       />
