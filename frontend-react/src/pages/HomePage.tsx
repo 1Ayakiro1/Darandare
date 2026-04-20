@@ -160,8 +160,8 @@ export default function HomePage() {
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
-      const totalLoaded = allPages.reduce((sum, p) => sum + p.data.length, 0)
-      if (totalLoaded >= lastPage.total) return undefined
+      // Если последняя страница вернула меньше pageSize — данных больше нет
+      if (lastPage.data.length < pageSize) return undefined
       return allPages.length + 1
     },
     refetchOnWindowFocus: false,
