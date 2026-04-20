@@ -22,6 +22,7 @@ import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, type RealmSlug } from '@/lib/realms'
 import { uploadImage } from '@/lib/upload'
+import { supabase } from '@/lib/supabase'
 import { normalizeR2Url, getR2ImageSrc } from '@/lib/r2-url-helper'
 import { logger } from '@/lib/logger'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -217,11 +218,21 @@ export function ProfileSettings() {
     return colors[index]
   }
 
-  // Upload image helper (uses unified uploadImage with current storage provider)
+  // Upload image helper — avatars use unified uploadImage, covers go to Supabase Storage directly
   const uploadProfileImage = async (file: File, folder: 'avatars' | 'covers' = 'avatars'): Promise<string> => {
+    if (folder === 'covers') {
+      const userId = user?.uuid || ''
+      const filePath = `covers/${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${file.name.split('.').pop() || 'jpg'}`
+      const { error: uploadError } = await supabase.storage
+        .from('aetheris_banner')
+        .upload(filePath, file, { cacheControl: '3600', upsert: false })
+      if (uploadError) throw uploadError
+      const { data: urlData } = supabase.storage.from('aetheris_banner').getPublicUrl(filePath)
+      if (!urlData?.publicUrl) throw new Error('Failed to get public URL')
+      return urlData.publicUrl
+    }
     let lastError: any = null
     const maxRetries = 3
-    
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const result = await uploadImage(file, folder)
@@ -290,7 +301,7 @@ export function ProfileSettings() {
         finalCoverImageUrl = coverUrl
       } else if (coverRemoved) {
         finalCoverImageUrl = undefined
-      } else if (coverPreview && coverPreview.startsWith('http')) {
+      } else if (coverPreview && (coverPreview.startsWith('http') || coverPreview.startsWith('data:'))) {
         finalCoverImageUrl = coverPreview
       }
 

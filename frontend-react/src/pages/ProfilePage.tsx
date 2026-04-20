@@ -81,7 +81,7 @@ import { LevelCard } from '@/components/profile/LevelCard'
 import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard'
 import { BannerSettingsModal } from '@/components/profile/BannerSettingsModal'
 import { updateUserProfile } from '@/api/profile'
-import { uploadImage } from '@/lib/upload'
+import { supabase } from '@/lib/supabase'
 
 /** Parallax: small max translate so scale compensation is barely visible (only fills the gap). */
 const PARALLAX_DISTANCE = 0.08
@@ -1227,8 +1227,16 @@ export default function ProfilePage() {
         const resp = await fetch(coverUrl)
         const blob = await resp.blob()
         const file = new File([blob], `cover-${Date.now()}.jpg`, { type: blob.type || 'image/jpeg' })
-        const result = await uploadImage(file, 'covers')
-        finalUrl = result.url
+        // Upload directly to Supabase Storage to avoid R2 CORS issues
+        const userId = profile?.user.uuid || ''
+        const filePath = `covers/${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${file.name.split('.').pop() || 'jpg'}`
+        const { error: uploadError } = await supabase.storage
+          .from('aetheris_banner')
+          .upload(filePath, file, { cacheControl: '3600', upsert: false })
+        if (uploadError) throw uploadError
+        const { data: urlData } = supabase.storage.from('aetheris_banner').getPublicUrl(filePath)
+        if (!urlData?.publicUrl) throw new Error('Failed to get public URL')
+        finalUrl = urlData.publicUrl
       }
       await updateUserProfile({ coverImage: finalUrl }, realmId)
       await queryClient.invalidateQueries({ queryKey: ['profile', profileId] })
