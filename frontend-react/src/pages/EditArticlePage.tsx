@@ -888,15 +888,9 @@ export default function EditArticlePage() {
     const hasTitle = Boolean(title.trim())
     const plainText = getPlainTextFromBlocks(blocks)
     const hasBody = plainText.length > 0
-    const hasExcerpt = Boolean(excerpt.trim())
 
     if (!hasTitle && !hasBody) {
       toast.error(t('createArticle.addContentFirst'))
-      return
-    }
-
-    if (!hasExcerpt) {
-      toast.error(t('createArticle.excerptRequired') || 'Excerpt required')
       return
     }
 
@@ -1620,15 +1614,12 @@ export default function EditArticlePage() {
     const hasTitle = Boolean(title.trim())
     const plainText = getPlainTextFromBlocks(blocks)
     const hasBody = plainText.length > 0
-    const hasExcerpt = Boolean(excerpt.trim())
 
     logger.debug('[CreateArticlePage] Validation check:', {
       hasTitle,
       hasBody,
-      hasExcerpt,
       titleLength: title.trim().length,
       contentLength: plainText.length,
-      excerptLength: excerpt.trim().length,
     })
 
     if (!hasTitle) {
@@ -1640,12 +1631,6 @@ export default function EditArticlePage() {
     if (!hasBody) {
       logger.warn('[CreateArticlePage] Validation failed: missing content')
       toast.error(t('createArticle.contentRequired') || 'Content required')
-      return
-    }
-
-    if (!hasExcerpt) {
-      logger.warn('[CreateArticlePage] Validation failed: missing excerpt')
-      toast.error(t('createArticle.excerptRequired') || 'Excerpt required')
       return
     }
 
@@ -1706,7 +1691,6 @@ export default function EditArticlePage() {
       const articleData: any = {
         title: title.trim(),
         content: contentPayload,
-        excerpt: excerpt.trim(),
         tags,
         difficulty: mapDifficultyToBackend(difficulty),
         publicationType,
@@ -1722,8 +1706,6 @@ export default function EditArticlePage() {
       logger.debug('[CreateArticlePage] Article data prepared:', {
         title: articleData.title,
         contentLength: blocks.length,
-        excerpt: articleData.excerpt,
-        excerptLength: articleData.excerpt.length,
         tags: articleData.tags,
         difficulty: articleData.difficulty,
         previewImage: articleData.previewImage,

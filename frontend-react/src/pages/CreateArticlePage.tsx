@@ -657,15 +657,9 @@ export default function CreateArticlePage() {
     const hasTitle = Boolean(title.trim())
     const plainText = getPlainTextFromBlocks(blocks)
     const hasBody = plainText.length > 0
-    const hasExcerpt = Boolean(excerpt.trim())
 
     if (!hasTitle && !hasBody) {
       toast.error(t('createArticle.addContentFirst'))
-      return
-    }
-
-    if (!hasExcerpt) {
-      toast.error(t('createArticle.excerptRequired') || 'Excerpt required')
       return
     }
 
@@ -1381,7 +1375,6 @@ export default function CreateArticlePage() {
 
     const hasTitle = Boolean(title.trim())
     const hasContent = blocks && blocks.length > 0 && (blocks.length > 1 || (blocks[0] && blocks[0].content && Array.isArray(blocks[0].content) && blocks[0].content.length > 0))
-    const hasExcerpt = Boolean(excerpt.trim())
 
     if (!hasTitle) {
       toast.error(t('createArticle.titleRequired') || 'Title required')
@@ -1390,11 +1383,6 @@ export default function CreateArticlePage() {
 
     if (!hasContent) {
       toast.error(t('createArticle.contentRequired') || 'Content required')
-      return
-    }
-
-    if (!hasExcerpt) {
-      toast.error(t('createArticle.excerptRequired') || 'Excerpt required')
       return
     }
 
@@ -1433,7 +1421,6 @@ export default function CreateArticlePage() {
       const articleData = {
         title: title.trim(),
         content: contentPayload,
-        excerpt: excerpt.trim(),
         tags,
         difficulty,
         previewImage: previewImageUrl,

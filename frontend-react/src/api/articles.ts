@@ -854,7 +854,6 @@ export async function incrementArticleViews(
 export async function createArticle(input: {
   title: string;
   content: any;
-  excerpt: string;
   tags: string[];
   difficulty: ArticleDifficulty;
   previewImage?: string | null;
@@ -884,9 +883,6 @@ export async function createArticle(input: {
     if (input.title.length < 10 || input.title.length > 200) {
       throw new Error('Title must be between 10 and 200 characters');
     }
-    if (input.excerpt.length > 500) {
-      throw new Error('Excerpt must be 500 characters or less');
-    }
     const contentBlocks = input.content?.blocks ?? (Array.isArray(input.content) ? input.content : []);
     if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
       throw new Error(`Content must not exceed ${CONTENT_MAX_LENGTH.toLocaleString()} characters`);
@@ -898,7 +894,6 @@ export async function createArticle(input: {
     const insertData: Record<string, unknown> = {
       title: input.title,
       content: input.content,
-      excerpt: input.excerpt,
       tags: input.tags,
       difficulty: input.difficulty,
       preview_image: stripBlobUrlForApi(input.previewImage) ?? null,
@@ -972,7 +967,6 @@ export async function updateArticle(
   input: {
     title?: string;
     content?: any;
-    excerpt?: string;
     tags?: string[];
     difficulty?: ArticleDifficulty;
     previewImage?: string | null;
@@ -1026,9 +1020,6 @@ export async function updateArticle(
         throw new Error('Title must be between 10 and 200 characters');
       }
     }
-    if (input.excerpt !== undefined && input.excerpt.length > 500) {
-      throw new Error('Excerpt must be 500 characters or less');
-    }
     if (input.content !== undefined) {
       const contentBlocks = input.content?.blocks ?? (Array.isArray(input.content) ? input.content : []);
       if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
@@ -1040,7 +1031,6 @@ export async function updateArticle(
     const updateData: Record<string, unknown> = {};
     if (input.title !== undefined) updateData.title = input.title;
     if (input.content !== undefined) updateData.content = input.content;
-    if (input.excerpt !== undefined) updateData.excerpt = input.excerpt;
     if (input.tags !== undefined) updateData.tags = input.tags;
     if (input.difficulty !== undefined) updateData.difficulty = input.difficulty;
     if (input.previewImage !== undefined) updateData.preview_image = stripBlobUrlForApi(input.previewImage) ?? null;
