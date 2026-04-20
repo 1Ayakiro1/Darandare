@@ -744,6 +744,18 @@ export async function updateProfile(
           throw avatarError;
         }
       }
+      // Обновляем cover_url в основной таблице profiles если нужно
+      if (input.coverImage !== undefined) {
+        const safe = stripBlobUrlForApi(input.coverImage) ?? null;
+        const { error: coverError } = await supabase
+          .from('profiles')
+          .update({ cover_url: safe })
+          .eq('id', effectiveUserId);
+        if (coverError) {
+          logger.error('Error updating cover_url in profiles', coverError);
+          throw coverError;
+        }
+      }
       // Display name is also synced to profiles by DB trigger so comments, notifications, posts use the new name. Client update below is a fallback if trigger not yet applied.
       if (trimmedUsername !== undefined) {
         const { error: profileSyncError } = await supabase
