@@ -962,9 +962,26 @@ export default function CreateArticlePage() {
       return
     }
 
-    // Пытаемся восстановить из localStorage
+    // Для чистого создания новой статьи (без draft/edit/recover) — очищаем старые черновики,
+    // чтобы данные из прошлой статьи не заполняли поля
+    const hasRecoverParam = searchParams.get('recover') === 'true'
+    const isCurrentlyEditing = Boolean(editArticleIdRef.current || articleToEdit?.id)
+    if (!isCurrentlyEditing && !hasRecoverParam) {
+      try {
+        const draftKeys = Object.keys(localStorage).filter(key => key.startsWith('draft_'))
+        if (draftKeys.length > 0) {
+          draftKeys.forEach(key => localStorage.removeItem(key))
+          logger.debug('[CreateArticlePage] Cleared stale localStorage drafts for fresh article creation')
+        }
+        localStorage.removeItem('draft_pending_recovery')
+      } catch (e) {
+        logger.warn('[CreateArticlePage] Failed to clear stale localStorage drafts:', e)
+      }
+      return
+    }
+
+    // Пытаемся восстановить из localStorage (только при recover=true)
     try {
-      // Проверяем все возможные ключи черновиков
       const localStorageKeys = Object.keys(localStorage).filter(key => key.startsWith('draft_'))
       
       if (localStorageKeys.length === 0) {
@@ -997,15 +1014,7 @@ export default function CreateArticlePage() {
         return
       }
 
-      // Восстанавливаем данные только если:
-      // 1. Страница не редактирует существующую статью
-      // 2. НЕТ параметра recover (если recover=true, значит мы пришли из панели восстановления и localStorage уже очищен)
-      // 3. Есть данные для восстановления
-      const hasRecoverParam = searchParams.get('recover') === 'true'
-      const isCurrentlyEditing = Boolean(editArticleIdRef.current || articleToEdit?.id)
-      
-      // НЕ восстанавливаем если есть параметр recover - это значит localStorage уже очищен
-      if (!isCurrentlyEditing && !hasRecoverParam && latestDraft) {
+      if (!isCurrentlyEditing && hasRecoverParam && latestDraft) {
         logger.debug('[CreateArticlePage] Restoring draft from localStorage:', { draftId: latestDraft.draftId })
         
         if (latestDraft.title) setTitle(latestDraft.title)
@@ -1024,10 +1033,6 @@ export default function CreateArticlePage() {
           // Legacy localStorage entry — skip, can't convert HTML to blocks easily
           logger.debug('[CreateArticlePage] Skipping legacy contentHTML from localStorage')
         }
-        
-        // НЕ восстанавливаем draftId при восстановлении из localStorage для новой статьи
-        // draftId должен быть null для новой статьи, чтобы использовался ключ draft_new
-        // setDraftId(latestDraft.draftId) - убрано, чтобы всегда использовался draft_new
       }
     } catch (error) {
       logger.warn('[CreateArticlePage] Failed to restore from localStorage:', error)
@@ -1440,6 +1445,7 @@ export default function CreateArticlePage() {
       }
 
       markPublished()
+      userHasEditedRef.current = false
       
       // Полностью удаляем кеш статей чтобы при следующем визите на ленту данные загрузились с сервера.
       // invalidateQueries не достаточно — персистентный кеш (localStorage) всё равно восстановит старые данные.
