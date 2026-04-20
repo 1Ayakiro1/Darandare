@@ -23,7 +23,6 @@ import { useSubscription } from '@/hooks/useSubscription'
 import { createPayment } from '@/api/subscription'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { toast } from 'sonner'
-import { useAdminRole } from '@/hooks/useAdminRole'
 import type { BillingPeriod } from '@/types/subscription'
 
 type PlanId = 'free' | 'voyager'
@@ -85,9 +84,6 @@ export default function PricingPage() {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const { isVoyager, subscription, fetchSubscription } = useSubscription()
-  
-  // Проверяем роль администратора только если пользователь авторизован
-  const { isAdmin } = useAdminRole()
 
   // Если пользователь не авторизован, перенаправляем на страницу авторизации
   if (!isAuthenticated) {
@@ -119,43 +115,6 @@ export default function PricingPage() {
               className="min-h-[44px] px-6"
             >
               {t('common.goToCommunity')}
-            </Button>
-          </div>
-        </main>
-      </div>
-    )
-  }
-
-  // Если пользователь не администратор, показываем уведомление о разработке
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background">
-        <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
-            <WarningCircle size={32} className="text-muted-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
-            {t('common.pageInDevelopment')}
-          </h1>
-          <p className="text-lg text-muted-foreground mb-4">
-            {t('common.inDevelopment')}
-          </p>
-          <p className="text-muted-foreground mb-6 max-w-md">
-            {t('common.developmentDescription')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              onClick={() => navigate('/community')}
-              className="min-h-[44px] px-6"
-            >
-              {t('common.goToCommunity')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => navigate(-1)}
-              className="min-h-[44px] px-6"
-            >
-              {t('common.back')}
             </Button>
           </div>
         </main>

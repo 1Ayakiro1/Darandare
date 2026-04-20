@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
-import { Camera, Trash, X, Plus, CircleNotch, Check, Link as LinkIcon } from '@phosphor-icons/react'
+import { useNavigate } from 'react-router'
+import { Camera, X, Plus, CircleNotch, Check, Link as LinkIcon, Lock } from '@phosphor-icons/react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
@@ -13,6 +14,8 @@ import { cn } from '@/lib/utils'
 import { createCroppedImageBlob } from '@/lib/image-crop'
 import { USERNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { useSubscription } from '@/hooks/useSubscription'
+import { useCommunityBasePath } from '@/hooks/useRealm'
+import { DEFAULT_BANNERS } from '@/lib/defaultBanners'
 
 const BIO_LIMIT = 280
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 МБ
@@ -61,6 +64,8 @@ export function EditProfileModal({
   const avatarInputRef = useRef<HTMLInputElement | null>(null)
   const coverInputRef = useRef<HTMLInputElement | null>(null)
   const { isVoyager } = useSubscription()
+  const navigate = useNavigate()
+  const communityBase = useCommunityBasePath()
 
   const [avatarCropSource, setAvatarCropSource] = useState<string | null>(null)
   const [coverCropSource, setCoverCropSource] = useState<string | null>(null)
@@ -294,9 +299,9 @@ export function EditProfileModal({
             </AccordionTrigger>
             <AccordionContent>
               <div className="space-y-5">
-                {/* Cover — более крупный превью, чёткие контролы */}
+                {/* Cover — превью + контролы */}
                 <section className="space-y-2">
-                  <Label className="text-xs text-muted-foreground font-medium ml-1">{t('settings.profile.cover')} <span className="text-muted-foreground/60">(max 2MB)</span></Label>
+                  <Label className="text-xs text-muted-foreground font-medium ml-1">{t('settings.profile.cover')}</Label>
                   <div className="space-y-2">
                     <div className="group relative overflow-hidden rounded-[var(--radius-md)] border border-border bg-muted/20 transition-colors hover:bg-muted/40">
                       <div className="aspect-[4/1] w-full min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
@@ -307,7 +312,7 @@ export function EditProfileModal({
                         )}
                       </div>
                     </div>
-                    {/* Контролы: при картинке — URL/имя файла + удалить; иначе — загрузка/ссылка */}
+                    {/* Контролы: при картинке — удалить; иначе — дефолтные баннеры + кастомная загрузка (Voyager) */}
                     {(localCoverPreview || coverPreview) ? (
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[var(--radius-sm)] border border-input bg-background h-10 px-3">
@@ -320,45 +325,77 @@ export function EditProfileModal({
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
-                    ) : showCoverUrlInput ? (
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="relative flex-1 min-w-0">
-                          <Input
-                            value={coverUrlInput}
-                            onChange={(e) => setCoverUrlInput(e.target.value)}
-                            placeholder={t('settings.profile.pasteUrl')}
-                            onFocus={() => setIsCoverUrlInputFocused(true)}
-                            onBlur={() => setIsCoverUrlInputFocused(false)}
-                            maxLength={URL_LIMIT}
-                            className={cn("h-10 text-sm flex-1 min-w-0", isCoverUrlInputFocused ? "pr-12" : "pr-3")}
-                            onKeyDown={(e) => e.key === 'Enter' && handleCoverUrlSubmit()}
-                            autoFocus
-                          />
-                          {isCoverUrlInputFocused && (
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
-                              {URL_LIMIT - coverUrlInput.length}
-                            </span>
-                          )}
-                        </div>
-                        <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleCoverUrlSubmit} disabled={!coverUrlInput.trim()}>
-                          <Check size={16} />
-                          <span className="hidden sm:inline">{t('common.apply')}</span>
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowCoverUrlInput(false); setCoverUrlInput(''); }}>
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
                     ) : (
-                      <div className="flex gap-2">
-                        <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => coverInputRef.current?.click()}>
-                          <Camera size={16} className="shrink-0" />
-                          <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadCover')}</span>
-                        </Button>
-                        <Button variant="outline" className="h-10 min-[460px]:gap-2 min-[460px]:px-4 px-0 w-10 min-[460px]:w-auto justify-center" onClick={() => setShowCoverUrlInput(true)}>
-                          <LinkIcon className="h-4 w-4 shrink-0" />
-                          <span className="hidden min-[460px]:inline truncate">{t('settings.profile.pasteUrl')}</span>
-                        </Button>
-                      </div>
+                      <>
+                        {/* Дефолтные баннеры — доступны всем */}
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-muted-foreground/70">{t('settings.profile.defaultBanners') || 'Default banners'}</Label>
+                          <div className="grid grid-cols-6 gap-1.5">
+                            {DEFAULT_BANNERS.map((banner) => (
+                              <button
+                                key={banner.id}
+                                type="button"
+                                className="aspect-[4/1] rounded-[var(--radius-sm)] overflow-hidden border border-border hover:border-primary/50 transition-colors focus:outline-none focus:ring-1 focus:ring-primary"
+                                style={{ background: banner.preview }}
+                                onClick={() => {
+                                  setLocalCoverPreview(banner.dataUri)
+                                  setCoverSourceUrl(banner.name)
+                                  if (onCoverUrlChange) onCoverUrlChange(banner.dataUri)
+                                }}
+                                title={banner.name}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        {/* Кастомная загрузка — только Voyager */}
+                        {isVoyager ? (
+                          showCoverUrlInput ? (
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className="relative flex-1 min-w-0">
+                                <Input
+                                  value={coverUrlInput}
+                                  onChange={(e) => setCoverUrlInput(e.target.value)}
+                                  placeholder={t('settings.profile.pasteUrl')}
+                                  onFocus={() => setIsCoverUrlInputFocused(true)}
+                                  onBlur={() => setIsCoverUrlInputFocused(false)}
+                                  maxLength={URL_LIMIT}
+                                  className={cn("h-10 text-sm flex-1 min-w-0", isCoverUrlInputFocused ? "pr-12" : "pr-3")}
+                                  onKeyDown={(e) => e.key === 'Enter' && handleCoverUrlSubmit()}
+                                  autoFocus
+                                />
+                                {isCoverUrlInputFocused && (
+                                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground animate-in fade-in duration-200">
+                                    {URL_LIMIT - coverUrlInput.length}
+                                  </span>
+                                )}
+                              </div>
+                              <Button variant="default" size="sm" className="h-10 shrink-0 gap-1.5" onClick={handleCoverUrlSubmit} disabled={!coverUrlInput.trim()}>
+                                <Check size={16} />
+                                <span className="hidden sm:inline">{t('common.apply')}</span>
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setShowCoverUrlInput(false); setCoverUrlInput(''); }}>
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex gap-2">
+                              <Button variant="outline" className="h-10 gap-2 flex-1 min-w-0 justify-start" onClick={() => coverInputRef.current?.click()}>
+                                <Camera size={16} className="shrink-0" />
+                                <span className="truncate">{isMobile ? t('common.upload') : t('settings.profile.uploadCover')}</span>
+                              </Button>
+                              <Button variant="outline" className="h-10 min-[460px]:gap-2 min-[460px]:px-4 px-0 w-10 min-[460px]:w-auto justify-center" onClick={() => setShowCoverUrlInput(true)}>
+                                <LinkIcon className="h-4 w-4 shrink-0" />
+                                <span className="hidden min-[460px]:inline truncate">{t('settings.profile.pasteUrl')}</span>
+                              </Button>
+                            </div>
+                          )
+                        ) : (
+                          <Button variant="outline" className="h-10 gap-2 w-full justify-center" onClick={() => navigate(`${communityBase}/pricing`)}>
+                            <Lock size={16} className="shrink-0" />
+                            <span className="truncate">{t('settings.profile.customBannerVoyagerOnly') || 'Custom banner — Voyager only'}</span>
+                          </Button>
+                        )}
+                      </>
                     )}
                   </div>
                 </section>

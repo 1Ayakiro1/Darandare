@@ -89,9 +89,11 @@ import { AppearanceSectionThemeMode } from '@/components/settings/AppearanceSect
 import { AppearanceSectionCurrentTheme } from '@/components/settings/AppearanceSectionCurrentTheme'
 import { AppearanceSectionDensity } from '@/components/settings/AppearanceSectionDensity'
 import { AppearanceSectionBottomBar } from '@/components/settings/AppearanceSectionBottomBar'
+import { useSubscription } from '@/hooks/useSubscription'
 
 export function AppearanceSettings() {
   const { t } = useTranslation()
+  const { isVoyager } = useSubscription()
   const {
     theme,
     resolvedTheme,
@@ -4329,8 +4331,8 @@ export function AppearanceSettings() {
 
       <AppearanceSectionCurrentTheme
         activeThemeName={activeThemeName}
-        onOpenGallery={openGallery}
-        onOpenBuilder={() => setIsThemeBuilderOpen(true)}
+        onOpenGallery={isVoyager ? openGallery : () => {}}
+        onOpenBuilder={isVoyager ? () => setIsThemeBuilderOpen(true) : () => {}}
       />
 
       <Separator />
@@ -4358,8 +4360,8 @@ export function AppearanceSettings() {
         </DialogContent>
       </Dialog>
 
-      {/* Themes Gallery Modal — lazy mounted, memoized props */}
-      {isGalleryMounted && (
+      {/* Themes Gallery Modal — lazy mounted, memoized props — Voyager only */}
+      {isVoyager && isGalleryMounted && (
         <ThemesGallery
           open={isThemesGalleryOpen}
           onOpenChange={handleGalleryOpenChange}
@@ -4376,19 +4378,21 @@ export function AppearanceSettings() {
         />
       )}
 
-      {/* Theme Builder Modal */}
-      <ThemeBuilderModal
-        open={isThemeBuilderOpen}
-        onOpenChange={setIsThemeBuilderOpen}
-        isMobile={isMobileView}
-        customThemes={customThemes}
-        onSaveTheme={(theme) => {
-          const updated = [...customThemes, theme]
-          setCustomThemes(updated)
-          localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
-        }}
-        onDeleteTheme={_handleDeleteTheme}
-      />
+      {/* Theme Builder Modal — Voyager only */}
+      {isVoyager && (
+        <ThemeBuilderModal
+          open={isThemeBuilderOpen}
+          onOpenChange={setIsThemeBuilderOpen}
+          isMobile={isMobileView}
+          customThemes={customThemes}
+          onSaveTheme={(theme) => {
+            const updated = [...customThemes, theme]
+            setCustomThemes(updated)
+            localStorage.setItem('aetheris-custom-themes', JSON.stringify(updated))
+          }}
+          onDeleteTheme={_handleDeleteTheme}
+        />
+      )}
     </div>
   )
 }

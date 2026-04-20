@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -7,7 +8,9 @@ import { TYPOGRAPHY_SCALES } from '@/stores/themeStore'
 import { ACCENT_COLOR_PRESETS } from '@/theme/accentPresets'
 import { SURFACE_PRESETS } from '@/theme/surfacePresets'
 import { Label } from '@/components/ui/label'
-import { Palette, Sliders } from '@phosphor-icons/react'
+import { Palette, Sliders, Lock } from '@phosphor-icons/react'
+import { useSubscription } from '@/hooks/useSubscription'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 
 export interface AppearanceSectionCurrentThemeProps {
   activeThemeName: string
@@ -21,6 +24,9 @@ export function AppearanceSectionCurrentTheme({
   onOpenBuilder,
 }: AppearanceSectionCurrentThemeProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { isVoyager } = useSubscription()
+  const communityBase = useCommunityBasePath()
   const {
     accent,
     secondaryAccent,
@@ -120,14 +126,23 @@ export function AppearanceSectionCurrentTheme({
           </Tooltip>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={onOpenGallery}>
-            <Palette className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t('settings.appearance.browseThemes') || 'Browse'}</span>
-          </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={onOpenBuilder}>
-            <Sliders className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t('settings.appearance.customize') || 'Edit'}</span>
-          </Button>
+          {isVoyager ? (
+            <>
+              <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={onOpenGallery}>
+                <Palette className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t('settings.appearance.browseThemes') || 'Browse'}</span>
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={onOpenBuilder}>
+                <Sliders className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t('settings.appearance.customize') || 'Edit'}</span>
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" size="sm" className="gap-1.5 h-8 bg-transparent" onClick={() => navigate(`${communityBase}/pricing`)}>
+              <Lock className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t('settings.appearance.unlockWithVoyager') || 'Unlock with Voyager'}</span>
+            </Button>
+          )}
         </div>
       </div>
     </section>

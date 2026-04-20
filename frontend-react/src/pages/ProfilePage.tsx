@@ -11,6 +11,7 @@ import { getProfilePath, REALMS, isValidRealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Calendar,
+  Camera,
   GithubLogo,
   Globe,
   SquaresFour,
@@ -78,6 +79,9 @@ import { isValidUuid } from '@/lib/uuid'
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton'
 import { LevelCard } from '@/components/profile/LevelCard'
 import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard'
+import { BannerSettingsModal } from '@/components/profile/BannerSettingsModal'
+import { updateUserProfile } from '@/api/profile'
+import { uploadImage } from '@/lib/upload'
 
 /** Parallax: small max translate so scale compensation is barely visible (only fills the gap). */
 const PARALLAX_DISTANCE = 0.08
@@ -275,6 +279,8 @@ export default function ProfilePage() {
   const [avatarError, setAvatarError] = useState(false)
   const [coverError, setCoverError] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
+  const [bannerSettingsOpen, setBannerSettingsOpen] = useState(false)
+  const [isBannerSaving, setIsBannerSaving] = useState(false)
 
   const bannerContainerRef = useRef<HTMLDivElement>(null)
   const bannerHeightPx = useRef(200)
@@ -818,7 +824,7 @@ export default function ProfilePage() {
           {/* Row 1: баннер с parallax (scale 1, только translate); сдвиг ограничен, учёт prefers-reduced-motion */}
           <div
             ref={bannerContainerRef}
-            className="relative z-0 w-full min-h-0 aspect-[4/1] min-h-[5rem] sm:min-h-[7rem] overflow-clip"
+            className="relative z-0 w-full min-h-0 aspect-[4/1] min-h-[5rem] sm:min-h-[7rem] overflow-clip group/banner"
           >
             <div className="absolute inset-0 bg-surface-subtle0">
               {coverSrc ? (
@@ -835,6 +841,17 @@ export default function ProfilePage() {
                 />
               ) : null}
             </div>
+            {isOwnProfile && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="absolute top-2 right-2 h-8 w-8 rounded-[var(--radius-sm)] bg-background/80 backdrop-blur-sm border-border/50 sm:opacity-0 sm:group-hover/banner:opacity-100 transition-opacity hover:bg-background z-20"
+                onClick={() => setBannerSettingsOpen(true)}
+                aria-label={t('settings.profile.changeCover') || 'Change cover'}
+              >
+                <Camera size={14} />
+              </Button>
+            )}
           </div>
 
           {/* Row 2: зона перекрытия; аватар выше по z-index, чтобы не обрезался баннером */}
@@ -1202,10 +1219,42 @@ export default function ProfilePage() {
     />
   )
 
+  const handleBannerSave = async (coverUrl: string | null) => {
+    setIsBannerSaving(true)
+    try {
+      let finalUrl: string | undefined = coverUrl ?? undefined
+      if (coverUrl && coverUrl.startsWith('blob:')) {
+        const resp = await fetch(coverUrl)
+        const blob = await resp.blob()
+        const file = new File([blob], `cover-${Date.now()}.jpg`, { type: blob.type || 'image/jpeg' })
+        const result = await uploadImage(file, 'covers')
+        finalUrl = result.url
+      }
+      await updateUserProfile({ coverImage: finalUrl }, realmId)
+      await queryClient.invalidateQueries({ queryKey: ['profile', profileId] })
+      setCoverError(false)
+    } catch (e) {
+      console.error('Failed to save banner', e)
+      toast.error(t('settings.profile.imageProcessingFailed') || 'Failed to save banner')
+    } finally {
+      setIsBannerSaving(false)
+    }
+  }
+
   return (
     <>
       <main id="main" className={MAIN_CONTENT_CLASS}>{mainContent}</main>
       {reportDialog}
+      {isOwnProfile && (
+        <BannerSettingsModal
+          open={bannerSettingsOpen}
+          onOpenChange={setBannerSettingsOpen}
+          currentCoverUrl={rawCover}
+          onSave={handleBannerSave}
+          isSaving={isBannerSaving}
+          t={t}
+        />
+      )}
     </>
   )
 }
