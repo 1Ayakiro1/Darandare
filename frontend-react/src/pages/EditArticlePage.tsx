@@ -1772,6 +1772,7 @@ export default function EditArticlePage() {
 
       // Не даём unmount-эффекту записать черновик в localStorage после успешной публикации
       publishedSuccessfullyRef.current = true
+      userHasEditedRef.current = false
       
       logger.debug('[CreateArticlePage] Article published:', {
         id: publishedArticle.id,
