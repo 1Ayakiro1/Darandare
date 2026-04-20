@@ -127,10 +127,16 @@ export default function EditArticlePage() {
   const blocker = useBlocker(
     useCallback(
       ({ currentLocation, nextLocation }: { currentLocation: any; nextLocation: any }) => {
-        return hasUnsavedChanges() &&
-        (currentLocation.pathname !== nextLocation.pathname ||
-          currentLocation.search !== nextLocation.search ||
-          currentLocation.hash !== nextLocation.hash)
+        if (!hasUnsavedChanges()) return false
+        // Разрешаем навигацию между шагами на той же странице (меняется только ?step=)
+        if (currentLocation.pathname === nextLocation.pathname) {
+          const curParams = new URLSearchParams(currentLocation.search)
+          const nextParams = new URLSearchParams(nextLocation.search)
+          curParams.delete('step')
+          nextParams.delete('step')
+          if (curParams.toString() === nextParams.toString()) return false
+        }
+        return true
       },
       [hasUnsavedChanges],
     ),
