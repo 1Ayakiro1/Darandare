@@ -99,9 +99,8 @@ export function BannerSettingsModal({
 
   const inner = (
     <div className="flex flex-col h-full max-h-full overflow-hidden">
-      <div className="flex items-center justify-between gap-3 p-4 border-b shrink-0">
+      <div className="flex items-center gap-3 p-4 pb-2 shrink-0">
         <h2 className="text-lg font-semibold truncate min-w-0">{t('settings.profile.cover')}</h2>
-        <button type="button" onClick={() => handleOpenChange(false)} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-surface-hover transition-colors shrink-0" aria-label="Close"><X className="h-4 w-4" /></button>
       </div>
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 min-h-0">
         {/* Preview */}
@@ -123,9 +122,9 @@ export function BannerSettingsModal({
           <>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground/70">{t('settings.profile.defaultBanners') || 'Default banners'}</Label>
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {DEFAULT_BANNERS.map((b) => (
-                  <button key={b.id} type="button" className="aspect-[4/1] rounded-[var(--radius-sm)] overflow-hidden border border-border hover:border-primary/50 transition-colors focus:outline-none focus:ring-1 focus:ring-primary" style={{ background: b.preview }} onClick={() => handleSelectDefault(b)} title={b.name} />
+                  <button key={b.id} type="button" className="aspect-[3/1] rounded-[var(--radius-sm)] overflow-hidden border border-border hover:border-primary/50 transition-colors focus:outline-none focus:ring-1 focus:ring-primary" style={{ background: b.preview }} onClick={() => handleSelectDefault(b)} title={b.name} />
                 ))}
               </div>
             </div>

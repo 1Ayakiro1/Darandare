@@ -72,6 +72,7 @@ export function normalizeR2Url(url: string | null | undefined): string | null {
   const trimmed = url.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('blob:')) return null;
+  if (trimmed.startsWith('data:')) return trimmed;
 
   const base = r2PublicUrl ? r2PublicUrl.replace(/\/$/, '') : '';
 

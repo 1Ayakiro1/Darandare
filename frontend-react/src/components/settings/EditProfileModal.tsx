@@ -330,12 +330,12 @@ export function EditProfileModal({
                         {/* Дефолтные баннеры — доступны всем */}
                         <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground/70">{t('settings.profile.defaultBanners') || 'Default banners'}</Label>
-                          <div className="grid grid-cols-6 gap-1.5">
+                          <div className="grid grid-cols-4 gap-2">
                             {DEFAULT_BANNERS.map((banner) => (
                               <button
                                 key={banner.id}
                                 type="button"
-                                className="aspect-[4/1] rounded-[var(--radius-sm)] overflow-hidden border border-border hover:border-primary/50 transition-colors focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="aspect-[3/1] rounded-[var(--radius-sm)] overflow-hidden border border-border hover:border-primary/50 transition-colors focus:outline-none focus:ring-1 focus:ring-primary"
                                 style={{ background: banner.preview }}
                                 onClick={() => {
                                   setLocalCoverPreview(banner.dataUri)
