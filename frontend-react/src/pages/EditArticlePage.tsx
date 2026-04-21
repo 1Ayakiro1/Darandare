@@ -4,7 +4,6 @@ import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EDITOR_MOBILE_BREAKPOINT } from '@/lib/constants'
-import { getHttpStatus } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { removeFromPersistentCache } from '@/lib/queryCache'
 import { FloppyDisk, Eye, CaretRight, CaretLeft, FileText, Image, X } from '@phosphor-icons/react'
@@ -31,6 +30,7 @@ import { createDraft, updateDraft, getDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
+import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useAppShell } from '@/components/app-shell'
@@ -113,11 +113,14 @@ export default function EditArticlePage() {
   const selectedImageUrlRef = useRef<string | null>(null)
   const croppedImageUrlRef = useRef<string | null>(null)
   const loadedDraftIdRef = useRef<string | null>(null)
+  // URL загруженного на R2 баннера (устанавливается сразу после кропа)
+  const uploadedPreviewUrlRef = useRef<string | null>(null)
 
   const effectiveImageUrl = selectedImageUrl ?? originalImageUrl
+  // Всегда читаем из ref — нет stale closure проблем
   const resolvePreviewUrl = useCallback(
-    () => existingPreviewImageId || selectedImageUrl || originalImageUrl || null,
-    [existingPreviewImageId, selectedImageUrl, originalImageUrl]
+    () => uploadedPreviewUrlRef.current || existingPreviewImageId || null,
+    [existingPreviewImageId]
   )
 
   const hasUnsavedChanges = useCallback(() => {
@@ -226,69 +229,43 @@ export default function EditArticlePage() {
     return handleUploadMedia(file, 'image')
   }, [handleUploadMedia])
 
+  // uploadPreviewImageAsset: возвращает URL из ref (загружен сразу после кропа).
+  // Fallback: если загрузка после кропа не удалась и blob ещё в состоянии — пробуем загрузить сейчас.
   const uploadPreviewImageAsset = useCallback(async (): Promise<string | null> => {
-    // Временно отключаем загрузку в наше хранилище
-    if (!UPLOAD_PREVIEW_ENABLED) {
-      // Возвращаем уже выбранный/установленный URL (включая внешний)
-      return resolvePreviewUrl()
+    // Приоритет 1: URL уже загружен (сразу после кропа или внешний)
+    const refUrl = uploadedPreviewUrlRef.current
+    if (refUrl) {
+      logger.debug('[EditArticlePage] uploadPreviewImageAsset → returning URL from ref:', { url: refUrl })
+      return refUrl
     }
-
-    if (!croppedImageBlob) {
-      return existingPreviewImageId ? String(existingPreviewImageId) : null
+    // Приоритет 2: существующее изображение (не меняли баннер)
+    if (existingPreviewImageId) {
+      logger.debug('[EditArticlePage] uploadPreviewImageAsset → returning existing preview:', { url: existingPreviewImageId })
+      return existingPreviewImageId
     }
-
-    // Загружаем изображение в выбранное хранилище (Supabase Storage или Cloudflare R2)
-    // Retry логика для отказоустойчивости
-    let lastError: any = null
-    const maxRetries = 3
-    
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    // Приоритет 3: fallback — blob ещё в состоянии (загрузка после кропа не удалась)
+    if (croppedImageBlob && UPLOAD_PREVIEW_ENABLED) {
+      logger.debug('[EditArticlePage] uploadPreviewImageAsset → fallback: uploading blob that survived crop failure')
       try {
-        logger.debug('[CreateArticlePage] Uploading preview image, attempt:', attempt)
-        
-        // Создаем File из Blob
         const file = new File([croppedImageBlob], `article-preview-${Date.now()}.jpg`, {
           type: croppedImageBlob.type || 'image/jpeg',
         })
-
-        // Получаем ID статьи для удаления только превью этой статьи
-        // Если редактируем существующую статью, используем её ID
-        // Если создаём новую, используем draftId (если есть)
-        const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined);
+        const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined)
         const result = await uploadImage(file, 'articles', undefined, currentArticleId)
-        
-        logger.debug('[CreateArticlePage] Preview image uploaded successfully:', { url: result.url })
-        setExistingPreviewImageId(result.url)
+        const normalizedUrl = normalizeR2Url(result.url) ?? result.url
+        logger.debug('[EditArticlePage] Fallback upload successful:', { url: normalizedUrl })
+        uploadedPreviewUrlRef.current = normalizedUrl
+        setExistingPreviewImageId(normalizedUrl)
         setCroppedImageBlob(null)
-        return result.url
-      } catch (error: any) {
-        lastError = error
-        const status = getHttpStatus(error)
-        logger.error(`[EditArticlePage] Upload attempt ${attempt} failed:`, {
-          error: error.message,
-          code: error.code,
-          status,
-          response: (error as any).response?.data,
-        })
-        
-        // Если это не сетевая ошибка или таймаут, не повторяем
-        if (error.code !== 'ECONNABORTED' && error.code !== 'ERR_NETWORK' && status !== 408) {
-          logger.error('[CreateArticlePage] Non-retryable error, stopping retries')
-          break
-        }
-        
-        // Экспоненциальная задержка перед повтором
-        if (attempt < maxRetries) {
-          const delay = 1000 * attempt
-          logger.debug(`[CreateArticlePage] Retrying after ${delay}ms...`)
-          await new Promise(resolve => setTimeout(resolve, delay))
-        }
+        return normalizedUrl
+      } catch (err) {
+        logger.error('[EditArticlePage] Fallback upload also failed:', err)
+        return null
       }
     }
-
-    // Если все попытки не удались, выбрасываем последнюю ошибку
-    throw lastError || new Error('Failed to upload image after multiple attempts')
-  }, [croppedImageBlob, existingPreviewImageId, resolvePreviewUrl, editArticleIdRef, articleToEdit, draftId])
+    logger.debug('[EditArticlePage] uploadPreviewImageAsset → no preview image available')
+    return null
+  }, [existingPreviewImageId, croppedImageBlob, articleToEdit, draftId])
 
   const applyExternalImageUrl = useCallback(() => {
     const url = externalImageUrl.trim()
@@ -301,6 +278,7 @@ export default function EditArticlePage() {
     setCroppedImageUrl(url)
     setCroppedImageBlob(null)
     setExistingPreviewImageId(url)
+    uploadedPreviewUrlRef.current = url // Внешний URL = уже «загружен»
     setIsExternalImageDialogOpen(false)
   }, [externalImageUrl, toast, t])
 
@@ -406,13 +384,16 @@ export default function EditArticlePage() {
             
             // Устанавливаем превью изображение
             if (article.previewImage) {
-              setExistingPreviewImageId(article.previewImage)
-              setOriginalImageUrl(article.previewImage)
-              setSelectedImageUrl(article.previewImage)
-              setCroppedImageUrl(article.previewImage)
-              originalImageUrlRef.current = article.previewImage
-              selectedImageUrlRef.current = article.previewImage
-              croppedImageUrlRef.current = article.previewImage
+              // Нормализуем R2 URL (S3 endpoint → публичный), чтобы избежать CORS
+              const normalizedPreview = normalizeR2Url(article.previewImage) ?? article.previewImage
+              setExistingPreviewImageId(normalizedPreview)
+              uploadedPreviewUrlRef.current = normalizedPreview // URL уже в R2
+              setOriginalImageUrl(normalizedPreview)
+              setSelectedImageUrl(normalizedPreview)
+              setCroppedImageUrl(normalizedPreview)
+              originalImageUrlRef.current = normalizedPreview
+              selectedImageUrlRef.current = normalizedPreview
+              croppedImageUrlRef.current = normalizedPreview
             }
             
             // Преобразуем контент в формат BlockNote
@@ -942,11 +923,9 @@ export default function EditArticlePage() {
         difficulty: mapDifficultyToBackend(difficulty),
       }
 
-      // Добавляем previewImage только если он есть
-      if (previewImageUrl) {
-        draftData.previewImage = previewImageUrl
-        draftData.preview_image = previewImageUrl // snake_case для бэка
-      }
+      // Всегда передаём previewImage (включая null для удаления баннера)
+      draftData.previewImage = previewImageUrl
+      draftData.preview_image = previewImageUrl // snake_case для бэка
 
       let saved: Article
       if (draftId) {
@@ -1094,6 +1073,7 @@ export default function EditArticlePage() {
     setIsCropDialogOpen(false)
     setIsProcessingImage(false)
     setExistingPreviewImageId(null)
+    uploadedPreviewUrlRef.current = null // Сброс загруженного URL
   }, [croppedImageUrl, originalImageUrl, selectedImageUrl])
 
   const handleImageSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1150,13 +1130,33 @@ export default function EditArticlePage() {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
+
+      // СРАЗУ загружаем на R2 — не ждём publish/draft-save
+      if (UPLOAD_PREVIEW_ENABLED) {
+        try {
+          const file = new File([blob], `article-preview-${Date.now()}.jpg`, {
+            type: blob.type || 'image/jpeg',
+          })
+          const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined)
+          const result = await uploadImage(file, 'articles', undefined, currentArticleId)
+          const normalizedUrl = normalizeR2Url(result.url) ?? result.url
+          logger.debug('[EditArticlePage] Preview uploaded immediately after crop:', { url: normalizedUrl, originalUrl: result.url })
+          uploadedPreviewUrlRef.current = normalizedUrl
+          setExistingPreviewImageId(normalizedUrl)
+          setCroppedImageBlob(null) // blob больше не нужен — URL уже в ref
+        } catch (uploadError) {
+          logger.error('[EditArticlePage] Immediate upload after crop failed:', uploadError)
+          toast.error(t('createArticle.imageUploadFailed'))
+          // Blob остаётся в состоянии — fallback при publish
+        }
+      }
     } catch (error) {
       logger.error('Failed to crop image', error)
       toast.error(t('createArticle.imageProcessingFailed'))
     } finally {
       setIsProcessingImage(false)
     }
-  }, [croppedAreaPixels, croppedImageUrl, originalImageUrl, selectedImageUrl, toast])
+  }, [croppedAreaPixels, croppedImageUrl, originalImageUrl, selectedImageUrl, toast, articleToEdit, draftId])
 
   const handleCancelCrop = useCallback(() => {
     setIsCropDialogOpen(false)
@@ -1183,13 +1183,17 @@ export default function EditArticlePage() {
   }, [croppedImageBlob, croppedImageUrl, originalImageUrl, selectedImageUrl])
 
   const handleAdjustCrop = useCallback(() => {
-    if (!originalImageUrl) return
-    setSelectedImageUrl(originalImageUrl)
+    // Для редактирования: если нет originalImageUrl, но есть croppedImageUrl (существующее изображение),
+    // используем croppedImageUrl как источник для кропа
+    const sourceUrl = originalImageUrl || croppedImageUrl
+    if (!sourceUrl) return
+    setOriginalImageUrl(sourceUrl)
+    setSelectedImageUrl(sourceUrl)
     setCrop({ x: 0, y: 0 })
     setZoom(1)
     setCroppedAreaPixels(null)
     setIsCropDialogOpen(true)
-  }, [originalImageUrl])
+  }, [originalImageUrl, croppedImageUrl])
 
   useEffect(() => {
     // На странице редактирования не загружаем черновики (draftIdFromQuery всегда null)
@@ -1291,6 +1295,7 @@ export default function EditArticlePage() {
             : 'intermediate'
         setDifficulty(nextDifficulty)
         setExistingPreviewImageId(draft.previewImage || null)
+        uploadedPreviewUrlRef.current = draft.previewImage || null // URL из черновика
         setOriginalImageUrl(null)
         setSelectedImageUrl(null)
         setCroppedImageBlob(null)
@@ -1697,11 +1702,9 @@ export default function EditArticlePage() {
         hubIds: selectedHubIds,
       }
 
-      // Добавляем previewImage только если он есть (опциональное поле)
-      if (previewImageUrl) {
-        articleData.previewImage = previewImageUrl
-        articleData.preview_image = previewImageUrl // snake_case для бэка
-      }
+      // Всегда передаём previewImage (включая null для удаления баннера)
+      articleData.previewImage = previewImageUrl
+      articleData.preview_image = previewImageUrl // snake_case для бэка
 
       logger.debug('[CreateArticlePage] Article data prepared:', {
         title: articleData.title,
