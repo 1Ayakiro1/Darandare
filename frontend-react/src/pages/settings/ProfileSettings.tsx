@@ -282,15 +282,15 @@ export function ProfileSettings() {
     setIsSaving(true)
 
     try {
-      let finalAvatarUrl: string | undefined
-      let finalCoverImageUrl: string | undefined
+      let finalAvatarUrl: string | null | undefined
+      let finalCoverImageUrl: string | null | undefined
 
       if (avatarFile) {
         finalAvatarUrl = await uploadProfileImage(avatarFile, 'avatars')
       } else if (avatarUrl) {
         finalAvatarUrl = avatarUrl
       } else if (avatarRemoved) {
-        finalAvatarUrl = undefined
+        finalAvatarUrl = null
       } else if (avatarPreview && avatarPreview.startsWith('http')) {
         finalAvatarUrl = avatarPreview
       }
@@ -300,8 +300,8 @@ export function ProfileSettings() {
       } else if (coverUrl) {
         finalCoverImageUrl = coverUrl
       } else if (coverRemoved) {
-        finalCoverImageUrl = undefined
-      } else if (coverPreview && (coverPreview.startsWith('http') || coverPreview.startsWith('data:'))) {
+        finalCoverImageUrl = null
+      } else if (coverPreview && coverPreview.startsWith('http')) {
         finalCoverImageUrl = coverPreview
       }
 
@@ -311,7 +311,7 @@ export function ProfileSettings() {
           bio: bio.trim() || undefined,
           avatar: finalAvatarUrl,
           coverImage: finalCoverImageUrl,
-          tag: trimmedTag || undefined,
+          tag: trimmedTag || null,
         },
         editingRealmId
       )

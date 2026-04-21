@@ -1,6 +1,5 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Icon, IconProps } from '@phosphor-icons/react'
 import { useParams, useNavigate, useLocation } from 'react-router'
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
 import { useAdminRole } from '@/hooks/useAdminRole'
@@ -10,29 +9,15 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
-  User,
   Share,
   Bookmark,
-  Copy,
   Check,
-  TwitterLogo,
-  PaperPlaneTilt,
-  LinkedinLogo,
-  CaretDown,
-  CaretRight,
   CaretLeft,
-  ArrowUpLeft,
-  ArrowDownRight,
-  ArrowsIn,
   DotsThree,
   Plus,
-  Info,
   Flag,
   PencilSimple,
   Trash,
-  FacebookLogo,
-  ChatCircle,
-  Envelope,
   Link as LinkIcon,
   Eye,
   MagnifyingGlassPlus,
@@ -144,8 +129,7 @@ export default function ArticlePage() {
   const [reportOpen, setReportOpen] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: ReportTargetType; id: string; label?: string } | null>(null)
   const articleContentRef = useRef<HTMLDivElement | null>(null)
-  const commentsSentinelRef = useRef<HTMLDivElement | null>(null)
-  const [shouldLoadComments, setShouldLoadComments] = useState(false)
+  const shouldLoadComments = true
   const [previewZoomOpen, setPreviewZoomOpen] = useState(false)
   const [coverAspectRatio, setCoverAspectRatio] = useState<number | null>(null)
   const [articleSettingsOpen, setArticleSettingsOpen] = useState(false)
@@ -456,25 +440,6 @@ export default function ArticlePage() {
     }
   }, [article])
 
-  useEffect(() => {
-    if (!id) return
-    setShouldLoadComments(false)
-  }, [id])
-
-  // Подгрузка комментариев, когда пользователь долистал до конца статьи (sentinel в зоне видимости)
-  useEffect(() => {
-    const sentinel = commentsSentinelRef.current
-    if (!sentinel || !id) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries
-        if (entry?.isIntersecting) setShouldLoadComments(true)
-      },
-      { root: null, rootMargin: '100px', threshold: 0 }
-    )
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [id, contentLoading])
 
   const reactMutation = useArticleReactionMutation(article?.id || id!, { currentArticle: article ?? undefined })
 
@@ -1678,8 +1643,6 @@ export default function ArticlePage() {
                 )}
               </div>
             )}
-            {/* Sentinel в конце контента: подгрузка комментариев при появлении в viewport */}
-            <div ref={commentsSentinelRef} aria-hidden="true" className="h-px w-full" />
           </div>
           </div>
 

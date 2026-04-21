@@ -661,9 +661,9 @@ export async function updateProfile(
   input: {
     username?: string;
     bio?: string;
-    avatar?: string;
-    coverImage?: string;
-    tag?: string;
+    avatar?: string | null;
+    coverImage?: string | null;
+    tag?: string | null;
   },
   userIdOverride?: string,
   realmId?: string | null
@@ -699,30 +699,34 @@ export async function updateProfile(
         updated_at: new Date().toISOString(),
       };
       if (input.tag !== undefined) {
-        const trimmedTag = input.tag.trim();
-        const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
-        if (!tagRe.test(trimmedTag)) {
-          const err = new Error('TAG_VALIDATION');
-          (err as Error & { code: string }).code = 'TAG_VALIDATION';
-          throw err;
+        if (input.tag === null || input.tag.trim() === '') {
+          row.tag = null;
+        } else {
+          const trimmedTag = input.tag.trim();
+          const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
+          if (!tagRe.test(trimmedTag)) {
+            const err = new Error('TAG_VALIDATION');
+            (err as Error & { code: string }).code = 'TAG_VALIDATION';
+            throw err;
+          }
+          const { data: existingTag, error: tagError } = await supabase
+            .from('realm_profiles')
+            .select('user_id')
+            .eq('realm_id', realmId)
+            .eq('tag', trimmedTag)
+            .neq('user_id', effectiveUserId)
+            .maybeSingle();
+          if (tagError) {
+            logger.error('Error checking tag uniqueness (realm)', tagError);
+            throw tagError;
+          }
+          if (existingTag) {
+            const err = new Error('Tag is already taken');
+            (err as Error & { code: string }).code = 'TAG_TAKEN';
+            throw err;
+          }
+          row.tag = trimmedTag;
         }
-        const { data: existingTag, error: tagError } = await supabase
-          .from('realm_profiles')
-          .select('user_id')
-          .eq('realm_id', realmId)
-          .eq('tag', trimmedTag)
-          .neq('user_id', effectiveUserId)
-          .maybeSingle();
-        if (tagError) {
-          logger.error('Error checking tag uniqueness (realm)', tagError);
-          throw tagError;
-        }
-        if (existingTag) {
-          const err = new Error('Tag is already taken');
-          (err as Error & { code: string }).code = 'TAG_TAKEN';
-          throw err;
-        }
-        row.tag = trimmedTag;
       }
 
       const { error } = await supabase.from('realm_profiles').upsert(row as any, {
@@ -733,37 +737,27 @@ export async function updateProfile(
         throw error;
       }
 
-      // Обновляем avatar_url в основной таблице profiles если нужно
+      // Sync avatar_url, cover_url, tag, username to profiles table
+      const profileSync: Record<string, unknown> = {};
       if (input.avatar !== undefined) {
-        const { error: avatarError } = await supabase
-          .from('profiles')
-          .update({ avatar_url: input.avatar })
-          .eq('id', effectiveUserId);
-        if (avatarError) {
-          logger.error('Error updating avatar_url in profiles', avatarError);
-          throw avatarError;
-        }
+        profileSync.avatar_url = input.avatar;
       }
-      // Обновляем cover_url в основной таблице profiles если нужно
       if (input.coverImage !== undefined) {
-        const safe = stripBlobUrlForApi(input.coverImage) ?? null;
-        const { error: coverError } = await supabase
-          .from('profiles')
-          .update({ cover_url: safe })
-          .eq('id', effectiveUserId);
-        if (coverError) {
-          logger.error('Error updating cover_url in profiles', coverError);
-          throw coverError;
-        }
+        profileSync.cover_url = stripBlobUrlForApi(input.coverImage) ?? null;
       }
-      // Display name is also synced to profiles by DB trigger so comments, notifications, posts use the new name. Client update below is a fallback if trigger not yet applied.
+      if (input.tag !== undefined) {
+        profileSync.tag = (input.tag === null || input.tag.trim() === '') ? null : input.tag.trim();
+      }
       if (trimmedUsername !== undefined) {
+        profileSync.username = trimmedUsername;
+      }
+      if (Object.keys(profileSync).length > 0) {
         const { error: profileSyncError } = await supabase
           .from('profiles')
-          .update({ username: trimmedUsername }) // nickname поле удалено
+          .update(profileSync)
           .eq('id', effectiveUserId);
         if (profileSyncError) {
-          logger.warn('Failed to sync display name to profiles (realm update succeeded; trigger may still have synced)', profileSyncError);
+          logger.warn('Failed to sync fields to profiles (realm update succeeded; trigger may still have synced)', profileSyncError);
         }
       }
       const header = await getProfileHeader(effectiveUserId, realmId);
@@ -783,29 +777,33 @@ export async function updateProfile(
       updateData.cover_url = safe;
     }
     if (input.tag !== undefined) {
-      const trimmedTag = input.tag.trim();
-      const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
-      if (!tagRe.test(trimmedTag)) {
-        const err = new Error('TAG_VALIDATION');
-        (err as Error & { code: string }).code = 'TAG_VALIDATION';
-        throw err;
+      if (input.tag === null || input.tag.trim() === '') {
+        updateData.tag = null;
+      } else {
+        const trimmedTag = input.tag.trim();
+        const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
+        if (!tagRe.test(trimmedTag)) {
+          const err = new Error('TAG_VALIDATION');
+          (err as Error & { code: string }).code = 'TAG_VALIDATION';
+          throw err;
+        }
+        const { data: existingTag, error: tagError } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('tag', trimmedTag)
+          .neq('id', effectiveUserId)
+          .maybeSingle();
+        if (tagError) {
+          logger.error('Error checking tag uniqueness', tagError);
+          throw tagError;
+        }
+        if (existingTag) {
+          const err = new Error('Tag is already taken');
+          (err as Error & { code: string }).code = 'TAG_TAKEN';
+          throw err;
+        }
+        updateData.tag = trimmedTag;
       }
-      const { data: existingTag, error: tagError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('tag', trimmedTag)
-        .neq('id', effectiveUserId)
-        .maybeSingle();
-      if (tagError) {
-        logger.error('Error checking tag uniqueness', tagError);
-        throw tagError;
-      }
-      if (existingTag) {
-        const err = new Error('Tag is already taken');
-        (err as Error & { code: string }).code = 'TAG_TAKEN';
-        throw err;
-      }
-      updateData.tag = trimmedTag;
     }
 
     const { error } = await supabase
@@ -832,9 +830,9 @@ export async function updateUserProfile(
   input: {
     username?: string;
     bio?: string;
-    avatar?: string;
-    coverImage?: string;
-    tag?: string;
+    avatar?: string | null;
+    coverImage?: string | null;
+    tag?: string | null;
   },
   realmId?: string | null
 ): Promise<void> {

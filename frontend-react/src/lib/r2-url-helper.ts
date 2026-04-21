@@ -54,7 +54,7 @@ export function isBlobUrl(url: string | null | undefined): boolean {
 export function stripBlobUrlForApi(url: string | null | undefined): string | null | undefined {
   if (url == null) return url;
   if (typeof url !== 'string') return url;
-  if (url.startsWith('blob:')) return null;
+  if (url.startsWith('blob:') || url.startsWith('data:')) return null;
   return url;
 }
 
