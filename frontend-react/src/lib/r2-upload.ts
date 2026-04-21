@@ -35,14 +35,14 @@ export async function uploadToR2(
   file: File,
   folder: R2Folder = 'articles',
   userId: string,
-  deleteOldFiles: boolean = true, // Удалять ли старые файлы перед загрузкой
-  articleId?: string | number, // ID статьи (только для folder === 'articles')
-  blogId?: string // ID блога для превью поста (folder === 'blogs' → blogs/{blogId}/...)
+  deleteOldFiles: boolean = true,
+  articleId?: string | number,
+  blogId?: string
 ): Promise<R2UploadResult> {
   try {
     checkR2Config();
 
-    logger.debug('[uploadToR2] Requesting R2 upload signature:', {
+    logger.debug('[uploadToR2] Uploading via edge function (server-side R2 PUT):', {
       folder,
       size: file.size,
       type: file.type,
@@ -57,80 +57,44 @@ export async function uploadToR2(
       throw new Error('User must be authenticated to upload images');
     }
 
-    logger.debug('[uploadToR2] Using JWT token:', { 
-      hasToken: !!session.access_token,
-      tokenLength: session.access_token?.length,
-      userId: session.user?.id,
-      email: session.user?.email
-    });
+    // Формируем FormData: файл + JSON мета-данные
+    const meta = {
+      folder,
+      articleId,
+      blogId,
+      contentType: file.type,
+      size: file.size,
+      fileName: file.name,
+      deleteOld: deleteOldFiles,
+    };
 
-    // Запрашиваем presigned URL у Supabase Edge Function с явным JWT токеном
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('meta', JSON.stringify(meta));
+
+    // Отправляем файл в edge-функцию — она загружает в R2 серверно (нет CORS проблем)
     const { data, error } = await supabase.functions.invoke('r2-sign-upload', {
       headers: {
         Authorization: `Bearer ${session.access_token}`,
       },
-      body: {
-        folder,
-        articleId,
-        blogId,
-        contentType: file.type,
-        size: file.size,
-        fileName: file.name,
-        deleteOld: deleteOldFiles,
-      },
+      body: formData,
     });
 
     if (error) {
-      logger.error('[uploadToR2] Failed to get upload signature from edge function:', error);
-      throw new Error(error.message || 'Failed to prepare R2 upload');
+      logger.error('[uploadToR2] Edge function returned error:', error);
+      throw new Error(error.message || 'Failed to upload to R2');
     }
 
     const {
-      uploadUrl,
-      headers: uploadHeaders,
       objectKey,
       publicUrl,
-      deletedCount,
-      expiresIn,
     }: {
-      uploadUrl: string;
-      headers?: Record<string, string>;
       objectKey: string;
       publicUrl?: string | null;
-      deletedCount?: number;
-      expiresIn?: number;
     } = data as any;
 
-    if (!uploadUrl || !objectKey) {
+    if (!objectKey) {
       throw new Error('Invalid response from r2-sign-upload function');
-    }
-
-    // Логируем информацию об удаленных файлах (теперь обрабатывается на сервере)
-    if (deletedCount && deletedCount > 0) {
-      logger.debug('[uploadToR2] Old files deleted by server:', { deletedCount });
-    }
-
-    // Конвертируем File в ArrayBuffer (браузерная среда)
-    const arrayBuffer = await file.arrayBuffer();
-    const uint8Array = new Uint8Array(arrayBuffer);
-
-    // Загружаем файл напрямую в R2 по presigned URL
-    const putResponse = await fetch(uploadUrl, {
-      method: 'PUT',
-      headers: {
-        ...(uploadHeaders || {}),
-      },
-      body: uint8Array,
-    });
-
-    if (!putResponse.ok) {
-      const text = await putResponse.text().catch(() => '');
-      logger.error('[uploadToR2] R2 PUT failed:', {
-        status: putResponse.status,
-        statusText: putResponse.statusText,
-        body: text,
-      });
-      throw new Error(`Failed to upload image to R2: ${putResponse.status} ${putResponse.statusText}`);
     }
 
     const finalPublicUrl =
@@ -139,11 +103,11 @@ export async function uploadToR2(
 
     logger.debug('[uploadToR2] Upload successful:', {
       path: objectKey,
-      url: finalPublicUrl ?? uploadUrl,
+      url: finalPublicUrl ?? objectKey,
     });
 
     return {
-      url: finalPublicUrl ?? uploadUrl,
+      url: finalPublicUrl ?? objectKey,
       path: objectKey,
     };
   } catch (error: any) {
