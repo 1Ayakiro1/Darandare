@@ -680,7 +680,6 @@
       "editProfile": "Edit Profile",
       "contactAndSocial": "Contact & Social",
       "yourProfile": "Your Profile",
-      "realmSwitcher": "Edit profile for realm",
       "noBio": "No bio",
       "noDetailsYet": "No details added yet",
       "noContactInfo": "No contact information",
@@ -732,8 +731,7 @@
       "tagValidationError": "3–24 characters: Latin letters, numbers, underscore only.",
       "tagTaken": "This tag is already taken.",
       "uploadError": "Image upload failed. Check file format (JPG, PNG, WEBP) and size (max 8MB).",
-      "authError": "Authorization required. Please sign in again.",
-      "waitForRealms": "Loading realms. Please wait a moment and try again."
+      "authError": "Authorization required. Please sign in again."
     },
     "appearance": {
       "title": "Appearance",
@@ -4368,9 +4366,6 @@
     "contentMix": "Content Mix",
     "articlesCountShort": "{count} {count, plural, one {article} other {articles}}",
     "recentActivity": "Recent Activity",
-    "otherRealms": "This user in other realms",
-    "otherRealmsIn": "In {realm}",
-    "customizePerRealmHint": "You can customize your profile separately for each realm in settings.",
     "creatorGoals": "Creator Goals",
     "pinnedCollections": "Pinned Collections",
     "communities": "Communities",

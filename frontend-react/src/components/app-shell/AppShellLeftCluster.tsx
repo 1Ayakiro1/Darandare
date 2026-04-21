@@ -22,7 +22,7 @@ import { useAppShell } from './AppShellContext'
 import { cn } from '@/lib/utils'
 import { getProfileHeader } from '@/api/profile'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
-import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
+import { useCommunityBasePath } from '@/hooks/useRealm'
 import { TABLET_BREAKPOINT } from '@/lib/constants'
 import { getPhaseTokens } from './layoutPhaseConfig'
 import type { ShellRouteProps } from './shellRouteProps'
@@ -89,27 +89,26 @@ function AppShellLeftClusterInner({
   const railScrollRef = useRef<HTMLDivElement>(null)
   const railOverflowStyle = useScrollOnlyWhenOverflow(railScrollRef)
   const user = useAuthStore((s) => s.user)
-  const realmId = useRealmId()
 
-  const { data: realmProfileHeader } = useQuery({
-    queryKey: ['profile', user?.uuid ?? user?.id ?? '', realmId ?? ''],
-    queryFn: () => getProfileHeader(String(user!.uuid || user!.id), realmId ?? undefined),
-    enabled: Boolean(user && (user.uuid || user.id) && realmId),
+  const { data: profileHeader } = useQuery({
+    queryKey: ['profile', user?.uuid ?? user?.id ?? ''],
+    queryFn: () => getProfileHeader(String(user!.uuid || user!.id)),
+    enabled: Boolean(user && (user.uuid || user.id)),
     staleTime: 5 * 60 * 1000,
   })
 
-  const realmProfileUser = realmProfileHeader?.user
+  const profileUser = profileHeader?.user
   const displayNickname =
-    (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
-      ? realmProfileUser.username
+    (profileUser?.username && profileUser.username.trim().length > 0
+      ? profileUser.username
       : null) ?? user?.username ?? ''
   const displayTag =
-    (realmProfileUser && (realmProfileUser as any).tag
-      ? (realmProfileUser as any).tag
+    (profileUser && (profileUser as any).tag
+      ? (profileUser as any).tag
       : null) ?? user?.tag ?? null
   const displayAvatar =
-    (realmProfileUser && (realmProfileUser as any).avatarUrl
-      ? (realmProfileUser as any).avatarUrl
+    (profileUser && (profileUser as any).avatarUrl
+      ? (profileUser as any).avatarUrl
       : null) ?? user?.avatar ?? null
 
   const handleResizeMove = useCallback((e: MouseEvent) => {

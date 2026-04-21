@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLocation, useNavigate } from 'react-router'
-import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm'
+import { useCommunityBasePath, useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
 import {
   Bell,
@@ -73,7 +73,6 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
   const location = useLocation()
   const communityBase = useCommunityBasePath()
   const realmSlug = useRealmSlugOrDefault()
-  const realmId = useRealmId()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const open = useAccountSheetStore((s) => s.open)
   const setOpen = useAccountSheetStore((s) => s.setOpen)
@@ -107,21 +106,21 @@ export function AccountSheet({ renderNotificationPopover = true, renderTrigger =
     achievements: state.achievements,
   }))
 
-  const { data: realmProfileHeader } = useQuery({
-    queryKey: ['profile', user?.uuid ?? user?.id ?? '', realmId ?? ''],
-    queryFn: () => getProfileHeader(String(user!.uuid || user!.id), realmId ?? undefined),
-    enabled: Boolean(user && (user.uuid || user.id) && realmId),
+  const { data: profileHeader } = useQuery({
+    queryKey: ['profile', user?.uuid ?? user?.id ?? ''],
+    queryFn: () => getProfileHeader(String(user!.uuid || user!.id)),
+    enabled: Boolean(user && (user.uuid || user.id)),
     staleTime: 5 * 60 * 1000,
   })
 
-  const realmProfileUser = realmProfileHeader?.user
+  const profileUser = profileHeader?.user
   const displayNickname =
-    (realmProfileUser?.username && realmProfileUser.username.trim().length > 0
-      ? realmProfileUser.username
+    (profileUser?.username && profileUser.username.trim().length > 0
+      ? profileUser.username
       : null) ?? user?.username ?? ''
   const displayAvatar =
-    (realmProfileUser && (realmProfileUser as any).avatarUrl
-      ? (realmProfileUser as any).avatarUrl
+    (profileUser && (profileUser as any).avatarUrl
+      ? (profileUser as any).avatarUrl
       : null) ?? user?.avatar ?? null
 
   const unlockedAchievementsCount = achievements.filter((a) => a.unlocked).length

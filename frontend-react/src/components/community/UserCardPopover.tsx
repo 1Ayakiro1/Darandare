@@ -18,7 +18,7 @@ import { getProfileHeader } from '@/api/profile';
 import { checkFollowStatus, followUser, unfollowUser } from '@/api/follow';
 import { queryKeys } from '@/lib/queryConstants';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
+import { useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { getProfilePath } from '@/lib/realms';
 import { normalizeR2Url } from '@/lib/r2-url-helper';
 import { useUserPopoverStore } from '@/stores/userPopoverStore';
@@ -44,7 +44,6 @@ function getUserProfileId(user: AuthorRef): string {
 
 function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
   const { t } = useTranslation();
-  const realmId = useRealmId();
   const realmSlug = useRealmSlugOrDefault();
   const queryClient = useQueryClient();
   const currentUser = useAuthStore((s) => s.user);
@@ -52,8 +51,8 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
   const isOwnProfile = !!currentUserId && currentUserId === userId;
 
   const { data: header, isLoading, isError } = useQuery({
-    queryKey: queryKeys.profileHeader(userId, realmSlug),
-    queryFn: () => getProfileHeader(userId, realmId),
+    queryKey: ['profile', userId],
+    queryFn: () => getProfileHeader(userId),
     enabled: open && !!userId,
     staleTime: PROFILE_HEADER_STALE_MS,
   });
@@ -107,7 +106,7 @@ function UserCardContent({ userId, open }: { userId: string; open: boolean }) {
   const { user, stats } = header;
   const displayName = user.username?.trim() || '';
   const handle = user.tag ? `@${user.tag}` : (user.username ? `@${user.username}` : '');
-  const avatarUrl = normalizeR2Url(user.avatarUrl ?? user.avatar ?? '') ?? undefined;
+  const avatarUrl = normalizeR2Url(user.avatarUrl ?? '') ?? undefined;
   const initials = displayName.slice(0, 2).toUpperCase() || '?';
   const profilePath = getProfilePath(realmSlug, userId);
   const hasVoyagerBadge = Boolean((user as any).hasActiveSubscription);

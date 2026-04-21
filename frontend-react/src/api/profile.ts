@@ -1,6 +1,7 @@
 /**
  * Profile API using Supabase REST API
- * Supports realm_profiles (per-realm) with fallback to profiles when realmId omitted or no row.
+ * Unified profile: all profile data comes from the `profiles` table.
+ * realmId is used only for content filtering (articles, comments, etc.), not for profile data.
  */
 import { supabase } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
@@ -9,34 +10,8 @@ import { USERNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } f
 import type { UserProfile, ProfileUnifiedComment } from '@/types/profile';
 import type { Article } from '@/types/article';
 
-/** Read one row from realm_profiles; returns null if not found. */
-async function getRealmProfileRow(
-  userId: string,
-  realmId: string
-): Promise<{
-  user_id: string;
-  realm_id: string;
-  username: string | null;
-  tag: string | null;
-  bio: string | null;
-  created_at: string;
-  updated_at: string;
-} | null> {
-  const { data, error } = await supabase
-    .from('realm_profiles')
-    .select('user_id, realm_id, username, tag, bio, created_at, updated_at')
-    .eq('user_id', userId)
-    .eq('realm_id', realmId)
-    .maybeSingle();
 
-  if (error) {
-    logger.warn('[getRealmProfileRow] Error:', error);
-    return null;
-  }
-  return data;
-}
-
-/** Map profiles row or realm_profiles row to minimal shape (id = user id for links). */
+/** Map profiles row to minimal shape (id = user id for links). */
 function toMinimalShape(row: { id?: string; user_id?: string; username?: string | null; tag?: string | null; avatar_url?: string | null }): {
   id: string;
   username: string;
@@ -51,85 +26,28 @@ function toMinimalShape(row: { id?: string; user_id?: string; username?: string 
   };
 }
 
-const PROFILE_STATS_IDS_LIMIT = 5000;
-
 /**
  * Count-only stats for profile tab badges: unified comments (article + post + discussion).
- * Bookmarks are not exposed in profile; use getBookmarksCount() for current user only.
- * Realm-scoped when realmId is provided.
+ * Always global (no realm filtering) — unified profile shows totals across all realms.
  */
 async function getProfileStatsCounts(
   userId: string,
-  realmId?: string
 ): Promise<{ unifiedCommentsCount: number; bookmarksCount: number }> {
-  const hasRealm = Boolean(realmId);
-
-  if (!hasRealm) {
-    const [commentsRes, postCommentsRes, discussionRepliesRes] = await Promise.all([
-      supabase.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
-      supabase.from('post_comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
-      supabase.from('discussion_replies').select('id', { count: 'exact', head: true }).eq('author_id', userId),
-    ]);
-    const unifiedCommentsCount =
-      (commentsRes.count ?? 0) + (postCommentsRes.count ?? 0) + (discussionRepliesRes.count ?? 0);
-    return { unifiedCommentsCount, bookmarksCount: 0 };
-  }
-
-  const [articleIdsRes, postIdsRes, discussionIdsRes] = await Promise.all([
-    supabase
-      .from('articles')
-      .select('id')
-      .eq('realm_id', realmId!)
-      .not('published_at', 'is', null)
-      .limit(PROFILE_STATS_IDS_LIMIT),
-    supabase.from('posts').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
-    supabase.from('discussions').select('id').eq('realm_id', realmId!).limit(PROFILE_STATS_IDS_LIMIT),
+  const [commentsRes, postCommentsRes, discussionRepliesRes] = await Promise.all([
+    supabase.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+    supabase.from('post_comments').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+    supabase.from('discussion_replies').select('id', { count: 'exact', head: true }).eq('author_id', userId),
   ]);
-
-  const articleIds = (articleIdsRes.data || []).map((r: any) => r.id);
-  const postIds = (postIdsRes.data || []).map((r: any) => r.id);
-  const discussionIds = (discussionIdsRes.data || []).map((r: any) => r.id);
-
-  let articleCommentsCount = 0;
-  let postCommentsCount = 0;
-  let discussionRepliesCount = 0;
-
-  if (articleIds.length > 0) {
-    const res = await supabase
-      .from('comments')
-      .select('id', { count: 'exact', head: true })
-      .eq('author_id', userId)
-      .in('article_id', articleIds);
-    articleCommentsCount = res.count ?? 0;
-  }
-  if (postIds.length > 0) {
-    const res = await supabase
-      .from('post_comments')
-      .select('id', { count: 'exact', head: true })
-      .eq('author_id', userId)
-      .in('post_id', postIds);
-    postCommentsCount = res.count ?? 0;
-  }
-  if (discussionIds.length > 0) {
-    const res = await supabase
-      .from('discussion_replies')
-      .select('id', { count: 'exact', head: true })
-      .eq('author_id', userId)
-      .in('discussion_id', discussionIds);
-    discussionRepliesCount = res.count ?? 0;
-  }
-
-  const unifiedCommentsCount = articleCommentsCount + postCommentsCount + discussionRepliesCount;
+  const unifiedCommentsCount =
+    (commentsRes.count ?? 0) + (postCommentsRes.count ?? 0) + (discussionRepliesRes.count ?? 0);
   return { unifiedCommentsCount, bookmarksCount: 0 };
 }
 
 /**
  * Получить минимальную информацию о профиле пользователя по UID (для карточек статей).
- * When realmId is provided, reads from realm_profiles; fallback to profiles if no row.
  */
 export async function getUserProfileMinimal(
   userId: string | number,
-  realmId?: string | null
 ): Promise<{
   id: string;
   username: string;
@@ -138,17 +56,6 @@ export async function getUserProfileMinimal(
 } | null> {
   try {
     const userIdStr = typeof userId === 'number' ? userId.toString() : userId;
-
-    if (realmId) {
-      const row = await getRealmProfileRow(userIdStr, realmId);
-      if (row) return toMinimalShape(row);
-      const { data } = await supabase
-        .from('profiles')
-        .select('id, username, tag, avatar_url')
-        .eq('id', userIdStr)
-        .maybeSingle();
-      return data ? toMinimalShape(data) : null;
-    }
 
     const { data, error } = await supabase
       .from('profiles')
@@ -173,9 +80,8 @@ export interface GetUserProfileOptions {
 }
 
 /**
- * Получить профиль пользователя.
- * When realmId is provided: reads from realm_profiles, fallback to profiles if no row; filters articles/comments/bookmarks by realm.
- * When realmId is omitted: current behavior (profiles only).
+ * Получить профиль пользователя (единый, из profiles таблицы).
+ * realmId used only for content filtering (articles, comments), not for profile data.
  * When options.lists is false: only fetches profile row, follows, and counts (no article/comment/bookmark lists).
  */
 export async function getUserProfile(
@@ -193,101 +99,57 @@ export async function getUserProfile(
       requestedUserId: userId,
       profileUuid,
       currentUserId,
-      realmId: realmId ?? undefined,
     });
 
     let profile: any = null;
     let role: string | undefined;
     let followersCountFromProfile: number | null = null;
 
-    if (realmId) {
-      const realmRow = await getRealmProfileRow(profileUuid, realmId);
-      if (realmRow) {
-        // Получаем avatar_url из основной таблицы profiles
-        const { data: profileRow } = await supabase
-          .from('profiles')
-          .select('avatar_url, role, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url')
-          .eq('id', profileUuid)
-          .maybeSingle();
-          
-        profile = {
-          id: realmRow.user_id,
-          username: realmRow.username ?? '',
-          tag: realmRow.tag,
-          bio: realmRow.bio,
-          avatar_url: (profileRow as any)?.avatar_url,
-          cover_url: (profileRow as any)?.cover_url ?? null,
-          created_at: realmRow.created_at,
-        };
-        role = (profileRow as any)?.role;
-        followersCountFromProfile = (profileRow as any)?.followers_count ?? null;
-        profile.promo_enabled = (profileRow as any)?.promo_enabled ?? false;
-        profile.promo_title = (profileRow as any)?.promo_title ?? null;
-        profile.promo_description = (profileRow as any)?.promo_description ?? null;
-        profile.promo_link_url = (profileRow as any)?.promo_link_url ?? null;
-        profile.promo_banner_url = (profileRow as any)?.promo_banner_url ?? null;
-      }
-      if (!profile) {
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select(
-            'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
-          )
-          .eq('id', profileUuid)
-          .maybeSingle();
-        if (profileError) throw new Error(`Database error: ${profileError.message}`);
-        if (!profileData) throw new Error('User not found');
-        profile = profileData;
-        role = (profile as any).role;
-        followersCountFromProfile = (profile as any).followers_count ?? null;
-      }
-    } else {
-      const { data: profileData, error: profileError } = await supabase
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select(
+        'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
+      )
+      .eq('id', profileUuid)
+      .maybeSingle();
+    profile = profileData;
+    if (profileError) {
+      logger.error('Database error fetching user profile:', profileError);
+      throw new Error(`Database error: ${profileError.message}`);
+    }
+    if (!profile) {
+      logger.warn('Profile not found for UUID:', profileUuid);
+      logger.info('Attempting to create missing profile for UUID:', profileUuid);
+      const usernameFromUuid = `user_${profileUuid.slice(0, 8)}`;
+      const { data: createdProfile, error: createError } = await supabase
+        .from('profiles')
+        .upsert(
+          {
+            id: profileUuid,
+            username: usernameFromUuid,
+            role: 'user',
+            created_at: new Date().toISOString(),
+          },
+          { onConflict: 'id' }
+        )
+        .select()
+        .maybeSingle();
+      if (createError) throw new Error('User not found');
+      if (!createdProfile) throw new Error('User not found');
+      const { data: newProfile } = await supabase
         .from('profiles')
         .select(
           'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
         )
         .eq('id', profileUuid)
         .maybeSingle();
-      profile = profileData;
-      if (profileError) {
-        logger.error('Database error fetching user profile:', profileError);
-        throw new Error(`Database error: ${profileError.message}`);
-      }
-      if (!profile) {
-        logger.warn('Profile not found for UUID:', profileUuid);
-        logger.info('Attempting to create missing profile for UUID:', profileUuid);
-        const usernameFromUuid = `user_${profileUuid.slice(0, 8)}`;
-        const { data: createdProfile, error: createError } = await supabase
-          .from('profiles')
-          .upsert(
-            {
-              id: profileUuid,
-              username: usernameFromUuid,
-              role: 'user',
-              created_at: new Date().toISOString(),
-            },
-            { onConflict: 'id' }
-          )
-          .select()
-          .maybeSingle();
-        if (createError) throw new Error('User not found');
-        if (!createdProfile) throw new Error('User not found');
-        const { data: newProfile } = await supabase
-          .from('profiles')
-          .select(
-            'id, username, role, bio, tag, avatar_url, cover_url, created_at, followers_count, promo_enabled, promo_title, promo_description, promo_link_url, promo_banner_url'
-          )
-          .eq('id', profileUuid)
-          .maybeSingle();
-        if (!newProfile) throw new Error('User not found');
-        profile = newProfile;
-      }
-      role = (profile as any).role;
-      followersCountFromProfile = (profile as any).followers_count ?? null;
+      if (!newProfile) throw new Error('User not found');
+      profile = newProfile;
     }
+    role = (profile as any).role;
+    followersCountFromProfile = (profile as any).followers_count ?? null;
 
-    if (!profile.username && !realmId) {
+    if (!profile.username) {
       const { data: usernameRow } = await supabase
         .from('profiles')
         .select('username')
@@ -346,7 +208,6 @@ export async function getUserProfile(
 
       const { unifiedCommentsCount, bookmarksCount: bookmarksCountStat } = await getProfileStatsCounts(
         profileUuid,
-        realmId ?? undefined
       );
 
       const uuidToNumber = (uuid: string): number => {
@@ -527,7 +388,6 @@ export async function getUserProfile(
 
     const { unifiedCommentsCount, bookmarksCount: bookmarksCountStat } = await getProfileStatsCounts(
       profileUuid,
-      realmId ?? undefined
     );
 
     // Статьи уже отфильтрованы и трансформированы новым API
@@ -653,9 +513,7 @@ export async function getUserProfile(
 }
 
 /**
- * Обновить профиль пользователя.
- * When realmId is provided: upsert realm_profiles (tag uniqueness per realm).
- * When realmId is omitted: update profiles (legacy).
+ * Обновить профиль пользователя (единый, в profiles таблице).
  */
 export async function updateProfile(
   input: {
@@ -666,7 +524,6 @@ export async function updateProfile(
     tag?: string | null;
   },
   userIdOverride?: string,
-  realmId?: string | null
 ): Promise<UserProfile> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -676,92 +533,6 @@ export async function updateProfile(
     const trimmedUsername = input.username !== undefined ? input.username.trim() : undefined;
     if (trimmedUsername !== undefined && trimmedUsername.length > USERNAME_MAX_LENGTH) {
       throw new Error('Username must be at most 24 characters');
-    }
-
-    if (realmId) {
-      const existing = await getRealmProfileRow(effectiveUserId, realmId);
-      const base = existing ?? {
-        user_id: effectiveUserId,
-        realm_id: realmId,
-        username: null,
-        tag: null,
-        bio: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      const row: Record<string, unknown> = {
-        user_id: effectiveUserId,
-        realm_id: realmId,
-        username: trimmedUsername !== undefined ? trimmedUsername : (base.username ?? null),
-        tag: base.tag ?? null,
-        bio: input.bio !== undefined ? input.bio : (base.bio ?? null),
-        created_at: base.created_at,
-        updated_at: new Date().toISOString(),
-      };
-      if (input.tag !== undefined) {
-        if (input.tag === null || input.tag.trim() === '') {
-          row.tag = null;
-        } else {
-          const trimmedTag = input.tag.trim();
-          const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
-          if (!tagRe.test(trimmedTag)) {
-            const err = new Error('TAG_VALIDATION');
-            (err as Error & { code: string }).code = 'TAG_VALIDATION';
-            throw err;
-          }
-          const { data: existingTag, error: tagError } = await supabase
-            .from('realm_profiles')
-            .select('user_id')
-            .eq('realm_id', realmId)
-            .eq('tag', trimmedTag)
-            .neq('user_id', effectiveUserId)
-            .maybeSingle();
-          if (tagError) {
-            logger.error('Error checking tag uniqueness (realm)', tagError);
-            throw tagError;
-          }
-          if (existingTag) {
-            const err = new Error('Tag is already taken');
-            (err as Error & { code: string }).code = 'TAG_TAKEN';
-            throw err;
-          }
-          row.tag = trimmedTag;
-        }
-      }
-
-      const { error } = await supabase.from('realm_profiles').upsert(row as any, {
-        onConflict: 'user_id,realm_id',
-      });
-      if (error) {
-        logger.error('Error updating realm_profiles', error);
-        throw error;
-      }
-
-      // Sync avatar_url, cover_url, tag, username to profiles table
-      const profileSync: Record<string, unknown> = {};
-      if (input.avatar !== undefined) {
-        profileSync.avatar_url = input.avatar;
-      }
-      if (input.coverImage !== undefined) {
-        profileSync.cover_url = stripBlobUrlForApi(input.coverImage) ?? null;
-      }
-      if (input.tag !== undefined) {
-        profileSync.tag = (input.tag === null || input.tag.trim() === '') ? null : input.tag.trim();
-      }
-      if (trimmedUsername !== undefined) {
-        profileSync.username = trimmedUsername;
-      }
-      if (Object.keys(profileSync).length > 0) {
-        const { error: profileSyncError } = await supabase
-          .from('profiles')
-          .update(profileSync)
-          .eq('id', effectiveUserId);
-        if (profileSyncError) {
-          logger.warn('Failed to sync fields to profiles (realm update succeeded; trigger may still have synced)', profileSyncError);
-        }
-      }
-      const header = await getProfileHeader(effectiveUserId, realmId);
-      return { ...header, articles: [], comments: [], bookmarks: [] };
     }
 
     const updateData: any = {};
@@ -814,7 +585,7 @@ export async function updateProfile(
       logger.error('Error updating profile', error);
       throw error;
     }
-    const header = await getProfileHeader(effectiveUserId, undefined);
+    const header = await getProfileHeader(effectiveUserId);
     return { ...header, articles: [], comments: [], bookmarks: [] };
   } catch (error: any) {
     logger.error('Error in updateProfile', error);
@@ -824,7 +595,6 @@ export async function updateProfile(
 
 /**
  * Обновить профиль пользователя (возвращает User для обратной совместимости).
- * When realmId is provided, upserts realm_profiles for that realm.
  */
 export async function updateUserProfile(
   input: {
@@ -834,9 +604,8 @@ export async function updateUserProfile(
     coverImage?: string | null;
     tag?: string | null;
   },
-  realmId?: string | null
 ): Promise<void> {
-  await updateProfile(input, undefined, realmId);
+  await updateProfile(input, undefined);
 }
 
 export async function updateProfilePromo(input: {

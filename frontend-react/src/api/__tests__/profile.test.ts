@@ -3,8 +3,6 @@ import { getUserProfileMinimal, getUserProfile, getProfileHeader, updateProfile 
 
 const mockUserId = '11111111-2222-4000-8000-333333333333'
 
-const mockRealmId = 'aaaaaaaa-bbbb-4000-8000-000000000001'
-
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
@@ -36,33 +34,6 @@ vi.mock('@/lib/supabase', () => ({
                 Promise.resolve({ data: profileRow, error: null }),
             }),
           }),
-        }
-      }
-      if (table === 'realm_profiles') {
-        const realmProfileRow = {
-          user_id: mockUserId,
-          realm_id: mockRealmId,
-          username: 'realmuser',
-          tag: 'realmtag',
-          bio: null,
-          avatar: null,
-          cover_image: null,
-          created_at: '2024-01-01T00:00:00Z',
-          updated_at: '2024-01-01T00:00:00Z',
-        }
-        return {
-          select: () => ({
-            eq: () => ({
-              eq: () => ({
-                neq: () => ({
-                  maybeSingle: () => Promise.resolve({ data: null, error: null }),
-                }),
-                maybeSingle: () =>
-                  Promise.resolve({ data: realmProfileRow, error: null }),
-              }),
-            }),
-          }),
-          upsert: () => Promise.resolve({ data: null, error: null }),
         }
       }
       const empty = Promise.resolve({ data: [], error: null })
@@ -121,20 +92,6 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
     expect(typeof profile.stats.discussionsCount).toBe('number')
   })
 
-  it('getUserProfileMinimal with realmId returns realm_profiles data when present', async () => {
-    const profile = await getUserProfileMinimal(mockUserId, mockRealmId)
-    expect(profile).toBeDefined()
-    expect(profile?.username).toBe('realmuser')
-    expect(profile?.id).toBe(mockUserId)
-  })
-
-  it('getUserProfile with realmId returns realm profile when realm_profiles row exists', async () => {
-    const profile = await getUserProfile(mockUserId, mockRealmId)
-    expect(profile).toBeDefined()
-    expect(profile.user.username).toBe('realmuser')
-    expect(profile.user.uuid).toBe(mockUserId)
-  })
-
   it('getUserProfile with lists: false returns header only and empty lists', async () => {
     const profile = await getUserProfile(mockUserId, undefined, { lists: false })
     expect(profile).toBeDefined()
@@ -176,7 +133,7 @@ describe('profile API (mocked Supabase, verify payloads)', () => {
 
   it('updateProfile throws when username exceeds 24 characters', async () => {
     await expect(
-      updateProfile({ username: 'a'.repeat(25) }, mockUserId, null)
+      updateProfile({ username: 'a'.repeat(25) }, mockUserId)
     ).rejects.toThrow('Username must be at most 24 characters')
   })
 })

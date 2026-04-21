@@ -5,9 +5,9 @@
 
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { useParams, useNavigate, useLocation, Link } from 'react-router'
+import { useParams, useNavigate, useLocation } from 'react-router'
 import { useCommunityBasePath, useRealmId } from '@/hooks/useRealm'
-import { getProfilePath, REALMS, isValidRealmSlug } from '@/lib/realms'
+import { getProfilePath, isValidRealmSlug } from '@/lib/realms'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Calendar,
@@ -338,8 +338,8 @@ export default function ProfilePage() {
   })
 
   const { data: profile, isLoading, isError } = useQuery({
-    queryKey: ['profile', profileId, realmId ?? ''],
-    queryFn: () => getProfileHeader(profileId!, realmId ?? undefined),
+    queryKey: ['profile', profileId],
+    queryFn: () => getProfileHeader(profileId!),
     enabled: !!profileId && profileIdValid,
     refetchOnMount: true, // Обновляем при монтировании для получения свежих данных
     refetchOnWindowFocus: true,
@@ -570,9 +570,6 @@ export default function ProfilePage() {
 
   const rightPanelContent = useMemo(() => {
     if (!profile) return null
-    const currentSlug = realmSlug && isValidRealmSlug(realmSlug) ? realmSlug : null
-    const otherRealms = REALMS.filter((r) => r.slug !== currentSlug)
-    const viewedProfileId = String(profile.user?.uuid ?? profile.user?.id ?? '')
     return (
       <div className="space-y-3 p-3 pt-4">
         <LevelCard level={level} xpProgress={xpProgressPercent} xpCurrent={xpIntoLevel} xpRequired={xpForLevel} streak={streakDays} />
@@ -591,37 +588,10 @@ export default function ProfilePage() {
             totalComments={profile.stats.totalComments}
           </div>
         )}
-        {otherRealms.length > 0 && (
-          <div className={cn(SIDEBAR_CARD)}>
-            <div className="p-4">
-              <div className="mb-3 pb-2 border-b border-border/50 shrink-0">
-                <span className="text-sm font-semibold text-foreground">{t('profile.otherRealms')}</span>
-              </div>
-              <ul className="space-y-1.5">
-                {otherRealms.map((r) => (
-                  <li key={r.slug}>
-                    <Link
-                      to={getProfilePath(r.slug, viewedProfileId)}
-                      className="text-xs font-medium text-primary hover:underline"
-                    >
-                      {t('profile.otherRealmsIn', { realm: t(`realms.${r.slug}`) })}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-        {isOwnProfile && (
-          <p className="text-[11px] text-muted-foreground px-1" role="note">
-            {t('profile.customizePerRealmHint')}
-          </p>
-        )}
       </div>
     )
   }, [
     profile,
-    realmSlug,
     level,
     xpProgressPercent,
     xpIntoLevel,
@@ -1238,7 +1208,7 @@ export default function ProfilePage() {
         if (!urlData?.publicUrl) throw new Error('Failed to get public URL')
         finalUrl = urlData.publicUrl
       }
-      await updateUserProfile({ coverImage: finalUrl }, realmId)
+      await updateUserProfile({ coverImage: finalUrl })
       await queryClient.invalidateQueries({ queryKey: ['profile', profileId] })
       setCoverError(false)
     } catch (e) {
