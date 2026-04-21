@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -20,8 +20,9 @@ import { HubSubscriptionList } from '@/components/community/HubSubscriptionList'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
-import { USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
+import { USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
+import { Dices } from 'lucide-react'
 import { OnboardingHubsSelector } from '@/components/onboarding/OnboardingHubsSelector'
 import { OnboardingProfileImages } from '@/components/onboarding/OnboardingProfileImages'
 
@@ -58,10 +59,43 @@ export default function OnboardingPage() {
     }
   }, [authUser, navigate])
 
+  const tagRegex = useMemo(() => new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`), [])
+
   const isValid = useMemo(() => {
-    // Разрешаем сохранить, если заполнен username (тег опционален)
-    return username.trim().length >= USERNAME_MIN_LENGTH
-  }, [username])
+    const trimmedTag = tag.trim()
+    return username.trim().length >= USERNAME_MIN_LENGTH && tagRegex.test(trimmedTag)
+  }, [username, tag, tagRegex])
+
+  const generateTag = useCallback(async () => {
+    try {
+      const adjectives = ['cool', 'fast', 'wild', 'dark', 'star', 'moon', 'fire', 'ice', 'sky', 'sun', 'red', 'neo', 'pro', 'top', 'new', 'zen', 'arc', 'hex', 'vox', 'nova']
+      const nouns = ['wolf', 'fox', 'cat', 'bear', 'hawk', 'lion', 'rune', 'byte', 'node', 'wave', 'flux', 'echo', 'mist', 'bolt', 'dash', 'fury', 'glow', 'haze', 'jade', 'kite']
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const adj = adjectives[Math.floor(Math.random() * adjectives.length)]
+        const noun = nouns[Math.floor(Math.random() * nouns.length)]
+        const num = Math.floor(Math.random() * 100)
+        const candidate = `${adj}${noun}${num}`
+        if (candidate.length >= PROFILE_TAG_MIN_LENGTH && candidate.length <= PROFILE_TAG_MAX_LENGTH) {
+          const { data } = await supabaseClient
+            .from('profiles')
+            .select('id')
+            .eq('tag', candidate)
+            .maybeSingle()
+          if (!data) {
+            setTag(candidate)
+            return
+          }
+        }
+      }
+      // Fallback: uuid-based
+      const { data: { session } } = await supabaseClient.auth.getSession()
+      const uid = session?.user?.id || ''
+      const fallback = `user_${uid.slice(0, 8)}`
+      setTag(fallback)
+    } catch {
+      // fallback silent
+    }
+  }, [])
 
   const uploadIfNeeded = async (file: File | null, bucket: 'avatars' | 'covers') => {
     if (!file) return null
@@ -84,6 +118,11 @@ export default function OnboardingPage() {
     setIsSubmitting(true)
     try {
       const tagTrimmed = tag.trim()
+      if (!tagRegex.test(tagTrimmed)) {
+        toast.error(t('settings.profile.tagValidationError'))
+        setIsSubmitting(false)
+        return
+      }
       const bioValue = bio.trim()
       const realmId = realms?.find((r) => r.slug === (selectedRealmSlug ?? 'it'))?.id ?? null
 
@@ -424,18 +463,31 @@ export default function OnboardingPage() {
         </section>
 
         <section className="space-y-2">
-          <Label htmlFor="onboarding-tag" className="text-xs text-muted-foreground">{t('settings.profile.tag')}</Label>
+          <Label htmlFor="onboarding-tag" className="text-xs text-muted-foreground">
+            {t('settings.profile.tag')} <span className="text-destructive">*</span>
+          </Label>
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground shrink-0">@</span>
             <Input
               id="onboarding-tag"
               value={tag}
-              onChange={(e) => setTag(e.target.value)}
+              onChange={(e) => setTag(e.target.value.replace(/[^a-zA-Z0-9_]/g, ''))}
               placeholder={t('settings.profile.tagPlaceholder')}
               maxLength={PROFILE_TAG_MAX_LENGTH}
               className="h-10 flex-1 min-w-0"
             />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 shrink-0"
+              onClick={generateTag}
+              title={t('onboarding.generateTag')}
+            >
+              <Dices className="h-4 w-4" />
+            </Button>
           </div>
+          <p className="text-xs text-muted-foreground">{t('settings.profile.tagHint')}</p>
         </section>
 
         <section className="space-y-2">

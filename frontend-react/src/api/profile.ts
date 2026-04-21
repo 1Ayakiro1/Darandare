@@ -127,6 +127,7 @@ export async function getUserProfile(
           {
             id: profileUuid,
             username: usernameFromUuid,
+            tag: `user_${profileUuid.slice(0, 8)}`,
             role: 'user',
             created_at: new Date().toISOString(),
           },
@@ -549,32 +550,33 @@ export async function updateProfile(
     }
     if (input.tag !== undefined) {
       if (input.tag === null || input.tag.trim() === '') {
-        updateData.tag = null;
-      } else {
-        const trimmedTag = input.tag.trim();
-        const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
-        if (!tagRe.test(trimmedTag)) {
-          const err = new Error('TAG_VALIDATION');
-          (err as Error & { code: string }).code = 'TAG_VALIDATION';
-          throw err;
-        }
-        const { data: existingTag, error: tagError } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('tag', trimmedTag)
-          .neq('id', effectiveUserId)
-          .maybeSingle();
-        if (tagError) {
-          logger.error('Error checking tag uniqueness', tagError);
-          throw tagError;
-        }
-        if (existingTag) {
-          const err = new Error('Tag is already taken');
-          (err as Error & { code: string }).code = 'TAG_TAKEN';
-          throw err;
-        }
-        updateData.tag = trimmedTag;
+        const err = new Error('Tag is required');
+        (err as Error & { code: string }).code = 'TAG_REQUIRED';
+        throw err;
       }
+      const trimmedTag = input.tag.trim();
+      const tagRe = new RegExp(`^[a-zA-Z0-9_]{${PROFILE_TAG_MIN_LENGTH},${PROFILE_TAG_MAX_LENGTH}}$`);
+      if (!tagRe.test(trimmedTag)) {
+        const err = new Error('TAG_VALIDATION');
+        (err as Error & { code: string }).code = 'TAG_VALIDATION';
+        throw err;
+      }
+      const { data: existingTag, error: tagError } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('tag', trimmedTag)
+        .neq('id', effectiveUserId)
+        .maybeSingle();
+      if (tagError) {
+        logger.error('Error checking tag uniqueness', tagError);
+        throw tagError;
+      }
+      if (existingTag) {
+        const err = new Error('Tag is already taken');
+        (err as Error & { code: string }).code = 'TAG_TAKEN';
+        throw err;
+      }
+      updateData.tag = trimmedTag;
     }
 
     const { error } = await supabase

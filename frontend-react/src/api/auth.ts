@@ -100,7 +100,7 @@ export async function getCurrentUser(): Promise<User | null> {
       id: authUser.id,
       username: safeUsername,
       avatar_url: avatarFromMeta,
-      tag: null,
+      tag: `user_${authUser.id.slice(0, 8)}`,
       bio: null,
       role: 'user',
       created_at: authUser.created_at || new Date().toISOString(),
@@ -128,7 +128,8 @@ export async function getCurrentUser(): Promise<User | null> {
         .insert({
           id: authUser.id,
           username: safeUsername,
-          avatar_url: avatarFromMeta, // null - не используем данные из Google
+          avatar_url: avatarFromMeta,
+          tag: `user_${authUser.id.slice(0, 8)}`,
         })
         .select()
         .maybeSingle();

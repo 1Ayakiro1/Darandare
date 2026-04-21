@@ -6053,7 +6053,8 @@
     "welcome": "Welcome!",
     "welcomeDescription": "Complete your profile to get started.",
     "profileImages": "Cover & Avatar",
-    "profileImagesDescription": "Upload or paste a URL (max 2MB each). Optional."
+    "profileImagesDescription": "Upload or paste a URL (max 2MB each). Optional.",
+    "generateTag": "Generate tag"
   },
   "forYou": {
     "title": "For You",

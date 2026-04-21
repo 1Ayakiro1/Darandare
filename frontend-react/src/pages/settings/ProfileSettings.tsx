@@ -258,7 +258,7 @@ export function ProfileSettings() {
         bio: bio.trim() || undefined,
         avatar: finalAvatarUrl,
         coverImage: finalCoverImageUrl,
-        tag: trimmedTag || null,
+        tag: trimmedTag || undefined,
       })
 
       const currentUser = await getCurrentUser()

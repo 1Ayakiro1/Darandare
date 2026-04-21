@@ -6058,7 +6058,8 @@
     "welcome": "Добро пожаловать!",
     "welcomeDescription": "Заполните свой профиль, чтобы начать.",
     "profileImages": "Обложка и аватар",
-    "profileImagesDescription": "Загрузите или вставьте ссылку (макс. 2 МБ). Опционально."
+    "profileImagesDescription": "Загрузите или вставьте ссылку (макс. 2 МБ). Опционально.",
+    "generateTag": "Сгенерировать тег"
   },
   "forYou": {
     "title": "Для вас",
