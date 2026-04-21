@@ -623,6 +623,7 @@
       "uploadAvatar": "Upload avatar",
       "useUrl": "Use URL",
       "username": "Nickname",
+      "nickname": "Nickname",
       "usernamePlaceholder": "Enter your username",
       "bio": "Bio",
       "charactersLeft": "characters left",
