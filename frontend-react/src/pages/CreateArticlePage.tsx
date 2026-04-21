@@ -201,7 +201,7 @@ export default function CreateArticlePage() {
 
     // Для медиа используем папку 'articles', но не удаляем старые файлы при добавлении в контент
     // Старые файлы удаляются только при замене превью статьи
-    const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined)
+    const currentArticleId = editArticleIdRef.current || articleToEdit?.id || draftId || undefined
     const result = await uploadImage(file, 'articles', undefined, currentArticleId)
     return result.url
   }, [user, draftId, articleToEdit])
@@ -402,7 +402,7 @@ export default function CreateArticlePage() {
         // Получаем ID статьи для удаления только превью этой статьи
         // Если редактируем существующую статью, используем её ID
         // Если создаём новую, используем draftId (если есть) или генерируем временный ID
-        let currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined);
+        let currentArticleId = editArticleIdRef.current || articleToEdit?.id || draftId || undefined;
         
         // Для новой статьи без draftId генерируем временный ID на основе timestamp
         if (!currentArticleId) {
@@ -415,7 +415,7 @@ export default function CreateArticlePage() {
           editArticleIdRef: editArticleIdRef.current,
           articleToEditId: articleToEdit?.id,
           draftId,
-          draftIdAsNumber: draftId ? Number(draftId) : undefined,
+          draftIdValue: draftId || undefined,
         });
         const result = await uploadImage(file, 'articles', undefined, currentArticleId)
         

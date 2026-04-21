@@ -220,7 +220,7 @@ export default function EditArticlePage() {
 
     // Для медиа используем папку 'articles', передаем articleId для правильной структуры папок
     const currentArticleId = editArticleIdRef.current || articleToEdit?.id
-    const result = await uploadImage(file, 'articles', undefined, currentArticleId ? Number(currentArticleId) : undefined)
+    const result = await uploadImage(file, 'articles', undefined, currentArticleId || undefined)
     return result.url
   }, [user, articleToEdit])
 
@@ -250,7 +250,7 @@ export default function EditArticlePage() {
         const file = new File([croppedImageBlob], `article-preview-${Date.now()}.jpg`, {
           type: croppedImageBlob.type || 'image/jpeg',
         })
-        const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined)
+        const currentArticleId = editArticleIdRef.current || articleToEdit?.id || draftId || undefined
         const result = await uploadImage(file, 'articles', undefined, currentArticleId)
         const normalizedUrl = normalizeR2Url(result.url) ?? result.url
         logger.debug('[EditArticlePage] Fallback upload successful:', { url: normalizedUrl })
@@ -1137,7 +1137,7 @@ export default function EditArticlePage() {
           const file = new File([blob], `article-preview-${Date.now()}.jpg`, {
             type: blob.type || 'image/jpeg',
           })
-          const currentArticleId = editArticleIdRef.current || articleToEdit?.id || (draftId ? Number(draftId) : undefined)
+          const currentArticleId = editArticleIdRef.current || articleToEdit?.id || draftId || undefined
           const result = await uploadImage(file, 'articles', undefined, currentArticleId)
           const normalizedUrl = normalizeR2Url(result.url) ?? result.url
           logger.debug('[EditArticlePage] Preview uploaded immediately after crop:', { url: normalizedUrl, originalUrl: result.url })
