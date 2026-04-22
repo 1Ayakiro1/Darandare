@@ -139,7 +139,6 @@ async function handleDashboardStats(
   const [
     { count: totalUsers },
     { count: totalArticles },
-    { count: totalPosts },
     { count: totalDiscussions },
     { count: activeSubs },
     { count: openReports },
@@ -149,7 +148,6 @@ async function handleDashboardStats(
   ] = await Promise.all([
     adminClient.from("profiles").select("*", { count: "exact", head: true }),
     adminClient.from("articles").select("*", { count: "exact", head: true }).eq("moderation_status", "approved"),
-    adminClient.from("posts").select("*", { count: "exact", head: true }).eq("moderation_status", "approved"),
     adminClient.from("discussions").select("*", { count: "exact", head: true }),
     adminClient.from("subscriptions").select("*", { count: "exact", head: true }).eq("status", "active"),
     adminClient.from("reports").select("*", { count: "exact", head: true }).eq("status", "open"),
@@ -164,20 +162,14 @@ async function handleDashboardStats(
     0
   );
 
-  // Count pending posts too
-  const { count: pendingPosts } = await adminClient
-    .from("posts")
-    .select("*", { count: "exact", head: true })
-    .eq("moderation_status", "pending_review");
-
   return json({
     totalUsers: totalUsers || 0,
     totalArticles: totalArticles || 0,
-    totalPosts: totalPosts || 0,
+    totalPosts: 0,
     totalDiscussions: totalDiscussions || 0,
     activeSubscriptions: activeSubs || 0,
     openReports: openReports || 0,
-    pendingModeration: (pendingModeration || 0) + (pendingPosts || 0),
+    pendingModeration: pendingModeration || 0,
     totalRevenue,
     recentUsers: recentUsers || [],
   });
@@ -196,82 +188,52 @@ async function handleUsersList(
   const realmId = params.realm_id as string | null | undefined;
   const offset = (page - 1) * limit;
 
+  // Fetch active bans first to determine blocked status
+  const { data: activeBans } = await adminClient
+    .from("user_bans")
+    .select("user_id, expires_at")
+    .eq("is_active", true);
+  const banMap = new Map((activeBans || []).map((b: any) => [b.user_id, b.expires_at]));
+  const bannedUserIds = Array.from(banMap.keys());
+
+  // Build user IDs filter for realm
+  let realmUserIds: string[] | null = null;
   if (realmId) {
-    // Realm filter: only users that have a realm_profile in this realm.
     const { data: rpData, error: rpError } = await adminClient
       .from("realm_profiles")
       .select("user_id")
       .eq("realm_id", realmId);
     if (rpError) return err("Failed to list realm users", 500);
-    const userIds = (rpData || []).map((r: { user_id: string }) => r.user_id);
-    if (userIds.length === 0) return json({ users: [], total: 0, page, limit });
-    let query = adminClient
-      .from("profiles")
-      .select("id, username, nickname, avatar_url, role, created_at, blocked", { count: "exact" })
-      .in("id", userIds)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
-    if (search) query = query.or(`username.ilike.%${search}%,nickname.ilike.%${search}%`);
-    if (filter === "banned") query = query.eq("blocked", true);
-    else if (filter === "active") query = query.eq("blocked", false);
-    const { data: profiles, count: totalCount, error } = await query;
-    if (error) return err("Failed to list users", 500);
-    const users = profiles || [];
-    const blockedIds = users.filter((u: any) => u.blocked).map((u: any) => u.id);
-    if (blockedIds.length > 0) {
-      const { data: bans } = await adminClient
-        .from("user_bans")
-        .select("user_id, expires_at")
-        .in("user_id", blockedIds)
-        .eq("is_active", true);
-      if (bans) {
-        const banMap = new Map(bans.map((b: any) => [b.user_id, b.expires_at]));
-        for (const u of users as any[]) {
-          if (u.blocked && banMap.has(u.id)) u.ban_expires_at = banMap.get(u.id);
-        }
-      }
-    }
-    return json({ users, total: totalCount ?? 0, page, limit });
+    realmUserIds = (rpData || []).map((r: { user_id: string }) => r.user_id);
+    if (realmUserIds.length === 0) return json({ users: [], total: 0, page, limit });
   }
 
   let query = adminClient
     .from("profiles")
-    .select("id, username, nickname, avatar_url, role, created_at, blocked", { count: "exact" })
+    .select("id, username, avatar_url, role, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (search) {
-    query = query.or(`username.ilike.%${search}%,nickname.ilike.%${search}%`);
-  }
+  if (realmUserIds) query = query.in("id", realmUserIds);
+  if (search) query = query.ilike("username", `%${search}%`);
 
+  // Filter by ban status using user_bans
   if (filter === "banned") {
-    query = query.eq("blocked", true);
+    if (bannedUserIds.length === 0) return json({ users: [], total: 0, page, limit });
+    query = query.in("id", bannedUserIds);
   } else if (filter === "active") {
-    query = query.eq("blocked", false);
+    if (bannedUserIds.length > 0) query = query.not("id", "in", `(${bannedUserIds.join(",")})`);
   }
 
   const { data, count, error } = await query;
   if (error) return err("Failed to list users", 500);
 
-  const users = data || [];
-  const blockedIds = users.filter((u: any) => u.blocked).map((u: any) => u.id);
-
-  if (blockedIds.length > 0) {
-    const { data: bans } = await adminClient
-      .from("user_bans")
-      .select("user_id, expires_at")
-      .in("user_id", blockedIds)
-      .eq("is_active", true);
-
-    if (bans) {
-      const banMap = new Map(bans.map((b: any) => [b.user_id, b.expires_at]));
-      for (const u of users as any[]) {
-        if (u.blocked && banMap.has(u.id)) {
-          u.ban_expires_at = banMap.get(u.id);
-        }
-      }
-    }
-  }
+  // Attach blocked + ban_expires_at to each user
+  const users = (data || []).map((u: any) => ({
+    ...u,
+    blocked: banMap.has(u.id),
+    ban_expires_at: banMap.get(u.id) || null,
+  }));
 
   return json({ users, total: count || 0, page, limit });
 }
@@ -283,23 +245,27 @@ async function handleUsersView(
   const userId = params.user_id as string;
   if (!userId) return err("Missing user_id");
 
-  const [profileRes, subsRes, paymentsRes, bansRes, articlesRes, postsRes] =
+  const [profileRes, subsRes, paymentsRes, bansRes, articlesRes, discussionsRes] =
     await Promise.all([
       adminClient.from("profiles").select("*").eq("id", userId).maybeSingle(),
       adminClient.from("subscriptions").select("*").eq("user_id", userId).maybeSingle(),
       adminClient.from("payments").select("id, amount, currency, status, billing_period, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
       adminClient.from("user_bans").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
       adminClient.from("articles").select("id, title, created_at, views, moderation_status").eq("author_id", userId).order("created_at", { ascending: false }).limit(10),
-      adminClient.from("posts").select("id, title, content, created_at, views, moderation_status").eq("author_id", userId).order("created_at", { ascending: false }).limit(10),
+      adminClient.from("discussions").select("id, title, created_at, views, status").eq("author_id", userId).order("created_at", { ascending: false }).limit(10),
     ]);
 
+  // Derive blocked status from user_bans
+  const activeBan = (bansRes.data || []).find((b: any) => b.is_active);
+
   return json({
-    profile: profileRes.data,
+    profile: profileRes.data ? { ...profileRes.data, blocked: !!activeBan, ban_expires_at: activeBan?.expires_at || null } : null,
     subscription: subsRes.data,
     payments: paymentsRes.data || [],
     bans: bansRes.data || [],
     articles: articlesRes.data || [],
-    posts: postsRes.data || [],
+    posts: [],
+    discussions: discussionsRes.data || [],
   });
 }
 
@@ -363,9 +329,6 @@ async function handleUsersBan(
     is_active: true,
   });
 
-  // Update profile blocked status
-  await adminClient.from("profiles").update({ blocked: true }).eq("id", userId);
-
   // Instantly terminate all user sessions via Realtime broadcast
   try {
     const channel = adminClient.channel(`session-guard:${userId}`);
@@ -410,9 +373,6 @@ async function handleUsersUnban(
     .eq("user_id", userId)
     .eq("is_active", true);
 
-  // Update profile
-  await adminClient.from("profiles").update({ blocked: false }).eq("id", userId);
-
   await auditLog(adminClient, admin.id, "user.unban", "user", userId, {}, ip);
 
   return json({ status: "ok", action: "unbanned" });
@@ -441,19 +401,6 @@ async function handleContentList(
     if (search) q = q.ilike("title", `%${search}%`);
     const { data, count, error } = await q;
     if (error) { console.error("articles error:", error); return err("Failed to list articles", 500); }
-    return json({ items: data || [], total: count || 0, page, limit });
-  }
-
-  if (contentType === "posts") {
-    let q = adminClient
-      .from("posts")
-      .select("id, title, content, author_id, created_at, views, likes_count, moderation_status, profiles!posts_author_id_fkey(username, avatar_url)", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
-    if (realmId) q = q.eq("realm_id", realmId);
-    if (search) q = q.ilike("content", `%${search}%`);
-    const { data, count, error } = await q;
-    if (error) { console.error("posts error:", error); return err("Failed to list posts", 500); }
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
@@ -515,10 +462,8 @@ async function handleContentDelete(
 
   const tableMap: Record<string, string> = {
     article: "articles",
-    post: "posts",
     discussion: "discussions",
     comment: "comments",
-    post_comment: "post_comments",
     discussion_reply: "discussion_replies",
   };
 
@@ -547,26 +492,13 @@ async function handleModerationQueue(
   if (contentType === "articles") {
     let q = adminClient
       .from("articles")
-      .select("id, title, excerpt, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, title, summary, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
       .eq("moderation_status", "pending_review")
       .order("created_at", { ascending: true })
       .range(offset, offset + limit - 1);
     if (realmId) q = q.eq("realm_id", realmId);
     const { data, count, error } = await q;
     if (error) return err("Failed to list pending articles", 500);
-    return json({ items: data || [], total: count || 0, page, limit });
-  }
-
-  if (contentType === "posts") {
-    let q = adminClient
-      .from("posts")
-      .select("id, title, content, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
-      .eq("moderation_status", "pending_review")
-      .order("created_at", { ascending: true })
-      .range(offset, offset + limit - 1);
-    if (realmId) q = q.eq("realm_id", realmId);
-    const { data, count, error } = await q;
-    if (error) return err("Failed to list pending posts", 500);
     return json({ items: data || [], total: count || 0, page, limit });
   }
 
@@ -583,7 +515,7 @@ async function handleModerationApprove(
   const contentId = params.content_id as string;
   if (!contentType || !contentId) return err("Missing content_type or content_id");
 
-  const table = contentType === "article" ? "articles" : contentType === "post" ? "posts" : null;
+  const table = contentType === "article" ? "articles" : contentType === "discussion" ? "discussions" : null;
   if (!table) return err("Invalid content_type");
 
   const { error } = await adminClient
@@ -621,7 +553,7 @@ async function handleModerationReject(
   const reason = (params.reason as string) || "";
   if (!contentType || !contentId) return err("Missing content_type or content_id");
 
-  const table = contentType === "article" ? "articles" : contentType === "post" ? "posts" : null;
+  const table = contentType === "article" ? "articles" : contentType === "discussion" ? "discussions" : null;
   if (!table) return err("Invalid content_type");
 
   const { error } = await adminClient
@@ -991,22 +923,8 @@ async function handleFeedbackList(
   adminClient: ReturnType<typeof getAdminClient>,
   params: Record<string, unknown>
 ) {
-  const page = Number(params.page) || 1;
-  const limit = Math.min(Number(params.limit) || 20, 100);
-  const offset = (page - 1) * limit;
-  const status = (params.status as string) || "";
-
-  let q = adminClient
-    .from("feedback")
-    .select("*, profiles!feedback_user_id_fkey(username, avatar_url)", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(offset, offset + limit - 1);
-
-  if (status) q = q.eq("status", status);
-
-  const { data, count, error } = await q;
-  if (error) return err("Failed to list feedback", 500);
-  return json({ items: data || [], total: count || 0, page, limit });
+  // feedback table does not exist yet
+  return json({ items: [], total: 0, page: Number(params.page) || 1, limit: Number(params.limit) || 20 });
 }
 
 async function handleFeedbackUpdate(
@@ -1015,19 +933,7 @@ async function handleFeedbackUpdate(
   params: Record<string, unknown>,
   ip?: string
 ) {
-  const feedbackId = params.feedback_id as string;
-  if (!feedbackId) return err("Missing feedback_id");
-
-  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (params.status !== undefined) updates.status = params.status;
-  if (params.admin_note !== undefined) updates.admin_note = params.admin_note;
-  if (params.priority !== undefined) updates.priority = params.priority;
-
-  const { error } = await adminClient.from("feedback").update(updates).eq("id", feedbackId);
-  if (error) return err("Failed to update feedback", 500);
-
-  await auditLog(adminClient, admin.id, "feedback.update", "feedback", feedbackId, updates, ip);
-  return json({ status: "ok" });
+  return err("Feedback table does not exist", 501);
 }
 
 // --- Dashboard chart data ---
@@ -1041,22 +947,22 @@ async function handleDashboardChartData(
     { data: payments },
     { data: users },
     { data: articles },
-    { data: posts },
+    { data: discussions },
   ] = await Promise.all([
     adminClient.from("payments").select("amount, created_at").eq("status", "succeeded").gte("created_at", thirtyDaysAgo),
     adminClient.from("profiles").select("created_at").gte("created_at", thirtyDaysAgo),
     adminClient.from("articles").select("created_at").gte("created_at", thirtyDaysAgo),
-    adminClient.from("posts").select("created_at").gte("created_at", thirtyDaysAgo),
+    adminClient.from("discussions").select("created_at").gte("created_at", thirtyDaysAgo),
   ]);
 
   // Aggregate by day
-  const dayMap = new Map<string, { revenue: number; users: number; articles: number; posts: number }>();
+  const dayMap = new Map<string, { revenue: number; users: number; articles: number; discussions: number }>();
 
   // Initialize last 30 days
   for (let i = 29; i >= 0; i--) {
     const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
     const key = d.toISOString().split("T")[0];
-    dayMap.set(key, { revenue: 0, users: 0, articles: 0, posts: 0 });
+    dayMap.set(key, { revenue: 0, users: 0, articles: 0, discussions: 0 });
   }
 
   for (const p of payments || []) {
@@ -1074,10 +980,10 @@ async function handleDashboardChartData(
     const entry = dayMap.get(key);
     if (entry) entry.articles += 1;
   }
-  for (const p of posts || []) {
-    const key = new Date(p.created_at).toISOString().split("T")[0];
+  for (const d of discussions || []) {
+    const key = new Date(d.created_at).toISOString().split("T")[0];
     const entry = dayMap.get(key);
-    if (entry) entry.posts += 1;
+    if (entry) entry.discussions += 1;
   }
 
   const chartData = Array.from(dayMap.entries())
