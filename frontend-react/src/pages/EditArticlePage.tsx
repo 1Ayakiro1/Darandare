@@ -1763,8 +1763,9 @@ export default function EditArticlePage() {
       // чтобы на HomePage новые статьи появились сразу, без жесткого перезагруза.
       queryClient.removeQueries({ queryKey: ['articles'] })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      queryClient.removeQueries({ queryKey: ['for-you'] })
       // Удаляем из персистентного кеша, чтобы при перезагрузке не восстанавливались устаревшие данные
-      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot')
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'for-you')
       // Сбрасываем кэш страницы статьи, чтобы при переходе на /article/:id подтянулась новая версия
       queryClient.removeQueries({ queryKey: ['article', String(publishedArticle.id)] })
 

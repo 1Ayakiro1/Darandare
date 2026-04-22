@@ -1451,10 +1451,11 @@ export default function CreateArticlePage() {
       // invalidateQueries не достаточно — персистентный кеш (localStorage) всё равно восстановит старые данные.
       queryClient.removeQueries({ queryKey: ['articles'] })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      queryClient.removeQueries({ queryKey: ['for-you'] })
       queryClient.invalidateQueries({ queryKey: ['drafts'] })
       // Удаляем статьи из персистентного кеша (localStorage), чтобы при перезагрузке страницы
       // не восстанавливались устаревшие данные
-      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot')
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'for-you')
       
       try {
         const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))

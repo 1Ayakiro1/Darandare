@@ -695,7 +695,8 @@ export default function ArticlePage() {
       queryClient.removeQueries({ queryKey: queryKeys.articlesPrefix() })
       queryClient.removeQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
-      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article')
+      queryClient.removeQueries({ queryKey: ['for-you'] })
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article', 'for-you')
       toast.success(t('article.deleted') || 'Статья удалена', {
         description: t('article.deletedDescription') || 'Статья успешно удалена',
       })
