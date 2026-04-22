@@ -22,7 +22,7 @@ import { useRealmsQuery } from '@/hooks/useRealm'
 import { REALMS, setLastRealmSlug, type RealmSlug } from '@/lib/realms'
 import { USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH, PROFILE_TAG_MIN_LENGTH, PROFILE_TAG_MAX_LENGTH } from '@/lib/profile-constants'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
-import { Dices } from 'lucide-react'
+import { DiceFive } from '@phosphor-icons/react'
 import { OnboardingHubsSelector } from '@/components/onboarding/OnboardingHubsSelector'
 import { OnboardingProfileImages } from '@/components/onboarding/OnboardingProfileImages'
 
@@ -484,7 +484,7 @@ export default function OnboardingPage() {
               onClick={generateTag}
               title={t('onboarding.generateTag')}
             >
-              <Dices className="h-4 w-4" />
+              <DiceFive className="h-4 w-4" weight="bold" />
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">{t('settings.profile.tagHint')}</p>
