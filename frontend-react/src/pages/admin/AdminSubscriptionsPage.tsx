@@ -393,7 +393,9 @@ export default function AdminSubscriptionsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {new Date(sub.current_period_end).toLocaleDateString()}
+                    {sub.billing_period === 'lifetime'
+                      ? t('admin.subscriptions.period.lifetime')
+                      : new Date(sub.current_period_end).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-nowrap justify-end gap-2">
@@ -599,22 +601,25 @@ export default function AdminSubscriptionsPage() {
                   <SelectItem value="monthly">{t('admin.subscriptions.period.month')}</SelectItem>
                   <SelectItem value="quarterly">{t('admin.subscriptions.period.quarter')}</SelectItem>
                   <SelectItem value="annual">{t('admin.subscriptions.period.year')}</SelectItem>
+                  <SelectItem value="lifetime">{t('admin.subscriptions.period.lifetime')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Duration */}
-            <div>
-              <Label>{t('admin.subscriptions.durationDays')}</Label>
-              <Input
-                type="number"
-                min="1"
-                max="365"
-                className="mt-1.5 w-32"
-                value={createDuration}
-                onChange={(e) => setCreateDuration(e.target.value)}
-              />
-            </div>
+            {/* Duration (hidden for lifetime) */}
+            {createPlan !== 'lifetime' && (
+              <div>
+                <Label>{t('admin.subscriptions.durationDays')}</Label>
+                <Input
+                  type="number"
+                  min="1"
+                  max="365"
+                  className="mt-1.5 w-32"
+                  value={createDuration}
+                  onChange={(e) => setCreateDuration(e.target.value)}
+                />
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>

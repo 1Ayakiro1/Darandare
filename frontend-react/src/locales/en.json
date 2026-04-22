@@ -6713,7 +6713,8 @@
       "plans": {
         "monthly": "Monthly",
         "yearly": "Yearly",
-        "quarter": "Quarterly"
+        "quarter": "Quarterly",
+        "lifetime": "Lifetime"
       },
       "subscriptionStatus": {
         "active": "Active",
@@ -6742,7 +6743,8 @@
       "period": {
         "month": "Monthly",
         "quarter": "Quarterly",
-        "year": "Yearly"
+        "year": "Yearly",
+        "lifetime": "Lifetime"
       },
       "extend": "Extend",
       "cancel": "Cancel",
@@ -6775,7 +6777,8 @@
       "plans": {
         "monthly": "Monthly",
         "yearly": "Yearly",
-        "quarter": "Quarterly"
+        "quarter": "Quarterly",
+        "lifetime": "Lifetime"
       }
     },
     "moderation": {

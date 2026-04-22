@@ -1003,6 +1003,7 @@ async function handleSubscriptionsCreate(
   const userId = params.user_id as string;
   const plan = (params.plan as string) || "monthly";
   const durationDays = Number(params.duration_days) || 30;
+  const isLifetime = plan === "lifetime";
 
   if (!userId) return err("Missing user_id");
 
@@ -1011,11 +1012,15 @@ async function handleSubscriptionsCreate(
     monthly: "month",
     quarterly: "quarter",
     annual: "year",
+    lifetime: "lifetime",
   };
   const billingPeriod = billingPeriodMap[plan] || "month";
 
   const startDate = new Date();
-  const endDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+  // Lifetime: set end date 100 years in the future
+  const endDate = isLifetime
+    ? new Date(startDate.getTime() + 100 * 365 * 24 * 60 * 60 * 1000)
+    : new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
   // Check if user already has active subscription
   const { data: existing } = await adminClient

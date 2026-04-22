@@ -6706,7 +6706,8 @@
       "plans": {
         "monthly": "Месячная",
         "yearly": "Годовая",
-        "quarter": "Квартальная"
+        "quarter": "Квартальная",
+        "lifetime": "Пожизненная"
       },
       "subscriptionStatus": {
         "active": "Активна",
@@ -6735,7 +6736,8 @@
       "period": {
         "month": "Месячная",
         "quarter": "Квартальная",
-        "year": "Годовая"
+        "year": "Годовая",
+        "lifetime": "Пожизненная"
       },
       "extend": "Продлить",
       "cancel": "Отменить",
@@ -6768,7 +6770,8 @@
       "plans": {
         "monthly": "Месячная",
         "yearly": "Годовая",
-        "quarter": "Квартальная"
+        "quarter": "Квартальная",
+        "lifetime": "Пожизненная"
       }
     },
     "moderation": {
