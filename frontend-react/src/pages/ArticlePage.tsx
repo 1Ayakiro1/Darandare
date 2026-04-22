@@ -239,6 +239,9 @@ export default function ArticlePage() {
     ((article as any)?.contentJSON?.content?.length ?? 0) > 0
   const contentLoading = !!article && !hasRealContent
 
+  const DEFAULT_ARTICLE_BANNER = '/nothing_image_preview.png'
+  const ERROR_ARTICLE_IMAGE = '/load_preview_error.png'
+
   const previewSrc = useMemo(() => {
     if (!article) return null
     const raw =
@@ -973,22 +976,23 @@ export default function ArticlePage() {
           {/* Cover, meta, content — единый блок с gap (без margin collapse) */}
           <div className="flex flex-col gap-4 sm:gap-8">
           {/* Cover Image with Zoom button */}
-          {previewSrc && (
-            <div className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle w-full shrink-0">
+          <div className="group relative overflow-hidden rounded-[var(--radius-lg)] border border-border/50 bg-surface-subtle w-full shrink-0">
               {/* Contain: img in flow (w-full h-auto) — container wraps image exactly, no letterboxing; scales proportionally when width changes */}
               {previewStyle === 'contain' && (
                 <>
+                  {previewSrc && (
                   <div className="absolute inset-0 overflow-hidden" aria-hidden>
                     <img
                       loading="lazy"
-                      src={previewSrc}
+                      src={previewSrc ?? undefined}
                       alt=""
                       className="absolute inset-0 w-full h-full object-cover blur-md scale-[2.5] brightness-110 saturate-[1.5] contrast-105"
                     />
                   </div>
+                  )}
                   <img
                     loading="lazy"
-                    src={previewSrc}
+                    src={previewSrc ?? DEFAULT_ARTICLE_BANNER}
                     alt={article.title}
                     onLoad={(e) => {
                       const img = e.currentTarget
@@ -998,7 +1002,7 @@ export default function ArticlePage() {
                     }}
                     onError={(e) => {
                       const target = e.target as HTMLImageElement
-                      target.style.display = 'none'
+                      target.src = ERROR_ARTICLE_IMAGE
                     }}
                     className="relative block w-full h-auto"
                   />
@@ -1014,11 +1018,11 @@ export default function ArticlePage() {
                 >
                   <img
                     loading="lazy"
-                    src={previewSrc}
+                    src={previewSrc ?? DEFAULT_ARTICLE_BANNER}
                     alt={article.title}
                     onError={(e) => {
                       const target = e.target as HTMLImageElement
-                      target.style.display = 'none'
+                      target.src = ERROR_ARTICLE_IMAGE
                     }}
                     className={cn(
                       'w-full relative',
@@ -1033,7 +1037,8 @@ export default function ArticlePage() {
                 </div>
               )}
               
-              {/* Zoom button - appears on hover */}
+              {/* Zoom button - appears on hover (only for real preview images) */}
+              {previewSrc && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -1045,6 +1050,7 @@ export default function ArticlePage() {
               >
                 <MagnifyingGlassPlus size={16} />
               </button>
+              )}
 
               {/* Overlay mode: info on image (only on desktop; mobile always classic) */}
               {effectiveHeaderStyle === 'overlay' && (
@@ -1184,7 +1190,6 @@ export default function ArticlePage() {
                 </div>
               )}
             </div>
-          )}
 
           {/* Preview Zoom Dialog */}
           {previewSrc && (
@@ -1483,8 +1488,8 @@ export default function ArticlePage() {
             </ResponsiveModal.Content>
           </ResponsiveModal>
 
-          {/* Classic mode OR no cover image: header below image (on mobile always classic) */}
-          {(effectiveHeaderStyle === 'classic' || !previewSrc) && (
+          {/* Classic mode: header below image (on mobile always classic) */}
+          {effectiveHeaderStyle === 'classic' && (
             <div className="space-y-4 sm:space-y-6 shrink-0">
               {/* Title */}
               <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>

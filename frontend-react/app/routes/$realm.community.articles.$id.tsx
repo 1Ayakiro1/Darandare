@@ -54,12 +54,12 @@ export const meta: MetaFunction = ({ data }) => {
   if (!a) return [{ title: 'Article | Darandare' }]
   const title = a.title ?? 'Article'
   const description = (a.excerpt ?? '').slice(0, 160)
-  const image = a.previewImage ?? (a.author as any)?.coverImageUrl ?? ''
+  const image = a.previewImage ?? (a.author as any)?.coverImageUrl ?? `${getBaseUrl()}/nothing_image_preview.png`
   const url = `${getBaseUrl()}/community/articles/${a.id}`
   return [
     { title: `${title} | Darandare` },
     { name: 'description', content: description || title },
-    ...(image ? [{ property: 'og:image', content: image }] : []),
+    { property: 'og:image', content: image },
     { property: 'og:title', content: title },
     { property: 'og:description', content: description || title },
     { property: 'og:url', content: url },

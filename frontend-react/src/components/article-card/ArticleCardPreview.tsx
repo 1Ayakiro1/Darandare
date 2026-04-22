@@ -2,8 +2,10 @@
  * Shared article preview block: image, loading state, error, or placeholder.
  * Used by ArticleCard and ArticleCardSquare.
  */
-import { XCircle, ImageBroken } from '@phosphor-icons/react'
 import { ArticlePreviewZoom } from '@/components/ArticlePreviewZoom'
+
+const DEFAULT_PREVIEW_IMAGE = '/nothing_image_preview.png'
+const ERROR_PREVIEW_IMAGE = '/load_preview_error.png'
 
 export interface ArticleCardPreviewProps {
   src: string | undefined
@@ -36,8 +38,6 @@ export function ArticleCardPreview({
 }: ArticleCardPreviewProps) {
   const wrapperClass = `relative w-full overflow-hidden rounded-md border border-border/50 bg-surface-subtle ${className}`.trim()
   const placeholderClass = `relative aspect-video w-full overflow-hidden rounded-md border border-border/50 bg-muted/80 flex flex-col items-center justify-center gap-1 text-muted-foreground ${compact ? 'gap-1' : 'gap-2'}`.trim()
-  const iconSize = compact ? 'h-8 w-8' : 'h-10 w-10'
-  const textSize = compact ? 'text-[10px]' : 'text-xs'
 
   if (src) {
     return (
@@ -60,10 +60,11 @@ export function ArticleCardPreview({
               </div>
             )}
             {error && (
-              <>
-                <XCircle className={`${iconSize} shrink-0 opacity-60`} aria-hidden />
-                <span className={textSize}>{loadErrorLabel}</span>
-              </>
+              <img
+                src={ERROR_PREVIEW_IMAGE}
+                alt={loadErrorLabel}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             )}
           </div>
         </div>
@@ -74,8 +75,11 @@ export function ArticleCardPreview({
 
   return (
     <div className={placeholderClass}>
-      <ImageBroken size={compact ? 32 : 40} className="shrink-0 opacity-60" aria-hidden />
-      <span className={textSize}>{noPreviewLabel}</span>
+      <img
+        src={DEFAULT_PREVIEW_IMAGE}
+        alt={noPreviewLabel}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
     </div>
   )
 }
