@@ -167,6 +167,12 @@ export function getNotificationNavigationPath(notification: Notification): strin
       return '/community/notifications'
       
     case 'post_comment':
+      if (notification.post?.id && notification.comment?.id) {
+        return `${realmPrefix}/community/posts/${notification.post.id}#comment-${notification.comment.id}`
+      }
+      if (notification.post?.id) return `${realmPrefix}/community/posts/${notification.post.id}`
+      return `${realmPrefix}/community/posts`
+      
     case 'post_reaction':
     case 'blog_new_post':
       if (notification.post?.id) return `${realmPrefix}/community/posts/${notification.post.id}`
@@ -175,6 +181,9 @@ export function getNotificationNavigationPath(notification: Notification): strin
     case 'discussion_reply':
     case 'discussion_reply_accepted':
     case 'discussion_mention':
+      if (notification.discussion?.id && notification.comment?.id) {
+        return `${realmPrefix}/community/discussions/${notification.discussion.id}#comment-${notification.comment.id}`
+      }
       if (notification.discussion?.id) return `${realmPrefix}/community/discussions/${notification.discussion.id}`
       return `${realmPrefix}/community/discussions`
       

@@ -232,12 +232,7 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     }
     setIsOpen(false)
     const path = getNotificationNavigationPath(notification)
-    if (path.includes('#')) {
-      const [basePath] = path.split('#')
-      navigate(basePath)
-    } else {
-      navigate(path)
-    }
+    navigate(path)
   }
 
   const handleViewAll = () => {

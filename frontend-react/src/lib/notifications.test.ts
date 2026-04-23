@@ -143,4 +143,67 @@ describe('notifications helpers', () => {
   it('getNotificationActionLabelKey returns viewArticle for article_added_to_collection', () => {
     expect(getNotificationActionLabelKey('article_added_to_collection')).toBe('notifications.action.viewArticle')
   })
+
+  it('getNotificationNavigationPath returns comment hash for post_comment', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'post_comment',
+      actor: { id: 'a', username: 'u' },
+      post: { id: 'post1', title: 'My Post' },
+      comment: { id: 'c1', text: 'Hi' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/posts/post1#comment-c1')
+  })
+
+  it('getNotificationNavigationPath returns post path without hash when no comment', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'post_comment',
+      actor: { id: 'a', username: 'u' },
+      post: { id: 'post1', title: 'My Post' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/posts/post1')
+  })
+
+  it('getNotificationNavigationPath returns comment hash for discussion_reply', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'discussion_reply',
+      actor: { id: 'a', username: 'u' },
+      discussion: { id: 'disc1', title: 'Topic' },
+      comment: { id: 'c1', text: 'Reply' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/discussions/disc1#comment-c1')
+  })
+
+  it('getNotificationNavigationPath returns discussion path without hash when no comment', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'discussion_reply',
+      actor: { id: 'a', username: 'u' },
+      discussion: { id: 'disc1', title: 'Topic' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/discussions/disc1')
+  })
+
+  it('getNotificationNavigationPath returns comment hash for discussion_mention', () => {
+    const n: Notification = {
+      id: '1',
+      type: 'discussion_mention',
+      actor: { id: 'a', username: 'u' },
+      discussion: { id: 'disc1', title: 'Topic' },
+      comment: { id: 'c2', text: '@you' },
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    }
+    expect(getNotificationNavigationPath(n)).toBe('/community/discussions/disc1#comment-c2')
+  })
 })

@@ -63,8 +63,12 @@ function transformNotification(raw: any): Notification {
           text: raw.comment_content || '',
         }
       : undefined,
-    // Поле post больше не используется в новой системе
-    post: undefined,
+    post: raw.post_id
+      ? {
+          id: String(raw.post_id),
+          title: raw.post_title || undefined,
+        }
+      : undefined,
     isRead: raw.is_read || false,
     readAt: raw.read_at || undefined,
     metadata: raw.metadata || undefined,

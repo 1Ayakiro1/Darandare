@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, useLoaderData } from 'react-router';
+import { useScrollToComment } from '@/hooks/useScrollToComment';
 import { useCommunityBasePath, useRealmSlugOrDefault, useRealmId } from '@/hooks/useRealm';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -92,6 +93,8 @@ export default function PostDetailPage() {
     queryClient.invalidateQueries({ queryKey: queryKeys.subscribedBlogs(realmSlug) });
     queryClient.invalidateQueries({ queryKey: ['blog-subscribed', blog.id] });
   }, [blog, queryClient, realmSlug]);
+
+  useScrollToComment();
 
   useDocumentTitle(
     post?.title || post?.content?.slice(0, 50) || t('community.post')

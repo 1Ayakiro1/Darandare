@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import { useScrollToComment } from '@/hooks/useScrollToComment';
 import { useCommunityBasePath, useRealmId, useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { getProfilePath } from '@/lib/realms';
@@ -152,6 +153,8 @@ export default function DiscussionDetailPage() {
     viewedFromCacheRef.current.add(id);
     incrementDiscussionViews(id);
   }, [id, cachedDiscussion?.id]);
+
+  useScrollToComment();
 
   useDocumentTitle(discussion?.title || t('community.discussion'));
 
