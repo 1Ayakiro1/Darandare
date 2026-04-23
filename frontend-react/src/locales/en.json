@@ -3254,6 +3254,10 @@
       "needHelp": "Need help with billing?",
       "needHelpDescription": "Email billing@darandare.dev and we'll respond within one business day."
     },
+    "advertising": {
+      "title": "Advertising",
+      "description": "Manage your ad campaigns on the platform."
+    },
     "language": {
       "title": "Interface Language",
       "description": "Choose the language in which the entire application interface will be displayed.",
