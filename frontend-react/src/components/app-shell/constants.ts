@@ -294,6 +294,7 @@ export const SECOND_PANEL_CONFIG: Record<AppShellSectionId, SecondPanelItem[]> =
     { path: '/community/settings/notifications', labelKey: 'settings.notifications.title', icon: Bell },
     { path: '/community/settings/sessions', labelKey: 'settings.sessions.title', icon: Monitor },
     { path: '/community/settings/billing', labelKey: 'settings.billing.title', icon: CreditCard },
+    { path: '/community/settings/advertising', labelKey: 'settings.advertising.title', icon: Megaphone },
   ],
   more: [
     { path: '/news', labelKey: 'header.news', icon: Newspaper, disabledForNonAdmins: true },
