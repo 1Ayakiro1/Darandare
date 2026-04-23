@@ -20,6 +20,8 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { DiscussionCard } from '@/components/community/DiscussionCard';
+import { AdCard } from '@/components/community/AdCard';
+import { useFeedAds } from '@/hooks/useFeedAds';
 import { DiscussionChannels } from '@/components/community/DiscussionChannels';
 import { MobileHorizontalSidebar, MobileSidebarCard } from '@/components/community/MobileHorizontalSidebar';
 import { DiscussionsFiltersDrawer } from '@/components/community/DiscussionsFiltersDrawer';
@@ -150,6 +152,9 @@ export default function DiscussionsPage() {
   const discussions = data?.discussions ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
+
+  // Interleave ads into discussion feed (no ads shown if none active)
+  const discussionFeedEntries = useFeedAds(discussions, 'feed_discussion');
 
   // Computed popular tags
   const popularTags = useMemo(() => {
@@ -634,13 +639,17 @@ export default function DiscussionsPage() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {discussions.map((discussion) => (
-              <DiscussionCard
-                key={discussion.id}
-                discussion={discussion}
-                reactionsDisabled={!user}
-              />
-            ))}
+            {discussionFeedEntries.map((entry) =>
+              entry.type === 'ad' ? (
+                <AdCard key={`ad-${entry.data.id}`} ad={entry.data} context="feed" />
+              ) : (
+                <DiscussionCard
+                  key={entry.data.id}
+                  discussion={entry.data}
+                  reactionsDisabled={!user}
+                />
+              )
+            )}
           </div>
         )}
 

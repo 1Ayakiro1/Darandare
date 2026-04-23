@@ -16,6 +16,7 @@ import { EditorSettings } from '@/pages/settings/EditorSettings'
 import { NotificationsSettings } from '@/pages/settings/NotificationsSettings'
 import { SessionsSettings } from '@/pages/settings/SessionsSettings'
 import { BillingSettings } from '@/pages/settings/BillingSettings'
+import { AdvertisingSettings } from '@/pages/settings/AdvertisingSettings'
 
 
 // Custom hook for responsive breakpoint (match app shell mobile). Default false for SSR; sync in useEffect to avoid hydration #418.
@@ -49,6 +50,8 @@ function SettingsContent({ section }: { section: string }) {
       return <SessionsSettings />
     case 'billing':
       return <BillingSettings />
+    case 'advertising':
+      return <AdvertisingSettings />
     default:
       return <ProfileSettings />
   }

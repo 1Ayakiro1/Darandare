@@ -1,0 +1,206 @@
+/**
+ * Advertising API — Supabase RPC functions for ad campaigns
+ */
+import { supabase } from '@/lib/supabase'
+import { logger } from '@/lib/logger'
+import type {
+  AdCampaign,
+  AdCampaignStats,
+  Advertiser,
+  CreateAdCampaignInput,
+  FeedAd,
+} from '@/types/ad'
+
+// ─── Helpers ──────────────────────────────────────────────
+
+async function getCurrentUserUuid() {
+  const { data: { session }, error } = await supabase.auth.getSession()
+  if (error || !session?.user?.id) return null
+  return session.user.id
+}
+
+function transformCampaign(raw: any): AdCampaign {
+  return {
+    id: String(raw.id),
+    type: raw.type,
+    title: raw.title,
+    content: raw.content,
+    linkUrl: raw.link_url ?? null,
+    imageUrl: raw.image_url ?? null,
+    pricingModel: raw.pricing_model,
+    price: Number(raw.price),
+    targetRealmId: raw.target_realm_id ? String(raw.target_realm_id) : null,
+    targetHubs: raw.target_hubs ?? [],
+    status: raw.status,
+    rejectionReason: raw.rejection_reason ?? null,
+    impressions: Number(raw.impressions) ?? 0,
+    clicks: Number(raw.clicks) ?? 0,
+    startsAt: raw.starts_at ?? null,
+    endsAt: raw.ends_at ?? null,
+    createdAt: raw.created_at,
+    updatedAt: raw.updated_at,
+  }
+}
+
+function transformStats(raw: any): AdCampaignStats {
+  return {
+    campaignId: String(raw.campaign_id),
+    campaignTitle: raw.campaign_title,
+    campaignStatus: raw.campaign_status,
+    campaignType: raw.campaign_type,
+    totalImpressions: Number(raw.total_impressions),
+    totalClicks: Number(raw.total_clicks),
+    ctr: Number(raw.ctr),
+    impressionsToday: Number(raw.impressions_today),
+    clicksToday: Number(raw.clicks_today),
+    impressionsLast7d: Number(raw.impressions_last_7d),
+    clicksLast7d: Number(raw.clicks_last_7d),
+    dailyStats: (raw.daily_stats ?? []).map((d: any) => ({
+      date: d.date,
+      impressions: Number(d.impressions),
+      clicks: Number(d.clicks),
+    })),
+  }
+}
+
+function transformFeedAd(raw: any): FeedAd {
+  return {
+    id: String(raw.id),
+    title: raw.title,
+    content: raw.content,
+    linkUrl: raw.link_url ?? null,
+    imageUrl: raw.image_url ?? null,
+    advertiserName: raw.advertiser_name,
+    isAd: true,
+  }
+}
+
+// ─── Advertiser ───────────────────────────────────────────
+
+export async function registerAdvertiser(companyName: string, websiteUrl?: string): Promise<string> {
+  const { data, error } = await supabase.rpc('register_advertiser', {
+    p_company_name: companyName,
+    p_website_url: websiteUrl ?? null,
+  })
+  if (error) {
+    logger.error('Error registering advertiser', error)
+    throw error
+  }
+  return String(data)
+}
+
+export async function getAdvertiserProfile(): Promise<Advertiser | null> {
+  const userUuid = await getCurrentUserUuid()
+  if (!userUuid) return null
+
+  const { data, error } = await supabase
+    .from('advertisers')
+    .select('*')
+    .eq('user_id', userUuid)
+    .maybeSingle()
+
+  if (error) {
+    logger.error('Error fetching advertiser profile', error)
+    throw error
+  }
+  if (!data) return null
+
+  return {
+    id: String(data.id),
+    userId: String(data.user_id),
+    companyName: data.company_name,
+    websiteUrl: data.website_url ?? null,
+    balance: Number(data.balance),
+    isVerified: data.is_verified,
+    createdAt: data.created_at,
+  }
+}
+
+// ─── Campaigns ────────────────────────────────────────────
+
+export async function createAdCampaign(input: CreateAdCampaignInput): Promise<string> {
+  const { data, error } = await supabase.rpc('create_ad_campaign', {
+    p_type: input.type,
+    p_title: input.title,
+    p_content: input.content,
+    p_link_url: input.linkUrl ?? null,
+    p_image_url: input.imageUrl ?? null,
+    p_pricing_model: input.pricingModel,
+    p_price: input.price,
+    p_target_realm_id: input.targetRealmId ?? null,
+    p_target_hubs: input.targetHubs ?? [],
+    p_starts_at: input.startsAt ?? null,
+    p_ends_at: input.endsAt ?? null,
+  })
+  if (error) {
+    logger.error('Error creating ad campaign', error)
+    throw error
+  }
+  return String(data)
+}
+
+export async function getMyAdCampaigns(): Promise<AdCampaign[]> {
+  const { data, error } = await supabase.rpc('get_my_ad_campaigns')
+  if (error) {
+    logger.error('Error fetching my ad campaigns', error)
+    throw error
+  }
+  return (data ?? []).map(transformCampaign)
+}
+
+export async function getAdCampaignStats(campaignId: string): Promise<AdCampaignStats> {
+  const { data, error } = await supabase.rpc('get_ad_campaign_stats', {
+    p_campaign_id: campaignId,
+  })
+  if (error) {
+    logger.error('Error fetching campaign stats', error)
+    throw error
+  }
+  const row = Array.isArray(data) ? data[0] : data
+  return transformStats(row)
+}
+
+export async function toggleAdCampaign(campaignId: string, action: 'pause' | 'resume'): Promise<void> {
+  const { error } = await supabase.rpc('toggle_ad_campaign', {
+    p_campaign_id: campaignId,
+    p_action: action,
+  })
+  if (error) {
+    logger.error('Error toggling ad campaign', error)
+    throw error
+  }
+}
+
+// ─── Feed ads (for display) ───────────────────────────────
+
+export async function getFeedAds(
+  type: 'feed_article' | 'feed_discussion' = 'feed_article',
+  realmId?: string | null,
+  limit: number = 3,
+): Promise<FeedAd[]> {
+  const { data, error } = await supabase.rpc('get_feed_ads', {
+    p_type: type,
+    p_realm_id: realmId ?? null,
+    p_limit: limit,
+  })
+  if (error) {
+    logger.error('Error fetching feed ads', error)
+    return []
+  }
+  return (data ?? []).map(transformFeedAd)
+}
+
+export async function recordAdImpression(
+  campaignId: string,
+  context: 'notification' | 'feed' | 'profile' | 'home',
+  clicked: boolean = false,
+): Promise<void> {
+  const { error } = await supabase.rpc('record_ad_impression', {
+    p_campaign_id: campaignId,
+    p_context: context,
+    p_clicked: clicked,
+  })
+  if (error) {
+    logger.error('Error recording ad impression', error)
+  }
+}

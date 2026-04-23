@@ -44,6 +44,8 @@ import { SidebarPopularTags } from '@/components/community/sidebar/SidebarPopula
 import { SidebarMyHubs } from '@/components/community/sidebar/SidebarMyHubs'
 
 import { TwoColumnMasonry } from '@/components/TwoColumnMasonry'
+import { AdCard } from '@/components/community/AdCard'
+import { useFeedAds } from '@/hooks/useFeedAds'
 
 export default function HomePage() {
   const { t } = useTranslation()
@@ -271,6 +273,9 @@ export default function HomePage() {
   // }, [trendingArticles])
 
   const articles = articlesData?.pages.flatMap(p => p.data) || []
+
+  // Interleave ads into article feed (no ads shown if none active)
+  const feedEntries = useFeedAds(articles, 'feed_article')
 
   const computedPopularTags = useMemo(() => {
     const tagCounts: Record<string, number> = {}
@@ -779,23 +784,27 @@ export default function HomePage() {
                   )
                 ) : (
                   <div className="space-y-3 sm:space-y-4 lg:space-y-5">
-                    {articles.map((article, idx) => (
-                      <motion.div
-                        key={article.id}
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          shouldReduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
-                        }
-                      >
-                        <ArticleCard
-                          article={article}
-                          onTagClick={handleTagClick}
-                          onArticleClick={handleArticleClick}
-                        />
-                      </motion.div>
+                    {feedEntries.map((entry, idx) => (
+                      entry.type === 'ad' ? (
+                        <AdCard key={`ad-${entry.data.id}`} ad={entry.data} context="feed" />
+                      ) : (
+                        <motion.div
+                          key={entry.data.id}
+                          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+                          }
+                        >
+                          <ArticleCard
+                            article={entry.data}
+                            onTagClick={handleTagClick}
+                            onArticleClick={handleArticleClick}
+                          />
+                        </motion.div>
+                      )
                     ))}
                   </div>
                 )}
