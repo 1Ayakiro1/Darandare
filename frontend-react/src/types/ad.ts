@@ -72,28 +72,33 @@ export interface CreateAdCampaignInput {
   endsAt?: string | null
 }
 
-export const AD_TYPE_LABELS: Record<AdCampaignType, string> = {
-  notification: 'Уведомление',
-  feed_article: 'Лента статей',
-  feed_discussion: 'Лента дискуссий',
-  profile_banner: 'Баннер в профиле',
-  home_banner: 'Баннер на главной',
+export const AD_TYPE_LABEL_KEYS: Record<AdCampaignType, string> = {
+  notification: 'settings.advertising.types.notification',
+  feed_article: 'settings.advertising.types.feedArticle',
+  feed_discussion: 'settings.advertising.types.feedDiscussion',
+  profile_banner: 'settings.advertising.types.profileBanner',
+  home_banner: 'settings.advertising.types.homeBanner',
 }
 
-export const AD_PRICING_LABELS: Record<AdPricingModel, string> = {
-  fixed: 'Фиксированная',
-  daily: 'Посуточная',
+export const AD_PRICING_LABEL_KEYS: Record<AdPricingModel, string> = {
+  fixed: 'settings.advertising.pricing.fixed',
+  daily: 'settings.advertising.pricing.daily',
 }
 
-export const AD_STATUS_LABELS: Record<AdCampaignStatus, string> = {
-  draft: 'Черновик',
-  pending: 'На модерации',
-  approved: 'Одобрена',
-  active: 'Активна',
-  paused: 'Приостановлена',
-  completed: 'Завершена',
-  rejected: 'Отклонена',
+export const AD_STATUS_LABEL_KEYS: Record<AdCampaignStatus, string> = {
+  draft: 'settings.advertising.statuses.draft',
+  pending: 'settings.advertising.statuses.pending',
+  approved: 'settings.advertising.statuses.approved',
+  active: 'settings.advertising.statuses.active',
+  paused: 'settings.advertising.statuses.paused',
+  completed: 'settings.advertising.statuses.completed',
+  rejected: 'settings.advertising.statuses.rejected',
 }
+
+// Legacy aliases for backward compat — will be removed
+export const AD_TYPE_LABELS = AD_TYPE_LABEL_KEYS
+export const AD_PRICING_LABELS = AD_PRICING_LABEL_KEYS
+export const AD_STATUS_LABELS = AD_STATUS_LABEL_KEYS
 
 export const AD_STATUS_COLORS: Record<AdCampaignStatus, string> = {
   draft: 'bg-muted text-muted-foreground',

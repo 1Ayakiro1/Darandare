@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { recordAdImpression } from '@/api/ads'
 import type { FeedAd } from '@/types/ad'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from '@/hooks/useTranslation'
 
 interface AdCardProps {
   ad: FeedAd
@@ -16,6 +17,7 @@ interface AdCardProps {
 }
 
 export function AdCard({ ad, context = 'feed' }: AdCardProps) {
+  const { t } = useTranslation()
   const cardRef = useRef<HTMLDivElement>(null)
   const impressionRecorded = useRef(false)
 
@@ -73,7 +75,7 @@ export function AdCard({ ad, context = 'feed' }: AdCardProps) {
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <Badge variant="secondary" className="text-[10px] gap-1 bg-primary/10 text-primary">
                 <Megaphone className="h-3 w-3" />
-                Реклама
+                {t('settings.advertising.adBadge')}
               </Badge>
               <span className="text-[10px] text-muted-foreground">{ad.advertiserName}</span>
             </div>

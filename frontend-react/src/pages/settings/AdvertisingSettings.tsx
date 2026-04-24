@@ -15,11 +15,13 @@ import {
   getAdCampaignStats,
 } from '@/api/ads'
 import type { AdCampaign } from '@/types/ad'
-import { AD_TYPE_LABELS, AD_STATUS_LABELS, AD_STATUS_COLORS, AD_PRICING_LABELS } from '@/types/ad'
+import { AD_STATUS_LABEL_KEYS, AD_STATUS_COLORS, AD_TYPE_LABEL_KEYS, AD_PRICING_LABEL_KEYS } from '@/types/ad'
 import { AdCampaignForm } from './AdCampaignForm'
 import { AdCampaignStatsView } from './AdCampaignStatsView'
+import { useTranslation } from '@/hooks/useTranslation'
 
 export function AdvertisingSettings() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [editingCampaign, setEditingCampaign] = useState<AdCampaign | null>(null)
@@ -51,9 +53,9 @@ export function AdvertisingSettings() {
       registerAdvertiser(data.companyName, data.websiteUrl),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['advertiser-profile'] })
-      toast.success('Вы зарегистрированы как рекламодатель')
+      toast.success(t('settings.advertising.toasts.registered'))
     },
-    onError: () => toast.error('Ошибка регистрации'),
+    onError: () => toast.error(t('settings.advertising.toasts.registerError')),
   })
 
   // Toggle campaign
@@ -63,7 +65,7 @@ export function AdvertisingSettings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-ad-campaigns'] })
     },
-    onError: () => toast.error('Ошибка изменения статуса'),
+    onError: () => toast.error(t('settings.advertising.toasts.toggleError')),
   })
 
   const advertiser = advertiserQuery.data
@@ -79,7 +81,7 @@ export function AdvertisingSettings() {
     return (
       <div className="space-y-4">
         <Button variant="ghost" size="sm" onClick={() => setViewingStats(null)}>
-          <ArrowLeft size={16} className="mr-1" /> Назад
+          <ArrowLeft size={16} className="mr-1" /> {t('common.back')}
         </Button>
         <AdCampaignStatsView stats={statsQuery.data} />
       </div>
@@ -103,18 +105,18 @@ export function AdvertisingSettings() {
 
   return (
     <div className="space-y-6">
-      <SettingsSection title="Реклама" description="Управляйте рекламными кампаниями на платформе">
+      <SettingsSection title={t('settings.advertising.title')} description={t('settings.advertising.description')}>
         {/* Balance card */}
         <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground">Баланс</p>
+              <p className="text-xs text-muted-foreground">{t('settings.advertising.balance')}</p>
               <p className="text-2xl font-bold">{advertiser?.balance.toLocaleString('ru-RU')} ₽</p>
             </div>
             <div className="text-right">
               <p className="text-xs text-muted-foreground">{advertiser?.companyName}</p>
               {advertiser?.isVerified && (
-                <Badge variant="secondary" className="text-[10px] mt-1">Верифицирован</Badge>
+                <Badge variant="secondary" className="text-[10px] mt-1">{t('settings.advertising.verified')}</Badge>
               )}
             </div>
           </CardContent>
@@ -122,12 +124,12 @@ export function AdvertisingSettings() {
 
         {/* Create button */}
         <Button onClick={() => setShowForm(true)} className="w-full rounded-[var(--radius-md)]">
-          <Plus size={16} className="mr-2" /> Создать кампанию
+          <Plus size={16} className="mr-2" /> {t('settings.advertising.createCampaign')}
         </Button>
       </SettingsSection>
 
       {/* Campaigns list */}
-      <SettingsSection title="Мои кампании">
+      <SettingsSection title={t('settings.advertising.myCampaigns')}>
         {campaignsQuery.isLoading && (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -140,7 +142,7 @@ export function AdvertisingSettings() {
           <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
             <CardContent className="p-6 text-center">
               <Megaphone size={32} className="mx-auto mb-2 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">У вас пока нет кампаний</p>
+              <p className="text-sm text-muted-foreground">{t('settings.advertising.noCampaigns')}</p>
             </CardContent>
           </Card>
         )}
@@ -169,26 +171,27 @@ function AdvertiserRegistration({
   onRegister: (data: { companyName: string; websiteUrl?: string }) => void
   isLoading: boolean
 }) {
+  const { t } = useTranslation()
   const [companyName, setCompanyName] = useState('')
   const [websiteUrl, setWebsiteUrl] = useState('')
 
   return (
     <div className="space-y-6">
-      <SettingsSection title="Стать рекламодателем" description="Зарегистрируйтесь, чтобы размещать рекламу на платформе">
+      <SettingsSection title={t('settings.advertising.becomeAdvertiser')} description={t('settings.advertising.becomeAdvertiserDesc')}>
         <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
           <CardContent className="p-4 space-y-4">
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Название компании *</label>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('settings.advertising.companyName')} *</label>
               <input
                 type="text"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="ООО «Моя Компания»"
+                placeholder={t('settings.advertising.companyNamePlaceholder')}
                 className="w-full rounded-[var(--radius-md)] border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">Сайт компании</label>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('settings.advertising.websiteUrl')}</label>
               <input
                 type="url"
                 value={websiteUrl}
@@ -202,7 +205,7 @@ function AdvertiserRegistration({
               disabled={!companyName.trim() || isLoading}
               className="w-full rounded-[var(--radius-md)]"
             >
-              Зарегистрироваться
+              {t('settings.advertising.register')}
             </Button>
           </CardContent>
         </Card>
@@ -210,27 +213,27 @@ function AdvertiserRegistration({
         {/* Pricing info */}
         <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
           <CardContent className="p-4 space-y-3">
-            <h3 className="text-sm font-semibold">Тарифы</h3>
+            <h3 className="text-sm font-semibold">{t('settings.advertising.pricingInfo')}</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between py-1.5 border-b border-border/50">
-                <span>Уведомление (1 рассылка)</span>
+                <span>{t('settings.advertising.types.notification')} (1)</span>
                 <span className="font-medium">5 000 ₽</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/50">
-                <span>Лента статей (1 день)</span>
-                <span className="font-medium">4 000 ₽/день</span>
+                <span>{t('settings.advertising.types.feedArticle')} (1 {t('settings.advertising.day')})</span>
+                <span className="font-medium">4 000 ₽/{t('settings.advertising.day')}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/50">
-                <span>Лента дискуссий (1 день)</span>
-                <span className="font-medium">4 000 ₽/день</span>
+                <span>{t('settings.advertising.types.feedDiscussion')} (1 {t('settings.advertising.day')})</span>
+                <span className="font-medium">4 000 ₽/{t('settings.advertising.day')}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-border/50">
-                <span>Баннер в профиле (1 день)</span>
-                <span className="font-medium">3 000 ₽/день</span>
+                <span>{t('settings.advertising.types.profileBanner')} (1 {t('settings.advertising.day')})</span>
+                <span className="font-medium">3 000 ₽/{t('settings.advertising.day')}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span>Баннер на главной (1 день)</span>
-                <span className="font-medium">3 000 ₽/день</span>
+                <span>{t('settings.advertising.types.homeBanner')} (1 {t('settings.advertising.day')})</span>
+                <span className="font-medium">3 000 ₽/{t('settings.advertising.day')}</span>
               </div>
             </div>
           </CardContent>
@@ -249,6 +252,7 @@ function CampaignCard({
   onToggle: (id: string, action: 'pause' | 'resume') => void
   onViewStats: (id: string) => void
 }) {
+  const { t } = useTranslation()
   const canToggle = campaign.status === 'active' || campaign.status === 'paused'
 
   return (
@@ -259,12 +263,12 @@ function CampaignCard({
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-sm font-semibold truncate">{campaign.title}</h3>
               <Badge className={`text-[10px] px-1.5 py-0 ${AD_STATUS_COLORS[campaign.status]}`}>
-                {AD_STATUS_LABELS[campaign.status]}
+                {t(AD_STATUS_LABEL_KEYS[campaign.status])}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              {AD_TYPE_LABELS[campaign.type]} · {AD_PRICING_LABELS[campaign.pricingModel]}
-              {campaign.pricingModel === 'daily' ? ` · ${campaign.price.toLocaleString('ru-RU')} ₽/день` : ` · ${campaign.price.toLocaleString('ru-RU')} ₽`}
+              {t(AD_TYPE_LABEL_KEYS[campaign.type])} · {t(AD_PRICING_LABEL_KEYS[campaign.pricingModel])}
+              {campaign.pricingModel === 'daily' ? ` · ${campaign.price.toLocaleString('ru-RU')} ₽/${t('settings.advertising.day')}` : ` · ${campaign.price.toLocaleString('ru-RU')} ₽`}
             </p>
           </div>
         </div>
@@ -296,9 +300,9 @@ function CampaignCard({
               className="h-7 text-xs rounded-[var(--radius-md)]"
             >
               {campaign.status === 'active' ? (
-                <><Pause size={14} className="mr-1" /> Приостановить</>
+                <><Pause size={14} className="mr-1" /> {t('settings.advertising.pause')}</>
               ) : (
-                <><Play size={14} className="mr-1" /> Возобновить</>
+                <><Play size={14} className="mr-1" /> {t('settings.advertising.resume')}</>
               )}
             </Button>
           )}
@@ -308,12 +312,12 @@ function CampaignCard({
             onClick={() => onViewStats(campaign.id)}
             className="h-7 text-xs rounded-[var(--radius-md)]"
           >
-            <ChartBar size={14} className="mr-1" /> Статистика
+            <ChartBar size={14} className="mr-1" /> {t('settings.advertising.stats')}
           </Button>
         </div>
 
         {campaign.rejectionReason && (
-          <p className="text-xs text-destructive">Причина отклонения: {campaign.rejectionReason}</p>
+          <p className="text-xs text-destructive">{t('settings.advertising.rejectionReason')}: {campaign.rejectionReason}</p>
         )}
       </CardContent>
     </Card>

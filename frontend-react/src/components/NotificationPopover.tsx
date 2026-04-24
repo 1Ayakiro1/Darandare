@@ -350,12 +350,8 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
               {/* Header */}
               <div className="px-2 py-2 font-semibold text-xs uppercase tracking-wide text-muted-foreground">
                 {t('notifications.title')}
-                {unreadCount > 0 ? (
+                {unreadCount > 0 && (
                   <span> · {unreadCount}</span>
-                ) : (
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {t('notifications.popover.recent')}
-                  </span>
                 )}
               </div>
 
