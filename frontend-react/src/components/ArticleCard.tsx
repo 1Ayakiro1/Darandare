@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { Clock, Eye, DotsThreeOutlineVertical } from '@phosphor-icons/react'
+import { Clock, Eye, DotsThreeOutlineVertical, Trash } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ArticleCardPreview, ArticleCardTags, ArticleCardMeta } from '@/components/article-card'
@@ -15,18 +16,23 @@ import { UserCardPopover } from '@/components/community/UserCardPopover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ReactionBar } from '@/components/ReactionBar'
+import { ResponsiveModal } from '@/components/ui/responsive-modal'
+import { Textarea } from '@/components/ui/textarea'
 import type { Article } from '@/types/article'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useRealmSlugOrDefault } from '@/hooks/useRealm'
 import { getProfilePath } from '@/lib/realms'
 import { useAuthStore } from '@/stores/authStore'
 import { toggleBookmark as toggleBookmarkApi } from '@/api/bookmarks'
+import { deleteArticle, deleteArticleAsAdmin } from '@/api/articles'
 import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
+import { useAdminRole } from '@/hooks/useAdminRole'
 import { stripHtml } from '@/lib/utils'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { queryKeys } from '@/lib/queryConstants'
 
 interface ArticleCardProps {
   article: Article
@@ -36,6 +42,10 @@ interface ArticleCardProps {
   hidePreview?: boolean
   /** When set (e.g. on For You page), use for profile link and show realm badge */
   realmSlugOverride?: string
+  /** Called when user clicks delete; if omitted the menu item is hidden */
+  onDelete?: (articleId: string) => void
+  /** Called after article is successfully deleted from the card */
+  onDeleted?: () => void
 }
 
 export const ArticleCard = memo(function ArticleCard({
@@ -45,11 +55,17 @@ export const ArticleCard = memo(function ArticleCard({
   onMouseEnter,
   hidePreview = false,
   realmSlugOverride,
+  onDelete,
+  onDeleted,
 }: ArticleCardProps) {
   const { t } = useTranslation()
   const realmSlug = realmSlugOverride ?? useRealmSlugOrDefault()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
+  const { isAdmin, isModerator } = useAdminRole()
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteReason, setDeleteReason] = useState('')
+  const [deletePending, setDeletePending] = useState(false)
   const [previewLoaded, setPreviewLoaded] = useState(false)
   const [previewError, setPreviewError] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState<boolean | undefined>(article.isBookmarked)
@@ -167,6 +183,46 @@ export const ArticleCard = memo(function ArticleCard({
     article.viewsCount ??
     article.stats?.views ??
     0
+
+  const isAuthor = !!(
+    user &&
+    article.author &&
+    ((article.author.id != null && String(article.author.id) === String(user.id)) ||
+      (article.author.uuid && String(article.author.uuid) === String(user?.uuid)))
+  )
+  const isAdminDeleting = !isAuthor && (isAdmin || isModerator)
+  const canDelete = isAuthor || isAdmin || isModerator
+
+  const handleDeleteFromMenu = useCallback(() => {
+    if (onDelete) {
+      onDelete(article.id)
+      return
+    }
+    setDeleteDialogOpen(true)
+  }, [onDelete, article.id])
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (deletePending) return
+    setDeletePending(true)
+    try {
+      if (isAdminDeleting) {
+        await deleteArticleAsAdmin(article.id, deleteReason)
+      } else {
+        await deleteArticle(article.id)
+      }
+      queryClient.removeQueries({ queryKey: queryKeys.articlesPrefix() })
+      queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      queryClient.removeQueries({ queryKey: ['for-you'] })
+      toast.success(t('article.deleted') || 'Статья удалена')
+      setDeleteDialogOpen(false)
+      setDeleteReason('')
+      onDeleted?.()
+    } catch (error: any) {
+      toast.error(t('article.articleError') || 'Ошибка', { description: error?.message || 'Failed to delete' })
+    } finally {
+      setDeletePending(false)
+    }
+  }, [article.id, isAdminDeleting, deleteReason, deletePending, queryClient, t, onDeleted])
 
   const handleToggleBookmark = useCallback(async () => {
     if (!user) {
@@ -296,6 +352,18 @@ export const ArticleCard = memo(function ArticleCard({
               <DropdownMenuItem onSelect={handleToggleBookmark}>
                 {isBookmarked ? t('article.actions.unsave') : t('article.actions.save')}
               </DropdownMenuItem>
+              {canDelete && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={handleDeleteFromMenu}
+                    className="gap-2 text-destructive focus:text-destructive"
+                  >
+                    <Trash size={16} />
+                    <span className="flex-1 truncate">{t('article.deleteArticle') || 'Delete'}</span>
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -400,6 +468,52 @@ export const ArticleCard = memo(function ArticleCard({
           </footer>
       </div>
     </Card>
+
+    {/* Диалог подтверждения удаления */}
+    <ResponsiveModal open={deleteDialogOpen} onOpenChange={(open) => { setDeleteDialogOpen(open); if (!open) setDeleteReason(''); }}>
+      <ResponsiveModal.Content className="sm:max-w-md">
+        <ResponsiveModal.Header>
+          <ResponsiveModal.Title>
+            {isAdminDeleting
+              ? (t('article.deleteArticleAsAdmin') || 'Удалить статью (администратор)')
+              : (t('article.deleteArticle') || 'Удалить статью')}
+          </ResponsiveModal.Title>
+          <ResponsiveModal.Description>
+            {isAdminDeleting
+              ? (t('article.deleteMessageAdmin') || 'Укажите причину удаления статьи. Автор получит уведомление.')
+              : (t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.')}
+          </ResponsiveModal.Description>
+        </ResponsiveModal.Header>
+        {isAdminDeleting && (
+          <div className="px-4 pb-2">
+            <Textarea
+              placeholder={t('article.deleteReasonPlaceholder') || 'Причина удаления...'}
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              className="min-h-[80px]"
+            />
+          </div>
+        )}
+        <ResponsiveModal.Footer>
+          <Button
+            variant="outline"
+            onClick={() => { setDeleteDialogOpen(false); setDeleteReason(''); }}
+            disabled={deletePending}
+          >
+            {t('common.cancel') || 'Отмена'}
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={handleConfirmDelete}
+            disabled={deletePending || (isAdminDeleting && !deleteReason.trim())}
+          >
+            {deletePending
+              ? (t('common.deleting') || 'Удаление...')
+              : (t('article.deleteArticle') || 'Удалить')}
+          </Button>
+        </ResponsiveModal.Footer>
+      </ResponsiveModal.Content>
+    </ResponsiveModal>
     </div>
   )
 })
