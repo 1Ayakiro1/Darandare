@@ -19,16 +19,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -81,6 +79,9 @@ export default function AdminContentPage() {
   const [realmId, setRealmId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ type: string; id: string } | null>(null);
+  const [deleteReason, setDeleteReason] = useState('');
 
   const toggleSelect = (id: string) => {
     setSelectedItems((prev) => {
@@ -118,10 +119,10 @@ export default function AdminContentPage() {
     return () => setRightActions(null);
   }, [total, setRightActions]);
 
-  const handleDelete = async (contentType: string, contentId: string) => {
+  const handleDelete = async (contentType: string, contentId: string, reason: string) => {
     try {
       const singularType = contentType.replace(/s$/, '');
-      await adminPanelApi('content.delete', { content_type: singularType, content_id: contentId });
+      await adminPanelApi('content.delete', { content_type: singularType, content_id: contentId, reason });
       toast.success(t('admin.content.deleted'));
       setSelectedItems(new Set());
       fetchContent();
@@ -300,34 +301,20 @@ export default function AdminContentPage() {
                         <ArrowSquareOut className="h-3.5 w-3.5 mr-1" />
                         {t('admin.content.viewContent')}
                       </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            className="shrink-0"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <Trash className="h-3.5 w-3.5 mr-1" />
-                            {t('admin.content.confirmDelete')}
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>{t('admin.content.deleteTitle')}</AlertDialogTitle>
-                            <AlertDialogDescription>{t('admin.content.deleteDescription')}</AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => handleDelete(tab, item.id)}
-                            >
-                              {t('admin.content.confirmDelete')}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="shrink-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget({ type: tab, id: item.id });
+                          setDeleteReason('');
+                          setDeleteDialogOpen(true);
+                        }}
+                      >
+                        <Trash className="h-3.5 w-3.5 mr-1" />
+                        {t('admin.content.confirmDelete')}
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -349,6 +336,38 @@ export default function AdminContentPage() {
         </div>
       )}
       </div>
+
+      {/* Delete with reason dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('admin.content.deleteTitle')}</DialogTitle>
+            <DialogDescription>{t('admin.content.deleteDescription')}</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            placeholder={t('admin.content.deleteReasonPlaceholder')}
+            value={deleteReason}
+            onChange={(e) => setDeleteReason(e.target.value)}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (deleteTarget) {
+                  handleDelete(deleteTarget.type, deleteTarget.id, deleteReason);
+                  setDeleteDialogOpen(false);
+                }
+              }}
+              disabled={!deleteReason.trim()}
+            >
+              {t('admin.content.confirmDelete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1431,7 +1431,7 @@ export default function CreateArticlePage() {
         previewImage: previewImageUrl,
         category,
         publicationType,
-        publishedAt: new Date().toISOString(),
+        publishedAt: null,
         hubIds: selectedHubIds.length > 0 ? selectedHubIds : undefined,
         realmId: realmId,
       }

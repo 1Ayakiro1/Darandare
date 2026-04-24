@@ -23,11 +23,13 @@ export function useAdminStats() {
 
   const pendingCount = data?.pendingModeration ?? 0
   const reportsCount = data?.openReports ?? 0
-  const totalBadge = pendingCount + reportsCount
+  const pendingAdsCount = data?.pendingAds ?? 0
+  const totalBadge = pendingCount + reportsCount + pendingAdsCount
 
   return {
     pendingCount,
     reportsCount,
+    pendingAdsCount,
     totalBadge,
     isLoading,
     isError,

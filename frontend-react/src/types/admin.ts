@@ -124,6 +124,7 @@ export interface DashboardStats {
   activeSubscriptions: number;
   openReports: number;
   pendingModeration: number;
+  pendingAds: number;
   totalRevenue: number;
   recentUsers: Array<{
     id: string;
@@ -152,4 +153,5 @@ export type AdminAction =
   | 'settings.get' | 'settings.update'
   | 'notifications.broadcast'
   | 'tasks.list' | 'tasks.create' | 'tasks.update' | 'tasks.delete'
-  | 'subscriptions.create';
+  | 'subscriptions.create'
+  | 'ads.list' | 'ads.approve' | 'ads.reject';

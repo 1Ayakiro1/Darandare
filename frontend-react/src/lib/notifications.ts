@@ -10,6 +10,8 @@ import {
   FileText,
   Megaphone,
   FolderPlus,
+  Prohibit,
+  Trash,
   type Icon,
 } from '@phosphor-icons/react'
 import type { Notification, NotificationType } from '@/types/notification'
@@ -30,6 +32,10 @@ export function getNotificationIcon(type: NotificationType): Icon {
       return FileText
     case 'system_announcement':
       return Megaphone
+    case 'user_banned':
+      return Prohibit
+    case 'content_deleted':
+      return Trash
     case 'post_comment':
     case 'post_reaction':
       return ChatCircle
@@ -94,6 +100,20 @@ export function formatNotificationMessage(
       return t('notifications.messages.discussionMention', { actor: actorName })
     case 'poll_ended':
       return t('notifications.messages.pollEnded')
+    case 'user_banned': {
+      const reason = (notification.metadata?.reason as string) ?? ''
+      return reason
+        ? t('notifications.messages.userBannedWithReason', { reason })
+        : t('notifications.messages.userBanned')
+    }
+    case 'content_deleted': {
+      const contentType = (notification.metadata?.content_type as string) ?? ''
+      const contentTitle = (notification.metadata?.content_title as string) ?? ''
+      const reason = (notification.metadata?.reason as string) ?? ''
+      return reason
+        ? t('notifications.messages.contentDeletedWithReason', { contentType, contentTitle, reason })
+        : t('notifications.messages.contentDeleted', { contentType, contentTitle })
+    }
     default:
       return t('notifications.messages.unknown')
   }

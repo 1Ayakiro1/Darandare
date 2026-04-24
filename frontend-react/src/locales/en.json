@@ -4920,7 +4920,11 @@
       "discussionReply": "{actor} replied in a discussion",
       "discussionReplyAccepted": "{actor} accepted your answer in a discussion",
       "discussionMention": "{actor} mentioned you in a discussion",
-      "pollEnded": "Poll ended"
+      "pollEnded": "Poll ended",
+      "userBanned": "Your account has been banned",
+      "userBannedWithReason": "Your account has been banned. Reason: {reason}",
+      "contentDeleted": "Your {contentType} \"{contentTitle}\" has been deleted by a moderator",
+      "contentDeletedWithReason": "Your {contentType} \"{contentTitle}\" has been deleted by a moderator. Reason: {reason}"
     },
     "official": "Platform"
   },
@@ -6685,6 +6689,7 @@
       "users": "Users",
       "subscriptions": "Subscriptions",
       "moderation": "Moderation Queue",
+      "ads": "Advertising",
       "content": "Content",
       "reports": "Reports",
       "analytics": "Analytics",
@@ -6882,7 +6887,8 @@
       "date": "Date",
       "deleted": "Content deleted",
       "deleteTitle": "Delete Content",
-      "deleteDescription": "This action cannot be undone. The content will be permanently deleted.",
+      "deleteDescription": "Provide a reason for deletion. The author will receive a notification with this reason.",
+      "deleteReasonPlaceholder": "Provide a reason for deletion (required)...",
       "confirmDelete": "Delete",
       "viewContent": "View content",
       "statusApproved": "Approved",
@@ -6891,7 +6897,25 @@
       "statusOther": "Other",
       "approveSelected": "Approve Selected",
       "rejectSelected": "Reject Selected",
-      "deleteSelected": "Delete Selected"
+      "deleteSelected": "Delete selected"
+    },
+    "ads": {
+      "pending": "Pending",
+      "approvedTab": "Approved",
+      "active": "Active",
+      "rejectedTab": "Rejected",
+      "all": "All",
+      "noAds": "No ad campaigns",
+      "noAdsDescription": "No ad campaigns with the selected status",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Ad campaign approved",
+      "rejected": "Ad campaign rejected",
+      "rejectTitle": "Reject ad campaign",
+      "rejectDescription": "Provide a reason for rejection. The advertiser will be notified.",
+      "rejectReasonPlaceholder": "Provide a reason for rejection...",
+      "confirmReject": "Reject",
+      "rejectionReason": "Rejection reason"
     },
     "reports": {
       "title": "Reports",

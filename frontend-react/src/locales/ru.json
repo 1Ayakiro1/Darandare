@@ -4888,7 +4888,11 @@
       "discussionReply": "{actor} ответил в обсуждении",
       "discussionReplyAccepted": "{actor} принял ваш ответ в обсуждении",
       "discussionMention": "{actor} упомянул вас в обсуждении",
-      "pollEnded": "Опрос завершён"
+      "pollEnded": "Опрос завершён",
+      "userBanned": "Ваш аккаунт был заблокирован",
+      "userBannedWithReason": "Ваш аккаунт был заблокирован. Причина: {reason}",
+      "contentDeleted": "Ваш {contentType} «{contentTitle}» был удалён модератором",
+      "contentDeletedWithReason": "Ваш {contentType} «{contentTitle}» был удалён модератором. Причина: {reason}"
     },
     "official": "Платформа"
   },
@@ -6678,6 +6682,7 @@
       "users": "Пользователи",
       "subscriptions": "Подписки",
       "moderation": "Очередь модерации",
+      "ads": "Реклама",
       "content": "Контент",
       "reports": "Жалобы",
       "analytics": "Аналитика",
@@ -6875,7 +6880,8 @@
       "date": "Дата",
       "deleted": "Контент удалён",
       "deleteTitle": "Удалить контент",
-      "deleteDescription": "Это действие нельзя отменить. Контент будет удалён навсегда.",
+      "deleteDescription": "Укажите причину удаления. Автор получит уведомление с этой причиной.",
+      "deleteReasonPlaceholder": "Укажите причину удаления (обязательно)...",
       "confirmDelete": "Удалить",
       "viewContent": "Перейти к контенту",
       "statusApproved": "Одобрено",
@@ -6885,6 +6891,24 @@
       "approveSelected": "Одобрить выбранные",
       "rejectSelected": "Отклонить выбранные",
       "deleteSelected": "Удалить выбранные"
+    },
+    "ads": {
+      "pending": "На рассмотрении",
+      "approvedTab": "Одобрено",
+      "active": "Активно",
+      "rejectedTab": "Отклонено",
+      "all": "Все",
+      "noAds": "Нет рекламных кампаний",
+      "noAdsDescription": "Нет рекламных кампаний с выбранным статусом",
+      "approve": "Одобрить",
+      "reject": "Отклонить",
+      "approved": "Рекламная кампания одобрена",
+      "rejected": "Рекламная кампания отклонена",
+      "rejectTitle": "Отклонить рекламную кампанию",
+      "rejectDescription": "Укажите причину отклонения. Рекламодатель получит уведомление.",
+      "rejectReasonPlaceholder": "Укажите причину отклонения...",
+      "confirmReject": "Отклонить",
+      "rejectionReason": "Причина отклонения"
     },
     "reports": {
       "title": "Жалобы",

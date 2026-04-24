@@ -16,6 +16,8 @@ export type NotificationType =
   | 'discussion_mention'
   | 'poll_ended'
   | 'system_announcement'
+  | 'user_banned'
+  | 'content_deleted'
 
 /** All valid notification types (for URL param validation). */
 export const NOTIFICATION_TYPES: NotificationType[] = [
@@ -34,6 +36,8 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   'discussion_mention',
   'poll_ended',
   'system_announcement',
+  'user_banned',
+  'content_deleted',
 ]
 
 export type NotificationCategory = 'today' | 'this-week' | 'earlier'

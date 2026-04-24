@@ -143,6 +143,7 @@ async function handleDashboardStats(
     { count: activeSubs },
     { count: openReports },
     { count: pendingModeration },
+    { count: pendingAds },
     { data: recentPayments },
     { data: recentUsers },
   ] = await Promise.all([
@@ -152,6 +153,7 @@ async function handleDashboardStats(
     adminClient.from("subscriptions").select("*", { count: "exact", head: true }).eq("status", "active"),
     adminClient.from("reports").select("*", { count: "exact", head: true }).eq("status", "open"),
     adminClient.from("articles").select("*", { count: "exact", head: true }).eq("moderation_status", "pending_review"),
+    adminClient.from("ad_campaigns").select("*", { count: "exact", head: true }).eq("status", "pending"),
     adminClient.from("payments").select("amount, currency, status, created_at").eq("status", "succeeded").order("created_at", { ascending: false }).limit(30),
     adminClient.from("profiles").select("id, username, avatar_url, role, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
@@ -170,6 +172,7 @@ async function handleDashboardStats(
     activeSubscriptions: activeSubs || 0,
     openReports: openReports || 0,
     pendingModeration: pendingModeration || 0,
+    pendingAds: pendingAds || 0,
     totalRevenue,
     recentUsers: recentUsers || [],
   });
@@ -342,6 +345,18 @@ async function handleUsersBan(
     console.error("Failed to broadcast session revocation:", e);
   }
 
+  // Notify banned user about the ban with reason
+  await adminClient.from("notifications").insert({
+    user_id: userId,
+    type: "user_banned",
+    metadata: {
+      reason,
+      duration,
+      expires_at: expiresAt,
+      banned_by: admin.id,
+    },
+  });
+
   await auditLog(adminClient, admin.id, "user.ban", "user", userId, { reason, duration, expires_at: expiresAt }, ip);
 
   return json({ status: "ok", action: "banned" });
@@ -458,6 +473,7 @@ async function handleContentDelete(
 ) {
   const contentType = params.content_type as string;
   const contentId = params.content_id as string;
+  const reason = (params.reason as string) || "";
   if (!contentType || !contentId) return err("Missing content_type or content_id");
 
   const tableMap: Record<string, string> = {
@@ -470,10 +486,43 @@ async function handleContentDelete(
   const table = tableMap[contentType];
   if (!table) return err("Invalid content_type");
 
-  const { error } = await adminClient.from(table).delete().eq("id", contentId);
+  // Fetch author info before deletion for notification
+  const authorField = contentType === "comment" ? "author_id" : "author_id";
+  const titleField = contentType === "comment" ? "content" : "title";
+  const { data: item } = await adminClient.from(table).select(`${authorField}, ${titleField}`).eq("id", contentId).maybeSingle();
+
+  // Soft-delete: set deletion_reason + deleted_by instead of hard delete
+  const updateData: Record<string, unknown> = {
+    deletion_reason: reason || null,
+    deleted_by: admin.id,
+  };
+
+  // For articles/discussions: also set moderation_status to 'deleted'
+  if (contentType === "article" || contentType === "discussion") {
+    updateData.moderation_status = "deleted";
+  }
+
+  const { error } = await adminClient.from(table).update(updateData).eq("id", contentId);
   if (error) return err(`Failed to delete ${contentType}`, 500);
 
-  await auditLog(adminClient, admin.id, "content.delete", contentType, contentId, {}, ip);
+  // Notify author about deletion
+  if (item?.author_id) {
+    const contentLabel = contentType === "article" ? "article" : contentType === "discussion" ? "discussion" : "comment";
+    const contentTitle = item.title || item.content || "";
+    const truncatedTitle = contentTitle.length > 80 ? contentTitle.substring(0, 80) + "..." : contentTitle;
+    await adminClient.from("notifications").insert({
+      user_id: item.author_id,
+      type: "content_deleted",
+      metadata: {
+        content_type: contentLabel,
+        content_title: truncatedTitle,
+        reason: reason || null,
+        deleted_by: admin.id,
+      },
+    });
+  }
+
+  await auditLog(adminClient, admin.id, "content.delete", contentType, contentId, { reason }, ip);
   return json({ status: "ok", action: "deleted" });
 }
 
@@ -577,6 +626,102 @@ async function handleModerationReject(
   }
 
   await auditLog(adminClient, admin.id, "moderation.reject", contentType, contentId, { reason }, ip);
+  return json({ status: "ok", action: "rejected" });
+}
+
+// --- Ad Campaigns Moderation ---
+async function handleAdsList(
+  adminClient: ReturnType<typeof getAdminClient>,
+  params: Record<string, unknown>
+) {
+  const status = (params.status as string) || "";
+  const page = Number(params.page) || 1;
+  const limit = Math.min(Number(params.limit) || 20, 100);
+  const offset = (page - 1) * limit;
+
+  let q = adminClient
+    .from("ad_campaigns")
+    .select("id, advertiser_id, type, title, content, link_url, image_url, pricing_model, price, status, rejection_reason, impressions, clicks, starts_at, ends_at, created_at, profiles!ad_campaigns_advertiser_id_fkey(username, avatar_url)", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (status) q = q.eq("status", status);
+
+  const { data, count, error } = await q;
+  if (error) return err("Failed to list ad campaigns", 500);
+  return json({ items: data || [], total: count || 0, page, limit });
+}
+
+async function handleAdsApprove(
+  adminClient: ReturnType<typeof getAdminClient>,
+  admin: AdminUser,
+  params: Record<string, unknown>,
+  ip?: string
+) {
+  const campaignId = params.campaign_id as string;
+  if (!campaignId) return err("Missing campaign_id");
+
+  const { error } = await adminClient
+    .from("ad_campaigns")
+    .update({ status: "approved" })
+    .eq("id", campaignId);
+  if (error) return err("Failed to approve ad campaign", 500);
+
+  // Notify advertiser
+  const { data: campaign } = await adminClient
+    .from("ad_campaigns")
+    .select("advertiser_id, title")
+    .eq("id", campaignId)
+    .maybeSingle();
+  if (campaign?.advertiser_id) {
+    await adminClient.from("notifications").insert({
+      user_id: campaign.advertiser_id,
+      type: "system_announcement",
+      metadata: {
+        title: "Ad campaign approved",
+        message: `Your ad campaign "${campaign.title || "(untitled)"}" has been approved and is now active.`,
+      },
+    });
+  }
+
+  await auditLog(adminClient, admin.id, "ads.approve", "ad_campaign", campaignId, {}, ip);
+  return json({ status: "ok", action: "approved" });
+}
+
+async function handleAdsReject(
+  adminClient: ReturnType<typeof getAdminClient>,
+  admin: AdminUser,
+  params: Record<string, unknown>,
+  ip?: string
+) {
+  const campaignId = params.campaign_id as string;
+  const reason = (params.reason as string) || "";
+  if (!campaignId) return err("Missing campaign_id");
+
+  const { error } = await adminClient
+    .from("ad_campaigns")
+    .update({ status: "rejected", rejection_reason: reason || null })
+    .eq("id", campaignId);
+  if (error) return err("Failed to reject ad campaign", 500);
+
+  // Notify advertiser
+  const { data: campaign } = await adminClient
+    .from("ad_campaigns")
+    .select("advertiser_id, title")
+    .eq("id", campaignId)
+    .maybeSingle();
+  if (campaign?.advertiser_id) {
+    await adminClient.from("notifications").insert({
+      user_id: campaign.advertiser_id,
+      type: "system_announcement",
+      metadata: {
+        title: "Ad campaign rejected",
+        message: `Your ad campaign "${campaign.title || "(untitled)"}" was not approved.${reason ? ` Reason: ${reason}` : ""}`,
+      },
+    });
+  }
+
+  await auditLog(adminClient, admin.id, "ads.reject", "ad_campaign", campaignId, { reason }, ip);
   return json({ status: "ok", action: "rejected" });
 }
 
@@ -1138,6 +1283,9 @@ const ACTION_ROLES: Record<string, string[]> = {
   "feedback.list": MOD_ROLES,
   "feedback.update": ADMIN_ROLES,
   "subscriptions.create": ADMIN_ROLES,
+  "ads.list": MOD_ROLES,
+  "ads.approve": ADMIN_ROLES,
+  "ads.reject": ADMIN_ROLES,
 };
 
 /* ================================================================== */
@@ -1281,6 +1429,13 @@ Deno.serve(async (req: Request) => {
 
       case "subscriptions.create":
         return await handleSubscriptionsCreate(adminClient, admin, params, clientIp || undefined);
+
+      case "ads.list":
+        return await handleAdsList(adminClient, params);
+      case "ads.approve":
+        return await handleAdsApprove(adminClient, admin, params, clientIp || undefined);
+      case "ads.reject":
+        return await handleAdsReject(adminClient, admin, params, clientIp || undefined);
 
       default:
         return err(`Unknown action: ${action}`);

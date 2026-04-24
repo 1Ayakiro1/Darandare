@@ -69,7 +69,7 @@ export interface SecondPanelItem {
 }
 
 export type AdminPanelLevel = 'owner' | 'admin' | 'moderator'
-export type AdminPanelBadgeKey = 'moderation' | 'reports'
+export type AdminPanelBadgeKey = 'moderation' | 'reports' | 'ads'
 
 export interface AdminSecondPanelItem {
   path: string
@@ -101,6 +101,7 @@ export const ADMIN_SECOND_PANEL_GROUPS: AdminSecondPanelGroup[] = [
       { path: '/admin/users', labelKey: 'admin.nav.users', icon: Users, level: 'moderator' },
       { path: '/admin/subscriptions', labelKey: 'admin.nav.subscriptions', icon: CreditCard, level: 'admin' },
       { path: '/admin/moderation', labelKey: 'admin.nav.moderation', icon: ClipboardText, level: 'moderator', badgeKey: 'moderation' },
+      { path: '/admin/ads', labelKey: 'admin.nav.ads', icon: Megaphone, level: 'moderator', badgeKey: 'ads' },
       { path: '/admin/content', labelKey: 'admin.nav.content', icon: FileText, level: 'moderator' },
       { path: '/admin/reports', labelKey: 'admin.nav.reports', icon: Warning, level: 'moderator', badgeKey: 'reports' },
     ],

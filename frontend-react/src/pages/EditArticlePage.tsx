@@ -1741,21 +1741,21 @@ export default function EditArticlePage() {
 
         publishedArticle = await updateArticle(editingTargetId, {
                 ...articleData,
-          publishedAt: articleToEdit?.publishedAt || new Date().toISOString(),
+          publishedAt: articleToEdit?.publishedAt || null,
               })
         wasUpdated = true
       } else if (draftId) {
         // Обновляем по draftId (обратная совместимость)
         publishedArticle = await updateArticle(String(draftId), {
                 ...articleData,
-                publishedAt: new Date().toISOString(),
+                publishedAt: null,
         })
         wasUpdated = true
       } else {
         // Создаем новую статью
         publishedArticle = await createArticle({
             ...articleData,
-            publishedAt: new Date().toISOString(),
+            publishedAt: null,
           })
       }
       

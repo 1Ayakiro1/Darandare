@@ -19,7 +19,7 @@ const CATEGORY_TYPE_MAP: Record<Exclude<NotificationUiCategory, 'all'>, Notifica
   reactions: ['article_like', 'comment_like', 'article_added_to_collection', 'post_reaction', 'poll_ended'],
   followers: ['follow'],
   posts: ['post_comment', 'blog_new_post'],
-  system: ['system_announcement', 'article_published'],
+  system: ['system_announcement', 'article_published', 'user_banned', 'content_deleted'],
 }
 
 export type NotificationStatusFilter = 'all' | 'unread' | 'read'

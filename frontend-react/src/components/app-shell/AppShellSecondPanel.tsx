@@ -73,7 +73,7 @@ function AppShellSecondPanelInner({
   const realmSlug = useRealm()
   const user = useAuthStore((s) => s.user)
   const { canAccess } = useAdminRole()
-  const { pendingCount, reportsCount } = useAdminStats()
+  const { pendingCount, reportsCount, pendingAdsCount } = useAdminStats()
 
   const { data: categoryGroups = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ['discussion-categories', realmId ?? ''],
@@ -179,6 +179,7 @@ function AppShellSecondPanelInner({
   const getAdminItemBadge = (item: AdminSecondPanelItem): number | undefined => {
     if (item.badgeKey === 'moderation') return pendingCount
     if (item.badgeKey === 'reports') return reportsCount
+    if (item.badgeKey === 'ads') return pendingAdsCount
     return undefined
   }
 
