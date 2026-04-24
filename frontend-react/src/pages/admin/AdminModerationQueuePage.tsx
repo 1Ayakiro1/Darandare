@@ -47,6 +47,7 @@ export default function AdminModerationQueuePage() {
       setTotal(data.total);
     } catch (e: any) {
       console.error('[moderation.queue] Failed:', e?.message || e);
+      toast.error(`[moderation.queue] ${e?.message || 'Unknown error'}`);
     } finally {
       setLoading(false);
     }

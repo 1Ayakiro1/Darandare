@@ -541,7 +541,7 @@ async function handleModerationQueue(
   if (contentType === "articles") {
     let q = adminClient
       .from("articles")
-      .select("id, title, summary, author_id, created_at, moderation_status, profiles!inner(username, avatar_url)", { count: "exact" })
+      .select("id, title, summary, author_id, created_at, moderation_status, profiles!articles_author_id_fkey(username, avatar_url)", { count: "exact" })
       .eq("moderation_status", "pending_review")
       .order("created_at", { ascending: true })
       .range(offset, offset + limit - 1);
@@ -1376,6 +1376,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // --- Admin-level actions below ---
+    console.log("[admin-panel] action:", action, "params keys:", Object.keys(params));
     // Verify admin
     const admin = await verifyAdminUser(token, adminClient);
     if (!admin) return err("Forbidden: admin access required", 403);
@@ -1479,8 +1480,8 @@ Deno.serve(async (req: Request) => {
       default:
         return err(`Unknown action: ${action}`);
     }
-  } catch (e) {
-    console.error("Unhandled admin-panel error:", e);
+  } catch (e: any) {
+    console.error("Unhandled admin-panel error:", e?.message || e, e?.stack || "");
     return err("Internal server error", 500);
   }
 });
