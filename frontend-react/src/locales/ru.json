@@ -181,10 +181,6 @@
     "embedded-iot": "Embedded и IoT",
     "algorithms-cs": "Алгоритмы и CS",
     "javascript": "JavaScript",
-    "python": "Python",
-    "go": "Go",
-    "java": "Java",
-    "rust": "Rust",
     "cpp": "C++",
     "open-source": "Open Source",
     "learning-courses": "Обучение и курсы",
@@ -3769,7 +3765,8 @@
     "profile": "Профиль",
     "react": "Реакция",
     "addReaction": "Добавить реакцию",
-    "collapseLabel": "Свернуть"
+    "expand": "Развернуть",
+    "collapse": "Свернуть"
   },
   "createArticle": {
     "title": "Создать статью",

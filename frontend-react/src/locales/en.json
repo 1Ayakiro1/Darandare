@@ -3786,7 +3786,8 @@
     "profile": "Profile",
     "react": "React",
     "addReaction": "Add reaction",
-    "collapseLabel": "Collapse"
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "createArticle": {
     "title": "Create Article",

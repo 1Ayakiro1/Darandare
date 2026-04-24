@@ -547,7 +547,8 @@ async function handleModerationQueue(
       .range(offset, offset + limit - 1);
     if (realmId) q = q.eq("realm_id", realmId);
     const { data, count, error } = await q;
-    if (error) return err("Failed to list pending articles", 500);
+    if (error) { console.error("[moderation.queue] DB error:", error); return err("Failed to list pending articles", 500); }
+    console.log("[moderation.queue] Found", count, "pending articles, items:", data?.length);
     return json({ items: data || [], total: count || 0, page, limit });
   }
 

@@ -1,6 +1,6 @@
-import { useCallback, memo } from 'react'
+import { useCallback, useState, memo } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
-import { Megaphone } from '@phosphor-icons/react'
+import { Megaphone, CaretDown } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -27,13 +27,51 @@ function truncateTitle(title: string, maxLength: number = 60): string {
   return title.slice(0, maxLength) + '…'
 }
 
+function getExpandableContent(notification: NotificationCardNotification): string | null {
+  const meta = notification.metadata
+  if (!meta) return null
+
+  // System announcements: show full message
+  if (notification.type === 'system_announcement') {
+    const msg = (meta.message as string) ?? ''
+    return msg || null
+  }
+
+  // User banned: show reason
+  if (notification.type === 'user_banned') {
+    const reason = (meta.reason as string) ?? ''
+    return reason || null
+  }
+
+  // Content deleted: show reason
+  if (notification.type === 'content_deleted') {
+    const reason = (meta.reason as string) ?? ''
+    return reason || null
+  }
+
+  // Comments: show full comment text
+  if (notification.comment?.text) {
+    return notification.comment.text
+  }
+
+  // Article like threshold: show milestone info
+  if (notification.type === 'article_like' && meta.threshold && meta.threshold > 1) {
+    const likesCount = meta.likesCount as number | undefined
+    return likesCount ? `${likesCount} likes` : null
+  }
+
+  return null
+}
+
 export const NotificationCard = memo(function NotificationCard({ notification, onActivate, alignAvatarLeft }: NotificationCardProps) {
   const { t } = useTranslation()
+  const [expanded, setExpanded] = useState(false)
   const Icon = getNotificationIcon(notification.type)
   const isSystemAnnouncement = notification.type === 'system_announcement'
   const isUnread = notification.isUnread ?? !notification.isRead
   const message = notification.message ?? formatNotificationMessage(notification, t as (key: string, params?: Record<string, unknown>) => string)
   const sourceTitle = getSourceTitle(notification)
+  const expandableContent = getExpandableContent(notification)
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
@@ -43,6 +81,14 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
       }
     },
     [onActivate]
+  )
+
+  const handleToggleExpand = useCallback(
+    (event: React.MouseEvent) => {
+      event.stopPropagation()
+      setExpanded((prev) => !prev)
+    },
+    []
   )
 
   return (
@@ -108,16 +154,40 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
                   {timeAgo(notification.createdAt, t as (key: string, params?: Record<string, unknown>) => string, { omitAgo: true })}
                 </span>
               </div>
-              {/* Line 2: action text + «Title» (single line, truncate) */}
-              <div className="text-sm text-muted-foreground truncate min-w-0">
+              {/* Line 2: action text + «Title» */}
+              <div className={cn('text-sm text-muted-foreground min-w-0', !expanded && 'truncate')}>
                 {message}
                 {sourceTitle && (
                   <span className="ml-1 font-medium text-foreground/90">
-                    «{truncateTitle(sourceTitle, 40)}»
+                    «{expanded ? sourceTitle : truncateTitle(sourceTitle, 40)}»
                   </span>
                 )}
               </div>
+              {/* Expandable details */}
+              {expanded && expandableContent && (
+                <div className="mt-1.5 text-sm text-foreground/80 whitespace-pre-wrap break-words rounded-[var(--radius-sm)] bg-muted/30 px-2.5 py-2">
+                  {expandableContent}
+                </div>
+              )}
             </div>
+            {/* Expand/collapse chevron */}
+            {expandableContent && (
+              <button
+                type="button"
+                onClick={handleToggleExpand}
+                className={cn(
+                  'shrink-0 ml-1 p-0.5 rounded-[var(--radius-sm)] text-muted-foreground/60 transition-all duration-200 hover:text-foreground hover:bg-surface-hover/80',
+                  expanded && 'text-foreground'
+                )}
+                aria-label={expanded ? t('common.collapse') : t('common.expand')}
+              >
+                <CaretDown
+                  size={16}
+                  weight="bold"
+                  className={cn('transition-transform duration-200', expanded && 'rotate-180')}
+                />
+              </button>
+            )}
           </header>
         </CardContent>
       </Card>

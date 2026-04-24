@@ -45,8 +45,8 @@ export default function AdminModerationQueuePage() {
       );
       setItems(data.items);
       setTotal(data.total);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      console.error('[moderation.queue] Failed:', e?.message || e);
     } finally {
       setLoading(false);
     }
