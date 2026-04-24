@@ -661,6 +661,7 @@ export async function getArticle(
         `
       )
       .eq('id', articleId)
+      .neq('moderation_status', 'deleted')
 
     if (options?.realmId) {
       query = query.eq('realm_id', options.realmId)
@@ -1428,6 +1429,7 @@ async function getTrendingArticlesLegacy(
       `
     )
     .not('published_at', 'is', null)
+    .neq('moderation_status', 'deleted')
     .gte('published_at', since)
     .order('views', { ascending: false })
     .limit(limit);
@@ -1495,6 +1497,7 @@ export async function getTrendingPopularTags(
       .from('articles')
       .select('tags')
       .not('published_at', 'is', null)
+      .neq('moderation_status', 'deleted')
       .gte('published_at', since)
       .limit(500);
 
