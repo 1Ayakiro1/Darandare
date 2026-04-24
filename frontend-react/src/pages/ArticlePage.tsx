@@ -28,8 +28,11 @@ import {
   ArrowCounterClockwise,
   X,
   FolderPlus,
+  CheckCircle,
+  XCircle,
 } from '@phosphor-icons/react'
 import { getArticle, deleteArticle, deleteArticleAsAdmin, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+import { adminPanelApi } from '@/api/adminPanel'
 import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { queryKeys } from '@/lib/queryConstants'
@@ -54,7 +57,7 @@ import { sanitizeHtml } from '@/lib/sanitize'
 import { AccountSheet } from '@/components/AccountSheet'
 import { addBookmark, removeBookmark, isBookmarked } from '@/api/bookmarks'
 import { getMyCollections, getCollectionIdsContainingArticle, createCollection, addArticleToCollection, removeArticleFromCollection } from '@/api/collections'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { ResponsiveModal } from '@/components/ui/responsive-modal'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
@@ -127,6 +130,8 @@ export default function ArticlePage() {
   const [shareUrl, setShareUrl] = useState('')
   const [isDeleteArticleDialogOpen, setIsDeleteArticleDialogOpen] = useState(false)
   const [deleteReason, setDeleteReason] = useState('')
+  const [modRejectOpen, setModRejectOpen] = useState(false)
+  const [modRejectReason, setModRejectReason] = useState('')
   const [isAuthRequiredDialogOpen, setIsAuthRequiredDialogOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: ReportTargetType; id: string; label?: string } | null>(null)
@@ -698,6 +703,32 @@ export default function ArticlePage() {
       (article.author.username && user.username && article.author.username === user.username))
   )
   const isAdminDeleting = !isAuthor && (isAdmin || isModerator)
+  const isPendingReview = article?.moderationStatus === 'pending_review'
+  const canModerate = (isAdmin || isModerator) && isPendingReview
+
+  const handleApproveArticle = useCallback(async () => {
+    if (!article?.id) return
+    try {
+      await adminPanelApi('moderation.approve', { content_type: 'article', content_id: String(article.id) })
+      toast.success(t('admin.moderation.approved'))
+      queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, undefined) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.articlesPrefix() })
+    } catch (e: any) {
+      toast.error(e?.message || t('common.error'))
+    }
+  }, [article?.id, id, queryClient, t])
+
+  const handleRejectArticle = useCallback(async (reason: string) => {
+    if (!article?.id) return
+    try {
+      await adminPanelApi('moderation.reject', { content_type: 'article', content_id: String(article.id), reason })
+      toast.success(t('admin.moderation.rejected'))
+      queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, undefined) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.articlesPrefix() })
+    } catch (e: any) {
+      toast.error(e?.message || t('common.error'))
+    }
+  }, [article?.id, id, queryClient, t])
 
   const deleteArticleMutation = useMutation({
     mutationFn: (articleId: string) => {
@@ -1100,6 +1131,23 @@ export default function ArticlePage() {
                     <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold tracking-tight break-words overflow-wrap-anywhere leading-tight text-foreground mb-3 sm:mb-4" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
                       {article.title}
                     </h1>
+
+                    {/* Moderation banner for pending_review articles */}
+                    {canModerate && (
+                      <div className="flex flex-wrap items-center gap-2 mb-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                        <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700">
+                          {t('admin.moderation.pendingReview')}
+                        </Badge>
+                        <Button size="sm" variant="default" onClick={handleApproveArticle}>
+                          <CheckCircle className="h-4 w-4 mr-1" />
+                          {t('admin.moderation.approve')}
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => { setModRejectOpen(true); setModRejectReason(''); }}>
+                          <XCircle className="h-4 w-4 mr-1" />
+                          {t('admin.moderation.reject')}
+                        </Button>
+                      </div>
+                    )}
 
                     {/* Meta Info */}
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
@@ -1532,6 +1580,23 @@ export default function ArticlePage() {
                 {article.title}
               </h1>
 
+              {/* Moderation banner for pending_review articles */}
+              {canModerate && (
+                <div className="flex flex-wrap items-center gap-2 mb-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                  <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700">
+                    {t('admin.moderation.pendingReview')}
+                  </Badge>
+                  <Button size="sm" variant="default" onClick={handleApproveArticle}>
+                    <CheckCircle className="h-4 w-4 mr-1" />
+                    {t('admin.moderation.approve')}
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => { setModRejectOpen(true); setModRejectReason(''); }}>
+                    <XCircle className="h-4 w-4 mr-1" />
+                    {t('admin.moderation.reject')}
+                  </Button>
+                </div>
+              )}
+
               {/* Meta Info */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-x-3 text-xs sm:text-sm text-muted-foreground">
                 {/* Author */}
@@ -1798,6 +1863,29 @@ export default function ArticlePage() {
           targetLabel={reportTarget.label}
         />
       )}
+
+      {/* Moderation reject dialog */}
+      <Dialog open={modRejectOpen} onOpenChange={setModRejectOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('admin.moderation.rejectTitle')}</DialogTitle>
+            <DialogDescription>{t('admin.moderation.rejectDescription')}</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            placeholder={t('admin.moderation.rejectReasonPlaceholder')}
+            value={modRejectReason}
+            onChange={(e) => setModRejectReason(e.target.value)}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setModRejectOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="destructive" onClick={() => { handleRejectArticle(modRejectReason); setModRejectOpen(false); }}>
+              {t('admin.moderation.confirmReject')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       </div>
     </TooltipProvider>
   )

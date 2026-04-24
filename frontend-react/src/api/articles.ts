@@ -501,6 +501,7 @@ export function transformArticle(article: any, _userId?: string): Article {
         ? (article.publication_type as 'article' | 'tutorial' | 'discuss' | 'news')
         : 'article',
     realmId: article.realm_id ?? undefined,
+    moderationStatus: article.moderation_status || undefined,
   };
 }
 
@@ -661,7 +662,6 @@ export async function getArticle(
         `
       )
       .eq('id', articleId)
-      .neq('moderation_status', 'deleted')
 
     if (options?.realmId) {
       query = query.eq('realm_id', options.realmId)

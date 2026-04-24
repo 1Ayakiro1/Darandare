@@ -54,6 +54,8 @@ export interface Article {
   publicationType?: PublicationType
   /** Realm UUID (IT / Science / Life); set when search returns realm_id */
   realmId?: string | null
+  /** Moderation status: approved, pending_review, rejected, deleted */
+  moderationStatus?: string
 
   /** Legacy API / raw response fallbacks — prefer camelCase fields above */
   author_username?: string

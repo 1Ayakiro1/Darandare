@@ -6877,7 +6877,8 @@
       "rejectTitle": "Reject Content",
       "rejectDescription": "The author will be notified. You can optionally provide a reason.",
       "rejectReasonPlaceholder": "Reason for rejection (optional)...",
-      "confirmReject": "Reject"
+      "confirmReject": "Reject",
+      "preview": "Preview"
     },
     "content": {
       "title": "Content Moderation",

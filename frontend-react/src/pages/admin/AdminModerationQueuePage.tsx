@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { CheckCircle, XCircle, FileText, ChatsCircle } from '@phosphor-icons/react';
+import { CheckCircle, XCircle, FileText, ChatsCircle, Eye } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,16 +15,20 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { adminPanelApi } from '@/api/adminPanel';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAppShell } from '@/components/app-shell';
+import { useRealmSlugOrDefault } from '@/hooks/useRealm';
 import { AdminHeaderTotal } from '@/components/admin/AdminHeaderTotal';
 import { AdminRealmFilter } from '@/components/admin/AdminRealmFilter';
 import type { AdminContentItem } from '@/types/admin';
 
 export default function AdminModerationQueuePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const realmSlug = useRealmSlugOrDefault();
   const { setRightActions } = useAppShell();
   const [tab, setTab] = useState<'articles' | 'posts'>('articles');
   const [realmId, setRealmId] = useState<string | null>(null);
@@ -171,6 +175,16 @@ export default function AdminModerationQueuePage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      {tab === 'articles' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => navigate(`/${realmSlug}/articles/${item.id}`)}
+                        >
+                          <Eye className="h-4 w-4 mr-1" />
+                          {t('admin.moderation.preview') || 'Preview'}
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="default"

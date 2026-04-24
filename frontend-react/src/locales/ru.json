@@ -6866,7 +6866,8 @@
       "rejectTitle": "Отклонить контент",
       "rejectDescription": "Автор будет уведомлён. Вы можете указать причину.",
       "rejectReasonPlaceholder": "Причина отклонения (необязательно)...",
-      "confirmReject": "Отклонить"
+      "confirmReject": "Отклонить",
+      "preview": "Просмотр"
     },
     "content": {
       "title": "Модерация контента",
