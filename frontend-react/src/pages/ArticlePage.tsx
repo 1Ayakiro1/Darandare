@@ -214,7 +214,7 @@ export default function ArticlePage() {
   // Всегда запрашиваем полную статью (getArticle), чтобы контент гарантированно подгружался. Из списка показываем кэш как placeholder до прихода полных данных.
   const { data: article, isLoading, error } = useQuery({
     queryKey: queryKeys.article(id!, user?.id?.toString()),
-    queryFn: () => getArticle(id as string, { realmId: realmId ?? undefined }),
+    queryFn: () => getArticle(id as string),
     enabled: !!id,
     placeholderData: cachedArticle ?? undefined,
     staleTime: 2 * 60 * 1000, // Уменьшаем время до 2 минут для более свежих данных

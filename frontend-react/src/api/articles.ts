@@ -651,6 +651,8 @@ export async function getArticle(
     logger.info('Using direct select for article due to UUID type mismatch in RPC function')
 
     // Фоллбэк: прямой select без инкремента (.maybeSingle() — 0 rows → null, без 406)
+    // Не фильтруем по realm_id — статья однозначно определяется по UUID,
+    // а модераторы могут переходить из очереди модерации в другой realm
     let query = supabase
       .from('articles')
       .select(
@@ -665,10 +667,6 @@ export async function getArticle(
         `
       )
       .eq('id', articleId)
-
-    if (options?.realmId) {
-      query = query.eq('realm_id', options.realmId)
-    }
 
     const { data: fallbackData, error: fallbackError } = await query.maybeSingle()
 
