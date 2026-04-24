@@ -1099,12 +1099,12 @@ export async function updateArticle(
 }
 
 /**
- * Удаление статьи
+ * Удаление статьи автором (обычное удаление)
  */
 export async function deleteArticle(id: string): Promise<boolean> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (!user) {
       throw new Error('Not authenticated');
     }
@@ -1113,40 +1113,17 @@ export async function deleteArticle(id: string): Promise<boolean> {
     const articleId = (() => {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const uuidNoDashesRegex = /^[0-9a-f]{32}$/i;
-      
+
       if (!id || (typeof id !== 'string')) {
         throw new Error(`Invalid article ID: ${id}`);
       }
-      
+
       if (!uuidRegex.test(id) && !uuidNoDashesRegex.test(id)) {
         throw new Error(`Invalid article ID format (expected UUID): ${id}`);
       }
-      
+
       return id;
     })();
-
-    // Проверяем права доступа
-    const { data: existingArticle } = await supabase
-      .from('articles')
-      .select('author_id')
-      .eq('id', articleId)
-      .single();
-
-    if (!existingArticle) {
-      throw new Error('Article not found');
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    const isAdminOrModerator = !!profile && ['admin', 'super_admin', 'moderator'].includes((profile as { role?: string }).role || '');
-
-    if (existingArticle.author_id !== user.id && !isAdminOrModerator) {
-      throw new Error('You can only delete your own articles');
-    }
 
     const { error } = await supabase
       .from('articles')
@@ -1163,6 +1140,19 @@ export async function deleteArticle(id: string): Promise<boolean> {
     logger.error('Error in deleteArticle', error);
     throw error;
   }
+}
+
+/**
+ * Удаление статьи администратором/модератором (через edge function с причиной)
+ */
+export async function deleteArticleAsAdmin(articleId: string, reason: string): Promise<boolean> {
+  const { adminPanelApi } = await import('@/api/adminPanel');
+  await adminPanelApi('content.delete', {
+    content_type: 'article',
+    content_id: articleId,
+    reason,
+  });
+  return true;
 }
 
 /**

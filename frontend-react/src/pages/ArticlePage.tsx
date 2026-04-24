@@ -29,7 +29,7 @@ import {
   X,
   FolderPlus,
 } from '@phosphor-icons/react'
-import { getArticle, deleteArticle, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+import { getArticle, deleteArticle, deleteArticleAsAdmin, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
 import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
 import { queryKeys } from '@/lib/queryConstants'
@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
 import { getHttpStatus } from '@/lib/errors'
@@ -125,6 +126,7 @@ export default function ArticlePage() {
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [isDeleteArticleDialogOpen, setIsDeleteArticleDialogOpen] = useState(false)
+  const [deleteReason, setDeleteReason] = useState('')
   const [isAuthRequiredDialogOpen, setIsAuthRequiredDialogOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: ReportTargetType; id: string; label?: string } | null>(null)
@@ -686,12 +688,22 @@ export default function ArticlePage() {
     }, 300)
   }, [user, article?.id, isSaved, bookmarkMutation, navigate, t, toast])
 
+  const { isAdmin, isModerator } = useAdminRole();
+
+  const isAuthor = !!(
+    user &&
+    article?.author &&
+    ((article.author.id != null && String(article.author.id) === String(user.id)) ||
+      (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
+      (article.author.username && user.username && article.author.username === user.username))
+  )
+  const isAdminDeleting = !isAuthor && (isAdmin || isModerator)
+
   const deleteArticleMutation = useMutation({
     mutationFn: (articleId: string) => {
       return deleteArticle(articleId)
     },
     onSuccess: () => {
-      // Полностью удаляем кэш статей чтобы удалённая статья исчезла из ленты
       queryClient.removeQueries({ queryKey: queryKeys.articlesPrefix() })
       queryClient.removeQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.removeQueries({ queryKey: ['trending-articles'] })
@@ -701,6 +713,7 @@ export default function ArticlePage() {
         description: t('article.deletedDescription') || 'Статья успешно удалена',
       })
       setIsDeleteArticleDialogOpen(false)
+      setDeleteReason('')
       navigate(`${communityBase}/articles`, { replace: true })
     },
     onError: (error: unknown) => {
@@ -712,14 +725,42 @@ export default function ArticlePage() {
     },
   })
 
+  const deleteArticleAsAdminMutation = useMutation({
+    mutationFn: ({ articleId, reason }: { articleId: string; reason: string }) => {
+      return deleteArticleAsAdmin(articleId, reason)
+    },
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: queryKeys.articlesPrefix() })
+      queryClient.removeQueries({ queryKey: queryKeys.article(id!, undefined) })
+      queryClient.removeQueries({ queryKey: ['trending-articles'] })
+      queryClient.removeQueries({ queryKey: ['for-you'] })
+      removeFromPersistentCache('articles', 'trending-articles', 'trending-articles-snapshot', 'article', 'for-you')
+      toast.success(t('article.deleted') || 'Статья удалена', {
+        description: t('article.deletedDescription') || 'Статья успешно удалена',
+      })
+      setIsDeleteArticleDialogOpen(false)
+      setDeleteReason('')
+      navigate(`${communityBase}/articles`, { replace: true })
+    },
+    onError: (error: unknown) => {
+      if (handleRateLimitError(error)) return
+      logger.error('Failed to delete article as admin:', error)
+      toast.error(t('article.articleError') || 'Ошибка', {
+        description: getErrorMessage(error, t),
+      })
+    },
+  })
+
   const handleDeleteArticle = () => {
-    if (!article?.id || deleteArticleMutation.isPending) {
-      return
+    if (!article?.id) return
+    if (isAdminDeleting) {
+      deleteArticleAsAdminMutation.mutate({ articleId: String(article.id), reason: deleteReason })
+    } else {
+      deleteArticleMutation.mutate(String(article.id))
     }
-    deleteArticleMutation.mutate(String(article.id))
   }
 
-  const { isAdmin, isModerator } = useAdminRole();
+  const isDeletePending = deleteArticleMutation.isPending || deleteArticleAsAdminMutation.isPending
 
   const handleShare = useCallback(() => {
     setIsShareOpen(true)
@@ -731,12 +772,6 @@ export default function ArticlePage() {
       setRightActions(null)
       return
     }
-    const isAuthor =
-      user &&
-      article.author &&
-      ((article.author.id != null && String(article.author.id) === String(user.id)) ||
-        (article.author.uuid && String(article.author.uuid) === String(user?.uuid)) ||
-        (article.author.username && user.username && article.author.username === user.username))
     const canEditArticle = isAuthor;
     const canDeleteArticle = isAuthor || isAdmin || isModerator;
     setRightActions(
@@ -1706,30 +1741,46 @@ export default function ArticlePage() {
       />
 
       {/* Диалог подтверждения удаления статьи */}
-      <ResponsiveModal open={isDeleteArticleDialogOpen} onOpenChange={setIsDeleteArticleDialogOpen}>
+      <ResponsiveModal open={isDeleteArticleDialogOpen} onOpenChange={(open) => { setIsDeleteArticleDialogOpen(open); if (!open) setDeleteReason(''); }}>
         <ResponsiveModal.Content className="sm:max-w-md">
           <ResponsiveModal.Header>
-            <ResponsiveModal.Title>{t('article.deleteArticle') || 'Удалить статью'}</ResponsiveModal.Title>
+            <ResponsiveModal.Title>
+              {isAdminDeleting
+                ? (t('article.deleteArticleAsAdmin') || 'Удалить статью (администратор)')
+                : (t('article.deleteArticle') || 'Удалить статью')}
+            </ResponsiveModal.Title>
             <ResponsiveModal.Description>
-              {t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.'}
+              {isAdminDeleting
+                ? (t('article.deleteMessageAdmin') || 'Укажите причину удаления статьи. Автор получит уведомление.')
+                : (t('article.deleteMessage') || 'Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.')}
             </ResponsiveModal.Description>
           </ResponsiveModal.Header>
+          {isAdminDeleting && (
+            <div className="px-4 pb-2">
+              <Textarea
+                placeholder={t('article.deleteReasonPlaceholder') || 'Причина удаления...'}
+                value={deleteReason}
+                onChange={(e) => setDeleteReason(e.target.value)}
+                className="min-h-[80px]"
+              />
+            </div>
+          )}
           <ResponsiveModal.Footer>
             <Button
               variant="outline"
-              onClick={() => setIsDeleteArticleDialogOpen(false)}
-              disabled={deleteArticleMutation.isPending}
+              onClick={() => { setIsDeleteArticleDialogOpen(false); setDeleteReason(''); }}
+              disabled={isDeletePending}
             >
               {t('common.cancel') || 'Отмена'}
             </Button>
             <Button
               variant="destructive"
               onClick={handleDeleteArticle}
-              disabled={deleteArticleMutation.isPending}
+              disabled={isDeletePending || (isAdminDeleting && !deleteReason.trim())}
             >
-              {deleteArticleMutation.isPending
-                ? t('common.deleting') || 'Удаление...'
-                : t('article.deleteArticle') || 'Удалить'}
+              {isDeletePending
+                ? (t('common.deleting') || 'Удаление...')
+                : (t('article.deleteArticle') || 'Удалить')}
             </Button>
           </ResponsiveModal.Footer>
         </ResponsiveModal.Content>
