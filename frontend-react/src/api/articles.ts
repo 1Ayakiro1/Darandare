@@ -678,9 +678,14 @@ export async function getArticle(
     // Если RLS заблокировал SELECT (pending_review статья без published_at),
     // пробуем получить через admin-panel edge function (service_role обходит RLS)
     if (fallbackData == null) {
+      logger.info('Article not found via direct select, trying admin-panel fallback', { articleId, userId })
       const fetchedViaAdmin = await tryGetArticleViaAdminPanel(articleId, userId)
-      if (fetchedViaAdmin) return fetchedViaAdmin
+      if (fetchedViaAdmin) {
+        logger.info('Article fetched via admin-panel fallback', { articleId })
+        return fetchedViaAdmin
+      }
 
+      logger.warn('Article not found via any method', { articleId, userId })
       const notFound = new Error('Article not found') as Error & { code?: string }
       notFound.code = 'PGRST116'
       throw notFound

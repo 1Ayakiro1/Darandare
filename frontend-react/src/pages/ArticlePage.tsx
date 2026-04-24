@@ -711,8 +711,13 @@ export default function ArticlePage() {
     try {
       await adminPanelApi('moderation.approve', { content_type: 'article', content_id: String(article.id) })
       toast.success(t('admin.moderation.approved'))
+      // Инвалидируем все кэши, связанные со статьями
       queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.invalidateQueries({ queryKey: queryKeys.articlesPrefix() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.forYou() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix() })
+      queryClient.invalidateQueries({ queryKey: ['user-articles-formatted'] })
+      queryClient.invalidateQueries({ queryKey: ['user-articles-stats'] })
     } catch (e: any) {
       toast.error(e?.message || t('common.error'))
     }
@@ -725,6 +730,10 @@ export default function ArticlePage() {
       toast.success(t('admin.moderation.rejected'))
       queryClient.invalidateQueries({ queryKey: queryKeys.article(id!, undefined) })
       queryClient.invalidateQueries({ queryKey: queryKeys.articlesPrefix() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.forYou() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.trendingArticlesSnapshotPrefix() })
+      queryClient.invalidateQueries({ queryKey: ['user-articles-formatted'] })
+      queryClient.invalidateQueries({ queryKey: ['user-articles-stats'] })
     } catch (e: any) {
       toast.error(e?.message || t('common.error'))
     }
