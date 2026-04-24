@@ -641,7 +641,7 @@ async function handleAdsList(
 
   let q = adminClient
     .from("ad_campaigns")
-    .select("id, advertiser_id, type, title, content, link_url, image_url, pricing_model, price, status, rejection_reason, impressions, clicks, starts_at, ends_at, created_at, profiles!ad_campaigns_advertiser_id_fkey(username, avatar_url)", { count: "exact" })
+    .select("id, advertiser_id, type, title, content, link_url, image_url, pricing_model, price, status, rejection_reason, impressions, clicks, starts_at, ends_at, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
@@ -649,7 +649,39 @@ async function handleAdsList(
 
   const { data, count, error } = await q;
   if (error) return err("Failed to list ad campaigns", 500);
-  return json({ items: data || [], total: count || 0, page, limit });
+
+  // Enrich with advertiser profile info (advertiser_id → advertisers.user_id → profiles)
+  const items = data || [];
+  if (items.length > 0) {
+    const advertiserIds = [...new Set(items.map((c: any) => c.advertiser_id))];
+    const { data: advertisers } = await adminClient
+      .from("advertisers")
+      .select("id, user_id")
+      .in("id", advertiserIds);
+    const advMap = new Map((advertisers || []).map((a: any) => [a.id, a.user_id]));
+
+    const userIds = [...new Set([...advMap.values()].filter(Boolean))];
+    let profileMap = new Map<string, any>();
+    if (userIds.length > 0) {
+      const { data: profiles } = await adminClient
+        .from("profiles")
+        .select("id, username, avatar_url")
+        .in("id", userIds);
+      profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
+    }
+
+    for (const item of items) {
+      const uid = advMap.get(item.advertiser_id);
+      if (uid) {
+        const profile = profileMap.get(uid);
+        (item as any).advertiser = profile ? { username: profile.username, avatar_url: profile.avatar_url } : null;
+      } else {
+        (item as any).advertiser = null;
+      }
+    }
+  }
+
+  return json({ items, total: count || 0, page, limit });
 }
 
 async function handleAdsApprove(
@@ -667,21 +699,24 @@ async function handleAdsApprove(
     .eq("id", campaignId);
   if (error) return err("Failed to approve ad campaign", 500);
 
-  // Notify advertiser
+  // Notify advertiser (advertiser_id → advertisers.user_id)
   const { data: campaign } = await adminClient
     .from("ad_campaigns")
     .select("advertiser_id, title")
     .eq("id", campaignId)
     .maybeSingle();
   if (campaign?.advertiser_id) {
-    await adminClient.from("notifications").insert({
-      user_id: campaign.advertiser_id,
-      type: "system_announcement",
-      metadata: {
-        title: "Ad campaign approved",
-        message: `Your ad campaign "${campaign.title || "(untitled)"}" has been approved and is now active.`,
-      },
-    });
+    const { data: adv } = await adminClient.from("advertisers").select("user_id").eq("id", campaign.advertiser_id).maybeSingle();
+    if (adv?.user_id) {
+      await adminClient.from("notifications").insert({
+        user_id: adv.user_id,
+        type: "system_announcement",
+        metadata: {
+          title: "Ad campaign approved",
+          message: `Your ad campaign "${campaign.title || "(untitled)"}" has been approved and is now active.`,
+        },
+      });
+    }
   }
 
   await auditLog(adminClient, admin.id, "ads.approve", "ad_campaign", campaignId, {}, ip);
@@ -704,21 +739,24 @@ async function handleAdsReject(
     .eq("id", campaignId);
   if (error) return err("Failed to reject ad campaign", 500);
 
-  // Notify advertiser
+  // Notify advertiser (advertiser_id → advertisers.user_id)
   const { data: campaign } = await adminClient
     .from("ad_campaigns")
     .select("advertiser_id, title")
     .eq("id", campaignId)
     .maybeSingle();
   if (campaign?.advertiser_id) {
-    await adminClient.from("notifications").insert({
-      user_id: campaign.advertiser_id,
-      type: "system_announcement",
-      metadata: {
-        title: "Ad campaign rejected",
-        message: `Your ad campaign "${campaign.title || "(untitled)"}" was not approved.${reason ? ` Reason: ${reason}` : ""}`,
-      },
-    });
+    const { data: adv } = await adminClient.from("advertisers").select("user_id").eq("id", campaign.advertiser_id).maybeSingle();
+    if (adv?.user_id) {
+      await adminClient.from("notifications").insert({
+        user_id: adv.user_id,
+        type: "system_announcement",
+        metadata: {
+          title: "Ad campaign rejected",
+          message: `Your ad campaign "${campaign.title || "(untitled)"}" was not approved.${reason ? ` Reason: ${reason}` : ""}`,
+        },
+      });
+    }
   }
 
   await auditLog(adminClient, admin.id, "ads.reject", "ad_campaign", campaignId, { reason }, ip);

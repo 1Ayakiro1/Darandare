@@ -39,7 +39,7 @@ interface AdCampaignItem {
   starts_at: string | null;
   ends_at: string | null;
   created_at: string;
-  profiles?: { username: string; avatar_url: string | null };
+  advertiser?: { username: string; avatar_url: string | null };
 }
 
 type StatusFilter = '' | 'pending' | 'approved' | 'active' | 'rejected' | 'completed';
@@ -170,12 +170,12 @@ export default function AdminAdsPage() {
               <CardContent className="pt-6">
                 <div className="flex items-start gap-4">
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src={item.profiles?.avatar_url || undefined} />
-                    <AvatarFallback>{item.profiles?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                    <AvatarImage src={item.advertiser?.avatar_url || undefined} />
+                    <AvatarFallback>{item.advertiser?.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <p className="font-medium text-sm">{item.profiles?.username}</p>
+                      <p className="font-medium text-sm">{item.advertiser?.username}</p>
                       <span className="text-xs text-muted-foreground">
                         {new Date(item.created_at).toLocaleString()}
                       </span>
