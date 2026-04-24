@@ -13,6 +13,9 @@ import { slateToBlockNote } from '@/lib/slate-to-blocknote';
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils';
 import { CONTENT_MAX_LENGTH, MAX_ARTICLE_HUBS } from '@/pages/create-edit/constants';
 import type { Article, ArticleDifficulty, ArticleSortOption } from '@/types/article';
+import { getRoleByUuid } from '@/config/admins';
+
+const MOD_ROLES = ['owner', 'main_admin', 'admin', 'super_admin', 'moderator'];
 
 /** Extract plain text from ProseMirror document structure */
 function extractTextFromProseMirror(content: any): string {
@@ -680,10 +683,23 @@ export async function getArticle(
       throw notFound
     }
 
-    // Проверяем, что черновики видны только автору
+    // Проверяем, что неопубликованные статьи видны только автору или модераторам/админам
     if (!fallbackData.published_at) {
-      if (!userId || fallbackData.author_id !== userId) {
-        throw new Error('Article not found')
+      const isAuthor = userId && fallbackData.author_id === userId
+      if (!isAuthor) {
+        // Проверяем роль пользователя — админы/модераторы могут видеть pending_review статьи
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', userId)
+          .maybeSingle()
+        const dbRole = profileData?.role || ''
+        const overrideRole = getRoleByUuid(userId) || ''
+        const effectiveRole = MOD_ROLES.includes(dbRole) ? dbRole : overrideRole
+        const isModerator = MOD_ROLES.includes(effectiveRole)
+        if (!isModerator) {
+          throw new Error('Article not found')
+        }
       }
     }
 
