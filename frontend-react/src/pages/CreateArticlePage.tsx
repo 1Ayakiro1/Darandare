@@ -1468,7 +1468,9 @@ export default function CreateArticlePage() {
         logger.warn('Failed to clear drafts', e)
       }
 
-      toast.success(t('createArticle.articlePublished'))
+      toast.success(resultArticle.publishedAt
+        ? t('createArticle.articlePublished')
+        : t('createArticle.articleSentToReview'))
       
       navigate(`${communityBase}/articles/${resultArticle.id}`, { replace: true })
 

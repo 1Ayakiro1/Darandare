@@ -3898,6 +3898,8 @@
     "saveCooldownDescription": "Пожалуйста, подождите {seconds} секунд(ы) перед повторным сохранением.",
     "articlePublished": "Статья опубликована!",
     "articlePublishedDescription": "Ваша статья теперь доступна.",
+    "articleSentToReview": "Статья отправлена на модерацию",
+    "articleSentToReviewDescription": "После проверки модератором статья будет опубликована.",
     "publicationFailed": "Ошибка публикации",
     "publicationFailedDescription": "Что-то пошло не так при публикации вашей статьи.",
     "titleHint": "Выберите четкий, описательный заголовок, который отражает суть вашей статьи.",

@@ -3916,6 +3916,8 @@
     "saveCooldownDescription": "Please wait {seconds} second(s) before saving again.",
     "articlePublished": "Article published!",
     "articlePublishedDescription": "Your article is now live.",
+    "articleSentToReview": "Article sent for review",
+    "articleSentToReviewDescription": "After moderator approval, your article will be published.",
     "publicationFailed": "Publication failed",
     "publicationFailedDescription": "Something went wrong while publishing your article.",
     "titleHint": "Choose a clear, descriptive title that captures the essence of your article.",

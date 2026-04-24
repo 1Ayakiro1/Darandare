@@ -1785,7 +1785,9 @@ export default function EditArticlePage() {
 
       toast.success(wasUpdated
           ? t('createArticle.success.updated') || 'Article updated'
-          : t('createArticle.articlePublished'))
+          : (publishedArticle.publishedAt
+            ? t('createArticle.articlePublished')
+            : t('createArticle.articleSentToReview')))
       resetPreviewImage()
       setTitle('')
       setContent('')
