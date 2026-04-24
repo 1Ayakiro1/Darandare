@@ -146,7 +146,7 @@ export type AdminAction =
   | 'dashboard.stats' | 'dashboard.chart_data'
   | 'users.list' | 'users.view' | 'users.ban' | 'users.unban'
   | 'content.list' | 'content.delete' | 'content.hide'
-  | 'moderation.queue' | 'moderation.approve' | 'moderation.reject'
+  | 'moderation.queue' | 'moderation.get_article' | 'moderation.approve' | 'moderation.reject'
   | 'reports.list' | 'reports.resolve'
   | 'finance.list' | 'finance.stats'
   | 'audit.list'

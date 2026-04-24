@@ -675,7 +675,12 @@ export async function getArticle(
       throw fallbackError
     }
 
+    // Если RLS заблокировал SELECT (pending_review статья без published_at),
+    // пробуем получить через admin-panel edge function (service_role обходит RLS)
     if (fallbackData == null) {
+      const fetchedViaAdmin = await tryGetArticleViaAdminPanel(articleId, userId)
+      if (fetchedViaAdmin) return fetchedViaAdmin
+
       const notFound = new Error('Article not found') as Error & { code?: string }
       notFound.code = 'PGRST116'
       throw notFound
@@ -732,6 +737,45 @@ export async function getArticle(
   } catch (error: any) {
     logger.error('Error in getArticle', error);
     throw error;
+  }
+}
+
+/**
+ * Попытка получить статью через admin-panel edge function (service_role обходит RLS).
+ * Используется, когда обычный SELECT заблокирован RLS (pending_review статьи без published_at).
+ */
+async function tryGetArticleViaAdminPanel(
+  articleId: string,
+  userId?: string
+): Promise<Article | null> {
+  if (!userId) return null
+
+  // Проверяем, является ли пользователь модератором/админом
+  const overrideRole = getRoleByUuid(userId) || ''
+  if (!MOD_ROLES.includes(overrideRole)) {
+    // Проверяем роль в БД
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle()
+    const dbRole = profileData?.role || ''
+    const effectiveRole = MOD_ROLES.includes(dbRole) ? dbRole : overrideRole
+    if (!MOD_ROLES.includes(effectiveRole)) return null
+  }
+
+  try {
+    const { adminPanelApi } = await import('@/api/adminPanel')
+    const result = await adminPanelApi<any>('moderation.get_article', { article_id: articleId })
+    if (!result) return null
+
+    // result содержит данные статьи из service_role — преобразуем как обычно
+    const hubs = result._hubs || []
+    const dataWithHubs = { ...result, hubs, user_reaction: null }
+    return transformArticle(dataWithHubs, userId)
+  } catch (e) {
+    logger.warn('tryGetArticleViaAdminPanel failed:', e)
+    return null
   }
 }
 

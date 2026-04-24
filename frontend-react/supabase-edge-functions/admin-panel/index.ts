@@ -555,6 +555,34 @@ async function handleModerationQueue(
   return err("Invalid content_type");
 }
 
+async function handleModerationGetArticle(
+  adminClient: ReturnType<typeof getAdminClient>,
+  params: Record<string, unknown>
+) {
+  const articleId = params.article_id as string;
+  if (!articleId) return err("Missing article_id");
+
+  const { data, error } = await adminClient
+    .from("articles")
+    .select(`*, author:profiles!articles_author_id_fkey(id, username, tag, avatar_url)`)
+    .eq("id", articleId)
+    .maybeSingle();
+
+  if (error) { console.error("[moderation.get_article] DB error:", error); return err("Failed to fetch article", 500); }
+  if (!data) return err("Article not found", 404);
+
+  // Also fetch hubs
+  const { data: hubRows } = await adminClient
+    .from("article_hubs")
+    .select("hubs!inner(id, name, slug)")
+    .eq("article_id", articleId);
+  const hubs = Array.isArray(hubRows)
+    ? hubRows.map((r: any) => ({ id: String(r.hubs?.id ?? r.hub_id), name: String(r.hubs?.name ?? ""), slug: String(r.hubs?.slug ?? "") }))
+    : [];
+
+  return json({ ...data, _hubs: hubs });
+}
+
 async function handleModerationApprove(
   adminClient: ReturnType<typeof getAdminClient>,
   admin: AdminUser,
@@ -1425,6 +1453,8 @@ Deno.serve(async (req: Request) => {
 
       case "moderation.queue":
         return await handleModerationQueue(adminClient, params);
+      case "moderation.get_article":
+        return await handleModerationGetArticle(adminClient, params);
       case "moderation.approve":
         return await handleModerationApprove(adminClient, admin, params, clientIp || undefined);
       case "moderation.reject":
