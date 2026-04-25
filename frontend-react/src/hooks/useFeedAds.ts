@@ -44,6 +44,8 @@ export function useFeedAds<T>(
     enabled,
   })
 
+  console.log('[useFeedAds]', { adType, realmId, adsCount: ads.length, itemsCount: items.length, enabled })
+
   // No ads → return original items wrapped
   if (ads.length === 0) {
     return items.map((data) => ({ type: 'item' as const, data }))
@@ -52,19 +54,21 @@ export function useFeedAds<T>(
   // Interleave ads into items
   const result: FeedEntry<T>[] = []
   let adIndex = 0
+  let itemsSinceLastAd = 0
 
   for (let i = 0; i < items.length; i++) {
     result.push({ type: 'item', data: items[i] })
+    itemsSinceLastAd++
 
-    // Insert first ad after FIRST_AD_AFTER items, then every AD_INTERVAL items
     const nextAdAfter = adIndex === 0 ? FIRST_AD_AFTER : AD_INTERVAL
     if (
-      (i + 1) % nextAdAfter === 0 &&
+      itemsSinceLastAd >= nextAdAfter &&
       i < items.length - 1 &&
       adIndex < ads.length
     ) {
       result.push({ type: 'ad', data: ads[adIndex] })
       adIndex++
+      itemsSinceLastAd = 0
     }
   }
 

@@ -190,6 +190,7 @@ export async function getFeedAds(
     logger.error('Error fetching feed ads', error)
     return []
   }
+  logger.debug('getFeedAds result', { type, realmId, count: data?.length })
   return (data ?? []).map(transformFeedAd)
 }
 
