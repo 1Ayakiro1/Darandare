@@ -828,26 +828,32 @@ export async function getArticleContent(
  * Использует RPC increment_article_views (UUID-based), которая:
  * - Дедуплицирует просмотры (1 раз в час на пользователя)
  * - Работает с UUID article_id
+ * - Возвращает актуальное количество просмотров из БД
  */
 export async function incrementArticleViews(
   id: string | undefined,
   userId: string | undefined
-): Promise<void> {
+): Promise<number | null> {
   try {
     if (!id) {
-      return;
+      return null;
     }
 
-    const { error } = await supabase.rpc('increment_article_views', {
+    const { data, error } = await supabase.rpc('increment_article_views', {
       p_article_id: id,
       p_user_id: userId || null,
     });
 
     if (error) {
       logger.warn('[incrementArticleViews] RPC failed', error);
+      return null;
     }
+
+    // RPC возвращает { success: boolean, views: number, article_id: string, message: string }
+    return typeof data?.views === 'number' ? data.views : null;
   } catch (error) {
     logger.warn('[incrementArticleViews] unexpected error', error);
+    return null;
   }
 }
 
@@ -857,7 +863,7 @@ export async function incrementArticleViews(
 export async function incrementArticleView(
   id: string | number | undefined,
   userId?: string | number | undefined
-): Promise<void> {
+): Promise<number | null> {
   const idStr = id == null ? undefined : String(id);
   const userIdStr = userId == null ? undefined : String(userId);
   return incrementArticleViews(idStr, userIdStr);

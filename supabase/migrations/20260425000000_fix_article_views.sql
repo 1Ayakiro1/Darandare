@@ -4,8 +4,7 @@ CREATE TABLE IF NOT EXISTS public.article_views (
   article_id UUID NOT NULL REFERENCES public.articles(id) ON DELETE CASCADE,
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   ip_hash TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (article_id, user_id, created_at)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Индекс для быстрого поиска просмотров
@@ -21,19 +20,22 @@ CREATE POLICY article_views_insert_policy ON public.article_views
 CREATE POLICY article_views_select_policy ON public.article_views
   FOR SELECT USING (user_id = auth.uid());
 
+-- Удаляем старую версию функции с text параметром (если была)
+DROP FUNCTION IF EXISTS public.increment_article_views(UUID, TEXT);
+
 -- RPC функция для инкремента просмотров с UUID
--- Возвращает true если просмотр засчитан, false если дубликат
+-- Возвращает JSON с актуальным количеством просмотров из БД
 CREATE OR REPLACE FUNCTION public.increment_article_views(
   p_article_id UUID,
   p_user_id UUID DEFAULT NULL
 )
-RETURNS BOOLEAN
+RETURNS JSON
 LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
 DECLARE
   v_count INT;
-  v_ip_hash TEXT;
+  v_current_views BIGINT;
 BEGIN
   -- Проверяем, не просматривал ли этот пользователь статью за последний час
   IF p_user_id IS NOT NULL THEN
@@ -44,7 +46,16 @@ BEGIN
       AND created_at > now() - INTERVAL '1 hour';
     
     IF v_count > 0 THEN
-      RETURN FALSE; -- Дубликат, не инкрементим
+      -- Дубликат — не инкрементим, но возвращаем текущее значение
+      SELECT COALESCE(views, 0) INTO v_current_views
+      FROM public.articles WHERE id = p_article_id;
+      
+      RETURN json_build_object(
+        'success', FALSE,
+        'views', v_current_views,
+        'article_id', p_article_id,
+        'message', 'View already counted within the last hour'
+      );
     END IF;
   END IF;
 
@@ -57,9 +68,15 @@ BEGIN
   SET views = COALESCE(views, 0) + 1
   WHERE id = p_article_id;
 
-  RETURN TRUE;
+  -- Получаем актуальное значение после инкремента
+  SELECT COALESCE(views, 0) INTO v_current_views
+  FROM public.articles WHERE id = p_article_id;
+
+  RETURN json_build_object(
+    'success', TRUE,
+    'views', v_current_views,
+    'article_id', p_article_id,
+    'message', 'Views incremented successfully'
+  );
 END;
 $$;
-
--- Также обновляем search_articles чтобы она возвращала views
--- (проверяем, что views уже есть в возвращаемых полях)

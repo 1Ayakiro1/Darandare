@@ -299,14 +299,41 @@ export default function ArticlePage() {
 
     const timer = setTimeout(() => {
       incrementArticleViews(article.id, user?.id?.toString())
-        .then(() => {
-          const nextViews = (article.views ?? 0) + 1
+        .then((actualViews) => {
+          if (actualViews === null) return
+          const nextViews = actualViews
+          // Обновляем кэш детали статьи
           queryClient.setQueryData<Article>(queryKeys.article(id!, user?.id?.toString()), { ...article, views: nextViews })
+          // Обновляем кэш списка статей (лента, хаб, профиль)
           queryClient.setQueriesData<{ data: Article[]; total: number }>(
             { queryKey: queryKeys.articlesPrefix(), exact: false },
             (old) => {
               if (!old?.data) return old
               const idx = old.data.findIndex((a) => a.id === id)
+              if (idx === -1) return old
+              const list = [...old.data]
+              list[idx] = { ...list[idx], views: nextViews }
+              return { ...old, data: list }
+            }
+          )
+          // Обновляем кэш for-you ленты
+          queryClient.setQueriesData<any>(
+            { predicate: (q) => q.queryKey[0] === 'for-you' },
+            (old: any) => {
+              if (!old?.data) return old
+              const idx = old.data.findIndex((item: any) => item.type === 'article' && item.data?.id === id)
+              if (idx === -1) return old
+              const list = [...old.data]
+              list[idx] = { ...list[idx], data: { ...list[idx].data, views: nextViews } }
+              return { ...old, data: list }
+            }
+          )
+          // Обновляем кэш trending-articles
+          queryClient.setQueriesData<any>(
+            { predicate: (q) => q.queryKey[0] === 'trending-articles-snapshot' },
+            (old: any) => {
+              if (!old?.data) return old
+              const idx = old.data.findIndex((a: any) => a.id === id)
               if (idx === -1) return old
               const list = [...old.data]
               list[idx] = { ...list[idx], views: nextViews }
