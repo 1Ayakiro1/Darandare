@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Block } from '@blocknote/core'
 import { useQueryClient } from '@tanstack/react-query'
-import { createDraft, updateDraft, getDraft, getDrafts } from '@/api/drafts'
+import { createDraft, updateDraft, getDraft, deleteDraft } from '@/api/drafts'
 import type { Article } from '@/types/article'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
@@ -155,45 +155,23 @@ export function useDraftSync(params: UseDraftSyncParams) {
 
       let saved: Article
       if (draftId) {
+        // Есть draftId — обновляем существующий черновик
         try {
           saved = await updateDraft(draftId, draftData as any)
         } catch (error: any) {
+          // Если черновик не найден (удалён или чужой) — создаём новый
           if (error?.message?.includes('Draft not found') || error?.message?.includes('not found')) {
-            const existingDrafts = await getDrafts(0, 10)
-            const similar = existingDrafts.find(
-              (d) => d.title.trim() === finalDraftTitle && String(d.author?.id) === String(user.id)
-            )
-            if (similar) {
-              saved = await updateDraft(similar.id, draftData as any)
-              setDraftId(saved.id)
-            } else {
-              saved = await createDraft(draftData as any)
-              setDraftId(saved.id)
-            }
+            logger.warn('[useDraftSync] Draft not found, creating new one:', { draftId })
+            saved = await createDraft(draftData as any)
+            setDraftId(saved.id)
           } else {
             throw error
           }
         }
       } else {
-        try {
-          const existingDrafts = await getDrafts(0, 10)
-          const similar = existingDrafts.find(
-            (d) =>
-              d.title.trim() === finalDraftTitle &&
-              String(d.author?.id) === String(user.id) &&
-              (d.updatedAt ? new Date(d.updatedAt).getTime() > Date.now() - 60000 : false)
-          )
-          if (similar) {
-            saved = await updateDraft(similar.id, draftData as any)
-            setDraftId(saved.id)
-          } else {
-            saved = await createDraft(draftData as any)
-            setDraftId(saved.id)
-          }
-        } catch {
-          saved = await createDraft(draftData as any)
-          setDraftId(saved.id)
-        }
+        // Нет draftId — создаём новый черновик
+        saved = await createDraft(draftData as any)
+        setDraftId(saved.id)
       }
 
       setLastDraftSaveTime(Date.now())
@@ -229,7 +207,6 @@ export function useDraftSync(params: UseDraftSyncParams) {
       }
       const now = Date.now()
       if (now - lastDraftSaveTime < DRAFT_SAVE_COOLDOWN) {
-        const remaining = Math.ceil((DRAFT_SAVE_COOLDOWN - (now - lastDraftSaveTime)) / 1000)
         toast.warning(t('createArticle.saveCooldown') || 'Please wait')
         return
       }
@@ -321,6 +298,19 @@ export function useDraftSync(params: UseDraftSyncParams) {
     skipSaveDraftOnUnmountRef.current = true
   }, [])
 
+  const removeDraft = useCallback(
+    async (id: string): Promise<void> => {
+      try {
+        await deleteDraft(id)
+        queryClient.invalidateQueries({ queryKey: ['drafts'] })
+        logger.debug('[useDraftSync] Draft removed:', { id })
+      } catch (error) {
+        logger.warn('[useDraftSync] Failed to remove draft:', error)
+      }
+    },
+    [queryClient]
+  )
+
   return {
     isSavingDraft,
     isLoadingDraft,
@@ -329,6 +319,7 @@ export function useDraftSync(params: UseDraftSyncParams) {
     loadDraft,
     markPublished,
     markSkipSaveOnUnmount,
+    removeDraft,
     loadedDraftIdRef,
     publishedSuccessfullyRef,
     skipSaveDraftOnUnmountRef,

@@ -26,7 +26,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Drawer } from '@/components/ui/drawer'
-import { createDraft, updateDraft, getDraft } from '@/api/drafts'
+import { createDraft, updateDraft, getDraft, deleteDraft } from '@/api/drafts'
 import { createArticle, updateArticle, getArticle } from '@/api/articles'
 import type { Article } from '@/types/article'
 import { uploadImage } from '@/lib/upload'
@@ -930,72 +930,20 @@ export default function EditArticlePage() {
       let saved: Article
       if (draftId) {
         try {
-          // Пытаемся обновить существующий черновик
           saved = await updateDraft(draftId, draftData)
-          logger.debug('[CreateArticlePage] Updated existing draft (manual save):', { id: saved.id })
+          logger.debug('[EditArticlePage] Updated existing draft (manual save):', { id: saved.id })
         } catch (error: any) {
-          // Если черновик не найден, проверяем существование похожего перед созданием
           if (error?.message?.includes('Draft not found') || error?.message?.includes('not found')) {
-            logger.warn('[CreateArticlePage] Draft not found, checking for existing drafts before creating:', { draftId })
-            
-            try {
-              const { getDrafts } = await import('@/api/drafts')
-              const existingDrafts = await getDrafts(0, 10)
-              
-              // Ищем черновик с таким же заголовком и автором
-              const similarDraft = existingDrafts.find(d => 
-                d.title.trim() === finalDraftTitle.trim() && 
-                d.author.id === currentUser.id
-              )
-              
-              if (similarDraft) {
-                logger.debug('[CreateArticlePage] Found similar draft, updating it instead:', { id: similarDraft.id })
-                saved = await updateDraft(similarDraft.id, draftData)
-                setDraftId(saved.id)
-              } else {
-                // Создаем новый только если нет похожего
-                logger.warn('[CreateArticlePage] Creating new draft after not found:', { draftId })
-                saved = await createDraft(draftData)
-                setDraftId(saved.id)
-              }
-            } catch (checkError) {
-              // Если проверка не удалась, создаем новый
-              logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one:', checkError)
-              saved = await createDraft(draftData)
-              setDraftId(saved.id)
-            }
+            logger.warn('[EditArticlePage] Draft not found, creating new one:', { draftId })
+            saved = await createDraft(draftData)
+            setDraftId(saved.id)
           } else {
             throw error
           }
         }
       } else {
-        // Если нет draftId, проверяем существование похожего черновика перед созданием
-        try {
-          const { getDrafts } = await import('@/api/drafts')
-          const existingDrafts = await getDrafts(0, 10)
-          
-          // Ищем черновик с таким же заголовком и автором
-          const similarDraft = existingDrafts.find(d => 
-            d.title.trim() === finalDraftTitle.trim() && 
-            d.author.id === currentUser.id
-          )
-          
-          if (similarDraft) {
-            logger.debug('[CreateArticlePage] Found similar draft, updating it instead of creating new (manual save):', { id: similarDraft.id })
-            saved = await updateDraft(similarDraft.id, draftData)
-            setDraftId(saved.id)
-          } else {
-            // Создаем новый только если нет похожего
-            logger.debug('[CreateArticlePage] Creating new draft (no similar found, manual save)')
-            saved = await createDraft(draftData)
-            setDraftId(saved.id)
-          }
-        } catch (checkError) {
-          // Если проверка не удалась, создаем новый
-          logger.warn('[CreateArticlePage] Failed to check existing drafts, creating new one (manual save):', checkError)
-          saved = await createDraft(draftData)
-          setDraftId(saved.id)
-        }
+        saved = await createDraft(draftData)
+        setDraftId(saved.id)
       }
 
       setDraftId(saved.id)
@@ -1777,6 +1725,17 @@ export default function EditArticlePage() {
       // Не даём unmount-эффекту записать черновик в localStorage после успешной публикации
       publishedSuccessfullyRef.current = true
       userHasEditedRef.current = false
+      
+      // Удаляем черновик из БД при публикации — он больше не нужен
+      if (draftId) {
+        try {
+          await deleteDraft(draftId)
+          queryClient.invalidateQueries({ queryKey: ['drafts'] })
+          logger.debug('[EditArticlePage] Draft deleted after publish:', { draftId })
+        } catch (e) {
+          logger.warn('[EditArticlePage] Failed to delete draft after publish:', e)
+        }
+      }
       
       logger.debug('[CreateArticlePage] Article published:', {
         id: publishedArticle.id,

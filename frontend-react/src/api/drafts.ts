@@ -19,9 +19,22 @@ import type { Article } from '@/types/article'
  * - summary: text (соответствует excerpt)
  * - cover_url: text (соответствует preview_image)
  * - tags: _text (массив текста)
+ * - difficulty: text (easy/medium/hard)
  * - created_at: timestamptz
  * - updated_at: timestamptz
  */
+/**
+ * Преобразование difficulty из backend (easy/medium/hard) в frontend (beginner/intermediate/advanced)
+ */
+function mapDifficultyToFrontend(diff: string | null | undefined): 'beginner' | 'intermediate' | 'advanced' {
+  const map: Record<string, 'beginner' | 'intermediate' | 'advanced'> = {
+    easy: 'beginner',
+    medium: 'intermediate',
+    hard: 'advanced',
+  }
+  return map[diff ?? ''] || 'intermediate'
+}
+
 function transformDraft(draft: any, _userId?: string): Article {
   // Преобразуем content из text в строку (HTML) и JSON
   const rawContent = draft.content ?? '';
@@ -55,7 +68,7 @@ function transformDraft(draft: any, _userId?: string): Article {
     contentJSON: contentJSON, // JSON структура для редактора
     excerpt: draft.summary || '', // summary -> excerpt
     tags: draft.tags || [],
-    difficulty: (draft.difficulty || 'intermediate') as 'beginner' | 'intermediate' | 'advanced',
+    difficulty: mapDifficultyToFrontend(draft.difficulty),
     previewImage: draft.cover_url || undefined, // cover_url -> preview_image, null -> undefined
     author: draft.author || {
       id: draft.author_id,
@@ -186,6 +199,7 @@ export async function createDraft(data: {
         content: sanitizeBlockNoteContent(contentString), // content как text (JSON строка), blob URLs удалены
         summary: data.excerpt, // excerpt -> summary
         tags: data.tags,
+        difficulty: data.difficulty || 'medium',
         cover_url: stripBlobUrlForApi(data.previewImage) ?? null, // never persist blob URLs
         author_id: user.id,
       })
@@ -232,21 +246,6 @@ export async function updateDraft(
       throw new Error('Not authenticated');
     }
 
-    // Проверяем права доступа
-    const { data: existingDraft } = await supabase
-      .from('drafts')
-      .select('author_id')
-      .eq('id', id)
-      .single();
-
-    if (!existingDraft) {
-      throw new Error('Draft not found');
-    }
-
-    if (existingDraft.author_id !== user.id) {
-      throw new Error('You can only edit your own drafts');
-    }
-
     if (data.content !== undefined) {
       const contentBlocks = data.content?.blocks ?? (Array.isArray(data.content) ? data.content : []);
       if (getPlainTextFromBlocks(contentBlocks).length > CONTENT_MAX_LENGTH) {
@@ -264,12 +263,15 @@ export async function updateDraft(
     }
     if (data.excerpt !== undefined) updateData.summary = data.excerpt; // excerpt -> summary
     if (data.tags !== undefined) updateData.tags = data.tags;
+    if (data.difficulty !== undefined) updateData.difficulty = data.difficulty;
     if (data.previewImage !== undefined) updateData.cover_url = stripBlobUrlForApi(data.previewImage) ?? null;
 
+    // RLS гарантирует, что пользователь может обновлять только свои черновики
     const { data: draft, error } = await supabase
       .from('drafts')
       .update(updateData)
       .eq('id', id)
+      .eq('author_id', user.id) // явная проверка владельца
       .select(`
         *,
         author:profiles (
@@ -283,6 +285,10 @@ export async function updateDraft(
     if (error) {
       logger.error('Error updating draft', error);
       throw error;
+    }
+
+    if (!draft) {
+      throw new Error('Draft not found');
     }
 
     return transformDraft(draft, user.id);
@@ -303,25 +309,13 @@ export async function deleteDraft(id: string): Promise<boolean> {
       throw new Error('Not authenticated');
     }
 
-    // Проверяем права доступа
-    const { data: existingDraft } = await supabase
-      .from('drafts')
-      .select('author_id')
-      .eq('id', id)
-      .single();
-
-    if (!existingDraft) {
-      throw new Error('Draft not found');
-    }
-
-    if (existingDraft.author_id !== user.id) {
-      throw new Error('You can only delete your own drafts');
-    }
-
+    // RLS гарантирует, что пользователь может удалять только свои черновики
+    // Если черновик уже не существует — тихий успех (idempotent)
     const { error } = await supabase
       .from('drafts')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('author_id', user.id); // явная проверка владельца
 
     if (error) {
       logger.error('Error deleting draft', error);

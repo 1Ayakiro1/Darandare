@@ -121,6 +121,7 @@ export default function CreateArticlePage() {
     loadDraft,
     markPublished,
     markSkipSaveOnUnmount,
+    removeDraft,
     loadedDraftIdRef,
     publishedSuccessfullyRef,
     skipSaveDraftOnUnmountRef,
@@ -290,6 +291,10 @@ export default function CreateArticlePage() {
   // Обработчик: Удалить и выйти
   const handleExitDelete = useCallback(() => {
     markSkipSaveOnUnmount()
+    // Удаляем черновик из БД, если он был сохранён
+    if (draftId) {
+      removeDraft(draftId)
+    }
     // Очищаем localStorage - удаляем все ключи, начинающиеся с 'draft_'
     try {
       const draftKeys = Object.keys(localStorage).filter(k => k.startsWith('draft_'))
@@ -297,12 +302,12 @@ export default function CreateArticlePage() {
         localStorage.removeItem(k)
       })
       logger.debug('[CreateArticlePage] Cleared localStorage drafts:', { count: draftKeys.length })
-      
-      // Устанавливаем флаг в sessionStorage, чтобы предотвратить восстановление данных при следующем заходе
-      sessionStorage.setItem('draft_deleted', 'true')
     } catch (e) {
       logger.warn('[CreateArticlePage] Failed to clear localStorage:', e)
     }
+    
+    // Устанавливаем флаг в sessionStorage, чтобы предотвратить восстановление данных при следующем заходе
+    sessionStorage.setItem('draft_deleted', 'true')
     
     // Очищаем состояние формы
     setTitle('')
@@ -331,7 +336,7 @@ export default function CreateArticlePage() {
     } else {
       navigate(`${communityBase}/articles`, { replace: true })
     }
-  }, [blocker, navigate])
+  }, [blocker, navigate, draftId, removeDraft])
   
   // Обработчик: Продолжить редактирование
   const handleExitContinue = useCallback(() => {
@@ -1446,6 +1451,11 @@ export default function CreateArticlePage() {
 
       markPublished()
       userHasEditedRef.current = false
+      
+      // Удаляем черновик из БД при публикации — он больше не нужен
+      if (draftId) {
+        removeDraft(draftId)
+      }
       
       // Полностью удаляем кеш статей чтобы при следующем визите на ленту данные загрузились с сервера.
       // invalidateQueries не достаточно — персистентный кеш (localStorage) всё равно восстановит старые данные.

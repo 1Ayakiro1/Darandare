@@ -92,7 +92,7 @@ export default function DraftsPage() {
           : error instanceof Error
             ? error.message
             : undefined
-      toast.error({ title: t('drafts.deleteError'), description: msg ?? undefined })
+      toast.error(t('drafts.deleteError'), { description: msg ?? undefined })
     },
   })
 
@@ -104,47 +104,10 @@ export default function DraftsPage() {
           logger.warn('[DraftsPage] Found invalid draft:', draft)
           return false
         }
-        // Проверяем, что черновик не удален (если есть поле deleted_at)
-        if ((draft as any).deleted_at) {
-          logger.debug('[DraftsPage] Filtering out deleted draft:', draft.id)
-          return false
-        }
         return true
       })
 
-      // Убираем дубликаты - оставляем только самый свежий черновик для каждого уникального заголовка
-      const uniqueDrafts = new Map<string, typeof validDrafts[0]>()
-      
-      for (const draft of validDrafts) {
-        const titleKey = draft.title.trim().toLowerCase()
-        const existing = uniqueDrafts.get(titleKey)
-        
-        if (!existing) {
-          // Если нет черновика с таким заголовком, добавляем
-          uniqueDrafts.set(titleKey, draft)
-        } else {
-          // Если есть, сравниваем время обновления и оставляем более свежий
-          const existingTime = new Date(existing.updatedAt || existing.createdAt).getTime()
-          const currentTime = new Date(draft.updatedAt || draft.createdAt).getTime()
-          
-          if (currentTime > existingTime) {
-            // Текущий черновик свежее, заменяем
-            uniqueDrafts.set(titleKey, draft)
-            logger.debug('[DraftsPage] Replaced duplicate draft with newer one:', { 
-              oldId: existing.id, 
-              newId: draft.id, 
-              title: titleKey 
-            })
-          } else {
-            logger.debug('[DraftsPage] Skipped duplicate draft (older):', { 
-              id: draft.id, 
-              title: titleKey 
-            })
-          }
-        }
-      }
-
-      return Array.from(uniqueDrafts.values())
+      return validDrafts
         .map((draft) => ({
           ...draft,
           updatedAt: draft.updatedAt || draft.createdAt,
