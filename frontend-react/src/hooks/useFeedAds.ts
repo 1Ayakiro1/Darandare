@@ -1,6 +1,7 @@
 /**
  * Hook that fetches feed ads and interleaves them into an items list.
  * Ads are inserted every `interval` items. If no active ads exist, returns the original list unchanged.
+ * Uses useEffect+useState instead of React Query to avoid caching issues.
  */
 import { useState, useEffect } from 'react'
 import { getFeedAds } from '@/api/ads'
