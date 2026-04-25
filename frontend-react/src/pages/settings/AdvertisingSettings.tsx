@@ -38,6 +38,8 @@ export function AdvertisingSettings() {
     queryKey: ['my-ad-campaigns'],
     queryFn: getMyAdCampaigns,
     enabled: !!advertiserQuery.data,
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 
   // Fetch stats for selected campaign
