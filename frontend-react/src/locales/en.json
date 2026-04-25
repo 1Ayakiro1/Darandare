@@ -3287,6 +3287,12 @@
       "bannerImage": "Banner",
       "uploadBanner": "Click to upload banner",
       "uploading": "Uploading...",
+      "bannerSizeLabel": "Banner size",
+      "bannerSizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
       "pricingModel": "Pricing model",
       "price": "Price",
       "creating": "Creating...",

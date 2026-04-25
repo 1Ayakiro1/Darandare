@@ -160,6 +160,7 @@ export default function NotificationsPage() {
         link_url: ad.linkUrl,
         ad_content: ad.content,
         ad_image_url: ad.imageUrl,
+        ad_banner_size: ad.bannerSize,
       },
       createdAt: new Date().toISOString(),
     }))

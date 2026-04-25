@@ -1,6 +1,7 @@
 export type AdCampaignType = 'notification' | 'feed_article' | 'feed_discussion' | 'profile_banner' | 'home_banner'
 export type AdPricingModel = 'fixed' | 'daily'
 export type AdCampaignStatus = 'draft' | 'pending' | 'approved' | 'active' | 'paused' | 'completed' | 'rejected'
+export type BannerSize = 'small' | 'medium' | 'large'
 
 export interface Advertiser {
   id: string
@@ -19,6 +20,7 @@ export interface AdCampaign {
   content: string
   linkUrl?: string | null
   imageUrl?: string | null
+  bannerSize?: BannerSize | null
   pricingModel: AdPricingModel
   price: number
   targetRealmId?: string | null
@@ -55,6 +57,7 @@ export interface FeedAd {
   linkUrl?: string | null
   imageUrl?: string | null
   advertiserName: string
+  bannerSize?: BannerSize | null
   isAd: true
 }
 
@@ -64,6 +67,7 @@ export interface CreateAdCampaignInput {
   content: string
   linkUrl?: string | null
   imageUrl?: string | null
+  bannerSize?: BannerSize | null
   pricingModel: AdPricingModel
   price: number
   targetRealmId?: string | null
@@ -93,6 +97,18 @@ export const AD_STATUS_LABEL_KEYS: Record<AdCampaignStatus, string> = {
   paused: 'settings.advertising.statuses.paused',
   completed: 'settings.advertising.statuses.completed',
   rejected: 'settings.advertising.statuses.rejected',
+}
+
+export const BANNER_SIZE_LABEL_KEYS: Record<BannerSize, string> = {
+  small: 'settings.advertising.bannerSizes.small',
+  medium: 'settings.advertising.bannerSizes.medium',
+  large: 'settings.advertising.bannerSizes.large',
+}
+
+export const BANNER_SIZE_HEIGHTS: Record<BannerSize, number> = {
+  small: 100,
+  medium: 160,
+  large: 220,
 }
 
 // Legacy aliases for backward compat — will be removed

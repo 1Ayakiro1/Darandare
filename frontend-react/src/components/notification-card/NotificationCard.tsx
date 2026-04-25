@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { getNotificationIcon, formatNotificationMessage } from '@/lib/notifications'
 import { timeAgo } from '@/lib/date'
 import type { Notification } from '@/types/notification'
+import { BANNER_SIZE_HEIGHTS, type BannerSize } from '@/types/ad'
 
 export type NotificationCardNotification = Notification & { message?: string; isUnread?: boolean }
 
@@ -214,6 +215,24 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
               </button>
             )}
           </header>
+          {/* Ad banner image at the bottom */}
+          {isAd && notification.metadata?.ad_image_url && (() => {
+            const size = (notification.metadata?.ad_banner_size as BannerSize) ?? 'medium'
+            const height = BANNER_SIZE_HEIGHTS[size] ?? 160
+            return (
+              <div className={cn(
+                'mt-2 overflow-hidden rounded-[var(--radius-sm)]',
+                alignAvatarLeft ? 'mx-1 mb-1' : '-mx-[var(--card-padding-inline)] mb-[calc(-1*var(--card-padding-block))]'
+              )}>
+                <img
+                  src={notification.metadata.ad_image_url as string}
+                  alt={notification.metadata?.ad_title as string || 'Ad banner'}
+                  className="w-full object-cover"
+                  style={{ maxHeight: height }}
+                />
+              </div>
+            )
+          })()}
         </CardContent>
       </Card>
     </div>

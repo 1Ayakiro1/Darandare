@@ -5,8 +5,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toast } from 'sonner'
 import { createAdCampaign } from '@/api/ads'
-import type { AdCampaignType, AdPricingModel, CreateAdCampaignInput, AdCampaign } from '@/types/ad'
-import { AD_TYPE_LABEL_KEYS, AD_PRICING_LABEL_KEYS } from '@/types/ad'
+import type { AdCampaignType, AdPricingModel, CreateAdCampaignInput, AdCampaign, BannerSize } from '@/types/ad'
+import { AD_TYPE_LABEL_KEYS, AD_PRICING_LABEL_KEYS, BANNER_SIZE_LABEL_KEYS } from '@/types/ad'
 import { useTranslation } from '@/hooks/useTranslation'
 import { uploadImage } from '@/lib/upload'
 import { UploadSimple, X } from '@phosphor-icons/react'
@@ -39,6 +39,7 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
   const [imageUrl, setImageUrl] = useState(campaign?.imageUrl ?? '')
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [bannerSize, setBannerSize] = useState<BannerSize>(campaign?.bannerSize ?? 'medium')
   const [pricingModel, setPricingModel] = useState<AdPricingModel>(campaign?.pricingModel ?? 'daily')
   const [price, setPrice] = useState(campaign?.price ?? (DEFAULT_PRICES[type][pricingModel] || 0))
 
@@ -71,6 +72,7 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
       content: content.trim(),
       linkUrl: linkUrl.trim() || null,
       imageUrl: imageUrl.trim() || null,
+      bannerSize,
       pricingModel,
       price,
     })
@@ -193,6 +195,27 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
                   )}
                 </button>
               )}
+            </div>
+
+            {/* Banner size */}
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('settings.advertising.bannerSizeLabel')}</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['small', 'medium', 'large'] as BannerSize[]).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setBannerSize(size)}
+                    className={`px-3 py-2 rounded-[var(--radius-md)] text-xs text-center transition-colors border ${
+                      bannerSize === size
+                        ? 'border-primary bg-primary/5 text-primary font-medium'
+                        : 'border-border bg-background text-foreground hover:bg-surface-hover'
+                    }`}
+                  >
+                    {t(BANNER_SIZE_LABEL_KEYS[size])}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Pricing */}

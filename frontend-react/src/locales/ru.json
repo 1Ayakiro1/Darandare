@@ -3276,6 +3276,12 @@
       "bannerImage": "Баннер",
       "uploadBanner": "Нажмите, чтобы загрузить баннер",
       "uploading": "Загрузка...",
+      "bannerSizeLabel": "Размер баннера",
+      "bannerSizes": {
+        "small": "Маленький",
+        "medium": "Средний",
+        "large": "Большой"
+      },
       "pricingModel": "Модель оплаты",
       "price": "Цена",
       "creating": "Создание...",

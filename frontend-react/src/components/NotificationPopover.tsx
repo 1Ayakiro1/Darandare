@@ -8,7 +8,9 @@ import { ArrowRight, CircleNotch } from '@phosphor-icons/react'
 import { Bell } from '@phosphor-icons/react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { getNotifications, getUnreadCount, markAsRead, getRecentNotifications } from '@/api/notifications'
-import type { Notification } from '@/types/notification'
+import { getNotificationAds, recordAdImpression } from '@/api/ads'
+import type { Notification, NotificationType } from '@/types/notification'
+import type { FeedAd } from '@/types/ad'
 import { cn } from '@/lib/utils'
 import { getNotificationNavigationPath } from '@/lib/notifications'
 import { NotificationCard } from '@/components/notification-card'
@@ -90,14 +92,53 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
     refetchOnMount: true,
   })
 
+  // Fetch notification-type ad campaigns
+  const { data: adNotifications = [] } = useQuery({
+    queryKey: ['notification-ads'],
+    queryFn: () => getNotificationAds(3),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    enabled: isOpen,
+  })
+
   // Show unread first, but if no unread, show recent notifications
+  // Merge ad notifications into the list
   const displayNotifications = (() => {
+    const adNotifs: Notification[] = adNotifications.map((ad: FeedAd) => ({
+      id: `ad-${ad.id}`,
+      type: 'ad' as NotificationType,
+      realmId: null,
+      realmSlug: null,
+      actor: { id: ad.id, username: ad.advertiserName, avatar: ad.imageUrl || undefined },
+      isRead: true,
+      readAt: null,
+      metadata: {
+        ad_title: ad.title,
+        advertiser_name: ad.advertiserName,
+        link_url: ad.linkUrl,
+        ad_content: ad.content,
+        ad_image_url: ad.imageUrl,
+        ad_banner_size: ad.bannerSize,
+      },
+      createdAt: new Date().toISOString(),
+    }))
     const unread = notifications.filter((n) => !n.isRead)
-    if (unread.length > 0) {
-      return unread.slice(0, POPOVER_MAX_ITEMS)
+    const base = unread.length > 0
+      ? unread.slice(0, POPOVER_MAX_ITEMS)
+      : recentNotifications.slice(0, POPOVER_MAX_ITEMS)
+    // Insert 1st ad after 2nd notification
+    const result: Notification[] = []
+    let adIdx = 0
+    for (let i = 0; i < base.length; i++) {
+      result.push(base[i])
+      if (i === 1 && adIdx < adNotifs.length) {
+        result.push(adNotifs[adIdx++])
+      }
     }
-    // No unread notifications - show recent ones
-    return recentNotifications.slice(0, POPOVER_MAX_ITEMS)
+    while (adIdx < adNotifs.length && result.length < POPOVER_MAX_ITEMS) {
+      result.push(adNotifs[adIdx++])
+    }
+    return result.slice(0, POPOVER_MAX_ITEMS)
   })()
 
   const isLoading = isLoadingAll || (unreadCount === 0 && isLoadingRecent)
@@ -231,6 +272,16 @@ export function NotificationPopover({ triggerVariant = 'default', containerRef, 
       markAsReadMutation.mutate(notification.id)
     }
     setIsOpen(false)
+    // Ad notifications: open link in new tab + record click
+    if (notification.type === 'ad') {
+      const adId = notification.id.replace('ad-', '')
+      const linkUrl = notification.metadata?.link_url as string
+      recordAdImpression(adId, 'notification', true).catch(() => {})
+      if (linkUrl) {
+        window.open(linkUrl, '_blank', 'noopener,noreferrer')
+      }
+      return
+    }
     const path = getNotificationNavigationPath(notification)
     navigate(path)
   }

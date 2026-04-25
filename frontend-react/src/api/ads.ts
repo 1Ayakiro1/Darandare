@@ -27,6 +27,7 @@ function transformCampaign(raw: any): AdCampaign {
     content: raw.content,
     linkUrl: raw.link_url ?? null,
     imageUrl: raw.image_url ?? null,
+    bannerSize: raw.banner_size ?? null,
     pricingModel: raw.pricing_model,
     price: Number(raw.price),
     targetRealmId: raw.target_realm_id ? String(raw.target_realm_id) : null,
@@ -71,6 +72,7 @@ function transformFeedAd(raw: any): FeedAd {
     linkUrl: raw.link_url ?? null,
     imageUrl: raw.image_url ?? null,
     advertiserName: raw.advertiser_name,
+    bannerSize: raw.banner_size ?? null,
     isAd: true,
   }
 }
@@ -125,6 +127,7 @@ export async function createAdCampaign(input: CreateAdCampaignInput): Promise<st
     p_content: input.content,
     p_link_url: input.linkUrl ?? null,
     p_image_url: input.imageUrl ?? null,
+    p_banner_size: input.bannerSize ?? null,
     p_pricing_model: input.pricingModel,
     p_price: input.price,
     p_target_realm_id: input.targetRealmId ?? null,
