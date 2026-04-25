@@ -18,6 +18,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { Notification, NotificationType } from '@/types/notification'
 import { NOTIFICATION_TYPES } from '@/types/notification'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '@/api/notifications'
+import { getNotificationAds, recordAdImpression } from '@/api/ads'
+import type { FeedAd } from '@/types/ad'
 import type { GetNotificationsOptions } from '@/api/notifications'
 import { logger } from '@/lib/logger'
 import { useRateLimitHandler } from '@/hooks/useRateLimitHandler'
@@ -132,6 +134,50 @@ export default function NotificationsPage() {
     refetchOnReconnect: true,
     enabled: isAuthenticated,
   })
+
+  // Fetch notification-type ad campaigns
+  const { data: adNotifications = [] } = useQuery({
+    queryKey: ['notification-ads'],
+    queryFn: () => getNotificationAds(5),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+  })
+
+  // Merge ad notifications into regular notifications
+  const mergedNotifications = useMemo(() => {
+    const adNotifs: Notification[] = adNotifications.map((ad: FeedAd) => ({
+      id: `ad-${ad.id}`,
+      type: 'ad' as NotificationType,
+      realmId: null,
+      realmSlug: null,
+      actor: { id: ad.id, username: ad.advertiserName, avatar: ad.imageUrl || undefined },
+      isRead: true,
+      readAt: null,
+      metadata: {
+        ad_title: ad.title,
+        advertiser_name: ad.advertiserName,
+        link_url: ad.linkUrl,
+        ad_content: ad.content,
+        ad_image_url: ad.imageUrl,
+      },
+      createdAt: new Date().toISOString(),
+    }))
+    // Insert ads at the top, interleaved (1st ad after 2nd notification, etc.)
+    const result: Notification[] = []
+    let adIdx = 0
+    for (let i = 0; i < notifications.length; i++) {
+      result.push(notifications[i])
+      if (i === 1 && adIdx < adNotifs.length) {
+        result.push(adNotifs[adIdx++])
+      }
+    }
+    // Add remaining ads at the end
+    while (adIdx < adNotifs.length) {
+      result.push(adNotifs[adIdx++])
+    }
+    return result
+  }, [notifications, adNotifications])
 
   // Fetch unread count
   const { data: unreadCount = 0 } = useQuery({
@@ -259,13 +305,13 @@ export default function NotificationsPage() {
   )
 
   const filteredNotifications = useMemo(() => {
-    const byStatus = filterNotificationsByStatus(notifications, statusFilter)
+    const byStatus = filterNotificationsByStatus(mergedNotifications, statusFilter)
     return filterNotificationsByUiCategory(byStatus, selectedCategory)
-  }, [notifications, statusFilter, selectedCategory])
+  }, [mergedNotifications, statusFilter, selectedCategory])
 
   const categoryCounts = useMemo(
-    () => countByUiCategory(notifications, statusFilter),
-    [notifications, statusFilter]
+    () => countByUiCategory(mergedNotifications, statusFilter),
+    [mergedNotifications, statusFilter]
   )
 
   // Add computed fields to notifications (category = 'today' | 'yesterday' | YYYY-MM-DD)
@@ -486,6 +532,16 @@ export default function NotificationsPage() {
                         onActivate={() => {
                           if (!notification.isRead) {
                             handleMarkRead(notification.id)
+                          }
+                          // Ad notifications: open link in new tab + record click
+                          if (notification.type === 'ad') {
+                            const adId = notification.id.replace('ad-', '')
+                            const linkUrl = notification.metadata?.link_url as string
+                            recordAdImpression(adId, 'notification', true).catch(() => {})
+                            if (linkUrl) {
+                              window.open(linkUrl, '_blank', 'noopener,noreferrer')
+                            }
+                            return
                           }
                           const navigationPath = getNotificationNavigationPath(notification as Notification)
                           console.log('Notification clicked:', {

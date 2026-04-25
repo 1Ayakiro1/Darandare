@@ -4936,7 +4936,9 @@
       "userBanned": "Your account has been banned",
       "userBannedWithReason": "Your account has been banned. Reason: {reason}",
       "contentDeleted": "Your {contentType} \"{contentTitle}\" has been deleted by a moderator",
-      "contentDeletedWithReason": "Your {contentType} \"{contentTitle}\" has been deleted by a moderator. Reason: {reason}"
+      "contentDeletedWithReason": "Your {contentType} \"{contentTitle}\" has been deleted by a moderator. Reason: {reason}",
+      "adNotification": "Ad from {advertiserName}: {adTitle}",
+      "adNotificationGeneric": "Sponsored"
     },
     "official": "Platform"
   },

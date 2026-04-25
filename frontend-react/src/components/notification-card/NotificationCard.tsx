@@ -1,6 +1,6 @@
 import { useCallback, useState, memo } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
-import { Megaphone, CaretDown } from '@phosphor-icons/react'
+import { Megaphone, CaretDown, ArrowSquareOut } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -68,6 +68,7 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
   const [expanded, setExpanded] = useState(false)
   const Icon = getNotificationIcon(notification.type)
   const isSystemAnnouncement = notification.type === 'system_announcement'
+  const isAd = notification.type === 'ad'
   const isUnread = notification.isUnread ?? !notification.isRead
   const message = notification.message ?? formatNotificationMessage(notification, t as (key: string, params?: Record<string, unknown>) => string)
   const sourceTitle = getSourceTitle(notification)
@@ -110,7 +111,14 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
           )}
         >
           <header className="flex items-start gap-3">
-            {isSystemAnnouncement ? (
+            {isAd ? (
+              <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-sm)] border-0 bg-primary/5 ring-1 ring-primary/20">
+                <AvatarImage src={notification.metadata?.ad_image_url as string || undefined} alt="" className="rounded-[var(--radius-sm)] object-cover" />
+                <AvatarFallback className="rounded-[var(--radius-sm)] bg-primary/5 text-primary">
+                  <Megaphone className="h-4 w-4" />
+                </AvatarFallback>
+              </Avatar>
+            ) : isSystemAnnouncement ? (
               <Avatar className="h-10 w-10 shrink-0 rounded-[var(--radius-sm)] border-0 bg-primary/5 ring-1 ring-border/20">
                 <AvatarImage src="/darandare_app_logo.png" alt="Aetheris" className="rounded-[var(--radius-sm)]" />
                 <AvatarFallback className="rounded-[var(--radius-sm)] bg-primary/5 text-primary">
@@ -134,8 +142,13 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
                     isUnread ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
                   )}
                 >
-                  {isSystemAnnouncement ? 'Aetheris' : notification.actor.username}
+                  {isAd ? (notification.metadata?.advertiser_name as string || t('settings.advertising.adBadge')) : isSystemAnnouncement ? 'Aetheris' : notification.actor.username}
                 </span>
+                {isAd && (
+                  <Badge variant="secondary" className="text-[10px] px-1 py-0 h-3.5 sm:h-4 bg-primary/10 text-primary shrink-0">
+                    {t('settings.advertising.adBadge')}
+                  </Badge>
+                )}
                 {isSystemAnnouncement && (
                   <Badge variant="outline" className="text-[10px] sm:text-xs px-1 py-0 h-3.5 sm:h-4 border-primary/30 text-primary shrink-0">
                     {t('notifications.platform') || 'Платформа'}
@@ -157,12 +170,24 @@ export const NotificationCard = memo(function NotificationCard({ notification, o
               {/* Line 2: action text + «Title» */}
               <div className={cn('text-sm text-muted-foreground min-w-0', !expanded && 'truncate')}>
                 {message}
-                {sourceTitle && (
+                {sourceTitle && !isAd && (
                   <span className="ml-1 font-medium text-foreground/90">
                     «{expanded ? sourceTitle : truncateTitle(sourceTitle, 40)}»
                   </span>
                 )}
               </div>
+              {/* Ad link */}
+              {isAd && notification.metadata?.link_url && (() => {
+                try {
+                  const hostname = new URL(notification.metadata.link_url as string).hostname
+                  return (
+                    <div className="flex items-center gap-1 mt-0.5 text-xs text-primary/70">
+                      <ArrowSquareOut size={12} />
+                      <span className="truncate max-w-[200px]">{hostname}</span>
+                    </div>
+                  )
+                } catch { return null }
+              })()}
               {/* Expandable details */}
               {expanded && expandableContent && (
                 <div className="mt-1.5 text-sm text-foreground/80 whitespace-pre-wrap break-words rounded-[var(--radius-sm)] bg-muted/30 px-2.5 py-2">

@@ -190,6 +190,17 @@ export async function getFeedAds(
   return (data ?? []).map(transformFeedAd)
 }
 
+export async function getNotificationAds(limit: number = 5): Promise<FeedAd[]> {
+  const { data, error } = await supabase.rpc('get_notification_ads', {
+    p_limit: limit,
+  })
+  if (error) {
+    logger.error('Error fetching notification ads', error)
+    return []
+  }
+  return (data ?? []).map(transformFeedAd)
+}
+
 export async function recordAdImpression(
   campaignId: string,
   context: 'notification' | 'feed' | 'profile' | 'home',

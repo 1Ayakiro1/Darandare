@@ -47,6 +47,8 @@ export function getNotificationIcon(type: NotificationType): Icon {
       return ChatCircle
     case 'poll_ended':
       return Bell
+    case 'ad':
+      return Megaphone
     default:
       return Bell
   }
@@ -113,6 +115,13 @@ export function formatNotificationMessage(
       return reason
         ? t('notifications.messages.contentDeletedWithReason', { contentType, contentTitle, reason })
         : t('notifications.messages.contentDeleted', { contentType, contentTitle })
+    }
+    case 'ad': {
+      const advertiserName = (notification.metadata?.advertiser_name as string) ?? ''
+      const adTitle = (notification.metadata?.ad_title as string) ?? ''
+      return advertiserName
+        ? t('notifications.messages.adNotification', { advertiserName, adTitle })
+        : t('notifications.messages.adNotificationGeneric')
     }
     default:
       return t('notifications.messages.unknown')
@@ -209,7 +218,10 @@ export function getNotificationNavigationPath(notification: Notification): strin
       
     case 'poll_ended':
       return `${realmPrefix}/community`
-      
+    case 'ad': {
+      const linkUrl = (notification.metadata?.link_url as string) ?? ''
+      return linkUrl || '/community/notifications'
+    }
     default:
       return `${realmPrefix}/community`
   }

@@ -4900,7 +4900,9 @@
       "userBanned": "Ваш аккаунт был заблокирован",
       "userBannedWithReason": "Ваш аккаунт был заблокирован. Причина: {reason}",
       "contentDeleted": "Ваш {contentType} «{contentTitle}» был удалён модератором",
-      "contentDeletedWithReason": "Ваш {contentType} «{contentTitle}» был удалён модератором. Причина: {reason}"
+      "contentDeletedWithReason": "Ваш {contentType} «{contentTitle}» был удалён модератором. Причина: {reason}",
+      "adNotification": "Реклама от {advertiserName}: {adTitle}",
+      "adNotificationGeneric": "Рекламное предложение"
     },
     "official": "Платформа"
   },

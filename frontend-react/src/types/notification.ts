@@ -18,6 +18,7 @@ export type NotificationType =
   | 'system_announcement'
   | 'user_banned'
   | 'content_deleted'
+  | 'ad'
 
 /** All valid notification types (for URL param validation). */
 export const NOTIFICATION_TYPES: NotificationType[] = [
@@ -38,6 +39,7 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   'system_announcement',
   'user_banned',
   'content_deleted',
+  'ad',
 ]
 
 export type NotificationCategory = 'today' | 'this-week' | 'earlier'
