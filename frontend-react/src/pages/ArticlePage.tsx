@@ -229,6 +229,53 @@ export default function ArticlePage() {
     retryDelay: (attemptIndex) => Math.min(500 * 2 ** attemptIndex, 5000), // Уменьшаем задержку между попытками
   })
 
+  // Синхронизируем views из загруженной статьи во все кэши (лента, for-you, trending)
+  // Чтобы карточки показывали актуальное количество просмотров
+  useEffect(() => {
+    if (!article?.id || article.views == null) return
+    const articleViews = article.views
+
+    // Обновляем кэш списка статей (лента, хаб, профиль)
+    queryClient.setQueriesData<{ data: Article[]; total: number }>(
+      { queryKey: queryKeys.articlesPrefix(), exact: false },
+      (old) => {
+        if (!old?.data) return old
+        const idx = old.data.findIndex((a) => a.id === article.id)
+        if (idx === -1) return old
+        if (old.data[idx].views === articleViews) return old // уже актуально
+        const list = [...old.data]
+        list[idx] = { ...list[idx], views: articleViews }
+        return { ...old, data: list }
+      }
+    )
+    // Обновляем кэш for-you ленты
+    queryClient.setQueriesData<any>(
+      { predicate: (q) => q.queryKey[0] === 'for-you' },
+      (old: any) => {
+        if (!old?.data) return old
+        const idx = old.data.findIndex((item: any) => item.type === 'article' && item.data?.id === article.id)
+        if (idx === -1) return old
+        if (old.data[idx].data?.views === articleViews) return old
+        const list = [...old.data]
+        list[idx] = { ...list[idx], data: { ...list[idx].data, views: articleViews } }
+        return { ...old, data: list }
+      }
+    )
+    // Обновляем кэш trending-articles
+    queryClient.setQueriesData<any>(
+      { predicate: (q) => q.queryKey[0] === 'trending-articles-snapshot' },
+      (old: any) => {
+        if (!old?.data) return old
+        const idx = old.data.findIndex((a: any) => a.id === article.id)
+        if (idx === -1) return old
+        if (old.data[idx].views === articleViews) return old
+        const list = [...old.data]
+        list[idx] = { ...list[idx], views: articleViews }
+        return { ...old, data: list }
+      }
+    )
+  }, [article?.id, article?.views, queryClient])
+
   const effectiveArticle = article
   // Один пустой параграф от slateToBlockNote([]) не считаем контентом — иначе кэш списка (без content) даёт hasRealContent=true и показываются действия до загрузки тела.
   const blocks = (article as any)?.blockNoteBlocks
