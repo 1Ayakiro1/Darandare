@@ -4,7 +4,7 @@
  */
 import { supabase } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
-import { stripBlobUrlForApi } from '@/lib/r2-url-helper'
+import { stripBlobUrlForApi, sanitizeBlockNoteContent } from '@/lib/r2-url-helper'
 import { getPlainTextFromBlocks } from '@/pages/create-edit/utils'
 import { CONTENT_MAX_LENGTH } from '@/pages/create-edit/constants'
 import type { Article } from '@/types/article'
@@ -183,7 +183,7 @@ export async function createDraft(data: {
       .from('drafts')
       .insert({
         title: data.title,
-        content: contentString, // content как text (JSON строка)
+        content: sanitizeBlockNoteContent(contentString), // content как text (JSON строка), blob URLs удалены
         summary: data.excerpt, // excerpt -> summary
         tags: data.tags,
         cover_url: stripBlobUrlForApi(data.previewImage) ?? null, // never persist blob URLs
@@ -258,9 +258,9 @@ export async function updateDraft(
     if (data.title !== undefined) updateData.title = data.title;
     if (data.content !== undefined) {
       // Преобразуем content в JSON строку, если это массив
-      updateData.content = Array.isArray(data.content) 
-        ? JSON.stringify(data.content) 
-        : (typeof data.content === 'string' ? data.content : JSON.stringify(data.content || []));
+      updateData.content = sanitizeBlockNoteContent(Array.isArray(data.content)
+        ? JSON.stringify(data.content)
+        : (typeof data.content === 'string' ? data.content : JSON.stringify(data.content || [])));
     }
     if (data.excerpt !== undefined) updateData.summary = data.excerpt; // excerpt -> summary
     if (data.tags !== undefined) updateData.tags = data.tags;

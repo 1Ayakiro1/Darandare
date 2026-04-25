@@ -161,3 +161,62 @@ function canonicalBlogPath(pathOrUrl: string | null | undefined): string | null 
 export function getR2ImageSrcForBlog(url: string | null | undefined): string | null {
   return getR2ImageSrc(canonicalBlogPath(url) ?? url ?? null);
 }
+
+/**
+ * Sanitize BlockNote content by removing blob/data URLs from image blocks.
+ * Blob URLs are session-bound and must never be persisted to the database.
+ * Returns a deep-cloned content object with blob URLs replaced by empty strings.
+ */
+export function sanitizeBlockNoteContent(content: any): any {
+  if (content == null) return content;
+
+  // JSON string: parse → sanitize → stringify
+  if (typeof content === 'string') {
+    try {
+      const parsed = JSON.parse(content);
+      const sanitized = sanitizeBlockNoteContent(parsed);
+      return JSON.stringify(sanitized);
+    } catch {
+      return content;
+    }
+  }
+
+  if (typeof content !== 'object') return content;
+
+  // Handle { format, blocks } wrapper
+  if (content.blocks && Array.isArray(content.blocks)) {
+    return {
+      ...content,
+      blocks: sanitizeBlocks(content.blocks),
+    };
+  }
+
+  // Handle plain blocks array
+  if (Array.isArray(content)) {
+    return sanitizeBlocks(content);
+  }
+
+  return content;
+}
+
+function sanitizeBlocks(blocks: any[]): any[] {
+  return blocks.map((block: any) => {
+    if (!block || typeof block !== 'object') return block;
+    const clone = { ...block };
+
+    // Image blocks: strip blob/data URLs from props.url
+    if (clone.type === 'image' && clone.props) {
+      const url = clone.props.url;
+      if (typeof url === 'string' && (url.startsWith('blob:') || url.startsWith('data:'))) {
+        clone.props = { ...clone.props, url: '' };
+      }
+    }
+
+    // Recurse into children
+    if (Array.isArray(clone.children) && clone.children.length > 0) {
+      clone.children = sanitizeBlocks(clone.children);
+    }
+
+    return clone;
+  });
+}

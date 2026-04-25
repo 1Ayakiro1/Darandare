@@ -6,7 +6,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryConstants';
 import { logger } from '@/lib/logger';
-import { stripBlobUrlForApi } from '@/lib/r2-url-helper';
+import { stripBlobUrlForApi, sanitizeBlockNoteContent } from '@/lib/r2-url-helper';
 /** Slate converters are used only for legacy article content stored in Slate format; new content is stored as BlockNote. */
 // import { slateToProseMirror } from '@/lib/slate-to-prosemirror'; // Removed - TipTap dependencies deleted
 import { slateToBlockNote } from '@/lib/slate-to-blocknote';
@@ -957,7 +957,7 @@ export async function createArticle(input: {
 
     const insertData: Record<string, unknown> = {
       title: input.title,
-      content: input.content,
+      content: sanitizeBlockNoteContent(input.content),
       tags: input.tags,
       difficulty: input.difficulty,
       preview_image: stripBlobUrlForApi(input.previewImage) ?? null,
@@ -1094,7 +1094,7 @@ export async function updateArticle(
     // Обновляем статью
     const updateData: Record<string, unknown> = {};
     if (input.title !== undefined) updateData.title = input.title;
-    if (input.content !== undefined) updateData.content = input.content;
+    if (input.content !== undefined) updateData.content = sanitizeBlockNoteContent(input.content);
     if (input.tags !== undefined) updateData.tags = input.tags;
     if (input.difficulty !== undefined) updateData.difficulty = input.difficulty;
     if (input.previewImage !== undefined) updateData.preview_image = stripBlobUrlForApi(input.previewImage) ?? null;
