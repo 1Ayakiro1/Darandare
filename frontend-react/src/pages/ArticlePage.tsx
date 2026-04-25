@@ -31,7 +31,7 @@ import {
   CheckCircle,
   XCircle,
 } from '@phosphor-icons/react'
-import { getArticle, deleteArticle, deleteArticleAsAdmin, incrementArticleView, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
+import { getArticle, deleteArticle, deleteArticleAsAdmin, incrementArticleViews, getArticleFromListCache } from '@/api/articles'
 import { adminPanelApi } from '@/api/adminPanel'
 import { useArticleReactionMutation } from '@/hooks/useArticleReactionMutation'
 import { normalizeR2Url } from '@/lib/r2-url-helper'
@@ -329,24 +329,7 @@ export default function ArticlePage() {
     [article?.author?.username, article?.id]
   )
 
-  // Засчитываем просмотр спустя 10 секунд пребывания на странице
-  useEffect(() => {
-    const articleId = article?.id
-    if (!articleId) {
-      return;
-    }
-
-    const viewUserId = user?.id ? String(user.id) : undefined
-
-    const timer = setTimeout(() => {
-      incrementArticleView(articleId, viewUserId).catch((error) => {
-        logger.warn('[ArticlePage] Failed to increment article view:', error);
-      })
-    }, 10_000)
-    return () => {
-      clearTimeout(timer);
-    }
-  }, [article?.id, user?.id?.toString()])
+  // Просмотр засчитывается в useEffect выше (стр.295) через incrementArticleViews
 
   // Рефетчим статью и комментарии после загрузки пользователя, чтобы получить userReaction
   useEffect(() => {

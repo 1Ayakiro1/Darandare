@@ -824,55 +824,10 @@ export async function getArticleContent(
 }
 
 /**
- * Отдельно инкрементирует просмотры статьи после порога времени
- */
-export async function incrementArticleView(
-  id: string | number | undefined,
-  userId?: string | number | undefined
-): Promise<void> {
-  try {
-    if (id === undefined || id === null) {
-      return;
-    }
-
-    const normalizeId = (rawId: string | number): number | null => {
-      const raw = typeof rawId === 'number' ? rawId.toString() : rawId
-      const numericRegex = /^\d+$/;
-      if (numericRegex.test(raw)) return Number(raw);
-      return null; // RPC принимает только int4
-    };
-
-    const articleId = normalizeId(id);
-
-    if (articleId === null) {
-      return;
-    }
-
-    const userIdStr =
-      userId === undefined || userId === null
-        ? undefined
-        : typeof userId === 'number'
-          ? String(userId)
-          : userId
-
-    const { error } = await supabase.rpc('get_article_with_details', {
-      p_article_id: articleId,
-      p_user_id: userIdStr,
-      p_increment_views: true,
-    });
-
-    if (error) {
-      logger.warn('[incrementArticleView] RPC failed', error);
-    }
-  } catch (error) {
-    logger.warn('[incrementArticleView] unexpected error', error);
-  }
-}
-
-/**
  * Инкремент просмотров статьи (+1 к views)
- * Каждый пользователь может инкрементить только 1 раз в час для каждой статьи
- * Защита от накрутки просмотров
+ * Использует RPC increment_article_views (UUID-based), которая:
+ * - Дедуплицирует просмотры (1 раз в час на пользователя)
+ * - Работает с UUID article_id
  */
 export async function incrementArticleViews(
   id: string | undefined,
@@ -883,25 +838,9 @@ export async function incrementArticleViews(
       return;
     }
 
-    // Нормализуем UUID
-    const normalizeId = (rawId: string): string => {
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const uuidNoDashesRegex = /^[0-9a-f]{32}$/i;
-      
-      if (uuidRegex.test(rawId)) return rawId;
-      if (uuidNoDashesRegex.test(rawId)) {
-        return rawId.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
-      }
-      throw new Error(`Invalid UUID format: ${rawId}`);
-    };
-
-    const articleId = normalizeId(id);
-
-    // Используем get_article_with_details с инкрементом просмотров
-    const { error } = await supabase.rpc('get_article_with_details', {
-      p_article_id: articleId,
-      p_user_id: userId,
-      p_increment_views: true,
+    const { error } = await supabase.rpc('increment_article_views', {
+      p_article_id: id,
+      p_user_id: userId || null,
     });
 
     if (error) {
@@ -910,6 +849,18 @@ export async function incrementArticleViews(
   } catch (error) {
     logger.warn('[incrementArticleViews] unexpected error', error);
   }
+}
+
+/**
+ * @deprecated Use incrementArticleViews instead
+ */
+export async function incrementArticleView(
+  id: string | number | undefined,
+  userId?: string | number | undefined
+): Promise<void> {
+  const idStr = id == null ? undefined : String(id);
+  const userIdStr = userId == null ? undefined : String(userId);
+  return incrementArticleViews(idStr, userIdStr);
 }
 
 /**
