@@ -3,27 +3,30 @@ import { motion } from 'motion/react'
 import { Sparkle } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import type { Article } from '@/types/article'
+import type { FeedEntry } from '@/hooks/useFeedAds'
 
 interface TwoColumnMasonryProps {
-  articles: Article[]
+  entries: FeedEntry<Article>[]
   shouldReduceMotion: boolean
   placeholderText: string
   renderItem: (article: Article, idx: number) => React.ReactNode
+  renderAd?: (ad: FeedEntry<Article>) => React.ReactNode
 }
 
 export function TwoColumnMasonry({ 
-  articles, 
+  entries, 
   shouldReduceMotion, 
   placeholderText,
-  renderItem
+  renderItem,
+  renderAd,
 }: TwoColumnMasonryProps) {
   const leftInnerRef = useRef<HTMLDivElement>(null)
   const rightInnerRef = useRef<HTMLDivElement>(null)
   const [shorterCol, setShorterCol] = useState<1 | 2 | null>(null)
   const [placeholderGap, setPlaceholderGap] = useState(0)
 
-  const leftArticles = articles.filter((_, i) => i % 2 === 0)
-  const rightArticles = articles.filter((_, i) => i % 2 === 1)
+  const leftEntries = entries.filter((_, i) => i % 2 === 0)
+  const rightEntries = entries.filter((_, i) => i % 2 === 1)
 
   useEffect(() => {
     if (!leftInnerRef.current || !rightInnerRef.current) return
@@ -46,9 +49,9 @@ export function TwoColumnMasonry({
     observer.observe(rightInnerRef.current)
 
     return () => observer.disconnect()
-  }, [articles])
+  }, [entries])
 
-  const renderPlaceholder = (hasArticlesBefore: boolean) => {
+  const renderPlaceholder = () => {
     const isCompact = placeholderGap > 0 && placeholderGap < 200
 
     return (
@@ -69,41 +72,50 @@ export function TwoColumnMasonry({
     )
   }
 
-  const renderAnimatedItem = (article: Article, idx: number) => (
-    <motion.div
-      key={article.id}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        shouldReduceMotion
-          ? { duration: 0 }
-          : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
-      }
-    >
-      {renderItem(article, idx)}
-    </motion.div>
-  )
+  const renderEntry = (entry: FeedEntry<Article>, idx: number) => {
+    if (entry.type === 'ad') {
+      return (
+        <div key={`ad-${entry.data.id}`}>
+          {renderAd ? renderAd(entry) : null}
+        </div>
+      )
+    }
+    return (
+      <motion.div
+        key={entry.data.id}
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={
+          shouldReduceMotion
+            ? { duration: 0 }
+            : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+        }
+      >
+        {renderItem(entry.data, idx)}
+      </motion.div>
+    )
+  }
 
   return (
     <div className="flex items-stretch gap-4">
       <div className="flex-1 min-w-0">
         <div className="flex h-full flex-col min-w-0">
-          {leftArticles.length > 0 && (
+          {leftEntries.length > 0 && (
             <div className="flex flex-col gap-4" ref={leftInnerRef}>
-              {leftArticles.map((article, idx) => renderAnimatedItem(article, idx * 2))}
+              {leftEntries.map((entry, idx) => renderEntry(entry, idx * 2))}
             </div>
           )}
-          {shorterCol === 1 && renderPlaceholder(leftArticles.length > 0)}
+          {shorterCol === 1 && renderPlaceholder()}
         </div>
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex h-full flex-col min-w-0">
-          {rightArticles.length > 0 && (
+          {rightEntries.length > 0 && (
             <div className="flex flex-col gap-4" ref={rightInnerRef}>
-              {rightArticles.map((article, idx) => renderAnimatedItem(article, idx * 2 + 1))}
+              {rightEntries.map((entry, idx) => renderEntry(entry, idx * 2 + 1))}
             </div>
           )}
-          {shorterCol === 2 && renderPlaceholder(rightArticles.length > 0)}
+          {shorterCol === 2 && renderPlaceholder()}
         </div>
       </div>
     </div>

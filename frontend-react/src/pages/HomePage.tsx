@@ -741,7 +741,7 @@ export default function HomePage() {
                 {effectiveViewMode === 'square' ? (
                   isDesktopMdOrUp ? (
                     <TwoColumnMasonry
-                      articles={articles}
+                      entries={feedEntries}
                       shouldReduceMotion={shouldReduceMotion}
                       placeholderText={t('home.articles.moreComingSoon') || "Больше интересного впереди..."}
                       renderItem={(article) => (
@@ -751,27 +751,34 @@ export default function HomePage() {
                           onArticleClick={handleArticleClick}
                         />
                       )}
+                      renderAd={(entry) => (
+                        entry.type === 'ad' ? <AdCard key={`ad-${entry.data.id}`} ad={entry.data} context="feed" /> : null
+                      )}
                     />
                   ) : (
                     <div className="flex flex-col gap-4">
-                      {articles.map((article, idx) => (
-                        <motion.div
-                          key={article.id}
-                          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={
-                            shouldReduceMotion
-                              ? { duration: 0 }
-                              : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
-                          }
-                          className="break-inside-avoid mb-4"
-                        >
-                          <ArticleCardSquare
-                            article={article}
-                            onTagClick={handleTagClick}
-                            onArticleClick={handleArticleClick}
-                          />
-                        </motion.div>
+                      {feedEntries.map((entry, idx) => (
+                        entry.type === 'ad' ? (
+                          <AdCard key={`ad-${entry.data.id}`} ad={entry.data} context="feed" />
+                        ) : (
+                          <motion.div
+                            key={entry.data.id}
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={
+                              shouldReduceMotion
+                                ? { duration: 0 }
+                                : { duration: 0.25, delay: Math.min(idx * 0.06, 0.45) }
+                            }
+                            className="break-inside-avoid mb-4"
+                          >
+                            <ArticleCardSquare
+                              article={entry.data}
+                              onTagClick={handleTagClick}
+                              onArticleClick={handleArticleClick}
+                            />
+                          </motion.div>
+                        )
                       ))}
                       {/* Placeholder to balance the masonry grid */}
                       <div className="break-inside-avoid mb-4 min-h-[200px] rounded-[var(--radius-lg)] border-2 border-dashed border-border/40 bg-surface-subtle/20 flex flex-col items-center justify-center text-muted-foreground/60 p-6 text-center select-none">
