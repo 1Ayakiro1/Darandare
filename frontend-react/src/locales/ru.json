@@ -3273,6 +3273,9 @@
       "contentPlaceholder": "Описание вашего объявления...",
       "linkUrl": "Ссылка",
       "imageUrl": "Изображение (URL)",
+      "bannerImage": "Баннер",
+      "uploadBanner": "Нажмите, чтобы загрузить баннер",
+      "uploading": "Загрузка...",
       "pricingModel": "Модель оплаты",
       "price": "Цена",
       "creating": "Создание...",
@@ -3309,7 +3312,10 @@
         "toggleError": "Ошибка изменения статуса",
         "campaignCreated": "Кампания создана и отправлена на модерацию",
         "campaignError": "Ошибка создания кампании",
-        "requiredFields": "Заполните обязательные поля"
+        "requiredFields": "Заполните обязательные поля",
+        "fileTooLarge": "Файл слишком большой (максимум 5 МБ)",
+        "imageUploaded": "Баннер загружен",
+        "uploadError": "Ошибка загрузки изображения"
       }
     },
     "language": {

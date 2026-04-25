@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -8,6 +8,8 @@ import { createAdCampaign } from '@/api/ads'
 import type { AdCampaignType, AdPricingModel, CreateAdCampaignInput, AdCampaign } from '@/types/ad'
 import { AD_TYPE_LABEL_KEYS, AD_PRICING_LABEL_KEYS } from '@/types/ad'
 import { useTranslation } from '@/hooks/useTranslation'
+import { uploadImage } from '@/lib/upload'
+import { UploadSimple, X } from '@phosphor-icons/react'
 
 const CAMPAIGN_TYPES: AdCampaignType[] = ['notification', 'feed_article', 'feed_discussion', 'profile_banner', 'home_banner']
 const PRICING_MODELS: AdPricingModel[] = ['fixed', 'daily']
@@ -35,6 +37,8 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
   const [content, setContent] = useState(campaign?.content ?? '')
   const [linkUrl, setLinkUrl] = useState(campaign?.linkUrl ?? '')
   const [imageUrl, setImageUrl] = useState(campaign?.imageUrl ?? '')
+  const [isUploading, setIsUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [pricingModel, setPricingModel] = useState<AdPricingModel>(campaign?.pricingModel ?? 'daily')
   const [price, setPrice] = useState(campaign?.price ?? (DEFAULT_PRICES[type][pricingModel] || 0))
 
@@ -134,16 +138,61 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
               />
             </div>
 
-            {/* Image URL */}
+            {/* Banner image upload */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('settings.advertising.imageUrl')}</label>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">{t('settings.advertising.bannerImage')}</label>
               <input
-                type="url"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://example.com/banner.jpg"
-                className="w-full rounded-[var(--radius-md)] border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  if (file.size > 5 * 1024 * 1024) {
+                    toast.error(t('settings.advertising.toasts.fileTooLarge'))
+                    return
+                  }
+                  try {
+                    setIsUploading(true)
+                    const result = await uploadImage(file, 'profile-ads')
+                    setImageUrl(result.url)
+                    toast.success(t('settings.advertising.toasts.imageUploaded'))
+                  } catch (err) {
+                    toast.error(t('settings.advertising.toasts.uploadError'))
+                  } finally {
+                    setIsUploading(false)
+                  }
+                }}
               />
+              {imageUrl ? (
+                <div className="relative rounded-[var(--radius-md)] overflow-hidden border border-border">
+                  <img src={imageUrl} alt="Banner" className="w-full h-32 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setImageUrl('')}
+                    className="absolute top-2 right-2 p-1 rounded-full bg-background/80 text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="w-full h-32 rounded-[var(--radius-md)] border-2 border-dashed border-border hover:border-primary/40 bg-surface-subtle flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {isUploading ? (
+                    <span className="text-xs">{t('settings.advertising.uploading')}</span>
+                  ) : (
+                    <>
+                      <UploadSimple size={24} />
+                      <span className="text-xs">{t('settings.advertising.uploadBanner')}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Pricing */}

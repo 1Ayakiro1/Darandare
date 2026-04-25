@@ -3284,6 +3284,9 @@
       "contentPlaceholder": "Describe your advertisement...",
       "linkUrl": "Link",
       "imageUrl": "Image (URL)",
+      "bannerImage": "Banner",
+      "uploadBanner": "Click to upload banner",
+      "uploading": "Uploading...",
       "pricingModel": "Pricing model",
       "price": "Price",
       "creating": "Creating...",
@@ -3320,7 +3323,10 @@
         "toggleError": "Status change error",
         "campaignCreated": "Campaign created and submitted for review",
         "campaignError": "Campaign creation error",
-        "requiredFields": "Fill in the required fields"
+        "requiredFields": "Fill in the required fields",
+        "fileTooLarge": "File is too large (max 5 MB)",
+        "imageUploaded": "Banner uploaded",
+        "uploadError": "Image upload error"
       }
     },
     "language": {
