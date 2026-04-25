@@ -143,7 +143,30 @@ export async function createAdCampaign(input: CreateAdCampaignInput): Promise<st
 }
 
 export async function getMyAdCampaigns(): Promise<AdCampaign[]> {
-  const { data, error } = await supabase.rpc('get_my_ad_campaigns')
+  // Direct query instead of RPC — avoids PostgREST schema cache 400 errors
+  const userId = await getCurrentUserUuid()
+  if (!userId) return []
+
+  // Get advertiser id for current user
+  const { data: advRows, error: advError } = await supabase
+    .from('advertisers')
+    .select('id')
+    .eq('user_id', userId)
+    .limit(1)
+
+  if (advError || !advRows?.length) {
+    if (advError) logger.error('Error fetching advertiser', advError)
+    return []
+  }
+
+  const advertiserId = advRows[0].id
+
+  const { data, error } = await supabase
+    .from('ad_campaigns')
+    .select('id, type, title, content, link_url, image_url, banner_size, pricing_model, price, target_realm_id, target_hubs, status, rejection_reason, impressions, clicks, starts_at, ends_at, created_at, updated_at')
+    .eq('advertiser_id', advertiserId)
+    .order('created_at', { ascending: false })
+
   if (error) {
     logger.error('Error fetching my ad campaigns', error)
     throw error
@@ -181,6 +204,7 @@ export async function getFeedAds(
   realmId?: string | null,
   limit: number = 3,
 ): Promise<FeedAd[]> {
+  console.log('[getFeedAds V3] called', { type, realmId, limit })
   // Direct query instead of RPC — avoids PostgREST schema cache issues
   const { data, error } = await supabase
     .from('ad_campaigns')
