@@ -3306,9 +3306,7 @@
       "types": {
         "notification": "Notification",
         "feedArticle": "Article feed",
-        "feedDiscussion": "Discussion feed",
-        "profileBanner": "Profile banner",
-        "homeBanner": "Home banner"
+        "feedDiscussion": "Discussion feed"
       },
       "pricing": {
         "fixed": "Fixed",
@@ -3333,7 +3331,8 @@
         "fileTooLarge": "File is too large (max 5 MB)",
         "imageUploaded": "Banner uploaded",
         "uploadError": "Image upload error"
-      }
+      },
+      "topUpBalance": "Top up balance"
     },
     "language": {
       "title": "Interface Language",
@@ -3723,7 +3722,7 @@
     "inReplyTo": "In reply to @{username}",
     "showReplies": "Show replies ({count})",
     "moreReplies": "{count} more replies",
-    "collapse": "Collapse ({count})",
+    "collapse": "Collapse",
     "openThread": "Open thread",
     "exit": "Exit",
     "support": "Support",
@@ -3801,8 +3800,7 @@
     "profile": "Profile",
     "react": "React",
     "addReaction": "Add reaction",
-    "expand": "Expand",
-    "collapse": "Collapse"
+    "expand": "Expand"
   },
   "createArticle": {
     "title": "Create Article",

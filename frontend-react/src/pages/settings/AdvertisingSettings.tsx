@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Megaphone, Plus, Pause, Play, ChartBar, Eye, CursorClick, ArrowLeft } from '@phosphor-icons/react'
+import { Megaphone, Plus, Pause, Play, ChartBar, Eye, CursorClick, ArrowLeft, Wallet } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -115,11 +115,21 @@ export function AdvertisingSettings() {
               <p className="text-xs text-muted-foreground">{t('settings.advertising.balance')}</p>
               <p className="text-2xl font-bold">{advertiser?.balance.toLocaleString('ru-RU')} ₽</p>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground">{advertiser?.companyName}</p>
-              {advertiser?.isVerified && (
-                <Badge variant="secondary" className="text-[10px] mt-1">{t('settings.advertising.verified')}</Badge>
-              )}
+            <div className="flex items-center gap-2">
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">{advertiser?.companyName}</p>
+                {advertiser?.isVerified && (
+                  <Badge variant="secondary" className="text-[10px] mt-1">{t('settings.advertising.verified')}</Badge>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.open('https://platega.com', '_blank')}
+                className="h-8 rounded-[var(--radius-md)]"
+              >
+                <Wallet size={16} className="mr-1.5" /> {t('settings.advertising.topUpBalance')}
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -225,17 +235,9 @@ function AdvertiserRegistration({
                 <span>{t('settings.advertising.types.feedArticle')} (1 {t('settings.advertising.day')})</span>
                 <span className="font-medium">4 000 ₽/{t('settings.advertising.day')}</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-border/50">
+              <div className="flex justify-between py-1.5">
                 <span>{t('settings.advertising.types.feedDiscussion')} (1 {t('settings.advertising.day')})</span>
                 <span className="font-medium">4 000 ₽/{t('settings.advertising.day')}</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-border/50">
-                <span>{t('settings.advertising.types.profileBanner')} (1 {t('settings.advertising.day')})</span>
-                <span className="font-medium">3 000 ₽/{t('settings.advertising.day')}</span>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span>{t('settings.advertising.types.homeBanner')} (1 {t('settings.advertising.day')})</span>
-                <span className="font-medium">3 000 ₽/{t('settings.advertising.day')}</span>
               </div>
             </div>
           </CardContent>

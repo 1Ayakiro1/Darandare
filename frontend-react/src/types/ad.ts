@@ -1,4 +1,4 @@
-export type AdCampaignType = 'notification' | 'feed_article' | 'feed_discussion' | 'profile_banner' | 'home_banner'
+export type AdCampaignType = 'notification' | 'feed_article' | 'feed_discussion'
 export type AdPricingModel = 'fixed' | 'daily'
 export type AdCampaignStatus = 'draft' | 'pending' | 'approved' | 'active' | 'paused' | 'completed' | 'rejected'
 export type BannerSize = '1:1' | '4:3' | '16:9'
@@ -80,8 +80,6 @@ export const AD_TYPE_LABEL_KEYS: Record<AdCampaignType, string> = {
   notification: 'settings.advertising.types.notification',
   feed_article: 'settings.advertising.types.feedArticle',
   feed_discussion: 'settings.advertising.types.feedDiscussion',
-  profile_banner: 'settings.advertising.types.profileBanner',
-  home_banner: 'settings.advertising.types.homeBanner',
 }
 
 export const AD_PRICING_LABEL_KEYS: Record<AdPricingModel, string> = {

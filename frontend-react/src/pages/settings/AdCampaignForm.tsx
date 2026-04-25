@@ -11,15 +11,13 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { uploadImage } from '@/lib/upload'
 import { UploadSimple, X } from '@phosphor-icons/react'
 
-const CAMPAIGN_TYPES: AdCampaignType[] = ['notification', 'feed_article', 'feed_discussion', 'profile_banner', 'home_banner']
+const CAMPAIGN_TYPES: AdCampaignType[] = ['notification', 'feed_article', 'feed_discussion']
 const PRICING_MODELS: AdPricingModel[] = ['fixed', 'daily']
 
 const DEFAULT_PRICES: Record<AdCampaignType, { fixed: number; daily: number }> = {
   notification: { fixed: 5000, daily: 0 },
   feed_article: { fixed: 0, daily: 4000 },
   feed_discussion: { fixed: 0, daily: 4000 },
-  profile_banner: { fixed: 0, daily: 3000 },
-  home_banner: { fixed: 0, daily: 3000 },
 }
 
 interface AdCampaignFormProps {

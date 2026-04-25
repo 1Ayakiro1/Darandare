@@ -3295,9 +3295,7 @@
       "types": {
         "notification": "Уведомление",
         "feedArticle": "Лента статей",
-        "feedDiscussion": "Лента дискуссий",
-        "profileBanner": "Баннер в профиле",
-        "homeBanner": "Баннер на главной"
+        "feedDiscussion": "Лента дискуссий"
       },
       "pricing": {
         "fixed": "Фиксированная",
@@ -3322,7 +3320,8 @@
         "fileTooLarge": "Файл слишком большой (максимум 5 МБ)",
         "imageUploaded": "Баннер загружен",
         "uploadError": "Ошибка загрузки изображения"
-      }
+      },
+      "topUpBalance": "Пополнить баланс"
     },
     "language": {
       "title": "Язык интерфейса",
@@ -3702,7 +3701,7 @@
     "inReplyTo": "В ответ @{username}",
     "showReplies": "Показать ответы ({count})",
     "moreReplies": "{count} ответов",
-    "collapse": "Свернуть ({count})",
+    "collapse": "Свернуть",
     "openThread": "Открыть ветку",
     "exit": "Выход",
     "support": "Поддержать",
@@ -3780,8 +3779,7 @@
     "profile": "Профиль",
     "react": "Реакция",
     "addReaction": "Добавить реакцию",
-    "expand": "Развернуть",
-    "collapse": "Свернуть"
+    "expand": "Развернуть"
   },
   "createArticle": {
     "title": "Создать статью",
@@ -7003,24 +7001,24 @@
           "delete": "Удаление контента"
         },
         "achievements": {
-    "first_comment": {
-      "title": "Первое слово",
-      "description": "Оставьте свой первый комментарий."
-    },
-    "comment_5_times": {
-      "title": "Собеседник",
-      "description": "Оставьте 5 комментариев."
-    },
-    "comment_10_times": {
-      "title": "Активный участник",
-      "description": "Оставьте 10 комментариев."
-    },
-    "publish_first_article": {
-      "title": "Первая публикация",
-      "description": "Опубликуйте свою первую статью."
-    }
-  },
-  "report": {
+          "first_comment": {
+            "title": "Первое слово",
+            "description": "Оставьте свой первый комментарий."
+          },
+          "comment_5_times": {
+            "title": "Собеседник",
+            "description": "Оставьте 5 комментариев."
+          },
+          "comment_10_times": {
+            "title": "Активный участник",
+            "description": "Оставьте 10 комментариев."
+          },
+          "publish_first_article": {
+            "title": "Первая публикация",
+            "description": "Опубликуйте свою первую статью."
+          }
+        },
+        "report": {
           "resolved": "Жалоба решена"
         },
         "reactivated": "Реактивирован",
