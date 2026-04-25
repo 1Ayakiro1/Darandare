@@ -1,7 +1,7 @@
 export type AdCampaignType = 'notification' | 'feed_article' | 'feed_discussion' | 'profile_banner' | 'home_banner'
 export type AdPricingModel = 'fixed' | 'daily'
 export type AdCampaignStatus = 'draft' | 'pending' | 'approved' | 'active' | 'paused' | 'completed' | 'rejected'
-export type BannerSize = 'small' | 'medium' | 'large'
+export type BannerSize = '1:1' | '4:3' | '16:9'
 
 export interface Advertiser {
   id: string
@@ -100,15 +100,15 @@ export const AD_STATUS_LABEL_KEYS: Record<AdCampaignStatus, string> = {
 }
 
 export const BANNER_SIZE_LABEL_KEYS: Record<BannerSize, string> = {
-  small: 'settings.advertising.bannerSizes.small',
-  medium: 'settings.advertising.bannerSizes.medium',
-  large: 'settings.advertising.bannerSizes.large',
+  '1:1': 'settings.advertising.bannerSizes.1:1',
+  '4:3': 'settings.advertising.bannerSizes.4:3',
+  '16:9': 'settings.advertising.bannerSizes.16:9',
 }
 
 export const BANNER_SIZE_HEIGHTS: Record<BannerSize, number> = {
-  small: 100,
-  medium: 160,
-  large: 220,
+  '1:1': 200,
+  '4:3': 160,
+  '16:9': 120,
 }
 
 // Legacy aliases for backward compat — will be removed

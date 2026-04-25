@@ -7,7 +7,8 @@ import { getFeedAds } from '@/api/ads'
 import type { FeedAd } from '@/types/ad'
 import { useRealmId } from '@/hooks/useRealm'
 
-const AD_INTERVAL = 10 // Insert an ad every N items
+const AD_INTERVAL = 5 // Insert an ad every N items
+const FIRST_AD_AFTER = 3 // Insert first ad after N items
 const MAX_ADS = 3 // Max ads in a single feed
 
 interface FeedItemWithAd<T> {
@@ -32,7 +33,6 @@ export function useFeedAds<T>(
   }
 ): FeedEntry<T>[] {
   const realmId = useRealmId()
-  const interval = options?.interval ?? AD_INTERVAL
   const maxAds = options?.maxAds ?? MAX_ADS
   const enabled = options?.enabled !== false && items.length > 0
 
@@ -56,9 +56,10 @@ export function useFeedAds<T>(
   for (let i = 0; i < items.length; i++) {
     result.push({ type: 'item', data: items[i] })
 
-    // Insert ad after every `interval` items (but not after the last item)
+    // Insert first ad after FIRST_AD_AFTER items, then every AD_INTERVAL items
+    const nextAdAfter = adIndex === 0 ? FIRST_AD_AFTER : AD_INTERVAL
     if (
-      (i + 1) % interval === 0 &&
+      (i + 1) % nextAdAfter === 0 &&
       i < items.length - 1 &&
       adIndex < ads.length
     ) {

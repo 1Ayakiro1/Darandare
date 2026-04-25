@@ -39,7 +39,7 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
   const [imageUrl, setImageUrl] = useState(campaign?.imageUrl ?? '')
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [bannerSize, setBannerSize] = useState<BannerSize>(campaign?.bannerSize ?? 'medium')
+  const [bannerSize, setBannerSize] = useState<BannerSize>(campaign?.bannerSize ?? '4:3')
   const [pricingModel, setPricingModel] = useState<AdPricingModel>(campaign?.pricingModel ?? 'daily')
   const [price, setPrice] = useState(campaign?.price ?? (DEFAULT_PRICES[type][pricingModel] || 0))
 
@@ -201,7 +201,7 @@ export function AdCampaignForm({ campaign, onClose, onCreated }: AdCampaignFormP
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">{t('settings.advertising.bannerSizeLabel')}</label>
               <div className="grid grid-cols-3 gap-2">
-                {(['small', 'medium', 'large'] as BannerSize[]).map((size) => (
+                {(['1:1', '4:3', '16:9'] as BannerSize[]).map((size) => (
                   <button
                     key={size}
                     type="button"

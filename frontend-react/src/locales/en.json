@@ -3289,9 +3289,9 @@
       "uploading": "Uploading...",
       "bannerSizeLabel": "Banner size",
       "bannerSizes": {
-        "small": "Small",
-        "medium": "Medium",
-        "large": "Large"
+        "1:1": "1:1 (square)",
+        "4:3": "4:3 (standard)",
+        "16:9": "16:9 (widescreen)"
       },
       "pricingModel": "Pricing model",
       "price": "Price",

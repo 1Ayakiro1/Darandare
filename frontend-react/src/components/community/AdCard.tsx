@@ -59,16 +59,21 @@ export function AdCard({ ad, context = 'feed' }: AdCardProps) {
       className="group cursor-pointer border border-border/60 bg-surface-subtle transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
       onClick={handleClick}
     >
+      {ad.imageUrl && (
+        <div className="w-full overflow-hidden rounded-t-[var(--radius-lg)]">
+          <img
+            src={ad.imageUrl}
+            alt=""
+            className="w-full h-32 object-cover"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+          />
+        </div>
+      )}
       <CardContent className="p-4">
         <div className="flex gap-3">
-          {ad.imageUrl && (
-            <div className="shrink-0 w-20 h-20 rounded-md overflow-hidden bg-muted">
-              <img
-                src={ad.imageUrl}
-                alt=""
-                className="w-full h-full object-cover"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-              />
+          {!ad.imageUrl && (
+            <div className="shrink-0 w-12 h-12 rounded-md overflow-hidden bg-primary/5 flex items-center justify-center">
+              <Megaphone className="h-5 w-5 text-primary" />
             </div>
           )}
           <div className="min-w-0 flex-1">
@@ -85,12 +90,17 @@ export function AdCard({ ad, context = 'feed' }: AdCardProps) {
             {ad.content && (
               <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{ad.content}</p>
             )}
-            {ad.linkUrl && (
-              <div className="flex items-center gap-1 mt-2 text-xs text-primary/70">
-                <ArrowSquareOut size={12} />
-                <span className="truncate max-w-[200px]">{new URL(ad.linkUrl).hostname}</span>
-              </div>
-            )}
+            {ad.linkUrl && (() => {
+              try {
+                const hostname = new URL(ad.linkUrl).hostname
+                return (
+                  <div className="flex items-center gap-1 mt-2 text-xs text-primary/70">
+                    <ArrowSquareOut size={12} />
+                    <span className="truncate max-w-[200px]">{hostname}</span>
+                  </div>
+                )
+              } catch { return null }
+            })()}
           </div>
         </div>
       </CardContent>
