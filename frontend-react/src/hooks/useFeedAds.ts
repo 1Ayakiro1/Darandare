@@ -37,7 +37,7 @@ export function useFeedAds<T>(
   const enabled = options?.enabled !== false && items.length > 0
 
   const { data: ads = [] } = useQuery({
-    queryKey: ['feed-ads', adType, realmId],
+    queryKey: ['feed-ads-v2', adType, realmId],
     queryFn: () => getFeedAds(adType, realmId, maxAds),
     staleTime: 5 * 60 * 1000, // 5 min — ads don't change frequently
     gcTime: 10 * 60 * 1000,
