@@ -39,8 +39,9 @@ export function useFeedAds<T>(
   const { data: ads = [] } = useQuery({
     queryKey: ['feed-ads-v2', adType, realmId],
     queryFn: () => getFeedAds(adType, realmId, maxAds),
-    staleTime: 5 * 60 * 1000, // 5 min — ads don't change frequently
+    staleTime: 0, // Always refetch
     gcTime: 10 * 60 * 1000,
+    refetchOnMount: 'always',
     enabled,
   })
 
