@@ -181,17 +181,42 @@ export async function getFeedAds(
   realmId?: string | null,
   limit: number = 3,
 ): Promise<FeedAd[]> {
-  const { data, error } = await supabase.rpc('get_feed_ads', {
-    p_type: type,
-    p_realm_id: realmId ?? null,
-    p_limit: limit,
-  })
+  // Direct query instead of RPC — avoids PostgREST schema cache issues
+  const { data, error } = await supabase
+    .from('ad_campaigns')
+    .select('id, title, content, link_url, image_url, banner_size, starts_at, ends_at, target_realm_id, advertisers(company_name)')
+    .in('status', ['approved', 'active'])
+    .eq('type', type)
+    .order('created_at', { ascending: false })
+    .limit(limit * 2) // fetch extra, filter on client
+
+  console.log('[getFeedAds] raw response', { type, realmId, dataLen: data?.length, error, data })
   if (error) {
     logger.error('Error fetching feed ads', error)
     return []
   }
-  logger.debug('getFeedAds result', { type, realmId, count: data?.length })
-  return (data ?? []).map(transformFeedAd)
+
+  // Client-side filtering for date ranges and realm targeting
+  const filtered = (data ?? []).filter((raw: any) => {
+    // starts_at check: null or past
+    if (raw.starts_at && new Date(raw.starts_at) > new Date()) return false
+    // ends_at check: null or future
+    if (raw.ends_at && new Date(raw.ends_at) < new Date()) return false
+    // realm targeting: null (all realms) or matches
+    if (realmId && raw.target_realm_id && raw.target_realm_id !== realmId) return false
+    return true
+  }).slice(0, limit)
+
+  return filtered.map((raw: any) => ({
+    id: String(raw.id),
+    title: raw.title,
+    content: raw.content,
+    linkUrl: raw.link_url ?? null,
+    imageUrl: raw.image_url ?? null,
+    bannerSize: raw.banner_size ?? null,
+    advertiserName: raw.advertisers?.company_name ?? '',
+    isAd: true as const,
+  }))
 }
 
 export async function getNotificationAds(limit: number = 5): Promise<FeedAd[]> {
