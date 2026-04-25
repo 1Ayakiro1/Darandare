@@ -3334,7 +3334,12 @@
         "imageUploaded": "Banner uploaded",
         "uploadError": "Image upload error"
       },
-      "topUpBalance": "Top up balance"
+      "topUpBalance": "Top up balance",
+      "topUpAmountLabel": "Top-up amount",
+      "topUpMinAmount": "Minimum amount is 100 ₽",
+      "topUpProcessing": "Processing...",
+      "topUpPay": "Pay",
+      "topUpError": "Balance top-up error"
     },
     "language": {
       "title": "Interface Language",

@@ -268,3 +268,60 @@ export async function recordAdImpression(
     logger.error('Error recording ad impression', error)
   }
 }
+
+// ─── Advertiser Balance Top-Up (Platega) ──────────────────
+
+async function getAccessToken(): Promise<string> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (session?.access_token) return session.access_token
+
+  return new Promise<string>((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      sub.unsubscribe()
+      reject(new Error('Auth session not available'))
+    }, 5000)
+
+    const { data: { subscription: sub } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token) {
+        clearTimeout(timeout)
+        sub.unsubscribe()
+        resolve(session.access_token)
+      }
+    })
+  })
+}
+
+export interface TopUpResponse {
+  confirmation_url: string
+  top_up_id: string
+}
+
+export async function topUpAdvertiserBalance(
+  amount: number,
+  returnUrl: string
+): Promise<TopUpResponse> {
+  const token = await getAccessToken()
+
+  const response = await fetch(
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/top-up-advertiser-balance`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ amount, return_url: returnUrl }),
+    }
+  )
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    const errorMessage = data?.error || `Request failed with status ${response.status}`
+    logger.error('top-up-advertiser-balance error:', errorMessage)
+    throw new Error(errorMessage)
+  }
+
+  return data as TopUpResponse
+}

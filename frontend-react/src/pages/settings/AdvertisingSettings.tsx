@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Megaphone, Plus, Pause, Play, ChartBar, Eye, CursorClick, ArrowLeft, Wallet } from '@phosphor-icons/react'
+import { Megaphone, Plus, Pause, Play, ChartBar, Eye, CursorClick, ArrowLeft, Wallet, CircleNotch } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +13,7 @@ import {
   getMyAdCampaigns,
   toggleAdCampaign,
   getAdCampaignStats,
+  topUpAdvertiserBalance,
 } from '@/api/ads'
 import type { AdCampaign } from '@/types/ad'
 import { AD_STATUS_LABEL_KEYS, AD_STATUS_COLORS, AD_TYPE_LABEL_KEYS, AD_PRICING_LABEL_KEYS } from '@/types/ad'
@@ -26,6 +27,9 @@ export function AdvertisingSettings() {
   const [showForm, setShowForm] = useState(false)
   const [editingCampaign, setEditingCampaign] = useState<AdCampaign | null>(null)
   const [viewingStats, setViewingStats] = useState<string | null>(null)
+  const [showTopUp, setShowTopUp] = useState(false)
+  const [topUpAmount, setTopUpAmount] = useState('')
+  const [topUpLoading, setTopUpLoading] = useState(false)
 
   // Fetch advertiser profile
   const advertiserQuery = useQuery({
@@ -125,7 +129,7 @@ export function AdvertisingSettings() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open('https://platega.com', '_blank')}
+                onClick={() => setShowTopUp(true)}
                 className="h-8 rounded-[var(--radius-md)]"
               >
                 <Wallet size={16} className="mr-1.5" /> {t('settings.advertising.topUpBalance')}
@@ -170,6 +174,73 @@ export function AdvertisingSettings() {
           ))}
         </div>
       </SettingsSection>
+
+      {/* Top-up dialog */}
+      {showTopUp && (
+        <Card className="border-0 bg-surface-subtle shadow-none rounded-[var(--radius-md)]">
+          <CardContent className="p-4 space-y-4">
+            <h3 className="text-sm font-semibold">{t('settings.advertising.topUpBalance')}</h3>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                {t('settings.advertising.topUpAmountLabel')}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={100}
+                  max={500000}
+                  step={100}
+                  value={topUpAmount}
+                  onChange={(e) => setTopUpAmount(e.target.value)}
+                  placeholder="1000"
+                  className="flex-1 rounded-[var(--radius-md)] border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <span className="text-sm text-muted-foreground">₽</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t('settings.advertising.topUpMinAmount')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={async () => {
+                  const amount = Number(topUpAmount)
+                  if (!amount || amount < 100) {
+                    toast.error(t('settings.advertising.topUpMinAmount'))
+                    return
+                  }
+                  setTopUpLoading(true)
+                  try {
+                    const returnUrl = `${window.location.origin}/community/settings/advertising`
+                    const result = await topUpAdvertiserBalance(amount, returnUrl)
+                    window.location.href = result.confirmation_url
+                  } catch (error) {
+                    const message = error instanceof Error ? error.message : t('settings.advertising.topUpError')
+                    toast.error(message)
+                    setTopUpLoading(false)
+                  }
+                }}
+                disabled={topUpLoading || !topUpAmount || Number(topUpAmount) < 100}
+                className="flex-1 rounded-[var(--radius-md)]"
+              >
+                {topUpLoading ? (
+                  <><CircleNotch size={16} className="mr-1.5 animate-spin" /> {t('settings.advertising.topUpProcessing')}</>
+                ) : (
+                  <><Wallet size={16} className="mr-1.5" /> {t('settings.advertising.topUpPay')}</>
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => { setShowTopUp(false); setTopUpAmount('') }}
+                disabled={topUpLoading}
+                className="rounded-[var(--radius-md)]"
+              >
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }

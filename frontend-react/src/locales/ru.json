@@ -3323,7 +3323,12 @@
         "imageUploaded": "Баннер загружен",
         "uploadError": "Ошибка загрузки изображения"
       },
-      "topUpBalance": "Пополнить баланс"
+      "topUpBalance": "Пополнить баланс",
+      "topUpAmountLabel": "Сумма пополнения",
+      "topUpMinAmount": "Минимальная сумма — 100 ₽",
+      "topUpProcessing": "Обработка...",
+      "topUpPay": "Оплатить",
+      "topUpError": "Ошибка пополнения баланса"
     },
     "language": {
       "title": "Язык интерфейса",
