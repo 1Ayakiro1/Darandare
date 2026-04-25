@@ -2,7 +2,7 @@
  * Hook that fetches feed ads and interleaves them into an items list.
  * Ads are inserted every `interval` items. If no active ads exist, returns the original list unchanged.
  */
-import { useQuery } from '@tanstack/react-query'
+import { useState, useEffect } from 'react'
 import { getFeedAds } from '@/api/ads'
 import type { FeedAd } from '@/types/ad'
 import { useRealmId } from '@/hooks/useRealm'
@@ -36,14 +36,24 @@ export function useFeedAds<T>(
   const maxAds = options?.maxAds ?? MAX_ADS
   const enabled = options?.enabled !== false && items.length > 0
 
-  const { data: ads = [] } = useQuery({
-    queryKey: ['feed-ads-v2', adType, realmId],
-    queryFn: () => getFeedAds(adType, realmId, maxAds),
-    staleTime: 0, // Always refetch
-    gcTime: 10 * 60 * 1000,
-    refetchOnMount: 'always',
-    enabled,
-  })
+  const [ads, setAds] = useState<FeedAd[]>([])
+
+  useEffect(() => {
+    if (!enabled) {
+      setAds([])
+      return
+    }
+    console.log('[useFeedAds] fetching ads...', { adType, realmId, maxAds })
+    getFeedAds(adType, realmId, maxAds)
+      .then((result) => {
+        console.log('[useFeedAds] got ads:', result.length, result)
+        setAds(result)
+      })
+      .catch((err) => {
+        console.error('[useFeedAds] error:', err)
+        setAds([])
+      })
+  }, [adType, realmId, maxAds, enabled])
 
   console.log('[useFeedAds]', { adType, realmId, adsCount: ads.length, itemsCount: items.length, enabled })
 
