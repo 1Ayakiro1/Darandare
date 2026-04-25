@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EDITOR_MOBILE_BREAKPOINT } from "@/lib/constants";
 import "@blocknote/shadcn/style.css";
 import { Block, BlockNoteSchema, createCodeBlockSpec, createHeadingBlockSpec, PartialBlock } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
 import { codeBlockOptions } from "@blocknote/code-block";
-import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton, SuggestionMenuController } from "@blocknote/react";
+import { useCreateBlockNote, SideMenuController, SideMenu, DragHandleButton, SuggestionMenuController, FormattingToolbarController, FormattingToolbar, getFormattingToolbarItems } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/themeStore";
@@ -16,6 +16,21 @@ import {
   filterSlashMenuItems,
   getSlashMenuItemsWithAllHeadings,
 } from "@/components/editor/slashMenuWithAllHeadings";
+import { AnchorBlockTypeSelect } from "@/components/editor/AnchorBlockTypeSelect";
+
+// Кастомная панель форматирования: использует AnchorBlockTypeSelect,
+// который применяет изменение типа только к якорному блоку, а не ко всем выделенным.
+const CustomFormattingToolbar: FC = () => {
+  const items = getFormattingToolbarItems([]).filter(
+    (el) => el.key !== "blockTypeSelect" && el.key !== "nestBlockButton" && el.key !== "unnestBlockButton"
+  );
+  return (
+    <FormattingToolbar>
+      <AnchorBlockTypeSelect />
+      {items}
+    </FormattingToolbar>
+  );
+};
 
 // В теле статьи запрещён Заголовок 1 уровня (H1 — только у заголовка страницы); доступны H2–H6
 const schemaWithCodeHighlight = BlockNoteSchema.create().extend({
@@ -177,12 +192,17 @@ export function BlockNoteArticleEditor({
         editable={editable}
         onChange={handleOnChange}
         theme={resolvedTheme}
-        formattingToolbar={formattingToolbar}
+        formattingToolbar={false}
         linkToolbar={linkToolbar}
         sideMenu={false}
         slashMenu={false}
         className="bn-editor-container min-h-[500px] py-4 w-full [&_.bn-editor]:bg-transparent [&_.bn-container]:bg-transparent [&_.bn-editor]:!px-0 [&_.bn-block-group]:!px-0 [&_.bn-container]:!px-0 [&_.bn-inline-content::before]:not-italic"
       >
+        {formattingToolbar && (
+          <FormattingToolbarController
+            formattingToolbar={CustomFormattingToolbar}
+          />
+        )}
         <SuggestionMenuController triggerCharacter="/" getItems={slashMenuGetItems} />
         {!isMobile && sideMenuFromStore && (
           <SideMenuController
