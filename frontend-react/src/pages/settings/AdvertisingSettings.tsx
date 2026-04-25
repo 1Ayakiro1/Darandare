@@ -271,7 +271,7 @@ function CampaignCard({
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(AD_TYPE_LABEL_KEYS[campaign.type])} · {t(AD_PRICING_LABEL_KEYS[campaign.pricingModel])}
+              {t(AD_TYPE_LABEL_KEYS[campaign.type] ?? `settings.advertising.types.${campaign.type}`)} · {t(AD_PRICING_LABEL_KEYS[campaign.pricingModel])}
               {campaign.pricingModel === 'daily' ? ` · ${campaign.price.toLocaleString('ru-RU')} ₽/${t('settings.advertising.day')}` : ` · ${campaign.price.toLocaleString('ru-RU')} ₽`}
             </p>
           </div>

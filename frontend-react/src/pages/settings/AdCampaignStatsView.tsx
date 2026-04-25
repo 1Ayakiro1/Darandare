@@ -22,7 +22,7 @@ export function AdCampaignStatsView({ stats }: AdCampaignStatsViewProps) {
         <div>
           <h2 className="text-lg font-semibold">{stats.campaignTitle}</h2>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-xs text-muted-foreground">{t(AD_TYPE_LABEL_KEYS[stats.campaignType])}</span>
+            <span className="text-xs text-muted-foreground">{t(AD_TYPE_LABEL_KEYS[stats.campaignType] ?? `settings.advertising.types.${stats.campaignType}`)}</span>
             <Badge className={`text-[10px] px-1.5 py-0 ${AD_STATUS_COLORS[stats.campaignStatus]}`}>
               {t(AD_STATUS_LABEL_KEYS[stats.campaignStatus])}
             </Badge>

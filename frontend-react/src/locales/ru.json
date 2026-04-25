@@ -3295,7 +3295,9 @@
       "types": {
         "notification": "Уведомление",
         "feedArticle": "Лента статей",
-        "feedDiscussion": "Лента дискуссий"
+        "feedDiscussion": "Лента дискуссий",
+        "profileBanner": "Баннер в профиле (устарело)",
+        "homeBanner": "Баннер на главной (устарело)"
       },
       "pricing": {
         "fixed": "Фиксированная",

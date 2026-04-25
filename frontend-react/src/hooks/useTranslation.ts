@@ -15,6 +15,7 @@ type Translations = typeof enTranslations
  * Например: 'settings.profile.title' -> translations.settings.profile.title
  */
 function getNestedValue(obj: any, path: string): string {
+  if (!path || typeof path !== 'string') return ''
   const keys = path.split('.')
   let value = obj
   

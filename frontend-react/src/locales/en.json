@@ -3306,7 +3306,9 @@
       "types": {
         "notification": "Notification",
         "feedArticle": "Article feed",
-        "feedDiscussion": "Discussion feed"
+        "feedDiscussion": "Discussion feed",
+        "profileBanner": "Profile banner (deprecated)",
+        "homeBanner": "Home banner (deprecated)"
       },
       "pricing": {
         "fixed": "Fixed",
