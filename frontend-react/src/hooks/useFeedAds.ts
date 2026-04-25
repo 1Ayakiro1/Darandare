@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import { getFeedAds } from '@/api/ads'
 import type { FeedAd } from '@/types/ad'
 import { useRealmId } from '@/hooks/useRealm'
+import { useSubscriptionStore } from '@/stores/subscriptionStore'
 
 const AD_INTERVAL = 5 // Insert an ad every N items
 const FIRST_AD_AFTER = 3 // Insert first ad after N items
@@ -34,8 +35,9 @@ export function useFeedAds<T>(
   }
 ): FeedEntry<T>[] {
   const realmId = useRealmId()
+  const isVoyager = useSubscriptionStore((s) => s.isVoyager())
   const maxAds = options?.maxAds ?? MAX_ADS
-  const enabled = options?.enabled !== false && items.length > 0
+  const enabled = options?.enabled !== false && items.length > 0 && !isVoyager
 
   const [ads, setAds] = useState<FeedAd[]>([])
 

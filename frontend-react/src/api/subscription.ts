@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import type {
   BillingPeriod,
   CreatePaymentResponse,
+  PaymentProvider,
   SubscriptionWithPayments,
 } from '@/types/subscription'
 import { logger } from '@/lib/logger'
@@ -89,6 +90,39 @@ export async function createPayment(
   })
 
   return data as CreatePaymentResponse
+}
+
+/**
+ * Create a payment via Platega payment provider.
+ * Returns the Platega payment page URL to redirect the user to.
+ */
+export async function createPaymentPlatega(
+  plan: 'voyager',
+  billingPeriod: BillingPeriod,
+  returnUrl: string
+): Promise<CreatePaymentResponse> {
+  const data = await invokeEdgeFunction('create-payment-platega', 'POST', {
+    plan,
+    billing_period: billingPeriod,
+    return_url: returnUrl,
+  })
+
+  return data as CreatePaymentResponse
+}
+
+/**
+ * Create a payment with the specified provider.
+ */
+export async function createPaymentWithProvider(
+  plan: 'voyager',
+  billingPeriod: BillingPeriod,
+  returnUrl: string,
+  provider: PaymentProvider
+): Promise<CreatePaymentResponse> {
+  if (provider === 'platega') {
+    return createPaymentPlatega(plan, billingPeriod, returnUrl)
+  }
+  return createPayment(plan, billingPeriod, returnUrl)
 }
 
 /**

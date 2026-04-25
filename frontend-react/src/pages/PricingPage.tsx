@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useCommunityBasePath } from '@/hooks/useRealm'
-import { Sparkle, Rocket, Check, CircleNotch, WarningCircle } from '@phosphor-icons/react'
+import { Sparkle, Rocket, Check, CircleNotch } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SplittingText } from '@/components/SplittingText'
@@ -20,10 +20,10 @@ import { motion, AnimatePresence } from 'motion/react'
 import { PillsGroup } from '@/components/ui/pills-group'
 import { useAuthStore } from '@/stores/authStore'
 import { useSubscription } from '@/hooks/useSubscription'
-import { createPayment } from '@/api/subscription'
+import { createPaymentWithProvider } from '@/api/subscription'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { toast } from 'sonner'
-import type { BillingPeriod } from '@/types/subscription'
+import type { BillingPeriod, PaymentProvider } from '@/types/subscription'
 
 type PlanId = 'free' | 'voyager'
 
@@ -52,6 +52,7 @@ const PLANS: Array<{
       'analytics',
       'exclusive',
       'early',
+      'noAds',
     ],
     popular: true,
     badgeKey: 'pricing.plans.voyager.badge',
@@ -85,22 +86,19 @@ export default function PricingPage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const { isVoyager, subscription, fetchSubscription } = useSubscription()
 
-  // Если пользователь не авторизован, перенаправляем на страницу авторизации
+  // Если пользователь не авторизован, показываем приглашение войти для покупки
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-background">
         <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
-            <WarningCircle size={32} className="text-muted-foreground" />
+          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+            <Rocket size={32} className="text-primary" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
-            {t('common.pageInDevelopment')}
+            {t('pricing.signInRequired')}
           </h1>
-          <p className="text-lg text-muted-foreground mb-4">
-            {t('common.inDevelopment')}
-          </p>
           <p className="text-muted-foreground mb-6 max-w-md">
-            {t('common.developmentDescription')}
+            {t('pricing.signInRequiredDescription')}
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
@@ -266,8 +264,9 @@ export default function PricingPage() {
     setPurchasing(true)
     try {
       const returnUrl = `${window.location.origin}/pricing`
-      const result = await createPayment('voyager', billingPeriod, returnUrl)
-      // Redirect to YooKassa payment page
+      const provider: PaymentProvider = 'platega'
+      const result = await createPaymentWithProvider('voyager', billingPeriod, returnUrl, provider)
+      // Redirect to payment page
       window.location.href = result.confirmation_url
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Payment error'

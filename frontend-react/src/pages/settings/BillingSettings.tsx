@@ -29,7 +29,6 @@ import { toast } from 'sonner'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useSubscription } from '@/hooks/useSubscription'
 import { cancelSubscription, reactivateSubscription } from '@/api/subscription'
-import { useAdminRole } from '@/hooks/useAdminRole'
 export function BillingSettings() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -37,44 +36,6 @@ export function BillingSettings() {
     useSubscription()
   const [processingAction, setProcessingAction] = useState<'cancel' | 'reactivate' | null>(null)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
-  const { isAdmin } = useAdminRole()
-
-  // Если пользователь не администратор, показываем уведомление о разработке
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background">
-        <main className="container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] text-center">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
-            <WarningCircle size={32} className="text-muted-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
-            {t('common.pageInDevelopment')}
-          </h1>
-          <p className="text-lg text-muted-foreground mb-4">
-            {t('common.inDevelopment')}
-          </p>
-          <p className="text-muted-foreground mb-6 max-w-md">
-            {t('common.developmentDescription')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              onClick={() => navigate('/auth?redirect=' + encodeURIComponent('/settings/billing'))}
-              className="min-h-[44px] px-6"
-            >
-              {t('auth.signIn')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => navigate('/settings')}
-              className="min-h-[44px] px-6"
-            >
-              {t('common.back')}
-            </Button>
-          </div>
-        </main>
-      </div>
-    )
-  }
 
   // Fetch subscription on mount — uses staleTime cache (5 min) to avoid unnecessary requests
   useEffect(() => {

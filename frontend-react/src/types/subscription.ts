@@ -2,6 +2,7 @@ export type BillingPeriod = 'month' | 'quarter' | 'year'
 export type SubscriptionPlan = 'voyager'
 export type SubscriptionStatus = 'active' | 'expired' | 'cancelled'
 export type PaymentStatus = 'pending' | 'succeeded' | 'canceled' | 'refunded'
+export type PaymentProvider = 'yookassa' | 'platega'
 
 export interface Subscription {
   id: string

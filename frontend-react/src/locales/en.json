@@ -5302,6 +5302,8 @@
     "pageTitle": "Pricing",
     "chooseYourPath": "Choose your path",
     "currency": "$",
+    "signInRequired": "Sign in to subscribe",
+    "signInRequiredDescription": "Log in to the platform to purchase the Voyager plan and unlock premium features.",
     "billing": {
       "periodMonth": "Month",
       "periodQuarter": "3 months",
@@ -5425,6 +5427,7 @@
           "support": "Priority support",
           "exclusive": "Exclusive achievements",
           "early": "Early access to new features",
+          "noAds": "No ads on the platform",
           "monetization": "Content monetization",
           "themes": "Custom profile themes"
         },
