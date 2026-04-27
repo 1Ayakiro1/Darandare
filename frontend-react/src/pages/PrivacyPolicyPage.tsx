@@ -3,6 +3,10 @@ import { Separator } from '@/components/ui/separator'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore } from '@/stores/i18nStore'
 
+const sectionsWithItems = [2, 3, 4] as const
+const sectionsWithClosing = [2] as const
+const itemCounts: Record<number, number> = { 2: 2, 3: 3, 4: 2 }
+
 export default function PrivacyPolicyPage() {
   const { t } = useTranslation()
   const language = useI18nStore((state) => state.language)
@@ -22,94 +26,33 @@ export default function PrivacyPolicyPage() {
           <CardContent className="prose prose-sm dark:prose-invert max-w-none">
             <Separator className="my-6" />
 
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section1.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section1.content')}</p>
-            </section>
+            {[1, 2, 3, 4, 5, 6, 7].map((num) => {
+              const key = `legal.privacyPolicy.section${num}` as const
+              const hasItems = sectionsWithItems.includes(num as 2 | 3 | 4)
+              const hasClosing = sectionsWithClosing.includes(num as 2)
+              const count = itemCounts[num] ?? 0
 
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section2.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.privacyPolicy.section2.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.privacyPolicy.section2.item1')}</li>
-                <li>{t('legal.privacyPolicy.section2.item2')}</li>
-                <li>{t('legal.privacyPolicy.section2.item3')}</li>
-                <li>{t('legal.privacyPolicy.section2.item4')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section3.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.privacyPolicy.section3.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.privacyPolicy.section3.item1')}</li>
-                <li>{t('legal.privacyPolicy.section3.item2')}</li>
-                <li>{t('legal.privacyPolicy.section3.item3')}</li>
-                <li>{t('legal.privacyPolicy.section3.item4')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section4.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section4.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section5.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section5.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section6.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section6.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section7.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section7.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section8.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.privacyPolicy.section8.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.privacyPolicy.section8.item1')}</li>
-                <li>{t('legal.privacyPolicy.section8.item2')}</li>
-                <li>{t('legal.privacyPolicy.section8.item3')}</li>
-                <li>{t('legal.privacyPolicy.section8.item4')}</li>
-                <li>{t('legal.privacyPolicy.section8.item5')}</li>
-                <li>{t('legal.privacyPolicy.section8.item6')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section9.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.privacyPolicy.section9.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.privacyPolicy.section9.item1')}</li>
-                <li>{t('legal.privacyPolicy.section9.item2')}</li>
-                <li>{t('legal.privacyPolicy.section9.item3')}</li>
-                <li>{t('legal.privacyPolicy.section9.item4')}</li>
-                <li>{t('legal.privacyPolicy.section9.item5')}</li>
-                <li>{t('legal.privacyPolicy.section9.item6')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section10.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.privacyPolicy.section10.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.privacyPolicy.section10.item1')}</li>
-                <li>{t('legal.privacyPolicy.section10.item2')}</li>
-                <li>{t('legal.privacyPolicy.section10.item3')}</li>
-                <li>{t('legal.privacyPolicy.section10.item4')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.privacyPolicy.section11.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.privacyPolicy.section11.content')}</p>
-            </section>
+              return (
+                <section key={num} className="space-y-4 mb-8">
+                  <h2 className="text-2xl font-semibold">{t(`${key}.title`)}</h2>
+                  <p className={`text-muted-foreground leading-relaxed${hasItems ? ' mb-4' : ''}`}>
+                    {t(`${key}.content`)}
+                  </p>
+                  {hasItems && count > 0 && (
+                    <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
+                      {Array.from({ length: count }, (_, i) => (
+                        <li key={i}>{t(`${key}.item${i + 1}`)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {hasClosing && (
+                    <p className="text-muted-foreground leading-relaxed mt-4">
+                      {t(`${key}.closing`)}
+                    </p>
+                  )}
+                </section>
+              )
+            })}
 
             <Separator className="my-6" />
 
@@ -122,4 +65,3 @@ export default function PrivacyPolicyPage() {
     </div>
   )
 }
-

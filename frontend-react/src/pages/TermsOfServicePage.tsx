@@ -3,6 +3,10 @@ import { Separator } from '@/components/ui/separator'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useI18nStore } from '@/stores/i18nStore'
 
+const sectionsWithItems = [2, 3, 6] as const
+const sectionsWithClosing = [2, 3, 6] as const
+const itemCounts: Record<number, number> = { 2: 2, 3: 2, 6: 3 }
+
 export default function TermsOfServicePage() {
   const { t } = useTranslation()
   const language = useI18nStore((state) => state.language)
@@ -22,57 +26,33 @@ export default function TermsOfServicePage() {
           <CardContent className="prose prose-sm dark:prose-invert max-w-none">
             <Separator className="my-6" />
 
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section1.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section1.content')}</p>
-            </section>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+              const key = `legal.termsOfService.section${num}` as const
+              const hasItems = sectionsWithItems.includes(num as 2 | 3 | 6)
+              const hasClosing = sectionsWithClosing.includes(num as 2 | 3 | 6)
+              const count = itemCounts[num] ?? 0
 
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section2.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.termsOfService.section2.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.termsOfService.section2.item1')}</li>
-                <li>{t('legal.termsOfService.section2.item2')}</li>
-                <li>{t('legal.termsOfService.section2.item3')}</li>
-                <li>{t('legal.termsOfService.section2.item4')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section3.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">{t('legal.termsOfService.section3.content')}</p>
-              <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                <li>{t('legal.termsOfService.section3.item1')}</li>
-                <li>{t('legal.termsOfService.section3.item2')}</li>
-                <li>{t('legal.termsOfService.section3.item3')}</li>
-                <li>{t('legal.termsOfService.section3.item4')}</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section4.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section4.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section5.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section5.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section6.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section6.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section7.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section7.content')}</p>
-            </section>
-
-            <section className="space-y-4 mb-8">
-              <h2 className="text-2xl font-semibold">{t('legal.termsOfService.section8.title')}</h2>
-              <p className="text-muted-foreground leading-relaxed">{t('legal.termsOfService.section8.content')}</p>
-            </section>
+              return (
+                <section key={num} className="space-y-4 mb-8">
+                  <h2 className="text-2xl font-semibold">{t(`${key}.title`)}</h2>
+                  <p className={`text-muted-foreground leading-relaxed${hasItems ? ' mb-4' : ''}`}>
+                    {t(`${key}.content`)}
+                  </p>
+                  {hasItems && count > 0 && (
+                    <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
+                      {Array.from({ length: count }, (_, i) => (
+                        <li key={i}>{t(`${key}.item${i + 1}`)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {hasClosing && (
+                    <p className="text-muted-foreground leading-relaxed mt-4">
+                      {t(`${key}.closing`)}
+                    </p>
+                  )}
+                </section>
+              )
+            })}
 
             <Separator className="my-6" />
 
@@ -85,4 +65,3 @@ export default function TermsOfServicePage() {
     </div>
   )
 }
-

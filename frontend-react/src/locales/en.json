@@ -5138,146 +5138,97 @@
       "title": "Terms of Service",
       "lastUpdated": "Last updated",
       "section1": {
-        "title": "1. Acceptance of Terms",
-        "content": "Welcome to Darandare! By using our service, you agree to comply with these Terms of Service. If you do not agree with any of these terms, please do not use our service."
+        "title": "1. General Provisions",
+        "content": "1.1. These Terms of Service (hereinafter — the «Agreement») regulate the procedure for using the online service (hereinafter — the «Service») provided by the Administration. 1.2. By using the Service, including launching the bot, registering, paying for services, or gaining access to materials, the User confirms that they have fully read the terms of this Agreement and accept them in full. 1.3. In case of disagreement with the terms of the Agreement, the User is obliged to cease using the Service."
       },
       "section2": {
-        "title": "2. Use of Service",
-        "content": "You agree to use Darandare only for lawful purposes and in accordance with these Terms. In particular, you agree:",
-        "item1": "Not to infringe on the intellectual property rights of other users",
-        "item2": "Not to post content that is illegal, offensive, or violates the rights of others",
-        "item3": "Not to use the service for spam or unsolicited messages",
-        "item4": "Not to attempt to gain unauthorized access to systems or data"
+        "title": "2. Nature of Services and Digital Goods",
+        "content": "2.1. The Service provides digital goods and services of an intangible nature, including but not limited to: informational materials, educational programs, consultations, digital products, and service offerings. 2.2. Materials provided through the Service may include:",
+        "item1": "Information from open sources",
+        "item2": "Analytical reviews, compilations, recommendations, structured data",
+        "closing": "2.3. The User acknowledges and agrees that the value of the Service's digital goods and services lies in systematization, analysis, presentation format, support, and updates, rather than in the exclusivity of individual fragments of information. 2.4. The Service does not claim or guarantee the uniqueness, exclusivity, or unavailability of individual elements of materials outside the Service."
       },
       "section3": {
-        "title": "3. User Content",
-        "content": "You retain all rights to the content you post on Darandare. However, by posting content, you grant us a license to use, display, and distribute it within our service. You are solely responsible for all content you post.",
-        "item1": "You warrant that you have all necessary rights to the content you post",
-        "item2": "You agree not to post content that infringes on third-party rights",
-        "item3": "We reserve the right to remove any content that violates our rules",
-        "item4": "You may delete your content at any time"
+        "title": "3. Disclaimer of Warranties and Liability",
+        "content": "3.1. The Service does not guarantee:",
+        "item1": "Achievement of any financial, commercial, professional, or other results",
+        "item2": "Uninterrupted and error-free operation of the Service",
+        "closing": "3.2. The Administration is not responsible for any direct or indirect damages, including lost profits. 3.3. All materials are provided «as is» without any warranties. 3.4. All decisions regarding the use of materials, recommendations, and services are made by the User independently and at their own risk."
       },
       "section4": {
-        "title": "4. Intellectual Property",
-        "content": "All materials, including design, logos, text, and software of Darandare, are protected by copyright and other intellectual property laws. You may not copy, modify, or distribute these materials without our written permission."
+        "title": "4. Legality of Use",
+        "content": "4.1. The Service is not intended to encourage, organize, or facilitate illegal activities. 4.2. The User undertakes to use the Service exclusively within the framework of applicable legislation and third-party rules. 4.3. Responsibility for the legality of using the Service's materials and services lies entirely with the User."
       },
       "section5": {
-        "title": "5. Termination",
-        "content": "We reserve the right to suspend or terminate your access to the service at any time if you violate these Terms of Service or for any other reason at our discretion."
+        "title": "5. Intellectual Property",
+        "content": "5.1. All materials posted in the Service are protected by intellectual property legislation. 5.2. The User is prohibited from copying, distributing, reselling, transferring to third parties, or otherwise using the Service's materials without the right holder's permission. 5.3. Violation of intellectual property rights may result in restricted access to the Service without compensation."
       },
       "section6": {
-        "title": "6. Disclaimer",
-        "content": "Darandare is provided \"as is\" without any warranties. We do not guarantee that the service will operate without interruption or errors. We are not liable for any damages arising from the use or inability to use our service."
+        "title": "6. Access Restriction",
+        "content": "6.1. The Administration has the right to suspend or restrict the User's access to the Service in case of:",
+        "item1": "Violation of the terms of this Agreement",
+        "item2": "Actions that cause damage to the Service or other Users",
+        "item3": "Suspicious or fraudulent activities",
+        "closing": "6.2. Access restriction does not release the User from obligations that arose earlier. 6.3. The Administration reserves the right to refuse service to Users whose actions may create increased risks for the Service, payment providers, or third parties."
       },
       "section7": {
-        "title": "7. Changes to Terms",
-        "content": "We reserve the right to modify these Terms of Service at any time. We will notify you of significant changes by posting a new version on this page. Continued use of the service after changes constitutes your acceptance of the new terms."
+        "title": "7. Payment and Refunds",
+        "content": "7.1. Payment for services and digital goods is made under the conditions specified in the Service before payment. 7.2. Due to the intangible nature of digital goods and services, refunds after access has been provided are not issued, except in the cases specified below. 7.3. A refund is possible if access to the service was not provided due to technical reasons on the Service's side. 7.4. A refund request must be sent to customer support within 7 days of payment. 7.5. The refund decision is made by the Administration on an individual basis. 7.6. The User confirms that they undertake not to initiate a payment chargeback through payment systems without first contacting the Service's customer support."
       },
       "section8": {
-        "title": "8. Contact Information",
-        "content": "If you have any questions about these Terms of Service, please contact us at hello@darandare.dev."
+        "title": "8. Confidentiality",
+        "content": "8.1. The Administration may collect minimally necessary technical data to ensure the Service's operation. 8.2. The Administration takes reasonable measures to protect data, however, it does not guarantee absolute security of transmitted information."
       },
-      "contact": "For questions regarding these Terms of Service, please contact us at hello@darandare.dev"
+      "section9": {
+        "title": "9. Changes",
+        "content": "9.1. The Administration has the right to make changes to this Agreement without prior notice. 9.2. The new version of the Agreement comes into force from the moment of its publication. 9.3. Continued use of the Service means the User's consent to the updated terms."
+      },
+      "section10": {
+        "title": "10. Contact Information",
+        "content": "For all questions related to the use of the Service, please contact customer support: ayakirodes@gmail.com"
+      },
+      "contact": "By using the Service (including launching the bot and/or entering the /start command), the User confirms that they have read this Agreement and accept its terms in full. For inquiries, please contact: ayakirodes@gmail.com"
     },
     "privacyPolicy": {
       "title": "Privacy Policy",
       "lastUpdated": "Last updated",
       "section1": {
         "title": "1. General Provisions",
-        "content": "This Personal Data Privacy Policy (hereinafter – the Policy) has been developed in accordance with Federal Law No. 152-FZ \"On Personal Data\" dated July 27, 2006, Regulation (EU) 2016/679 (GDPR) and other current regulatory legal acts in the field of personal data protection. The Personal Data Operator (hereinafter – the Operator) undertakes to comply with the rights and freedoms of man and citizen when processing his personal data, including protecting the rights to privacy, personal and family secrets."
+        "content": "1.1. This Privacy Policy (hereinafter — the «Policy») regulates the processing and protection of information that the User provides when using the service (hereinafter — the «Service»). 1.2. By using the Service, the User confirms their consent to the terms of the Policy. If the User does not agree with the terms, they are obliged to cease using the Service."
       },
       "section2": {
-        "title": "2. Basic Concepts",
-        "content": "The following basic concepts are used in this Policy:",
-        "item1": "Personal data – any information relating to an identified or identifiable natural person (personal data subject)",
-        "item2": "Processing of personal data – any action (operation) or set of actions (operations) performed with or without the use of automation tools with personal data, including collection, recording, systematization, accumulation, storage, clarification (updating, modification), extraction, use, transfer (distribution, provision, access), depersonalization, blocking, deletion, destruction of personal data",
-        "item3": "Operator – a state body, municipal body, legal or natural person, independently or jointly with other persons organizing and (or) processing personal data, as well as determining the purposes of processing personal data, the composition of personal data to be processed, actions (operations) performed with personal data",
-        "item4": "Personal data subject – a natural person who is the bearer of personal data and in respect of whom personal data processing is carried out"
+        "title": "2. Information Collection",
+        "content": "2.1. The Service collects the following information about the User:",
+        "item1": "Account identifiers (login, ID, nickname, etc.)",
+        "item2": "Technical information (IP address, browser data, device and operating system information)",
+        "closing": "2.2. The Service does not require the User to provide passport data, documents, photographs, or other personal information, except for the minimum necessary for operation."
       },
       "section3": {
-        "title": "3. Composition of Personal Data Subject to Collection and Processing",
-        "content": "The Operator collects and processes the following categories of personal data:",
-        "item1": "Identification data: unique user identifier (UUID), hashed email address, username, display name (username)",
-        "item2": "Contact data: hashed email address (irreversibly hashed using SHA-256 algorithm with salt)",
-        "item3": "Technical data: IP address (in anonymized form, with last octet masked), browser User-Agent, operating system type and version data, screen resolution, time zone",
-        "item4": "Usage data: time and date of visit, viewed pages, time spent on site, user actions on the platform, search history",
-        "item5": "Profile data: profile photo (avatar), biography, user status, user tag",
-        "item6": "Content data: published articles, comments, reactions (likes), bookmarks, reading history, subscriptions to authors and hubs",
-        "item7": "Content metadata: content creation and editing time, view count, comment count, tags, content category",
-        "item8": "Authentication data: OAuth2 provider information (Google), last login time, active session information"
+        "title": "3. Use of Information",
+        "content": "3.1. The Service may use the collected information exclusively for:",
+        "item1": "Ensuring the Service's operation",
+        "item2": "Communication with the User",
+        "item3": "Analysis and improvement of the Service's operation"
       },
       "section4": {
-        "title": "4. Purposes of Collection and Processing of Personal Data",
-        "content": "The Operator carries out collection and processing of personal data for the following purposes:",
-        "item1": "Identification and authentication of users on the platform to provide access to personalized functions",
-        "item2": "Providing users with the ability to publish content (articles, comments) and interact with other users' content",
-        "item3": "Formation of personalized content feed based on user preferences, viewing history and subscriptions",
-        "item4": "Ensuring the functioning of the notification system about new comments, reactions, mentions and other events",
-        "item5": "Analysis of platform usage to improve user experience and optimize performance",
-        "item6": "Ensuring platform security, preventing fraud, spam and abuse",
-        "item7": "Providing technical support to users and resolving emerging issues",
-        "item8": "Compliance with e-commerce and consumer protection legislation requirements"
+        "title": "4. Transfer of Information to Third Parties",
+        "content": "4.1. Transfer of information to third parties is possible only:",
+        "item1": "If required by law",
+        "item2": "With the User's consent"
       },
       "section5": {
-        "title": "5. Legal Grounds for Processing Personal Data",
-        "content": "Processing of personal data is carried out on the following legal grounds:",
-        "item1": "Consent of the personal data subject to the processing of his personal data, provided when registering on the platform",
-        "item2": "Performance of a contract, the party of which is the personal data subject (user agreement)",
-        "item3": "Necessity of compliance with laws and other regulatory legal acts, charter documents of the Operator",
-        "item4": "Necessity of administering justice, enforcing a judicial act, an act of another authorized state body",
-        "item5": "Necessity of protecting the life, health or other vital interests of the personal data subject",
-        "item6": "Necessity of exercising the rights and legitimate interests of the Operator or third parties"
+        "title": "5. Data Storage and Protection",
+        "content": "5.1. Data is stored for the period necessary to achieve the processing purposes. 5.2. The Administration takes reasonable measures to protect data, but does not guarantee absolute security of information when transmitted via the internet."
       },
       "section6": {
-        "title": "6. Procedure for Collection, Storage, Use and Transfer of Personal Data",
-        "content": "The Operator processes personal data in the following manner:",
-        "item1": "Collection of personal data is carried out only with the consent of the personal data subject, except in cases provided by legislation",
-        "item2": "Storage of personal data is carried out in a form that allows identifying the personal data subject, no longer than required by the purposes of their processing",
-        "item3": "Processing of personal data is carried out using automation tools and without using such tools",
-        "item4": "Transfer of personal data to third parties is carried out only with the consent of the personal data subject, except in cases provided by legislation",
-        "item5": "Destruction of personal data is carried out after the expiration of the storage period or upon revocation of consent to the processing of personal data"
+        "title": "6. Risks and Liability",
+        "content": "6.1. The User understands and agrees that transmitting information via the internet is always associated with risks. 6.2. The Administration is not responsible for the loss, theft, or disclosure of data if this occurred due to the fault of third parties or the User themselves."
       },
       "section7": {
-        "title": "7. Personal Data Protection Measures",
-        "content": "The Operator takes the following legal, organizational and technical measures to protect personal data:",
-        "item1": "Legal measures: development and approval of internal documents regulating the procedure for processing personal data; employee training; internal control over compliance with legislative requirements",
-        "item2": "Organizational measures: access restriction to personal data; appointment of responsible persons for personal data processing; maintenance of a register of personal data operations; accounting and control of actions with personal data",
-        "item3": "Technical measures: encryption of personal data during network transmission (TLS 1.3); encryption of personal data during storage (AES-256); use of firewalls and intrusion detection systems; regular software updates; data backup",
-        "item4": "Special measures: hashing of email addresses using cryptographic salt; IP address anonymization; regular security system checks; security audits"
+        "title": "7. Changes to the Policy",
+        "content": "7.1. The Administration has the right to change the terms of the Policy without prior notice. 7.2. Continued use of the Service after changes are made means the User's consent to the new version of the Policy."
       },
-      "section8": {
-        "title": "8. Rights of the Personal Data Subject",
-        "content": "The personal data subject has the right:",
-        "item1": "To receive information related to the processing of his personal data",
-        "item2": "To demand from the Operator clarification of his personal data, their blocking or destruction if the personal data are incomplete, outdated, inaccurate, illegally obtained or are not necessary for the stated processing purpose",
-        "item3": "To withdraw his consent to the processing of personal data",
-        "item4": "To appeal to the authorized body for the protection of the rights of personal data subjects or in court against unlawful actions or inaction of the Operator when processing his personal data",
-        "item5": "To demand compensation for damages caused by unlawful processing of his personal data",
-        "item6": "To receive his personal data in a machine-readable format and demand their transfer to another operator"
-      },
-      "section9": {
-        "title": "9. Cookies and Tracking Technologies",
-        "content": "The Operator uses cookies and similar technologies to improve platform functionality:",
-        "item1": "Technical cookies: necessary for platform functioning (authentication, session maintenance, security)",
-        "item2": "Functional cookies: remember user settings (interface language, theme, preferences)",
-        "item3": "Analytical cookies: collect anonymous data about platform usage to improve user experience",
-        "item4": "Marketing cookies: used for displaying relevant advertising and marketing materials",
-        "item5": "Third-party cookies: may be used by integrated services (Google Analytics, social networks)",
-        "item6": "Cookie management: user can manage cookie settings through browser settings or special control panel"
-      },
-      "section10": {
-        "title": "10. Cross-Border Transfer of Personal Data",
-        "content": "The Operator carries out cross-border transfer of personal data in the following cases:",
-        "item1": "When using cloud services whose servers are located outside the Russian Federation",
-        "item2": "When interacting with international payment systems",
-        "item3": "When integrating with social networks and other international services",
-        "item4": "Transfer is carried out only with proper protection of the rights of personal data subjects in accordance with legislative requirements"
-      },
-      "section11": {
-        "title": "11. Final Provisions",
-        "content": "The Operator reserves the right to make changes to this Policy. The new version of the Policy comes into force from the moment of its publication on the site. The current version of the Policy is always available at /legal/privacy. In case of questions related to the processing of personal data, the user can contact the Operator using the specified contact information."
-      },
-      "contact": "For questions related to the processing of personal data, please contact us by email: aetheriscommunityteam@gmail.com"
+      "contact": "For questions related to the processing of personal data, please contact: ayakirodes@gmail.com"
     }
   },
   "editor": {
